@@ -1,3 +1,5 @@
+> ⚠️ **Частично устарел (написан под v1).** При расхождении прав `docs/GAMEPLAY.md` (v2).
+
 # UI / UX — интерфейс
 
 > APPROVED, кроме **[PROPOSED]**. Интерфейс реализуется на Vue 3 поверх canvas Phaser (`TECHNICAL_SPECIFICATION.md`).
