@@ -1,336 +1,304 @@
-# ART BIBLE — рисовка, промпты для ChatGPT, список картинок
+# ART BIBLE — рисовка и задание на графику для ChatGPT
 
-> Версия 2 (28.11.2026). Заменяет `docs/archive/ART_BIBLE.md` и `docs/archive/ASSET_REQUIREMENTS.md`.
+> Версия 2.1 (28.11.2026). Заменяет `docs/archive/ART_BIBLE.md` и `docs/archive/ASSET_REQUIREMENTS.md`.
 > Статусы: **[APPROVED]** — решил автор; **[PROPOSED]** — предложение Claude.
-> Картинки и анимации автор делает **через ChatGPT**. [APPROVED]
+> Картинки делает ChatGPT по этому файлу [APPROVED]. Анимирует **код игры** (§3, §4) [PROPOSED].
+> Файл целиком загружается в ChatGPT как техническое задание: часть 0 — инструкция для него.
 
 ---
 
-## 0. Коротко: как работать
+## Часть 0. Инструкция для ChatGPT (прочитай первой)
 
-1. **Сначала тест стиля** (§4.1): одна картинка площади. Если стиль понравился, сохрани её как **эталон стиля** `style_ref.png`.
-2. **Потом листы персонажей** (§4.2): Ксюша, шпиц, Василиса, Мудрая улитка. Каждый сохрани как эталон.
-3. **Дальше всё остальное**, и к каждой генерации прикладывай эталоны: `style_ref.png` всегда, плюс лист персонажа,
-   если он в кадре. Без эталонов ChatGPT каждый раз рисует немного по-другому, и игра «поплывёт».
-4. Готовые файлы кладёшь по путям из §6. Пока файла нет, игра рисует цветную заглушку, так что можно подменять по одному.
+Ты — художник браузерной point-and-click игры «Операция: Новый год». Это подарок на Новый год.
+Твоя задача — нарисовать всю графику по задачам **T01–T16** (часть 5), **строго по порядку**.
+
+**Правила работы:**
+1. Делай **одну задачу за раз**. Внутри задачи рисуй картинки по одной, каждую по её промпту (общий блок стиля §1.4 +
+   описание картинки).
+2. После каждой картинки коротко проверь себя по пункту «Проверка» задачи. Если что-то не так, переделай сам.
+3. Когда задача готова, напиши: **«Задача Txx готова: [список файлов]. Перехожу к Tyy»** и сразу начинай следующую.
+   Если автор пишет «переделай …», сначала исправь это.
+4. **Эталоны.** Картинки, помеченные «ЭТАЛОН», — образец стиля и персонажа. Во всех следующих картинках точно повторяй
+   их стиль, цвета, пропорции и одежду. Если эталон приложен в чате, смотри на него перед каждой картинкой.
+5. **Никакого текста** в картинках: ни букв, ни цифр (кроме циферблатов, где сказано), ни подписей, ни водяных знаков.
+6. Персонажи и детали кукол — **на прозрачном фоне**. Если прозрачность недоступна, используй ровный однотонный светло-серый
+   фон без теней и градиентов, чтобы его легко было вырезать.
+7. Если умеешь работать с файлами (Python), **нарезай листы деталей на отдельные PNG** с прозрачным фоном и отдавай их
+   с именами из задачи. Не умеешь — отдай лист целиком, автор нарежет сам.
+8. Называй файлы **точно** как в задаче (латиница, `snake_case`).
+
+**Для автора:** у ChatGPT есть лимиты на число картинок, поэтому работа займёт несколько чатов. В новом чате загрузи этот
+файл и все готовые ЭТАЛОНЫ и напиши: «Продолжай с задачи Txx». Отмечай готовое в чек-листе (часть 6).
 
 ---
 
-## 1. Стиль
+## Часть 1. Стиль
 
-**Мультфильмы 1930-х в мягкой диснеевской подаче.** [APPROVED: ориентир — Cuphead + Disney]
-
+### 1.1 Суть [APPROVED: мультфильмы 1930-х в мягкой диснеевской подаче]
 - **Линия:** толстый тёмный контур тушью, чуть неровный, «от руки».
-- **Формы:** округлые, мягкие, «резиновые» руки и ноги у зверей и жителей, белые перчатки у некоторых персонажей,
-  большие глаза-«пирожки» (чёрный зрачок с вырезом) у зверей.
-- **Ксюша и подруги** — люди, а не «резиновые» зверушки: пропорции диснеевских героинь (голова ≈ 1/5 роста), большие
-  выразительные глаза, но узнаваемые черты. [PROPOSED]
-- **Цвет:** приглушённые акварельно-гуашевые фоны, тёплая желтоватая бумага, лёгкое **зерно плёнки** и **виньетка**.
-  Персонажи ярче и контрастнее фона, чтобы их было видно.
-- **Свет:** зимняя ночь, холодные синие тени и тёплые янтарные окна, фонари, гирлянды.
-- **Настроение:** уютно, смешно, сказочно. Не жутко, даже тёмный лес и пещера. [APPROVED]
+- **Формы:** округлые, мягкие. У зверей и жителей «резиновые» руки и ноги, у некоторых белые перчатки, глаза-«пирожки»
+  (чёрный зрачок с вырезом).
+- **Ксюша и подруги** — люди с пропорциями диснеевских героинь (голова ≈ 1/5 роста), большие выразительные глаза,
+  узнаваемые черты. Без «резиновых» конечностей. [PROPOSED]
+- **Фоны:** акварель и гуашь на тёплой кремовой бумаге, лёгкое зерно плёнки, мягкая виньетка.
+- **Персонажи ярче и контрастнее фона**, чтобы их было сразу видно.
+- **Свет:** зимняя ночь, холодные синие тени, тёплые янтарные окна, фонари, гирлянды.
+- **Настроение:** уютно, смешно, сказочно. Не жутко, даже лес и пещера. [APPROVED]
 
-> **Важно про промпты:** в промптах ниже стиль описан словами («1930s rubber hose cartoon…»), без названий чужих игр и
-> студий. ChatGPT так лучше держит стиль и не копирует конкретную игру. [PROPOSED]
+### 1.2 Палитра [PROPOSED]
+Тёплый крем `#F3E9D2` · ночной синий `#1E2A4A` · тени `#3B5378` · янтарь огней `#F2A541` · клюква `#B8323C` ·
+хвоя `#2F6B4F` · старое золото `#D4A537` · тушь `#1A1414` · иней `#BFE3F2`.
 
-### 1.1 Палитра [PROPOSED]
+### 1.3 Камера и композиция [PROPOSED]
+- **Вид сбоку с лёгкой перспективой**, как в Deponia и Darkestville Castle (не изометрия).
+- Пол, по которому ходит Ксюша, — нижние ~40% кадра; здания и горизонт — середина; небо — верх.
+- Нижние ~15% кадра — без важных деталей (там интерфейс).
+- На фоне **нет персонажей** и **нет предметов, которые берут или которые двигаются**: их рисуем отдельно (часть 4).
 
-| Роль | Цвет | HEX |
-|---|---|---|
-| Бумага, снег на свету | тёплый крем | `#F3E9D2` |
-| Ночное небо | глубокий синий | `#1E2A4A` |
-| Тени | холодный синий | `#3B5378` |
-| Огни, окна | янтарь | `#F2A541` |
-| Праздничный красный | клюква | `#B8323C` |
-| Хвоя | ёлочный зелёный | `#2F6B4F` |
-| Украшения | старое золото | `#D4A537` |
-| Контур | тушь | `#1A1414` |
-| **Иней** (замёрзшие) | ледяной голубой | `#BFE3F2` |
-
-### 1.2 Замёрзшие персонажи — без отдельных картинок [PROPOSED]
-
-Замёрзшего персонажа **не рисуем отдельно**: игра накладывает на обычный спрайт голубой оттенок `#BFE3F2`, иней
-и неподвижность. Так экономим половину картинок, а игрок сразу отличает замёрзших от живых.
-Исключение: Василиса в пещере (своя поза, §4.2).
-
-### 1.3 Камера и композиция [PROPOSED — важное изменение]
-
-- **Вид сбоку с лёгкой перспективой**, как в Deponia и Darkestville Castle, а **не изометрия**, как было в v1.
-  Причины: так рисуют квесты, которые вы любите; ChatGPT куда стабильнее рисует фронтальные сцены, чем изометрию;
-  персонажам хватит ходьбы влево-вправо (левая — зеркало правой), а это вдвое меньше кадров.
-- **Пол** (где ходит Ксюша) — нижние ~40% кадра. Горизонт и здания — середина. Небо — верх.
-- **Нижние 180 px** — без важных объектов: там инвентарь и диалоги.
-- **Фон без персонажей** и без предметов, которые можно взять или которые меняются (ключ, звезда, лампочка).
-  Их рисуем отдельно на прозрачном фоне и кладём поверх.
-
----
-
-## 2. Технические требования (для кода)
-
-| Тип | Размер | Формат | Примечание |
-|---|---|---|---|
-| Фон экрана | 1920×1080 | WebP q85 (или PNG) | Без персонажей и меняющихся предметов |
-| Крупный план (головоломка) | 1920×1080 | WebP / PNG | |
-| Спрайт персонажа | высота ≈ 360 px (Ксюша), остальные — по росту | PNG с прозрачностью | **Ноги — нижний край, по центру** |
-| Предмет на сцене | по месту | PNG с прозрачностью | |
-| Портрет для диалога | 256×256 | PNG | Голова и плечи, нейтральное лицо + 1 эмоция |
-| Иконка предмета | 128×128 | PNG с прозрачностью | |
-| Курсоры | 32×32 | PNG | |
-| Кадры анимации | все кадры одного размера | PNG-лист или Aseprite | `public/assets/README.md` → «Анимации» |
-
-**Про размеры у ChatGPT** (насколько я знаю; проверь у себя): он отдаёт картинки 1536×1024 (3:2), 1024×1024 или
-1024×1536, а не 16:9. Для фона: генерируй 1536×1024 → обрежь по высоте до 1536×864 → увеличь до 1920×1080
-(Photopea / любой редактор). Поэтому важное в кадре держи **по центру по вертикали**, а сверху и снизу оставляй запас.
-
-**Прозрачный фон:** проси в промпте `transparent background`. Если ChatGPT не даст прозрачность, генерируй на ровном
-однотонном фоне (`plain flat light-grey background`) и вырезай фон (Photopea → Magic Wand, или remove.bg).
-
-**Имена файлов:** `snake_case`, латиница, как в §6.
-
----
-
-## 3. Анимация: что реально сделать через ChatGPT
-
-Честно: я не уверен, что ChatGPT стабильно нарисует ровный цикл ходьбы, где все кадры одного персонажа совпадают.
-Обычно кадры немного «плывут». Поэтому план такой: [PROPOSED]
-
-| Кто | Как анимируем |
-|---|---|
-| **Ксюша** | Попробовать лист ходьбы вправо из 6 кадров (§4.2, промпт K3). Не вышло ровно → 2–3 кадра (шаг-шаг) + «пружинистое» покачивание в коде, как в мультиках 30-х. Это смотрится стильно |
-| **Шпиц** | То же: лист бега из 4 кадров или 2 кадра + подпрыгивание |
-| **Жители и подруги** | 2 кадра «дыхания» (поза A / поза B, слегка присели) + покачивание в коде. Отдельная поза для разговора — по желанию |
-| **Предметы, гирлянды, огни** | Анимирует код: мерцание, подпрыгивание, свечение |
-
-Сначала **проверь лист ходьбы Ксюши** (это первый риск). Если ChatGPT не справится, сразу берём запасной вариант.
-
----
-
-## 4. Промпты
-
-Промпт = **общий блок стиля** + **описание конкретной картинки**. Общий блок копируй в начало каждого запроса.
-Промпты на английском: так модель точнее понимает детали. Писать ChatGPT по-русски вокруг промпта можно.
-
-### Общий блок стиля (вставлять всегда)
+### 1.4 Общий блок стиля (вставлять в начало КАЖДОГО промпта)
+Стиль описан словами, без названий чужих игр и студий: так модель лучше держит стиль. [PROPOSED]
 
 ```
 STYLE: 1930s rubber hose cartoon combined with the warmth of classic hand-drawn animated feature films.
 Thick slightly wobbly black ink outlines, soft rounded shapes, expressive big eyes, watercolor-and-gouache painted
 backgrounds on warm cream paper, subtle film grain and soft vignette. Cozy, funny, fairy-tale winter night mood.
 Palette: deep night blue, cold blue shadows, warm amber window light, cranberry red, pine green, old gold, cream snow.
-Not scary, not gritty. No text, no letters, no watermark.
+Not scary, not gritty. No text, no letters, no watermark. Match the attached reference images exactly if provided.
 ```
-
-Если приложил эталон стиля, добавь: `Match the style of the attached reference image exactly.`
-
-### 4.1 Тест стиля — площадь (сделать первым)
-
-```
-[STYLE BLOCK]
-Side-view point-and-click adventure game background, slight perspective, landscape 3:2.
-A small fairy-tale winter town square at 23:59 on New Year's Eve, time has stopped: snowflakes hang motionless in the air,
-chimney smoke frozen as solid columns. A huge decorated Christmas tree in the center WITHOUT a star on top.
-Cozy crooked little shops with warm glowing windows, garlands, a clock tower in the background showing 11:59.
-Snowy cobblestone floor occupying the lower 40% of the image, empty and walkable. No characters.
-Keep important details in the vertical middle; leave calm space at the top and bottom.
-```
-
-Понравилось → сохрани как `style_ref.png` (в репозиторий не обязательно, это рабочий эталон).
-
-### 4.2 Листы персонажей (эталоны, в игру не входят)
-
-**K1. Ксюша — лист персонажа.** Можно приложить своё фото Ксюши как референс лица и волос (фото в репозиторий не кладём). [APPROVED: внешность из DECISIONS 23.11]
-
-```
-[STYLE BLOCK]
-Character model sheet of a young woman, the heroine of a cartoon adventure game, full body, three views side by side:
-front, 3/4 right, right side profile. Same character in every view, consistent proportions, plain light background.
-Appearance: long straight copper-red hair below the shoulders with a center part, warm brown eyes, expressive dark eyebrows,
-fair skin, soft features, a slight mischievous smile. Black knitted beanie with little cat ears, pink scarf, pearl choker
-peeking out, short black fluffy fur coat, wide grey-blue jeans, white sneakers. Classic animated-feature heroine
-proportions (head about 1/5 of height), human, not rubber hose limbs. Kind, ironic, loves animals.
-```
-
-**K2. Ксюша — позы для игры** (каждую отдельной картинкой, на прозрачном фоне, ноги внизу по центру, вправо):
-
-```
-[STYLE BLOCK]
-The same young woman as in the attached character sheet, full body, facing right (3/4 view), transparent background,
-feet at the bottom center of the image. Pose: {POSE}.
-```
-Подставь в `{POSE}`:
-- `idle` — `standing relaxed, hands in coat pockets`
-- `use` — `reaching forward with one hand to pick something up`
-- `talk` — `talking, one hand gesturing, friendly expression`
-- `hihik` — `giggling with a hand over her mouth, eyes squinted with laughter`
-- `back` — `seen from behind, facing away (3/4 back view)` — для походки вглубь
-
-**K3. Ксюша — лист ходьбы** (эксперимент, §3):
-
-```
-[STYLE BLOCK]
-Sprite sheet: the same young woman as in the attached character sheet, walking cycle to the right, 6 frames in one row,
-equal spacing, identical size and proportions in every frame, side view, bouncy 1930s cartoon walk,
-transparent background, feet aligned on the same baseline.
-```
-
-**S1. Шпиц — лист персонажа:**
-
-```
-[STYLE BLOCK]
-Character model sheet: a small fluffy orange Pomeranian spitz dog, round like a fluffy ball on tiny legs, curled tail,
-big pie-cut cartoon eyes, tiny red keeper's cap with a small golden bell. Easily panicking, loyal, a bit naive.
-Views: front, 3/4 right, right side profile, plus expressions: panic, happy with a sausage, sneezing at a tangerine.
-Plain light background.
-```
-Красная шапочка с бубенчиком — знак хранителя Часов. [PROPOSED]
-
-**V1. Василиса — лист персонажа:**
-
-```
-[STYLE BLOCK]
-Character model sheet: a small grey-brown striped tabby cat, yellow-green eyes, a judging sarcastic look, elegant but
-vulnerable. Views: front, 3/4 right, side profile. Extra poses: (a) wearing a child-size "evil spirit" costume —
-a ragged black hooded cloak with black tinsel fringe and a cardboard mask with a frowning face and icicle horns,
-carrying a sack; (b) curled up asleep, sad, with a single tear. Plain light background.
-```
-Поза (b) — для пещеры: игра наложит на неё иней. [PROPOSED]
-
-**U1. Мудрая улитка:**
-
-```
-[STYLE BLOCK]
-Character model sheet: a wise old snail, the town's clockmaker. Her shell looks like a brass clock face with tiny numerals
-as decoration (no readable text), a watchmaker's loupe over one eye, calm half-closed wise eyes, a gentle smile,
-holding a tiny screwdriver. Views: front and 3/4 right. Plain light background.
-```
-
-### 4.3 Подруги
-
-Автор не знает внешности подруг точно, поэтому описание по роли. Если есть фото, приложи его как референс лица
-и волос. [PROPOSED; уточнить у автора]
-
-```
-[STYLE BLOCK]
-Full body character, facing right 3/4, transparent background, feet at the bottom center, classic animated-feature
-human proportions. {FRIEND}
-```
-- **Ника:** `Young woman who runs the winter fair: cozy apron with cocoa-cup patterns over a warm coat, mittens, holding a thermos of cocoa, slightly worried eyebrows (an anxious but caring person).`
-- **Лёха:** `Young woman, head baker at a gingerbread factory: rolled-up sleeves, flour on her cheeks and apron, a bandana, energetic confident pose, holding a rolling pin.`
-- **Света:** `Young woman who loves decorating: a scarf made of tinsel, a bag full of Christmas ornaments, a ribbon bow on her wrist, stylish, creative, perfectionist look.`
-
-Для каждой: поза `idle` + портрет 256×256 (`head and shoulders portrait, neutral friendly expression`). Замёрзшую не рисуем (§1.2).
-
-### 4.4 Жители и пассажиры (по одной картинке, прозрачный фон, вправо)
-
-Шаблон: `[STYLE BLOCK] Full body cartoon character, 1930s rubber hose style, facing right 3/4, transparent background, feet at the bottom center. {DESCRIPTION}`
-
-| Персонаж | `{DESCRIPTION}` |
-|---|---|
-| Брюзгин | `A grumpy old gentleman passenger, bushy eyebrows, sour face, tweed suit, wearing earplugs, pocket watch chain` |
-| Мадам Самоварова | `A living brass samovar as a fussy train conductor lady, little conductor cap, puffing steam from the top, tiny arms with white gloves` |
-| Фифа | `A small mischievous monkey in a tiny hat decorated with shiny trinkets, greedy sparkling eyes` |
-| Гортензия | `A dramatic opera diva goose, feather boa, pearl necklace, theatrical pose, beak open as if singing` |
-| Пломбир | `A friendly snowman tourist wearing a panama hat and a camera on a strap, slightly melting nervously` |
-| Имбирчик | `A naughty gingerbread boy with icing details, pretending to sleep while standing, one eye peeking` |
-| Морковкин | `A snowman with a glowing golden light bulb instead of a carrot nose, a bit embarrassed` |
-| Сова-сторож | `A sleepy grumpy owl guard in a little guard's cap, wrapped in a scarf, sitting on a gate post` |
-| Коржик | `A gingerbread man factory worker, playing with a big valve wheel like a steering wheel` |
-| Курица Клава | `A bossy hen factory worker in an apron and headscarf, holding a wrench` |
-| Мармеладыч | `A wobbly jelly-candy man, translucent green, trembling nervously, factory overalls` |
-| Тик, Так, Маятник | `Three living clock parts: two small gears with faces (twins) and a tall pendulum with a face, comedic trio` |
-| Продавец тира | `A cheerful fairground shooting-gallery barker, striped vest, straw boater hat, handlebar moustache` |
-| Пингвин Сплетников | `A gossipy penguin mailman with a mailbag, wide shocked eyes, whispering behind his flipper` |
-| Ворона-газетчица | `A crow newspaper seller with a bundle of newspapers under her wing, shouting headlines (no readable text)` |
-| Шар Блеск | `A boastful living glass Christmas ornament ball with a face, shiny, smug grin` |
-| Контролёр | `A train station ticket inspector walrus in uniform and cap` |
-
-### 4.5 Фоны (14 экранов)
-
-Шаблон: `[STYLE BLOCK] Side-view point-and-click adventure game background, slight perspective, landscape 3:2, no characters, walkable floor in the lower 40%, keep important details in the vertical middle. Time has stopped at 23:59 on New Year's Eve: snowflakes hang still in the air. {SCENE}`
-
-| Файл | `{SCENE}` |
-|---|---|
-| `bg_apartment` | `A cozy small apartment living room: decorated Christmas tree, wall clock showing 11:59, a sofa, a small kitchen table with tangerines, a fridge, an empty glass terrarium on a shelf, a window with snow hanging motionless outside, warm lamp light` |
-| `bg_street_home` | `A narrow snowy street outside a cozy apartment house door, crooked lanterns, a path leading toward a clock tower in the distance` |
-| `bg_chapel` | `Inside a small clockmaker's chapel at the foot of a clock tower: workbenches with gears and springs, a gigantic stopped clock face on the back wall, brass pipes, warm candle light, cozy and magical` |
-| `bg_square` | Сцена из теста §4.1 (ёлка **без звезды**) |
-| `bg_fair_entrance` | `The entrance of a winter fair at night with all the lights OFF and dark garlands: stalls, a cocoa bar stall, a shooting gallery, a carousel, empty, abandoned in a hurry` |
-| `bg_fair_entrance_lit` | То же, но `all garlands and lights ON, warm and festive` — после запуска генератора |
-| `bg_fair_backyard` | `The backyard of a winter fair: a wooden shed with a generator and a big lever switch, a storage tent with an open empty wooden chest, a small stage with a painted backdrop of a funny cartoon ghost` |
-| `bg_factory_hall` | `Inside a gingerbread factory hall: conveyor belt, big ovens, a glaze tank with pipes, flour sacks, trays of gingerbread cookies, everything stopped` |
-| `bg_factory_storage` | `A gingerbread factory flour storage room with a big freezer door, flour spilled on the floor, a small window` |
-| `bg_station` | `A small fairy-tale railway station platform at night: a turnstile, a steam locomotive with its steam frozen in the air, a decorated train named for New Year (no readable text), lanterns` |
-| `bg_train_corridor` | `Inside a cozy vintage sleeper train car corridor with compartment doors, warm lamps, red carpet, windows with frozen snowflakes outside` |
-| `bg_train_dining` | `A vintage train dining car with small tables, lamps, a cork board on the wall for pinning clues, festive decorations` |
-| `bg_forest` | `A dark snowy forest path at night, tall pines, a faint golden star glow lighting the snow on the path, mysterious but calm and beautiful, not scary` |
-| `bg_cave` | `A small cozy hidden cave behind a forest: a blanket nest, scattered cat toys, an old drawing pinned to the rock, a chalk plan scribbled on a board (no readable text), a sack in the corner, soft blue icy light` |
-
-**Финальные фоны:**
-- `bg_square_midnight`: площадь, `the star on top of the tree is shining, fireworks in the sky, snow falling again, everyone celebrating (no characters)`.
-- `bg_apartment_end`: квартира, `night, the tree glowing; under the tree a sleeping orange spitz and a tabby cat; a snail in the terrarium` (персонажи прямо на фоне, это статичный кадр).
-
-### 4.6 Предметы и UI
-
-Шаблон предмета: `[STYLE BLOCK] A single game inventory item icon, centered, transparent background, thick ink outline, readable at small size: {ITEM}`
-
-Известные предметы (полный список — после `QUESTS.md`):
-
-| Файл | `{ITEM}` |
-|---|---|
-| `item_sausage` | `a fat sausage` |
-| `item_tangerine` | `a tangerine` |
-| `item_star` | `a golden Christmas tree top star` |
-| `item_token` | `a brass train station token coin` |
-| `item_spring` / `item_gear` / `item_hands` | `a magical brass mainspring` / `a magical brass gear` / `a pair of ornate golden clock hands` |
-| `item_pocket_watch` | `an old silver pocket watch stopped at 11:59` |
-| `item_salt` | `a salt shaker` |
-| `item_cocoa` | `a thermos of hot cocoa` |
-| `clue_fur` / `clue_tag` / `clue_paw` / `clue_tinsel` | `a tuft of grey-brown striped fur` / `a costume tag "child size" (no text, just a tag)` / `a floury paw print` / `a strand of black tinsel` |
-
-UI (рисуем после основной графики):
-- `ui_note`: записка «М.» — `a small folded paper note, slightly crumpled, falling, warm cream paper`.
-- `ui_clue_board`: доска улик — `a cork board with pins and red string, empty`.
-- `ui_courier_window`: окно Курьера — `a vintage telegram-style form frame, empty, festive border`.
-- `ui_dialog_frame`, `ui_inventory_bar`: рамки в стиле старых титров кино (орнамент, кремовая бумага).
-- `logo`: название «Операция: Новый год». Текст в логотипе лучше набрать шрифтом поверх картинки, ChatGPT путает буквы.
 
 ---
 
-## 5. Порядок генерации (приоритет)
+## Часть 2. Технические требования
 
-| # | Что | Зачем первым |
+| Тип | Размер | Формат | Правило |
+|---|---|---|---|
+| Фон, слой переднего плана | 1920×1080 | PNG (фон можно WebP) | Передний план — прозрачный PNG того же размера |
+| Детали куклы персонажа | по детали | PNG, прозрачность | Правила рисования деталей — §3.3 |
+| Анимированный предмет / часть предмета | по месту | PNG, прозрачность | Отдельно от фона, §4.2 |
+| Портрет для диалога | 256×256 | PNG | Голова и плечи |
+| Иконка предмета | 128×128 | PNG, прозрачность | Читается мелко |
+
+**Размер у ChatGPT** (насколько я знаю, проверь у себя): картинки выходят 3:2 (1536×1024), а не 16:9. Для фона:
+обрезать по высоте до 1536×864 и увеличить до 1920×1080. Поэтому важное держим по центру, сверху и снизу оставляем запас.
+Слой переднего плана режем **точно так же**, как фон, чтобы совпали.
+
+---
+
+## Часть 3. Как сделать плавную ходьбу «как в Deponia и Darkestville»
+
+### 3.1 Почему не кадры от ChatGPT
+В Deponia и Darkestville ходьба — это 12–24 нарисованных вручную кадра, которые точно совпадают друг с другом.
+ChatGPT так не умеет: каждый кадр выходит чуть другим (меняются лицо, шарф, длина ног), и персонаж «дрожит». [PROPOSED]
+
+### 3.2 Решение: персонаж-кукла [PROPOSED]
+ChatGPT рисует персонажа **по деталям**: голова, туловище, руки, ноги, волосы, шарф — каждая отдельной картинкой.
+Код игры собирает из них куклу и двигает детали каждый кадр, 60 раз в секунду:
+- **ходьба:** бёдра и голени качаются по кругу, тело пружинит вверх-вниз на каждом шаге, руки идут навстречу ногам.
+  Скорость шага привязана к скорости движения, поэтому ноги не «скользят» по полу;
+- **дыхание** на месте, **моргание** раз в несколько секунд, **рот открывается** во время реплик;
+- **волосы, шарф и хвост шпица** запаздывают за движением и колышутся (это даёт ощущение «живой» анимации);
+- на шаге и остановке лёгкое «сжатие-растяжение», как в мультиках 30-х.
+
+Так ходьба получается **плавнее, чем кадрами**, персонаж всегда одинаковый, а рисовать ChatGPT нужно в 10 раз меньше.
+Движок это поддерживает (Phaser 4: контейнеры, точка вращения у каждой детали, плавные переходы, проверено по документации).
+
+### 3.3 Правила рисования деталей (для ChatGPT)
+1. Вид **3/4 справа**, все детали одного персонажа в **одном масштабе**.
+2. Каждая деталь — **отдельно, с большим промежутком** от других, на прозрачном фоне.
+3. **Конечности рисуются висящими строго вертикально вниз**, сустав-крепление — **сверху по центру**
+   (плечо у плеча, локоть у предплечья, бедро у бедра, колено у голени). Голова — шея **снизу по центру**.
+4. **Концы у суставов скруглённые и с запасом**: верх голени заходит под низ бедра, чтобы при сгибе не было щели.
+5. Руку и ногу рисуем **по одной**: вторая (дальняя) — та же картинка, код сделает её чуть темнее.
+6. Рядом с деталями — **собранный персонаж** в нейтральной позе (эталон сборки, по нему код выставит детали).
+
+### 3.4 Кто какой куклой
+
+| Кто | Детали | Головы-эмоции |
 |---|---|---|
-| 1 | Тест стиля (площадь) | Утвердить рисовку |
-| 2 | Лист Ксюши + позы + **лист ходьбы** | Главный риск — анимация |
-| 3 | Шпиц | Он на экране всю игру |
-| 4 | Квартира, улица, Часовня, Мудрая улитка | Пролог — первое, что увидит Ксюша |
-| 5 | Ярмарка + Ника, жители ярмарки | Акт 2 |
-| 6 | Фабрика + Лёха, работники | Акт 3 |
-| 7 | Вокзал, экспресс, пассажиры, доска улик | Акт 4 |
-| 8 | Света, лес, пещера, Василиса | Акты 5–6 |
-| 9 | Финальные фоны, предметы, UI, логотип | В конце |
+| **Ксюша** | голова (без волос сзади), волосы сзади, туловище в шубе, конец шарфа, плечо, предплечье с кистью, бедро, голень со стопой | нейтральная, моргает (глаза закрыты), говорит (рот открыт), «хихик», удивлена |
+| **Шпиц** | туловище-шар, голова, хвост, лапа (одна, используется 4 раза) | нейтральная, моргает, паника, счастье, чихает |
+| **Подруги** (Ника, Лёха, Света) | туловище с ногами (стоят), голова, рука | нейтральная, моргает, говорит |
+| **Жители и пассажиры** | тело без головы + голова | нейтральная, моргает, говорит |
+| **Василиса** | цельная картинка в каждой позе (в кадре мало, анимации не нужно) | — |
+
+Шаги вглубь кадра: кукла идёт боком, а код уменьшает её по мере удаления. Вид со спины — одна статичная поза у дверей. [PROPOSED]
 
 ---
 
-## 6. Куда класть файлы [PROPOSED]
+## Часть 4. Живой мир: из чего собирается каждая сцена
+
+### 4.1 Слои сцены [PROPOSED]
+Каждый экран — не одна картинка, а несколько слоёв:
+
+| Слой | Что | Кто делает |
+|---|---|---|
+| 1. Фон | Здания, небо, пол | ChatGPT |
+| 2. Анимированные предметы | Флажки, карусель, маятник, вывеска, фонарь, дым — **отдельными PNG** | ChatGPT |
+| 3. Персонажи | Куклы | ChatGPT (детали) + код |
+| 4. Передний план | То, что ближе Ксюши: столб, край прилавка, ветки, сугроб — прозрачный PNG 1920×1080, Ксюша проходит **за** ним | ChatGPT |
+| 5. Эффекты | Снег, искры, свечение окон и гирлянд, пар, лучи света, зерно плёнки | **Код** (картинки не нужны) |
+
+### 4.2 Что оживляет код, а что рисует ChatGPT
+- **Код без картинок:** снежинки, мерцание гирлянд и окон (светящиеся точки поверх фона), дым и пар, светлячки-искры
+  у Часовни, покачивание вывесок и фонарей, глубина при ходьбе Ксюши (передний план чуть смещается — параллакс).
+- **ChatGPT рисует, код двигает:** предметы, которые меняют форму или вращаются: карусель (лошадка отдельно),
+  маятник, шестерёнки, конвейер (лента и пряники отдельно), флажки, флюгер, колёса паровоза.
+- **Жители:** кукла «тело + голова», дышат, моргают, оглядываются, болтают между собой.
+
+### 4.3 Правило «остановленного времени» для анимации [PROPOSED]
+- **Замёрзшее** (люди-статуи, снег, дым, гирлянды до разморозки) — неподвижно, но слегка **искрится инеем**: мир красивый, а не мёртвый.
+- **Незамёрзшие** жители двигаются, болтают, шутят: от них и идёт «жизнь».
+- **После разморозки района** туда возвращается движение: на ярмарке зажигаются огни, крутится карусель, гуляют гости;
+  на фабрике едет конвейер. Игрок видит результат своей помощи.
+- **В полночь** движение возвращается везде: снег падает, дым идёт, гирлянды мерцают, салют.
+- **Замёрзших отдельно не рисуем:** код накладывает голубой оттенок инея `#BFE3F2` на обычную куклу и останавливает её.
+
+---
+
+## Часть 5. Задачи для ChatGPT (по порядку)
+
+Шаблоны промптов:
+- **Фон:** `[STYLE] Side-view point-and-click adventure game background, slight perspective, landscape 3:2, no characters, walkable floor in the lower 40%, important details in the vertical middle. Time has stopped at 23:59 on New Year's Eve: snowflakes hang still in the air. {SCENE}`
+- **Передний план:** `[STYLE] The foreground layer for the attached background, same composition and size, transparent background. Only these near objects, drawn exactly in place: {OBJECTS}.`
+- **Анимированный предмет:** `[STYLE] A single object for animation, transparent background, same style as the attached background, drawn separately: {OBJECT}.`
+- **Персонаж-кукла:** `[STYLE] Cutout animation rig sheet of {CHARACTER}, 3/4 view facing right, transparent background. Separate body parts laid out apart with generous spacing, all in the same scale: {PARTS}. Limbs hang straight down with the joint at the top center; rounded overlapping joint ends; the head has the neck at the bottom center. Next to the parts, the fully assembled character in a neutral standing pose for reference.`
+- **Головы-эмоции:** `[STYLE] The head of {CHARACTER} from the attached rig sheet, identical design and size, 3/4 right, transparent background, neck at the bottom center, separate images: {EMOTIONS}.`
+
+### T01. Тест стиля — площадь → ЭТАЛОН СТИЛЯ
+- **Файл:** `bg_square.png`
+- **Промпт:** фон + `{SCENE}` = `A small fairy-tale winter town square: a huge decorated Christmas tree in the center WITHOUT a star on top, cozy crooked little shops with warm glowing windows, unlit garlands, a clock tower in the background with the clock showing 11:59, snowy cobblestone floor.`
+- **Проверка:** уютно, не мрачно; на ёлке нет звезды; пол свободен; стиль 30-х, бумага, контур.
+- Автор утверждает → это **ЭТАЛОН СТИЛЯ** для всех следующих картинок.
+
+### T02. Ксюша — лист персонажа → ЭТАЛОН
+- **Файл:** `ref_ksyusha_sheet.png`. Автор может приложить фото Ксюши как референс лица и волос (в репозиторий не кладём).
+- **Промпт:** `[STYLE] Character model sheet of a young woman, the heroine, full body, three views: front, 3/4 right, right profile. Long straight copper-red hair below the shoulders with a center part, warm brown eyes, expressive dark eyebrows, fair skin, soft features, slight mischievous smile. Black knitted beanie with little cat ears, pink scarf, pearl choker peeking out, short black fluffy fur coat, wide grey-blue jeans, white sneakers. Classic animated-feature heroine proportions, human limbs. Kind, ironic, loves animals.` [APPROVED: внешность 23.11]
+- **Проверка:** одинаковая во всех ракурсах; шапка с ушками, розовый шарф, рыжие волосы.
+
+### T03. Ксюша — детали куклы
+- **Файлы:** `ksyusha_rig_sheet.png` (лист) → нарезка: `ksyusha_head.png`, `ksyusha_hair_back.png`, `ksyusha_torso.png`,
+  `ksyusha_scarf_tail.png`, `ksyusha_upper_arm.png`, `ksyusha_forearm.png`, `ksyusha_thigh.png`, `ksyusha_shin.png`,
+  `ksyusha_assembled.png`
+- **Промпт:** шаблон «кукла», `{CHARACTER}` = `the heroine from the attached model sheet`, `{PARTS}` = `head with hat and face (without the back hair), back hair, torso in the fur coat with the scarf knot, the loose scarf tail, upper arm in a coat sleeve, forearm with hand, thigh in jeans, shin with white sneaker`.
+- **Проверка:** §3.3, все пункты; собранная похожа на эталон T02.
+
+### T04. Ксюша — головы-эмоции и позы
+- **Файлы:** `ksyusha_head_blink.png`, `ksyusha_head_talk.png`, `ksyusha_head_hihik.png`, `ksyusha_head_surprised.png`;
+  позы целиком: `ksyusha_pose_back.png` (со спины, у дверей), `ksyusha_pose_use.png` (тянется рукой взять предмет).
+- **Промпт:** шаблон «головы»: `eyes closed (blink)`, `mouth open mid-word (talking)`, `giggling with eyes squinted (hihik)`, `surprised, eyebrows up`. Позы: `[STYLE] The heroine from the attached sheet, full body, transparent background, feet at the bottom center: {seen from behind, 3/4 back view | reaching forward with one hand to pick something up}`.
+- **Портрет:** `portrait_ksyusha.png` 256×256, голова и плечи, лёгкая улыбка.
+
+### T05. Шпиц → ЭТАЛОН + кукла
+- **Файлы:** `ref_spitz_sheet.png`; `spitz_body.png`, `spitz_head.png`, `spitz_tail.png`, `spitz_leg.png`, `spitz_assembled.png`;
+  головы `spitz_head_blink.png`, `spitz_head_panic.png`, `spitz_head_happy.png`, `spitz_head_sneeze.png`;
+  поза `spitz_pose_hiding.png` (из-под дивана видны только нос и глаза); `portrait_spitz.png`.
+- **Описание:** `a small fluffy orange Pomeranian spitz, round like a fluffy ball on tiny legs, curled tail, big pie-cut cartoon eyes, a tiny red keeper's cap with a small golden bell, panicky, loyal, a bit naive`. Шапочка с бубенчиком — знак хранителя Часов. [PROPOSED]
+
+### T06. Пролог: квартира
+- **Фон** `bg_apartment.png`: `A cozy small apartment living room: decorated Christmas tree, a wall clock showing 11:59, a sofa, a small kitchen table, a fridge, an empty glass terrarium on a shelf, a window with snow hanging motionless outside, warm lamp light, a front door.`
+- **Передний план** `fg_apartment.png`: `the near armrest of the sofa and a houseplant in the corner`.
+- **Предметы:** `prop_tangerine.png` (мандарин на столе), `prop_sausage.png` (колбаса), `prop_fridge_open.png` (открытый холодильник, крупно, полки с колбасой, 1920×1080).
+- **Анимированное:** `anim_clock_pendulum.png` (маятник настенных часов).
+
+### T07. Улица у дома, Часовня, Мудрая улитка
+- **Фоны:** `bg_street_home.png`: `A narrow snowy street outside a cozy apartment house door, crooked lanterns, a path toward a clock tower in the distance.` · `bg_chapel.png`: `Inside a small clockmaker's chapel at the foot of a clock tower: workbenches with gears and springs, a gigantic stopped clock face on the back wall, brass pipes, warm candle light, cozy and magical.`
+- **Передний план:** `fg_street_home.png` (`a lamp post and a snowdrift`), `fg_chapel.png` (`the edge of a workbench with tools`).
+- **Анимированное:** `anim_chapel_gear_big.png`, `anim_chapel_gear_small.png` (крутятся от руки Улитки), `anim_lantern.png`.
+- **Мудрая улитка** (кукла «тело + голова»): `snail_body.png`, `snail_head.png`, `snail_head_blink.png`, `snail_head_talk.png`, `portrait_snail.png`.
+  Описание: `a wise old snail clockmaker, her shell looks like a brass clock face, a watchmaker's loupe over one eye, calm half-closed wise eyes, gentle smile, a tiny screwdriver`.
+- **Тик, Так и Маятник**, каждый одной картинкой + голова-«говорит»: `two small living gears with faces (twins) and a tall living pendulum with a face`.
+
+### T08. Площадь (полностью) и её жители
+- **Передний план** `fg_square.png`: `a street lamp post on the left and the edge of a snowy bench on the right`.
+- **Предметы:** `prop_tree_star_lit.png` (горящая звезда точно для верхушки ёлки из T01), `prop_garland_lights.png` (гирлянды ёлки
+  включены — прозрачный слой поверх фона, совпадает с T01).
+- **Жители** (тело + головы neutral/blink/talk): снеговик Морковкин (`a snowman with a glowing golden light bulb instead of a carrot nose, a bit embarrassed`), пингвин Сплетников (`a gossipy penguin mailman with a mailbag, wide shocked eyes`), ворона-газетчица (`a crow newspaper seller with a bundle of newspapers, no readable text`).
+
+### T09. Ярмарка (2 экрана) и её жители
+- **Фоны:** `bg_fair_entrance.png` (`a winter fair at night with ALL lights OFF: stalls, a cocoa bar stall, a shooting gallery, an empty carousel platform, abandoned in a hurry`) и `bg_fair_entrance_lit.png` (то же, **все огни включены**, тёплый праздничный вечер — сделай правкой той же картинки, композиция не должна сдвинуться); `bg_fair_backyard.png` (`a wooden shed with a generator and a big lever switch, a storage tent with an open empty wooden chest, a small stage with a painted backdrop of a funny cartoon ghost`).
+- **Передний план:** `fg_fair_entrance.png` (`the corner of a stall and hanging flags`), `fg_fair_backyard.png` (`stacked crates`).
+- **Анимированное:** `anim_carousel_horse.png` (лошадка карусели), `anim_flags.png`, `anim_generator.png` (генератор отдельно, код трясёт его при запуске), `prop_lever_up.png` / `prop_lever_down.png`.
+- **Персонажи:** Ника (кукла-подруга: `young woman who runs the winter fair, cozy apron with cocoa-cup patterns over a warm coat, mittens, a thermos of cocoa, slightly worried eyebrows`), продавец тира (`cheerful barker, striped vest, straw boater, handlebar moustache`), шар Блеск (`a boastful living glass Christmas ornament ball with a face, smug grin`), гости ярмарки (2–3 простых жителя для «жизни» после разморозки).
+
+### T10. Пряничная фабрика (2 экрана) и работники
+- **Фоны:** `bg_factory_hall.png` (`a gingerbread factory hall: conveyor belt, big ovens, a glaze tank with pipes, flour sacks, everything stopped`), `bg_factory_storage.png` (`a flour storage room with a big freezer door, flour spilled on the floor with small paw prints leading to a small window`).
+- **Передний план:** `fg_factory_hall.png` (`a pipe and a stack of trays`), `fg_factory_storage.png` (`flour sacks`).
+- **Анимированное:** `anim_conveyor_belt.png` (полоса ленты, бесшовная по горизонтали), `anim_gingerbread_cookie.png`, `anim_oven_fire.png`.
+- **Персонажи:** Лёха (`young woman, head baker, rolled-up sleeves, flour on her cheeks and apron, a bandana, energetic, a rolling pin`), Коржик (`gingerbread man worker playing with a big valve wheel like a steering wheel`), курица Клава (`bossy hen worker in an apron and headscarf, holding a wrench`), Мармеладыч (`wobbly translucent green jelly-candy man in overalls, trembling`).
+
+### T11. Вокзал и Новогодний экспресс (3 экрана) + пассажиры
+- **Фоны:** `bg_station.png` (`a small fairy-tale railway station platform at night: a turnstile, a steam locomotive with its steam frozen in the air, a decorated passenger train`), `bg_train_corridor.png` (`a cozy vintage sleeper car corridor with compartment doors, warm lamps, red carpet, frozen snowflakes outside the windows`), `bg_train_dining.png` (`a vintage dining car with small tables, lamps, an empty cork board on the wall`).
+- **Крупные планы** (1920×1080): `close_compartment.png` (купе Брюзгина: столик, чашка и **струя чая, застывшая в воздухе**, подушка), `close_clue_board.png` (пустая пробковая доска с булавками и красными нитками).
+- **Анимированное:** `anim_loco_wheel.png` (колесо паровоза, для финала), `anim_steam_puff.png`.
+- **Персонажи (тело + головы):** Брюзгин (`grumpy old gentleman, bushy eyebrows, tweed suit, earplugs, pocket watch chain`), Мадам Самоварова (`a living brass samovar as a fussy conductor lady, little cap, puffing steam, tiny arms with white gloves`), Фифа (`a small mischievous monkey in a tiny hat decorated with shiny trinkets`), Гортензия (`a dramatic opera diva goose, feather boa, pearl necklace`), Пломбир (`a friendly snowman tourist in a panama hat with a camera`), Имбирчик (`a naughty gingerbread boy pretending to sleep standing, one eye peeking`), контролёр (`a walrus ticket inspector in uniform and cap`).
+
+### T12. Света, ворота, сова
+- **Света** (кукла-подруга): `young woman who loves decorating: a tinsel scarf, a bag of Christmas ornaments, a ribbon bow on her wrist, stylish perfectionist`.
+- **Ворота:** `prop_town_gate_closed.png` / `prop_town_gate_open.png` (ставятся на край площади; рисуй в масштабе фона T01).
+- **Сова-сторож:** `a sleepy grumpy owl guard in a little guard's cap and a scarf, sitting on a gate post` + головы neutral/blink/talk/asleep.
+
+### T13. Лес, пещера, Василиса
+- **Василиса — ЭТАЛОН:** `ref_vasilisa_sheet.png`: `a small grey-brown striped tabby cat, yellow-green eyes, a judging sarcastic look, elegant but vulnerable`, виды спереди, 3/4, профиль.
+- **Позы Василисы** (цельные, прозрачный фон): `vasilisa_costume.png` (`in a child-size "evil spirit" costume: ragged black hooded cloak with black tinsel fringe, a cardboard mask with a frowning face and icicle horns, carrying a sack`), `vasilisa_curled_sad.png` (`curled up beside a sack, sad, a single tear`), `vasilisa_crying_happy.png` (`sitting, crying with relief and smiling`), `vasilisa_proud.png` (`standing proudly next to the spitz, for the finale`); `portrait_vasilisa.png`.
+- **Фоны:** `bg_forest.png` (`a dark snowy forest path at night, tall pines, a faint golden star glow lighting the path, calm and beautiful, not scary`), `bg_cave.png` (`a small cozy hidden cave: a blanket nest, scattered cat toys, a sack in the corner, an empty board on the rock, soft blue icy light`).
+- **Предметы пещеры:** `prop_plan_board.png` (доска с планом: 5 рисунков лапкой — костюм, ярмарка во тьме, мешок, кошка прогоняет духа, кошка в короне — **без букв**), `prop_drawing_keeper.png` (детский рисунок: кошка у часов с медалью).
+- **Передний план:** `fg_forest.png` (`dark pine branches at the edges`).
+
+### T14. Финал
+- `bg_square_midnight.png`: площадь T01, `the star on the tree shines, garlands lit, fireworks in the sky, snow falling` — правкой T01, композиция та же.
+- `bg_apartment_end.png`: квартира T06 ночью, **персонажи прямо на картинке**: под ёлкой спят шпиц и Василиса, в террариуме Мудрая улитка (статичный последний кадр).
+- `prop_gift_box_empty.png` (открытая пустая коробка, бант), `prop_gift_box_closed.png`.
+
+### T15. Предметы и улики (иконки 128×128)
+Шаблон: `[STYLE] A single game inventory icon, centered, transparent background, thick ink outline, readable at small size: {ITEM}`.
+`item_sausage` колбаса · `item_tangerine` мандарин · `item_cocoa` термос какао · `item_token` латунный жетон ·
+`item_star` звезда на ёлку · `item_spring` / `item_gear` / `item_hands` пружина / шестерёнка / стрелки Часов ·
+`item_pocket_watch` карманные часы на 11:59 · `item_salt` солонка · `item_earplugs` беруши ·
+`clue_fur` клок полосатой шерсти · `clue_tag` бирка от костюма · `clue_paw` мучной след лапы · `clue_tinsel` нитка чёрной мишуры.
+Остальные предметы добавятся после `QUESTS.md`.
+
+### T16. Интерфейс
+`ui_note.png` (записка «М.»: сложенный листок кремовой бумаги, без текста) · `ui_dialog_frame.png` и `ui_inventory_bar.png`
+(рамки в духе титров старого кино, орнамент, кремовая бумага, середина пустая) · `ui_courier_window.png` (рамка старинного
+бланка телеграммы, праздничная, пустая) · `cursor_*.png` 32×32 (рука, лупа, шестерёнка, облачко речи, стрелка выхода) ·
+`logo_bg.png` (фон для логотипа; надпись «Операция: Новый год» наберём шрифтом в игре — ChatGPT путает буквы).
+
+---
+
+## Часть 6. Чек-лист автора
+
+- [ ] T01 площадь — ЭТАЛОН СТИЛЯ утверждён
+- [ ] T02 Ксюша-эталон · [ ] T03 детали · [ ] T04 головы и позы
+- [ ] T05 шпиц
+- [ ] T06 квартира · [ ] T07 улица, Часовня, Улитка
+- [ ] T08 площадь · [ ] T09 ярмарка · [ ] T10 фабрика · [ ] T11 экспресс
+- [ ] T12 Света, ворота · [ ] T13 лес, пещера, Василиса · [ ] T14 финал
+- [ ] T15 предметы · [ ] T16 интерфейс
+
+**Первым делом проверить T03:** соберётся ли кукла из деталей. Как только детали Ксюши готовы, присылай их, я соберу
+куклу в игре и покажу ходьбу. Если детали не стыкуются, поправим правила §3.3 до того, как рисовать остальных.
+
+---
+
+## Приложение. Куда класть файлы (для автора и кода)
 
 ```
 public/assets/img/
-  backgrounds/   bg_*.webp
-  characters/    ksyusha_*.png, spitz_*.png, vasilisa_*.png, snail_*.png, nika_*.png, …
-  portraits/     <персонаж>.png        (256×256)
+  backgrounds/   bg_*.png, fg_*.png, close_*.png
+  characters/    <персонаж>_*.png   (детали кукол, головы, позы)
+  props/         prop_*.png, anim_*.png
+  portraits/     portrait_*.png     (256×256)
   items/         item_*.png, clue_*.png (128×128)
-  ui/            ui_*.png, cursor_*.png
+  ui/            ui_*.png, cursor_*.png, logo_bg.png
+refs/ (не в игру)  ref_*_sheet.png, *_rig_sheet.png, *_assembled.png — эталоны
 ```
-Пути и ключи подключит код (`public/data/assets.json`) при переходе на v2. До тех пор складывай файлы сюда с этими именами.
+Ключи в `public/data/assets.json` код подключит при переходе на v2.
 
----
-
-## 7. Открытые вопросы
+## Открытые вопросы
 
 | ID | Вопрос | Предложение Claude |
 |---|---|---|
 | AB-1 | Вид сбоку вместо изометрии | Да (§1.3) |
-| AB-2 | Внешность подруг | По роли (§4.3); если есть фото — по фото |
-| AB-3 | Образ Ксюши из 23.11 (шапка с ушками, чёрная шуба, розовый шарф) остаётся? | Да |
-| AB-4 | Замёрзших — оттенком в коде, без отдельных картинок | Да (§1.2) |
+| AB-2 | Анимация куклой из деталей вместо кадров | Да (§3) — проверить на Ксюше первой |
+| AB-3 | Внешность подруг | По роли; если есть фото — по фото |
+| AB-4 | Образ Ксюши 23.11 (шапка с ушками, чёрная шуба, розовый шарф) | Оставить |
