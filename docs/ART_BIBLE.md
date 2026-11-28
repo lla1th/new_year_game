@@ -1,6 +1,6 @@
 # ART BIBLE — рисовка и задание на графику для ChatGPT
 
-> Версия 2.2 (28.11.2026). Заменяет `docs/archive/ART_BIBLE.md` и `docs/archive/ASSET_REQUIREMENTS.md`.
+> Версия 2.3 (28.11.2026). Заменяет `docs/archive/ART_BIBLE.md` и `docs/archive/ASSET_REQUIREMENTS.md`.
 > Статусы: **[APPROVED]** — решил автор; **[PROPOSED]** — предложение Claude.
 > Картинки делает ChatGPT по этому файлу [APPROVED]. Анимирует **код игры** (§3, §4) [PROPOSED].
 > Файл целиком загружается в ChatGPT как техническое задание: часть 0 — инструкция для него.
@@ -13,19 +13,21 @@
 **Цель.** Нарисовать всю графику игры в **одном стиле**, по задачам **T01–T16** (часть 5), **ровно по этой спецификации**.
 
 ### 0.1 Обязательные эталоны
-- **ЭТАЛОН СТИЛЯ И ГЕРОИНИ** — картинка Ксюши `ksyusha_style_ref.png` (её прикладывает автор). Каждая твоя картинка должна
-  выглядеть так, будто её нарисовал тот же художник: та же линия, та же заливка, те же пропорции, та же степень детализации.
-- **ЭТАЛОНЫ ФОНОВ (уровень проработки и композиция)** — скриншоты квестов в `docs/refs/`:
-  `PREVIEW_SCREENSHOT7_493907.png` (копия .avif в PNG), `images.jpg` (Deponia), `4d8bd55d4c61865f_1200xH.jpg`,
-  `darkestville-castle-screenshot-file-c4eb7ea2.jpg.webp` (Darkestville Castle). Бери из них **уровень детализации,
-  насыщенность, кривую сказочную архитектуру, слои глубины и композицию**, но **не копируй** конкретные места, предметы
-  и персонажей этих игр. Наш мир — зимний новогодний городок.
-- Позже к эталонам добавятся листы персонажей и фон площади (помечены «→ ЭТАЛОН» в задачах).
+- **ЭТАЛОНЫ СТИЛЯ (главные)** — скриншоты квестов в `docs/refs/`: `PREVIEW_SCREENSHOT7_493907.png`, `images.jpg`
+  (Deponia), `4d8bd55d4c61865f_1200xH.jpg`, `darkestville-castle-screenshot-file-c4eb7ea2.jpg.webp` (Darkestville Castle).
+  **Вся** графика — и фоны, и персонажи — рисуется в этой манере, **ближе к Deponia**. Бери из них линию, покраску,
+  проработку, пропорции персонажей, слои глубины. **Не копируй** конкретные места, предметы и персонажей этих игр.
+- **ЭТАЛОН ВНЕШНОСТИ КСЮШИ** — `docs/refs/ksyusha_style_ref.png`. Это **только кто она**: волнистые медно-рыжие волосы,
+  шапка с кошачьими ушками, розово-красный шарф, тёмно-коричневый пуховик, широкие серые джинсы, кеды, жемчужный чокер,
+  карие глаза, добрая улыбка. **Стиль этой картинки (плоская «наклейка») не повторять.** Дизайн Ксюши можно
+  дорабатывать под стиль мира, сохраняя узнаваемость (§1.6). [APPROVED 28.11]
+- Позже к эталонам добавятся листы персонажей и фон площади (помечены «→ ЭТАЛОН» в задачах). С этого момента
+  утверждённый лист персонажа главнее `ksyusha_style_ref.png`.
 
 ### 0.2 План работы (строго)
 1. Задачи выполняются **только по порядку**: T01 → T02 → … → T16. Ничего не пропускай, не меняй порядок, не делай
    несколько задач сразу.
-2. Внутри задачи рисуй **по одной картинке**. Промпт каждой картинки = пара **[CHAR]** или **[BG]** (§1.3–1.4) + текст задачи.
+2. Внутри задачи рисуй **по одной картинке**. Промпт каждой картинки = набор **[CHAR]** или **[BG]** (§1.3–1.4) + текст задачи.
 3. После каждой картинки пройди **самопроверку** (§0.3). Хоть один пункт не выполнен → переделай, прежде чем идти дальше.
 4. Когда все картинки задачи готовы, отчитайся **в формате §0.4** и **сразу начинай следующую задачу**.
 5. Если автор пишет «переделай …», выполни это **до** продолжения.
@@ -34,7 +36,7 @@
 7. **Не меняй дизайн** уже утверждённых персонажей: одежда, цвета, причёска, пропорции — как на эталоне, всегда.
 
 ### 0.3 Самопроверка каждой картинки (все пункты — «да»)
-- [ ] Стиль совпадает с эталоном: персонажи — чистый толстый контур, плоские цвета, одна жёсткая тень; фоны — расписаны, с мягкими тенями, как эталоны фонов.
+- [ ] Стиль как у эталонов-скриншотов: живая тушевая линия, расписанные мягкие тени, общий ночной свет; персонаж нарисован той же рукой, что фон.
 - [ ] Нет текста, букв, цифр (кроме циферблата там, где это сказано), подписей, логотипов, водяных знаков.
 - [ ] Персонаж / деталь / предмет — на **прозрачном** фоне (или ровный светло-серый, если прозрачность недоступна).
 - [ ] На фоне сцены **нет персонажей** и нет предметов, которые в задаче вынесены отдельно.
@@ -70,20 +72,20 @@
 
 ## Часть 1. Стиль — спецификация
 
-### 1.1 Суть [APPROVED 28.11: стиль эталонной картинки автора `docs/refs/ksyusha_style_ref.png`]
-Современный **2D-мультяшный стиль, как наклейка или иллюстрация к детской книжке**: чистая векторная линия, плоские
-цвета, большие выразительные глаза, тёплые уютные цвета. Заменяет прежний ориентир «мультфильмы 1930-х».
+### 1.1 Суть [APPROVED 28.11: «больше как в Deponia», персонаж — часть мира, но выделяется видом]
+**Один стиль на всё: расписанный вручную европейский мультяшный квест, ближе к Deponia.** Персонажи и фоны нарисованы
+одним художником, одной линией и одной покраской, поэтому персонаж выглядит **частью мира**, а не наклейкой поверх.
+Выделяется он **силуэтом, цветом и контрастом**, а не другим стилем рисования.
 
 | Параметр | Как должно быть |
 |---|---|
-| **Контур** | Ровный, чистый, **толстый, одинаковой толщины**, тёмно-коричневый почти чёрный (`#1E0F08`); скруглённые концы; внутренние линии тоньше внешнего контура |
-| **Заливка** | **Плоские цвета**. Тень — **один** тон темнее, **жёсткая граница** (cel shading). Блики — редкие белые штрихи (в волосах, глазах). Без градиентов и текстур |
-| **Пропорции людей** | Голова ≈ 1/4.5 роста (с шапкой), крупные глаза, маленький нос, улыбка; тело упрощённое, но не «резиновое» |
-| **Лица** | Большие тёмно-карие глаза с 1–2 бликами, выразительные брови, ресницы-штрихи, розовые щёки-пятна |
-| **Звери и жители** | Тот же стиль: простые округлые формы, большие глаза, тот же контур. Милые, смешные, не страшные |
-| **Детализация** | Средняя: складки одежды 2–3 линиями, волосы — крупными прядями с парой бликов. Мелочи не прорисовываем |
-| **Фоны** | Как в Deponia и Darkestville (эталоны фонов, §0.1): **расписаны вручную**, тёмный контур тоньше, чем у персонажей, **мягкие объёмные тени и плавные переходы света разрешены**, лёгкая фактура краски, много уютных деталей, кривая «пряничная» архитектура, 3–4 плана глубины (передний план, основа, дальний план, небо). Цвета чуть приглушённее и темнее персонажей, чтобы персонажи читались. Уютная зимняя ночь, тёплые окна [APPROVED 28.11: референсы автора] |
-| **Персонажи на фоне** | Плоские «наклейки» по эталону Ксюши поверх расписанного фона — так же, как в эталонных играх. Рост Ксюши ≈ 1/3 высоты экрана |
+| **Контур** | Тёмный тушевой (`#1E0F08`), **живой, с переменной толщиной**: толще на внешнем силуэте и в тенях, тоньше внутри. У персонажей контур чуть толще, чем у фона |
+| **Покраска** | **Расписано**: мягкие объёмные тени в 2–3 тона с плавным переходом, лёгкая фактура кисти, тёплые блики. Как у персонажей и фонов Deponia |
+| **Свет** | Общий для всего мира: ночь, холодный синий заполняющий свет + тёплый янтарный от окон и фонарей. На персонажах **основной свет сверху-спереди** (не сбоку: персонажей будут зеркалить), плюс тёплый контровой свет (rim light) по краю силуэта |
+| **Пропорции людей** | Мультяшные, вытянутые, как в Deponia: голова ≈ 1/5–1/6 роста, длинные ноги, выразительные кисти и стопы, утрированные, но симпатичные черты. Не чиби, не аниме |
+| **Лица** | Выразительные: большие глаза с бликами, подвижные брови, крупная мимика. Эмоции читаются издалека |
+| **Звери и жители** | Тот же стиль: характерные, смешные, утрированные силуэты (длинные, круглые, кривые), не страшные |
+| **Фоны** | Много уютных деталей, кривая «пряничная» архитектура, 3–4 плана глубины (передний план, основа, дальний план, небо). Цвета **чуть приглушённее и темнее**, чем на персонажах |
 | **Настроение** | Уютно, смешно, сказочно, никогда не жутко [APPROVED] |
 
 ### 1.2 Камера и композиция [PROPOSED]
@@ -92,45 +94,52 @@
 - Нижние ~15% кадра — без важных деталей (там интерфейс).
 - На фоне **нет персонажей** и **нет предметов, которые берут или которые двигаются**: их рисуем отдельно (часть 4).
 
-### 1.3 Два стиля: персонажи и фоны
-В каждый промпт вставляется **пара блоков**: STYLE + AVOID. Какую пару брать:
-- **[CHAR]** = `STYLE_CHAR` + `AVOID_CHAR` — персонажи, детали кукол, головы, портреты, иконки предметов, интерфейс.
-- **[BG]** = `STYLE_BG` + `AVOID_BG` — фоны, слои переднего плана, крупные планы, анимированные предметы сцены (`anim_*`, `prop_*`).
+### 1.3 STYLE — вставлять в начало каждого промпта
+Стиль один, но блоков два: общий (**STYLE**) и добавка по типу картинки (**CHAR** или **BG**).
+- **[CHAR]** = `STYLE` + `CHAR` + `AVOID` + `AVOID_CHAR` — персонажи, детали кукол, головы, портреты, иконки предметов, интерфейс.
+- **[BG]** = `STYLE` + `BG` + `AVOID` + `AVOID_BG` — фоны, передний план, крупные планы, предметы сцены (`anim_*`, `prop_*`).
 
 ```
-STYLE_CHAR: clean modern 2D cartoon illustration, like a high-quality sticker or children's picture book.
-Bold uniform dark-brown outlines (#1E0F08) with rounded ends, thinner inner lines. Flat colors with ONE hard-edged
-cel-shadow tone, a few small white highlights. Big expressive eyes with highlights, rosy cheek spots, friendly
-rounded shapes, simplified anatomy (head about 1/4.5 of the body height for humans). Cozy, warm, funny fairy-tale
-winter mood. Exactly match the line, coloring and proportions of the attached character reference image.
-```
-
-```
-STYLE_BG: hand-painted 2D point-and-click adventure game background, richly detailed like classic European
-cartoon adventure games: dark ink outlines (thinner than character outlines), soft painted shading and smooth light
-transitions, subtle brush texture, warm saturated but slightly muted colors so cartoon characters stand out on top.
-Whimsical crooked fairy-tale architecture with bulging rounded shapes, lots of cozy small details (garlands, lanterns,
-signs without text, snow caps), clear depth layers: foreground framing objects, main walkable area, background,
-sky. Cozy, magical, funny winter night in a small New Year town. Match the rendering level and composition feel of
-the attached background reference screenshots, but create an original place.
-```
-
-### 1.4 AVOID — вставлять после своего STYLE
-```
-AVOID_CHAR: photorealism, 3D render, CGI, anime / manga style, chibi with a giant head, realistic anatomy, painterly or
-watercolor texture, gradients, airbrush, glow effects, film grain, noise, paper texture, sketchy or wobbly lines,
-thin or varying outline width, black-and-white, sepia, 1930s rubber hose style, horror, creepy or scary elements,
-dark gritty mood, extra fingers or limbs, deformed hands, text, letters, numbers, captions, speech bubbles, logos,
-signatures, watermarks, frames or borders, cast shadows under transparent characters, multiple characters when one
-is asked, background scenery behind isolated characters or parts, changing the character's outfit, hairstyle or colors.
+STYLE: hand-painted 2D European cartoon point-and-click adventure game art, very close to the look of the attached
+reference screenshots. Lively dark ink outlines with varying line weight, soft painted shading in 2-3 tones with
+smooth transitions, subtle brush texture, warm saturated colors. Night lighting shared by the whole world: cool blue
+ambient light plus warm amber light from windows and lanterns. Cozy, magical, funny winter night in a small
+New Year fairy-tale town. Original designs only.
 ```
 
 ```
-AVOID_BG: photorealism, 3D render, CGI, anime style, flat vector style without shading, empty or plain scenes,
-people or animals or any characters, copying places or objects from existing games, horror, creepy or scary elements,
-gloomy gritty mood, dirt and decay, extreme fisheye distortion, isometric view, top-down view, text, letters,
-numbers (except clock faces when asked), readable signs, logos, watermarks, frames or borders, important details in
-the bottom 15% of the image, blocking the walkable floor with objects.
+CHAR: a cartoon character drawn by the same artist as the background references, so it belongs to that world:
+same ink line, same painted shading, same lighting. Elongated cartoon proportions (head about 1/5 of the height),
+expressive big eyes, exaggerated but likable features, strong readable silhouette. Main light from the top-front,
+a warm rim light on the edges. The character stands out from the background by silhouette, saturated signature
+colors and value contrast, not by a different drawing style. Transparent background, no ground shadow.
+```
+
+```
+BG: point-and-click adventure game background, side view with slight perspective, landscape 3:2, no characters.
+Whimsical crooked fairy-tale architecture with bulging rounded shapes, lots of cozy small details (garlands,
+lanterns, signs without text, snow caps), clear depth layers: foreground framing objects, main walkable floor in the
+lower 40%, background, sky. Slightly more muted and darker than the characters so they stand out on top.
+```
+
+### 1.4 AVOID — вставлять после STYLE
+```
+AVOID: photorealism, 3D render, CGI, anime / manga style, flat vector or sticker look, children's picture-book
+flatness, copying places, objects or characters from existing games, horror, creepy or scary elements, gloomy
+gritty mood, text, letters, numbers (except clock faces when asked), readable signs, logos, captions, speech bubbles,
+signatures, watermarks, frames or borders.
+```
+
+```
+AVOID_CHAR: chibi with a giant head, realistic anatomy, uniform sticker-like outline, white outline around the
+character, flat colors without shading, light coming from the side, extra fingers or limbs, deformed hands,
+cast shadows under the character, background scenery behind isolated characters or parts, multiple characters when
+one is asked, changing an approved character's outfit, hairstyle or colors.
+```
+
+```
+AVOID_BG: people, animals or any characters, empty or plain scenes, extreme fisheye distortion, isometric view,
+top-down view, important details in the bottom 15% of the image, blocking the walkable floor with objects.
 ```
 
 **Чего ещё нельзя (на русском — для самопроверки):**
@@ -142,7 +151,7 @@ the bottom 15% of the image, blocking the walkable floor with objects.
 - ❌ Обрезать персонажа или деталь краем картинки: вокруг всегда пустое поле.
 - ❌ Делать «страшно»: даже тёмный лес и пещера — уютные и красивые.
 
-### 1.5 Палитры [Ксюша — по эталону; остальное PROPOSED]
+### 1.5 Палитры [Ксюша — по эталону внешности, оттенки можно подстроить под мир; остальное PROPOSED]
 
 **Ксюша** (сняты с эталона, приблизительно):
 
@@ -160,6 +169,34 @@ the bottom 15% of the image, blocking the walkable floor with objects.
 хвоя `#2F6B4F` · золото `#D4A537` · снег `#F3E9D2` · иней `#BFE3F2`.
 
 ---
+
+### 1.6 Как персонаж становится частью мира, но выделяется (как в Deponia) [PROPOSED]
+
+**Частью мира его делает общее:**
+1. **Одна рука:** у персонажа та же тушевая линия и та же покраска, что у фона. Никаких «наклеек» и белой обводки.
+2. **Один свет:** холодный синий заполняющий + тёплый янтарный; на персонаже тёплый контровой свет, будто от окон.
+3. **Общая палитра:** цвета персонажа взяты из палитры мира, только **насыщеннее**.
+4. **Масштаб:** Ксюша ≈ 1/3 высоты экрана, жители — по росту относительно неё; двери и окна на фонах под этот масштаб.
+5. **Код дотягивает остальное:** мягкая тень-эллипс под ногами, лёгкое тонирование персонажа под свет сцены (теплее
+   у костра, синее в лесу), один и тот же лёгкий фильтр зерна на всём кадре.
+
+**Выделяет его своё:**
+1. **Силуэт:** у каждого героя узнаваемая форма даже чёрным пятном (у Ксюши — шапка с ушками, грива волос, шарф с бахромой).
+2. **Фирменные цвета**, которых мало на фоне: у Ксюши медно-рыжий + розово-красный; на фонах эти цвета не
+   использовать крупными пятнами.
+3. **Контраст по светлоте:** фон держит средние тона, у персонажа самые светлые блики и самые тёмные тени кадра.
+4. **Чистая зона за дорожкой:** там, где ходят персонажи, фон спокойнее и с меньшим числом мелких деталей; насыщенные
+   детали — по краям и на переднем плане.
+
+### 1.7 Ксюша: что сохраняем, что можно менять [APPROVED 28.11: дизайн не окончательный, можно доработать под стиль]
+
+| Обязательно сохранить (узнаваемость) | Можно менять под стиль мира |
+|---|---|
+| Длинные волнистые медно-рыжие волосы | Пропорции (вытянуть под Deponia), форму головы, рисунок глаз |
+| Шапка с кошачьими ушками | Фактуру и крой пуховика, длину шарфа, складки |
+| Розово-красный шарф с бахромой | Детали: значки, варежки, сумка через плечо |
+| Тёмно-коричневый пуховик, широкие серые джинсы, светлые кеды | Оттенки в пределах палитры мира |
+| Жемчужный чокер, карие глаза, добрая ироничная улыбка | Позу, мимику, «характерность» силуэта |
 
 ## Часть 2. Технические требования
 
@@ -196,7 +233,7 @@ ChatGPT рисует персонажа **по деталям**: голова, �
 Движок это поддерживает (Phaser 4: контейнеры, точка вращения у каждой детали, плавные переходы, проверено по документации).
 
 ### 3.3 Правила рисования деталей (для ChatGPT)
-1. Вид **3/4 справа**, все детали одного персонажа в **одном масштабе**.
+1. Вид **3/4 справа**, все детали одного персонажа в **одном масштабе**. Свет **сверху-спереди** (деталь будут зеркалить, боковой свет выдаст это).
 2. Каждая деталь — **отдельно, с большим промежутком** от других, на прозрачном фоне.
 3. **Конечности рисуются висящими строго вертикально вниз**, сустав-крепление — **сверху по центру**
    (плечо у плеча, локоть у предплечья, бедро у бедра, колено у голени). Голова — шея **снизу по центру**.
@@ -250,6 +287,8 @@ ChatGPT рисует персонажа **по деталям**: голова, �
 - **ChatGPT рисует, код двигает:** предметы, которые меняют форму или вращаются: карусель (лошадка отдельно),
   маятник, шестерёнки, конвейер (лента и пряники отдельно), флажки, флюгер, колёса паровоза.
 - **Жители:** кукла «тело + голова», дышат, моргают, оглядываются, болтают между собой.
+- **Вписывание персонажей в сцену (код):** мягкая тень-эллипс под ногами; тонирование куклы под свет сцены (у костра
+  теплее, в лесу синее, у окна — тёплый край); общий лёгкий фильтр зерна поверх всего кадра. [PROPOSED]
 
 ### 4.3 Правило «остановленного времени» для анимации [PROPOSED]
 - **Замёрзшее** (люди-статуи, снег, дым, гирлянды до разморозки) — неподвижно, но слегка **искрится инеем**: мир красивый, а не мёртвый.
@@ -263,9 +302,9 @@ ChatGPT рисует персонажа **по деталям**: голова, �
 
 ## Часть 5. Задачи для ChatGPT (по порядку)
 
-Шаблоны промптов. `[BG]` = STYLE_BG + AVOID_BG, `[CHAR]` = STYLE_CHAR + AVOID_CHAR (§1.3–1.4). Ниже `[STYLE]`
-в шаблонах **фона, переднего плана и анимированного предмета** означает `[BG]`, во **всех остальных** — `[CHAR]`.
-К фонам прикладывай эталоны фонов (§0.1) и, начиная с T02, фон площади T01; к персонажам — эталон Ксюши и листы персонажей.
+Шаблоны промптов. `[BG]` и `[CHAR]` — наборы блоков из §1.3–1.4. Ниже `[STYLE]` в шаблонах **фона, переднего
+плана и анимированного предмета** означает `[BG]`, во **всех остальных** — `[CHAR]`.
+К каждой картинке прикладывай эталоны стиля (скриншоты); к фонам с T02 — ещё фон площади T01; к персонажам — их утверждённые листы.
 - **Фон:** `[STYLE] Side-view point-and-click adventure game background, slight perspective, landscape 3:2, no characters, walkable floor in the lower 40%, important details in the vertical middle. Time has stopped at 23:59 on New Year's Eve: snowflakes hang still in the air. {SCENE}`
 - **Передний план:** `[STYLE] The foreground layer for the attached background, same composition and size, transparent background. Only these near objects, drawn exactly in place: {OBJECTS}.`
 - **Анимированный предмет:** `[STYLE] A single object for animation, transparent background, same style as the attached background, drawn separately: {OBJECT}.`
@@ -275,13 +314,18 @@ ChatGPT рисует персонажа **по деталям**: голова, �
 ### T01. Тест стиля — площадь → ЭТАЛОН СТИЛЯ
 - **Файл:** `bg_square.png`
 - **Промпт:** фон + `{SCENE}` = `A small fairy-tale winter town square: a huge decorated Christmas tree in the center WITHOUT a star on top, cozy crooked little shops with warm glowing windows, unlit garlands, a clock tower in the background with the clock showing 11:59, snowy cobblestone floor.`
-- **Проверка:** уютно, не мрачно; на ёлке нет звезды; пол свободен; проработка и глубина как у эталонов фонов (§0.1), но место своё, зимнее; если поставить на фон эталон Ксюши — она смотрится естественно и читается.
+- **Проверка:** уютно, не мрачно; на ёлке нет звезды; пол свободен; проработка и глубина как у эталонов фонов (§0.1), но место своё, зимнее; фон выглядит как кадр из эталонных игр, но зимний и свой.
 - Автор утверждает → это **ЭТАЛОН СТИЛЯ** для всех следующих картинок.
 
-### T02. Ксюша — лист персонажа → ЭТАЛОН
-- **Файл:** `ref_ksyusha_sheet.png`. Обязательно приложить `ksyusha_style_ref.png`.
-- **Промпт:** `[STYLE] Character model sheet of the young woman from the attached reference image, the same design exactly, full body, three views side by side: front, 3/4 right, right profile, plain light grey background. Long wavy copper-red hair with lighter strands, big dark-brown eyes, rosy cheeks, friendly open smile, small earrings, pearl choker. Dark-brown knitted beanie with cat ears, pink-red knitted scarf with fringe, short dark-brown puffer jacket with ribbed cuffs and hem over a white top, wide grey jeans with rolled-up cuffs, cream chunky sneakers.` [APPROVED: внешность по эталону 28.11]
-- **Проверка:** во всех трёх ракурсах одна и та же девушка с эталона; одежда и цвета как в §1.5.
+### T02. Ксюша в стиле мира — лист персонажа → ЭТАЛОН
+- **Файл:** `ref_ksyusha_sheet.png`. Приложи: эталоны стиля (скриншоты), эталон внешности `ksyusha_style_ref.png`, фон площади T01.
+- **Задача:** **перерисовать Ксюшу в стиле мира**, как героиню этой игры: сохранить всё из левой колонки §1.7, остальное
+  можно доработать.
+- **Промпт:** `[CHAR] Character model sheet of the heroine of this game, redesigned in the style of the attached adventure game screenshots, keeping her identity from the attached character reference: long wavy copper-red hair, dark-brown knitted beanie with cat ears, pink-red knitted scarf with fringe, short dark-brown puffer jacket over a white top, wide grey jeans with rolled cuffs, light sneakers, pearl choker, warm brown eyes, kind ironic smile. Full body, three views side by side: front, 3/4 right, right profile. Same character in every view.`
+- Затем **проверка вписанности:** `[CHAR] The same heroine standing on the attached town square background, 3/4 right, natural scale (about 1/3 of the image height)` — только для оценки, в игру не идёт.
+- **Проверка:** узнаётся Ксюша с эталона; нарисована той же рукой, что фон; стоя на площади, выглядит частью мира
+  и при этом сразу находится глазом.
+- Автор утверждает → лист становится **главным эталоном Ксюши**.
 
 ### T03. Ксюша — три куклы: бок, анфас, спина
 Детали каждой куклы — по правилам §3.3. Делай **три отдельных листа**, по одному на направление (§3.5).
