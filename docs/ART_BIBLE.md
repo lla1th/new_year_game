@@ -342,11 +342,17 @@ ChatGPT рисует персонажа **по деталям**: голова, �
 
 ### T15. Предметы и улики (иконки 128×128)
 Шаблон: `[STYLE] A single game inventory icon, centered, transparent background, thick ink outline, readable at small size: {ITEM}`.
-`item_sausage` колбаса · `item_tangerine` мандарин · `item_cocoa` термос какао · `item_token` латунный жетон ·
-`item_star` звезда на ёлку · `item_spring` / `item_gear` / `item_hands` пружина / шестерёнка / стрелки Часов ·
-`item_pocket_watch` карманные часы на 11:59 · `item_salt` солонка · `item_earplugs` беруши ·
-`clue_fur` клок полосатой шерсти · `clue_tag` бирка от костюма · `clue_paw` мучной след лапы · `clue_tinsel` нитка чёрной мишуры.
-Остальные предметы добавятся после `QUESTS.md`.
+Полный список — `QUESTS.md` §4:
+`item_tangerine` мандарин · `item_sausage` колбаса · `item_loupe` лупа часовщика · `item_bulb` стеклянная лампочка-предохранитель ·
+`item_shovel` лопата для снега · `item_hook` крюк-багор · `item_cocoa` термос какао · `item_sleigh_key` ключ от саней (с брелоком-колокольчиком) ·
+`item_wheel` маленький руль от саней · `item_valve` вентиль-колесо · `item_storage_key` большой ключ от склада ·
+`item_sugar` кусочек сахара · `item_gingerbread` пряник · `item_token` латунный жетон · `item_star` звезда на ёлку ·
+`item_spring` / `item_gear` / `item_hands` пружина / шестерёнка / стрелки Часов.
+**Иконки улик для Блокнота:** `clue_fur` клок полосатой шерсти · `clue_tag` бирка от костюма (без текста) · `clue_paw` мучной след лапы ·
+`clue_tinsel` нитка чёрной мишуры · `clue_witnesses` силуэты маленькой и высокой фигуры · `clue_cave` пещера на детском рисунке ·
+`clue_tea` струя чая в воздухе · `clue_snowflake` снежинка на ресницах · `clue_watch` карманные часы на 11:59 · `clue_salt` солонка ·
+`clue_earplugs` беруши · `clue_cracker` целая хлопушка · `clue_boots` ботинки.
+
 
 ### T16. Интерфейс
 `ui_note.png` (записка «М.»: сложенный листок кремовой бумаги, без текста) · `ui_dialog_frame.png` и `ui_inventory_bar.png`
