@@ -46,7 +46,16 @@
 Перехожу к Tyy.
 ```
 
-### 0.5 Файлы и лимиты
+### 0.5 Доступ к репозиторию
+Если у тебя есть доступ к репозиторию игры, **сначала изучи** (только читать, ничего не менять):
+- `docs/ART_BIBLE.md` — этот файл, главное задание;
+- `docs/refs/ksyusha_style_ref.png` — эталон стиля и героини;
+- для понимания мира и персонажей: `docs/VISION.md`, `docs/CHARACTERS.md`, `docs/WORLD_MAP.md`.
+
+Задание берёшь **только из этого файла**. Остальные документы — для контекста; если они в чём-то расходятся с этим
+файлом, прав этот файл. Папку `docs/archive/` не читай: там устаревшая концепция.
+
+### 0.6 Файлы и лимиты
 - Если умеешь работать с файлами (Python), **нарезай листы деталей на отдельные PNG с прозрачным фоном** и отдавай их
   с именами из задачи. Не умеешь — отдай лист целиком, автор нарежет сам.
 - **Для автора:** у ChatGPT есть лимит картинок, поэтому работа займёт несколько чатов. В новом чате загрузи этот файл
@@ -179,7 +188,20 @@ ChatGPT рисует персонажа **по деталям**: голова, �
 | **Жители и пассажиры** | тело без головы + голова | нейтральная, моргает, говорит |
 | **Василиса** | цельная картинка в каждой позе (в кадре мало, анимации не нужно) | — |
 
-Шаги вглубь кадра: кукла идёт боком, а код уменьшает её по мере удаления. Вид со спины — одна статичная поза у дверей. [PROPOSED]
+### 3.5 Направления и головы [PROPOSED]
+Во время ходьбы голова **не меняет рисунок**: код только покачивает её и чуть наклоняет в такт шагу, а волосы
+запаздывают. Другой рисунок головы нужен только для **другого направления**:
+
+| Направление | Чем рисуем | Для кого |
+|---|---|---|
+| Вправо (3/4) | кукла «бок» — основная, ~80% движения | все куклы |
+| Влево | та же кукла, **зеркально** (код) | все куклы |
+| От камеры (вглубь кадра) | кукла «спина»: свой затылок, спина, ноги сзади | только Ксюша |
+| На камеру | кукла «анфас»: своя голова анфас, туловище спереди | только Ксюша (и шпиц — одна поза анфас) |
+
+Код выбирает куклу по направлению шага (как сейчас для четырёх направлений), а при движении вглубь ещё и уменьшает её.
+Эмоции (моргает, говорит, «хихик», удивлена) рисуем **только для бока и анфаса**: со спины лица не видно.
+
 
 ---
 
@@ -233,17 +255,28 @@ ChatGPT рисует персонажа **по деталям**: голова, �
 - **Промпт:** `[STYLE] Character model sheet of the young woman from the attached reference image, the same design exactly, full body, three views side by side: front, 3/4 right, right profile, plain light grey background. Long wavy copper-red hair with lighter strands, big dark-brown eyes, rosy cheeks, friendly open smile, small earrings, pearl choker. Dark-brown knitted beanie with cat ears, pink-red knitted scarf with fringe, short dark-brown puffer jacket with ribbed cuffs and hem over a white top, wide grey jeans with rolled-up cuffs, cream chunky sneakers.` [APPROVED: внешность по эталону 28.11]
 - **Проверка:** во всех трёх ракурсах одна и та же девушка с эталона; одежда и цвета как в §1.5.
 
-### T03. Ксюша — детали куклы
-- **Файлы:** `ksyusha_rig_sheet.png` (лист) → нарезка: `ksyusha_head.png`, `ksyusha_hair_back.png`, `ksyusha_torso.png`,
-  `ksyusha_scarf_tail.png`, `ksyusha_upper_arm.png`, `ksyusha_forearm.png`, `ksyusha_thigh.png`, `ksyusha_shin.png`,
-  `ksyusha_assembled.png`
-- **Промпт:** шаблон «кукла», `{CHARACTER}` = `the heroine from the attached model sheet and style reference`, `{PARTS}` = `head with hat and face (without the back hair), back hair, torso in the dark-brown puffer jacket with the scarf knot, the loose scarf tail, upper arm in a coat sleeve, forearm with hand, thigh in jeans, shin with white sneaker`.
-- **Проверка:** §3.3, все пункты; собранная похожа на эталон T02.
+### T03. Ксюша — три куклы: бок, анфас, спина
+Детали каждой куклы — по правилам §3.3. Делай **три отдельных листа**, по одному на направление (§3.5).
+- **Бок (3/4 вправо):** `ksyusha_side_rig_sheet.png` → `ksyusha_side_head.png`, `ksyusha_side_hair_back.png`,
+  `ksyusha_side_torso.png`, `ksyusha_side_scarf_tail.png`, `ksyusha_side_upper_arm.png`, `ksyusha_side_forearm.png`,
+  `ksyusha_side_thigh.png`, `ksyusha_side_shin.png`, `ksyusha_side_assembled.png`.
+  `{PARTS}` = `head with hat and face (without the back hair), back hair, torso in the dark-brown puffer jacket with the scarf knot, the loose scarf tail, upper arm in a jacket sleeve, forearm with hand, thigh in wide grey jeans, shin with rolled cuff and cream sneaker`.
+- **Анфас (на камеру):** `ksyusha_front_rig_sheet.png` → `ksyusha_front_head.png`, `ksyusha_front_hair_back.png`,
+  `ksyusha_front_torso.png`, `ksyusha_front_upper_arm.png`, `ksyusha_front_forearm.png`, `ksyusha_front_thigh.png`,
+  `ksyusha_front_shin.png`, `ksyusha_front_assembled.png`. Ракурс — **анфас**, как на эталоне.
+- **Спина (от камеры):** `ksyusha_back_rig_sheet.png` → `ksyusha_back_head.png` (затылок, шапка с ушками, волосы),
+  `ksyusha_back_torso.png`, `ksyusha_back_upper_arm.png`, `ksyusha_back_forearm.png`, `ksyusha_back_thigh.png`,
+  `ksyusha_back_shin.png`, `ksyusha_back_assembled.png`. Ракурс — **строго со спины**.
+- **Промпт:** шаблон «кукла», `{CHARACTER}` = `the heroine from the attached model sheet and style reference`, ракурс — как
+  указано выше (в шаблоне замени `3/4 view facing right` на `front view` / `back view`).
+- **Проверка:** §3.3, все пункты; три собранные куклы — одна и та же девушка с эталона; одинаковый масштаб у всех трёх.
 
-### T04. Ксюша — головы-эмоции и позы
-- **Файлы:** `ksyusha_head_blink.png`, `ksyusha_head_talk.png`, `ksyusha_head_hihik.png`, `ksyusha_head_surprised.png`;
-  позы целиком: `ksyusha_pose_back.png` (со спины, у дверей), `ksyusha_pose_use.png` (тянется рукой взять предмет).
-- **Промпт:** шаблон «головы»: `eyes closed (blink)`, `mouth open mid-word (talking)`, `giggling with eyes squinted (hihik)`, `surprised, eyebrows up`. Позы: `[STYLE] The heroine from the attached sheet, full body, transparent background, feet at the bottom center: {seen from behind, 3/4 back view | reaching forward with one hand to pick something up}`.
+### T04. Ксюша — головы-эмоции, позы, портрет
+- **Бок:** `ksyusha_side_head_blink.png`, `ksyusha_side_head_talk.png`, `ksyusha_side_head_hihik.png`, `ksyusha_side_head_surprised.png`.
+- **Анфас:** `ksyusha_front_head_blink.png`, `ksyusha_front_head_talk.png`, `ksyusha_front_head_hihik.png`, `ksyusha_front_head_surprised.png`.
+- **Промпт:** шаблон «головы», ракурс как у головы из T03: `eyes closed (blink)`, `mouth open mid-word (talking)`, `giggling with eyes squinted (hihik)`, `surprised, eyebrows up`.
+  Голова должна **точно совпадать** по размеру и положению шеи с головой из T03, меняется только лицо.
+- **Поза целиком:** `ksyusha_pose_use.png`: `[STYLE] The heroine from the attached sheet, full body, 3/4 right, transparent background, feet at the bottom center, reaching forward with one hand to pick something up`.
 - **Портрет:** `portrait_ksyusha.png` 256×256, голова и плечи, лёгкая улыбка.
 
 ### T05. Шпиц → ЭТАЛОН + кукла
@@ -326,7 +359,7 @@ ChatGPT рисует персонажа **по деталям**: голова, �
 ## Часть 6. Чек-лист автора
 
 - [ ] T01 площадь — ЭТАЛОН СТИЛЯ утверждён
-- [ ] T02 Ксюша-эталон · [ ] T03 детали · [ ] T04 головы и позы
+- [ ] T02 Ксюша-эталон · [ ] T03 три куклы (бок, анфас, спина) · [ ] T04 головы и позы
 - [ ] T05 шпиц
 - [ ] T06 квартира · [ ] T07 улица, Часовня, Улитка
 - [ ] T08 площадь · [ ] T09 ярмарка · [ ] T10 фабрика · [ ] T11 экспресс
