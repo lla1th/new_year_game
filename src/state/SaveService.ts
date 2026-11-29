@@ -1,4 +1,4 @@
-import { ALL_ITEM_IDS, FLAG_IDS, type LevelId } from '../game/data/types';
+import { ALL_CLUE_IDS, ALL_ITEM_IDS, ALL_NOTE_IDS, DISTRICT_ORDER, FLAG_IDS } from '../game/data/types';
 import type { SaveData } from './GameStateModel';
 
 export const SAVE_KEY = 'onye-save-v1';
@@ -7,7 +7,6 @@ export const SETTINGS_KEY = 'onye-settings-v1';
 export interface Settings { musicVolume: number; sfxVolume: number; textSpeed: 'slow' | 'normal' | 'fast'; fullscreen: boolean }
 export const DEFAULT_SETTINGS: Settings = { musicVolume: 70, sfxVolume: 80, textSpeed: 'normal', fullscreen: false };
 
-const LEVEL_IDS: readonly LevelId[] = ['L01', 'L02', 'L03', 'L04', 'L05', 'L06', 'L07', 'L08'];
 const PART_IDS = ['PART_SPRING', 'PART_GEAR', 'PART_HANDS'];
 
 function defaultStorage(): Storage | undefined {
@@ -42,12 +41,14 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 }
 
 function isSaveData(v: unknown): v is SaveData {
-    if (!isRecord(v) || v.version !== 2) return false;
-    if (typeof v.levelId !== 'string' || !(LEVEL_IDS as readonly string[]).includes(v.levelId)) return false;
+    if (!isRecord(v) || v.version !== 3) return false;
+    if (typeof v.levelId !== 'string' || !(DISTRICT_ORDER as readonly string[]).includes(v.levelId)) return false;
     if (v.screenId !== null && typeof v.screenId !== 'string') return false;
     if (!isRecord(v.flags) || !Object.entries(v.flags).every(([k, b]) => (FLAG_IDS as readonly string[]).includes(k) && typeof b === 'boolean')) return false;
     if (!Array.isArray(v.inventory) || !v.inventory.every(i => (ALL_ITEM_IDS as readonly unknown[]).includes(i))) return false;
     if (!Array.isArray(v.parts) || !v.parts.every(p => PART_IDS.includes(p as string))) return false;
+    if (!Array.isArray(v.clues) || !v.clues.every(c => (ALL_CLUE_IDS as readonly unknown[]).includes(c))) return false;
+    if (!Array.isArray(v.notes) || !v.notes.every(n => (ALL_NOTE_IDS as readonly unknown[]).includes(n))) return false;
     if (v.spitzName !== null && v.spitzName !== 1 && v.spitzName !== 2) return false;
     if (!Array.isArray(v.talksSeen) || !v.talksSeen.every(k => typeof k === 'string')) return false;
     return typeof v.completed === 'boolean' && typeof v.savedAt === 'string';
@@ -57,7 +58,7 @@ export function saveGame(d: SaveData, storage: Storage | undefined = defaultStor
     write(storage, SAVE_KEY, d);
 }
 
-/** null: no save, corrupted, or version !== 2 (v1 отбрасывается: уровни переделаны). */
+/** null: no save, corrupted, or version !== 3 (сохранения v1 отбрасываются: игра пересобрана в районы). */
 export function loadGame(storage: Storage | undefined = defaultStorage()): SaveData | null {
     const v = read(storage, SAVE_KEY);
     return isSaveData(v) ? v : null;

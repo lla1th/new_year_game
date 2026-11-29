@@ -18,8 +18,8 @@ function fakeStorage(): Storage {
 
 describe('SaveService', () => {
   const s = new GameStateModel();
-  s.addItem('ITEM_MANDARIN');
-  s.setFlag('L01_SPITZ_FREED');
+  s.addItem('ITEM_TANGERINE');
+  s.setFlag('HOME_SPITZ_FREED');
   const d = s.toSaveData(new Date('2026-12-31T20:00:00Z'));
 
   test('save / load / corrupted / wrong version', () => {
@@ -29,7 +29,7 @@ describe('SaveService', () => {
     expect(loadGame(fake)).toEqual(d);
     fake.setItem(SAVE_KEY, '{oops');
     expect(loadGame(fake)).toBeNull();
-    fake.setItem(SAVE_KEY, JSON.stringify({ ...d, version: 3 }));
+    fake.setItem(SAVE_KEY, JSON.stringify({ ...d, version: 4 }));
     expect(loadGame(fake)).toBeNull();
   });
 

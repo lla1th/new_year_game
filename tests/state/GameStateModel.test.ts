@@ -5,16 +5,16 @@ import type { ItemId } from '../../src/game/data/types';
 describe('GameStateModel', () => {
   test('inventory, flags, save round-trip, reset', () => {
     const s = new GameStateModel();
-    expect(s.levelId).toBe('L01');
-    for (const id of ['ITEM_MANDARIN', 'ITEM_SAUSAGE', 'ITEM_BULB_RED', 'ITEM_BULB_YELLOW', 'ITEM_BULB_BLUE', 'ITEM_COCOA'] as ItemId[]) expect(s.addItem(id)).toBe(true);
+    expect(s.levelId).toBe('HOME');
+    for (const id of ['ITEM_TANGERINE', 'ITEM_SAUSAGE', 'ITEM_LOUPE', 'ITEM_CORK', 'ITEM_HOOK', 'ITEM_COCOA'] as ItemId[]) expect(s.addItem(id)).toBe(true);
     expect(s.addItem('ITEM_VALVE')).toBe(false);     // 7th does not fit
-    expect(s.addItem('ITEM_MANDARIN')).toBe(false);  // duplicate
+    expect(s.addItem('ITEM_TANGERINE')).toBe(false);  // duplicate
     s.removeItem('ITEM_SAUSAGE');
     expect(s.inventory).not.toContain('ITEM_SAUSAGE');
-    s.setFlag('L01_SPITZ_FREED');
-    expect(s.hasFlag('L01_SPITZ_FREED')).toBe(true);
+    s.setFlag('HOME_SPITZ_FREED');
+    expect(s.hasFlag('HOME_SPITZ_FREED')).toBe(true);
     const d = s.toSaveData(new Date('2026-12-31T20:00:00Z'));
-    expect(d).toMatchObject({ version: 2, levelId: 'L01', savedAt: '2026-12-31T20:00:00.000Z' });
+    expect(d).toMatchObject({ version: 3, levelId: 'HOME', savedAt: '2026-12-31T20:00:00.000Z' });
     const t = new GameStateModel();
     t.loadFrom(d);
     expect(t.inventory).toEqual(s.inventory);
@@ -25,16 +25,16 @@ describe('GameStateModel', () => {
 
   test('save data is a snapshot, not a live reference', () => {
     const s = new GameStateModel();
-    s.addItem('ITEM_MANDARIN');
+    s.addItem('ITEM_TANGERINE');
     const d = s.toSaveData();
     s.addItem('ITEM_SAUSAGE');
-    s.setFlag('L01_PORTAL_OPEN');
-    expect(d.inventory).toEqual(['ITEM_MANDARIN']);
+    s.setFlag('HOME_LEFT');
+    expect(d.inventory).toEqual(['ITEM_TANGERINE']);
     expect(d.flags).toEqual({});
     const t = new GameStateModel();
     t.loadFrom(d);
     t.addItem('ITEM_COCOA');
-    expect(d.inventory).toEqual(['ITEM_MANDARIN']);
+    expect(d.inventory).toEqual(['ITEM_TANGERINE']);
   });
 
   test('parts and hasItem', () => {
@@ -44,9 +44,9 @@ describe('GameStateModel', () => {
     expect(s.parts).toEqual(['PART_GEAR']);
     s.removePart('PART_GEAR');
     expect(s.parts).toEqual([]);
-    expect(s.hasItem('ITEM_MANDARIN')).toBe(false);
-    s.addItem('ITEM_MANDARIN');
-    expect(s.hasItem('ITEM_MANDARIN')).toBe(true);
+    expect(s.hasItem('ITEM_TANGERINE')).toBe(false);
+    s.addItem('ITEM_TANGERINE');
+    expect(s.hasItem('ITEM_TANGERINE')).toBe(true);
   });
 });
 
@@ -59,9 +59,9 @@ test('GAME_COMPLETED marks the game as completed (level select); reset keeps not
 
 test('clearFlag removes a temporary flag', () => {
   const s = new GameStateModel();
-  s.setFlag('L02_PUMP_FILLED');
-  s.clearFlag('L02_PUMP_FILLED');
-  expect(s.hasFlag('L02_PUMP_FILLED')).toBe(false);
+  s.setFlag('FAIR_LIT');
+  s.clearFlag('FAIR_LIT');
+  expect(s.hasFlag('FAIR_LIT')).toBe(false);
   expect(s.toSaveData().flags).toEqual({});
 });
 
@@ -69,7 +69,7 @@ test('spitz name and seen talks survive a save round trip', () => {
   const s = new GameStateModel();
   s.spitzName = 2; s.markTalkSeen('spitz.clock'); s.markTalkSeen('spitz.clock');
   const d = s.toSaveData();
-  expect(d.version).toBe(2); expect(d.talksSeen).toEqual(['spitz.clock']);
+  expect(d.version).toBe(3); expect(d.talksSeen).toEqual(['spitz.clock']);
   const t = new GameStateModel(); t.loadFrom(d);
   expect(t.spitzName).toBe(2); expect(t.hasSeenTalk('spitz.clock')).toBe(true);
   t.reset(); expect(t.spitzName).toBeNull(); expect(t.talksSeen).toEqual([]);

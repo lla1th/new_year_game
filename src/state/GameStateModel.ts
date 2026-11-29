@@ -1,8 +1,9 @@
-import { INVENTORY_SIZE, type FlagId, type ItemId, type LevelId, type PartId } from '../game/data/types';
+import { INVENTORY_SIZE, STACKABLE_ITEMS, type ClueId, type FlagId, type ItemId, type LevelId, type NoteId, type PartId } from '../game/data/types';
 
 export interface SaveData {
-    version: 2; levelId: LevelId; screenId: string | null;
+    version: 3; levelId: LevelId; screenId: string | null;
     flags: Partial<Record<FlagId, boolean>>; inventory: ItemId[]; parts: PartId[];
+    clues: ClueId[]; notes: NoteId[];
     completed: boolean; savedAt: string;
     spitzName: 1 | 2 | null; talksSeen: string[];
 }
@@ -12,11 +13,15 @@ export interface SaveData {
  * Vue's reactive() proxy can wrap it.
  */
 export class GameStateModel {
-    levelId: LevelId = 'L01';
+    levelId: LevelId = 'HOME';
     screenId: string | null = null;
     flags: Partial<Record<FlagId, boolean>> = {};
     inventory: ItemId[] = [];
     parts: PartId[] = [];
+    /** Найденные улики (Блокнот), по порядку нахождения. */
+    clues: ClueId[] = [];
+    /** Прочитанные записки «М.». */
+    notes: NoteId[] = [];
     completed = false;
     /** Выбранное имя шпица (вариант 1 или 2); null — ещё не выбрано. */
     spitzName: 1 | 2 | null = null;
@@ -34,9 +39,16 @@ export class GameStateModel {
 
     hasItem(i: ItemId): boolean { return this.inventory.includes(i); }
 
-    /** false if the inventory is full or the item is already there. */
+    itemCount(i: ItemId): number { return this.inventory.filter(x => x === i).length; }
+
+    /**
+     * false if the item is already there (except stackable items) or the inventory is full.
+     * The limit counts distinct items: stackable copies share one slot.
+     */
     addItem(i: ItemId): boolean {
-        if (this.inventory.includes(i) || this.inventory.length >= INVENTORY_SIZE) return false;
+        const has = this.inventory.includes(i);
+        if (has && !STACKABLE_ITEMS.includes(i)) return false;
+        if (!has && new Set(this.inventory).size >= INVENTORY_SIZE) return false;
         this.inventory.push(i);
         return true;
     }
@@ -45,6 +57,15 @@ export class GameStateModel {
         const idx = this.inventory.indexOf(i);
         if (idx >= 0) this.inventory.splice(idx, 1);
     }
+
+    /** false if the clue was already found. */
+    addClue(c: ClueId): boolean {
+        if (this.clues.includes(c)) return false;
+        this.clues.push(c);
+        return true;
+    }
+    hasClue(c: ClueId): boolean { return this.clues.includes(c); }
+    addNote(n: NoteId): void { if (!this.notes.includes(n)) this.notes.push(n); }
 
     markTalkSeen(id: string): void { if (!this.talksSeen.includes(id)) this.talksSeen.push(id); }
     hasSeenTalk(id: string): boolean { return this.talksSeen.includes(id); }
@@ -58,12 +79,14 @@ export class GameStateModel {
 
     toSaveData(now: Date = new Date()): SaveData {
         return {
-            version: 2,
+            version: 3,
             levelId: this.levelId,
             screenId: this.screenId,
             flags: { ...this.flags },
             inventory: [...this.inventory],
             parts: [...this.parts],
+            clues: [...this.clues],
+            notes: [...this.notes],
             completed: this.completed,
             savedAt: now.toISOString(),
             spitzName: this.spitzName,
@@ -77,18 +100,22 @@ export class GameStateModel {
         this.flags = { ...d.flags };
         this.inventory = [...d.inventory];
         this.parts = [...d.parts];
+        this.clues = [...d.clues];
+        this.notes = [...d.notes];
         this.completed = d.completed;
         this.spitzName = d.spitzName;
         this.talksSeen = [...d.talksSeen];
     }
 
-    /** Back to the very beginning: L01, nothing collected. */
+    /** Back to the very beginning: home, nothing collected. */
     reset(): void {
-        this.levelId = 'L01';
+        this.levelId = 'HOME';
         this.screenId = null;
         this.flags = {};
         this.inventory = [];
         this.parts = [];
+        this.clues = [];
+        this.notes = [];
         this.completed = false;
         this.spitzName = null;
         this.talksSeen = [];

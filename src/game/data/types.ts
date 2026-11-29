@@ -1,59 +1,42 @@
-import type { FactoryDeductionId } from '../../puzzles/logic/factoryDeductions';
-
-export type LevelId = 'L01' | 'L02' | 'L03' | 'L04' | 'L05' | 'L06' | 'L07' | 'L08';
-export const LEVEL_ORDER: readonly LevelId[] = ['L01', 'L02', 'L03', 'L04', 'L05', 'L06', 'L07', 'L08'];
-export type WorldStyle = 'w1' | 'w2' | 'w3' | 'fin';
-export const LEVEL_STYLE: Record<LevelId, WorldStyle> =
-  { L01: 'w1', L02: 'w1', L03: 'w1', L04: 'w2', L05: 'w2', L06: 'w3', L07: 'w3', L08: 'fin' };
+/** Район города Полночье (в коде исторически «уровень»). Порядок — порядок открытия (`docs/WORLD_MAP.md` §2). */
+export type LevelId = 'HOME' | 'CHAPEL' | 'SQUARE' | 'FAIR' | 'FACTORY' | 'STATION' | 'FOREST' | 'CAVE';
+export const DISTRICT_ORDER: readonly LevelId[] = ['HOME', 'CHAPEL', 'SQUARE', 'FAIR', 'FACTORY', 'STATION', 'FOREST', 'CAVE'];
 
 export type ItemId =
-  | 'ITEM_MANDARIN' | 'ITEM_SAUSAGE'
-  | 'ITEM_BULB_BLUE'
-  | 'ITEM_GATE_KEY' | 'ITEM_COCOA'
-  | 'ITEM_CANDY_CANE' | 'ITEM_VALVE' | 'ITEM_MITTENS'
-  | 'ITEM_RIBBON' | 'ITEM_GINGER_MEDAL' | 'ITEM_KEEPER_MEDAL'
-  | 'ITEM_BULB_RED' | 'ITEM_BULB_YELLOW' | 'ITEM_FOIL' | 'ITEM_SHED_KEY' | 'ITEM_PUMP' | 'ITEM_PARCEL' | 'ITEM_OILCAN'
-  | 'ITEM_DUSTER' | 'ITEM_FEATHER' | 'ITEM_POWDER' | 'ITEM_SNOW' | 'ITEM_PEN' | 'ITEM_LETTER_M' | 'ITEM_PENCIL'
-  | 'ITEM_TINSEL_BALL' | 'ITEM_WIND_KEY';
+  | 'ITEM_TANGERINE' | 'ITEM_SAUSAGE' | 'ITEM_LOUPE' | 'ITEM_CORK' | 'ITEM_BULB' | 'ITEM_SHOVEL' | 'ITEM_HOOK'
+  | 'ITEM_COCOA' | 'ITEM_SLEIGH_KEY' | 'ITEM_WHEEL' | 'ITEM_VALVE' | 'ITEM_STORAGE_KEY' | 'ITEM_TURNSTILE_KEY' | 'ITEM_STAR';
 
 export const ALL_ITEM_IDS: readonly ItemId[] = [
-  'ITEM_MANDARIN', 'ITEM_SAUSAGE', 'ITEM_BULB_BLUE',
-  'ITEM_GATE_KEY', 'ITEM_COCOA', 'ITEM_CANDY_CANE', 'ITEM_VALVE', 'ITEM_MITTENS',
-  'ITEM_RIBBON', 'ITEM_GINGER_MEDAL', 'ITEM_KEEPER_MEDAL',
-  'ITEM_BULB_RED', 'ITEM_BULB_YELLOW', 'ITEM_FOIL', 'ITEM_SHED_KEY', 'ITEM_PUMP', 'ITEM_PARCEL', 'ITEM_OILCAN',
-  'ITEM_DUSTER', 'ITEM_FEATHER', 'ITEM_POWDER', 'ITEM_SNOW', 'ITEM_PEN', 'ITEM_LETTER_M', 'ITEM_PENCIL',
-  'ITEM_TINSEL_BALL', 'ITEM_WIND_KEY',
+  'ITEM_TANGERINE', 'ITEM_SAUSAGE', 'ITEM_LOUPE', 'ITEM_CORK', 'ITEM_BULB', 'ITEM_SHOVEL', 'ITEM_HOOK',
+  'ITEM_COCOA', 'ITEM_SLEIGH_KEY', 'ITEM_WHEEL', 'ITEM_VALVE', 'ITEM_STORAGE_KEY', 'ITEM_TURNSTILE_KEY', 'ITEM_STAR',
 ];
+/** Предметы, которые лежат в одной ячейке со счётчиком («Лампочка 2/3»). */
+export const STACKABLE_ITEMS: readonly ItemId[] = ['ITEM_BULB'];
+
+/** Главные улики У0–У6 (`docs/CASE_FILE.md` §6). Улики экспресса добавит план 3. */
+export type ClueId = 'CLUE_CAT_HAT' | 'CLUE_FUR' | 'CLUE_COSTUME_TAG' | 'CLUE_PAWS' | 'CLUE_SVETA' | 'CLUE_TWO_SPIRITS' | 'CLUE_CAGE';
+export const ALL_CLUE_IDS: readonly ClueId[] = ['CLUE_CAT_HAT', 'CLUE_FUR', 'CLUE_COSTUME_TAG', 'CLUE_PAWS', 'CLUE_SVETA', 'CLUE_TWO_SPIRITS', 'CLUE_CAGE'];
+
+/** Записки «М.» (`docs/CASE_FILE.md` §8). */
+export type NoteId = 'NOTE_M1' | 'NOTE_M2' | 'NOTE_M3' | 'NOTE_M4' | 'NOTE_M5';
+export const ALL_NOTE_IDS: readonly NoteId[] = ['NOTE_M1', 'NOTE_M2', 'NOTE_M3', 'NOTE_M4', 'NOTE_M5'];
 
 export type PartId = 'PART_SPRING' | 'PART_GEAR' | 'PART_HANDS';
 
 export const FLAG_IDS = [
-  'L01_SPITZ_FREED', 'L01_PORTAL_OPEN', 'L01_PORTAL_ENTERED', 'L01_NAME_CHOSEN', 'L01_BRIEFING_DONE', 'L01_TREE_SEEN', 'L01_TERRARIUM_SEEN',
-  'L02_SNOWMAN_SAD', 'L02_SNOWMAN_HAPPY', 'L02_CAROUSEL_SPUN', 'L02_BULB_BLUE_TAKEN', 'L02_GATE_OPEN',
-  'L02_FOIL_TAKEN', 'L02_BULB_RED_TAKEN', 'L02_CAT_SCENE_DONE', 'L02_SHED_KEY_TAKEN', 'L02_SHED_OPEN', 'L02_PUMP_TAKEN',
-  'L02_BULBS_PLACED', 'L02_PUMP_FILLED', 'L02_VENDOR_MET', 'L02_FUELED', 'L02_GENERATOR_ON', 'L02_FAIR_ALIVE', 'L02_GALLERY_WON', 'L02_FINISHED',
-  'L03_DOOR_OPEN', 'L03_OWL_AWAKE', 'L03_FRESCO_SEEN', 'L03_BELLS_DONE',
-  'L03_PARCEL_TAKEN', 'L03_BELLS_OILED',
-  'L04_CAKES_DONE', 'L04_SORT_DONE', 'L04_VALVE_TAKEN', 'L04_VALVE_INSTALLED', 'L04_PIPES_DONE',
-  'L04_GINGER_MET', 'L04_CAKE_MOLD', 'L04_GLAZE_BAG', 'L04_KLAVA_MET', 'L04_KLAVA_NOTE', 'L04_SORT_KEY', 'L04_RECONCILED', 'L04_SORT_FUSE',
-  'L04_LEKHA_MET', 'L04_BELT', 'L04_GASKET',
-  'L04_ORDER_CLUE', 'L04_LOCKER_CLUE', 'L04_KEY_LOG', 'L04_DRIVE_CLUE',
-  'L04_MARMELADYCH_AWAY', 'L04_TANK_FILLED',
-  'L05_ENTERED', 'L05_CRATES_DONE',
-  'L05_SEMYON_AGREED', 'L05_SEMYON_PASSED', 'L05_STRANGER_SEEN', 'L05_PEN_HINT',
-  'L06_BRIDGE_DONE', 'L06_PENCIL_TAKEN', 'L06_LADDER_DRAWN',
-  'L07_DRAWING_FOUND', 'L07_RIBBON_GIVEN', 'L07_MEDAL_GIVEN', 'L07_CAT_RECONCILED', 'L07_GATE_OPEN',
-  'L08_PARTS_INSERTED', 'L08_GIFT_OPENED', 'L08_OUTFIT_DONE', 'L08_KEY_TAKEN',
+  'HOME_SPITZ_FREED', 'HOME_NAME_CHOSEN', 'HOME_LEFT', 'CHAPEL_BRIEFED', 'SQUARE_REACHED',
+  'FAIR_LIT', 'SLEIGH_MOVED', 'FACTORY_DONE', 'EXPRESS_SOLVED', 'SVETA_THAWED', 'CAGE_DONE', 'DEDUCED',
+  'GATES_OPEN', 'CAVE_FOUND', 'CAVE_DONE', 'MIDNIGHT',
   'GAME_COMPLETED',
 ] as const;
 export type FlagId = typeof FLAG_IDS[number];
 
-export type PuzzleId = 'P-02' | 'P-03' | 'P-04' | 'P-05' | 'P-06' | 'P-08' | 'P-09' | 'S-02b'
-  | FactoryDeductionId | 'l04-locker' | 'l04-cakes' | 'l04-candy' | 'fridge' | 'fresco' | 'drawing' | 'clock';   // приближённые экраны без логики головоломки тоже открываются как «puzzle»
+/** Приближённые экраны (головоломки и крупные планы). Регистрируются планами 2–4. */
+export type PuzzleId = 'fridge';
 
-export type SpeakerId = 'ksyusha' | 'spitz' | 'cat' | 'snail' | 'nika' | 'lekha' | 'owl' | 'snowman' | 'ginger'
-  | 'sveta' | 'vendor' | 'monkey' | 'timofey' | 'grisha' | 'marmeladych' | 'klava' | 'semyon'
-  | 'cactus' | 'crow' | 'bambah' | 'tik' | 'tak' | 'pendulum' | 'mask' | 'stranger';
+export type SpeakerId = 'ksyusha' | 'spitz' | 'snail' | 'vasilisa' | 'nika' | 'lekha' | 'sveta' | 'snowman' | 'owl'
+  | 'tik' | 'tak' | 'pendulum' | 'vendor' | 'ball' | 'penguin' | 'crow' | 'konditer' | 'pryanya' | 'marmeladych'
+  | 'bryuzgin' | 'samovarova' | 'fifa' | 'peacock' | 'plombir' | 'ledenchik' | 'walrus';
 /** Реакция говорящего: определяет, какой портрет показать (characters.json → moods). Нет реакции = обычный портрет. */
 export const MOOD_IDS = ['happy', 'sad', 'angry', 'surprised', 'scared', 'thinking', 'smug', 'embarrassed'] as const;
 export type MoodId = typeof MOOD_IDS[number];
