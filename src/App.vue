@@ -22,6 +22,7 @@ import Inventory from './ui/Inventory.vue';
 import MainMenu from './ui/MainMenu.vue';
 import NameChoice from './ui/NameChoice.vue';
 import NoteCard from './ui/NoteCard.vue';
+import Notebook from './ui/Notebook.vue';
 import TalkMenu from './ui/TalkMenu.vue';
 import PauseMenu from './ui/PauseMenu.vue';
 import LoadingOverlay from './ui/LoadingOverlay.vue';
@@ -217,6 +218,7 @@ onUnmounted(() => {
                 <NameChoice v-if="uiState.nameOpen" />
                 <TalkMenu v-if="uiState.talkId" :key="uiState.talkId" :talk-id="uiState.talkId" />
                 <DialogBox ref="dialogBox" />
+                <Notebook v-if="uiState.notebookOpen" />
                 <NoteCard />
                 <DebugPanel v-if="debug && !introActive" />
                 <EndingCard v-if="uiState.ending === 'card'" @next="endingNext" />

@@ -9,6 +9,14 @@ import ClockIndicator from './ClockIndicator.vue';
 const emit = defineEmits<{ pause: [] }>();
 const t = (k: string) => getGameData()!.texts.t(k);
 const spitzVisible = computed(() => gameState.hasFlag('HOME_SPITZ_FREED'));
+const notebookVisible = computed(() => gameState.hasFlag('CHAPEL_BRIEFED'));
+const offClue = bus.on('clue:new', () => { uiState.notebookNew = true; });
+
+function notebook () {
+    if (uiState.dialogActive || uiState.paused || uiState.puzzleOpen || !notebookVisible.value) return;
+    uiState.notebookOpen = !uiState.notebookOpen;
+    uiState.notebookNew = false;
+}
 
 function hint () {
     if (uiState.dialogActive || uiState.paused || uiState.puzzleOpen) return;   // ignored during a dialog
@@ -21,9 +29,10 @@ function highlight () {
 function onKey (e: KeyboardEvent) {
     if (uiState.screen !== 'game' || uiState.paused) return;
     if (e.code === 'Space' && !uiState.dialogActive) { e.preventDefault(); highlight(); }
+    if (e.code === 'KeyB') notebook();
 }
 onMounted(() => window.addEventListener('keydown', onKey));
-onUnmounted(() => window.removeEventListener('keydown', onKey));
+onUnmounted(() => { window.removeEventListener('keydown', onKey); offClue(); });
 </script>
 
 <template>
@@ -31,6 +40,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
         <ClockIndicator />
         <div class="buttons">
             <button v-if="spitzVisible" class="btn" data-test="hint" :title="t('ui.hint')" @click="hint">🐕</button>
+            <button v-if="notebookVisible" class="btn nb" data-test="notebook-btn" :title="t('ui.notebook')" @click="notebook">📓<i v-if="uiState.notebookNew" class="dot" /></button>
             <button class="btn" data-test="highlight" :title="t('ui.highlight')" @click="highlight">🔍</button>
             <button class="btn" data-test="pause" :title="t('ui.pause')" @click="emit('pause')">⚙</button>
         </div>
@@ -43,6 +53,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
 .buttons { position: absolute; right: 24px; top: 24px; display: flex; gap: 16px; pointer-events: auto; }
 .btn { width: max(96px, var(--min-touch, 0px)); height: max(96px, var(--min-touch, 0px)); font-size: 52px; border-radius: 20px; border: 4px solid #f3e3b5; background: rgba(20, 24, 48, .8); color: #fff; cursor: pointer; padding: 0; }
 .btn:hover { background: rgba(60, 70, 130, .9); }
+.nb { position: relative; }
+.dot { position: absolute; right: 8px; top: 8px; width: 22px; height: 22px; border-radius: 50%; background: #ff5252; }
 .checkpoint { position: absolute; right: 32px; bottom: 32px; font-size: 64px; color: #cfefff; text-shadow: 0 0 12px #9cf; animation: spin 1.5s linear; }
 @keyframes spin { from { transform: rotate(0deg); opacity: 0; } 20% { opacity: 1; } to { transform: rotate(180deg); opacity: 1; } }
 </style>

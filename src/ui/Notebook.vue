@@ -1,0 +1,57 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { getGameData } from '../game/data/gameData';
+import { notebookView } from '../game/notebook/view';
+import { gameState } from '../state/gameState';
+import { uiState } from './uiState';
+
+/** Блокнот проекта «Полночь»: цели, улики (7 ячеек, ненайденные — «?»), записки «М.». */
+const t = (k: string) => getGameData()!.texts.t(k);
+type Tab = 'goals' | 'clues' | 'notes';
+const tab = ref<Tab>('goals');
+const view = computed(() => notebookView(gameState));
+function close () { uiState.notebookOpen = false; }
+</script>
+
+<template>
+    <div class="nb-layer" data-test="notebook" @click.self="close">
+        <div class="book">
+            <h2>{{ t('notebook.title') }}</h2>
+            <div class="tabs">
+                <button v-for="k in (['goals', 'clues', 'notes'] as Tab[])" :key="k" :class="{ on: tab === k }" :data-test="`nb-tab-${k}`" @click="tab = k">{{ t(`notebook.tab.${k}`) }}</button>
+                <button class="close" data-test="nb-close" @click="close">✕</button>
+            </div>
+            <ul v-if="tab === 'goals'" class="goals">
+                <li v-for="g in view.goals" :key="g.key" :class="{ done: g.done }">{{ t(g.key) }}</li>
+            </ul>
+            <div v-else-if="tab === 'clues'" class="clues">
+                <div v-for="(c, i) in view.clues" :key="i" class="clue" :data-test="`nb-clue-${i}`">
+                    <template v-if="c.id"><b>{{ t(`clue.${c.id}.title`) }}</b><p>{{ t(`clue.${c.id}.text`) }}</p></template>
+                    <span v-else class="unknown">{{ t('notebook.clue.unknown') }}</span>
+                </div>
+            </div>
+            <div v-else class="notes">
+                <p v-if="!view.notes.length">{{ t('notebook.empty.notes') }}</p>
+                <p v-for="n in view.notes" :key="n" class="note">«{{ t(`note.${n}`) }}» — М.</p>
+            </div>
+        </div>
+    </div>
+</template>
+
+<style scoped>
+.nb-layer { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 40, .55); pointer-events: auto; }
+.book { width: 1500px; height: 880px; box-sizing: border-box; padding: 40px 56px; background: #f3e9d2; border-radius: 16px; border: 8px solid #6b4a2b; color: #3e2723; overflow: auto; font-family: Georgia, serif; }
+h2 { font-size: 48px; margin: 0 0 16px; }
+.tabs { display: flex; gap: 16px; margin-bottom: 24px; }
+.tabs button { min-width: 180px; height: 88px; font: 34px Georgia, serif; border-radius: 14px; border: 4px solid #6b4a2b; background: #fffaf0; cursor: pointer; }
+.tabs button.on { background: #ffd75e; }
+.tabs .close { margin-left: auto; min-width: 88px; }
+.goals { font-size: 36px; line-height: 1.6; }
+.goals .done { text-decoration: line-through; opacity: .6; }
+.clues { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.clue { min-height: 220px; padding: 16px; background: #fffaf0; border: 3px dashed #b08d57; border-radius: 10px; font-size: 28px; }
+.clue p { margin: 8px 0 0; font-size: 28px; }
+.unknown { display: flex; height: 100%; align-items: center; justify-content: center; font-size: 96px; opacity: .4; }
+.notes { font-size: 36px; }
+.note { font-style: italic; }
+</style>

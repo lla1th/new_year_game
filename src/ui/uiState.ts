@@ -16,4 +16,6 @@ export const uiState = reactive({
     nameOpen: false,          // экран выбора имени шпица
     puzzleTakesItems: false,
     ending: null as null | 'card' | 'credits',
+    notebookOpen: false,
+    notebookNew: false,       // точка «новое» на кнопке Блокнота
 });
