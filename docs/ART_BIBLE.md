@@ -395,7 +395,7 @@ ChatGPT рисует персонажа **по деталям**: голова, �
 - **Крупные планы** (1920×1080): `close_compartment.png` (купе Брюзгина: столик, чашка и **струя чая, застывшая в воздухе**, подушка), `close_clue_board.png` (пустая пробковая доска с булавками и красными нитками).
 - **Анимированное:** `anim_loco_wheel.png` (колесо паровоза, для финала), `anim_steam_puff.png`.
 - **Предметы:** `prop_trash_bin.png` (урна на перроне), `prop_hotdog.png` (надкусанный хот-дог с кетчупом).
-- **Персонажи (тело + головы):** Брюзгин (`lonely grumpy old gentleman, bushy eyebrows, tweed suit, earplugs, pocket watch chain, a big red ketchup stain on his shirt`), Мадам Самоварова (`a living brass samovar as a fussy conductor lady, little cap, puffing steam, tiny arms with white gloves`), Фифа (`a small mischievous monkey in a tiny hat decorated with shiny trinkets`), Маркиз Белопер (`an arrogant, graceful, self-absorbed white peacock aristocrat with a magnificent white tail fan, a monocle and a cravat; original design`), Пломбир (`a friendly snowman tourist in a panama hat with a camera`), Имбирчик (`a naughty gingerbread boy pretending to sleep standing, one eye peeking`), контролёр (`a walrus ticket inspector in uniform and cap`).
+- **Персонажи (тело + головы):** Брюзгин (`lonely grumpy old gentleman, bushy eyebrows, tweed suit, earplugs, pocket watch chain, a big red ketchup stain on his shirt`), Мадам Самоварова (`a living brass samovar as a fussy conductor lady, little cap, puffing steam, tiny arms with white gloves`), Фифа (`a small mischievous monkey in a tiny hat decorated with shiny trinkets`), Маркиз Белопер (`an arrogant, graceful, self-absorbed white peacock aristocrat with a magnificent white tail fan, a monocle and a cravat; original design`), Пломбир (`a friendly snowman tourist in a panama hat with a camera`), Леденчик (`a naughty boy made of candy: a round striped lollipop head on a stick-like body, sticky fingers, pretending to sleep standing, one eye peeking`), контролёр (`a walrus ticket inspector in uniform and cap`).
 
 ### T12. Света, ворота, сова
 - **Света** (кукла-подруга): `young woman who loves decorating: a tinsel scarf, a bag of Christmas ornaments, a ribbon bow on her wrist, stylish perfectionist`.
@@ -411,7 +411,7 @@ ChatGPT рисует персонажа **по деталям**: голова, �
 
 ### T14. Финал
 - `bg_square_midnight.png`: площадь T01, `the star on the tree shines, garlands lit, fireworks in the sky, snow falling` — правкой T01, композиция та же.
-- `bg_apartment_end.png`: квартира T06, **праздник дома у Ксюши**, персонажи прямо на картинке: Ника, Лёха, Света, шпиц, Василиса, Мудрая улитка в праздничном колпаке, Брюзгин с подарками (статичный последний кадр).
+- `bg_apartment_end.png`: квартира T06, **праздник дома у Ксюши**, персонажи прямо на картинке: Ника, Лёха, Света, шпиц, Василиса, Мудрая улитка в праздничном колпаке, Брюзгин с подарками, Пряня, обезьянка Фифа (статичный последний кадр).
 - `prop_gift_box_empty.png` (открытая пустая коробка, бант), `prop_gift_box_closed.png`.
 
 ### T15. Предметы и улики (иконки 128×128)
