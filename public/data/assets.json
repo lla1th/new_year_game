@@ -1527,6 +1527,190 @@
    "levels": [
     "common"
    ]
+  },
+  {
+   "key": "konditer_body",
+   "path": "img/characters/konditer_body.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "konditer_head",
+   "path": "img/characters/konditer_head.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "konditer_head_blink",
+   "path": "img/characters/konditer_head_blink.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "konditer_head_confused",
+   "path": "img/characters/konditer_head_confused.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "konditer_head_talk",
+   "path": "img/characters/konditer_head_talk.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "konditer_head_touched",
+   "path": "img/characters/konditer_head_touched.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "lekha_arm",
+   "path": "img/characters/lekha_arm.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "lekha_body",
+   "path": "img/characters/lekha_body.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "lekha_head",
+   "path": "img/characters/lekha_head.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "lekha_head_blink",
+   "path": "img/characters/lekha_head_blink.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "lekha_head_ready",
+   "path": "img/characters/lekha_head_ready.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "lekha_head_talk",
+   "path": "img/characters/lekha_head_talk.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "marmeladych_body",
+   "path": "img/characters/marmeladych_body.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "marmeladych_head",
+   "path": "img/characters/marmeladych_head.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "marmeladych_head_blink",
+   "path": "img/characters/marmeladych_head_blink.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "marmeladych_head_calm",
+   "path": "img/characters/marmeladych_head_calm.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "marmeladych_head_talk",
+   "path": "img/characters/marmeladych_head_talk.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "pryanya_body_happy",
+   "path": "img/characters/pryanya_body_happy.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "pryanya_body_strike",
+   "path": "img/characters/pryanya_body_strike.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "pryanya_head",
+   "path": "img/characters/pryanya_head.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "pryanya_head_blink",
+   "path": "img/characters/pryanya_head_blink.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "pryanya_head_happy",
+   "path": "img/characters/pryanya_head_happy.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "pryanya_head_talk",
+   "path": "img/characters/pryanya_head_talk.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
   }
  ]
 }

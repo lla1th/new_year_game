@@ -886,5 +886,171 @@
    "talk": "snowman_head_cork_talk"
   },
   "scale": 1.2
+ },
+ "konditer": {
+  "scale": 0.8,
+  "parts": [
+   {
+    "id": "torso",
+    "texture": "konditer_body",
+    "x": 0,
+    "y": 0,
+    "pivotX": 0.5,
+    "pivotY": 0.99,
+    "z": 1,
+    "joint": "bodyTilt"
+   },
+   {
+    "id": "head",
+    "texture": "konditer_head",
+    "x": 0,
+    "y": -335,
+    "pivotX": 0.5,
+    "pivotY": 0.9,
+    "z": 3,
+    "parent": "torso",
+    "joint": "headTilt"
+   }
+  ],
+  "heads": {
+   "blink": "konditer_head_blink",
+   "talk": "konditer_head_talk",
+   "confused": "konditer_head_confused",
+   "touched": "konditer_head_touched"
+  }
+ },
+ "pryanya": {
+  "scale": 0.6,
+  "parts": [
+   {
+    "id": "torso",
+    "texture": "pryanya_body_strike",
+    "x": 0,
+    "y": 0,
+    "pivotX": 0.5,
+    "pivotY": 0.99,
+    "z": 1,
+    "joint": "bodyTilt"
+   },
+   {
+    "id": "head",
+    "texture": "pryanya_head",
+    "x": 0,
+    "y": -300,
+    "pivotX": 0.5,
+    "pivotY": 0.9,
+    "z": 3,
+    "parent": "torso",
+    "joint": "headTilt"
+   }
+  ],
+  "heads": {
+   "blink": "pryanya_head_blink",
+   "talk": "pryanya_head_talk",
+   "happy": "pryanya_head_happy"
+  }
+ },
+ "pryanya_happy": {
+  "scale": 0.6,
+  "parts": [
+   {
+    "id": "torso",
+    "texture": "pryanya_body_happy",
+    "x": 0,
+    "y": 0,
+    "pivotX": 0.5,
+    "pivotY": 0.99,
+    "z": 1,
+    "joint": "bodyTilt"
+   },
+   {
+    "id": "head",
+    "texture": "pryanya_head_happy",
+    "x": 0,
+    "y": -330,
+    "pivotX": 0.5,
+    "pivotY": 0.9,
+    "z": 3,
+    "parent": "torso",
+    "joint": "headTilt"
+   }
+  ],
+  "heads": {
+   "blink": "pryanya_head_blink",
+   "talk": "pryanya_head_talk"
+  }
+ },
+ "lekha": {
+  "scale": 0.75,
+  "parts": [
+   {
+    "id": "torso",
+    "texture": "lekha_body",
+    "x": 0,
+    "y": 0,
+    "pivotX": 0.5,
+    "pivotY": 0.99,
+    "z": 1,
+    "joint": "bodyTilt"
+   },
+   {
+    "id": "head",
+    "texture": "lekha_head",
+    "x": 0,
+    "y": -385,
+    "pivotX": 0.5,
+    "pivotY": 0.9,
+    "z": 3,
+    "parent": "torso",
+    "joint": "headTilt"
+   },
+   {
+    "id": "arm",
+    "texture": "lekha_arm",
+    "x": -50,
+    "y": -350,
+    "pivotX": 0.5,
+    "pivotY": 0.06,
+    "z": 2,
+    "parent": "torso",
+    "joint": "armF"
+   }
+  ],
+  "heads": {
+   "blink": "lekha_head_blink",
+   "talk": "lekha_head_talk",
+   "ready": "lekha_head_ready"
+  }
+ },
+ "marmeladych": {
+  "scale": 0.7,
+  "parts": [
+   {
+    "id": "torso",
+    "texture": "marmeladych_body",
+    "x": 0,
+    "y": 0,
+    "pivotX": 0.5,
+    "pivotY": 0.99,
+    "z": 1,
+    "joint": "bodyTilt"
+   },
+   {
+    "id": "head",
+    "texture": "marmeladych_head",
+    "x": 0,
+    "y": -350,
+    "pivotX": 0.5,
+    "pivotY": 0.9,
+    "z": 3,
+    "parent": "torso",
+    "joint": "headTilt"
+   }
+  ],
+  "heads": {
+   "blink": "marmeladych_head_blink",
+   "talk": "marmeladych_head_talk",
+   "calm": "marmeladych_head_calm"
+  }
  }
 }

@@ -68,7 +68,7 @@ export const FAIR: LevelScript = {
                 { hotspot: 'lever', onUse: [{ giveClue: 'CLUE_FUR' }, { say: 'ksyusha', key: 'fair.lever.fur' }] },
                 {
                     hotspot: 'chest', unless: 'FAIR_SPARE_BULB_TAKEN',
-                    onUse: [{ giveClue: 'CLUE_COSTUME_TAG' }, { say: 'ksyusha', key: 'fair.chest.tag' }, { setFlag: 'FAIR_SPARE_BULB_TAKEN' }, { giveItem: 'ITEM_BULB' }, { say: 'ksyusha', key: 'fair.bulb.got' }],
+                    onUse: [{ giveClue: 'CLUE_COSTUME_TAG' }, { say: 'ksyusha', key: 'fair.chest.tag' }, { setFlag: 'FAIR_SPARE_BULB_TAKEN' }, { giveItem: 'ITEM_BULB' }],
                 },
                 { hotspot: 'chest', onUse: [{ say: 'ksyusha', key: 'fair.chest.empty' }] },
                 { hotspot: 'hook', unless: 'FAIR_HOOK_TAKEN', onUse: [{ setFlag: 'FAIR_HOOK_TAKEN' }, { giveItem: 'ITEM_HOOK' }, { say: 'ksyusha', key: 'fair.hook.take' }] },

@@ -117,5 +117,94 @@
    "speaker": "ksyusha",
    "key": "talk.nika.worry.2"
   }
+ ],
+ "factory_pryanya_strike": [
+  {
+   "speaker": "pryanya",
+   "key": "factory.pryanya_strike.1"
+  },
+  {
+   "speaker": "pryanya",
+   "key": "factory.pryanya_strike.2"
+  },
+  {
+   "speaker": "pryanya",
+   "key": "factory.pryanya_strike.3"
+  }
+ ],
+ "factory_konditer_notice": [
+  {
+   "speaker": "konditer",
+   "key": "factory.konditer_notice.1",
+   "mood": "thinking"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "factory.konditer_notice.2"
+  },
+  {
+   "speaker": "konditer",
+   "key": "factory.konditer_notice.3",
+   "mood": "thinking"
+  }
+ ],
+ "factory_reconcile": [
+  {
+   "speaker": "konditer",
+   "key": "factory.reconcile.1",
+   "mood": "happy"
+  },
+  {
+   "speaker": "pryanya",
+   "key": "factory.reconcile.2",
+   "mood": "happy"
+  },
+  {
+   "speaker": "konditer",
+   "key": "factory.reconcile.3"
+  }
+ ],
+ "factory_marmeladych_cocoa": [
+  {
+   "speaker": "marmeladych",
+   "key": "factory.marm_cocoa.1",
+   "mood": "happy"
+  },
+  {
+   "speaker": "marmeladych",
+   "key": "factory.marm_cocoa.2",
+   "mood": "happy"
+  },
+  {
+   "speaker": "marmeladych",
+   "key": "factory.marm_cocoa.3",
+   "mood": "happy"
+  }
+ ],
+ "factory_lekha_thaw": [
+  {
+   "speaker": "lekha",
+   "key": "factory.lekha_thaw.1",
+   "mood": "surprised"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "factory.lekha_thaw.2"
+  },
+  {
+   "speaker": "lekha",
+   "key": "factory.lekha_thaw.3",
+   "mood": "surprised"
+  }
+ ],
+ "talk_lekha_spirit": [
+  {
+   "speaker": "lekha",
+   "key": "talk.lekha.spirit.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.lekha.spirit.2"
+  }
  ]
 }

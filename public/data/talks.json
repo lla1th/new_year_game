@@ -33,5 +33,20 @@
     "hint": true
    }
   ]
+ },
+ "lekha": {
+  "speaker": "lekha",
+  "topics": [
+   {
+    "id": "spirit",
+    "menuKey": "talk.lekha.spirit.menu",
+    "dialog": "talk_lekha_spirit"
+   },
+   {
+    "id": "next",
+    "menuKey": "talk.spitz.next.menu",
+    "hint": true
+   }
+  ]
  }
 }
