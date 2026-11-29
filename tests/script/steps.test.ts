@@ -43,3 +43,14 @@ test('у каждой цели есть три текста подсказок',
   const ru = JSON.parse(readFileSync(new URL('../../public/data/texts/ru.json', import.meta.url), 'utf8'));
   for (const g of GOALS) for (const k of g.hintKeys) expect(ru[k], k).toBeDefined();
 });
+
+test('ifCount: ветка по числу предметов (лампочки)', async () => {
+  const { c } = ctx();
+  const r = new ScriptRunner(c);
+  c.state.addItem('ITEM_BULB'); c.state.addItem('ITEM_BULB');
+  await r.run([{ ifCount: 'ITEM_BULB', atLeast: 3, then: [{ setFlag: 'FAIR_BULBS_IN' }], else: [{ setFlag: 'FAIR_SHED_DUG' }] }]);
+  expect(c.state.hasFlag('FAIR_BULBS_IN')).toBe(false);
+  c.state.addItem('ITEM_BULB');
+  await r.run([{ ifCount: 'ITEM_BULB', atLeast: 3, then: [{ setFlag: 'FAIR_BULBS_IN' }] }]);
+  expect(c.state.hasFlag('FAIR_BULBS_IN')).toBe(true);
+});

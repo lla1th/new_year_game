@@ -20,7 +20,8 @@ const spec: MapSpec = {
   points: { spawn: { x: 300, y: 900 }, spitz_spawn: { x: 380, y: 940 } },
   sprites: [
     { name: 'sveta', texture: 'sveta_body', pos: { x: 1265, y: 800 }, depthY: 800, frozenUntil: 'SVETA_THAWED', rig: 'sveta', flip: true },
-    { name: 'snowman', texture: 'snowman_body', pos: { x: 420, y: 850 }, depthY: 850, rig: 'snowman' },
+    { name: 'snowman', texture: 'snowman_body', pos: { x: 420, y: 850 }, depthY: 850, rig: 'snowman', hideIf: 'FAIR_SNOWMAN_NOSE' },
+    { name: 'snowman_cork', texture: 'snowman_body', pos: { x: 420, y: 850 }, depthY: 850, rig: 'snowman_cork', showIf: 'FAIR_SNOWMAN_NOSE' },
     { name: 'penguin', texture: 'penguin_body', pos: { x: 1460, y: 890 }, depthY: 890, rig: 'penguin', flip: true },
     { name: 'crow', texture: 'crow_body', pos: { x: 1665, y: 870 }, depthY: 870, rig: 'crow', flip: true },
   ],

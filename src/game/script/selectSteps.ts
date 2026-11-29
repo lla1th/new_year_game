@@ -1,4 +1,4 @@
-import type { ItemId, LevelId } from '../data/types';
+import { STACKABLE_ITEMS, type ItemId, type LevelId } from '../data/types';
 import type { GameStateModel } from '../../state/GameStateModel';
 import type { HotspotScript, Step } from './types';
 
@@ -10,12 +10,13 @@ export function inspectSteps(levelId: LevelId, hotspotId: string, s: HotspotScri
 /**
  * Use steps: onUse, or inspect when there is none.
  * An item source works once: if onUse gives an item that is already in the inventory, only the inspect text remains.
+ * Stackable items (bulbs) are exempt: several sources give the same item, and each source guards itself with a flag.
  */
 export function useSteps(levelId: LevelId, hotspotId: string, s: HotspotScript | undefined, state: GameStateModel): Step[] {
     const steps = s?.onUse;
     if (!steps) return inspectSteps(levelId, hotspotId, s);
     const given = steps.find((st): st is { giveItem: ItemId } => 'giveItem' in st);
-    if (given && state.hasItem(given.giveItem)) return inspectSteps(levelId, hotspotId, s);
+    if (given && !STACKABLE_ITEMS.includes(given.giveItem) && state.hasItem(given.giveItem)) return inspectSteps(levelId, hotspotId, s);
     return steps;
 }
 
@@ -29,5 +30,6 @@ export function leadsAway(steps: Step[]): boolean {
     return steps.some(st => 'goto' in st
         || ('ifFlag' in st && (leadsAway(st.then) || leadsAway(st.else ?? [])))
         || ('ifItem' in st && (leadsAway(st.then) || leadsAway(st.else ?? [])))
+        || ('ifCount' in st && (leadsAway(st.then) || leadsAway(st.else ?? [])))
         || ('ifSpitzName' in st && (leadsAway(st.then) || leadsAway(st.else ?? []))));
 }

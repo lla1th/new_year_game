@@ -18,5 +18,20 @@
     "dialog": "talk_penguin_spirit"
    }
   ]
+ },
+ "nika": {
+  "speaker": "nika",
+  "topics": [
+   {
+    "id": "worry",
+    "menuKey": "talk.nika.worry.menu",
+    "dialog": "talk_nika_worry"
+   },
+   {
+    "id": "next",
+    "menuKey": "talk.spitz.next.menu",
+    "hint": true
+   }
+  ]
  }
 }

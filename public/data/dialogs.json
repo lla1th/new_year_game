@@ -88,5 +88,34 @@
    "speaker": "penguin",
    "key": "talk.penguin.spirit.3"
   }
+ ],
+ "fair_nika_thaw": [
+  {
+   "speaker": "nika",
+   "key": "fair.nika_thaw.1",
+   "mood": "scared"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "fair.nika_thaw.2"
+  },
+  {
+   "speaker": "nika",
+   "key": "fair.nika_thaw.3"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "fair.nika_thaw.4"
+  }
+ ],
+ "talk_nika_worry": [
+  {
+   "speaker": "nika",
+   "key": "talk.nika.worry.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.nika.worry.2"
+  }
  ]
 }

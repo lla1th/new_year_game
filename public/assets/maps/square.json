@@ -775,11 +775,50 @@
               "name": "rig",
               "value": "snowman",
               "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "FAIR_SNOWMAN_NOSE",
+              "type": "string"
             }
           ]
         },
         {
           "id": 17,
+          "name": "snowman_cork",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 420,
+          "y": 850,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 850,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "snowman_body",
+              "type": "string"
+            },
+            {
+              "name": "rig",
+              "value": "snowman_cork",
+              "type": "string"
+            },
+            {
+              "name": "showIf",
+              "value": "FAIR_SNOWMAN_NOSE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 18,
           "name": "penguin",
           "type": "",
           "rotation": 0,
@@ -813,7 +852,7 @@
           ]
         },
         {
-          "id": 18,
+          "id": 19,
           "name": "crow",
           "type": "",
           "rotation": 0,
@@ -850,5 +889,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 19
+  "nextobjectid": 20
 }

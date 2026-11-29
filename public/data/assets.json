@@ -1335,6 +1335,198 @@
    "levels": [
     "common"
    ]
+  },
+  {
+   "key": "nika_body",
+   "path": "img/characters/nika_body.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "nika_head",
+   "path": "img/characters/nika_head.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "nika_arm",
+   "path": "img/characters/nika_arm.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "nika_head_blink",
+   "path": "img/characters/nika_head_blink.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "nika_head_talk",
+   "path": "img/characters/nika_head_talk.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "blesk_body",
+   "path": "img/characters/blesk_body.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "blesk_head",
+   "path": "img/characters/blesk_head.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "blesk_head_blink",
+   "path": "img/characters/blesk_head_blink.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "blesk_head_talk",
+   "path": "img/characters/blesk_head_talk.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "fair_barker_body",
+   "path": "img/characters/fair_barker_body.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "fair_barker_head",
+   "path": "img/characters/fair_barker_head.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "fair_barker_head_blink",
+   "path": "img/characters/fair_barker_head_blink.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "fair_barker_head_talk",
+   "path": "img/characters/fair_barker_head_talk.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "fair_guest_1_body",
+   "path": "img/characters/fair_guest_1_body.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "fair_guest_1_head",
+   "path": "img/characters/fair_guest_1_head.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "fair_guest_1_head_blink",
+   "path": "img/characters/fair_guest_1_head_blink.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "fair_guest_1_head_talk",
+   "path": "img/characters/fair_guest_1_head_talk.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "fair_guest_2_body",
+   "path": "img/characters/fair_guest_2_body.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "fair_guest_2_head",
+   "path": "img/characters/fair_guest_2_head.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "fair_guest_2_head_blink",
+   "path": "img/characters/fair_guest_2_head_blink.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "fair_guest_2_head_talk",
+   "path": "img/characters/fair_guest_2_head_talk.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "snowman_head_cork",
+   "path": "img/characters/snowman_head_cork.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "snowman_head_cork_blink",
+   "path": "img/characters/snowman_head_cork_blink.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "snowman_head_cork_talk",
+   "path": "img/characters/snowman_head_cork_talk.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
   }
  ]
 }

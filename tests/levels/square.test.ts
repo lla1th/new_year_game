@@ -24,11 +24,15 @@ test('пробка берётся один раз', async () => {
   expect(h.state.itemCount('ITEM_CORK')).toBe(1);
 });
 
-test('снеговик берёт пробку только в плане 2: сейчас предмет остаётся', async () => {
+test('снеговик берёт пробку-нос: отдаёт лампочку и лопату один раз', async () => {
   const h = harness(SQUARE); await h.enter(); await h.click('bench');
   await h.use('snowman', 'ITEM_CORK');
-  expect(h.state.hasItem('ITEM_CORK')).toBe(true);
-  expect(h.state.hasItem('ITEM_BULB')).toBe(false);
+  expect(h.state.hasItem('ITEM_CORK')).toBe(false);
+  expect(h.state.hasFlag('FAIR_SNOWMAN_NOSE')).toBe(true);
+  expect(h.state.itemCount('ITEM_BULB')).toBe(1);
+  expect(h.state.hasItem('ITEM_SHOVEL')).toBe(true);
+  await h.click('snowman');
+  expect(h.state.itemCount('ITEM_BULB')).toBe(1);
 });
 
 test('переулок к фабрике закрыт до SLEIGH_MOVED', async () => {

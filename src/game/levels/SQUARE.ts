@@ -23,10 +23,17 @@ export const SQUARE: LevelScript = {
             hotspots: [
                 { hotspot: 'bench', onUse: [{ giveItem: 'ITEM_CORK' }, { say: 'ksyusha', key: 'square.bench.take' }] },
                 {
-                    hotspot: 'snowman',
+                    hotspot: 'snowman', unless: 'FAIR_SNOWMAN_NOSE',
                     onUse: [{ say: 'snowman', key: 'square.snowman.talk' }],
-                    onItem: { ITEM_CORK: [{ say: 'snowman', key: 'square.snowman.cork.later' }] },
+                    onItem: {
+                        ITEM_CORK: [
+                            { removeItem: 'ITEM_CORK' }, { setFlag: 'FAIR_SNOWMAN_NOSE' },
+                            { say: 'snowman', key: 'square.snowman.cork' }, { say: 'snowman', key: 'square.snowman.gift' },
+                            { giveItem: 'ITEM_BULB' }, { giveItem: 'ITEM_SHOVEL' }, { say: 'ksyusha', key: 'fair.bulb.got' },
+                        ],
+                    },
                 },
+                { hotspot: 'snowman', onUse: [{ say: 'snowman', key: 'square.snowman.proud' }] },
                 { hotspot: 'sveta', unless: 'SVETA_THAWED', onInspect: [{ say: 'ksyusha', key: 'square.sveta.frozen' }], onUse: [{ say: 'ksyusha', key: 'square.sveta.frozen' }] },
                 { hotspot: 'penguin', onUse: [{ openTalk: 'penguin' }] },
                 { hotspot: 'crow', onUse: [{ say: 'crow', key: 'square.crow.talk' }] },
