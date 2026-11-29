@@ -1,6 +1,6 @@
 # ART BIBLE — рисовка и задание на графику для ChatGPT
 
-> Версия 2.3 (28.11.2026). Заменяет `docs/archive/ART_BIBLE.md` и `docs/archive/ASSET_REQUIREMENTS.md`.
+> Версия 2.4 (29.11.2026). Заменяет `docs/archive/ART_BIBLE.md` и `docs/archive/ASSET_REQUIREMENTS.md`.
 > Статусы: **[APPROVED]** — решил автор; **[PROPOSED]** — предложение Claude.
 > Картинки делает ChatGPT по этому файлу [APPROVED]. Анимирует **код игры** (§3, §4) [PROPOSED].
 > Файл целиком загружается в ChatGPT как техническое задание: часть 0 — инструкция для него.
@@ -368,7 +368,8 @@ ChatGPT рисует персонажа **по деталям**: голова, �
 - **Передний план:** `fg_street_home.png` (`a lamp post and a snowdrift`), `fg_chapel.png` (`the edge of a workbench with tools`).
 - **Анимированное:** `anim_chapel_gear_big.png`, `anim_chapel_gear_small.png` (крутятся от руки Улитки), `anim_lantern.png`.
 - **Мудрая улитка** (кукла «тело + голова»): `snail_body.png`, `snail_head.png`, `snail_head_blink.png`, `snail_head_talk.png`, `portrait_snail.png`.
-  Описание: `a wise old snail clockmaker, her shell looks like a brass clock face, a watchmaker's loupe over one eye, calm half-closed wise eyes, gentle smile, a tiny screwdriver`.
+  Описание: `a wise, lively, mysterious snail clockmaker in a whimsical riddle-telling fairy-tale mood: her shell looks like a brass clock face, a watchmaker's loupe over one eye, a knowing mischievous smile, bright curious eyes, a tiny screwdriver`. Не медлительная — загадочная, как персонаж из «Алисы в стране чудес» (своя внешность, не копия).
+- **Золотая клетка:** `prop_golden_cage_open.png` / `prop_golden_cage_closed.png` (`an ornate small golden birdcage-like cage big enough for a person to step in, with claw scratches on one bar`), `prop_cage_bar_loose.png` (выскочивший прут).
 - **Тик, Так и Маятник**, каждый одной картинкой + голова-«говорит»: `two small living gears with faces (twins) and a tall living pendulum with a face`.
 
 ### T08. Площадь (полностью) и её жители
@@ -387,43 +388,44 @@ ChatGPT рисует персонажа **по деталям**: голова, �
 - **Фоны:** `bg_factory_hall.png` (`a gingerbread factory hall: conveyor belt, big ovens, a glaze tank with pipes, flour sacks, everything stopped`), `bg_factory_storage.png` (`a flour storage room with a big freezer door, flour spilled on the floor with small paw prints leading to a small window`).
 - **Передний план:** `fg_factory_hall.png` (`a pipe and a stack of trays`), `fg_factory_storage.png` (`flour sacks`).
 - **Анимированное:** `anim_conveyor_belt.png` (полоса ленты, бесшовная по горизонтали), `anim_gingerbread_cookie.png`, `anim_oven_fire.png`.
-- **Персонажи:** Лёха (`young woman, head baker, rolled-up sleeves, flour on her cheeks and apron, a bandana, energetic, a rolling pin`), Коржик (`gingerbread man worker playing with a big valve wheel like a steering wheel`), курица Клава (`bossy hen worker in an apron and headscarf, holding a wrench`), Мармеладыч (`wobbly translucent green jelly-candy man in overalls, trembling`).
+- **Персонажи:** Лёха — **хозяйка фабрики** (`young woman, owner of the gingerbread factory, rolled-up sleeves, flour on her cheeks and apron, a bandana, energetic, a rolling pin`), Кондитер (`her chief assistant confectioner: a plump busy man in a tall chef's hat and apron, papers and a pencil behind his ear, always rushing, never looking around`), Пряня (`a gingerbread man factory worker with icing details, sulking on a flour sack hugging a big valve wheel, on strike`), Мармеладыч (`wobbly translucent green jelly-candy man in overalls, trembling`).
 
 ### T11. Вокзал и Новогодний экспресс (3 экрана) + пассажиры
 - **Фоны:** `bg_station.png` (`a small fairy-tale railway station platform at night: a turnstile, a steam locomotive with its steam frozen in the air, a decorated passenger train`), `bg_train_corridor.png` (`a cozy vintage sleeper car corridor with compartment doors, warm lamps, red carpet, frozen snowflakes outside the windows`), `bg_train_dining.png` (`a vintage dining car with small tables, lamps, an empty cork board on the wall`).
 - **Крупные планы** (1920×1080): `close_compartment.png` (купе Брюзгина: столик, чашка и **струя чая, застывшая в воздухе**, подушка), `close_clue_board.png` (пустая пробковая доска с булавками и красными нитками).
 - **Анимированное:** `anim_loco_wheel.png` (колесо паровоза, для финала), `anim_steam_puff.png`.
-- **Персонажи (тело + головы):** Брюзгин (`grumpy old gentleman, bushy eyebrows, tweed suit, earplugs, pocket watch chain`), Мадам Самоварова (`a living brass samovar as a fussy conductor lady, little cap, puffing steam, tiny arms with white gloves`), Фифа (`a small mischievous monkey in a tiny hat decorated with shiny trinkets`), Гортензия (`a dramatic opera diva goose, feather boa, pearl necklace`), Пломбир (`a friendly snowman tourist in a panama hat with a camera`), Имбирчик (`a naughty gingerbread boy pretending to sleep standing, one eye peeking`), контролёр (`a walrus ticket inspector in uniform and cap`).
+- **Предметы:** `prop_trash_bin.png` (урна на перроне), `prop_hotdog.png` (надкусанный хот-дог с кетчупом).
+- **Персонажи (тело + головы):** Брюзгин (`lonely grumpy old gentleman, bushy eyebrows, tweed suit, earplugs, pocket watch chain, a big red ketchup stain on his shirt`), Мадам Самоварова (`a living brass samovar as a fussy conductor lady, little cap, puffing steam, tiny arms with white gloves`), Фифа (`a small mischievous monkey in a tiny hat decorated with shiny trinkets`), Маркиз Белопер (`an arrogant, graceful, self-absorbed white peacock aristocrat with a magnificent white tail fan, a monocle and a cravat; original design`), Пломбир (`a friendly snowman tourist in a panama hat with a camera`), Имбирчик (`a naughty gingerbread boy pretending to sleep standing, one eye peeking`), контролёр (`a walrus ticket inspector in uniform and cap`).
 
 ### T12. Света, ворота, сова
 - **Света** (кукла-подруга): `young woman who loves decorating: a tinsel scarf, a bag of Christmas ornaments, a ribbon bow on her wrist, stylish perfectionist`.
 - **Ворота:** `prop_town_gate_closed.png` / `prop_town_gate_open.png` (ставятся на край площади; рисуй в масштабе фона T01).
-- **Сова-сторож:** `a sleepy grumpy owl guard in a little guard's cap and a scarf, sitting on a gate post` + головы neutral/blink/talk/asleep.
+- **Сова-сторож — бабушка:** `an old granny owl gate keeper: round glasses, a knitted shawl, knitting needles with a scarf in progress, slightly deaf, kind but grumpy, sitting on a gate post` + головы neutral/blink/talk/asleep/«ОРИТЕ!» (рука-крыло у уха).
 
 ### T13. Лес, пещера, Василиса
-- **Василиса — ЭТАЛОН:** `ref_vasilisa_sheet.png`: `a small grey-brown striped tabby cat, yellow-green eyes, a judging sarcastic look, elegant but vulnerable`, виды спереди, 3/4, профиль.
-- **Позы Василисы** (цельные, прозрачный фон): `vasilisa_costume.png` (`in a child-size "evil spirit" costume: ragged black hooded cloak with black tinsel fringe, a cardboard mask with a frowning face and icicle horns, carrying a sack`), `vasilisa_curled_sad.png` (`curled up beside a sack, sad, a single tear`), `vasilisa_crying_happy.png` (`sitting, crying with relief and smiling`), `vasilisa_proud.png` (`standing proudly next to the spitz, for the finale`); `portrait_vasilisa.png`.
+- **Василиса — ЭТАЛОН:** `ref_vasilisa_sheet.png`: `a small skinny grey-brown striped tabby street cat, slightly scruffy fur, yellow-green eyes, a judging sarcastic look hiding loneliness, vulnerable`, виды спереди, 3/4, профиль.
+- **Позы Василисы** (цельные, прозрачный фон): `vasilisa_costume.png` (`in a child-size "evil spirit" costume: ragged black hooded cloak with black tinsel fringe, a cardboard mask with a frowning face and icicle horns, carrying a sack`), `vasilisa_curled_sad.png` (`curled up beside a sack, apathetic, a single tear`), `vasilisa_in_arms.png` (`held in the arms of the heroine, thawing, looking up`), `vasilisa_crying_happy.png` (`sitting, crying with relief and smiling`), `vasilisa_proud.png` (`standing proudly next to the spitz, for the finale`); `portrait_vasilisa.png`.
 - **Фоны:** `bg_forest.png` (`a dark snowy forest path at night, tall pines, a faint golden star glow lighting the path, calm and beautiful, not scary`), `bg_cave.png` (`a small cozy hidden cave: a blanket nest, scattered cat toys, a sack in the corner, an empty board on the rock, soft blue icy light`).
 - **Предметы пещеры:** `prop_plan_board.png` (доска с планом: 5 рисунков лапкой — костюм, ярмарка во тьме, мешок, кошка прогоняет духа, кошка в короне — **без букв**), `prop_drawing_keeper.png` (детский рисунок: кошка у часов с медалью).
 - **Передний план:** `fg_forest.png` (`dark pine branches at the edges`).
 
 ### T14. Финал
 - `bg_square_midnight.png`: площадь T01, `the star on the tree shines, garlands lit, fireworks in the sky, snow falling` — правкой T01, композиция та же.
-- `bg_apartment_end.png`: квартира T06 ночью, **персонажи прямо на картинке**: под ёлкой спят шпиц и Василиса, в террариуме Мудрая улитка (статичный последний кадр).
+- `bg_apartment_end.png`: квартира T06, **праздник дома у Ксюши**, персонажи прямо на картинке: Ника, Лёха, Света, шпиц, Василиса, Мудрая улитка в праздничном колпаке, Брюзгин с подарками (статичный последний кадр).
 - `prop_gift_box_empty.png` (открытая пустая коробка, бант), `prop_gift_box_closed.png`.
 
 ### T15. Предметы и улики (иконки 128×128)
 Шаблон: `[STYLE] A single game inventory icon, centered, transparent background, thick ink outline, readable at small size: {ITEM}`.
 Полный список — `QUESTS.md` §4:
-`item_tangerine` мандарин · `item_sausage` колбаса · `item_loupe` лупа часовщика · `item_bulb` стеклянная лампочка-предохранитель ·
+`item_tangerine` мандарин · `item_sausage` колбаса · `item_loupe` лупа часовщика · `item_cork` пробка от шампанского · `item_bulb` стеклянная лампочка-предохранитель ·
 `item_shovel` лопата для снега · `item_hook` крюк-багор · `item_cocoa` термос какао · `item_sleigh_key` ключ от саней (с брелоком-колокольчиком) ·
 `item_wheel` маленький руль от саней · `item_valve` вентиль-колесо · `item_storage_key` большой ключ от склада ·
-`item_sugar` кусочек сахара · `item_gingerbread` пряник · `item_token` латунный жетон · `item_star` звезда на ёлку ·
+`item_turnstile_key` ключ турникета · `item_star` звезда на ёлку ·
 `item_spring` / `item_gear` / `item_hands` пружина / шестерёнка / стрелки Часов.
 **Иконки улик для Блокнота:** `clue_fur` клок полосатой шерсти · `clue_tag` бирка от костюма (без текста) · `clue_paw` мучной след лапы ·
 `clue_tinsel` нитка чёрной мишуры · `clue_witnesses` силуэты маленькой и высокой фигуры · `clue_cave` пещера на детском рисунке ·
 `clue_tea` струя чая в воздухе · `clue_snowflake` снежинка на ресницах · `clue_watch` карманные часы на 11:59 · `clue_salt` солонка ·
-`clue_earplugs` беруши · `clue_cracker` целая хлопушка · `clue_boots` ботинки.
+`clue_earplugs` беруши · `clue_cracker` целая хлопушка · `clue_boots` ботинки · `clue_hotdog` надкусанный хот-дог с кетчупом · `clue_cage` царапины когтей на золотом пруте · `clue_cat_hat` шапка с кошачьими ушками (загадка Улитки).
 
 
 ### T16. Интерфейс
