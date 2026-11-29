@@ -45,6 +45,9 @@ export interface LevelSceneData { script?: LevelScript; screen?: string }
 export type LevelResolver = (level: LevelId) => LevelScript | undefined;
 
 const WALK_SPEED = 300;        // px/s in 1920×1080 coordinates
+const FRAME_WALK = 'ksyusha_t17_r_walk';
+const FULL_POSE_ORIGIN_Y = 378 / 384;  // the shared sole baseline
+const FULL_POSES = { d: 'ksyusha_full_front', u: 'ksyusha_full_back', r: 'ksyusha_full_side', l: 'ksyusha_full_side' };
 const BOB_HEIGHT = 6;          // px
 const BOB_PERIOD_MS = 350;
 const TILT_DEG = 3;
@@ -95,6 +98,7 @@ export class LevelScene extends Scene
     /** Ksyusha as a puppet of parts (when all the parts exist, or `?puppet=1`); null → the plain sprite. */
     private puppet: PuppetView | null = null;
     private bgImage: GameObjects.Image | null = null;
+    private hasWalkFrames = false;
     /** Куклы жителей и шпица: следуют за своими (прозрачными) спрайтами-якорями. */
     private followers = new Map<GameObjects.Sprite, { view: PuppetView; name: string; moving: () => boolean }>();
     private runner: ScriptRunner;
@@ -293,7 +297,7 @@ export class LevelScene extends Scene
         return new Promise<void>((resolve, reject) => {
             this.walk = { resolve, reject };
             this.faceTowards(path[0]);   // also switches to the walk animation, if there is one
-            if (!this.walkAnim()) this.startBob();   // no walk frames: the old «puppet» sway
+            if (!this.hasWalkFrames && !this.walkAnim()) this.startBob();
         });
     }
 
@@ -609,8 +613,12 @@ export class LevelScene extends Scene
             if (s.flip) spr.setFlipX(true);
             this.attachPuppet(spr, s.rig, s.name);
         }
-        for (const up of [false, true]) {
-            for (const pose of POSES) ensureTexture(this, this.ksyushaKey(up, pose), KSYUSHA_W, KSYUSHA_H, characterName('ksyusha'));
+        this.hasWalkFrames = this.anims.exists(FRAME_WALK) && this.anims.get(FRAME_WALK)?.frames.length === 16
+            && [FULL_POSES.d, FULL_POSES.u, FULL_POSES.r].every(key => this.textures.exists(key));
+        if (!this.hasWalkFrames) {
+            for (const up of [false, true]) {
+                for (const pose of POSES) ensureTexture(this, this.ksyushaKey(up, pose), KSYUSHA_W, KSYUSHA_H, characterName('ksyusha'));
+            }
         }
         const spawn = this.map.points.spawn ?? this.nav.nearestWalkable({ x: GAME_WIDTH / 2, y: GAME_HEIGHT / 2 }) ?? { x: GAME_WIDTH / 2, y: GAME_HEIGHT / 2 };
         this.pos = { x: spawn.x, y: spawn.y };
@@ -619,9 +627,10 @@ export class LevelScene extends Scene
         this.idleElapsed = 0;
         this.idleDetailKey = undefined;
         this.ksyushaShadow = this.add.ellipse(this.pos.x, this.pos.y, 65, 16, SHADOW_COLOR);
-        this.ksyusha = this.add.sprite(this.pos.x, this.pos.y, this.ksyushaKey(false, 'idle')).setOrigin(0.5, 1);
+        const initialTexture = this.hasWalkFrames ? FULL_POSES.d : this.ksyushaKey(false, 'idle');
+        this.ksyusha = this.add.sprite(this.pos.x, this.pos.y, initialTexture).setOrigin(0.5, 1);
         const rigs = getGameData()?.rigs;
-        if (rigs?.ksyusha_side && (PuppetView.hasArt(rigs.ksyusha_side, this) || forcePuppet())) {
+        if (!this.hasWalkFrames && rigs?.ksyusha_side && (PuppetView.hasArt(rigs.ksyusha_side, this) || forcePuppet())) {
             this.puppet = new PuppetView(this, { side: rigs.ksyusha_side, front: rigs.ksyusha_front, back: rigs.ksyusha_back }, characterName('ksyusha'));
             this.ksyusha.setAlpha(0);   // the sprite stays as the invisible anchor for tweens and cutscenes
         }
@@ -1219,7 +1228,9 @@ export class LevelScene extends Scene
         const useDirectionalIdle = this.pose === 'idle' && this.anims.exists(directionalIdle) &&
             isPlaceholder(poseKey) && !this.anims.exists(poseKey);
         const detail = this.pose === 'idle' && !this.isBusy ? this.idleDetailKey : undefined;
-        const key = walk?.key ?? detail ?? (useDirectionalIdle ? directionalIdle : poseKey);
+        const wholeUse = this.pose === 'use' && this.textures.exists('ksyusha_full_use');
+        const wholePose = wholeUse ? 'ksyusha_full_use' : FULL_POSES[this.moveDir];
+        const key = walk?.key ?? (this.hasWalkFrames ? wholePose : detail ?? (useDirectionalIdle ? directionalIdle : poseKey));
         const { currentAnim, currentFrame, isPlaying } = this.ksyusha.anims;
         // Direction changes retain the current step phase.
         const directionalWalk = /^ksyusha_main_[dulr]_walk$/;
@@ -1231,7 +1242,10 @@ export class LevelScene extends Scene
         }
         this.ksyusha.setScale(this.spriteScale(key));
         // Directional frames already face the right way; diagonal poses are mirrored.
-        this.ksyusha.setFlipX(walk?.flipX ?? (!detail && !useDirectionalIdle && (this.facing === 'dl' || this.facing === 'ul')));
+        const left = this.facing === 'dl' || this.facing === 'ul';
+        const flipPose = this.hasWalkFrames ? (wholeUse ? left : this.moveDir === 'l') : !detail && !useDirectionalIdle && left;
+        this.ksyusha.setFlipX(walk?.flipX ?? flipPose);
+        this.ksyusha.setOrigin(0.5, key === FRAME_WALK || key.startsWith('ksyusha_full_') ? FULL_POSE_ORIGIN_Y : 1);
     }
 
     /**
@@ -1242,6 +1256,10 @@ export class LevelScene extends Scene
     private walkAnim (): WalkChoice | undefined
     {
         if (!this.walk || this.pose !== 'idle') return undefined;
+        const side = this.moveDir === 'l' || this.moveDir === 'r';
+        if (this.hasWalkFrames && side) {
+            return { key: FRAME_WALK, flipX: this.moveDir === 'l' };
+        }
         return walkAnimChoices(`ksyusha_${this.charStyle()}`, this.facing, this.moveDir).find(c => this.anims.exists(c.key));
     }
 
@@ -1330,7 +1348,7 @@ export class LevelScene extends Scene
     private syncShadows ()
     {
         const k = this.ksyusha;
-        const kAlpha = Math.min(1, k.scaleX) * k.alpha;
+        const kAlpha = this.puppet ? 1 : Math.min(1, k.scaleX) * k.alpha;
         this.ksyushaShadow.setPosition(this.pos.x, this.pos.y - 1).setDepth(this.pos.y - 0.5)
             .setVisible(k.visible).setAlpha(SHADOW_ALPHA * kAlpha);
 

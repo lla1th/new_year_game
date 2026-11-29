@@ -521,6 +521,50 @@
    ]
   },
   {
+   "key": "ksyusha_t17",
+   "path": "img/characters/ksyusha_walk_side_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "common"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "r_walk": {
+     "frames": {
+      "start": 0,
+      "end": 15
+     },
+     "frameRate": 26.6667,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "ksyusha_full_front",
+   "path": "img/characters/ksyusha_full_front.png",
+   "kind": "image",
+   "levels": ["common"]
+  },
+  {
+   "key": "ksyusha_full_side",
+   "path": "img/characters/ksyusha_full_side.png",
+   "kind": "image",
+   "levels": ["common"]
+  },
+  {
+   "key": "ksyusha_full_back",
+   "path": "img/characters/ksyusha_full_back.png",
+   "kind": "image",
+   "levels": ["common"]
+  },
+  {
+   "key": "ksyusha_full_use",
+   "path": "img/characters/ksyusha_full_use.png",
+   "kind": "image",
+   "levels": ["common"]
+  },
+  {
    "key": "ksyusha_side_forearm",
    "path": "img/characters/ksyusha_side_forearm.png",
    "kind": "image",
