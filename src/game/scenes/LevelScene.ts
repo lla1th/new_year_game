@@ -5,7 +5,7 @@ import { colorFromKey, ensureTexture, isPlaceholder } from '../assets/placeholde
 import { loadLevelAssets } from '../assets/loadLevelAssets';
 import { animOwner, firstAnimated, showVisual, walkAnimChoices, type WalkChoice } from '../assets/anims';
 import { getGameData } from '../data/gameData';
-import { isDebug } from '../debug';
+import { forcePuppet, isDebug } from '../debug';
 import { parseTiledMap, type HotspotDef, type LevelMap } from '../map/parseTiledMap';
 import { NavGrid } from '../nav/NavGrid';
 import { facingFromVector, moveDirFromVector, type MoveDir } from '../nav/facing';
@@ -16,6 +16,7 @@ import { inspectSteps, itemSteps, leadsAway, useSteps } from '../script/selectSt
 import { HintSystem } from '../systems/HintSystem';
 import { FROST_TINT, isFrozen } from '../systems/frozen';
 import { GOALS } from '../levels/goals';
+import { PuppetView } from '../puppet/Puppet';
 import { canOpenMap, districtAccess } from '../map/cityAccess';
 import { hitTestHotspots, isHotspotActive } from '../systems/hotspots';
 import { gameState } from '../../state/gameState';
@@ -89,6 +90,8 @@ export class LevelScene extends Scene
     private sprites = new Map<string, GameObjects.Sprite>();
     /** Frozen state of sprites with `frozenUntil` (name → frozen), to play the thaw once when the flag appears. */
     private frozen = new Map<string, boolean>();
+    /** Ksyusha as a puppet of parts (when all the parts exist, or `?puppet=1`); null → the plain sprite. */
+    private puppet: PuppetView | null = null;
     private runner: ScriptRunner;
     hints: HintSystem | null = null;
     private loading = false;
@@ -273,6 +276,7 @@ export class LevelScene extends Scene
             this.children.removeAll(true);
             this.sprites.clear();
             this.frozen.clear();
+            this.puppet = null;   // its container went with children.removeAll
             this.movingHotspots.clear();
             if (this.script?.levelId !== script.levelId) this.screens.clear();   // puzzle state lives until the level ends
             this.placeholderBoxes = [];
@@ -533,6 +537,11 @@ export class LevelScene extends Scene
         this.idleDetailKey = undefined;
         this.ksyushaShadow = this.add.ellipse(this.pos.x, this.pos.y, 65, 16, SHADOW_COLOR);
         this.ksyusha = this.add.sprite(this.pos.x, this.pos.y, this.ksyushaKey(false, 'idle')).setOrigin(0.5, 1);
+        const rigs = getGameData()?.rigs;
+        if (rigs?.ksyusha_side && (PuppetView.hasArt(rigs.ksyusha_side, this) || forcePuppet())) {
+            this.puppet = new PuppetView(this, { side: rigs.ksyusha_side, front: rigs.ksyusha_front, back: rigs.ksyusha_back }, characterName('ksyusha'));
+            this.ksyusha.setAlpha(0);   // the sprite stays as the invisible anchor for tweens and cutscenes
+        }
         this.setFacing('dr');
         const markers = this.add.container().setDepth(OUTLINE_DEPTH - 1)
             .setName('interaction-markers').setVisible(false);
@@ -887,9 +896,12 @@ export class LevelScene extends Scene
         if (own) {
             this.pose = isHihik(getGameData()?.texts.t(key) ?? '') ? 'hihik' : 'talk';
             this.applyTexture();
+            this.puppet?.setTalking(true);
+            if (this.pose === 'hihik') this.puppet?.setPose('hihik');
         }
         return this.talk(done => bus.on('say:done', done), () => bus.emit('say', { speaker, textKey: key, mood }))
             .then(() => {
+                if (own) { this.puppet?.setTalking(false); this.puppet?.setPose('idle'); }
                 if (own && this.pose !== 'idle') { this.pose = 'idle'; this.applyTexture(); }
             });
     }
@@ -1101,6 +1113,7 @@ export class LevelScene extends Scene
         const dx = p.x - this.pos.x;
         const dy = p.y - this.pos.y;
         if (dx === 0 && dy === 0) return;
+        this.puppet?.setFacing(dx, dy);
         this.setFacing(facingFromVector(dx, dy), moveDirFromVector(dx, dy));
     }
 
@@ -1178,6 +1191,13 @@ export class LevelScene extends Scene
         k.setPosition(this.pos.x, this.pos.y + this.bob.y);
         k.setAngle(this.bob.angle);
         k.setDepth(this.pos.y);
+        if (this.puppet) {
+            this.puppet.setPosition(this.pos.x, this.pos.y);
+            this.puppet.setDepth(this.pos.y);
+            this.puppet.setVisible(k.visible);
+            this.puppet.setMoving(this.walk ? WALK_SPEED : 0);
+            this.puppet.update(delta);
+        }
         if (k.texture.key === 'ksyusha_main') {
             this.updateIdleDetail(delta);
             // A subtle breathing cycle with the soles fixed at the sprite origin.

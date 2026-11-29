@@ -383,6 +383,238 @@
    "levels": [
     "common"
    ]
+  },
+  {
+   "key": "ksyusha_back_forearm",
+   "path": "img/characters/ksyusha_back_forearm.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_back_head",
+   "path": "img/characters/ksyusha_back_head.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_back_shin",
+   "path": "img/characters/ksyusha_back_shin.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_back_thigh",
+   "path": "img/characters/ksyusha_back_thigh.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_back_torso",
+   "path": "img/characters/ksyusha_back_torso.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_back_upper_arm",
+   "path": "img/characters/ksyusha_back_upper_arm.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_front_forearm",
+   "path": "img/characters/ksyusha_front_forearm.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_front_hair_back",
+   "path": "img/characters/ksyusha_front_hair_back.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_front_head",
+   "path": "img/characters/ksyusha_front_head.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_front_head_blink",
+   "path": "img/characters/ksyusha_front_head_blink.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_front_head_hihik",
+   "path": "img/characters/ksyusha_front_head_hihik.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_front_head_surprised",
+   "path": "img/characters/ksyusha_front_head_surprised.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_front_head_talk",
+   "path": "img/characters/ksyusha_front_head_talk.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_front_shin",
+   "path": "img/characters/ksyusha_front_shin.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_front_thigh",
+   "path": "img/characters/ksyusha_front_thigh.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_front_torso",
+   "path": "img/characters/ksyusha_front_torso.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_front_upper_arm",
+   "path": "img/characters/ksyusha_front_upper_arm.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_side_forearm",
+   "path": "img/characters/ksyusha_side_forearm.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_side_hair_back",
+   "path": "img/characters/ksyusha_side_hair_back.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_side_head",
+   "path": "img/characters/ksyusha_side_head.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_side_head_blink",
+   "path": "img/characters/ksyusha_side_head_blink.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_side_head_hihik",
+   "path": "img/characters/ksyusha_side_head_hihik.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_side_head_surprised",
+   "path": "img/characters/ksyusha_side_head_surprised.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_side_head_talk",
+   "path": "img/characters/ksyusha_side_head_talk.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_side_scarf_tail",
+   "path": "img/characters/ksyusha_side_scarf_tail.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_side_shin",
+   "path": "img/characters/ksyusha_side_shin.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_side_thigh",
+   "path": "img/characters/ksyusha_side_thigh.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_side_torso",
+   "path": "img/characters/ksyusha_side_torso.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "ksyusha_side_upper_arm",
+   "path": "img/characters/ksyusha_side_upper_arm.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
   }
  ]
 }
