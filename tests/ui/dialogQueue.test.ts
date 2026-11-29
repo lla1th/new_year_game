@@ -36,11 +36,11 @@ describe('DialogQueue', () => {
 
   test('a wrong choice on a retry line shows the same question again', () => {
     const q = new DialogQueue(); let done = 0;
-    const line = { speaker: 'semyon' as const, key: 'q1', retry: true, choices: [
-      { key: 'wrong', correct: false, reply: { speaker: 'semyon' as const, key: 'r' } },
+    const line = { speaker: 'konditer' as const, key: 'q1', retry: true, choices: [
+      { key: 'wrong', correct: false, reply: { speaker: 'konditer' as const, key: 'r' } },
       { key: 'right', correct: true },
     ] };
-    q.enqueue({ lines: [line, { speaker: 'semyon', key: 'end' }], onDone: () => { done++; } });
+    q.enqueue({ lines: [line, { speaker: 'konditer', key: 'end' }], onDone: () => { done++; } });
     q.choose(line.choices[0]);                       // Ксюша: wrong
     q.advance(); q.advance();                        // → ответ Семёна → вопрос снова
     expect(q.line?.key).toBe('q1');
@@ -52,8 +52,8 @@ describe('DialogQueue', () => {
 
   test('a series of wrong answers then a right one ends the dialog exactly once', () => {
     const q = new DialogQueue(); let done = 0;
-    const line = { speaker: 'semyon' as const, key: 'q1', retry: true, choices: [
-      { key: 'wrong', correct: false, reply: { speaker: 'semyon' as const, key: 'r' } },
+    const line = { speaker: 'konditer' as const, key: 'q1', retry: true, choices: [
+      { key: 'wrong', correct: false, reply: { speaker: 'konditer' as const, key: 'r' } },
       { key: 'right', correct: true },
     ] };
     q.enqueue({ lines: [line], onDone: () => { done++; } });

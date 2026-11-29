@@ -3,10 +3,10 @@ import { animConfigs, asepriteAnimConfigs, createAnims, firstAnimated, showVisua
 import { parseManifest, dataPath, type AssetEntry } from '../../src/game/assets/manifest';
 
 const sheet = (anims: AssetEntry['anims']): AssetEntry =>
-  ({ key: 'hero', path: 'img/hero.png', kind: 'spritesheet', frameWidth: 32, frameHeight: 32, levels: ['L01'], anims });
+  ({ key: 'hero', path: 'img/hero.png', kind: 'spritesheet', frameWidth: 32, frameHeight: 32, levels: ['HOME'], anims });
 
 describe('manifest: animated entries', () => {
-  const base = { key: 'hero', path: 'img/hero.png', levels: ['L01'] };
+  const base = { key: 'hero', path: 'img/hero.png', levels: ['HOME'] };
 
   test('spritesheet needs a frame size', () => {
     expect(() => parseManifest({ entries: [{ ...base, kind: 'spritesheet' }] })).toThrow(/frameWidth/);
@@ -26,8 +26,8 @@ describe('manifest: animated entries', () => {
   });
 
   test('json path of an atlas: explicit `data` or the picture name with .json', () => {
-    expect(dataPath({ ...base, kind: 'atlas', levels: ['L01'] })).toBe('img/hero.json');
-    expect(dataPath({ ...base, kind: 'atlas', levels: ['L01'], data: 'img/other.json' })).toBe('img/other.json');
+    expect(dataPath({ ...base, kind: 'atlas', levels: ['HOME'] })).toBe('img/hero.json');
+    expect(dataPath({ ...base, kind: 'atlas', levels: ['HOME'], data: 'img/other.json' })).toBe('img/other.json');
   });
 });
 
@@ -38,7 +38,7 @@ describe('animation configs', () => {
   });
 
   test('atlas: frame names from prefix / zeroPad / suffix', () => {
-    const e: AssetEntry = { key: 'tik', path: 'a.png', kind: 'atlas', levels: ['L01'],
+    const e: AssetEntry = { key: 'tik', path: 'a.png', kind: 'atlas', levels: ['HOME'],
       anims: { run: { frames: { prefix: 'run_', start: 1, end: 3, zeroPad: 2, suffix: '.png' }, repeat: 0, yoyo: true } } };
     const [c] = animConfigs(e);
     expect(c.frames.map(f => f.frame)).toEqual(['run_01.png', 'run_02.png', 'run_03.png']);
@@ -46,7 +46,7 @@ describe('animation configs', () => {
   });
 
   test('aseprite: tags → animations with frame durations, direction and repeat', () => {
-    const e: AssetEntry = { key: 'tik', path: 'a.png', kind: 'aseprite', levels: ['L01'] };
+    const e: AssetEntry = { key: 'tik', path: 'a.png', kind: 'aseprite', levels: ['HOME'] };
     const json = {
       frames: [{ duration: 100 }, { duration: 150 }, { duration: 200 }],
       meta: { frameTags: [

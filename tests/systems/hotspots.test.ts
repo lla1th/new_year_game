@@ -12,16 +12,16 @@ describe('hitTestHotspots', () => {
   test('hit / miss / enabledIf', () => {
     expect(hitTestHotspots([sofa], { x: 800, y: 600 }, () => false)?.id).toBe('sofa');
     expect(hitTestHotspots([sofa], { x: 10, y: 10 }, () => false)).toBeNull();
-    expect(hitTestHotspots([{ ...sofa, enabledIf: 'L01_SPITZ_FREED' }], { x: 800, y: 600 }, () => false)).toBeNull();
-    expect(hitTestHotspots([{ ...sofa, enabledIf: 'L01_SPITZ_FREED' }], { x: 800, y: 600 }, () => true)?.id).toBe('sofa');
+    expect(hitTestHotspots([{ ...sofa, enabledIf: 'HOME_SPITZ_FREED' }], { x: 800, y: 600 }, () => false)).toBeNull();
+    expect(hitTestHotspots([{ ...sofa, enabledIf: 'HOME_SPITZ_FREED' }], { x: 800, y: 600 }, () => true)?.id).toBe('sofa');
   });
   test('hiddenIf', () => {
-    expect(hitTestHotspots([{ ...sofa, hiddenIf: 'L01_SPITZ_FREED' }], { x: 800, y: 600 }, () => true)).toBeNull();
-    expect(hitTestHotspots([{ ...sofa, hiddenIf: 'L01_SPITZ_FREED' }], { x: 800, y: 600 }, () => false)?.id).toBe('sofa');
+    expect(hitTestHotspots([{ ...sofa, hiddenIf: 'HOME_SPITZ_FREED' }], { x: 800, y: 600 }, () => true)).toBeNull();
+    expect(hitTestHotspots([{ ...sofa, hiddenIf: 'HOME_SPITZ_FREED' }], { x: 800, y: 600 }, () => false)?.id).toBe('sofa');
   });
   test('the last one in the list wins on overlap; a hidden top one falls through', () => {
     expect(hitTestHotspots([sofa, pillow], { x: 800, y: 600 }, () => false)?.id).toBe('pillow');
     expect(hitTestHotspots([pillow, sofa], { x: 800, y: 600 }, () => false)?.id).toBe('sofa');
-    expect(hitTestHotspots([sofa, { ...pillow, hiddenIf: 'L01_SPITZ_FREED' }], { x: 800, y: 600 }, () => true)?.id).toBe('sofa');
+    expect(hitTestHotspots([sofa, { ...pillow, hiddenIf: 'HOME_SPITZ_FREED' }], { x: 800, y: 600 }, () => true)?.id).toBe('sofa');
   });
 });

@@ -47,9 +47,9 @@ function fakeScene(present: string[], frames = 8, json: Record<string, unknown> 
 }
 
 const manifest: Manifest = { entries: [
-  { key: 'w1_fair_bg', path: 'img/world1/w1_fair_bg.png', kind: 'image', pixelArt: true, levels: ['L02'] },
-  { key: 'w1_typo', path: 'img/world1/w1_fiar_bg.png', kind: 'image', levels: ['L02'] },
-  { key: 'w2_factory_bg', path: 'img/world2/w2_factory_bg.webp', kind: 'image', levels: ['L04'] },
+  { key: 'w1_fair_bg', path: 'img/world1/w1_fair_bg.png', kind: 'image', pixelArt: true, levels: ['FAIR'] },
+  { key: 'w1_typo', path: 'img/world1/w1_fiar_bg.png', kind: 'image', levels: ['FAIR'] },
+  { key: 'w2_factory_bg', path: 'img/world2/w2_factory_bg.webp', kind: 'image', levels: ['FACTORY'] },
   { key: 'sfx_click', path: 'audio/sfx/sfx_click', kind: 'audio', levels: ['common'] },
 ] };
 
@@ -58,7 +58,7 @@ beforeEach(() => { resetAssetFailures(); resetAnimOwners(); });
 test('a manifest entry whose file is missing → listed as missing with a warning; nothing throws', async () => {
   const { scene, textures } = fakeScene(['w1_fair_bg']);
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  const r = await loadLevelAssets(scene, 'L02', manifest, async () => true);
+  const r = await loadLevelAssets(scene, 'FAIR', manifest, async () => true);
   expect(r.missing.sort()).toEqual(['sfx_click', 'w1_typo']);
   expect(warn).toHaveBeenCalled();
   expect(textures.get('w1_fair_bg')?.filter).toBe(1);   // pixel art → NEAREST
@@ -72,7 +72,7 @@ test('files that do not exist are not handed to the Phaser loader at all (no dec
   scene.load.image = (key: string, url: string) => { requested.push(key); return orig(key, url); };
   const probe = async (url: string) => !url.includes('w1_fiar_bg') && !url.includes('sfx_click');
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  const r = await loadLevelAssets(scene, 'L02', manifest, probe);
+  const r = await loadLevelAssets(scene, 'FAIR', manifest, probe);
   expect(requested).toEqual(['w1_fair_bg']);
   expect(r.missing.sort()).toEqual(['sfx_click', 'w1_typo']);
   warn.mockRestore();
@@ -91,19 +91,19 @@ test('isRealFile: HTML answers (dev server fallback) and HTTP errors are not fil
 
 test('already loaded files are not requested again; other levels are not loaded', async () => {
   const { scene, textures } = fakeScene(['w1_fair_bg', 'w1_typo', 'sfx_click', 'w2_factory_bg']);
-  await loadLevelAssets(scene, 'L02', manifest, async () => true);
+  await loadLevelAssets(scene, 'FAIR', manifest, async () => true);
   expect(textures.has('w2_factory_bg')).toBe(false);
-  const r = await loadLevelAssets(scene, 'L02', manifest, async () => true);
+  const r = await loadLevelAssets(scene, 'FAIR', manifest, async () => true);
   expect(r.missing).toEqual([]);
 });
 
 test('spritesheet: loaded with its frame size, animations created as <key>_<name>, pixel art → NEAREST', async () => {
   const m: Manifest = { entries: [{
-    key: 'ksyusha_w1', path: 'img/characters/ksyusha_w1.png', kind: 'spritesheet', frameWidth: 48, frameHeight: 56, pixelArt: true, levels: ['L01'],
+    key: 'ksyusha_w1', path: 'img/characters/ksyusha_w1.png', kind: 'spritesheet', frameWidth: 48, frameHeight: 56, pixelArt: true, levels: ['HOME'],
     anims: { dr_idle: { frames: [0, 1, 2, 1], frameRate: 4 }, dr_walk: { frames: { start: 3, end: 7 } } },
   }] };
   const { scene, textures, anims, calls } = fakeScene(['ksyusha_w1']);
-  const r = await loadLevelAssets(scene, 'L01', m, async () => true);
+  const r = await loadLevelAssets(scene, 'HOME', m, async () => true);
   expect(r.missing).toEqual([]);
   expect(calls[0]).toEqual({ method: 'spritesheet', args: ['ksyusha_w1', '/assets/img/characters/ksyusha_w1.png', { frameWidth: 48, frameHeight: 56 }] });
   expect(textures.get('ksyusha_w1')?.filter).toBe(1);
@@ -114,14 +114,14 @@ test('spritesheet: loaded with its frame size, animations created as <key>_<name
 
 test('atlas / aseprite: picture + json are both required; json defaults to the same name', async () => {
   const m: Manifest = { entries: [
-    { key: 'tik', path: 'img/world1/tik.png', kind: 'aseprite', levels: ['L01'] },
-    { key: 'tak', path: 'img/world1/tak.png', kind: 'atlas', levels: ['L01'], anims: { run: { frames: ['0', '1'] } } },
+    { key: 'tik', path: 'img/world1/tik.png', kind: 'aseprite', levels: ['HOME'] },
+    { key: 'tak', path: 'img/world1/tak.png', kind: 'atlas', levels: ['HOME'], anims: { run: { frames: ['0', '1'] } } },
   ] };
   const json = { tik: { frames: { 0: { duration: 100 }, 1: { duration: 200 } }, meta: { frameTags: [{ name: 'run', from: 0, to: 1 }] } } };
   const { scene, anims, calls } = fakeScene(['tik', 'tak'], 2, json);
   const probe = async (url: string) => url !== '/assets/img/world1/tak.json';
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  const r = await loadLevelAssets(scene, 'L01', m, probe);
+  const r = await loadLevelAssets(scene, 'HOME', m, probe);
   warn.mockRestore();
   expect(r.missing).toEqual(['tak']);   // its json is missing
   expect(calls).toEqual([{ method: 'aseprite', args: ['tik', '/assets/img/world1/tik.png', '/assets/img/world1/tik.json'] }]);

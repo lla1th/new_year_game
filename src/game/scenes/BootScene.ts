@@ -15,7 +15,7 @@ export class BootScene extends Scene
     {
         const manifest = getGameData()?.manifest;
         if (manifest) {
-            void loadLevelAssets(this, 'L01', { entries: manifest.entries.filter(e => e.kind === 'audio') })
+            void loadLevelAssets(this, 'HOME', { entries: manifest.entries.filter(e => e.kind === 'audio') })
                 .then(() => getAudio()?.refresh());   // the menu music may have been requested before it was loaded
         }
     }

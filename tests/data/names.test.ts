@@ -12,10 +12,10 @@ test('spitz name falls back to «Шпиц» until chosen', () => {
 test('option 3 (Marat) is locked and changes nothing', () => {
   const s = new GameStateModel();
   expect(applyNameChoice(s, 3)).toBe('locked');
-  expect(s.spitzName).toBeNull(); expect(s.hasFlag('L01_NAME_CHOSEN')).toBe(false);
+  expect(s.spitzName).toBeNull(); expect(s.hasFlag('HOME_NAME_CHOSEN')).toBe(false);
 });
 test('options 1 and 2 are chosen and flagged', () => {
   const s = new GameStateModel();
   expect(applyNameChoice(s, 2)).toBe('chosen');
-  expect(s.spitzName).toBe(2); expect(s.hasFlag('L01_NAME_CHOSEN')).toBe(true);
+  expect(s.spitzName).toBe(2); expect(s.hasFlag('HOME_NAME_CHOSEN')).toBe(true);
 });

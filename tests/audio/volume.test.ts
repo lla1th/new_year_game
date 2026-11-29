@@ -11,10 +11,10 @@ describe('volume', () => {
     expect(effectiveVolume(0, false, true)).toBe(0);
     expect(effectiveVolume(150, false, false)).toBe(1);
   });
-  test('music per world', () => {
-    expect(musicForLevel('L01')).toBe('mus_world1'); expect(musicForLevel('L03')).toBe('mus_world1');
-    expect(musicForLevel('L05')).toBe('mus_world2');
-    expect(musicForLevel('L07')).toBe('mus_world3'); expect(musicForLevel('L08')).toBe('mus_finale');
+  test('music per district', () => {
+    expect(musicForLevel('HOME')).toBe('mus_town'); expect(musicForLevel('FAIR')).toBe('mus_town');
+    expect(musicForLevel('STATION')).toBe('mus_mystery'); expect(musicForLevel('FOREST')).toBe('mus_mystery');
+    expect(musicForLevel('CAVE')).toBe('mus_mystery');
   });
 });
 

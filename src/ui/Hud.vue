@@ -8,7 +8,7 @@ import ClockIndicator from './ClockIndicator.vue';
 
 const emit = defineEmits<{ pause: [] }>();
 const t = (k: string) => getGameData()!.texts.t(k);
-const spitzVisible = computed(() => gameState.hasFlag('L01_SPITZ_FREED'));
+const spitzVisible = computed(() => gameState.hasFlag('HOME_SPITZ_FREED'));
 
 function hint () {
     if (uiState.dialogActive || uiState.paused || uiState.puzzleOpen) return;   // ignored during a dialog

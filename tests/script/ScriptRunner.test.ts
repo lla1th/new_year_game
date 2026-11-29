@@ -30,9 +30,9 @@ describe('ScriptRunner', () => {
   test('runs steps; state steps report progress', async () => {
     const { ctx, log } = fakeCtx();
     const runner = new ScriptRunner(ctx);
-    await runner.run([{ say: 'ksyusha', key: 'a' }, { giveItem: 'ITEM_SAUSAGE' }, { setFlag: 'L01_SPITZ_FREED' }, { removeItem: 'ITEM_SAUSAGE' }]);
+    await runner.run([{ say: 'ksyusha', key: 'a' }, { giveItem: 'ITEM_SAUSAGE' }, { setFlag: 'HOME_SPITZ_FREED' }, { removeItem: 'ITEM_SAUSAGE' }]);
     expect(log).toEqual(['say:ksyusha:a', 'progress', 'progress', 'progress']);
-    expect(ctx.state.hasFlag('L01_SPITZ_FREED')).toBe(true);
+    expect(ctx.state.hasFlag('HOME_SPITZ_FREED')).toBe(true);
     expect(ctx.state.hasItem('ITEM_SAUSAGE')).toBe(false);
   });
 
@@ -41,9 +41,9 @@ describe('ScriptRunner', () => {
     const runner = new ScriptRunner(ctx);
     await runner.run([
       { dialog: 'd' }, { givePart: 'PART_GEAR' }, { sfx: 's' }, { walkTo: 'spawn' }, { openPuzzle: 'fridge' },
-      { goto: { level: 'L02' } }, { goto: { level: 'L03', screen: 'top' } }, { cutscene: 'c' }, { wait: 5 }, { checkpoint: true },
+      { goto: { level: 'FAIR' } }, { goto: { level: 'SQUARE', screen: 'top' } }, { cutscene: 'c' }, { wait: 5 }, { checkpoint: true },
     ]);
-    expect(log).toEqual(['dialog:d', 'progress', 'sfx:s', 'walkTo:spawn', 'puzzle:fridge', 'goto:L02:', 'goto:L03:top', 'cutscene:c', 'wait:5', 'checkpoint']);
+    expect(log).toEqual(['dialog:d', 'progress', 'sfx:s', 'walkTo:spawn', 'puzzle:fridge', 'goto:FAIR:', 'goto:SQUARE:top', 'cutscene:c', 'wait:5', 'checkpoint']);
     expect(ctx.state.parts).toEqual(['PART_GEAR']);
   });
 
@@ -97,13 +97,13 @@ describe('ScriptRunner', () => {
   test('pickScript honours when / unless', () => {
     const { ctx } = fakeCtx();
     const runner = new ScriptRunner(ctx);
-    const list: HotspotScript[] = [{ hotspot: 'terrarium', when: 'L01_PORTAL_OPEN', onUse: [{ goto: { level: 'L02' } }] }, { hotspot: 'terrarium' }];
+    const list: HotspotScript[] = [{ hotspot: 'terrarium', when: 'HOME_LEFT', onUse: [{ goto: { level: 'FAIR' } }] }, { hotspot: 'terrarium' }];
     expect(runner.pickScript(list, 'terrarium')).toBe(list[1]);
-    ctx.state.setFlag('L01_PORTAL_OPEN');
+    ctx.state.setFlag('HOME_LEFT');
     expect(runner.pickScript(list, 'terrarium')).toBe(list[0]);
-    const list2: HotspotScript[] = [{ hotspot: 'sofa', unless: 'L01_SPITZ_FREED' }, { hotspot: 'sofa' }];
+    const list2: HotspotScript[] = [{ hotspot: 'sofa', unless: 'HOME_SPITZ_FREED' }, { hotspot: 'sofa' }];
     expect(runner.pickScript(list2, 'sofa')).toBe(list2[0]);
-    ctx.state.setFlag('L01_SPITZ_FREED');
+    ctx.state.setFlag('HOME_SPITZ_FREED');
     expect(runner.pickScript(list2, 'sofa')).toBe(list2[1]);
     expect(runner.pickScript(list2, 'nothing')).toBeUndefined();
   });
@@ -115,9 +115,9 @@ describe('ScriptRunner abort', () => {
     const runner = new ScriptRunner(ctx);
     let alive = true;
     ctx.say = async (s, k) => { log.push(`say:${s}:${k}`); alive = false; };
-    await runner.run([{ say: 'spitz', key: 'a' }, { setFlag: 'L01_SPITZ_FREED' }, { dialog: 'l01_intro' }], () => alive);
+    await runner.run([{ say: 'spitz', key: 'a' }, { setFlag: 'HOME_SPITZ_FREED' }, { dialog: 'l01_intro' }], () => alive);
     expect(log).toEqual(['say:spitz:a']);
-    expect(ctx.state.hasFlag('L01_SPITZ_FREED')).toBe(false);
+    expect(ctx.state.hasFlag('HOME_SPITZ_FREED')).toBe(false);
   });
 });
 
@@ -127,22 +127,22 @@ describe('ScriptRunner M2 steps', () => {
     const runner = new ScriptRunner(ctx);
     let solved = false;
     ctx.openPuzzle = async id => { log.push(`puzzle:${id}`); return solved; };
-    await runner.run([{ openPuzzle: 'P-02', onSolved: [{ setFlag: 'L02_GENERATOR_ON' }] }]);
-    expect(ctx.state.hasFlag('L02_GENERATOR_ON')).toBe(false);
+    await runner.run([{ openPuzzle: 'fridge', onSolved: [{ setFlag: 'FAIR_LIT' }] }]);
+    expect(ctx.state.hasFlag('FAIR_LIT')).toBe(false);
     solved = true;
-    await runner.run([{ openPuzzle: 'P-02', onSolved: [{ setFlag: 'L02_GENERATOR_ON' }] }]);
-    expect(ctx.state.hasFlag('L02_GENERATOR_ON')).toBe(true);
+    await runner.run([{ openPuzzle: 'fridge', onSolved: [{ setFlag: 'FAIR_LIT' }] }]);
+    expect(ctx.state.hasFlag('FAIR_LIT')).toBe(true);
   });
 
   test('ifFlag / ifItem choose then or else', async () => {
     const { ctx, log } = fakeCtx();
     const runner = new ScriptRunner(ctx);
-    await runner.run([{ ifItem: 'ITEM_MITTENS', then: [{ say: 'ksyusha', key: 'yes' }], else: [{ say: 'ksyusha', key: 'no' }] }]);
-    ctx.state.addItem('ITEM_MITTENS');
-    await runner.run([{ ifItem: 'ITEM_MITTENS', then: [{ say: 'ksyusha', key: 'yes' }] }]);
-    await runner.run([{ ifFlag: 'L05_ENTERED', then: [{ say: 'ksyusha', key: 'f' }] }]);
-    ctx.state.setFlag('L05_ENTERED');
-    await runner.run([{ ifFlag: 'L05_ENTERED', then: [{ say: 'ksyusha', key: 'f2' }], else: [{ say: 'ksyusha', key: 'nf' }] }]);
+    await runner.run([{ ifItem: 'ITEM_SHOVEL', then: [{ say: 'ksyusha', key: 'yes' }], else: [{ say: 'ksyusha', key: 'no' }] }]);
+    ctx.state.addItem('ITEM_SHOVEL');
+    await runner.run([{ ifItem: 'ITEM_SHOVEL', then: [{ say: 'ksyusha', key: 'yes' }] }]);
+    await runner.run([{ ifFlag: 'SQUARE_REACHED', then: [{ say: 'ksyusha', key: 'f' }] }]);
+    ctx.state.setFlag('SQUARE_REACHED');
+    await runner.run([{ ifFlag: 'SQUARE_REACHED', then: [{ say: 'ksyusha', key: 'f2' }], else: [{ say: 'ksyusha', key: 'nf' }] }]);
     expect(log).toEqual(['say:ksyusha:no', 'say:ksyusha:yes', 'say:ksyusha:f2']);
   });
 
@@ -151,8 +151,8 @@ describe('ScriptRunner M2 steps', () => {
     const runner = new ScriptRunner(ctx);
     let alive = true;
     ctx.say = async (s, k) => { log.push(`say:${s}:${k}`); alive = false; };
-    await runner.run([{ ifItem: 'ITEM_MITTENS', then: [], else: [{ say: 'ksyusha', key: 'a' }, { setFlag: 'L05_ENTERED' }] }], () => alive);
-    expect(ctx.state.hasFlag('L05_ENTERED')).toBe(false);
+    await runner.run([{ ifItem: 'ITEM_SHOVEL', then: [], else: [{ say: 'ksyusha', key: 'a' }, { setFlag: 'SQUARE_REACHED' }] }], () => alive);
+    expect(ctx.state.hasFlag('SQUARE_REACHED')).toBe(false);
   });
 });
 
@@ -160,8 +160,8 @@ describe('leadsAway', () => {
   test('a use that ends in goto (even nested) shows the exit cursor', async () => {
     const { leadsAway } = await import('../../src/game/script/selectSteps');
     expect(leadsAway([{ say: 'ksyusha', key: 'a' }])).toBe(false);
-    expect(leadsAway([{ setFlag: 'L01_PORTAL_ENTERED' }, { goto: { level: 'L02' } }])).toBe(true);
-    expect(leadsAway([{ ifFlag: 'L05_ENTERED', then: [{ goto: { level: 'L06' } }] }])).toBe(true);
-    expect(leadsAway([{ openPuzzle: 'P-03', onSolved: [{ goto: { level: 'L04' } }] }])).toBe(false);
+    expect(leadsAway([{ setFlag: 'HOME_LEFT' }, { goto: { level: 'FAIR' } }])).toBe(true);
+    expect(leadsAway([{ ifFlag: 'SQUARE_REACHED', then: [{ goto: { level: 'CAVE' } }] }])).toBe(true);
+    expect(leadsAway([{ openPuzzle: 'fridge', onSolved: [{ goto: { level: 'FACTORY' } }] }])).toBe(false);
   });
 });

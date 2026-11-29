@@ -15,7 +15,7 @@ export function spitzDisplayName(choice: 1 | 2 | null, dict: Record<string, stri
 export function applyNameChoice(state: GameStateModel, option: 1 | 2 | 3): 'chosen' | 'locked' {
     if (option === 3) return 'locked';
     state.spitzName = option;
-    state.setFlag('L01_NAME_CHOSEN');
+    state.setFlag('HOME_NAME_CHOSEN');
     return 'chosen';
 }
 

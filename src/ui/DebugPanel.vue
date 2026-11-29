@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { ALL_ITEM_IDS, FLAG_IDS, type FlagId, type ItemId, type LevelId, type PartId } from '../game/data/types';
+import { ALL_ITEM_IDS, DISTRICT_ORDER, FLAG_IDS, type FlagId, type ItemId, type LevelId, type PartId } from '../game/data/types';
 import { debugGivePart, debugGiveItem, debugGotoLevel, debugSetFlag } from '../game/debug';
 
 // Developer tool: English labels on purpose (not player-visible in normal mode).
-const LEVEL_IDS: LevelId[] = ['L01', 'L02', 'L03', 'L04', 'L05', 'L06', 'L07', 'L08'];
+const LEVEL_IDS = DISTRICT_ORDER;
 const PARTS: PartId[] = ['PART_SPRING', 'PART_GEAR', 'PART_HANDS'];
 const open = ref(false);
-const level = ref<LevelId>('L01');
+const level = ref<LevelId>('HOME');
 const item = ref<ItemId>(ALL_ITEM_IDS[0]);
 const flag = ref<FlagId>(FLAG_IDS[0]);
 const part = ref<PartId>(PARTS[0]);

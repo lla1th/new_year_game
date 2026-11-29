@@ -1,105 +1,32 @@
 {
-  "names": {
-    "ksyusha": "Ксюша",
-    "spitz": "Шпиц",
-    "cat": "Кошечка",
-    "snail": "Улитка",
-    "nika": "Ника",
-    "lekha": "Леха",
-    "owl": "Сова",
-    "snowman": "Снеговик",
-    "ginger": "Пряничный человечек",
-    "sveta": "Света",
-    "vendor": "Продавец",
-    "monkey": "Обезьянка",
-    "timofey": "Тимофей",
-    "grisha": "Гриша",
-    "marmeladych": "Мармеладыч",
-    "klava": "Клава",
-    "semyon": "Семён",
-    "cactus": "Консьерж",
-    "crow": "Ворона",
-    "bambah": "Мистер Бабах",
-    "tik": "Тик",
-    "tak": "Так",
-    "pendulum": "Маятник",
-    "mask": "Фигура в маске",
-    "stranger": "Незнакомка"
-  },
-  "portraits": {
-    "ksyusha": {
-      "w1": "img/portraits/ksyusha_w1.png",
-      "w2": "img/portraits/ksyusha_w2.png",
-      "w3": "img/portraits/ksyusha_w3.png",
-      "fin": "img/portraits/ksyusha_fin.png"
-    },
-    "spitz": {
-      "w1": "img/portraits/spitz_w1.png",
-      "w2": "img/portraits/spitz_w2.png",
-      "w3": "img/portraits/spitz_w3.png",
-      "fin": "img/portraits/spitz_fin.png"
-    },
-    "cat": {
-      "w1": "img/portraits/cat_w1.png",
-      "w3": "img/portraits/cat_w3.png",
-      "fin": "img/portraits/cat_fin.png"
-    },
-    "snail": {
-      "fin": "img/portraits/snail_fin.png"
-    },
-    "nika": {
-      "w1": "img/portraits/nika_w1.png",
-      "w3": "img/portraits/nika_w3.png"
-    },
-    "lekha": {
-      "w2": "img/portraits/lekha_w2.png",
-      "w3": "img/portraits/lekha_w3.png"
-    },
-    "owl": {
-      "w1": "img/portraits/owl_w1.png"
-    },
-    "snowman": {
-      "w1": "img/portraits/snowman_w1.png"
-    },
-    "vendor": {
-      "w1": "img/portraits/vendor_w1.png"
-    },
-    "monkey": {
-      "w1": "img/portraits/monkey_w1.png"
-    },
-    "ginger": {
-      "w2": "img/portraits/ginger_w2.png"
-    },
-    "klava": {
-      "w2": "img/portraits/klava_w2.png"
-    }
-  },
-  "moods": {
-    "cat": {
-      "smug": {
-        "w1": "img/portraits/cat_smug_w1.png"
-      },
-      "happy": {
-        "w1": "img/portraits/cat_happy_w1.png"
-      }
-    },
-    "vendor": {
-      "smug": {
-        "w1": "img/portraits/vendor_smug_w1.png"
-      },
-      "happy": {
-        "w1": "img/portraits/vendor_happy_w1.png"
-      }
-    },
-    "spitz": {
-      "happy": {
-        "w1": "img/portraits/spitz_happy_w1.png"
-      }
-    },
-    "ksyusha": {
-      "surprised": {
-        "w1": "img/portraits/ksyusha_surprised_w1.png"
-      }
-    }
-  }
+ "names": {
+  "ksyusha": "Ксюша",
+  "spitz": "Шпиц",
+  "snail": "Мудрая улитка",
+  "vasilisa": "Василиса",
+  "nika": "Ника",
+  "lekha": "Лёха",
+  "sveta": "Света",
+  "snowman": "Морковкин",
+  "owl": "Сова",
+  "tik": "Тик",
+  "tak": "Так",
+  "pendulum": "Маятник",
+  "vendor": "Продавец тира",
+  "ball": "Блеск",
+  "penguin": "Сплетников",
+  "crow": "Ворона",
+  "konditer": "Кондитер",
+  "pryanya": "Пряня",
+  "marmeladych": "Мармеладыч",
+  "bryuzgin": "Брюзгин",
+  "samovarova": "Самоварова",
+  "fifa": "Фифа",
+  "peacock": "Маркиз Белопер",
+  "plombir": "Пломбир",
+  "ledenchik": "Леденчик",
+  "walrus": "Контролёр"
+ },
+ "portraits": {},
+ "moods": {}
 }

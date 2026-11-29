@@ -6,16 +6,16 @@ import type { CharactersFile, DialogsFile } from '../../src/game/data/schemas';
 
 const chars: CharactersFile = {
   names: {} as CharactersFile['names'],
-  portraits: { spitz: { w1: 'n.png' } },
-  moods: { spitz: { happy: { w1: 'h.png' } } },
+  portraits: { spitz: 'n.png' },
+  moods: { spitz: { happy: 'h.png' } },
 };
 
 describe('resolvePortrait', () => {
   test('mood portrait wins, falls back to the neutral one', () => {
-    expect(resolvePortrait(chars, 'spitz', 'w1', 'happy')).toBe('h.png');
-    expect(resolvePortrait(chars, 'spitz', 'w1', 'sad')).toBe('n.png');
-    expect(resolvePortrait(chars, 'spitz', 'w1')).toBe('n.png');
-    expect(resolvePortrait(chars, 'spitz', 'w2', 'happy')).toBeUndefined();
+    expect(resolvePortrait(chars, 'spitz', 'happy')).toBe('h.png');
+    expect(resolvePortrait(chars, 'spitz', 'sad')).toBe('n.png');
+    expect(resolvePortrait(chars, 'spitz')).toBe('n.png');
+    expect(resolvePortrait(chars, 'snail', 'happy')).toBeUndefined();
   });
 });
 

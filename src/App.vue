@@ -11,8 +11,7 @@ import { gameState } from './state/gameState';
 import { loadGame } from './state/SaveService';
 import { startScreen } from './game/levels';
 import { applySpitzName } from './game/data/names';
-import { startStateFor } from './game/levels/startState';
-import { PUZZLES_WITH_ITEMS } from './puzzles/itemPuzzles';
+import { PUZZLES_WITH_ITEMS } from './game/data/puzzles';
 import PhaserGame from './PhaserGame.vue';
 import Credits from './ui/Credits.vue';
 import DebugPanel from './ui/DebugPanel.vue';
@@ -70,7 +69,7 @@ function newGame () {
     const completed = loadGame()?.completed ?? false;   // the level select stays open after the game was completed once
     gameState.reset();
     gameState.completed = completed;
-    play('L01');
+    play('HOME');
 }
 
 function continueGame () {
@@ -78,16 +77,6 @@ function continueGame () {
     if (!save) { menuKey.value++; return; }
     gameState.loadFrom(save);   // an unfinished puzzle starts over: puzzle state is not saved
     play(save.levelId, startScreen(save.levelId, save.screenId));
-}
-
-function selectLevel (id: LevelId) {
-    const start = startStateFor(id);   // only the items this level needs and the parts of the levels before it
-    gameState.reset();
-    gameState.completed = true;
-    gameState.inventory = start.inventory;
-    gameState.parts = start.parts;
-    gameState.flags = start.flags;
-    play(id);
 }
 
 function endingNext () {
@@ -233,7 +222,7 @@ onUnmounted(() => {
                 <LoadingOverlay />
                 <PauseMenu v-if="uiState.paused" @resume="pause(false)" @to-menu="toMenu" />
             </template>
-            <MainMenu v-else :key="menuKey" @start="newGame" @continue="continueGame" @level="selectLevel" />
+            <MainMenu v-else :key="menuKey" @start="newGame" @continue="continueGame" />
         </div>
     </div>
 </template>

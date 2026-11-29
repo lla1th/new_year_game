@@ -1,4 +1,4 @@
-import { LEVEL_STYLE, type LevelId } from '../data/types';
+import type { LevelId } from '../data/types';
 
 /** Paused game: music is dimmed to 30 % (AUDIO_DESIGN). */
 export const PAUSE_MUSIC_FACTOR = 0.3;
@@ -9,14 +9,14 @@ export function effectiveVolume(setting0to100: number, paused: boolean, isMusic:
     return paused && isMusic ? v * PAUSE_MUSIC_FACTOR : v;
 }
 
-export type MusicId = 'mus_menu' | 'mus_world1' | 'mus_world2' | 'mus_world3' | 'mus_finale';
+export type MusicId = 'mus_menu' | 'mus_town' | 'mus_mystery' | 'mus_finale';
 
-export function musicForLevel(level: LevelId): 'mus_world1' | 'mus_world2' | 'mus_world3' | 'mus_finale' {
-    const s = LEVEL_STYLE[level];
-    return s === 'w1' ? 'mus_world1' : s === 'w2' ? 'mus_world2' : s === 'w3' ? 'mus_world3' : 'mus_finale';
+/** Музыка района: уютная тема города; тайна — вокзал, лес и пещера. Финал включает сценарий. */
+export function musicForLevel(level: LevelId): 'mus_town' | 'mus_mystery' {
+    return level === 'STATION' || level === 'FOREST' || level === 'CAVE' ? 'mus_mystery' : 'mus_town';
 }
 
-/** Quiet background noise of a level (AUDIO_DESIGN §2), or null. */
+/** Quiet background noise of a district (AUDIO_DESIGN §2), or null. */
 export function ambientForLevel(level: LevelId): string | null {
-    return ({ L02: 'amb_fair', L04: 'amb_factory', L05: 'amb_freezer', L06: 'amb_city', L07: 'amb_city' } as Partial<Record<LevelId, string>>)[level] ?? null;
+    return ({ FAIR: 'amb_fair', FACTORY: 'amb_factory', STATION: 'amb_station', FOREST: 'amb_forest' } as Partial<Record<LevelId, string>>)[level] ?? null;
 }

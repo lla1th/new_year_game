@@ -1,4 +1,4 @@
-import type { LevelId } from '../data/types';
+import { DISTRICT_ORDER, type LevelId } from '../data/types';
 
 /**
  * Frames of one animation:
@@ -37,7 +37,7 @@ export interface AssetEntry {
 }
 export interface Manifest { entries: AssetEntry[] }
 
-const LEVELS = ['L01', 'L02', 'L03', 'L04', 'L05', 'L06', 'L07', 'L08', 'common'];
+const LEVELS: string[] = [...DISTRICT_ORDER, 'common'];
 const KINDS: AssetKind[] = ['image', 'audio', 'spritesheet', 'atlas', 'aseprite'];
 
 function fail(msg: string): never {

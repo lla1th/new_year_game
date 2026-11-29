@@ -2,9 +2,8 @@
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import { bus } from '../events';
 import { getGameData } from '../game/data/gameData';
-import { LEVEL_STYLE, type SpeakerId } from '../game/data/types';
+import type { SpeakerId } from '../game/data/types';
 import type { DialogChoice } from '../game/data/schemas';
-import { gameState } from '../state/gameState';
 import { DialogQueue } from './dialogQueue';
 import { getAudio } from '../game/audio/AudioManager';
 import { isHihik } from '../game/scenes/LevelScene';
@@ -30,10 +29,9 @@ const shown = computed(() => {
 const done = computed(() => shown.value.length >= fullText.value.length);
 const choices = computed(() => (done.value && line.value?.choices?.length ? line.value.choices.slice(0, 3) : []));
 const name = computed(() => (line.value ? data.characters.names[line.value.speaker] : ''));
-const worldStyle = computed(() => LEVEL_STYLE[gameState.levelId]);
 const portrait = computed(() => {
     if (!line.value) return undefined;
-    const p = resolvePortrait(data.characters, line.value.speaker, worldStyle.value, line.value.mood);
+    const p = resolvePortrait(data.characters, line.value.speaker, line.value.mood);
     return p ? `${import.meta.env.BASE_URL}assets/${p}` : undefined;
 });
 
@@ -103,7 +101,7 @@ defineExpose({ sayLocal });
 <template>
     <div v-if="line" class="catcher" data-test="dialog" @click="onClick" @contextmenu.prevent>
         <div class="box">
-            <div class="portrait" :class="{ pixel: worldStyle === 'w1' }"><Placeholder :src="portrait" :color-key="`portrait_${line.speaker}_${line.mood ?? ''}`" :label="name" /></div>
+            <div class="portrait"><Placeholder :src="portrait" :color-key="`portrait_${line.speaker}_${line.mood ?? ''}`" :label="name" /></div>
             <div class="body">
                 <div class="name">{{ name }}</div>
                 <div class="text" data-test="dialog-text">{{ shown }}</div>

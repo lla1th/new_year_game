@@ -1,12 +1,11 @@
-import type { FlagId, ItemId, LevelId, MoodId, SpeakerId, WorldStyle } from './types';
+import type { FlagId, ItemId, MoodId, SpeakerId } from './types';
 
-export type PortraitSet = Partial<Record<WorldStyle, string>>;
 export interface CharactersFile {
     names: Record<SpeakerId, string>;
-    portraits: Partial<Record<SpeakerId, PortraitSet>>;                    // обычный портрет
-    moods?: Partial<Record<SpeakerId, Partial<Record<MoodId, PortraitSet>>>>;   // портреты реакций; нет файла → обычный портрет
+    portraits: Partial<Record<SpeakerId, string>>;                    // обычный портрет
+    moods?: Partial<Record<SpeakerId, Partial<Record<MoodId, string>>>>;   // портреты реакций; нет файла → обычный портрет
 }
-export interface ItemDef { icon: string; nameKey: string; inspectKey: string; style: WorldStyle }
+export interface ItemDef { icon: string; nameKey: string; inspectKey: string }
 export type ItemsFile = Record<ItemId, ItemDef>;
 /** `mood` у выбора — реакция Ксюши, когда она произносит этот вариант; `reply.mood` — реакция отвечающего. */
 export interface DialogChoice { key: string; mood?: MoodId; reply?: { speaker: SpeakerId; key: string; mood?: MoodId }; correct?: boolean }
@@ -21,7 +20,6 @@ export interface TalkTopic {
     hint?: true;                // тема «Что делать дальше»: выдаёт ступень подсказки
     once?: true;
     when?: FlagId; unless?: FlagId;
-    fromLevel?: LevelId; toLevel?: LevelId;   // включительно, по порядку L01…L08
 }
 export interface TalkDef { speaker: SpeakerId; topics: TalkTopic[] }
 export type TalksFile = Record<string, TalkDef>;

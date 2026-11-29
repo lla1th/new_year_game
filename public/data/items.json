@@ -1,164 +1,72 @@
 {
-  "ITEM_MANDARIN": {
-    "icon": "img/items/ITEM_MANDARIN.png",
-    "nameKey": "item.ITEM_MANDARIN.name",
-    "inspectKey": "item.ITEM_MANDARIN.inspect",
-    "style": "w1"
-  },
-  "ITEM_SAUSAGE": {
-    "icon": "img/items/ITEM_SAUSAGE.png",
-    "nameKey": "item.ITEM_SAUSAGE.name",
-    "inspectKey": "item.ITEM_SAUSAGE.inspect",
-    "style": "w1"
-  },
-  "ITEM_BULB_BLUE": {
-    "icon": "img/items/ITEM_BULB_BLUE.png",
-    "nameKey": "item.ITEM_BULB_BLUE.name",
-    "inspectKey": "item.ITEM_BULB_BLUE.inspect",
-    "style": "w1"
-  },
-  "ITEM_GATE_KEY": {
-    "icon": "img/items/ITEM_GATE_KEY.png",
-    "nameKey": "item.ITEM_GATE_KEY.name",
-    "inspectKey": "item.ITEM_GATE_KEY.inspect",
-    "style": "w1"
-  },
-  "ITEM_COCOA": {
-    "icon": "img/items/ITEM_COCOA.png",
-    "nameKey": "item.ITEM_COCOA.name",
-    "inspectKey": "item.ITEM_COCOA.inspect",
-    "style": "w1"
-  },
-  "ITEM_CANDY_CANE": {
-    "icon": "img/items/ITEM_CANDY_CANE.png",
-    "nameKey": "item.ITEM_CANDY_CANE.name",
-    "inspectKey": "item.ITEM_CANDY_CANE.inspect",
-    "style": "w2"
-  },
-  "ITEM_VALVE": {
-    "icon": "img/items/ITEM_VALVE.png",
-    "nameKey": "item.ITEM_VALVE.name",
-    "inspectKey": "item.ITEM_VALVE.inspect",
-    "style": "w2"
-  },
-  "ITEM_MITTENS": {
-    "icon": "img/items/ITEM_MITTENS.png",
-    "nameKey": "item.ITEM_MITTENS.name",
-    "inspectKey": "item.ITEM_MITTENS.inspect",
-    "style": "w2"
-  },
-  "ITEM_RIBBON": {
-    "icon": "img/items/ITEM_RIBBON.png",
-    "nameKey": "item.ITEM_RIBBON.name",
-    "inspectKey": "item.ITEM_RIBBON.inspect",
-    "style": "w3"
-  },
-  "ITEM_GINGER_MEDAL": {
-    "icon": "img/items/ITEM_GINGER_MEDAL.png",
-    "nameKey": "item.ITEM_GINGER_MEDAL.name",
-    "inspectKey": "item.ITEM_GINGER_MEDAL.inspect",
-    "style": "w3"
-  },
-  "ITEM_KEEPER_MEDAL": {
-    "icon": "img/items/ITEM_KEEPER_MEDAL.png",
-    "nameKey": "item.ITEM_KEEPER_MEDAL.name",
-    "inspectKey": "item.ITEM_KEEPER_MEDAL.inspect",
-    "style": "w3"
-  },
-  "ITEM_BULB_RED": {
-    "icon": "img/items/ITEM_BULB_RED.png",
-    "nameKey": "item.ITEM_BULB_RED.name",
-    "inspectKey": "item.ITEM_BULB_RED.inspect",
-    "style": "w1"
-  },
-  "ITEM_BULB_YELLOW": {
-    "icon": "img/items/ITEM_BULB_YELLOW.png",
-    "nameKey": "item.ITEM_BULB_YELLOW.name",
-    "inspectKey": "item.ITEM_BULB_YELLOW.inspect",
-    "style": "w1"
-  },
-  "ITEM_FOIL": {
-    "icon": "img/items/ITEM_FOIL.png",
-    "nameKey": "item.ITEM_FOIL.name",
-    "inspectKey": "item.ITEM_FOIL.inspect",
-    "style": "w1"
-  },
-  "ITEM_SHED_KEY": {
-    "icon": "img/items/ITEM_SHED_KEY.png",
-    "nameKey": "item.ITEM_SHED_KEY.name",
-    "inspectKey": "item.ITEM_SHED_KEY.inspect",
-    "style": "w1"
-  },
-  "ITEM_PUMP": {
-    "icon": "img/items/ITEM_PUMP.png",
-    "nameKey": "item.ITEM_PUMP.name",
-    "inspectKey": "item.ITEM_PUMP.inspect",
-    "style": "w1"
-  },
-  "ITEM_PARCEL": {
-    "icon": "img/items/ITEM_PARCEL.png",
-    "nameKey": "item.ITEM_PARCEL.name",
-    "inspectKey": "item.ITEM_PARCEL.inspect",
-    "style": "w1"
-  },
-  "ITEM_OILCAN": {
-    "icon": "img/items/ITEM_OILCAN.png",
-    "nameKey": "item.ITEM_OILCAN.name",
-    "inspectKey": "item.ITEM_OILCAN.inspect",
-    "style": "w1"
-  },
-  "ITEM_DUSTER": {
-    "icon": "img/items/ITEM_DUSTER.png",
-    "nameKey": "item.ITEM_DUSTER.name",
-    "inspectKey": "item.ITEM_DUSTER.inspect",
-    "style": "w1"
-  },
-  "ITEM_FEATHER": {
-    "icon": "img/items/ITEM_FEATHER.png",
-    "nameKey": "item.ITEM_FEATHER.name",
-    "inspectKey": "item.ITEM_FEATHER.inspect",
-    "style": "w2"
-  },
-  "ITEM_POWDER": {
-    "icon": "img/items/ITEM_POWDER.png",
-    "nameKey": "item.ITEM_POWDER.name",
-    "inspectKey": "item.ITEM_POWDER.inspect",
-    "style": "w2"
-  },
-  "ITEM_SNOW": {
-    "icon": "img/items/ITEM_SNOW.png",
-    "nameKey": "item.ITEM_SNOW.name",
-    "inspectKey": "item.ITEM_SNOW.inspect",
-    "style": "w2"
-  },
-  "ITEM_PEN": {
-    "icon": "img/items/ITEM_PEN.png",
-    "nameKey": "item.ITEM_PEN.name",
-    "inspectKey": "item.ITEM_PEN.inspect",
-    "style": "w2"
-  },
-  "ITEM_LETTER_M": {
-    "icon": "img/items/ITEM_LETTER_M.png",
-    "nameKey": "item.ITEM_LETTER_M.name",
-    "inspectKey": "item.ITEM_LETTER_M.inspect",
-    "style": "w3"
-  },
-  "ITEM_PENCIL": {
-    "icon": "img/items/ITEM_PENCIL.png",
-    "nameKey": "item.ITEM_PENCIL.name",
-    "inspectKey": "item.ITEM_PENCIL.inspect",
-    "style": "w3"
-  },
-  "ITEM_TINSEL_BALL": {
-    "icon": "img/items/ITEM_TINSEL_BALL.png",
-    "nameKey": "item.ITEM_TINSEL_BALL.name",
-    "inspectKey": "item.ITEM_TINSEL_BALL.inspect",
-    "style": "fin"
-  },
-  "ITEM_WIND_KEY": {
-    "icon": "img/items/ITEM_WIND_KEY.png",
-    "nameKey": "item.ITEM_WIND_KEY.name",
-    "inspectKey": "item.ITEM_WIND_KEY.inspect",
-    "style": "fin"
-  }
+ "ITEM_TANGERINE": {
+  "icon": "img/items/ITEM_TANGERINE.png",
+  "nameKey": "item.ITEM_TANGERINE.name",
+  "inspectKey": "item.ITEM_TANGERINE.inspect"
+ },
+ "ITEM_SAUSAGE": {
+  "icon": "img/items/ITEM_SAUSAGE.png",
+  "nameKey": "item.ITEM_SAUSAGE.name",
+  "inspectKey": "item.ITEM_SAUSAGE.inspect"
+ },
+ "ITEM_LOUPE": {
+  "icon": "img/items/ITEM_LOUPE.png",
+  "nameKey": "item.ITEM_LOUPE.name",
+  "inspectKey": "item.ITEM_LOUPE.inspect"
+ },
+ "ITEM_CORK": {
+  "icon": "img/items/ITEM_CORK.png",
+  "nameKey": "item.ITEM_CORK.name",
+  "inspectKey": "item.ITEM_CORK.inspect"
+ },
+ "ITEM_BULB": {
+  "icon": "img/items/ITEM_BULB.png",
+  "nameKey": "item.ITEM_BULB.name",
+  "inspectKey": "item.ITEM_BULB.inspect"
+ },
+ "ITEM_SHOVEL": {
+  "icon": "img/items/ITEM_SHOVEL.png",
+  "nameKey": "item.ITEM_SHOVEL.name",
+  "inspectKey": "item.ITEM_SHOVEL.inspect"
+ },
+ "ITEM_HOOK": {
+  "icon": "img/items/ITEM_HOOK.png",
+  "nameKey": "item.ITEM_HOOK.name",
+  "inspectKey": "item.ITEM_HOOK.inspect"
+ },
+ "ITEM_COCOA": {
+  "icon": "img/items/ITEM_COCOA.png",
+  "nameKey": "item.ITEM_COCOA.name",
+  "inspectKey": "item.ITEM_COCOA.inspect"
+ },
+ "ITEM_SLEIGH_KEY": {
+  "icon": "img/items/ITEM_SLEIGH_KEY.png",
+  "nameKey": "item.ITEM_SLEIGH_KEY.name",
+  "inspectKey": "item.ITEM_SLEIGH_KEY.inspect"
+ },
+ "ITEM_WHEEL": {
+  "icon": "img/items/ITEM_WHEEL.png",
+  "nameKey": "item.ITEM_WHEEL.name",
+  "inspectKey": "item.ITEM_WHEEL.inspect"
+ },
+ "ITEM_VALVE": {
+  "icon": "img/items/ITEM_VALVE.png",
+  "nameKey": "item.ITEM_VALVE.name",
+  "inspectKey": "item.ITEM_VALVE.inspect"
+ },
+ "ITEM_STORAGE_KEY": {
+  "icon": "img/items/ITEM_STORAGE_KEY.png",
+  "nameKey": "item.ITEM_STORAGE_KEY.name",
+  "inspectKey": "item.ITEM_STORAGE_KEY.inspect"
+ },
+ "ITEM_TURNSTILE_KEY": {
+  "icon": "img/items/ITEM_TURNSTILE_KEY.png",
+  "nameKey": "item.ITEM_TURNSTILE_KEY.name",
+  "inspectKey": "item.ITEM_TURNSTILE_KEY.inspect"
+ },
+ "ITEM_STAR": {
+  "icon": "img/items/ITEM_STAR.png",
+  "nameKey": "item.ITEM_STAR.name",
+  "inspectKey": "item.ITEM_STAR.inspect"
+ }
 }

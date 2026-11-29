@@ -6,7 +6,7 @@ import type { SpeakerId } from '../game/data/types';
 /** Credits: «Сделано с любовью для Ксюши» and the cast (names from characters.json); ≈30 s, a click skips. */
 const emit = defineEmits<{ done: [] }>();
 const data = getGameData()!;
-const CAST: SpeakerId[] = ['ksyusha', 'spitz', 'cat', 'snail', 'nika', 'lekha', 'owl', 'snowman', 'ginger'];
+const CAST: SpeakerId[] = ['ksyusha', 'spitz', 'vasilisa', 'snail', 'nika', 'lekha', 'sveta', 'pryanya', 'fifa', 'bryuzgin'];
 const names = computed(() => CAST.map(id => data.characters.names[id]));
 </script>
 

@@ -1,6 +1,6 @@
 import { Scene, type GameObjects, type Input, type Tweens } from 'phaser';
 import { bus } from '../../events';
-import { GAME_HEIGHT, GAME_WIDTH, LEVEL_STYLE, type CursorKind, type Facing, type ItemId, type LevelId, type MoodId, type PuzzleId, type SpeakerId } from '../data/types';
+import { GAME_HEIGHT, GAME_WIDTH, type CursorKind, type Facing, type ItemId, type LevelId, type MoodId, type PuzzleId, type SpeakerId } from '../data/types';
 import { colorFromKey, ensureTexture, isPlaceholder } from '../assets/placeholder';
 import { loadLevelAssets } from '../assets/loadLevelAssets';
 import { animOwner, firstAnimated, showVisual, walkAnimChoices, type WalkChoice } from '../assets/anims';
@@ -21,13 +21,9 @@ import { getAnim, getCutscene, getHintResolver, getLevelVisual } from './registr
 import { createScreen, type OverlayScreen, type OverlaySceneData } from './OverlayScene';
 import { openShortcut } from './overlayClose';
 import { addInteractionMarker } from './interactionMarker';
-import { FactoryRoom } from './FactoryRoom';
-import { l04SaveScreen } from '../levels/L04';
-import { TransitionScene, type TransitionData } from './TransitionScene';
 import { applyNameChoice, applySpitzName } from '../data/names';
 import { getAudio } from '../audio/AudioManager';
 import { ambientForLevel, musicForLevel } from '../audio/volume';
-import { combineItems } from '../../puzzles/logic/combine';
 import { releaseAction, DRAG_THRESHOLD_PX, LONG_PRESS_MS } from '../../ui/input/press';
 
 /** Rejection reason of walkTo() when the walk is replaced by a new one. */
@@ -73,7 +69,6 @@ const DEBUG_DEPTH = 1_000_000;
 type Pose = 'idle' | 'use' | 'talk' | 'hihik';
 const POSES: readonly Pose[] = ['idle', 'use', 'talk', 'hihik'];
 /** World 1 sprites are drawn small (≈48–56 px high) and shown ×4 with sharp pixels. */
-const PIXEL_SCALE = 4;
 
 export class LevelScene extends Scene
 {
@@ -84,7 +79,6 @@ export class LevelScene extends Scene
     // level
     private script: LevelScript | null = null;
     private screenId = '';
-    private factoryRoom: FactoryRoom | null = null;
     private screen: ScreenScript | null = null;
     map: LevelMap;
     nav: NavGrid;
@@ -93,7 +87,6 @@ export class LevelScene extends Scene
     hints: HintSystem | null = null;
     private loading = false;
     private transitioning = false;
-    private heldEnter: Step[] | null = null;
     private levelGeneration = 0;
 
     // characters
@@ -153,7 +146,7 @@ export class LevelScene extends Scene
     /** Current position of Ksyusha's feet (copy). */
     get position (): Vec2 { return { x: this.pos.x, y: this.pos.y }; }
 
-    get isWalking (): boolean { return this.factoryRoom?.isWalking ?? this.walk !== null; }
+    get isWalking (): boolean { return this.walk !== null; }
 
     get isTransitioning (): boolean { return this.transitioning; }
 
@@ -263,7 +256,6 @@ export class LevelScene extends Scene
     async loadLevel (script: LevelScript, screen?: string): Promise<void>
     {
         const screenId = screen ?? script.firstScreen;
-        const fromRight = this.script?.levelId === script.levelId && this.screen?.sideRoom?.left === screenId;
         const screenScript = script.screens[screenId];
         if (!screenScript) throw new Error(`level ${script.levelId} has no screen "${screenId}"`);
         this.loading = true;
@@ -273,7 +265,6 @@ export class LevelScene extends Scene
             this.stopBob();
             this.tweens.killAll();
             this.children.removeAll(true);
-            this.factoryRoom = null;
             this.sprites.clear();
             this.movingHotspots.clear();
             if (this.script?.levelId !== script.levelId) this.screens.clear();   // puzzle state lives until the level ends
@@ -301,68 +292,16 @@ export class LevelScene extends Scene
             this.screen = screenScript;
             gameState.levelId = script.levelId;
             gameState.screenId = screen ?? null;
-            if (screenScript.sideRoom) {
-                const config = screenScript.sideRoom;
-                this.factoryRoom = new FactoryRoom(this, config, fromRight,
-                    () => gameState.hasFlag(config.flag),
-                    () => this.screens.get(config.puzzle)?.progressCaption?.() ?? '',
-                    flag => gameState.hasFlag(flag),
-                    id => {
-                        const action = this.runner.pickScript(screenScript.hotspots, id)?.onUse;
-                        if (!this.isBusy && action) void this.runScript(action);
-                    },
-                    () => this.playSfx('sfx_step_metal'));
-                this.ksyusha = this.factoryRoom.actor;
-                this.pos = { x: this.ksyusha.x, y: this.ksyusha.y };
-            } else this.buildScene(bgKey);
-            this.hints = new HintSystem(script.goals, f => gameState.hasFlag(f), () => this.time.now);
+            this.buildScene(bgKey);
+            this.hints = new HintSystem([], f => gameState.hasFlag(f), () => this.time.now);
         } finally {
             this.loading = false;
             bus.emit('loading', { progress: null });
         }
         this.checkpoint();
-        this.updateMusic();   // during a brush transition the new music starts when it is over
-        bus.emit('scene:ready', { levelId: script.levelId, screenId: screen ?? null });
-        if (screenScript.onEnter?.length) {
-            if (this.transitioning) this.heldEnter = screenScript.onEnter;   // runs when the brush transition is over
-            else void this.runScript(screenScript.onEnter);
-        }
-    }
-
-    /**
-     * «Перерисовка кистью» between worlds (end of L03, end of L05, entering L08), ≈2.5 s, input blocked:
-     * snapshot of the old frame on top → the new world loads underneath → the snapshot is erased with brush strokes.
-     */
-    private async brushTransition (load: () => Promise<void>): Promise<void>
-    {
-        this.transitioning = true;
-        const gen = this.levelGeneration;   // the load below bumps it by one; anything else = the scene was stopped
-        try {
-            const image = await new Promise<HTMLImageElement>(resolve => this.game.renderer.snapshot(img => resolve(img as HTMLImageElement)));
-            const actors = [this.ksyusha, this.spitz].filter((a): a is GameObjects.Sprite => !!a && a.visible)
-                .map(a => ({ texture: a.texture.key, frame: a.frame.name, flipX: a.flipX, scale: a.scaleX, pos: { x: a.x, y: a.y } }));
-            const data: TransitionData = { image, actors };
-            this.scene.launch('TransitionScene', data);
-            this.scene.bringToTop('TransitionScene');
-            await new Promise<void>(resolve => this.time.delayedCall(50, () => resolve()));   // let it draw the old frame
-            const ts = this.scene.get('TransitionScene') as TransitionScene;
-            this.playSfx('sfx_transition');
-            await load();
-            if (this.levelGeneration !== gen + 1) return;   // the scene was stopped / restarted during the load
-            const hidden = [this.ksyusha, this.spitz].filter((a): a is GameObjects.Sprite => !!a && a.visible);
-            hidden.forEach(a => a.setAlpha(0));
-            await ts.reveal();
-            await ts.finish(hidden.map(a => ({ x: a.x, y: a.y })));
-            hidden.forEach(a => a.setAlpha(1));
-        } finally {
-            this.transitioning = false;
-            if (this.scene.isActive('TransitionScene') || this.scene.isPaused('TransitionScene')) this.scene.stop('TransitionScene');
-        }
-        if (this.levelGeneration !== gen + 1) { this.heldEnter = null; return; }   // stopped / restarted meanwhile
         this.updateMusic();
-        const enter = this.heldEnter;
-        this.heldEnter = null;
-        if (enter) void this.runScript(enter);
+        bus.emit('scene:ready', { levelId: script.levelId, screenId: screen ?? null });
+        if (screenScript.onEnter?.length) void this.runScript(screenScript.onEnter);
     }
 
     /** Sound effect (AudioManager; missing files are skipped silently). */
@@ -372,14 +311,14 @@ export class LevelScene extends Scene
         getAudio()?.playSfx(name, gain);
     }
 
-    /** Music of the world (L07 after the reconciliation: the finale theme) and the level's background noise. */
+    /** Music of the district and its background noise. */
     updateMusic (): void
     {
         if (!this.script || this.transitioning) return;
         const lvl = this.script.levelId;
         const audio = getAudio();
-        audio?.playMusic(lvl === 'L07' && gameState.hasFlag('L07_CAT_RECONCILED') ? 'mus_finale' : musicForLevel(lvl));
-        audio?.playAmbient(this.screenId === 'post' ? null : ambientForLevel(lvl));
+        audio?.playMusic(musicForLevel(lvl));
+        audio?.playAmbient(ambientForLevel(lvl));
     }
 
     /** Camera fade out (true) / in (false), FADE_MS. */
@@ -412,15 +351,6 @@ export class LevelScene extends Scene
     init (data: LevelSceneData)
     {
         this.pendingStart = data ?? {};
-        this.factoryRoom = null;
-        if (data?.script?.levelId === 'L04') {
-            const screen = l04SaveScreen(data.screen, flag => gameState.hasFlag(flag));
-            if (screen === 'technical' && gameState.hasFlag('L04_PIPES_DONE')) {
-                gameState.setFlag('L04_CAKES_DONE');
-                gameState.setFlag('L04_SORT_DONE');
-            }
-            this.pendingStart = { ...data, screen: screen === 'factory' && !data.screen ? undefined : screen };
-        }
         // A fresh start (new game, Continue, level select) begins with fresh puzzles; goto inside a level keeps them.
         this.screens = new Map();
         this.script = null;
@@ -471,8 +401,6 @@ export class LevelScene extends Scene
             this.busy = false;
             this.scriptPhase = false;
             this.transitioning = false;
-            this.heldEnter = null;
-            if (this.scene.isActive('TransitionScene') || this.scene.isPaused('TransitionScene')) this.scene.stop('TransitionScene');
             this.cancelWalk();
             this.stopBob();
             for (const off of this.offBus) off();
@@ -487,11 +415,6 @@ export class LevelScene extends Scene
     update (_time: number, delta: number)
     {
         if (!this.ksyusha || this.loading) return;
-        if (this.factoryRoom) {
-            this.factoryRoom.update(delta, this.isBusy);
-            this.pos.x = this.ksyusha.x;
-            return;
-        }
         if (this.movingHotspots.size) {
             const patrolDelta = this.isBusy || this.touch ? 0 : delta;
             for (const advance of this.movingHotspots.values()) advance(patrolDelta);
@@ -567,7 +490,7 @@ export class LevelScene extends Scene
         markers.add(this.spitzMarker);
         this.outlineGfx = this.add.graphics().setDepth(OUTLINE_DEPTH);
         this.debugGfx = isDebug() ? this.add.graphics().setDepth(DEBUG_DEPTH) : null;
-        if (gameState.hasFlag('L01_SPITZ_FREED')) {
+        if (gameState.hasFlag('HOME_SPITZ_FREED')) {
             const sp = this.map.points.spitz_spawn ?? this.nav.nearestWalkable({ x: this.pos.x - SPITZ_FOLLOW_DIST, y: this.pos.y }) ?? this.pos;
             this.showSpitz(sp);
         }
@@ -614,11 +537,6 @@ export class LevelScene extends Scene
     {
         if (this.skipCutscene) { this.skipCutscene(); return; }   // any click skips a cutscene
         if (this.loading || !this.map) return;
-        if (this.factoryRoom) {
-            const point = this.cameras.main.getWorldPoint(p.x, p.y);
-            if (!p.rightButtonDown()) this.factoryRoom.pointer(point.x, point.y, this.isBusy);
-            return;
-        }
         this.resetIdle();
         const pt = { x: p.worldX, y: p.worldY };
         if (p.rightButtonDown()) { this.inspectAt(pt); return; }
@@ -663,7 +581,7 @@ export class LevelScene extends Scene
             this.touch.dragged = true;   // a drag/scroll gesture: no use, no inspect
             this.touch.timer.remove();
         }
-        if (p.wasTouch || !this.map || this.factoryRoom) return;
+        if (p.wasTouch || !this.map) return;
         this.updateHover({ x: p.worldX, y: p.worldY });
     }
 
@@ -682,13 +600,12 @@ export class LevelScene extends Scene
     /** Hotspots whose current use leads to another screen show the exit cursor. */
     private cursorFor (h: HotspotDef): CursorKind
     {
-        const steps = useSteps(this.script?.levelId ?? 'L01', h.id, this.scriptFor(h), gameState);
+        const steps = useSteps(this.script?.levelId ?? 'HOME', h.id, this.scriptFor(h), gameState);
         return leadsAway(steps) ? 'exit' : h.cursor;
     }
 
     private hotspotAt (pt: Vec2): HotspotDef | null
     {
-        if (this.factoryRoom) return null;
         return hitTestHotspots(this.map.hotspots, pt, f => gameState.hasFlag(f));
     }
 
@@ -716,21 +633,11 @@ export class LevelScene extends Scene
         if (h) void this.interact(h, { kind: 'inspect' });
     }
 
-    /** Inventory item dropped on another one: the valid pair turns into a new item, anything else "does not combine". */
+    /** Inventory item dropped on another one: v2 has no combining, every pair "does not combine". */
     private onCombine (a: ItemId, b: ItemId)
     {
         if (this.isBusy || !gameState.hasItem(a) || !gameState.hasItem(b)) return;
-        const result = combineItems(a, b);
-        if (!result) {
-            void this.runScript([{ say: 'ksyusha', key: 'common.cantCombine' }]);
-            return;
-        }
-        gameState.removeItem(a);
-        gameState.removeItem(b);
-        gameState.addItem(result);
-        this.playSfx('sfx_combine');
-        this.hints?.notifyProgress();
-        this.refreshVisuals();
+        void this.runScript([{ say: 'ksyusha', key: 'common.cantCombine' }]);
     }
 
     private onItemDrop (itemId: ItemId, pt: Vec2)
@@ -776,7 +683,7 @@ export class LevelScene extends Scene
                 this.setFacing(h.facing);
                 await this.showPose('use', USE_POSE_MS);
             }
-            const lvl = this.script?.levelId ?? 'L01';
+            const lvl = this.script?.levelId ?? 'HOME';
             const steps = a.kind === 'inspect' ? inspectSteps(lvl, h.id, s)
                 : a.kind === 'use' ? useSteps(lvl, h.id, s, gameState)
                     : itemSteps(s, a.itemId, () => this.pickWrongKey());
@@ -835,27 +742,9 @@ export class LevelScene extends Scene
             goto: async (level, screen) => {
                 const next = LevelScene.resolveLevel(level);
                 if (!next) { console.warn(`[LevelScene] level ${level} is not available`); return; }
-                const from = this.script ? LEVEL_STYLE[this.script.levelId] : null;
-                if (from && from !== LEVEL_STYLE[next.levelId]) {
-                    await this.brushTransition(() => this.loadLevel(next, screen));   // a new world: «перерисовка кистью»
-                } else if (this.factoryRoom) {
-                    this.transitioning = true;
-                    try {
-                        await this.fade(true, 200);
-                        await this.loadLevel(next, screen);
-                        await this.fade(false, 200);
-                    } finally {
-                        this.transitioning = false;
-                    }
-                    this.updateMusic();
-                    const enter = this.heldEnter;
-                    this.heldEnter = null;
-                    if (enter) void this.runScript(enter);
-                } else {
-                    await this.fade(true);   // the same world: 0.4 s fade
-                    await this.loadLevel(next, screen);
-                    await this.fade(false);
-                }
+                await this.fade(true);   // one town: 0.4 s fade between screens and districts
+                await this.loadLevel(next, screen);
+                await this.fade(false);
             },
             cutscene: name => this.playCutscene(name),
             wait: ms => new Promise(resolve => this.time.delayedCall(ms, resolve)),
@@ -894,7 +783,7 @@ export class LevelScene extends Scene
     private talkableSpitz (): GameObjects.Sprite | null
     {
         const sp = this.spitz;
-        return sp?.visible && gameState.hasFlag('L01_SPITZ_FREED') && getGameData()?.talks.spitz ? sp : null;
+        return sp?.visible && gameState.hasFlag('HOME_SPITZ_FREED') && getGameData()?.talks.spitz ? sp : null;
     }
 
     async chooseName (): Promise<void>
@@ -905,7 +794,7 @@ export class LevelScene extends Scene
                 const finish = () => { this.nameCancel = null; off(); resolve(); };
                 const off = bus.on('name:pick', ({ option }) => {
                     if (option === 3 || applyNameChoice(gameState, option) === 'locked') {
-                        void this.say('spitz', 'l01.name.marat.locked');
+                        void this.say('spitz', 'name.locked');
                         return;
                     }
                     if (texts) applySpitzName(gameState, texts);
@@ -923,16 +812,13 @@ export class LevelScene extends Scene
     say (speaker: SpeakerId, key: string, mood?: MoodId): Promise<void>
     {
         // Ksyusha speaks in the talk pose; a «Хихик» line uses the hihik pose.
-        const factory = this.factoryRoom;
-        factory?.setSpeaker(speaker);
-        const own = !factory && speaker === 'ksyusha' && !!this.ksyusha && this.pose === 'idle';
+        const own = speaker === 'ksyusha' && !!this.ksyusha && this.pose === 'idle';
         if (own) {
             this.pose = isHihik(getGameData()?.texts.t(key) ?? '') ? 'hihik' : 'talk';
             this.applyTexture();
         }
         return this.talk(done => bus.on('say:done', done), () => bus.emit('say', { speaker, textKey: key, mood }))
             .then(() => {
-                factory?.setSpeaker(null);
                 if (own && this.pose !== 'idle') { this.pose = 'idle'; this.applyTexture(); }
             });
     }
@@ -986,7 +872,7 @@ export class LevelScene extends Scene
         if (!screen) { console.warn(`[LevelScene] no overlay screen "${puzzleId}"`); return false; }
         if (openShortcut(screen)) return true;   // solved before (e.g. closed during the success animation)
         const cam = this.cameras.main;
-        const h = this.factoryRoom ? null : this.actionHotspot;
+        const h = this.actionHotspot;
         if (h) {
             const c = centroid(h.shape);
             cam.setBounds(0, 0, GAME_WIDTH, GAME_HEIGHT);
@@ -1006,12 +892,12 @@ export class LevelScene extends Scene
                     sfx: name => this.playSfx(name),
                 },
                 onFinish: resolve,
-                bgKey: this.factoryRoom ? undefined : CLOSEUP_BG[puzzleId],
+                bgKey: CLOSEUP_BG[puzzleId],
             };
             this.scene.launch('OverlayScene', data);
             this.scene.bringToTop('OverlayScene');
         });
-        if (!this.factoryRoom) cam.setZoom(1).centerOn(GAME_WIDTH / 2, GAME_HEIGHT / 2);
+        cam.setZoom(1).centerOn(GAME_WIDTH / 2, GAME_HEIGHT / 2);
         bus.emit('puzzle:close', { puzzleId, solved });
         if (solved) this.hints?.notifyProgress();   // checkpoints come from the scripts' { checkpoint: true }
         this.refreshVisuals();
@@ -1059,7 +945,7 @@ export class LevelScene extends Scene
 
     private hintSpeaker (): SpeakerId
     {
-        return gameState.hasFlag('L01_SPITZ_FREED') ? 'spitz' : 'ksyusha';
+        return gameState.hasFlag('HOME_SPITZ_FREED') ? 'spitz' : 'ksyusha';
     }
 
     private onHintRequest ()
@@ -1149,12 +1035,12 @@ export class LevelScene extends Scene
         const poseKey = this.ksyushaKey(up, this.pose);
         const directionalIdle = `ksyusha_${this.charStyle()}_${this.moveDir}_idle`;
         const useDirectionalIdle = this.pose === 'idle' && this.anims.exists(directionalIdle) &&
-            (this.charStyle() === 'w2' || (isPlaceholder(poseKey) && !this.anims.exists(poseKey)));
+            isPlaceholder(poseKey) && !this.anims.exists(poseKey);
         const detail = this.pose === 'idle' && !this.isBusy ? this.idleDetailKey : undefined;
         const key = walk?.key ?? detail ?? (useDirectionalIdle ? directionalIdle : poseKey);
         const { currentAnim, currentFrame, isPlaying } = this.ksyusha.anims;
         // Direction changes retain the current step phase.
-        const directionalWalk = /^ksyusha_w[12]_[dulr]_walk$/;
+        const directionalWalk = /^ksyusha_main_[dulr]_walk$/;
         if (isPlaying && currentAnim && currentFrame && currentAnim.key !== key &&
             directionalWalk.test(currentAnim.key) && directionalWalk.test(key)) {
             this.ksyusha.play({ key, startFrame: Math.floor((currentFrame.index - 1) * (this.anims.get(key)?.frames.length ?? currentAnim.frames.length) / currentAnim.frames.length) });
@@ -1189,12 +1075,10 @@ export class LevelScene extends Scene
         sp.setScale(this.spriteScale(key));
     }
 
-    /** Art style of the characters on this screen: w1/w2/w3; the finale uses world 3, the post-credits scene world 1. */
-    charStyle (): 'w1' | 'w2' | 'w3'
+    /** One art style for the whole game (texture keys `ksyusha_main_*`, `spitz_main_*`). */
+    charStyle (): 'main'
     {
-        if (this.screenId === 'post') return 'w1';
-        const s = this.script ? LEVEL_STYLE[this.script.levelId] : 'w1';
-        return s === 'fin' ? 'w3' : s;
+        return 'main';
     }
 
     /** Pose textures (ASSET_REQUIREMENTS §1): dr_idle, ur_idle, dr_use, dr_talk, dr_hihik; left = mirrored. */
@@ -1204,14 +1088,10 @@ export class LevelScene extends Scene
         return `ksyusha_${this.charStyle()}_${dir}_${pose}`;
     }
 
-    /** Real world-1 pixel sprites (and their animations) are scaled ×4; placeholders and other worlds stay 1:1. */
-    private spriteScale (key: string): number
+    /** One style, no pixel art: every sprite is drawn 1:1. */
+    private spriteScale (_key: string): number
     {
-        const owner = this.anims.exists(key) ? animOwner(key) : undefined;
-        if (owner) return owner.pixelArt ? PIXEL_SCALE : 1;
-        if (isPlaceholder(key)) return 1;
-        const e = getGameData()?.manifest.entries.find(x => x.key === key);
-        return e?.pixelArt ? PIXEL_SCALE : 1;
+        return 1;
     }
 
     private syncSprite (delta = 0)
@@ -1221,7 +1101,7 @@ export class LevelScene extends Scene
         k.setPosition(this.pos.x, this.pos.y + this.bob.y);
         k.setAngle(this.bob.angle);
         k.setDepth(this.pos.y);
-        if (k.texture.key === 'ksyusha_w1' || k.texture.key === 'ksyusha_w2') {
+        if (k.texture.key === 'ksyusha_main') {
             this.updateIdleDetail(delta);
             // A subtle breathing cycle with the soles fixed at the sprite origin.
             const breath = 1 + 0.01 * (1 - Math.cos(this.idleElapsed * 2 * Math.PI / 2600));
@@ -1268,7 +1148,7 @@ export class LevelScene extends Scene
         const sp = this.spitz;
         if (!sp || !this.spitzShadow) return;
         // While he jumps out from under the sofa, his shadow stays on the floor.
-        const ground = gameState.hasFlag('L01_SPITZ_FREED') ? sp : this.trail[0];
+        const ground = gameState.hasFlag('HOME_SPITZ_FREED') ? sp : this.trail[0];
         const spread = 1 - Math.min(0.4, Math.max(0, ground.y - sp.y) / 200);
         this.spitzShadow.setPosition(ground.x, ground.y - 1).setDepth(ground.y - 0.5)
             .setVisible(sp.visible).setScale(spread).setAlpha(SHADOW_ALPHA * spread * Math.min(1, sp.scaleX) * sp.alpha);
@@ -1390,11 +1270,9 @@ export function isHihik (text: string): boolean
 }
 
 /** Background picture of each close-up screen (ASSET_REQUIREMENTS §2), drawn under the screen when it exists. */
+/** Background of a close-up screen (key of assets.json); plans 2–4 add theirs. */
 const CLOSEUP_BG: Partial<Record<PuzzleId, string>> = {
-    fridge: 'w1_fridge_close', 'P-02': 'w1_generator_close', 'S-02b': 'w1_gallery_close',
-    fresco: 'w1_fresco_close', 'P-03': 'w1_bells_close',
-    'P-04': 'w2_pipes_close', 'P-05': 'w2_ice_close', 'P-06': 'w3_page_close', drawing: 'w3_drawing_close',
-    clock: 'fin_clock_close', 'P-08': 'fin_box_close',
+    fridge: 'close_fridge',
 };
 
 function centroid (poly: readonly Vec2[]): Vec2

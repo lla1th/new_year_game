@@ -1,21 +1,18 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { getGameData } from '../game/data/gameData';
-import type { LevelId } from '../game/data/types';
 import { loadGame } from '../state/SaveService';
-import LevelSelect from './LevelSelect.vue';
 import SettingsPanel from './SettingsPanel.vue';
 
-const emit = defineEmits<{ start: []; continue: []; level: [id: LevelId] }>();
+const emit = defineEmits<{ start: []; continue: [] }>();
 const t = (k: string) => getGameData()!.texts.t(k);
 
 const save = ref(loadGame());
-const view = ref<'main' | 'confirm' | 'levels' | 'settings'>('main');
+const view = ref<'main' | 'confirm' | 'settings'>('main');
 const flakes = Array.from({ length: 60 }, (_, i) => ({
     left: `${(i * 37) % 100}%`, delay: `${-(i * 0.73) % 10}s`, duration: `${7 + (i % 5) * 1.5}s`, size: `${6 + (i % 4) * 3}px`,
 }));
 const canContinue = computed(() => save.value !== null);
-const canSelect = computed(() => save.value?.completed === true);
 
 function onStart () {
     if (save.value) view.value = 'confirm';
@@ -31,7 +28,6 @@ function onStart () {
         <div v-if="view === 'main'" class="buttons">
             <button data-test="menu-start" @click="onStart">{{ t('ui.menu.start') }}</button>
             <button v-if="canContinue" data-test="menu-continue" @click="emit('continue')">{{ t('ui.menu.continue') }}</button>
-            <button v-if="canSelect" data-test="menu-levels" @click="view = 'levels'">{{ t('ui.menu.levelSelect') }}</button>
             <button data-test="menu-settings" @click="view = 'settings'">{{ t('ui.menu.settings') }}</button>
         </div>
         <div v-else-if="view === 'confirm'" class="buttons">
@@ -39,7 +35,6 @@ function onStart () {
             <button data-test="confirm-yes" @click="emit('start')">{{ t('ui.yes') }}</button>
             <button data-test="confirm-no" @click="view = 'main'">{{ t('ui.no') }}</button>
         </div>
-        <LevelSelect v-else-if="view === 'levels'" @level="id => emit('level', id)" @back="view = 'main'" />
         <SettingsPanel v-else @back="view = 'main'" />
     </div>
 </template>
