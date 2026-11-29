@@ -17,5 +17,6 @@ export const uiState = reactive({
     puzzleTakesItems: false,
     ending: null as null | 'card' | 'credits',
     notebookOpen: false,
+    mapOpen: false,
     notebookNew: false,       // точка «новое» на кнопке Блокнота
 });

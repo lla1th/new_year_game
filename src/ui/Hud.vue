@@ -5,17 +5,26 @@ import { getGameData } from '../game/data/gameData';
 import { gameState } from '../state/gameState';
 import { uiState } from './uiState';
 import ClockIndicator from './ClockIndicator.vue';
+import { mapAvailable } from '../game/controller';
 
 const emit = defineEmits<{ pause: [] }>();
 const t = (k: string) => getGameData()!.texts.t(k);
 const spitzVisible = computed(() => gameState.hasFlag('HOME_SPITZ_FREED'));
 const notebookVisible = computed(() => gameState.hasFlag('CHAPEL_BRIEFED'));
+const mapVisible = computed(() => gameState.hasFlag('SQUARE_REACHED'));
 const offClue = bus.on('clue:new', () => { uiState.notebookNew = true; });
 
 function notebook () {
     if (uiState.dialogActive || uiState.paused || uiState.puzzleOpen || !notebookVisible.value) return;
     uiState.notebookOpen = !uiState.notebookOpen;
     uiState.notebookNew = false;
+}
+
+function cityMap () {
+    if (uiState.mapOpen) { uiState.mapOpen = false; return; }
+    if (uiState.dialogActive || uiState.paused || uiState.puzzleOpen || !mapAvailable(mapVisible.value)) return;
+    uiState.notebookOpen = false;
+    uiState.mapOpen = true;
 }
 
 function hint () {
@@ -30,6 +39,7 @@ function onKey (e: KeyboardEvent) {
     if (uiState.screen !== 'game' || uiState.paused) return;
     if (e.code === 'Space' && !uiState.dialogActive) { e.preventDefault(); highlight(); }
     if (e.code === 'KeyB') notebook();
+    if (e.code === 'KeyM') cityMap();
 }
 onMounted(() => window.addEventListener('keydown', onKey));
 onUnmounted(() => { window.removeEventListener('keydown', onKey); offClue(); });
@@ -41,6 +51,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); offClue(); });
         <div class="buttons">
             <button v-if="spitzVisible" class="btn" data-test="hint" :title="t('ui.hint')" @click="hint">🐕</button>
             <button v-if="notebookVisible" class="btn nb" data-test="notebook-btn" :title="t('ui.notebook')" @click="notebook">📓<i v-if="uiState.notebookNew" class="dot" /></button>
+            <button v-if="mapVisible" class="btn" data-test="map-btn" :title="t('ui.map')" @click="cityMap">🗺</button>
             <button class="btn" data-test="highlight" :title="t('ui.highlight')" @click="highlight">🔍</button>
             <button class="btn" data-test="pause" :title="t('ui.pause')" @click="emit('pause')">⚙</button>
         </div>

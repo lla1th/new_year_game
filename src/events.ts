@@ -29,6 +29,7 @@ export type GameEvents = {
     'note:show': { noteId: NoteId };          // записка «М.» падает (Phaser → Vue)
     'note:closed': void;                      // игрок закрыл записку (Vue → Phaser)
     'clue:new': { clueId: ClueId };           // новая улика в Блокноте
+    'map:travel': { level: LevelId };         // карта города: перейти в район (Vue → Phaser)
 };
 
 type Listener<P> = (p: P) => void;

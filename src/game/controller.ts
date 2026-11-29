@@ -2,6 +2,7 @@ import type { Game } from 'phaser';
 import type { LevelId } from './data/types';
 import { LEVELS } from './levels';
 import type { LevelScene } from './scenes/LevelScene';
+import { canOpenMap } from './map/cityAccess';
 
 /** Thin bridge from the Vue UI to the running Phaser game. */
 let game: Game | null = null;
@@ -18,18 +19,16 @@ function levelScene (): LevelScene | null {
 export function startLevel (level: LevelId, screen?: string | null): void {
     if (!game) return;
     if (game.scene.isActive('OverlayScene')) game.scene.stop('OverlayScene');
-    if (game.scene.isActive('TransitionScene')) game.scene.stop('TransitionScene');
     game.scene.start('LevelScene', { script: LEVELS[level], screen: screen ?? undefined });
 }
 
 export function stopLevel (): void {
     if (!game) return;
-    if (game.scene.isActive('TransitionScene')) game.scene.stop('TransitionScene');
     if (game.scene.isActive('OverlayScene')) game.scene.stop('OverlayScene');
     if (game.scene.isActive('LevelScene') || game.scene.isPaused('LevelScene')) game.scene.stop('LevelScene');
 }
 
-/** True while the brush transition runs (pause / menu are not offered then). */
+/** True while a scene transition runs (pause / menu are not offered then). */
 export function isTransitioning (): boolean {
     return levelScene()?.isTransitioning ?? false;
 }
@@ -40,6 +39,12 @@ export function setPaused (paused: boolean): void {
         if (paused && game.scene.isActive(key)) game.scene.pause(key);
         if (!paused && game.scene.isPaused(key)) game.scene.resume(key);
     }
+}
+
+/** Can the city map be opened right now (no action, cutscene, talk; the square reached)? */
+export function mapAvailable (mapUnlocked: boolean): boolean {
+    const s = levelScene();
+    return !!s && canOpenMap({ mapUnlocked, ...s.mapStatus });
 }
 
 /** After the debug panel changed state: re-apply visuals and tell hints. */

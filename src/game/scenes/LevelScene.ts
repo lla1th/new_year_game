@@ -16,6 +16,7 @@ import { inspectSteps, itemSteps, leadsAway, useSteps } from '../script/selectSt
 import { HintSystem } from '../systems/HintSystem';
 import { FROST_TINT, isFrozen } from '../systems/frozen';
 import { GOALS } from '../levels/goals';
+import { canOpenMap, districtAccess } from '../map/cityAccess';
 import { hitTestHotspots, isHotspotActive } from '../systems/hotspots';
 import { gameState } from '../../state/gameState';
 import { saveGame } from '../../state/SaveService';
@@ -438,6 +439,7 @@ export class LevelScene extends Scene
             bus.on('item:drop', ({ itemId, x, y }) => this.onItemDrop(itemId, { x, y })),
             bus.on('highlight:all', () => { this.highlightUntil = this.time.now + HIGHLIGHT_MS; }),
             bus.on('hint:request', () => this.onHintRequest()),
+            bus.on('map:travel', ({ level }) => this.onMapTravel(level)),
             bus.on('item:combine', ({ a, b }) => this.onCombine(a, b)),
         );
         this.time.addEvent({ delay: 1000, loop: true, callback: () => this.onHintTick() });
@@ -748,6 +750,20 @@ export class LevelScene extends Scene
     }
 
     /** Runs script steps with input locked. */
+    /** What the city map needs to know: it opens only when nothing is going on (cityAccess.canOpenMap). */
+    get mapStatus (): { busy: boolean; cutscene: boolean; talking: boolean; playingAsSpitz: boolean }
+    {
+        return { busy: this.busy || this.scriptPhase || this.loading || this.isWalking, cutscene: this.skipCutscene !== null, talking: this.talking > 0, playingAsSpitz: false };
+    }
+
+    /** City map: travel to the first screen of an open district (a locked one is refused by the map UI already). */
+    private onMapTravel (level: LevelId): void
+    {
+        if (!canOpenMap({ mapUnlocked: gameState.hasFlag('SQUARE_REACHED'), ...this.mapStatus })) return;
+        if (!districtAccess(gameState)[level].open) return;
+        void this.runScript([{ goto: { level } }]);
+    }
+
     async runScript (steps: Step[]): Promise<void>
     {
         const gen = this.levelGeneration;
