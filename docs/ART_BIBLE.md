@@ -1,6 +1,6 @@
 # ART BIBLE — рисовка и задание на графику для ChatGPT
 
-> Версия 2.4 (29.11.2026). Заменяет `docs/archive/ART_BIBLE.md` и `docs/archive/ASSET_REQUIREMENTS.md`.
+> Версия 2.5 (29.11.2026). Заменяет `docs/archive/ART_BIBLE.md` и `docs/archive/ASSET_REQUIREMENTS.md`.
 > Статусы: **[APPROVED]** — решил автор; **[PROPOSED]** — предложение Claude.
 > Картинки делает ChatGPT по этому файлу [APPROVED]. Анимирует **код игры** (§3, §4) [PROPOSED].
 > Файл целиком загружается в ChatGPT как техническое задание: часть 0 — инструкция для него.
@@ -198,6 +198,37 @@ top-down view, important details in the bottom 15% of the image, blocking the wa
 | Тёмно-коричневый пуховик, широкие серые джинсы, светлые кеды | Оттенки в пределах палитры мира |
 | Жемчужный чокер, карие глаза, добрая ироничная улыбка | Позу, мимику, «характерность» силуэта |
 
+### 1.8 Дизайны персонажей по сюжету [APPROVED 29.11: дизайн исходит из сюжета; детали — PROPOSED]
+
+Правило: **внешность рассказывает историю персонажа**. Каждый узнаётся по силуэту и одной-двум «фишкам».
+Позы и головы, которые нужны игре, перечислены в последней колонке (кукла: «тело + голова» или полная, §3.4).
+
+| Персонаж | Кто он в истории | Якоря дизайна (силуэт, фишки, цвета) | Позы / головы |
+|---|---|---|---|
+| **Ксюша** | Героиня, больше всех верит в чудо | Утверждённый лист `ref_ksyusha_sheet.webp` | §3.5, T03–T04 |
+| **Шпиц** | Хранитель Часов, паникёр; Улитка зовёт его «Замарашка» | Рыжий пушистый шар на коротких лапках, хвост бубликом; **шерсть чуть взъерошена, на боку пятнышко сажи** («Замарашка»); красная шапочка хранителя с золотым бубенчиком | головы: обычная, моргает, паника, счастье, чих, **лай**; позы: прячется под диваном, в урне (торчит хвост) |
+| **Мудрая улитка** | Часовщица; говорит загадками, всё знает; **курит кальян, как Гусеница из «Алисы»** [APPROVED 29.11] | Раковина — латунный циферблат; лупа часовщика на глазу; **сидит на большой шестерёнке, как на грибе**, и курит **маленький латунный кальян, собранный из часовых деталей**; хитрая полуулыбка, прищур; **дым выходит фигурами-загадками** | тело на шестерёнке + головы: обычная, моргает, говорит, **затяжка** (щёки надуты), **выдох дыма**; спрайты дыма (§T07) |
+| **Василиса** | Дворовая кошка, которую никто не любил; хотела стать важной | Худенькая серо-коричневая табби, **надорванное ухо**, свалявшаяся шерсть на боку, жёлто-зелёные глаза, осуждающий взгляд, за которым одиночество. Никакого ошейника — она ничья | см. T13; плюс `vasilisa_kitten_drawing.png` — её детский рисунок себя-котёнка у закрытой двери (для пещеры) |
+| **Тик, Так и Маятник** | Озорные части механизма; захлопывают клетку | Тик и Так — две шестерёнки-близнецы с хитрыми рожицами (у одного зуб выщерблен, чтобы различать); Маятник — длинный и важный, с усами | каждый: обычный, говорит, **испуган** (от лая шпица) |
+| **Ника** | Хозяйка ярмарки, тревожница | Фартук с чашками какао поверх пальто, варежки, термос; **приподнятые «домиком» брови**, из кармана торчит длинный свёрнутый список «что может пойти не так» | кукла-подруга; головы: обычная, моргает, говорит, тревога |
+| **Лёха** | Хозяйка пряничной фабрики | Уверенная поза, засученные рукава, мука на щеках, бандана; **связка ключей на поясе** (хозяйка), скалка | кукла-подруга; головы: обычная, моргает, говорит, «боевая» |
+| **Света** | Украшает ёлку; уронила звезду | Шарф из мишуры, сумка с игрушками, бант на запястье, **гирлянда через плечо как пулемётная лента**; стильная, перфекционистка | кукла-подруга; головы: обычная, моргает, говорит, восторг |
+| **Кондитер** | Главный помощник Лёхи; вечно занят, ничего не замечает | Пухлый, высокий колпак, фартук; **карандаш за ухом, ворох бумажек в руках, взгляд всегда в бумаги** | тело + головы: обычная, говорит, **растерян**, растроган |
+| **Пряня** | Пряничный работник; обижен, что его ни разу не поздравили | Пряничный человечек с глазурью, **на груди глазурью нарисован грустный значок**; держит вентиль | позы: **бастует** (сидит на мешке, обнимает вентиль), **счастлив с рулём** (финал); головы: обида, говорит, слёзы счастья |
+| **Мармеладыч** | Желейный мастер, трусишка | Полупрозрачный зелёный, дрожит, комбинезон | тело + головы: дрожит, говорит, спокоен (после какао) |
+| **Снеговик Морковкин** | Стесняется: вместо носа лампочка | Классический снеговик в шапке-ведре, лопата | головы: **с лампочкой-носом** (смущён), **с пробкой-носом** (гордится) |
+| **Сова-бабушка** | Сторож ворот; подкармливала котёнка Василису | Очки, вязаная шаль, спицы с недовязанным шарфом, глуховата; **на шали — маленький вязаный котёнок-брошка** (намёк на Василису) | головы: спит, обычная, «ОРИТЕ!» (крыло у уха), добрая улыбка |
+| **Брюзгин** | Одинокий ворчун, «жертва» | Твидовый костюм, кустистые брови, беруши, **большое красное пятно кетчупа на рубашке**, цепочка часов | позы: **замерший у окна** (иней — код), **оттаявший, с охапкой подарков**; головы: ворчит, растроган |
+| **Самоварова** | Проводница-самовар | Латунный самовар, фуражка, пар из макушки, белые перчатки | тело + головы: обычная, говорит, «кипит» |
+| **Фифа** | Обезьянка, любит блестящее, врёт по мелочи | Шляпка, увешанная блестяшками; хитрые глаза | головы: хитрит, говорит, **виновато извиняется** |
+| **Маркиз Белопер** | Надменный белый павлин | Белоснежный распущенный хвост, монокль, шейный платок; голова всегда задрана; своя внешность | позы: обычная, **хвост веером**; головы: надменен, говорит, оскорблён |
+| **Пломбир** | Снеговик-турист | Панамка, фотоаппарат, чуть подтаял от волнения | тело + головы |
+| **Леденчик** | Мальчик-леденец, хулиган | Голова — круглый полосатый леденец, тело-палочка, липкие пальцы | тело + головы: «сплю» (один глаз подглядывает), говорит |
+| **Морж-контролёр** | Замёрз у турникета | Форма, фуражка, усы-бивни | одна поза (замёрзший — иней кодом) |
+| **Продавец тира, Блеск, Сплетников, ворона** | Жители для юмора | см. T08–T09 | тело + головы: обычная, говорит |
+| **Тень «М.»** | Тайный помощник; **никогда не показан ясно** | Высокий тонкий силуэт в длинном пальто, **без лица и деталей**, полупрозрачная тёмно-синяя тень | `m_shadow.png` (стоит), `m_shadow_peek.png` (выглядывает из-за угла); в игру идёт только силуэт |
+| **«Дух» (Василиса в костюме)** | Для рисунков-показаний свидетелей | Маленький силуэт в балахоне с бахромой, хвост, мешок | `spirit_small_silhouette.png` |
+
 ## Часть 2. Технические требования
 
 | Тип | Размер | Формат | Правило |
@@ -355,7 +386,8 @@ ChatGPT рисует персонажа **по деталям**: голова, �
 - **Файлы:** `ref_spitz_sheet.png`; `spitz_body.png`, `spitz_head.png`, `spitz_tail.png`, `spitz_leg.png`, `spitz_assembled.png`;
   головы `spitz_head_blink.png`, `spitz_head_panic.png`, `spitz_head_happy.png`, `spitz_head_sneeze.png`;
   поза `spitz_pose_hiding.png` (из-под дивана видны только нос и глаза); `portrait_spitz.png`.
-- **Описание:** `a small fluffy orange Pomeranian spitz, round like a fluffy ball on tiny legs, curled tail, big pie-cut cartoon eyes, a tiny red keeper's cap with a small golden bell, panicky, loyal, a bit naive`. Шапочка с бубенчиком — знак хранителя Часов. [PROPOSED]
+- **Описание:** `a small fluffy orange Pomeranian spitz, round like a fluffy ball on tiny legs, curled tail, slightly tousled fur with a small soot smudge on the side, big expressive cartoon eyes, a tiny red keeper's cap with a small golden bell, panicky, loyal, a bit naive`.
+- **Ещё:** голова `spitz_head_bark.png` (лает), поза `spitz_pose_trash.png` (из урны торчат только хвост и лапы). Шапочка с бубенчиком — знак хранителя Часов. [PROPOSED]
 
 ### T06. Пролог: квартира
 - **Фон** `bg_apartment.png`: `A cozy small apartment living room: decorated Christmas tree, a wall clock showing 11:59, a sofa, a small kitchen table, a fridge, an empty glass terrarium on a shelf, a window with snow hanging motionless outside, warm lamp light, a front door.`
@@ -367,46 +399,48 @@ ChatGPT рисует персонажа **по деталям**: голова, �
 - **Фоны:** `bg_street_home.png`: `A narrow snowy street outside a cozy apartment house door, crooked lanterns, a path toward a clock tower in the distance.` · `bg_chapel.png`: `Inside a small clockmaker's chapel at the foot of a clock tower: workbenches with gears and springs, a gigantic stopped clock face on the back wall, brass pipes, warm candle light, cozy and magical.`
 - **Передний план:** `fg_street_home.png` (`a lamp post and a snowdrift`), `fg_chapel.png` (`the edge of a workbench with tools`).
 - **Анимированное:** `anim_chapel_gear_big.png`, `anim_chapel_gear_small.png` (крутятся от руки Улитки), `anim_lantern.png`.
-- **Мудрая улитка** (кукла «тело + голова»): `snail_body.png`, `snail_head.png`, `snail_head_blink.png`, `snail_head_talk.png`, `portrait_snail.png`.
-  Описание: `a wise, lively, mysterious snail clockmaker in a whimsical riddle-telling fairy-tale mood: her shell looks like a brass clock face, a watchmaker's loupe over one eye, a knowing mischievous smile, bright curious eyes, a tiny screwdriver`. Не медлительная — загадочная, как персонаж из «Алисы в стране чудес» (своя внешность, не копия).
+- **Мудрая улитка** (кукла «тело + голова»): `snail_body.png` (сидит на большой шестерёнке с кальяном), `snail_head.png`, `snail_head_blink.png`, `snail_head_talk.png`, `snail_head_puff.png` (затяжка, щёки надуты), `snail_head_exhale.png` (выдыхает дым), `portrait_snail.png`.
+  Описание: `a wise, lively, mysterious snail clockmaker in a whimsical riddle-telling fairy-tale mood: her shell looks like a brass clock face, a watchmaker's loupe over one eye, a knowing mischievous smile, bright curious eyes, a tiny screwdriver`. Не медлительная — загадочная, как Гусеница из «Алисы в стране чудес» (своя внешность, не копия). **Курит**: `sitting on a big brass gear like on a mushroom, smoking a small brass hookah assembled from clock parts, lazy smoke curls` [APPROVED 29.11].
+- **Дым-загадки** (код выпускает их из кальяна, они медленно тают): `anim_smoke_ring.png`, `anim_smoke_question.png` (вопросительный знак), `anim_smoke_cat.png` (кошачьи уши — первая загадка), `anim_smoke_key.png`, `anim_smoke_cage.png` (клетка), `anim_smoke_tree.png` (ёлка — лес). Описание: `a single soft curl of grey-lilac smoke shaped like {SHAPE}, transparent background`.
 - **Золотая клетка:** `prop_golden_cage_open.png` / `prop_golden_cage_closed.png` (`an ornate small golden birdcage-like cage big enough for a person to step in, with claw scratches on one bar`), `prop_cage_bar_loose.png` (выскочивший прут).
-- **Тик, Так и Маятник**, каждый одной картинкой + голова-«говорит»: `two small living gears with faces (twins) and a tall living pendulum with a face`.
+- **Тик, Так и Маятник**, каждый одной картинкой + головы «говорит» и «испуган»: `two small living mischievous gear twins with cheeky faces (one has a chipped tooth to tell them apart) and a tall pompous living pendulum with a moustache`.
 
 ### T08. Площадь (полностью) и её жители
 - **Передний план** `fg_square.png`: `a street lamp post on the left and the edge of a snowy bench on the right`.
 - **Предметы:** `prop_tree_star_lit.png` (горящая звезда точно для верхушки ёлки из T01), `prop_garland_lights.png` (гирлянды ёлки
   включены — прозрачный слой поверх фона, совпадает с T01).
-- **Жители** (тело + головы neutral/blink/talk): снеговик Морковкин (`a snowman with a glowing golden light bulb instead of a carrot nose, a bit embarrassed`), пингвин Сплетников (`a gossipy penguin mailman with a mailbag, wide shocked eyes`), ворона-газетчица (`a crow newspaper seller with a bundle of newspapers, no readable text`).
+- **Жители** (тело + головы neutral/blink/talk): снеговик Морковкин (`a snowman with a bucket hat and a snow shovel, a glowing golden light bulb instead of a carrot nose, a bit embarrassed`; вторая голова — `with a champagne cork as a nose, proud`), пробка `prop_champagne_cork.png` (в снегу у скамейки), пингвин Сплетников (`a gossipy penguin mailman with a mailbag, wide shocked eyes`), ворона-газетчица (`a crow newspaper seller with a bundle of newspapers, no readable text`).
 
 ### T09. Ярмарка (2 экрана) и её жители
 - **Фоны:** `bg_fair_entrance.png` (`a winter fair at night with ALL lights OFF: stalls, a cocoa bar stall, a shooting gallery, an empty carousel platform, abandoned in a hurry`) и `bg_fair_entrance_lit.png` (то же, **все огни включены**, тёплый праздничный вечер — сделай правкой той же картинки, композиция не должна сдвинуться); `bg_fair_backyard.png` (`a wooden shed with a generator and a big lever switch, a storage tent with an open empty wooden chest, a small stage with a painted backdrop of a funny cartoon ghost`).
 - **Передний план:** `fg_fair_entrance.png` (`the corner of a stall and hanging flags`), `fg_fair_backyard.png` (`stacked crates`).
 - **Анимированное:** `anim_carousel_horse.png` (лошадка карусели), `anim_flags.png`, `anim_generator.png` (генератор отдельно, код трясёт его при запуске), `prop_lever_up.png` / `prop_lever_down.png`.
-- **Персонажи:** Ника (кукла-подруга: `young woman who runs the winter fair, cozy apron with cocoa-cup patterns over a warm coat, mittens, a thermos of cocoa, slightly worried eyebrows`), продавец тира (`cheerful barker, striped vest, straw boater, handlebar moustache`), шар Блеск (`a boastful living glass Christmas ornament ball with a face, smug grin`), гости ярмарки (2–3 простых жителя для «жизни» после разморозки).
+- **Персонажи:** Ника (кукла-подруга: `young woman who runs the winter fair, cozy apron with cocoa-cup patterns over a warm coat, mittens, a thermos of cocoa, worried raised eyebrows, a long rolled-up checklist sticking out of her pocket`), продавец тира (`cheerful barker, striped vest, straw boater, handlebar moustache`), шар Блеск (`a boastful living glass Christmas ornament ball with a face, smug grin`), гости ярмарки (2–3 простых жителя для «жизни» после разморозки).
 
 ### T10. Пряничная фабрика (2 экрана) и работники
 - **Фоны:** `bg_factory_hall.png` (`a gingerbread factory hall: conveyor belt, big ovens, a glaze tank with pipes, flour sacks, everything stopped`), `bg_factory_storage.png` (`a flour storage room with a big freezer door, flour spilled on the floor with small paw prints leading to a small window`).
 - **Передний план:** `fg_factory_hall.png` (`a pipe and a stack of trays`), `fg_factory_storage.png` (`flour sacks`).
 - **Анимированное:** `anim_conveyor_belt.png` (полоса ленты, бесшовная по горизонтали), `anim_gingerbread_cookie.png`, `anim_oven_fire.png`.
-- **Персонажи:** Лёха — **хозяйка фабрики** (`young woman, owner of the gingerbread factory, rolled-up sleeves, flour on her cheeks and apron, a bandana, energetic, a rolling pin`), Кондитер (`her chief assistant confectioner: a plump busy man in a tall chef's hat and apron, papers and a pencil behind his ear, always rushing, never looking around`), Пряня (`a gingerbread man factory worker with icing details, sulking on a flour sack hugging a big valve wheel, on strike`), Мармеладыч (`wobbly translucent green jelly-candy man in overalls, trembling`).
+- **Персонажи:** Лёха — **хозяйка фабрики** (`young woman, owner of the gingerbread factory, rolled-up sleeves, flour on her cheeks and apron, a bandana, energetic, a rolling pin`), Кондитер (`her chief assistant confectioner: a plump busy man in a tall chef's hat and apron, a pile of papers in his hands, a pencil behind his ear, eyes always on his papers, always rushing`; головы: обычная, говорит, растерян, растроган), Пряня (`a gingerbread man factory worker with icing details and a small sad icing badge on his chest, sulking on a flour sack hugging a big valve wheel, on strike`; вторая поза — `happy, crying with joy, holding a small sleigh steering wheel`), Мармеладыч (`wobbly translucent green jelly-candy man in overalls, trembling`).
 
 ### T11. Вокзал и Новогодний экспресс (3 экрана) + пассажиры
 - **Фоны:** `bg_station.png` (`a small fairy-tale railway station platform at night: a turnstile, a steam locomotive with its steam frozen in the air, a decorated passenger train`), `bg_train_corridor.png` (`a cozy vintage sleeper car corridor with compartment doors, warm lamps, red carpet, frozen snowflakes outside the windows`), `bg_train_dining.png` (`a vintage dining car with small tables, lamps, an empty cork board on the wall`).
 - **Крупные планы** (1920×1080): `close_compartment.png` (купе Брюзгина: столик, чашка и **струя чая, застывшая в воздухе**, подушка), `close_clue_board.png` (пустая пробковая доска с булавками и красными нитками).
 - **Анимированное:** `anim_loco_wheel.png` (колесо паровоза, для финала), `anim_steam_puff.png`.
 - **Предметы:** `prop_trash_bin.png` (урна на перроне), `prop_hotdog.png` (надкусанный хот-дог с кетчупом).
-- **Персонажи (тело + головы):** Брюзгин (`lonely grumpy old gentleman, bushy eyebrows, tweed suit, earplugs, pocket watch chain, a big red ketchup stain on his shirt`), Мадам Самоварова (`a living brass samovar as a fussy conductor lady, little cap, puffing steam, tiny arms with white gloves`), Фифа (`a small mischievous monkey in a tiny hat decorated with shiny trinkets`), Маркиз Белопер (`an arrogant, graceful, self-absorbed white peacock aristocrat with a magnificent white tail fan, a monocle and a cravat; original design`), Пломбир (`a friendly snowman tourist in a panama hat with a camera`), Леденчик (`a naughty boy made of candy: a round striped lollipop head on a stick-like body, sticky fingers, pretending to sleep standing, one eye peeking`), контролёр (`a walrus ticket inspector in uniform and cap`).
+- **Персонажи (тело + головы):** Брюзгин (`lonely grumpy old gentleman, bushy eyebrows, tweed suit, earplugs, pocket watch chain, a big red ketchup stain on his shirt`; вторая поза — `thawed, shyly smiling, arms full of small gifts`), Мадам Самоварова (`a living brass samovar as a fussy conductor lady, little cap, puffing steam, tiny arms with white gloves`), Фифа (`a small mischievous monkey in a tiny hat decorated with shiny trinkets, sly eyes`; голова «виновато извиняется»), Маркиз Белопер (`an arrogant, graceful, self-absorbed white peacock aristocrat with a magnificent white tail fan, a monocle and a cravat; original design`), Пломбир (`a friendly snowman tourist in a panama hat with a camera`), Леденчик (`a naughty boy made of candy: a round striped lollipop head on a stick-like body, sticky fingers, pretending to sleep standing, one eye peeking`), контролёр (`a walrus ticket inspector in uniform and cap`).
 
 ### T12. Света, ворота, сова
-- **Света** (кукла-подруга): `young woman who loves decorating: a tinsel scarf, a bag of Christmas ornaments, a ribbon bow on her wrist, stylish perfectionist`.
+- **Света** (кукла-подруга): `young woman who loves decorating: a tinsel scarf, a garland worn across her shoulder like a bandolier, a bag of Christmas ornaments, a ribbon bow on her wrist, stylish perfectionist`.
 - **Ворота:** `prop_town_gate_closed.png` / `prop_town_gate_open.png` (ставятся на край площади; рисуй в масштабе фона T01).
-- **Сова-сторож — бабушка:** `an old granny owl gate keeper: round glasses, a knitted shawl, knitting needles with a scarf in progress, slightly deaf, kind but grumpy, sitting on a gate post` + головы neutral/blink/talk/asleep/«ОРИТЕ!» (рука-крыло у уха).
+- **Сова-сторож — бабушка:** `an old granny owl gate keeper: round glasses, a knitted shawl with a small knitted kitten brooch, knitting needles with a scarf in progress, slightly deaf, kind but grumpy, sitting on a gate post` + головы neutral/blink/talk/asleep/«ОРИТЕ!» (рука-крыло у уха).
 
 ### T13. Лес, пещера, Василиса
-- **Василиса — ЭТАЛОН:** `ref_vasilisa_sheet.png`: `a small skinny grey-brown striped tabby street cat, slightly scruffy fur, yellow-green eyes, a judging sarcastic look hiding loneliness, vulnerable`, виды спереди, 3/4, профиль.
+- **Василиса — ЭТАЛОН:** `ref_vasilisa_sheet.png`: `a small skinny grey-brown striped tabby street cat, a torn ear, slightly matted scruffy fur, no collar, yellow-green eyes, a judging sarcastic look hiding loneliness, vulnerable`, виды спереди, 3/4, профиль.
 - **Позы Василисы** (цельные, прозрачный фон): `vasilisa_costume.png` (`in a child-size "evil spirit" costume: ragged black hooded cloak with black tinsel fringe, a cardboard mask with a frowning face and icicle horns, carrying a sack`), `vasilisa_curled_sad.png` (`curled up beside a sack, apathetic, a single tear`), `vasilisa_in_arms.png` (`held in the arms of the heroine, thawing, looking up`), `vasilisa_crying_happy.png` (`sitting, crying with relief and smiling`), `vasilisa_proud.png` (`standing proudly next to the spitz, for the finale`); `portrait_vasilisa.png`.
 - **Фоны:** `bg_forest.png` (`a dark snowy forest path at night, tall pines, a faint golden star glow lighting the path, calm and beautiful, not scary`), `bg_cave.png` (`a small cozy hidden cave: a blanket nest, scattered cat toys, a sack in the corner, an empty board on the rock, soft blue icy light`).
-- **Предметы пещеры:** `prop_plan_board.png` (доска с планом: 5 рисунков лапкой — костюм, ярмарка во тьме, мешок, кошка прогоняет духа, кошка в короне — **без букв**), `prop_drawing_keeper.png` (детский рисунок: кошка у часов с медалью).
+- **Предметы пещеры:** `prop_plan_board.png` (доска с планом: 5 рисунков лапкой — костюм, ярмарка во тьме, мешок, кошка прогоняет духа, кошка в короне — **без букв**), `prop_drawing_keeper.png` (детский рисунок: кошка у часов с медалью), `vasilisa_kitten_drawing.png` (её рисунок: котёнок у закрытой двери, без букв).
+- **Тень «М.» и «Дух»:** `m_shadow.png`, `m_shadow_peek.png` (`a tall slim faceless silhouette in a long coat, semi-transparent dark blue shadow, no details`); `spirit_small_silhouette.png` (`a small silhouette in a fringed hooded cloak with a tail and a sack`).
 - **Передний план:** `fg_forest.png` (`dark pine branches at the edges`).
 
 ### T14. Финал
