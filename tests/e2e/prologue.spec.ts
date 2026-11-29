@@ -19,9 +19,14 @@ test('пролог → площадь: записка М1, Блокнот и к�
     await page.locator('[data-test=dbg-goto]').click();
     await page.locator('[data-test=debug-panel] .toggle').click();
 
-    await game.waitLevel('SQUARE');
-    await game.settle();   // реплика шпица до записки
-    await expect(page.locator('[data-test=note]')).toBeVisible({ timeout: 20_000 });
+    // the first visit holds the scene on the spitz line and then on the note, so wait for them directly
+    await page.waitForFunction(() => (window as unknown as { __levelScene?: { currentLevel?: { levelId: string } } }).__levelScene?.currentLevel?.levelId === 'SQUARE', null, { timeout: 30_000 });
+    const note = page.locator('[data-test=note]');
+    for (let i = 0; i < 20 && !(await note.count()); i++) {
+        if (await page.locator('[data-test=dialog]').count()) await page.locator('[data-test=dialog]').click();
+        await page.waitForTimeout(400);
+    }
+    await expect(note).toBeVisible({ timeout: 20_000 });
     await page.waitForTimeout(1200);   // листок долетел
     await expect(page.locator('[data-test=note-text]')).toHaveText('Не бойся. Духов не бывает.');
     await page.locator('[data-test=note]').click();

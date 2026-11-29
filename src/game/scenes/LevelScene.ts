@@ -67,6 +67,7 @@ const OUTLINE_DEPTH = 900_000;
 const ZOOM_MS = 500;
 const FADE_MS = 400;
 const THAW_MS = 600;
+const FOREGROUND_DEPTH = 100_000;   // above every character (depth = y ≤ 1080), below outlines and captions
 const ZOOM_LEVEL = 1.6;
 const CAPTION_DEPTH = 950_000;
 const DEBUG_DEPTH = 1_000_000;
@@ -92,6 +93,8 @@ export class LevelScene extends Scene
     private frozen = new Map<string, boolean>();
     /** Ksyusha as a puppet of parts (when all the parts exist, or `?puppet=1`); null → the plain sprite. */
     private puppet: PuppetView | null = null;
+    /** Куклы жителей и шпица: следуют за своими (прозрачными) спрайтами-якорями. */
+    private followers = new Map<GameObjects.Sprite, { view: PuppetView; name: string; moving: () => boolean }>();
     private runner: ScriptRunner;
     hints: HintSystem | null = null;
     private loading = false;
@@ -222,7 +225,36 @@ export class LevelScene extends Scene
         const texture = animOwner(idle)?.key ?? ensureTexture(this, idle, SPITZ_W, SPITZ_H, characterName('spitz'));
         const sprite = this.add.sprite(p.x, p.y, texture).setOrigin(0.5, 1);
         showVisual(sprite, idle);
-        return sprite.setScale(this.spriteScale(idle));
+        sprite.setScale(this.spriteScale(idle));
+        this.attachPuppet(sprite, 'spitz', 'spitz', () => this.spitzMoving);
+        return sprite;
+    }
+
+    /**
+     * A puppet (rigs.json) drawn instead of the sprite, when all its pictures exist (or `?puppet=1`).
+     * The sprite stays as the invisible anchor: scripts, tweens and the follower logic keep moving it.
+     */
+    private attachPuppet (sprite: GameObjects.Sprite, rigId: string | undefined, name: string, moving: () => boolean = () => false): void
+    {
+        const rig = rigId ? getGameData()?.rigs[rigId] : undefined;
+        if (!rig || !(PuppetView.hasArt(rig, this) || forcePuppet())) return;
+        const view = new PuppetView(this, { side: rig }, characterName(name as SpeakerId));
+        sprite.setAlpha(0);
+        this.followers.set(sprite, { view, name, moving });
+        this.syncFollower(sprite, 0);
+    }
+
+    private syncFollower (sprite: GameObjects.Sprite, delta: number): void
+    {
+        const f = this.followers.get(sprite);
+        if (!f) return;
+        if (!sprite.active) { f.view.destroy(); this.followers.delete(sprite); return; }
+        f.view.setPosition(sprite.x, sprite.y);
+        f.view.setDepth(sprite.depth);
+        f.view.setVisible(sprite.visible);
+        f.view.setFlip(sprite.flipX);
+        f.view.setMoving(f.moving() ? WALK_SPEED : 0);
+        f.view.update(delta);
     }
 
     /** Shows (or creates) the spitz at `p` and makes him follow Ksyusha. */
@@ -277,6 +309,7 @@ export class LevelScene extends Scene
             this.sprites.clear();
             this.frozen.clear();
             this.puppet = null;   // its container went with children.removeAll
+            this.followers.clear();
             this.movingHotspots.clear();
             if (this.script?.levelId !== script.levelId) this.screens.clear();   // puzzle state lives until the level ends
             this.placeholderBoxes = [];
@@ -372,11 +405,16 @@ export class LevelScene extends Scene
             const before = this.frozen.get(def.name);
             this.frozen.set(def.name, now);
             if (before === now) continue;
+            const view = this.followers.get(spr)?.view;
             if (now) {
                 spr.setTint(FROST_TINT);
                 spr.anims.pause();
+                view?.setTintAll(FROST_TINT);
+                view?.setFrozen(true);
             } else if (before === undefined) {
                 spr.clearTint();
+                view?.setTintAll(null);
+                view?.setFrozen(false);
             } else {
                 this.thaw(spr);
             }
@@ -392,9 +430,17 @@ export class LevelScene extends Scene
             onUpdate: tw => {
                 const t = tw.getValue() ?? 1;
                 const c = (v: number) => Math.round(v + (255 - v) * t);
-                spr.setTint((c(from.r) << 16) | (c(from.g) << 8) | c(from.b));
+                const color = (c(from.r) << 16) | (c(from.g) << 8) | c(from.b);
+                spr.setTint(color);
+                this.followers.get(spr)?.view.setTintAll(color);
             },
-            onComplete: () => { spr.clearTint(); spr.anims.resume(); },
+            onComplete: () => {
+                spr.clearTint();
+                spr.anims.resume();
+                const view = this.followers.get(spr)?.view;
+                view?.setTintAll(null);
+                view?.setFrozen(false);
+            },
         });
         const top = spr.getTopCenter();
         for (let i = 0; i < 14; i++) {
@@ -475,6 +521,7 @@ export class LevelScene extends Scene
     update (_time: number, delta: number)
     {
         if (!this.ksyusha || this.loading) return;
+        for (const sprite of [...this.followers.keys()]) this.syncFollower(sprite, delta);
         if (this.movingHotspots.size) {
             const patrolDelta = this.isBusy || this.touch ? 0 : delta;
             for (const advance of this.movingHotspots.values()) advance(patrolDelta);
@@ -519,12 +566,19 @@ export class LevelScene extends Scene
         // world 1 backgrounds are 480×270 and are shown ×4 (NEAREST filtering set by the loader)
         this.add.image(0, 0, bgKey).setOrigin(0, 0).setDepth(-1).setDisplaySize(GAME_WIDTH, GAME_HEIGHT);
         if (bgMissing) this.drawPlaceholderObjects();
+        // Foreground layer (ART_BIBLE §4.1): `bg_x` → `fg_x`, drawn above the characters, only when the picture exists.
+        const fgKey = bgKey.replace(/^bg_/, 'fg_');
+        if (fgKey !== bgKey && this.textures.exists(fgKey) && !isPlaceholder(fgKey)) {
+            this.add.image(0, 0, fgKey).setOrigin(0, 0).setDepth(FOREGROUND_DEPTH).setDisplaySize(GAME_WIDTH, GAME_HEIGHT);
+        }
         for (const s of this.map.sprites) {
             const key = ensureTexture(this, s.texture, SPRITE_PLACEHOLDER_W, SPRITE_PLACEHOLDER_H, s.name);
             // an animation with the same key as the sprite's texture (e.g. `l01b_tik`) plays in a loop: the world lives
             const spr = this.add.sprite(s.pos.x, s.pos.y, key).setOrigin(0.5, 1).setDepth(s.depthY);
             showVisual(spr, s.texture);
-            this.sprites.set(s.name, spr.setScale(this.spriteScale(s.texture)));
+            this.sprites.set(s.name, spr.setScale(s.scale ?? this.spriteScale(s.texture)));
+            if (s.flip) spr.setFlipX(true);
+            this.attachPuppet(spr, s.rig, s.name);
         }
         for (const up of [false, true]) {
             for (const pose of POSES) ensureTexture(this, this.ksyushaKey(up, pose), KSYUSHA_W, KSYUSHA_H, characterName('ksyusha'));
@@ -899,8 +953,11 @@ export class LevelScene extends Scene
             this.puppet?.setTalking(true);
             if (this.pose === 'hihik') this.puppet?.setPose('hihik');
         }
+        const npc = [...this.followers.values()].find(f => f.name === speaker)?.view;
+        npc?.setTalking(true);
         return this.talk(done => bus.on('say:done', done), () => bus.emit('say', { speaker, textKey: key, mood }))
             .then(() => {
+                npc?.setTalking(false);
                 if (own) { this.puppet?.setTalking(false); this.puppet?.setPose('idle'); }
                 if (own && this.pose !== 'idle') { this.pose = 'idle'; this.applyTexture(); }
             });

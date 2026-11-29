@@ -29,6 +29,9 @@ export class PuppetView implements CharacterView {
     private pose: 'idle' | 'use' | 'hihik' = 'idle';
     private nextBlink = BLINK_MIN_MS;
     private blinkUntil = 0;
+    private frozen = false;
+    private placed = false;   // детали хотя бы раз расставлены (замёрзший стоит в позе покоя)
+    private tint: number | null = null;
 
     constructor (private readonly scene: Scene, private readonly rigs: Partial<Record<RigDir, RigDef>>, label: string)
     {
@@ -48,21 +51,47 @@ export class PuppetView implements CharacterView {
 
     private get rig (): RigDef | undefined { return this.rigs[this.dir] ?? this.rigs.side; }
 
+    private applyScale (): void
+    {
+        const s = this.rig?.scale ?? 1;
+        this.root.setScale(this.flip ? -s : s, s);
+    }
+
     private build (): void
     {
         this.root.removeAll(true);
         this.images.clear();
+        this.placed = false;
         for (const p of this.rig?.parts ?? []) {
             const img = this.scene.add.image(0, 0, p.texture).setOrigin(p.pivotX, p.pivotY);
             if (p.back) img.setTint(BACK_TINT);
+            this.root.add(img);
             this.images.set(p.id, img);
         }
+        this.applyScale();
+        if (this.tint !== null) this.setTintAll(this.tint);
     }
 
     setPosition (x: number, y: number): void { this.root.setPosition(x, y); }
     setDepth (d: number): void { this.root.setDepth(d); }
     setVisible (v: boolean): void { this.root.setVisible(v); }
     setTalking (on: boolean): void { this.talking = on; }
+    /** Зеркало без смены куклы (жители и шпиц смотрят влево). */
+    setFlip (flip: boolean): void { if (this.flip !== flip) { this.flip = flip; this.applyScale(); } }
+    /** Замёрзший: стоит неподвижно (дыхание, моргание и рот не меняются). */
+    setFrozen (on: boolean): void { this.frozen = on; }
+    /** Оттенок всех деталей (иней); null — свои цвета (дальние конечности снова темнее). */
+    setTintAll (color: number | null): void
+    {
+        this.tint = color;
+        for (const p of this.rig?.parts ?? []) {
+            const img = this.images.get(p.id);
+            if (!img) continue;
+            if (color !== null) img.setTint(color);
+            else if (p.back) img.setTint(BACK_TINT);
+            else img.clearTint();
+        }
+    }
     setPose (p: 'idle' | 'use' | 'hihik'): void { this.pose = p; }
     setMoving (speedPx: number): void { this.speed = speedPx; if (speedPx === 0) this.phase = 0; }
 
@@ -73,13 +102,14 @@ export class PuppetView implements CharacterView {
         const dir = this.rigs[r.dir] ? r.dir : 'side';
         if (dir !== this.dir) { this.dir = dir; this.build(); }
         this.flip = r.flip;
-        this.root.setScale(this.flip ? -1 : 1, 1);
+        this.applyScale();
     }
 
     update (dtMs: number): void
     {
         const rig = this.rig;
-        if (!rig) return;
+        if (!rig || (this.frozen && this.placed)) return;
+        this.placed = true;
         this.time += dtMs;
         if (this.speed > 0) this.phase = advancePhase(this.phase, this.speed, dtMs, STRIDE_PX);
         const angles = this.speed > 0 ? walkPose(this.phase) : idlePose(this.time);

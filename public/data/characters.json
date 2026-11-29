@@ -27,6 +27,10 @@
   "ledenchik": "Леденчик",
   "walrus": "Контролёр"
  },
- "portraits": {},
+ "portraits": {
+  "ksyusha": "img/portraits/portrait_ksyusha.png",
+  "spitz": "img/portraits/portrait_spitz.png",
+  "snail": "img/portraits/portrait_snail.png"
+ },
  "moods": {}
 }

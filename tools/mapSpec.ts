@@ -75,7 +75,10 @@ export function buildTiledMap(spec: MapSpec): Record<string, unknown> {
       layer(4, 'points', Object.entries(spec.points).map(([n, p]) => pointObject(n, p))),
       layer(5, 'sprites', (spec.sprites ?? []).map(s =>
         pointObject(s.name, s.pos, [prop('depthY', s.depthY), prop('texture', s.texture),
-          ...(s.frozenUntil ? [prop('frozenUntil', s.frozenUntil)] : [])]))),
+          ...(s.frozenUntil ? [prop('frozenUntil', s.frozenUntil)] : []),
+          ...(s.rig ? [prop('rig', s.rig)] : []),
+          ...(s.flip ? [prop('flip', true)] : []),
+          ...(s.scale ? [{ name: 'scale', type: 'float', value: s.scale }] : [])]))),
     ],
     nextlayerid: 6, nextobjectid: nextId,
   };

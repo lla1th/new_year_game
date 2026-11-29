@@ -1,29 +1,28 @@
 import { rect, type MapSpec } from '../mapSpec.ts';
 
-/** Центральная площадь — хаб (`docs/WORLD_MAP.md` §3 (3)); ворота — край площади (WM-1). */
+/** Центральная площадь — хаб (`docs/WORLD_MAP.md` §3 (3)). Разметка — по фону bg_square; ворота — проулок за башней. */
 const spec: MapSpec = {
   levelId: 'SQUARE', background: 'bg_square', pixelArt: false, footsteps: 'snow', music: 'mus_town',
-  walkable: [rect(40, 640, 1840, 400)],
-  blockers: [rect(840, 640, 260, 60)],   // основание ёлки
+  walkable: [rect(40, 720, 1840, 340)],
   hotspots: [
-    { id: 'tree', shape: rect(800, 120, 340, 560), approach: { x: 760, y: 780 }, facing: 'ur', cursor: 'eye' },
-    { id: 'sveta', shape: rect(1140, 480, 120, 240), approach: { x: 1200, y: 800 }, facing: 'ul', cursor: 'eye' },
-    { id: 'snowman', shape: rect(380, 480, 160, 240), approach: { x: 460, y: 800 }, facing: 'ul', cursor: 'talk' },
-    { id: 'bench', shape: rect(560, 600, 220, 100), approach: { x: 670, y: 780 }, facing: 'ur', cursor: 'hand' },
-    { id: 'penguin', shape: rect(1320, 520, 110, 200), approach: { x: 1375, y: 800 }, facing: 'ur', cursor: 'talk' },
-    { id: 'crow', shape: rect(1480, 500, 110, 200), approach: { x: 1535, y: 800 }, facing: 'ur', cursor: 'talk' },
-    { id: 'to_home', shape: rect(40, 360, 140, 320), approach: { x: 140, y: 820 }, facing: 'ul', cursor: 'exit' },
-    { id: 'to_chapel', shape: rect(220, 160, 220, 300), approach: { x: 330, y: 760 }, facing: 'ul', cursor: 'exit' },
-    { id: 'to_fair', shape: rect(1760, 360, 160, 320), approach: { x: 1780, y: 820 }, facing: 'ur', cursor: 'exit' },
-    { id: 'to_factory', shape: rect(1620, 760, 260, 260), approach: { x: 1700, y: 920 }, facing: 'ur', cursor: 'exit' },
-    { id: 'gate', shape: rect(1160, 120, 240, 300), approach: { x: 1280, y: 740 }, facing: 'ur', cursor: 'exit' },
+    { id: 'tree', shape: rect(760, 190, 440, 500), approach: { x: 980, y: 780 }, facing: 'ur', cursor: 'eye' },
+    { id: 'sveta', shape: rect(1180, 360, 170, 440), approach: { x: 1180, y: 860 }, facing: 'ur', cursor: 'eye' },
+    { id: 'snowman', shape: rect(330, 520, 180, 330), approach: { x: 540, y: 880 }, facing: 'ul', cursor: 'talk' },
+    { id: 'penguin', shape: rect(1400, 660, 120, 230), approach: { x: 1360, y: 930 }, facing: 'ur', cursor: 'talk' },
+    { id: 'crow', shape: rect(1610, 700, 110, 170), approach: { x: 1580, y: 930 }, facing: 'ur', cursor: 'talk' },
+    { id: 'bench', shape: rect(1780, 930, 140, 150), approach: { x: 1720, y: 990 }, facing: 'ur', cursor: 'hand' },
+    { id: 'to_chapel', shape: rect(1310, 470, 210, 210), approach: { x: 1400, y: 740 }, facing: 'ur', cursor: 'exit' },
+    { id: 'to_factory', shape: rect(580, 540, 170, 150), approach: { x: 660, y: 740 }, facing: 'ul', cursor: 'exit' },
+    { id: 'to_home', shape: rect(0, 700, 90, 330), approach: { x: 110, y: 860 }, facing: 'ul', cursor: 'exit' },
+    { id: 'to_fair', shape: rect(1840, 700, 80, 220), approach: { x: 1800, y: 800 }, facing: 'ur', cursor: 'exit' },
+    { id: 'gate', shape: rect(1525, 540, 110, 150), approach: { x: 1580, y: 740 }, facing: 'ur', cursor: 'exit' },
   ],
-  points: { spawn: { x: 300, y: 860 }, spitz_spawn: { x: 380, y: 900 } },
+  points: { spawn: { x: 300, y: 900 }, spitz_spawn: { x: 380, y: 940 } },
   sprites: [
-    { name: 'sveta', texture: 'sveta_idle', pos: { x: 1200, y: 720 }, depthY: 721, frozenUntil: 'SVETA_THAWED' },
-    { name: 'snowman', texture: 'snowman_idle', pos: { x: 460, y: 720 }, depthY: 721 },
-    { name: 'penguin', texture: 'penguin_idle', pos: { x: 1375, y: 720 }, depthY: 721 },
-    { name: 'crow', texture: 'crow_idle', pos: { x: 1535, y: 700 }, depthY: 701 },
+    { name: 'sveta', texture: 'sveta_body', pos: { x: 1265, y: 800 }, depthY: 800, frozenUntil: 'SVETA_THAWED', rig: 'sveta', flip: true },
+    { name: 'snowman', texture: 'snowman_body', pos: { x: 420, y: 850 }, depthY: 850, rig: 'snowman' },
+    { name: 'penguin', texture: 'penguin_body', pos: { x: 1460, y: 890 }, depthY: 890, rig: 'penguin', flip: true },
+    { name: 'crow', texture: 'crow_body', pos: { x: 1665, y: 870 }, depthY: 870, rig: 'crow', flip: true },
   ],
 };
 export default { file: 'square', spec };

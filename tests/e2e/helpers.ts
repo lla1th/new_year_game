@@ -67,6 +67,15 @@ export async function openGame(p: Page, query = '?debug=1'): Promise<Game> {
                 await p.waitForTimeout(300);
                 continue;
             }
+            // A note from «М.»: let it land, then close it.
+            const note = p.locator('[data-test=note]');
+            if (!(await p.locator('[data-test=dialog]').count()) && await note.count()) {
+                quiet = 0;
+                await p.waitForTimeout(1200);
+                await note.click({ force: true, timeout: 1000 }).catch(() => {});
+                await p.waitForTimeout(200);
+                continue;
+            }
             const d = p.locator('[data-test=dialog]');
             if (await d.count()) {
                 quiet = 0;

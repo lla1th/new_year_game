@@ -116,9 +116,8 @@ defineExpose({ sayLocal });
 
 <style scoped>
 .catcher { position: absolute; inset: 0; pointer-events: auto; cursor: pointer; }
-.box { position: absolute; left: 260px; bottom: 168px; width: 1400px; height: 220px; box-sizing: border-box; display: flex; gap: 24px; padding: 20px 28px; background: rgba(20, 24, 48, .92); border: 4px solid #f3e3b5; border-radius: 16px; color: #fff; }
+.box { position: absolute; left: 260px; top: 140px; width: 1400px; height: 220px; box-sizing: border-box; display: flex; gap: 24px; padding: 20px 28px; background: rgba(20, 24, 48, .92); border: 4px solid #f3e3b5; border-radius: 16px; color: #fff; }
 .portrait { width: 176px; height: 176px; flex: none; border-radius: 12px; overflow: hidden; }
-.portrait.pixel :deep(.ph-img) { background: #47344b; image-rendering: pixelated; }
 .body { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .name { font: bold 30px sans-serif; color: #ffd75e; margin-bottom: 6px; }
 .text { font: 30px/1.3 sans-serif; white-space: pre-wrap; }

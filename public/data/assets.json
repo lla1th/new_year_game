@@ -641,46 +641,6 @@
    ]
   },
   {
-   "key": "snail_idle",
-   "path": "img/characters/snail_idle.png",
-   "kind": "image",
-   "levels": [
-    "CHAPEL"
-   ]
-  },
-  {
-   "key": "tik_idle",
-   "path": "img/characters/tik_idle.png",
-   "kind": "image",
-   "levels": [
-    "CHAPEL"
-   ]
-  },
-  {
-   "key": "tak_idle",
-   "path": "img/characters/tak_idle.png",
-   "kind": "image",
-   "levels": [
-    "CHAPEL"
-   ]
-  },
-  {
-   "key": "pendulum_idle",
-   "path": "img/characters/pendulum_idle.png",
-   "kind": "image",
-   "levels": [
-    "CHAPEL"
-   ]
-  },
-  {
-   "key": "neighbor_frozen",
-   "path": "img/characters/neighbor_frozen.png",
-   "kind": "image",
-   "levels": [
-    "HOME"
-   ]
-  },
-  {
    "key": "bg_square",
    "path": "img/backgrounds/bg_square.png",
    "kind": "image",
@@ -689,35 +649,691 @@
    ]
   },
   {
-   "key": "sveta_idle",
-   "path": "img/characters/sveta_idle.png",
+   "key": "snail_body",
+   "path": "img/characters/snail_body.png",
    "kind": "image",
    "levels": [
-    "SQUARE"
+    "common"
    ]
   },
   {
-   "key": "snowman_idle",
-   "path": "img/characters/snowman_idle.png",
+   "key": "snail_head",
+   "path": "img/characters/snail_head.png",
    "kind": "image",
    "levels": [
-    "SQUARE"
+    "common"
    ]
   },
   {
-   "key": "penguin_idle",
-   "path": "img/characters/penguin_idle.png",
+   "key": "snail_head_blink",
+   "path": "img/characters/snail_head_blink.png",
    "kind": "image",
    "levels": [
-    "SQUARE"
+    "common"
    ]
   },
   {
-   "key": "crow_idle",
-   "path": "img/characters/crow_idle.png",
+   "key": "snail_head_talk",
+   "path": "img/characters/snail_head_talk.png",
    "kind": "image",
    "levels": [
-    "SQUARE"
+    "common"
+   ]
+  },
+  {
+   "key": "snowman_body",
+   "path": "img/characters/snowman_body.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "snowman_head",
+   "path": "img/characters/snowman_head.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "snowman_head_blink",
+   "path": "img/characters/snowman_head_blink.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "snowman_head_talk",
+   "path": "img/characters/snowman_head_talk.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "penguin_body",
+   "path": "img/characters/penguin_body.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "penguin_head",
+   "path": "img/characters/penguin_head.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "penguin_head_blink",
+   "path": "img/characters/penguin_head_blink.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "penguin_head_talk",
+   "path": "img/characters/penguin_head_talk.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "crow_body",
+   "path": "img/characters/crow_body.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "crow_head",
+   "path": "img/characters/crow_head.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "crow_head_blink",
+   "path": "img/characters/crow_head_blink.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "crow_head_talk",
+   "path": "img/characters/crow_head_talk.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "sveta_body",
+   "path": "img/characters/sveta_body.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "sveta_head",
+   "path": "img/characters/sveta_head.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "sveta_arm",
+   "path": "img/characters/sveta_arm.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "sveta_head_blink",
+   "path": "img/characters/sveta_head_blink.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "sveta_head_talk",
+   "path": "img/characters/sveta_head_talk.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "tik",
+   "path": "img/characters/tik.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "tik_head_talk",
+   "path": "img/characters/tik_head_talk.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "tak",
+   "path": "img/characters/tak.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "tak_head_talk",
+   "path": "img/characters/tak_head_talk.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "pendulum",
+   "path": "img/characters/pendulum.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "pendulum_head_talk",
+   "path": "img/characters/pendulum_head_talk.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "spitz_body",
+   "path": "img/characters/spitz_body.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "spitz_leg",
+   "path": "img/characters/spitz_leg.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "spitz_tail",
+   "path": "img/characters/spitz_tail.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "spitz_head",
+   "path": "img/characters/spitz_head.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "spitz_head_blink",
+   "path": "img/characters/spitz_head_blink.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "spitz_head_bark",
+   "path": "img/characters/spitz_head_bark.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "spitz_head_happy",
+   "path": "img/characters/spitz_head_happy.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "spitz_head_panic",
+   "path": "img/characters/spitz_head_panic.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "fg_apartment",
+   "path": "img/backgrounds/fg_apartment.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "fg_street_home",
+   "path": "img/backgrounds/fg_street_home.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "fg_chapel",
+   "path": "img/backgrounds/fg_chapel.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "fg_square",
+   "path": "img/backgrounds/fg_square.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "anim_carousel_horse",
+   "path": "img/props/anim_carousel_horse.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "anim_chapel_gear_big",
+   "path": "img/props/anim_chapel_gear_big.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "anim_chapel_gear_small",
+   "path": "img/props/anim_chapel_gear_small.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "anim_clock_pendulum",
+   "path": "img/props/anim_clock_pendulum.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "anim_conveyor_belt",
+   "path": "img/props/anim_conveyor_belt.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "anim_flags",
+   "path": "img/props/anim_flags.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "anim_generator",
+   "path": "img/props/anim_generator.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "anim_gingerbread_cookie",
+   "path": "img/props/anim_gingerbread_cookie.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "anim_lantern",
+   "path": "img/props/anim_lantern.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "anim_loco_wheel",
+   "path": "img/props/anim_loco_wheel.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "anim_oven_fire",
+   "path": "img/props/anim_oven_fire.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "anim_smoke_cage",
+   "path": "img/props/anim_smoke_cage.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "anim_smoke_cat",
+   "path": "img/props/anim_smoke_cat.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "anim_smoke_key",
+   "path": "img/props/anim_smoke_key.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "anim_smoke_question",
+   "path": "img/props/anim_smoke_question.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "anim_smoke_ring",
+   "path": "img/props/anim_smoke_ring.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "anim_smoke_tree",
+   "path": "img/props/anim_smoke_tree.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "anim_steam_puff",
+   "path": "img/props/anim_steam_puff.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "prop_cage_bar_loose",
+   "path": "img/props/prop_cage_bar_loose.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "prop_champagne_cork",
+   "path": "img/props/prop_champagne_cork.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "prop_fridge_open",
+   "path": "img/props/prop_fridge_open.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "prop_garland_lights",
+   "path": "img/props/prop_garland_lights.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "prop_golden_cage_closed",
+   "path": "img/props/prop_golden_cage_closed.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "prop_golden_cage_open",
+   "path": "img/props/prop_golden_cage_open.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "prop_hotdog",
+   "path": "img/props/prop_hotdog.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "prop_lever_down",
+   "path": "img/props/prop_lever_down.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "prop_lever_up",
+   "path": "img/props/prop_lever_up.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "prop_sausage",
+   "path": "img/props/prop_sausage.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "prop_tangerine",
+   "path": "img/props/prop_tangerine.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "prop_town_gate_closed",
+   "path": "img/props/prop_town_gate_closed.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "prop_town_gate_open",
+   "path": "img/props/prop_town_gate_open.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "prop_trash_bin",
+   "path": "img/props/prop_trash_bin.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "prop_tree_star_lit",
+   "path": "img/props/prop_tree_star_lit.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "bg_factory_hall",
+   "path": "img/backgrounds/bg_factory_hall.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "bg_factory_storage",
+   "path": "img/backgrounds/bg_factory_storage.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "bg_fair_backyard",
+   "path": "img/backgrounds/bg_fair_backyard.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "bg_fair_entrance",
+   "path": "img/backgrounds/bg_fair_entrance.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "bg_fair_entrance_lit",
+   "path": "img/backgrounds/bg_fair_entrance_lit.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "bg_station",
+   "path": "img/backgrounds/bg_station.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "bg_train_corridor",
+   "path": "img/backgrounds/bg_train_corridor.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "bg_train_dining",
+   "path": "img/backgrounds/bg_train_dining.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "close_clue_board",
+   "path": "img/backgrounds/close_clue_board.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "close_compartment",
+   "path": "img/backgrounds/close_compartment.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "fg_factory_hall",
+   "path": "img/backgrounds/fg_factory_hall.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "fg_factory_storage",
+   "path": "img/backgrounds/fg_factory_storage.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "fg_fair_backyard",
+   "path": "img/backgrounds/fg_fair_backyard.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "fg_fair_entrance",
+   "path": "img/backgrounds/fg_fair_entrance.png",
+   "kind": "image",
+   "levels": [
+    "common"
    ]
   }
  ]

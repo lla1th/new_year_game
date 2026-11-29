@@ -24,6 +24,8 @@ export interface RigDef {
     parts: RigPart[];
     /** Головы-эмоции: текстуры на замену детали `head`. */
     heads?: Partial<Record<'blink' | 'talk' | 'hihik' | 'surprised', string>>;
+    /** Масштаб куклы на сцене (детали нарисованы крупнее, чем Ксюша в игре). По умолчанию 1. */
+    scale?: number;
     /** Множитель углов (анфас и спина двигаются слабее). По умолчанию 1. */
     jointScale?: number;
 }
