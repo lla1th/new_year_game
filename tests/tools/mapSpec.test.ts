@@ -47,3 +47,12 @@ test('sprite rig survives build → parse', async () => {
   const m = parseTiledMap(buildTiledMap({ ...spec, sprites: [{ name: 'snail', texture: 'snail_body', pos: { x: 900, y: 800 }, depthY: 800, rig: 'snail' }] }));
   expect(m.sprites[0].rig).toBe('snail');
 });
+
+test('showIf/hideIf и второй фон переживают build → parse', async () => {
+  const { buildTiledMap } = await import('../../tools/mapSpec');
+  const { parseTiledMap } = await import('../../src/game/map/parseTiledMap');
+  const m = parseTiledMap(buildTiledMap({ ...spec, backgroundIf: { flag: 'FAIR_LIT', key: 'bg_lit' },
+    sprites: [{ name: 'hook', texture: 't', pos: { x: 900, y: 800 }, depthY: 800, showIf: 'FAIR_LIT', hideIf: 'SLEIGH_MOVED' }] }));
+  expect(m.backgroundIf).toEqual({ flag: 'FAIR_LIT', key: 'bg_lit' });
+  expect([m.sprites[0].showIf, m.sprites[0].hideIf]).toEqual(['FAIR_LIT', 'SLEIGH_MOVED']);
+});

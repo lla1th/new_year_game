@@ -11,6 +11,7 @@ export interface MapSpec {
   hotspots: HotspotDef[];
   points: Record<string, Vec2>;
   sprites?: SpriteDef[];
+  backgroundIf?: { flag: string; key: string };
 }
 
 export const rect = (x: number, y: number, w: number, h: number): Polygon => [
@@ -67,6 +68,7 @@ export function buildTiledMap(spec: MapSpec): Record<string, unknown> {
     properties: [
       prop('background', spec.background), prop('footsteps', spec.footsteps),
       prop('levelId', spec.levelId), prop('music', spec.music), prop('pixelArt', spec.pixelArt),
+      ...(spec.backgroundIf ? [prop('backgroundAlt', spec.backgroundIf.key), prop('backgroundAltIf', spec.backgroundIf.flag)] : []),
     ],
     layers: [
       layer(1, 'walkable', spec.walkable.map(p => polyObject('', p))),
@@ -78,7 +80,9 @@ export function buildTiledMap(spec: MapSpec): Record<string, unknown> {
           ...(s.frozenUntil ? [prop('frozenUntil', s.frozenUntil)] : []),
           ...(s.rig ? [prop('rig', s.rig)] : []),
           ...(s.flip ? [prop('flip', true)] : []),
-          ...(s.scale ? [{ name: 'scale', type: 'float', value: s.scale }] : [])]))),
+          ...(s.scale ? [{ name: 'scale', type: 'float', value: s.scale }] : []),
+          ...(s.showIf ? [prop('showIf', s.showIf)] : []),
+          ...(s.hideIf ? [prop('hideIf', s.hideIf)] : [])]))),
     ],
     nextlayerid: 6, nextobjectid: nextId,
   };

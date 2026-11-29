@@ -15,6 +15,7 @@ import type { HotspotScript, LevelScript, ScreenScript, Step } from '../script/t
 import { inspectSteps, itemSteps, leadsAway, useSteps } from '../script/selectSteps';
 import { HintSystem } from '../systems/HintSystem';
 import { FROST_TINT, isFrozen } from '../systems/frozen';
+import { backgroundFor, isSpriteShown } from '../systems/spriteRules';
 import { GOALS } from '../levels/goals';
 import { PuppetView } from '../puppet/Puppet';
 import { canOpenMap, districtAccess } from '../map/cityAccess';
@@ -93,6 +94,7 @@ export class LevelScene extends Scene
     private frozen = new Map<string, boolean>();
     /** Ksyusha as a puppet of parts (when all the parts exist, or `?puppet=1`); null → the plain sprite. */
     private puppet: PuppetView | null = null;
+    private bgImage: GameObjects.Image | null = null;
     /** Куклы жителей и шпица: следуют за своими (прозрачными) спрайтами-якорями. */
     private followers = new Map<GameObjects.Sprite, { view: PuppetView; name: string; moving: () => boolean }>();
     private runner: ScriptRunner;
@@ -310,6 +312,7 @@ export class LevelScene extends Scene
             this.frozen.clear();
             this.puppet = null;   // its container went with children.removeAll
             this.followers.clear();
+            this.bgImage = null;
             this.movingHotspots.clear();
             if (this.script?.levelId !== script.levelId) this.screens.clear();   // puzzle state lives until the level ends
             this.placeholderBoxes = [];
@@ -388,6 +391,8 @@ export class LevelScene extends Scene
             marker?.setVisible(isHotspotActive(h, f => gameState.hasFlag(f)));
         }
         this.applyFrost();
+        this.applySpriteRules();
+        this.applyBackground();
         if (this.script) getLevelVisual(this.script.levelId)?.(this);
     }
 
@@ -419,6 +424,27 @@ export class LevelScene extends Scene
                 this.thaw(spr);
             }
         }
+    }
+
+    /** Map sprites with showIf / hideIf appear and disappear with their flags (puppets follow their anchor). */
+    private applySpriteRules (): void
+    {
+        for (const def of this.map?.sprites ?? []) {
+            if (!def.showIf && !def.hideIf) continue;
+            this.sprites.get(def.name)?.setVisible(isSpriteShown(def, f => gameState.hasFlag(f)));
+        }
+    }
+
+    /** The second background of a screen (e.g. the lit fair): cross-fades in when its flag appears. */
+    private applyBackground (): void
+    {
+        const bg = this.bgImage;
+        if (!bg || !this.map) return;
+        const key = backgroundFor(this.map, f => gameState.hasFlag(f));
+        if (bg.texture.key === key || !this.textures.exists(key) || isPlaceholder(key)) return;
+        const next = this.add.image(0, 0, key).setOrigin(0, 0).setDepth(-1).setDisplaySize(GAME_WIDTH, GAME_HEIGHT).setAlpha(0);
+        this.bgImage = next;
+        this.tweens.add({ targets: next, alpha: 1, duration: FADE_MS, onComplete: () => bg.destroy() });
     }
 
     /** Thaw: the frost fades to the normal colours in 600 ms with a burst of sparkles, then the animation resumes. */
@@ -563,8 +589,9 @@ export class LevelScene extends Scene
     {
         const bgMissing = !this.textures.exists(bgKey);
         ensureTexture(this, bgKey, GAME_WIDTH, GAME_HEIGHT, this.map.background);
-        // world 1 backgrounds are 480×270 and are shown ×4 (NEAREST filtering set by the loader)
-        this.add.image(0, 0, bgKey).setOrigin(0, 0).setDepth(-1).setDisplaySize(GAME_WIDTH, GAME_HEIGHT);
+        const shownBg = backgroundFor(this.map, f => gameState.hasFlag(f));
+        const startKey = this.textures.exists(shownBg) ? shownBg : bgKey;
+        this.bgImage = this.add.image(0, 0, startKey).setOrigin(0, 0).setDepth(-1).setDisplaySize(GAME_WIDTH, GAME_HEIGHT);
         if (bgMissing) this.drawPlaceholderObjects();
         // Foreground layer (ART_BIBLE §4.1): `bg_x` → `fg_x`, drawn above the characters, only when the picture exists.
         const fgKey = bgKey.replace(/^bg_/, 'fg_');

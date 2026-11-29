@@ -5,12 +5,14 @@ export interface HotspotDef {
     id: string; shape: Polygon; approach: Vec2; facing: Facing; cursor: CursorKind;
     enabledIf?: FlagId; hiddenIf?: FlagId;
 }
-export interface SpriteDef { name: string; texture: string; pos: Vec2; depthY: number; frozenUntil?: FlagId; /** Кукла из rigs.json вместо картинки. */ rig?: string; /** Смотрит влево (зеркало). */ flip?: boolean; /** Масштаб картинки (реквизит нарисован крупнее сцены). */ scale?: number }
+export interface SpriteDef { name: string; texture: string; pos: Vec2; depthY: number; frozenUntil?: FlagId; /** Кукла из rigs.json вместо картинки. */ rig?: string; /** Смотрит влево (зеркало). */ flip?: boolean; /** Масштаб картинки (реквизит нарисован крупнее сцены). */ scale?: number; showIf?: FlagId; hideIf?: FlagId }
 export interface LevelMap {
     levelId: string; background: string; pixelArt: boolean;
     footsteps: 'snow' | 'floor' | 'metal'; music: string;
     walkable: Polygon[]; blockers: Polygon[]; hotspots: HotspotDef[];
     points: Record<string, Vec2>; sprites: SpriteDef[];
+    /** Второй фон экрана после флага (ярмарка со светом). */
+    backgroundIf?: { flag: FlagId; key: string };
 }
 
 interface TiledProperty { name: string; type?: string; value: unknown }
@@ -174,10 +176,18 @@ export function parseTiledMap(json: unknown): LevelMap {
         const rig = p.get('rig');
         if (typeof rig === 'string' && rig) def.rig = rig;
         if (p.get('flip') === true) def.flip = true;
+        const showIf = optFlag(p, 'showIf', where);
+        const hideIf = optFlag(p, 'hideIf', where);
+        if (showIf) def.showIf = showIf;
+        if (hideIf) def.hideIf = hideIf;
         const scale = p.get('scale');
         if (typeof scale === 'number' && scale > 0) def.scale = scale;
         return def;
     });
 
-    return { levelId, background, pixelArt, footsteps, music, walkable, blockers, hotspots, points, sprites };
+    const altKey = mp.get('backgroundAlt');
+    const altIf = optFlag(mp, 'backgroundAltIf', 'map');
+    const map: LevelMap = { levelId, background, pixelArt, footsteps, music, walkable, blockers, hotspots, points, sprites };
+    if (typeof altKey === 'string' && altKey && altIf) map.backgroundIf = { flag: altIf, key: altKey };
+    return map;
 }

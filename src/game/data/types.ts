@@ -27,12 +27,15 @@ export const FLAG_IDS = [
   'HOME_SPITZ_FREED', 'HOME_NAME_CHOSEN', 'HOME_LEFT', 'CHAPEL_BRIEFED', 'SQUARE_REACHED',
   'FAIR_LIT', 'SLEIGH_MOVED', 'FACTORY_DONE', 'EXPRESS_SOLVED', 'SVETA_THAWED', 'CAGE_DONE', 'DEDUCED',
   'GATES_OPEN', 'CAVE_FOUND', 'CAVE_DONE', 'MIDNIGHT',
+  // план 2: ярмарка и фабрика
+  'FAIR_SNOWMAN_NOSE', 'FAIR_SHED_DUG', 'FAIR_HOOK_TAKEN', 'FAIR_BULB3_TAKEN', 'FAIR_BLESK_HUNG', 'FAIR_BULBS_IN',
+  'FACTORY_PRYANYA_HEARD', 'FACTORY_RECONCILED', 'FACTORY_VALVE_ON', 'FACTORY_SACKS_DONE',
   'GAME_COMPLETED',
 ] as const;
 export type FlagId = typeof FLAG_IDS[number];
 
 /** Приближённые экраны (головоломки и крупные планы). Регистрируются планами 2–4. */
-export type PuzzleId = 'fridge';
+export type PuzzleId = 'fridge' | 'P-GEN' | 'P-SACKS';
 
 export type SpeakerId = 'ksyusha' | 'spitz' | 'snail' | 'vasilisa' | 'nika' | 'lekha' | 'sveta' | 'snowman' | 'owl'
   | 'tik' | 'tak' | 'pendulum' | 'vendor' | 'ball' | 'penguin' | 'crow' | 'konditer' | 'pryanya' | 'marmeladych'
