@@ -128,6 +128,8 @@ export class LevelScene extends Scene
     // interaction
     private busy = false;               // a hotspot action is running (walking to it or its script)
     private scriptPhase = false;        // the script part of an action / onEnter / cutscene is running
+    /** Running scripts, innermost last. A script lives while its `gen` is the current level generation. */
+    private readonly scriptLives: { gen: number }[] = [];
     private talking = 0;                // say/dialog in progress
     private hoverId: string | null = null;
     private cursorKind: CursorKind = 'default';
@@ -856,14 +858,16 @@ export class LevelScene extends Scene
 
     async runScript (steps: Step[]): Promise<void>
     {
-        const gen = this.levelGeneration;
+        const life = { gen: this.levelGeneration };
+        this.scriptLives.push(life);
         this.scriptPhase = true;
         try {
-            await this.runner.run(steps, () => gen === this.levelGeneration);
+            await this.runner.run(steps, () => life.gen === this.levelGeneration);
         } catch (e) {
             console.error('[LevelScene] script failed', e);
         } finally {
-            if (gen === this.levelGeneration) this.scriptPhase = false;
+            this.scriptLives.splice(this.scriptLives.indexOf(life), 1);
+            if (life.gen === this.levelGeneration) this.scriptPhase = false;
         }
     }
 
@@ -902,8 +906,12 @@ export class LevelScene extends Scene
             goto: async (level, screen) => {
                 const next = LevelScene.resolveLevel(level);
                 if (!next) { console.warn(`[LevelScene] level ${level} is not available`); return; }
+                // The script that asked for the move goes on after it (e.g. a thaw scene on the new screen);
+                // other scripts of the old screen end at their next step.
+                const life = this.scriptLives.at(-1);
                 await this.fade(true);   // one town: 0.4 s fade between screens and districts
                 await this.loadLevel(next, screen);
+                if (life) { life.gen = this.levelGeneration; this.scriptPhase = true; }
                 await this.fade(false);
             },
             cutscene: name => this.playCutscene(name),
@@ -1454,6 +1462,8 @@ export function isHihik (text: string): boolean
 /** Background of a close-up screen (key of assets.json); plans 2–4 add theirs. */
 const CLOSEUP_BG: Partial<Record<PuzzleId, string>> = {
     fridge: 'close_fridge',
+    'P-GEN': 'close_generator',   // ART_BIBLE T21; until the picture exists the panel stays plain
+    'P-SACKS': 'close_sacks',
 };
 
 function centroid (poly: readonly Vec2[]): Vec2

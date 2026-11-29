@@ -473,6 +473,17 @@ top-down view, important details in the bottom 15% of the image, blocking the wa
 Для каждого: `<имя>_idle_sheet` (`standing, breathing, a blink`, 4) и `<имя>_talk_sheet` (`talking`, 3); особые позы — по 1–2 кадра:
 снеговик (`snowman`; `snowman_cork_idle_sheet` — с носом-пробкой, 4) · пингвин (`penguin`) · ворона (`crow`) · Тик (`tik`) · Так (`tak`) · Маятник (`pendulum`) · продавец тира (`fair_barker`) · шар Блеск (`blesk`) · гости ярмарки (`fair_guest_1`, `fair_guest_2`) · Кондитер (`konditer`) · Пряня (`pryanya`; `pryanya_strike`, `pryanya_happy_wheel` — по 2) · Мармеладыч (`marmeladych`) · сова (`owl`; `owl_asleep` 2, `owl_shout` 2) · Брюзгин (`bryuzgin`; `bryuzgin_frozen` 1, `bryuzgin_gifts` 2) · Самоварова (`samovarova`) · Фифа (`fifa`; `fifa_sorry` 2) · Маркиз Белопер (`beloper`; `beloper_fan` 2) · Пломбир (`plombir`) · Леденчик (`ledenchik`) · контролёр (`walrus_inspector`).
 
+### T21. Недостающий реквизит актов 2–3 (после сборки ярмарки и фабрики, 29.11)
+Всё ниже — отдельные PNG с прозрачным фоном, в масштабе фонов T09/T10 (если не сказано иначе), рисовка — `[STYLE]`.
+- `prop_shed_snowdrift.png` — `a big snowdrift heaped against a wooden shed door, a few icicles` (закрывает дверь сарая на `bg_fair_backyard`, слева; исчезает после лопаты).
+- `prop_ornament_hook.png` — `a small iron hook for Christmas ornaments sticking out of the snow` (задворки ярмарки, на земле у палатки).
+- `snowman_body_noshovel.png` — тело снеговика Морковкина **без лопаты** (он отдаёт её Ксюше; сейчас лопата нарисована прямо в `snowman_body`).
+- `prop_sleigh_stuck.png` — `a delivery sleigh frozen across a narrow alley entrance, a crate of cocoa thermoses on it, no reindeer` (площадь, переулок к фабрике, `bg_square` x≈580–750) и `prop_sleigh_moved.png` — те же сани без руля, отъехавшие в сторону.
+- **Крупные планы головоломок** (1920×1080, середина спокойная — код рисует поверх сетку/кнопки):
+  `close_generator.png` — `a close-up of an old fair generator panel: three glass bulbs on top, brass terminals on the right, a dark empty wiring board in the centre`;
+  `close_sacks.png` — `a close-up of three flour sacks on a wooden floor in a factory storage, blank cardboard tags hanging on strings (no letters)`.
+- **Иконки T15** для ярмарки и фабрики — в первую очередь: `item_cork`, `item_bulb`, `item_shovel`, `item_hook`, `item_cocoa`, `item_sleigh_key`, `item_wheel`, `item_valve`, `item_storage_key`; улики `clue_fur`, `clue_tag`, `clue_paw`.
+
 ### T16. Интерфейс
 `ui_note.png` (записка «М.»: сложенный листок кремовой бумаги, без текста) · `ui_dialog_frame.png` и `ui_inventory_bar.png`
 (рамки в духе титров старого кино, орнамент, кремовая бумага, середина пустая) · `ui_courier_window.png` (рамка старинного

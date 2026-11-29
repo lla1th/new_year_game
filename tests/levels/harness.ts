@@ -4,6 +4,7 @@ import { inspectSteps, itemSteps, useSteps } from '../../src/game/script/selectS
 import type { LevelScript, Step } from '../../src/game/script/types';
 import { GameStateModel } from '../../src/state/GameStateModel';
 import type { ItemId, PuzzleId } from '../../src/game/data/types';
+import { hitTestHotspots } from '../../src/game/systems/hotspots';
 import { parseTiledMap } from '../../src/game/map/parseTiledMap';
 import { NavGrid } from '../../src/game/nav/NavGrid';
 
@@ -84,6 +85,11 @@ export function checkLevelData(level: LevelScript, expect: (v: unknown, msg?: st
       const covered = scripted.length > 0 && scripted.every(h => h.onInspect);
       if (!covered) expect(ru[`${lvl}.${id}.inspect`], `${lvl}.${id}.inspect`).toBeDefined();
       expect(nav.isWalkable(map.hotspots.find(h => h.id === id)!.approach), `${name}:${id} approach`).toBe(true);
+      // The centre of a hotspot must hit it: a later hotspot in the list (hit-test runs last to first) must not cover it.
+      const hs = map.hotspots.find(h => h.id === id)!;
+      const xs = hs.shape.map(v => v.x), ys = hs.shape.map(v => v.y);
+      const c = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
+      expect(hitTestHotspots(map.hotspots, c, () => true)?.id, `${name}:${id} covered`).toBe(id);
     }
     for (const [p, v] of Object.entries(map.points)) {
       if (p.startsWith('spawn') || p.startsWith('spitz')) expect(nav.isWalkable(v), `${name}:${p}`).toBe(true);

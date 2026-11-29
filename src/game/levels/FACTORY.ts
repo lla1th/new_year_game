@@ -107,7 +107,7 @@ export const FACTORY: LevelScript = {
                         ...SACKS_HINT,
                     ],
                 },
-                { hotspot: 'sacks', onUse: [{ say: 'ksyusha', key: 'factory.sacks.done' }] },
+                { hotspot: 'sacks', onUse: [{ say: 'ksyusha', key: 'factory.sacks.in_mixer' }] },
                 { hotspot: 'to_hall', onUse: [{ goto: { level: 'FACTORY', screen: 'hall' } }] },
             ],
         },
