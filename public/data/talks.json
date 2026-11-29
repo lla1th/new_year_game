@@ -8,5 +8,15 @@
     "hint": true
    }
   ]
+ },
+ "penguin": {
+  "speaker": "penguin",
+  "topics": [
+   {
+    "id": "spirit",
+    "menuKey": "talk.penguin.spirit.menu",
+    "dialog": "talk_penguin_spirit"
+   }
+  ]
  }
 }

@@ -1,0 +1,50 @@
+import { test, expect } from 'vitest';
+import { harness, checkLevelData, readJson } from './harness';
+import { SQUARE } from '../../src/game/levels/SQUARE';
+import { parseTiledMap } from '../../src/game/map/parseTiledMap';
+import { isFrozen } from '../../src/game/systems/frozen';
+
+test('первый вход: SQUARE_REACHED и записка М1 один раз', async () => {
+  const h = harness(SQUARE);
+  await h.enter(); await h.enter();
+  expect(h.log.filter(l => l === 'note:NOTE_M1')).toHaveLength(1);
+  expect(h.state.hasFlag('SQUARE_REACHED')).toBe(true);
+});
+
+test('Света замёрзшая до SVETA_THAWED', () => {
+  const map = parseTiledMap(readJson(SQUARE.screens.square.map));
+  const sveta = map.sprites.find(s => s.name === 'sveta')!;
+  expect(isFrozen(sveta, () => false)).toBe(true);
+  expect(isFrozen(sveta, f => f === 'SVETA_THAWED')).toBe(false);
+});
+
+test('пробка берётся один раз', async () => {
+  const h = harness(SQUARE); await h.enter();
+  await h.click('bench'); await h.click('bench');
+  expect(h.state.itemCount('ITEM_CORK')).toBe(1);
+});
+
+test('снеговик берёт пробку только в плане 2: сейчас предмет остаётся', async () => {
+  const h = harness(SQUARE); await h.enter(); await h.click('bench');
+  await h.use('snowman', 'ITEM_CORK');
+  expect(h.state.hasItem('ITEM_CORK')).toBe(true);
+  expect(h.state.hasItem('ITEM_BULB')).toBe(false);
+});
+
+test('переулок к фабрике закрыт до SLEIGH_MOVED', async () => {
+  const h = harness(SQUARE); await h.enter();
+  await h.click('to_factory');
+  expect(h.log.some(l => l.startsWith('goto:FACTORY'))).toBe(false);
+  h.state.setFlag('SLEIGH_MOVED');
+  await h.click('to_factory');
+  expect(h.log).toContain('goto:FACTORY:');
+});
+
+test('выходы: ярмарка, Часовня, дом; ворота закрыты', async () => {
+  const h = harness(SQUARE); await h.enter();
+  await h.click('to_fair'); await h.click('to_chapel'); await h.click('to_home'); await h.click('gate');
+  expect(h.log).toEqual(expect.arrayContaining(['goto:FAIR:', 'goto:CHAPEL:', 'goto:HOME:street']));
+  expect(h.log.some(l => l.startsWith('goto:FOREST'))).toBe(false);
+});
+
+test('тексты, хотспоты и точки площади согласованы', () => checkLevelData(SQUARE, expect));

@@ -74,5 +74,19 @@
    "speaker": "snail",
    "key": "chapel.brief.11"
   }
+ ],
+ "talk_penguin_spirit": [
+  {
+   "speaker": "penguin",
+   "key": "talk.penguin.spirit.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.penguin.spirit.2"
+  },
+  {
+   "speaker": "penguin",
+   "key": "talk.penguin.spirit.3"
+  }
  ]
 }

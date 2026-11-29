@@ -679,6 +679,46 @@
    "levels": [
     "HOME"
    ]
+  },
+  {
+   "key": "bg_square",
+   "path": "img/backgrounds/bg_square.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "sveta_idle",
+   "path": "img/characters/sveta_idle.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "snowman_idle",
+   "path": "img/characters/snowman_idle.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "penguin_idle",
+   "path": "img/characters/penguin_idle.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "crow_idle",
+   "path": "img/characters/crow_idle.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
   }
  ]
 }
