@@ -1,9 +1,11 @@
-import type { FlagId, ItemId, LevelId, MoodId, PartId, PuzzleId, SpeakerId } from '../data/types';
+import type { ClueId, FlagId, ItemId, LevelId, MoodId, NoteId, PartId, PuzzleId, SpeakerId } from '../data/types';
 
 export type Step =
     | { say: SpeakerId; key: string; mood?: MoodId } | { dialog: string }
     | { giveItem: ItemId } | { removeItem: ItemId } | { givePart: PartId } | { removePart: PartId }
     | { setFlag: FlagId } | { anim: string } | { sfx: string }
+    | { giveClue: ClueId }                   // улика в Блокнот (повторная не считается прогрессом)
+    | { note: NoteId }                       // записка «М.» падает с неба; шаг ждёт, пока её закроют
     | { walkTo: string }                     // point name from the `points` layer
     | { openPuzzle: PuzzleId; onSolved?: Step[] }   // onSolved runs only if the screen was solved
     | { goto: { level: LevelId; screen?: string } }

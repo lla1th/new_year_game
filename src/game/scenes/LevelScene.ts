@@ -1,6 +1,6 @@
 import { Scene, type GameObjects, type Input, type Tweens } from 'phaser';
 import { bus } from '../../events';
-import { GAME_HEIGHT, GAME_WIDTH, type CursorKind, type Facing, type ItemId, type LevelId, type MoodId, type PuzzleId, type SpeakerId } from '../data/types';
+import { GAME_HEIGHT, GAME_WIDTH, type NoteId, type CursorKind, type Facing, type ItemId, type LevelId, type MoodId, type PuzzleId, type SpeakerId } from '../data/types';
 import { colorFromKey, ensureTexture, isPlaceholder } from '../assets/placeholder';
 import { loadLevelAssets } from '../assets/loadLevelAssets';
 import { animOwner, firstAnimated, showVisual, walkAnimChoices, type WalkChoice } from '../assets/anims';
@@ -14,6 +14,8 @@ import { ScriptRunner, type ScriptContext } from '../script/ScriptRunner';
 import type { HotspotScript, LevelScript, ScreenScript, Step } from '../script/types';
 import { inspectSteps, itemSteps, leadsAway, useSteps } from '../script/selectSteps';
 import { HintSystem } from '../systems/HintSystem';
+import { FROST_TINT, isFrozen } from '../systems/frozen';
+import { GOALS } from '../levels/goals';
 import { hitTestHotspots, isHotspotActive } from '../systems/hotspots';
 import { gameState } from '../../state/gameState';
 import { saveGame } from '../../state/SaveService';
@@ -62,6 +64,7 @@ const SPRITE_PLACEHOLDER_H = 128;
 const OUTLINE_DEPTH = 900_000;
 const ZOOM_MS = 500;
 const FADE_MS = 400;
+const THAW_MS = 600;
 const ZOOM_LEVEL = 1.6;
 const CAPTION_DEPTH = 950_000;
 const DEBUG_DEPTH = 1_000_000;
@@ -83,6 +86,8 @@ export class LevelScene extends Scene
     map: LevelMap;
     nav: NavGrid;
     private sprites = new Map<string, GameObjects.Sprite>();
+    /** Frozen state of sprites with `frozenUntil` (name → frozen), to play the thaw once when the flag appears. */
+    private frozen = new Map<string, boolean>();
     private runner: ScriptRunner;
     hints: HintSystem | null = null;
     private loading = false;
@@ -266,6 +271,7 @@ export class LevelScene extends Scene
             this.tweens.killAll();
             this.children.removeAll(true);
             this.sprites.clear();
+            this.frozen.clear();
             this.movingHotspots.clear();
             if (this.script?.levelId !== script.levelId) this.screens.clear();   // puzzle state lives until the level ends
             this.placeholderBoxes = [];
@@ -293,7 +299,7 @@ export class LevelScene extends Scene
             gameState.levelId = script.levelId;
             gameState.screenId = screen ?? null;
             this.buildScene(bgKey);
-            this.hints = new HintSystem([], f => gameState.hasFlag(f), () => this.time.now);
+            this.hints ??= new HintSystem(GOALS, f => gameState.hasFlag(f), () => this.time.now);   // one goal list for the whole town
         } finally {
             this.loading = false;
             bus.emit('loading', { progress: null });
@@ -343,7 +349,55 @@ export class LevelScene extends Scene
             const marker = this.interactionMarkers?.getByName(h.id) as GameObjects.Graphics | undefined;
             marker?.setVisible(isHotspotActive(h, f => gameState.hasFlag(f)));
         }
+        this.applyFrost();
         if (this.script) getLevelVisual(this.script.levelId)?.(this);
+    }
+
+    /**
+     * Frozen characters (`frozenUntil` on a map sprite): frost tint and a paused animation until the flag is set.
+     * The first call of a screen applies the state at once; a later change plays the thaw.
+     */
+    private applyFrost (): void
+    {
+        for (const def of this.map?.sprites ?? []) {
+            if (!def.frozenUntil) continue;
+            const spr = this.sprites.get(def.name);
+            if (!spr) continue;
+            const now = isFrozen(def, f => gameState.hasFlag(f));
+            const before = this.frozen.get(def.name);
+            this.frozen.set(def.name, now);
+            if (before === now) continue;
+            if (now) {
+                spr.setTint(FROST_TINT);
+                spr.anims.pause();
+            } else if (before === undefined) {
+                spr.clearTint();
+            } else {
+                this.thaw(spr);
+            }
+        }
+    }
+
+    /** Thaw: the frost fades to the normal colours in 600 ms with a burst of sparkles, then the animation resumes. */
+    private thaw (spr: GameObjects.Sprite): void
+    {
+        const from = { r: (FROST_TINT >> 16) & 0xff, g: (FROST_TINT >> 8) & 0xff, b: FROST_TINT & 0xff };
+        this.tweens.addCounter({
+            from: 0, to: 1, duration: THAW_MS,
+            onUpdate: tw => {
+                const t = tw.getValue() ?? 1;
+                const c = (v: number) => Math.round(v + (255 - v) * t);
+                spr.setTint((c(from.r) << 16) | (c(from.g) << 8) | c(from.b));
+            },
+            onComplete: () => { spr.clearTint(); spr.anims.resume(); },
+        });
+        const top = spr.getTopCenter();
+        for (let i = 0; i < 14; i++) {
+            const dot = this.add.circle(spr.x + (Math.random() - 0.5) * spr.displayWidth, top.y + Math.random() * spr.displayHeight, 3 + Math.random() * 4, 0xffffff)
+                .setDepth(spr.depth + 1);
+            this.tweens.add({ targets: dot, y: dot.y - 40 - Math.random() * 60, alpha: 0, duration: THAW_MS + Math.random() * 400, onComplete: () => dot.destroy() });
+        }
+        this.playSfx('sfx_thaw');
     }
 
     // --- Phaser lifecycle ---------------------------------------------------
@@ -750,6 +804,7 @@ export class LevelScene extends Scene
             wait: ms => new Promise(resolve => this.time.delayedCall(ms, resolve)),
             checkpoint: () => this.checkpoint(),
             chooseName: () => this.chooseName(),
+            note: id => this.note(id),
             openTalk: id => this.openTalk(id),
             progress: () => {
                 this.hints?.notifyProgress();
@@ -821,6 +876,12 @@ export class LevelScene extends Scene
             .then(() => {
                 if (own && this.pose !== 'idle') { this.pose = 'idle'; this.applyTexture(); }
             });
+    }
+
+    /** A note from «М.» falls from the sky; resolves when the player closes it. */
+    note (noteId: NoteId): Promise<void>
+    {
+        return this.talk(done => bus.on('note:closed', done), () => bus.emit('note:show', { noteId }));
     }
 
     dialog (dialogId: string): Promise<void>

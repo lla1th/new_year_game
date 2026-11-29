@@ -5,7 +5,7 @@ export interface HotspotDef {
     id: string; shape: Polygon; approach: Vec2; facing: Facing; cursor: CursorKind;
     enabledIf?: FlagId; hiddenIf?: FlagId;
 }
-export interface SpriteDef { name: string; texture: string; pos: Vec2; depthY: number }
+export interface SpriteDef { name: string; texture: string; pos: Vec2; depthY: number; frozenUntil?: FlagId }
 export interface LevelMap {
     levelId: string; background: string; pixelArt: boolean;
     footsteps: 'snow' | 'floor' | 'metal'; music: string;
@@ -163,12 +163,15 @@ export function parseTiledMap(json: unknown): LevelMap {
         const where = describeObject('sprites', o);
         if (!o.name) fail(`sprite without name (${where})`);
         const p = propsOf(o);
-        return {
+        const def: SpriteDef = {
             name: o.name,
             texture: reqString(p, 'texture', where),
             pos: { x: o.x, y: o.y },
             depthY: reqNumber(p, 'depthY', where),
         };
+        const frozenUntil = optFlag(p, 'frozenUntil', where);
+        if (frozenUntil) def.frozenUntil = frozenUntil;
+        return def;
     });
 
     return { levelId, background, pixelArt, footsteps, music, walkable, blockers, hotspots, points, sprites };

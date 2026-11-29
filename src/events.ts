@@ -1,4 +1,4 @@
-import type { CursorKind, ItemId, LevelId, MoodId, PartId, PuzzleId, SpeakerId } from './game/data/types';
+import type { ClueId, CursorKind, ItemId, LevelId, MoodId, NoteId, PartId, PuzzleId, SpeakerId } from './game/data/types';
 
 export type GameEvents = {
     'say': { speaker: SpeakerId; textKey: string; mood?: MoodId };
@@ -26,6 +26,9 @@ export type GameEvents = {
     'talk:open': { talkId: string };          // показать меню разговоров (Phaser → Vue)
     'talk:close': void;                       // меню закрыто («Ладно, пока»)
     'part:drop': { partId: PartId; x: number; y: number };   // a Clock part dropped from the indicator (game coordinates)
+    'note:show': { noteId: NoteId };          // записка «М.» падает (Phaser → Vue)
+    'note:closed': void;                      // игрок закрыл записку (Vue → Phaser)
+    'clue:new': { clueId: ClueId };           // новая улика в Блокноте
 };
 
 type Listener<P> = (p: P) => void;

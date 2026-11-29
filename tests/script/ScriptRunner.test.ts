@@ -22,6 +22,7 @@ function fakeCtx() {
     progress: () => { log.push('progress'); },
     chooseName: async () => { log.push('chooseName'); },
     openTalk: async id => { log.push(`openTalk:${id}`); },
+    note: async id => { log.push(`note:${id}`); },
   };
   return { ctx, log, releaseAnim: () => release?.() };
 }

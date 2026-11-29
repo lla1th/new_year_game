@@ -1,6 +1,7 @@
-import type { LevelId, MoodId, PuzzleId, SpeakerId } from '../data/types';
+import type { LevelId, MoodId, NoteId, PuzzleId, SpeakerId } from '../data/types';
 import type { GameStateModel } from '../../state/GameStateModel';
 import type { HotspotScript, Step } from './types';
+import { bus } from '../../events';
 
 export interface ScriptContext {
     state: GameStateModel;
@@ -17,6 +18,7 @@ export interface ScriptContext {
     progress(): void;                                // tell HintSystem about progress
     openTalk(talkId: string): Promise<void>;         // меню разговоров; резолвится при закрытии меню
     chooseName(): Promise<void>;                     // экран выбора имени шпица; резолвится после выбора
+    note(id: NoteId): Promise<void>;                 // записка «М.»; резолвится, когда игрок её закрыл
 }
 
 export class ScriptRunner {
@@ -51,6 +53,8 @@ export class ScriptRunner {
         if ('givePart' in step) { c.state.addPart(step.givePart); c.progress(); return; }
         if ('removePart' in step) { c.state.removePart(step.removePart); c.progress(); return; }
         if ('setFlag' in step) { c.state.setFlag(step.setFlag); c.progress(); return; }
+        if ('giveClue' in step) { if (c.state.addClue(step.giveClue)) { c.progress(); bus.emit('clue:new', { clueId: step.giveClue }); } return; }
+        if ('note' in step) { c.state.addNote(step.note); return c.note(step.note); }
         if ('anim' in step) return c.anim(step.anim);
         if ('sfx' in step) { c.sfx(step.sfx); return; }
         if ('walkTo' in step) return c.walkTo(step.walkTo);

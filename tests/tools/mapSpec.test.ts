@@ -33,3 +33,10 @@ test('blockers, sprites and hotspot flags are preserved', () => {
   expect(m.hotspots[0].enabledIf).toBe('FAIR_LIT');
   expect(m.hotspots[0].hiddenIf).toBe('SLEIGH_MOVED');
 });
+
+test('sprite frozenUntil survives build → parse', async () => {
+  const { buildTiledMap } = await import('../../tools/mapSpec');
+  const { parseTiledMap } = await import('../../src/game/map/parseTiledMap');
+  const m = parseTiledMap(buildTiledMap({ ...spec, sprites: [{ name: 'sveta', texture: 't', pos: { x: 900, y: 800 }, depthY: 800, frozenUntil: 'SVETA_THAWED' }] }));
+  expect(m.sprites[0].frozenUntil).toBe('SVETA_THAWED');
+});
