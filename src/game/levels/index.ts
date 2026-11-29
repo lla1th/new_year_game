@@ -1,5 +1,7 @@
 import { DISTRICT_ORDER, type LevelId } from '../data/types';
 import type { LevelScript } from '../script/types';
+import { HOME } from './HOME';
+import { CHAPEL } from './CHAPEL';
 
 /** Район-заглушка: один экран, выход ведёт на площадь. Настоящие районы подменяют свою запись в LEVELS. */
 function stub(levelId: LevelId): LevelScript {
@@ -15,8 +17,10 @@ function stub(levelId: LevelId): LevelScript {
     };
 }
 
+const READY: Partial<Record<LevelId, LevelScript>> = { HOME, CHAPEL };
+
 export const LEVELS: Record<LevelId, LevelScript> =
-    Object.fromEntries(DISTRICT_ORDER.map(d => [d, stub(d)])) as Record<LevelId, LevelScript>;
+    Object.fromEntries(DISTRICT_ORDER.map(d => [d, READY[d] ?? stub(d)])) as Record<LevelId, LevelScript>;
 
 /** Screen to start a district on from a save: an unknown (old or tampered) screen id falls back to the first screen. */
 export function startScreen(level: LevelId, screenId: string | null): string | undefined {

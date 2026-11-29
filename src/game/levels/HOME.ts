@@ -1,0 +1,65 @@
+import type { LevelScript } from '../script/types';
+
+/**
+ * Пролог: квартира Ксюши и улица у дома (`docs/QUESTS.md` §2, пролог). Улица в первый раз — катсцена
+ * и сразу Часовня; после брифинга — обычный проход между домом и площадью.
+ */
+export const HOME: LevelScript = {
+    levelId: 'HOME',
+    firstScreen: 'apartment',
+    screens: {
+        apartment: {
+            map: 'assets/maps/home_apartment.json',
+            onEnter: [{ ifFlag: 'HOME_SPITZ_FREED', then: [], else: [{ cutscene: 'prologue_clock' }] }],
+            hotspots: [
+                {
+                    hotspot: 'sofa',
+                    unless: 'HOME_SPITZ_FREED',
+                    onUse: [{ say: 'ksyusha', key: 'home.sofa.use' }],
+                    onItem: {
+                        ITEM_TANGERINE: [
+                            { sfx: 'sfx_spitz_sneeze' },
+                            { say: 'spitz', key: 'home.sofa.tangerine.spitz' },
+                            { removeItem: 'ITEM_TANGERINE' },
+                            { say: 'ksyusha', key: 'home.sofa.tangerine.eat' },
+                        ],
+                        ITEM_SAUSAGE: [
+                            { removeItem: 'ITEM_SAUSAGE' },
+                            { say: 'spitz', key: 'home.sofa.sausage', mood: 'happy' },
+                            { anim: 'spitz_out' },
+                            { setFlag: 'HOME_SPITZ_FREED' },
+                            { dialog: 'home_intro_a' },
+                            { chooseName: true },
+                            { setFlag: 'HOME_NAME_CHOSEN' },
+                            { ifSpitzName: 1, then: [{ say: 'spitz', key: 'home.name.opt1.reaction' }] },
+                            { ifSpitzName: 2, then: [{ say: 'spitz', key: 'home.name.opt2.reaction' }] },
+                            { dialog: 'home_intro_b' },
+                            { checkpoint: true },
+                        ],
+                    },
+                },
+                { hotspot: 'sofa', onInspect: [{ say: 'ksyusha', key: 'home.sofa.freed.inspect' }] },
+                { hotspot: 'table', onUse: [{ giveItem: 'ITEM_TANGERINE' }, { say: 'ksyusha', key: 'home.table.take' }] },
+                { hotspot: 'fridge', onUse: [{ sfx: 'sfx_fridge' }, { giveItem: 'ITEM_SAUSAGE' }, { say: 'ksyusha', key: 'home.fridge.take' }] },
+                {
+                    hotspot: 'door',
+                    when: 'HOME_SPITZ_FREED',
+                    onUse: [{ setFlag: 'HOME_LEFT' }, { goto: { level: 'HOME', screen: 'street' } }],
+                },
+                { hotspot: 'door', onUse: [{ say: 'ksyusha', key: 'home.door.locked' }] },
+            ],
+        },
+        street: {
+            map: 'assets/maps/home_street.json',
+            onEnter: [{
+                ifFlag: 'CHAPEL_BRIEFED', then: [],
+                else: [{ cutscene: 'prologue_street' }, { goto: { level: 'CHAPEL' } }],
+            }],
+            hotspots: [
+                { hotspot: 'to_apartment', onUse: [{ goto: { level: 'HOME', screen: 'apartment' } }] },
+                { hotspot: 'to_square', when: 'CHAPEL_BRIEFED', onUse: [{ goto: { level: 'SQUARE' } }] },
+                { hotspot: 'to_square', onUse: [{ say: 'spitz', key: 'home.street.to_square.locked' }] },
+            ],
+        },
+    },
+};

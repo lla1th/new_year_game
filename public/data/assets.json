@@ -615,6 +615,70 @@
    "levels": [
     "common"
    ]
+  },
+  {
+   "key": "bg_apartment",
+   "path": "img/backgrounds/bg_apartment.png",
+   "kind": "image",
+   "levels": [
+    "HOME"
+   ]
+  },
+  {
+   "key": "bg_street_home",
+   "path": "img/backgrounds/bg_street_home.png",
+   "kind": "image",
+   "levels": [
+    "HOME"
+   ]
+  },
+  {
+   "key": "bg_chapel",
+   "path": "img/backgrounds/bg_chapel.png",
+   "kind": "image",
+   "levels": [
+    "CHAPEL"
+   ]
+  },
+  {
+   "key": "snail_idle",
+   "path": "img/characters/snail_idle.png",
+   "kind": "image",
+   "levels": [
+    "CHAPEL"
+   ]
+  },
+  {
+   "key": "tik_idle",
+   "path": "img/characters/tik_idle.png",
+   "kind": "image",
+   "levels": [
+    "CHAPEL"
+   ]
+  },
+  {
+   "key": "tak_idle",
+   "path": "img/characters/tak_idle.png",
+   "kind": "image",
+   "levels": [
+    "CHAPEL"
+   ]
+  },
+  {
+   "key": "pendulum_idle",
+   "path": "img/characters/pendulum_idle.png",
+   "kind": "image",
+   "levels": [
+    "CHAPEL"
+   ]
+  },
+  {
+   "key": "neighbor_frozen",
+   "path": "img/characters/neighbor_frozen.png",
+   "kind": "image",
+   "levels": [
+    "HOME"
+   ]
   }
  ]
 }

@@ -4,6 +4,7 @@ import { BootScene } from './scenes/BootScene';
 import { LevelScene } from './scenes/LevelScene';
 import { OverlayScene } from './scenes/OverlayScene';
 import { LEVELS } from './levels';
+import './cutscenes/prologue';
 import { isDebug } from './debug';
 import { AudioManager, setAudio, type SoundManagerLike } from './audio/AudioManager';
 

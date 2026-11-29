@@ -1,1 +1,78 @@
-{}
+{
+ "home_intro_a": [
+  {
+   "speaker": "ksyusha",
+   "key": "home.intro.1"
+  },
+  {
+   "speaker": "spitz",
+   "key": "home.intro.2",
+   "mood": "scared"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "home.intro.3"
+  },
+  {
+   "speaker": "spitz",
+   "key": "home.intro.4",
+   "mood": "scared"
+  }
+ ],
+ "home_intro_b": [
+  {
+   "speaker": "spitz",
+   "key": "home.intro.5"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "home.intro.6"
+  }
+ ],
+ "chapel_brief": [
+  {
+   "speaker": "snail",
+   "key": "chapel.brief.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "chapel.brief.2"
+  },
+  {
+   "speaker": "snail",
+   "key": "chapel.brief.3"
+  },
+  {
+   "speaker": "spitz",
+   "key": "chapel.brief.4"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "chapel.brief.5"
+  },
+  {
+   "speaker": "snail",
+   "key": "chapel.brief.6"
+  },
+  {
+   "speaker": "snail",
+   "key": "chapel.brief.7"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "chapel.brief.8"
+  },
+  {
+   "speaker": "snail",
+   "key": "chapel.brief.9"
+  },
+  {
+   "speaker": "spitz",
+   "key": "chapel.brief.10"
+  },
+  {
+   "speaker": "snail",
+   "key": "chapel.brief.11"
+  }
+ ]
+}
