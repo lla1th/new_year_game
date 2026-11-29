@@ -20,3 +20,10 @@ export const uiState = reactive({
     mapOpen: false,
     notebookNew: false,       // точка «новое» на кнопке Блокнота
 });
+
+/** Закрывает игровые окна поверх сцены (карта, Блокнот): при выходе в меню и новом старте они не должны «переезжать». */
+export function closeGameOverlays (): void {
+    uiState.mapOpen = false;
+    uiState.notebookOpen = false;
+    uiState.notebookNew = false;
+}

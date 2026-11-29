@@ -30,7 +30,7 @@ import LoadingOverlay from './ui/LoadingOverlay.vue';
 import RotateOverlay from './ui/RotateOverlay.vue';
 import { isFullscreen } from './ui/fullscreen';
 import { useStageRect } from './ui/stage';
-import { uiState } from './ui/uiState';
+import { closeGameOverlays, uiState } from './ui/uiState';
 
 const CURSOR_FALLBACK: Record<CursorKind, string> = { default: 'default', hand: 'pointer', eye: 'zoom-in', gear: 'pointer', talk: 'pointer', exit: 'e-resize' };
 /** 32×32 cursor pictures (ASSET_REQUIREMENTS §4); the browser falls back to the system cursor while a file is missing. */
@@ -57,6 +57,7 @@ function inspectItem (id: ItemId) {
 
 function play (level: LevelId, screen?: string | null) {
     introActive.value = false;
+    closeGameOverlays();
     uiState.paused = false;
     uiState.dialogActive = false;
     uiState.puzzleOpen = false;
@@ -136,6 +137,7 @@ function onUiClick (e: MouseEvent) {
 function toMenu () {
     stopLevel();
     getAudio()?.setPaused(false);
+    closeGameOverlays();
     uiState.ending = null;
     uiState.puzzleTakesItems = false;
     uiState.paused = false;
