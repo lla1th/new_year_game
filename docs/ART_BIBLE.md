@@ -318,7 +318,7 @@ ChatGPT рисует персонажа **по деталям**: голова, �
 - Автор утверждает → это **ЭТАЛОН СТИЛЯ** для всех следующих картинок.
 
 ### T02. Ксюша в стиле мира — лист персонажа → ЭТАЛОН
-- **Файл:** `ref_ksyusha_sheet.png`. Приложи: эталоны стиля (скриншоты), эталон внешности `ksyusha_style_ref.png`, фон площади T01.
+- **Файл:** `ref_ksyusha_sheet.png` — **ГОТОВО, утверждён 29.11:** `docs/refs/ref_ksyusha_sheet.webp`. Приложи: эталоны стиля (скриншоты), эталон внешности `ksyusha_style_ref.png`, фон площади T01.
 - **Задача:** **перерисовать Ксюшу в стиле мира**, как героиню этой игры: сохранить всё из левой колонки §1.7, остальное
   можно доработать.
 - **Промпт:** `[CHAR] Character model sheet of the heroine of this game, redesigned in the style of the attached adventure game screenshots, keeping her identity from the attached character reference: long wavy copper-red hair, dark-brown knitted beanie with cat ears, pink-red knitted scarf with fringe, short dark-brown puffer jacket over a white top, wide grey jeans with rolled cuffs, light sneakers, pearl choker, warm brown eyes, kind ironic smile. Full body, three views side by side: front, 3/4 right, right profile. Same character in every view.`
@@ -332,7 +332,7 @@ ChatGPT рисует персонажа **по деталям**: голова, �
 - **Бок (3/4 вправо):** `ksyusha_side_rig_sheet.png` → `ksyusha_side_head.png`, `ksyusha_side_hair_back.png`,
   `ksyusha_side_torso.png`, `ksyusha_side_scarf_tail.png`, `ksyusha_side_upper_arm.png`, `ksyusha_side_forearm.png`,
   `ksyusha_side_thigh.png`, `ksyusha_side_shin.png`, `ksyusha_side_assembled.png`.
-  `{PARTS}` = `head with hat and face (without the back hair), back hair, torso in the dark-brown puffer jacket with the scarf knot, the loose scarf tail, upper arm in a jacket sleeve, forearm with hand, thigh in wide grey jeans, shin with rolled cuff and cream sneaker`.
+  `{PARTS}` = `head with hat, ears of the hat, face and earrings (without the back hair), the big back hair mass as a separate piece, torso in the dark-brown puffer jacket with the scarf around the neck and the pearl choker, the two hanging scarf ends as one separate piece, upper arm in a puffy jacket sleeve, forearm with the ribbed cuff and hand, upper half of a wide grey trouser leg (thigh), lower half of the trouser leg with the big rolled cuff and the light sneaker (shin)`. Основа — **средний ракурс 3/4** утверждённого листа `ref_ksyusha_sheet.webp`.
 - **Анфас (на камеру):** `ksyusha_front_rig_sheet.png` → `ksyusha_front_head.png`, `ksyusha_front_hair_back.png`,
   `ksyusha_front_torso.png`, `ksyusha_front_upper_arm.png`, `ksyusha_front_forearm.png`, `ksyusha_front_thigh.png`,
   `ksyusha_front_shin.png`, `ksyusha_front_assembled.png`. Ракурс — **анфас**, как на эталоне.
