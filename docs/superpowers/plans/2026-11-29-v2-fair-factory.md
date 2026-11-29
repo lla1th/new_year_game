@@ -44,7 +44,7 @@
 - [ ] Тесты: проба «САХАР+СОЛЬ» даёт сахар; верная раскладка решает; неверная — `mistakes+1`; М3 один раз. → FAIL → реализация → PASS. Commit `feat: головоломка P-SACKS — мешки`.
 
 ### Task 4: Ярмарка — акт 2
-**Files:** `src/game/levels/FAIR.ts`, `src/game/levels/SQUARE.ts` (Морковкин берёт пробку → лампочка + лопата), `tools/maps/fair_entrance.ts`, `tools/maps/fair_backyard.ts`, `public/data/{texts/ru.json,dialogs.json,talks.json,assets.json,rigs.json}`, `src/game/data/types.ts` (флаги `FAIR_SHED_DUG`, `FAIR_HOOK_TAKEN`, `FAIR_BULB3_TAKEN`, `FAIR_BLESK_HUNG`, `FAIR_SNOWMAN_NOSE`, `FAIR_BULBS_IN`); тест `tests/levels/fair.test.ts`.
+**Files:** `src/game/levels/FAIR.ts`, `src/game/levels/SQUARE.ts` (Морковкин берёт пробку → лампочка + лопата), `tools/maps/fair_entrance.ts`, `tools/maps/fair_backyard.ts`, `public/data/{texts/ru.json,dialogs.json,talks.json,assets.json,rigs.json}`, `src/game/data/types.ts` (флаги `FAIR_SHED_DUG`, `FAIR_HOOK_TAKEN`, `FAIR_SPARE_BULB_TAKEN`, `FAIR_BLESK_HUNG`, `FAIR_SNOWMAN_NOSE`, `FAIR_BULBS_IN`); тест `tests/levels/fair.test.ts`.
 **Сценарий:** `QUESTS.md` 2.1–2.7 дословно по предметам и улика У1/У2. Экран `entrance` (какао-бар с Никой — замёрзла до `FAIR_LIT`, тир, карусель, Блеск у палатки; фон `bg_fair_entrance` → `bg_fair_entrance_lit` по `FAIR_LIT`), экран `backyard` (сарай с генератором — закрыт сугробом до `FAIR_SHED_DUG`; сундук → У2, крюк, лампочка; сцена с привидением — осмотр). Генератор: принимает `ITEM_BULB` по одной (счётчик), при трёх — `openPuzzle 'P-GEN'` → `FAIR_LIT`, У1, разморозка Ники, диалог, `ITEM_COCOA` + `ITEM_SLEIGH_KEY`.
 - [ ] Тест: полный проход акта 2 через harness, плюс Review Focus №1. → FAIL → реализация → PASS. Commit `feat: ярмарка — акт 2`.
 
