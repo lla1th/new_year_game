@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { harness, checkLevelData } from './harness';
+import { harness, checkLevelData, ru } from './harness';
 import { CHAPEL } from '../../src/game/levels/CHAPEL';
 import { SQUARE } from '../../src/game/levels/SQUARE';
 import { FOREST } from '../../src/game/levels/FOREST';
@@ -124,4 +124,11 @@ test('вход в Часовню с CHAPEL_CAGED без CAGE_DONE возобно
   const g = harness(CHAPEL); g.state.setFlag('CHAPEL_CAGED'); g.state.setFlag('CAGE_DONE');
   await g.enter();
   expect(g.log).not.toContain('puzzle:P-CAGE');
+});
+
+test('тексты всех реплик эпизода за шпица есть в ru.json', async () => {
+  const { CAGE_TEXT_KEYS } = await import('../../src/puzzles/logic/cage');
+  for (const k of CAGE_TEXT_KEYS) expect(ru[k], k).toBeDefined();
+  for (const n of [1, 2, 3]) expect(ru[`hint.CAGE_DONE.${n}`], `hint ${n}`).toBeDefined();
+  expect(ru['hint.CAGE_DONE.3']).toMatch(/гавкни|Гав/i);
 });
