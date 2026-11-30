@@ -1114,6 +1114,43 @@
    ]
   },
   {
+   "key": "crow_idle",
+   "path": "img/characters/crow_idle_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "SQUARE"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 3, 3, 3, 0, 0, 0, 0],
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "crow_talk",
+   "path": "img/characters/crow_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "SQUARE"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 2
+     },
+     "frameRate": 8,
+     "repeat": -1
+    }
+   }
+  },
+  {
    "key": "crow_body",
    "path": "img/characters/crow_body.png",
    "kind": "image",
