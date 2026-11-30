@@ -939,6 +939,80 @@
    ]
   },
   {
+   "key": "snowman_idle",
+   "path": "img/characters/snowman_idle_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "SQUARE"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 3, 3, 3, 0, 0, 0, 0],
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "snowman_talk",
+   "path": "img/characters/snowman_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "SQUARE"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 2
+     },
+     "frameRate": 8,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "snowman_cork_idle",
+   "path": "img/characters/snowman_cork_idle_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "SQUARE"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 3, 3, 3, 0, 0, 0, 0],
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "snowman_cork_talk",
+   "path": "img/characters/snowman_cork_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "SQUARE"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 2
+     },
+     "frameRate": 8,
+     "repeat": -1
+    }
+   }
+  },
+  {
    "key": "snowman_body",
    "path": "img/characters/snowman_body.png",
    "kind": "image",

@@ -1150,15 +1150,18 @@ export class LevelScene extends Scene
     private presentLine (line: GameEvents['dialog:line']): void
     {
         if (!this.ksyusha?.active || this.loading) return;
+        const speaker = line?.speaker === 'snowman' && this.sprites.get('snowman_cork')?.visible
+            ? 'snowman_cork'
+            : line?.speaker;
         this.speakingPuppet?.setTalking(false);
-        this.speakingPuppet = line ? [...this.followers.values()].find(f => f.name === line.speaker)?.view : undefined;
+        this.speakingPuppet = speaker ? [...this.followers.values()].find(f => f.name === speaker)?.view : undefined;
         this.speakingPuppet?.setTalking(true);
         if (line?.speaker === 'spitz' && this.spitz?.visible) void this.playSpitzAction(this.spitz, 'bark');
         for (const [name, sprite] of this.sprites) {
             const idle = `${name}_idle_loop`;
             if (!sprite.visible || this.frozen.get(name) || !this.anims.exists(idle)) continue;
             const talk = `${name}_talk_loop`;
-            if (line?.speaker === name && this.anims.exists(talk)) showVisual(sprite, talk);
+            if (speaker === name && this.anims.exists(talk)) showVisual(sprite, talk);
             else if (sprite.anims.currentAnim?.key === talk) showVisual(sprite, idle);
         }
         if (this.pose === 'use') return;
