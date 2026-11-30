@@ -19,7 +19,30 @@ test('пролог руками: мандарин, колбаса, имя, Ча�
     await game.act(() => game.click(1160, 780));                  // Улитка: брифинг
     const st = await game.state();
     expect(st?.flags).toContain('CHAPEL_BRIEFED');
+    expect(await game.inv()).not.toContain('ITEM_LOUPE');         // лупа и Блокнот — в шкафчике наверху
+    await expect(page.locator('[data-test=notebook-btn]')).toHaveCount(0);
+
+    await game.act(() => game.click(1810, 560));                  // лестница → второй этаж башни
+    await game.waitLevel('CHAPEL', 'tower');
+    expect(await game.act(() => game.click(1630, 690))).toBe('overlay');   // шкафчик → P-GEARS
+    await page.waitForTimeout(600);
+    const at = async (x: number, y: number) => { const r = (await page.locator('canvas').boundingBox())!; return { x: r.x + (x * r.width) / 1920, y: r.y + (y * r.height) / 1080 }; };
+    const drag = async (from: [number, number], to: [number, number]) => {
+        const a = await at(...from), b = await at(...to);
+        await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(b.x, b.y, { steps: 8 }); await page.mouse.up();
+        await page.waitForTimeout(200);
+    };
+    await drag([750, 800], [720, 520]);    // малая → P3
+    await drag([820, 800], [880, 520]);    // малая → P5
+    await drag([890, 800], [1120, 520]);   // средняя → P4
+    const crank = await at(620, 880);
+    await page.mouse.click(crank.x, crank.y);                      // «Крутить»
+    await game.overlayClosed();
+    await game.settle();
     expect(await game.inv()).toContain('ITEM_LOUPE');
+    expect((await game.state())?.flags).toContain('NOTEBOOK_GOT');
+    await game.act(() => game.click(100, 600));                    // вниз в Часовню
+    await game.waitLevel('CHAPEL', 'chapel');
 
     await game.act(() => game.click(160, 580));                   // дверь Часовни → площадь, записка М1
     await game.waitLevel('SQUARE');
