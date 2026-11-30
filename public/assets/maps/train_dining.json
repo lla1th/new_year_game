@@ -527,11 +527,6 @@
               "name": "texture",
               "value": "samovarova_body",
               "type": "string"
-            },
-            {
-              "name": "rig",
-              "value": "samovarova",
-              "type": "string"
             }
           ]
         },
@@ -555,11 +550,6 @@
             {
               "name": "texture",
               "value": "fifa_body",
-              "type": "string"
-            },
-            {
-              "name": "rig",
-              "value": "fifa",
               "type": "string"
             }
           ]
@@ -585,11 +575,6 @@
               "name": "texture",
               "value": "plombir_body",
               "type": "string"
-            },
-            {
-              "name": "rig",
-              "value": "plombir",
-              "type": "string"
             }
           ]
         },
@@ -613,11 +598,6 @@
             {
               "name": "texture",
               "value": "beloper_body",
-              "type": "string"
-            },
-            {
-              "name": "rig",
-              "value": "peacock",
               "type": "string"
             },
             {
@@ -647,11 +627,6 @@
             {
               "name": "texture",
               "value": "ledenchik_body",
-              "type": "string"
-            },
-            {
-              "name": "rig",
-              "value": "ledenchik",
               "type": "string"
             },
             {

@@ -15,11 +15,11 @@ const spec: MapSpec = {
   ],
   points: { spawn: { x: 330, y: 880 }, spitz_spawn: { x: 260, y: 900 } },
   sprites: [
-    { name: 'samovarova', texture: 'samovarova_body', pos: { x: 410, y: 920 }, depthY: 920, rig: 'samovarova' },
-    { name: 'fifa', texture: 'fifa_body', pos: { x: 640, y: 930 }, depthY: 930, rig: 'fifa' },
-    { name: 'plombir', texture: 'plombir_body', pos: { x: 930, y: 930 }, depthY: 930, rig: 'plombir' },
-    { name: 'peacock', texture: 'beloper_body', pos: { x: 1250, y: 940 }, depthY: 940, rig: 'peacock', flip: true },
-    { name: 'ledenchik', texture: 'ledenchik_body', pos: { x: 1700, y: 930 }, depthY: 930, rig: 'ledenchik', flip: true },
+    { name: 'samovarova', texture: 'samovarova_body', pos: { x: 410, y: 920 }, depthY: 920 },
+    { name: 'fifa', texture: 'fifa_body', pos: { x: 640, y: 930 }, depthY: 930 },
+    { name: 'plombir', texture: 'plombir_body', pos: { x: 930, y: 930 }, depthY: 930 },
+    { name: 'peacock', texture: 'beloper_body', pos: { x: 1250, y: 940 }, depthY: 940, flip: true },
+    { name: 'ledenchik', texture: 'ledenchik_body', pos: { x: 1700, y: 930 }, depthY: 930, flip: true },
   ],
 };
 export default { file: 'train_dining', spec };

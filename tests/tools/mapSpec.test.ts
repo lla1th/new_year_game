@@ -41,11 +41,15 @@ test('sprite frozenUntil survives build → parse', async () => {
   expect(m.sprites[0].frozenUntil).toBe('SVETA_THAWED');
 });
 
-test('sprite rig survives build → parse', async () => {
+test('«rig» в карте игнорируется — в SpriteDef нет такого ключа', async () => {
   const { buildTiledMap } = await import('../../tools/mapSpec');
   const { parseTiledMap } = await import('../../src/game/map/parseTiledMap');
-  const m = parseTiledMap(buildTiledMap({ ...spec, sprites: [{ name: 'snail', texture: 'snail_body', pos: { x: 900, y: 800 }, depthY: 800, rig: 'snail' }] }));
-  expect(m.sprites[0].rig).toBe('snail');
+  const raw = buildTiledMap({ ...spec, sprites: [{ name: 'snail', texture: 'snail_body', pos: { x: 900, y: 800 }, depthY: 800 }] });
+  for (const layer of raw.layers as { objects?: { name: string; properties?: unknown[] }[] }[]) {
+    for (const o of layer.objects ?? []) if (o.name === 'snail') o.properties?.push({ name: 'rig', type: 'string', value: 'snail' });
+  }
+  const m = parseTiledMap(raw);
+  expect(m.sprites[0]).not.toHaveProperty('rig');
 });
 
 test('showIf/hideIf и второй фон переживают build → parse', async () => {

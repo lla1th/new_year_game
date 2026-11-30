@@ -622,11 +622,6 @@
               "name": "frozenUntil",
               "value": "FAIR_LIT",
               "type": "string"
-            },
-            {
-              "name": "rig",
-              "value": "nika",
-              "type": "string"
             }
           ]
         },
@@ -650,11 +645,6 @@
             {
               "name": "texture",
               "value": "fair_barker_body",
-              "type": "string"
-            },
-            {
-              "name": "rig",
-              "value": "fair_barker",
               "type": "string"
             },
             {
@@ -687,11 +677,6 @@
               "type": "string"
             },
             {
-              "name": "rig",
-              "value": "blesk",
-              "type": "string"
-            },
-            {
               "name": "hideIf",
               "value": "FAIR_BLESK_HUNG",
               "type": "string"
@@ -718,11 +703,6 @@
             {
               "name": "texture",
               "value": "blesk_body",
-              "type": "string"
-            },
-            {
-              "name": "rig",
-              "value": "blesk",
               "type": "string"
             },
             {
@@ -755,11 +735,6 @@
               "type": "string"
             },
             {
-              "name": "rig",
-              "value": "fair_guest_1",
-              "type": "string"
-            },
-            {
               "name": "showIf",
               "value": "FAIR_LIT",
               "type": "string"
@@ -786,11 +761,6 @@
             {
               "name": "texture",
               "value": "fair_guest_2_body",
-              "type": "string"
-            },
-            {
-              "name": "rig",
-              "value": "fair_guest_2",
               "type": "string"
             },
             {

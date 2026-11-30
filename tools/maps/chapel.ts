@@ -16,10 +16,10 @@ const spec: MapSpec = {
   ],
   points: { spawn: { x: 300, y: 880 }, spitz_spawn: { x: 380, y: 920 } },
   sprites: [
-    { name: 'snail', texture: 'snail_body', pos: { x: 1160, y: 900 }, depthY: 900, rig: 'snail', flip: true },
-    { name: 'tik', texture: 'tik', pos: { x: 1500, y: 640 }, depthY: 640, rig: 'tik' },
-    { name: 'tak', texture: 'tak', pos: { x: 1640, y: 640 }, depthY: 640, rig: 'tak' },
-    { name: 'pendulum', texture: 'pendulum', pos: { x: 825, y: 890 }, depthY: 890, rig: 'pendulum' },
+    { name: 'snail', texture: 'snail_body', pos: { x: 1160, y: 900 }, depthY: 900, flip: true },
+    { name: 'tik', texture: 'tik', pos: { x: 1500, y: 640 }, depthY: 640 },
+    { name: 'tak', texture: 'tak', pos: { x: 1640, y: 640 }, depthY: 640 },
+    { name: 'pendulum', texture: 'pendulum', pos: { x: 825, y: 890 }, depthY: 890 },
     { name: 'cage', texture: 'prop_golden_cage_closed', pos: { x: 400, y: 920 }, depthY: 920, scale: 0.55 },
   ],
 };

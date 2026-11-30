@@ -25,5 +25,3 @@ export interface TalkDef { speaker: SpeakerId; topics: TalkTopic[] }
 export type TalksFile = Record<string, TalkDef>;
 
 
-/** public/data/rigs.json — куклы персонажей (`src/game/puppet/rig.ts`). */
-export type RigsFile = Record<string, import('../puppet/rig').RigDef>;

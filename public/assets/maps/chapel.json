@@ -609,11 +609,6 @@
               "type": "string"
             },
             {
-              "name": "rig",
-              "value": "snail",
-              "type": "string"
-            },
-            {
               "name": "flip",
               "value": true,
               "type": "bool"
@@ -641,11 +636,6 @@
               "name": "texture",
               "value": "tik",
               "type": "string"
-            },
-            {
-              "name": "rig",
-              "value": "tik",
-              "type": "string"
             }
           ]
         },
@@ -670,11 +660,6 @@
               "name": "texture",
               "value": "tak",
               "type": "string"
-            },
-            {
-              "name": "rig",
-              "value": "tak",
-              "type": "string"
             }
           ]
         },
@@ -697,11 +682,6 @@
             },
             {
               "name": "texture",
-              "value": "pendulum",
-              "type": "string"
-            },
-            {
-              "name": "rig",
               "value": "pendulum",
               "type": "string"
             }

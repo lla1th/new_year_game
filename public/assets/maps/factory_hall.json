@@ -709,11 +709,6 @@
               "name": "texture",
               "value": "marmeladych_body",
               "type": "string"
-            },
-            {
-              "name": "rig",
-              "value": "marmeladych",
-              "type": "string"
             }
           ]
         },
@@ -737,11 +732,6 @@
             {
               "name": "texture",
               "value": "konditer_body",
-              "type": "string"
-            },
-            {
-              "name": "rig",
-              "value": "konditer",
               "type": "string"
             }
           ]
@@ -772,11 +762,6 @@
               "name": "frozenUntil",
               "value": "FACTORY_DONE",
               "type": "string"
-            },
-            {
-              "name": "rig",
-              "value": "lekha",
-              "type": "string"
             }
           ]
         },
@@ -800,11 +785,6 @@
             {
               "name": "texture",
               "value": "pryanya_body_strike",
-              "type": "string"
-            },
-            {
-              "name": "rig",
-              "value": "pryanya",
               "type": "string"
             },
             {
@@ -839,11 +819,6 @@
             {
               "name": "texture",
               "value": "pryanya_body_happy",
-              "type": "string"
-            },
-            {
-              "name": "rig",
-              "value": "pryanya_happy",
               "type": "string"
             },
             {

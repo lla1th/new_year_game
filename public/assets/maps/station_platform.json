@@ -505,11 +505,6 @@
               "name": "frozenUntil",
               "value": "MIDNIGHT",
               "type": "string"
-            },
-            {
-              "name": "rig",
-              "value": "walrus",
-              "type": "string"
             }
           ]
         }

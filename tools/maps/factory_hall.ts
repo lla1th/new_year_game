@@ -18,11 +18,11 @@ const spec: MapSpec = {
   ],
   points: { spawn: { x: 1190, y: 900 }, spitz_spawn: { x: 1280, y: 920 } },
   sprites: [
-    { name: 'marmeladych', texture: 'marmeladych_body', pos: { x: 330, y: 900 }, depthY: 900, rig: 'marmeladych' },
-    { name: 'konditer', texture: 'konditer_body', pos: { x: 645, y: 890 }, depthY: 890, rig: 'konditer' },
-    { name: 'lekha', texture: 'lekha_body', pos: { x: 980, y: 880 }, depthY: 880, rig: 'lekha', frozenUntil: 'FACTORY_DONE' },
-    { name: 'pryanya', texture: 'pryanya_body_strike', pos: { x: 1480, y: 880 }, depthY: 880, rig: 'pryanya', flip: true, hideIf: 'FACTORY_RECONCILED' },
-    { name: 'pryanya_happy', texture: 'pryanya_body_happy', pos: { x: 1480, y: 880 }, depthY: 880, rig: 'pryanya_happy', flip: true, showIf: 'FACTORY_RECONCILED' },
+    { name: 'marmeladych', texture: 'marmeladych_body', pos: { x: 330, y: 900 }, depthY: 900 },
+    { name: 'konditer', texture: 'konditer_body', pos: { x: 645, y: 890 }, depthY: 890 },
+    { name: 'lekha', texture: 'lekha_body', pos: { x: 980, y: 880 }, depthY: 880, frozenUntil: 'FACTORY_DONE' },
+    { name: 'pryanya', texture: 'pryanya_body_strike', pos: { x: 1480, y: 880 }, depthY: 880, flip: true, hideIf: 'FACTORY_RECONCILED' },
+    { name: 'pryanya_happy', texture: 'pryanya_body_happy', pos: { x: 1480, y: 880 }, depthY: 880, flip: true, showIf: 'FACTORY_RECONCILED' },
   ],
 };
 export default { file: 'factory_hall', spec };

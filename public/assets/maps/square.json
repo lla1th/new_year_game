@@ -738,11 +738,6 @@
               "type": "string"
             },
             {
-              "name": "rig",
-              "value": "sveta",
-              "type": "string"
-            },
-            {
               "name": "flip",
               "value": true,
               "type": "bool"
@@ -769,11 +764,6 @@
             {
               "name": "texture",
               "value": "snowman_body",
-              "type": "string"
-            },
-            {
-              "name": "rig",
-              "value": "snowman",
               "type": "string"
             },
             {
@@ -806,11 +796,6 @@
               "type": "string"
             },
             {
-              "name": "rig",
-              "value": "snowman_cork",
-              "type": "string"
-            },
-            {
               "name": "showIf",
               "value": "FAIR_SNOWMAN_NOSE",
               "type": "string"
@@ -840,11 +825,6 @@
               "type": "string"
             },
             {
-              "name": "rig",
-              "value": "penguin",
-              "type": "string"
-            },
-            {
               "name": "flip",
               "value": true,
               "type": "bool"
@@ -871,11 +851,6 @@
             {
               "name": "texture",
               "value": "crow_body",
-              "type": "string"
-            },
-            {
-              "name": "rig",
-              "value": "crow",
               "type": "string"
             },
             {

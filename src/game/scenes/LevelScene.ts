@@ -5,7 +5,7 @@ import { colorFromKey, ensureTexture, isPlaceholder } from '../assets/placeholde
 import { loadLevelAssets } from '../assets/loadLevelAssets';
 import { animOwner, firstAnimated, playVisualOnce, showVisual, walkAnimChoices, type WalkChoice } from '../assets/anims';
 import { getGameData } from '../data/gameData';
-import { forcePuppet, isDebug } from '../debug';
+import { isDebug } from '../debug';
 import { parseTiledMap, type HotspotDef, type LevelMap } from '../map/parseTiledMap';
 import { NavGrid } from '../nav/NavGrid';
 import { facingFromVector, moveDirFromVector, type MoveDir } from '../nav/facing';
@@ -18,7 +18,6 @@ import { HintSystem } from '../systems/HintSystem';
 import { FROST_TINT, isFrozen } from '../systems/frozen';
 import { backgroundFor, isSpriteShown } from '../systems/spriteRules';
 import { GOALS } from '../levels/goals';
-import { PuppetView } from '../puppet/Puppet';
 import { canOpenMap, districtAccess } from '../map/cityAccess';
 import { hitTestHotspots, isHotspotActive } from '../systems/hotspots';
 import { gameState } from '../../state/gameState';
@@ -145,13 +144,9 @@ export class LevelScene extends Scene
     private sprites = new Map<string, GameObjects.Sprite>();
     /** Frozen state of sprites with `frozenUntil` (name → frozen), to play the thaw once when the flag appears. */
     private frozen = new Map<string, boolean>();
-    /** Ksyusha as a puppet of parts (when all the parts exist, or `?puppet=1`); null → the plain sprite. */
-    private puppet: PuppetView | null = null;
     private bgImage: GameObjects.Image | null = null;
     private hasWalkFrames = false;
     private readonly walkDirections = new Set<MoveDir>();
-    /** Куклы жителей и шпица: следуют за своими (прозрачными) спрайтами-якорями. */
-    private followers = new Map<GameObjects.Sprite, { view: PuppetView; name: string; moving: () => boolean }>();
     private runner: ScriptRunner;
     hints: HintSystem | null = null;
     private loading = false;
@@ -168,7 +163,6 @@ export class LevelScene extends Scene
     private moveDir: MoveDir = 'd';     // screen direction of the current walk step (4-direction walk frames)
     private pose: Pose = 'idle';
     private restingThreeQuarter = false;
-    private speakingPuppet: PuppetView | undefined;
     private snailIdleElapsed = 0;
     private idleElapsed = 0;
     private idleDetailKey: string | undefined;
@@ -300,7 +294,6 @@ export class LevelScene extends Scene
         const sprite = this.add.sprite(p.x, p.y, texture).setOrigin(0.5, 1);
         showVisual(sprite, idle);
         sprite.setScale(this.spriteScale(idle));
-        this.attachPuppet(sprite, 'spitz', 'spitz', () => this.spitzMoving);
         return sprite;
     }
 
@@ -320,33 +313,6 @@ export class LevelScene extends Scene
     {
         const key = sprite.anims.currentAnim?.key;
         return sprite.anims.isPlaying && key !== undefined && SPITZ_ACTION_KEYS.has(key);
-    }
-
-    /**
-     * A puppet (rigs.json) drawn instead of the sprite, when all its pictures exist (or `?puppet=1`).
-     * The sprite stays as the invisible anchor: scripts, tweens and the follower logic keep moving it.
-     */
-    private attachPuppet (sprite: GameObjects.Sprite, rigId: string | undefined, name: string, moving: () => boolean = () => false): void
-    {
-        const rig = rigId ? getGameData()?.rigs[rigId] : undefined;
-        if (!rig || !(PuppetView.hasArt(rig, this) || forcePuppet())) return;
-        const view = new PuppetView(this, { side: rig }, characterName(name as SpeakerId));
-        sprite.setAlpha(0);
-        this.followers.set(sprite, { view, name, moving });
-        this.syncFollower(sprite, 0);
-    }
-
-    private syncFollower (sprite: GameObjects.Sprite, delta: number): void
-    {
-        const f = this.followers.get(sprite);
-        if (!f) return;
-        if (!sprite.active) { f.view.destroy(); this.followers.delete(sprite); return; }
-        f.view.setPosition(sprite.x, sprite.y);
-        f.view.setDepth(sprite.depth);
-        f.view.setVisible(sprite.visible);
-        f.view.setFlip(sprite.flipX);
-        f.view.setMoving(f.moving() ? WALK_SPEED : 0);
-        f.view.update(delta);
     }
 
     /** Shows (or creates) the spitz at `p` and makes him follow Ksyusha. */
@@ -422,10 +388,7 @@ export class LevelScene extends Scene
             this.children.removeAll(true);
             this.sprites.clear();
             this.frozen.clear();
-            this.speakingPuppet = undefined;
             this.snailIdleElapsed = 0;
-            this.puppet = null;   // its container went with children.removeAll
-            this.followers.clear();
             this.bgImage = null;
             this.movingHotspots.clear();
             if (this.script?.levelId !== script.levelId) this.screens.clear();   // puzzle state lives until the level ends
@@ -524,22 +487,17 @@ export class LevelScene extends Scene
             const before = this.frozen.get(def.name);
             this.frozen.set(def.name, now);
             if (before === now) continue;
-            const view = this.followers.get(spr)?.view;
             if (now) {
                 spr.setTint(FROST_TINT);
                 const idle = `${def.name}_idle_loop`;
-                if (!view && this.anims.exists(idle)) {
+                if (this.anims.exists(idle)) {
                     showVisual(spr, idle);
                     spr.anims.pause(spr.anims.currentAnim?.frames[0]);
                 } else {
                     spr.anims.pause();
                 }
-                view?.setTintAll(FROST_TINT);
-                view?.setFrozen(true);
             } else if (before === undefined) {
                 spr.clearTint();
-                view?.setTintAll(null);
-                view?.setFrozen(false);
             } else {
                 this.thaw(spr);
             }
@@ -578,14 +536,10 @@ export class LevelScene extends Scene
                 const c = (v: number) => Math.round(v + (255 - v) * t);
                 const color = (c(from.r) << 16) | (c(from.g) << 8) | c(from.b);
                 spr.setTint(color);
-                this.followers.get(spr)?.view.setTintAll(color);
             },
             onComplete: () => {
                 spr.clearTint();
                 spr.anims.resume();
-                const view = this.followers.get(spr)?.view;
-                view?.setTintAll(null);
-                view?.setFrozen(false);
             },
         });
         const top = spr.getTopCenter();
@@ -668,7 +622,6 @@ export class LevelScene extends Scene
     update (_time: number, delta: number)
     {
         if (!this.ksyusha || this.loading) return;
-        for (const sprite of [...this.followers.keys()]) this.syncFollower(sprite, delta);
         if (this.movingHotspots.size) {
             const patrolDelta = this.isBusy || this.touch ? 0 : delta;
             for (const advance of this.movingHotspots.values()) advance(patrolDelta);
@@ -745,9 +698,7 @@ export class LevelScene extends Scene
             showVisual(spr, framedNpc ? idle : s.texture);
             this.sprites.set(s.name, spr.setScale(s.scale ?? this.spriteScale(s.texture)));
             if (s.flip) spr.setFlipX(true);
-            if (!framedNpc) {
-                this.attachPuppet(spr, s.rig, s.name);
-            } else if (s.name === 'snail') {
+            if (framedNpc && s.name === 'snail') {
                 spr.on(`animationcomplete-${SNAIL_PUFF}`, () => showVisual(spr, SNAIL_IDLE));
             }
         }
@@ -784,11 +735,6 @@ export class LevelScene extends Scene
         this.ksyushaShadow = this.add.ellipse(this.pos.x, this.pos.y, 65, 16, SHADOW_COLOR);
         const initialTexture = this.hasWalkFrames ? FULL_POSES.d : this.ksyushaKey(false, 'idle');
         this.ksyusha = this.add.sprite(this.pos.x, this.pos.y, initialTexture).setOrigin(0.5, 1);
-        const rigs = getGameData()?.rigs;
-        if (!this.hasWalkFrames && rigs?.ksyusha_side && (PuppetView.hasArt(rigs.ksyusha_side, this) || forcePuppet())) {
-            this.puppet = new PuppetView(this, { side: rigs.ksyusha_side, front: rigs.ksyusha_front, back: rigs.ksyusha_back }, characterName('ksyusha'));
-            this.ksyusha.setAlpha(0);   // the sprite stays as the invisible anchor for tweens and cutscenes
-        }
         this.setFacing('dr');
         const markers = this.add.container().setDepth(OUTLINE_DEPTH - 1)
             .setName('interaction-markers').setVisible(false);
@@ -1153,9 +1099,6 @@ export class LevelScene extends Scene
         const speaker = line?.speaker === 'snowman' && this.sprites.get('snowman_cork')?.visible
             ? 'snowman_cork'
             : line?.speaker;
-        this.speakingPuppet?.setTalking(false);
-        this.speakingPuppet = speaker ? [...this.followers.values()].find(f => f.name === speaker)?.view : undefined;
-        this.speakingPuppet?.setTalking(true);
         if (line?.speaker === 'spitz' && this.spitz?.visible) void this.playSpitzAction(this.spitz, 'bark');
         for (const [name, sprite] of this.sprites) {
             const idle = `${name}_idle_loop`;
@@ -1170,8 +1113,6 @@ export class LevelScene extends Scene
         if (this.pose === 'hihik' && pose === 'hihik') this.ksyusha.anims.stop();
         this.pose = pose;
         this.applyTexture();
-        this.puppet?.setTalking(pose !== 'idle');
-        this.puppet?.setPose(pose === 'hihik' ? 'hihik' : 'idle');
     }
 
     /** A note from «М.» falls from the sky; resolves when the player closes it. */
@@ -1387,7 +1328,6 @@ export class LevelScene extends Scene
         const dx = p.x - this.pos.x;
         const dy = p.y - this.pos.y;
         if (dx === 0 && dy === 0) return;
-        this.puppet?.setFacing(dx, dy);
         this.setFacing(facingFromVector(dx, dy), moveDirFromVector(dx, dy));
     }
 
@@ -1500,13 +1440,6 @@ export class LevelScene extends Scene
         } else if (this.hasWalkFrames) {
             this.syncIdleTurn(delta);
         }
-        if (this.puppet) {
-            this.puppet.setPosition(this.pos.x, this.pos.y);
-            this.puppet.setDepth(this.pos.y);
-            this.puppet.setVisible(k.visible);
-            this.puppet.setMoving(this.walk ? WALK_SPEED : 0);
-            this.puppet.update(delta);
-        }
         if (k.texture.key === 'ksyusha_main') {
             this.updateIdleDetail(delta);
             // A subtle breathing cycle with the soles fixed at the sprite origin.
@@ -1598,7 +1531,7 @@ export class LevelScene extends Scene
     private syncShadows ()
     {
         const k = this.ksyusha;
-        const kAlpha = this.puppet ? 1 : Math.min(1, k.scaleX) * k.alpha;
+        const kAlpha = Math.min(1, k.scaleX) * k.alpha;
         this.ksyushaShadow.setPosition(this.pos.x, this.pos.y - 1).setDepth(this.pos.y - 0.5)
             .setVisible(k.visible).setAlpha(SHADOW_ALPHA * kAlpha);
 

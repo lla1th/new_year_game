@@ -11,6 +11,5 @@ test('loadData запрашивает только существующие фа
   });
   const { loadData } = await import('../../src/game/data/loadData');
   await expect(loadData()).resolves.toBeDefined();
-  expect(asked.some(u => u.endsWith('rigs.json'))).toBe(true);
   vi.unstubAllGlobals();
 });

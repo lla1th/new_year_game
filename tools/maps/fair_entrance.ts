@@ -17,12 +17,12 @@ const spec: MapSpec = {
   ],
   points: { spawn: { x: 360, y: 920 }, spitz_spawn: { x: 300, y: 960 } },
   sprites: [
-    { name: 'nika', texture: 'nika_body', pos: { x: 500, y: 850 }, depthY: 850, rig: 'nika', frozenUntil: 'FAIR_LIT' },
-    { name: 'vendor', texture: 'fair_barker_body', pos: { x: 1060, y: 820 }, depthY: 820, rig: 'fair_barker', flip: true },
-    { name: 'blesk', texture: 'blesk_body', pos: { x: 820, y: 800 }, depthY: 800, rig: 'blesk', hideIf: 'FAIR_BLESK_HUNG' },
-    { name: 'blesk_hung', texture: 'blesk_body', pos: { x: 870, y: 330 }, depthY: 330, rig: 'blesk', showIf: 'FAIR_BLESK_HUNG' },
-    { name: 'guest1', texture: 'fair_guest_1_body', pos: { x: 1300, y: 900 }, depthY: 900, rig: 'fair_guest_1', showIf: 'FAIR_LIT' },
-    { name: 'guest2', texture: 'fair_guest_2_body', pos: { x: 1480, y: 930 }, depthY: 930, rig: 'fair_guest_2', showIf: 'FAIR_LIT', flip: true },
+    { name: 'nika', texture: 'nika_body', pos: { x: 500, y: 850 }, depthY: 850, frozenUntil: 'FAIR_LIT' },
+    { name: 'vendor', texture: 'fair_barker_body', pos: { x: 1060, y: 820 }, depthY: 820, flip: true },
+    { name: 'blesk', texture: 'blesk_body', pos: { x: 820, y: 800 }, depthY: 800, hideIf: 'FAIR_BLESK_HUNG' },
+    { name: 'blesk_hung', texture: 'blesk_body', pos: { x: 870, y: 330 }, depthY: 330, showIf: 'FAIR_BLESK_HUNG' },
+    { name: 'guest1', texture: 'fair_guest_1_body', pos: { x: 1300, y: 900 }, depthY: 900, showIf: 'FAIR_LIT' },
+    { name: 'guest2', texture: 'fair_guest_2_body', pos: { x: 1480, y: 930 }, depthY: 930, showIf: 'FAIR_LIT', flip: true },
   ],
 };
 export default { file: 'fair_entrance', spec };
