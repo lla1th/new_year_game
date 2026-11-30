@@ -79,7 +79,9 @@
 
 **Листы ярмарки T22 готовы:** Ника, зазывала тира, Блеск и двое гостей с какао и танцем.
 **Фабрика T22 готова:** замёрзшая поза Лёхи с надкушенным пряником, пять листов Кондитера, три листа
-Пряни и четыре листа Мармеладыча. Далее по T22: вокзал и экспресс, Сова.
+Пряни и четыре листа Мармеладыча.
+**Вокзал начат:** у контролёра готовы замёрзший зевок, проверка билетов и речь. Далее по T22: Брюзгин,
+Самоварова, Фифа, Маркиз Белопер, Пломбир, Леденчик и Сова.
 
 **Поправить (до или во время T23):**
 1. **Фоны не принимают новых персонажей.** На старом `bg_square` нет лавки Пингвина, фонаря Вороны, витрины
@@ -641,6 +643,10 @@ ChatGPT не рисует такие широкие картинки за раз
 
 **Вокзал и экспресс.** Внешность — §1.8 и тела из T11.
 - Контролёр: `walrus_frozen` (1 кадр: `frozen in the middle of a huge yawn`) · `walrus_tickets_sheet` (`checks tickets with a puncher`) · `walrus_tickets_talk_sheet`.
+- **Посадка контролёра [PROPOSED].** Ячейка 384×384, общая опора около (192, 376), видимая высота
+  около 320 px. На карте `tools/maps/station_platform.ts` он стоит в (765, 930) между турникетом и урной.
+  При примерке на панораме оставь перед корпусом просвет для компостера и билета, которые входят
+  в оба листа, и проверь доступность зоны разговора со стороны подхода. Иней накладывает код.
 - Брюзгин: `bryuzgin_frozen` (1 кадр: `stands at a train window, 3/4 from behind, a red ketchup stain on his shirt`) · `bryuzgin_gifts_sit_sheet` (`sits with gifts on his lap, touched, smiling`) · `bryuzgin_gifts_sit_talk_sheet`.
 - Самоварова: `samovarova_walk_side_sheet` (`walks to the right carrying a tray of tea glasses, puffing steam`) · `samovarova_pour_sheet` (`standing, pours tea from her own tap into a glass`) · `samovarova_pour_talk_sheet`.
 - Фифа: `fifa_sit_sheet` (`SITS at a table admiring her hat in the reflection of a spoon`) · `fifa_sit_talk_sheet` · `fifa_sorry_sheet` (`seated, guilty, apologising`, 4×1).
@@ -783,14 +789,17 @@ ChatGPT не рисует такие широкие картинки за раз
     - [x] Мармеладыч — прячется и дрожит, жуёт мармелад на ящике, обе позы с речью
       (`marmeladych_hide_sheet.png`, `marmeladych_hide_talk_sheet.png`, `marmeladych_chew_sheet.png`, `marmeladych_chew_talk_sheet.png`)
   - [ ] Вокзал и экспресс
+    - [x] Контролёр — замёрзший зевок, проверка билетов и речь
+      (`walrus_frozen.png`, `walrus_tickets_sheet.png`, `walrus_tickets_talk_sheet.png`)
+    - [ ] Брюзгин, Самоварова, Фифа, Маркиз Белопер, Пломбир и Леденчик
   - [ ] Сова у ворот
 - [ ] T23 все локации под персонажей
   - [ ] Площадь (ЭТАЛОН ФОНА) — панорама, полночь и передний план готовы к утверждению
   - [ ] Квартира · улица · Часовня · башня · ярмарка вход · задворки · цех · склад · перрон · коридор · купе · ресторан · лес · пещера
 - [ ] T24 головоломки башни и клетки, реквизит
 
-**Следующая локация T23 после утверждения площади — квартира.** Следующий ассет T22 — `walrus_frozen.png`.
-Приложи `walrus_inspector_body.png` и `walrus_inspector_head.png` как эталон внешности контролёра.
+**Следующая локация T23 после утверждения площади — квартира.** Следующий ассет T22 — `bryuzgin_frozen.png`.
+Приложи `bryuzgin_body.png` и `bryuzgin_head.png` как эталон внешности Брюзгина.
 
 ---
 
