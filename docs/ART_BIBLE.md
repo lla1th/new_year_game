@@ -542,6 +542,14 @@ ChatGPT не рисует такие широкие картинки за раз
 - Ворона: `crow_shout_sheet` (`perches as on top of a lamp post holding a newspaper without text, shouting headlines`) · `crow_shout_talk_sheet`.
 - Света (ячейка 384×512): `sveta_frozen` (1 кадр: `stands on the top step of a stepladder reaching up high with empty hands; only the girl, no ladder`) · `sveta_sit_sheet` (`sits on top of a stepladder, only the girl, looking up happily at a tree, swinging one foot`) · `sveta_sit_talk_sheet`. Реквизит `prop_stepladder.png` (`a wooden painted stepladder for decorating a Christmas tree, side view`).
 
+**Место Снеговика на площади [PROPOSED].** На текущей карте `tools/maps/square.ts` он стоит в (420, 850).
+Опора в обоих листах с лопатой — (170, 368) внутри ячейки 384×384. При примерке на `bg_square.png` край лопаты доходит до X≈620 и Y≈865 на холсте 1920×1080. Для панорамы
+сохрани этот просвет относительно точки опоры: размах вправо около 200 px, лезвие выходит на 15 px вперёд.
+Поставь лавку за Снеговиком или левее, вне этой дуги. Сохрани подход Ксюши по передней стороне площади:
+текущая точка разговора (540, 880) лежит перед лезвием, запас около 15 px. После переноса на панораму проверь
+его с учётом размеров Ксюши. В состоянии с пробкой витрина находится справа по направлению взгляда
+Снеговика. Оставь читаемую стеклянную плоскость в этом направлении.
+
 **Ярмарка.**
 - Ника: `nika_frozen` (1 кадр: `stands beside a counter pouring cocoa from a big thermos, missing the mug, worried; only the girl and the thermos`) · `nika_pour_sheet` (`happily pours cocoa from the thermos into a mug, steam rises`) · `nika_pour_talk_sheet`.
 - Зазывала тира: `fair_barker_polish_sheet` (`polishes a toy rifle and yawns`) · `fair_barker_polish_talk_sheet`.
