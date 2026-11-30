@@ -1705,6 +1705,46 @@
    ]
   },
   {
+   "key": "nika_idle",
+   "path": "img/characters/nika_idle_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FAIR"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "nika_talk",
+   "path": "img/characters/nika_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FAIR"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
    "key": "nika_body",
    "path": "img/characters/nika_body.png",
    "kind": "image",

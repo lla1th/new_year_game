@@ -91,7 +91,6 @@ const SPITZ_WALK = { step: 'spitz_trot', inbetween: 'spitz_trot_inbetween', tran
 const SPITZ_ACTIONS = { bark: 'spitz_bark_once', sneeze: 'spitz_sneeze_once', crawlOut: 'spitz_crawl_out_once' };
 const SPITZ_ACTION_KEYS = new Set(Object.values(SPITZ_ACTIONS));
 const SNAIL_IDLE = 'snail_idle_loop';
-const SNAIL_TALK = 'snail_talk_loop';
 const SNAIL_PUFF = 'snail_puff_once';
 const SNAIL_PUFF_DELAY_MS = 8000;
 const KSYUSHA_W = 90;
@@ -540,7 +539,13 @@ export class LevelScene extends Scene
             const view = this.followers.get(spr)?.view;
             if (now) {
                 spr.setTint(FROST_TINT);
-                spr.anims.pause();
+                const idle = `${def.name}_idle_loop`;
+                if (!view && this.anims.exists(idle)) {
+                    showVisual(spr, idle);
+                    spr.anims.pause(spr.anims.currentAnim?.frames[0]);
+                } else {
+                    spr.anims.pause();
+                }
                 view?.setTintAll(FROST_TINT);
                 view?.setFrozen(true);
             } else if (before === undefined) {
@@ -744,15 +749,19 @@ export class LevelScene extends Scene
             this.add.image(0, 0, fgKey).setOrigin(0, 0).setDepth(FOREGROUND_DEPTH).setDisplaySize(GAME_WIDTH, GAME_HEIGHT);
         }
         for (const s of this.map.sprites) {
-            const snailFrames = s.name === 'snail' && this.anims.exists(SNAIL_IDLE) ? animOwner(SNAIL_IDLE) : undefined;
-            const key = snailFrames?.key ?? ensureTexture(this, s.texture, SPRITE_PLACEHOLDER_W, SPRITE_PLACEHOLDER_H, s.name);
+            const idle = `${s.name}_idle_loop`;
+            const framedNpc = this.anims.exists(idle) ? animOwner(idle) : undefined;
+            const key = framedNpc?.key ?? ensureTexture(this, s.texture, SPRITE_PLACEHOLDER_W, SPRITE_PLACEHOLDER_H, s.name);
             // an animation with the same key as the sprite's texture (e.g. `l01b_tik`) plays in a loop: the world lives
-            const spr = this.add.sprite(s.pos.x, s.pos.y, key).setOrigin(0.5, snailFrames ? FULL_POSE_ORIGIN_Y : 1).setDepth(s.depthY);
-            showVisual(spr, snailFrames ? SNAIL_IDLE : s.texture);
+            const spr = this.add.sprite(s.pos.x, s.pos.y, key).setOrigin(0.5, framedNpc ? FULL_POSE_ORIGIN_Y : 1).setDepth(s.depthY);
+            showVisual(spr, framedNpc ? idle : s.texture);
             this.sprites.set(s.name, spr.setScale(s.scale ?? this.spriteScale(s.texture)));
             if (s.flip) spr.setFlipX(true);
-            if (snailFrames) spr.on(`animationcomplete-${SNAIL_PUFF}`, () => showVisual(spr, SNAIL_IDLE));
-            else this.attachPuppet(spr, s.rig, s.name);
+            if (!framedNpc) {
+                this.attachPuppet(spr, s.rig, s.name);
+            } else if (s.name === 'snail') {
+                spr.on(`animationcomplete-${SNAIL_PUFF}`, () => showVisual(spr, SNAIL_IDLE));
+            }
         }
         this.walkDirections.clear();
         if (Object.values(FULL_POSES).every(key => this.textures.exists(key))) {
@@ -1157,10 +1166,12 @@ export class LevelScene extends Scene
         this.speakingPuppet = line ? [...this.followers.values()].find(f => f.name === line.speaker)?.view : undefined;
         this.speakingPuppet?.setTalking(true);
         if (line?.speaker === 'spitz' && this.spitz?.visible) void this.playSpitzAction(this.spitz, 'bark');
-        const snail = this.sprites.get('snail');
-        if (snail?.visible && !this.followers.has(snail)) {
-            if (line?.speaker === 'snail' && this.anims.exists(SNAIL_TALK)) showVisual(snail, SNAIL_TALK);
-            else if (snail.anims.currentAnim?.key === SNAIL_TALK) showVisual(snail, SNAIL_IDLE);
+        for (const [name, sprite] of this.sprites) {
+            const idle = `${name}_idle_loop`;
+            if (!sprite.visible || this.frozen.get(name) || !this.anims.exists(idle)) continue;
+            const talk = `${name}_talk_loop`;
+            if (line?.speaker === name && this.anims.exists(talk)) showVisual(sprite, talk);
+            else if (sprite.anims.currentAnim?.key === talk) showVisual(sprite, idle);
         }
         if (this.pose === 'use') return;
         const pose = line?.speaker === 'ksyusha' ? (isHihik(getGameData()?.texts.t(line.textKey) ?? '') ? 'hihik' : 'talk') : 'idle';
