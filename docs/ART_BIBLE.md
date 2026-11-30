@@ -78,7 +78,8 @@
 Света (`sveta_frozen`, `sveta_sit` + `_talk`, `prop_stepladder`). Листы ровные, ноги на одной линии — так и продолжай.
 
 **Листы ярмарки T22 готовы:** Ника, зазывала тира, Блеск и двое гостей с какао и танцем.
-Далее по T22: фабрика, вокзал и экспресс, Сова.
+**Фабрика начата:** готова замёрзшая поза Лёхи с надкушенным пряником. Далее по T22: Кондитер, Пряня,
+Мармеладыч, вокзал и экспресс, Сова.
 
 **Поправить (до или во время T23):**
 1. **Фоны не принимают новых персонажей.** На старом `bg_square` нет лавки Пингвина, фонаря Вороны, витрины
@@ -619,6 +620,8 @@ ChatGPT не рисует такие широкие картинки за раз
 
 **Фабрика.**
 - Лёха: `lekha_frozen` (1 кадр: `in flour, has just bitten a gingerbread and grimaces at the salty taste`).
+- **Посадка Лёхи [PROPOSED].** В `lekha_frozen.png` опора около (201, 377) в ячейке 384×384.
+  Высота совпадает с листом покоя. Пряник и скалка входят в спрайт, иней накладывает код (§3.2).
 - Кондитер: `konditer_walk_side_sheet` (`hurries to the right with papers in his hands`) · `konditer_papers_sheet` (`standing, frantically shuffles papers, too busy to look up`) · `konditer_papers_talk_sheet` · `konditer_calm_sheet` (`stands calmly, looks around warmly, hands behind his back`) · `konditer_calm_talk_sheet`.
 - Пряня: `pryanya_strike_sheet` (`SITS on a flour sack holding a valve wheel, arms crossed, turning away offended`) · `pryanya_strike_talk_sheet` · `pryanya_sleigh_sheet` (`rides a small delivery sleigh, waving joyfully; draw him with the sleigh`).
 - Мармеладыч: `marmeladych_hide_sheet` (`crouches and peeks out, trembling like jelly`) · `marmeladych_hide_talk_sheet` · `marmeladych_chew_sheet` (`sits on a crate, calm, chewing marmalade`) · `marmeladych_chew_talk_sheet`.
@@ -758,6 +761,8 @@ ChatGPT не рисует такие широкие картинки за раз
     - [x] Блеск — поза с лампочкой в ящике и качание на крюке, обе с речью (четыре листа)
     - [x] Гости ярмарки — какао, танец и речь для обеих поз (четыре листа)
   - [ ] Фабрика
+    - [x] Лёха — замёрзшая поза с пряником (`lekha_frozen.png`)
+    - [ ] Кондитер, Пряня и Мармеладыч
   - [ ] Вокзал и экспресс
   - [ ] Сова у ворот
 - [ ] T23 все локации под персонажей
@@ -765,8 +770,8 @@ ChatGPT не рисует такие широкие картинки за раз
   - [ ] Квартира · улица · Часовня · башня · ярмарка вход · задворки · цех · склад · перрон · коридор · купе · ресторан · лес · пещера
 - [ ] T24 головоломки башни и клетки, реквизит
 
-**Следующая локация T23 после утверждения площади — квартира.** Следующий ассет T22 — `lekha_frozen.png` (фабрика).
-Приложи `lekha_idle_sheet.png` как эталон внешности и масштаба.
+**Следующая локация T23 после утверждения площади — квартира.** Следующий ассет T22 — `konditer_walk_side_sheet.png`.
+Приложи `konditer_body.png` и `konditer_head.png` как эталон внешности Кондитера.
 
 ---
 
