@@ -10,6 +10,7 @@ import { parseTiledMap, type HotspotDef, type LevelMap } from '../map/parseTiled
 import { NavGrid } from '../nav/NavGrid';
 import { facingFromVector, moveDirFromVector, type MoveDir } from '../nav/facing';
 import { distance, type Vec2 } from '../nav/geometry';
+import { advanceWalk, continuingSpeed, crossedHeelContact, walkFrame, WALK_FRAME_COUNT, WALK_START_PHASE } from '../nav/walkMotion';
 import { ScriptRunner, type ScriptContext } from '../script/ScriptRunner';
 import type { HotspotScript, LevelScript, ScreenScript, Step } from '../script/types';
 import { inspectSteps, itemSteps, leadsAway, useSteps } from '../script/selectSteps';
@@ -45,7 +46,8 @@ export interface LevelSceneData { script?: LevelScript; screen?: string }
 export type LevelResolver = (level: LevelId) => LevelScript | undefined;
 
 const WALK_SPEED = 300;        // px/s in 1920×1080 coordinates
-const FRAME_WALK = 'ksyusha_t17_r_walk';
+const WALK_SHEET = 'ksyusha_t17';
+const FRAME_WALK = `${WALK_SHEET}_r_walk`;
 const FULL_POSE_ORIGIN_Y = 378 / 384;  // the shared sole baseline
 const FULL_POSES = { d: 'ksyusha_full_front', u: 'ksyusha_full_back', r: 'ksyusha_full_side', l: 'ksyusha_full_side' };
 const BOB_HEIGHT = 6;          // px
@@ -125,7 +127,7 @@ export class LevelScene extends Scene
 
     // walking
     private path: Vec2[] = [];
-    private walk: { resolve: () => void; reject: (e: Error) => void } | null = null;
+    private walk: { resolve: () => void; reject: (e: Error) => void; speed: number; remaining: number; phase: number } | null = null;
     private bob = { y: 0, angle: 0 };
     private bobTweens: Tweens.Tween[] = [];
 
@@ -285,6 +287,8 @@ export class LevelScene extends Scene
     walkTo (target: Vec2): Promise<void>
     {
         this.resetIdle();
+        const previous = this.walk;
+        const previousTarget = this.path[0];
         this.cancelWalk();
         const path = this.nav.findPath(this.pos, target);
         this.path = path;
@@ -294,8 +298,18 @@ export class LevelScene extends Scene
             this.applyTexture();
             return Promise.resolve();
         }
+        let remaining = 0;
+        let from = this.pos;
+        for (const to of path) {
+            remaining += distance(from, to);
+            from = to;
+        }
+        const speed = previous && previousTarget ? continuingSpeed(previous.speed, this.pos, previousTarget, path[0]) : 0;
         return new Promise<void>((resolve, reject) => {
-            this.walk = { resolve, reject };
+            this.walk = {
+                resolve, reject, remaining,
+                speed, phase: speed > 0 && previous ? previous.phase : WALK_START_PHASE,
+            };
             this.faceTowards(path[0]);   // also switches to the walk animation, if there is one
             if (!this.hasWalkFrames && !this.walkAnim()) this.startBob();
         });
@@ -561,15 +575,18 @@ export class LevelScene extends Scene
             if (!pointer.wasTouch) this.updateHover({ x: pointer.worldX, y: pointer.worldY });
         }
         if (this.path.length > 0) {
-            let budget = (WALK_SPEED * delta) / 1000;
+            const walk = this.walk;
+            const motion = this.hasWalkFrames && walk && advanceWalk(walk.speed, walk.remaining, delta, WALK_SPEED);
+            const allowance = motion ? motion.pixels : (WALK_SPEED * delta) / 1000;
+            let budget = allowance;
             while (budget > 0 && this.path.length > 0) {
                 const next = this.path[0];
                 const dx = next.x - this.pos.x;
                 const dy = next.y - this.pos.y;
                 const dist = Math.hypot(dx, dy);
-                if (dist <= budget) {
+                if (dist <= budget + 1e-6) {
                     this.pos = { x: next.x, y: next.y };
-                    budget -= dist;
+                    budget = Math.max(0, budget - dist);
                     this.path.shift();
                     if (this.path.length > 0) this.faceTowards(this.path[0]);
                 } else {
@@ -578,8 +595,17 @@ export class LevelScene extends Scene
                 }
                 this.pushTrail();
             }
+            if (walk && motion) {
+                const traveled = allowance - budget;
+                const previousPhase = walk.phase;
+                walk.phase += traveled;
+                walk.remaining = Math.max(0, walk.remaining - traveled);
+                walk.speed = motion.speed;
+                if (crossedHeelContact(previousPhase, walk.phase)) this.playFootstep();
+            } else {
+                this.stepSound(delta);
+            }
             if (this.path.length === 0) this.finishWalk();
-            this.stepSound(delta);
             this.drawDebug();
         }
         this.syncSprite(delta);
@@ -613,7 +639,7 @@ export class LevelScene extends Scene
             if (s.flip) spr.setFlipX(true);
             this.attachPuppet(spr, s.rig, s.name);
         }
-        this.hasWalkFrames = this.anims.exists(FRAME_WALK) && this.anims.get(FRAME_WALK)?.frames.length === 16
+        this.hasWalkFrames = this.anims.exists(FRAME_WALK) && this.anims.get(FRAME_WALK)?.frames.length === WALK_FRAME_COUNT
             && [FULL_POSES.d, FULL_POSES.u, FULL_POSES.r].every(key => this.textures.exists(key));
         if (!this.hasWalkFrames) {
             for (const up of [false, true]) {
@@ -1170,6 +1196,11 @@ export class LevelScene extends Scene
         this.stepClock += delta;
         if (this.stepClock < BOB_PERIOD_MS) return;
         this.stepClock = 0;
+        this.playFootstep();
+    }
+
+    private playFootstep ()
+    {
         if (this.map) this.playSfx(`sfx_step_${this.map.footsteps}`);
     }
 
@@ -1234,7 +1265,10 @@ export class LevelScene extends Scene
         const { currentAnim, currentFrame, isPlaying } = this.ksyusha.anims;
         // Direction changes retain the current step phase.
         const directionalWalk = /^ksyusha_main_[dulr]_walk$/;
-        if (isPlaying && currentAnim && currentFrame && currentAnim.key !== key &&
+        if (key === FRAME_WALK && this.walk) {
+            this.ksyusha.anims.stop();
+            this.ksyusha.setTexture(WALK_SHEET, walkFrame(this.walk.phase));
+        } else if (isPlaying && currentAnim && currentFrame && currentAnim.key !== key &&
             directionalWalk.test(currentAnim.key) && directionalWalk.test(key)) {
             this.ksyusha.play({ key, startFrame: Math.floor((currentFrame.index - 1) * (this.anims.get(key)?.frames.length ?? currentAnim.frames.length) / currentAnim.frames.length) });
         } else {
@@ -1301,6 +1335,10 @@ export class LevelScene extends Scene
         k.setPosition(this.pos.x, this.pos.y + this.bob.y);
         k.setAngle(this.bob.angle);
         k.setDepth(this.pos.y);
+        if (this.walk && k.texture.key === WALK_SHEET) {
+            const frame = walkFrame(this.walk.phase);
+            if (Number(k.frame.name) !== frame) k.setFrame(frame);
+        }
         if (this.puppet) {
             this.puppet.setPosition(this.pos.x, this.pos.y);
             this.puppet.setDepth(this.pos.y);
