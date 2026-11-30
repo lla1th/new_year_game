@@ -161,6 +161,8 @@ export class LevelScene extends Scene
     private cameraLocked = false;
     /** Эпизод «играем за шпица» (P-CAGE); null — обычная игра. */
     private episode: SpitzEpisode | null = null;
+    /** Игрок тащит предмет: ходячие жители замирают, чтобы в них можно было попасть. */
+    private itemDragging = false;
 
     // characters
     ksyusha: GameObjects.Sprite;
@@ -643,6 +645,7 @@ export class LevelScene extends Scene
             bus.on('item:combine', ({ a, b }) => this.onCombine(a, b)),
             bus.on('dialog:line', line => this.presentLine(line)),
             bus.on('clue:new', () => this.onNewClue()),
+            bus.on('item:dragging', ({ on }) => { this.itemDragging = on; }),
         );
         this.time.addEvent({ delay: 1000, loop: true, callback: () => this.onHintTick() });
         this.events.once('shutdown', () => {
@@ -678,9 +681,9 @@ export class LevelScene extends Scene
             cam.scrollX = followScrollX(this.pos.x, cam.scrollX, this.map.widthPx);
         }
         this.updateAmbient(delta);
-        for (const advance of this.walkers.values()) advance(this.isBusy || this.touch ? 0 : delta);
+        for (const advance of this.walkers.values()) advance(this.isBusy || this.touch || this.itemDragging ? 0 : delta);
         if (this.movingHotspots.size) {
-            const patrolDelta = this.isBusy || this.touch ? 0 : delta;
+            const patrolDelta = this.isBusy || this.touch || this.itemDragging ? 0 : delta;
             for (const advance of this.movingHotspots.values()) advance(patrolDelta);
             const pointer = this.input.activePointer;
             if (!pointer.wasTouch) this.updateHover({ x: pointer.worldX, y: pointer.worldY });
@@ -1016,8 +1019,11 @@ export class LevelScene extends Scene
         void this.runScript([{ say: 'ksyusha', key: 'common.cantCombine' }]);
     }
 
-    private onItemDrop (itemId: ItemId, pt: Vec2)
+    private onItemDrop (itemId: ItemId, screenPt: Vec2)
     {
+        // Vue отдаёт экранные координаты игры (0..1920): на панораме переводим их в мировые с учётом прокрутки камеры.
+        const world = this.cameras.main.getWorldPoint(screenPt.x, screenPt.y);
+        const pt = { x: world.x, y: world.y };
         if (this.isBusy || !this.map) return;
         const h = this.hotspotAt(pt);
         if (!h) return;   // dropped on empty space: the item simply stays in its slot

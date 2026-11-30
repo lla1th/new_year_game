@@ -67,8 +67,10 @@ export class SpitzEpisode {
 
     private emitMode (): void
     {
-        const moved = BOX_IDS.some(id => this.state.boxes.boxes[id].row !== (id === 's' || id === 'm' || id === 'l' ? 1 : 1)
-            || this.state.boxes.boxes[id].col !== CAGE_START.boxes.boxes[id].col);
+        const moved = BOX_IDS.some(id => {
+            const now = this.state.boxes.boxes[id], start = CAGE_START.boxes.boxes[id];
+            return now.row !== start.row || now.col !== start.col;
+        });
         bus.emit('spitz:mode', { on: this.done !== null, canReset: moved && !this.state.free });
     }
 
@@ -222,8 +224,6 @@ export class SpitzEpisode {
                 break;
             }
         }
-        if (a.t === 'move' || a.t === 'push') { /* позиция шпица в логике уже обновлена */ }
-        void before;
     }
 
     /** Щеколда отщёлкнута изнутри: Ксюша выходит из клетки, управление возвращается ей. */

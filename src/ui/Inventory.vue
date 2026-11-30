@@ -69,6 +69,7 @@ function onMove (e: PointerEvent) {
     if (e.pointerId !== drag.pointerId || !drag.itemId) return;
     if (!drag.dragging && classifyPress(0, Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY)) === 'drag') {
         drag.dragging = true;
+        bus.emit('item:dragging', { on: true });
         clearPress();
     }
     const g = toGame(e);
@@ -102,6 +103,7 @@ function onCancel (e: PointerEvent) {
 }
 
 function reset () {
+    if (drag.dragging) bus.emit('item:dragging', { on: false });
     clearPress();
     drag.itemId = null;
     drag.slot = -1;

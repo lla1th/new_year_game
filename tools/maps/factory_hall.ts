@@ -6,7 +6,7 @@ const spec: MapSpec = {
   walkable: [rect(60, 800, 1820, 260), rect(1700, 760, 180, 60)],
   hotspots: [
     { id: 'marmeladych', shape: rect(250, 560, 160, 340), approach: { x: 450, y: 920 }, facing: 'ul', cursor: 'talk' },
-    { id: 'konditer', shape: rect(560, 470, 170, 420), approach: { x: 770, y: 930 }, facing: 'ul', cursor: 'talk' },
+    { id: 'konditer', shape: rect(675, 470, 170, 420), approach: { x: 900, y: 930 }, facing: 'ul', cursor: 'talk' },
     { id: 'lekha', shape: rect(900, 490, 160, 390), approach: { x: 1090, y: 930 }, facing: 'ul', cursor: 'talk' },
     { id: 'pryanya', shape: rect(1390, 560, 180, 320), approach: { x: 1360, y: 930 }, facing: 'ur', cursor: 'talk' },
     { id: 'ovens', shape: rect(150, 300, 400, 260), approach: { x: 450, y: 880 }, facing: 'ul', cursor: 'eye' },

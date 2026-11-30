@@ -34,6 +34,7 @@ export type GameEvents = {
     'spitz:reset': void;                      // кнопка «Сначала» (Vue → Phaser)
     'notebook:arrive': void;                  // журнал летит на кнопку 📓 (Phaser → Vue)
     'notebook:arrived': void;                 // анимация закончилась (Vue → Phaser)
+    'item:dragging': { on: boolean };         // игрок тащит предмет из инвентаря: ходячие жители замирают (Vue → Phaser)
     'clue:new': { clueId: ClueId };           // новая улика в Блокноте
     'map:travel': { level: LevelId };         // карта города: перейти в район (Vue → Phaser)
 };
