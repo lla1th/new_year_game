@@ -1,5 +1,5 @@
 import { Scene, type GameObjects, type Input, type Tweens } from 'phaser';
-import { bus } from '../../events';
+import { bus, type GameEvents } from '../../events';
 import { GAME_HEIGHT, GAME_WIDTH, type NoteId, type CursorKind, type Facing, type ItemId, type LevelId, type MoodId, type PuzzleId, type SpeakerId } from '../data/types';
 import { colorFromKey, ensureTexture, isPlaceholder } from '../assets/placeholder';
 import { loadLevelAssets } from '../assets/loadLevelAssets';
@@ -72,6 +72,10 @@ const BOB_HEIGHT = 6;          // px
 const BOB_PERIOD_MS = 350;
 const TILT_DEG = 3;
 const USE_POSE_MS = 300;
+const IDLE_TURN_DELAY_MS = 600;
+const IDLE_TURN_FRAME_MS = 40;
+const IDLE_TURN_COUNT = 6;
+const IDLE_TURN_TEXTURE = 'ksyusha_idle_turn';
 const BLINK_INTERVAL_MS = 3800;
 const BLINK_DURATION_MS = 140;
 const PHONE_IDLE_MS = 12000;
@@ -104,6 +108,12 @@ const CAPTION_DEPTH = 950_000;
 const DEBUG_DEPTH = 1_000_000;
 
 type Pose = 'idle' | 'use' | 'talk' | 'hihik';
+const KSYUSHA_POSE_ANIMS: Record<Pose, string> = {
+    idle: 'ksyusha_idle_loop',
+    talk: 'ksyusha_talk_loop',
+    use: 'ksyusha_use_once',
+    hihik: 'ksyusha_hihik_once',
+};
 type SpitzAction = keyof typeof SPITZ_ACTIONS;
 const POSES: readonly Pose[] = ['idle', 'use', 'talk', 'hihik'];
 type WalkTurn = { phase: number; speed: number; direction: MoveDir };
@@ -154,6 +164,8 @@ export class LevelScene extends Scene
     private facing: Facing = 'dr';
     private moveDir: MoveDir = 'd';     // screen direction of the current walk step (4-direction walk frames)
     private pose: Pose = 'idle';
+    private restingThreeQuarter = false;
+    private speakingPuppet: PuppetView | undefined;
     private idleElapsed = 0;
     private idleDetailKey: string | undefined;
     private trail: Vec2[] = [];
@@ -254,6 +266,8 @@ export class LevelScene extends Scene
     {
         this.cancelWalk();
         this.stopBob();
+        this.restingThreeQuarter = false;
+        this.idleElapsed = 0;
         this.applyTexture();
         this.pos = { x: p.x, y: p.y };
         this.trail = [{ ...this.pos }];
@@ -262,6 +276,10 @@ export class LevelScene extends Scene
 
     setFacing (f: Facing, dir: MoveDir = f.startsWith('u') ? 'u' : 'd'): void
     {
+        if (this.facing !== f || this.moveDir !== dir) {
+            this.restingThreeQuarter = false;
+            this.idleElapsed = 0;
+        }
         this.facing = f;
         this.moveDir = dir;
         this.applyTexture();
@@ -372,6 +390,7 @@ export class LevelScene extends Scene
             this.applyTexture();
             return Promise.resolve();
         }
+        this.restingThreeQuarter = false;
         let remaining = 0;
         let from = this.pos;
         for (const to of path) {
@@ -411,6 +430,7 @@ export class LevelScene extends Scene
             this.children.removeAll(true);
             this.sprites.clear();
             this.frozen.clear();
+            this.speakingPuppet = undefined;
             this.puppet = null;   // its container went with children.removeAll
             this.followers.clear();
             this.bgImage = null;
@@ -618,6 +638,7 @@ export class LevelScene extends Scene
             bus.on('hint:request', () => this.onHintRequest()),
             bus.on('map:travel', ({ level }) => this.onMapTravel(level)),
             bus.on('item:combine', ({ a, b }) => this.onCombine(a, b)),
+            bus.on('dialog:line', line => this.presentLine(line)),
         );
         this.time.addEvent({ delay: 1000, loop: true, callback: () => this.onHintTick() });
         this.events.once('shutdown', () => {
@@ -751,6 +772,7 @@ export class LevelScene extends Scene
         this.pos = { x: spawn.x, y: spawn.y };
         this.trail = [{ ...this.pos }];
         this.pose = 'idle';
+        this.restingThreeQuarter = false;
         this.idleElapsed = 0;
         this.idleDetailKey = undefined;
         this.ksyushaShadow = this.add.ellipse(this.pos.x, this.pos.y, 65, 16, SHADOW_COLOR);
@@ -1116,23 +1138,24 @@ export class LevelScene extends Scene
 
     say (speaker: SpeakerId, key: string, mood?: MoodId): Promise<void>
     {
-        // Ksyusha speaks in the talk pose; a «Хихик» line uses the hihik pose.
-        const own = speaker === 'ksyusha' && !!this.ksyusha && this.pose === 'idle';
-        if (own) {
-            this.pose = isHihik(getGameData()?.texts.t(key) ?? '') ? 'hihik' : 'talk';
-            this.applyTexture();
-            this.puppet?.setTalking(true);
-            if (this.pose === 'hihik') this.puppet?.setPose('hihik');
-        }
-        const npc = [...this.followers.values()].find(f => f.name === speaker)?.view;
-        npc?.setTalking(true);
-        if (speaker === 'spitz' && this.spitz?.visible) void this.playSpitzAction(this.spitz, 'bark');
-        return this.talk(done => bus.on('say:done', done), () => bus.emit('say', { speaker, textKey: key, mood }))
-            .then(() => {
-                npc?.setTalking(false);
-                if (own) { this.puppet?.setTalking(false); this.puppet?.setPose('idle'); }
-                if (own && this.pose !== 'idle') { this.pose = 'idle'; this.applyTexture(); }
-            });
+        return this.talk(done => bus.on('say:done', done), () => bus.emit('say', { speaker, textKey: key, mood }));
+    }
+
+    private presentLine (line: GameEvents['dialog:line']): void
+    {
+        if (!this.ksyusha?.active || this.loading) return;
+        this.speakingPuppet?.setTalking(false);
+        this.speakingPuppet = line ? [...this.followers.values()].find(f => f.name === line.speaker)?.view : undefined;
+        this.speakingPuppet?.setTalking(true);
+        if (line?.speaker === 'spitz' && this.spitz?.visible) void this.playSpitzAction(this.spitz, 'bark');
+        if (this.pose === 'use') return;
+        const pose = line?.speaker === 'ksyusha' ? (isHihik(getGameData()?.texts.t(line.textKey) ?? '') ? 'hihik' : 'talk') : 'idle';
+        if (this.pose === pose && pose !== 'hihik') return;
+        if (this.pose === 'hihik' && pose === 'hihik') this.ksyusha.anims.stop();
+        this.pose = pose;
+        this.applyTexture();
+        this.puppet?.setTalking(pose !== 'idle');
+        this.puppet?.setPose(pose === 'hihik' ? 'hihik' : 'idle');
     }
 
     /** A note from «М.» falls from the sky; resolves when the player closes it. */
@@ -1360,6 +1383,14 @@ export class LevelScene extends Scene
             this.syncWalkFrames(this.walk);
             return;
         }
+        const left = this.facing === 'dl' || this.facing === 'ul';
+        const framedPose = KSYUSHA_POSE_ANIMS[this.pose];
+        if (this.hasWalkFrames && !this.walk && (this.pose !== 'idle' || this.restingThreeQuarter) && this.anims.exists(framedPose)) {
+            this.restingThreeQuarter = true;
+            showVisual(this.ksyusha, framedPose);
+            this.ksyusha.setScale(1).setOrigin(0.5, FULL_POSE_ORIGIN_Y).setFlipX(left);
+            return;
+        }
         const up = this.facing === 'ur' || this.facing === 'ul';
         const walk = this.walkAnim();
         const poseKey = this.ksyushaKey(up, this.pose);
@@ -1381,7 +1412,6 @@ export class LevelScene extends Scene
         }
         this.ksyusha.setScale(this.spriteScale(key));
         // Directional frames already face the right way; diagonal poses are mirrored.
-        const left = this.facing === 'dl' || this.facing === 'ul';
         const flipPose = this.hasWalkFrames ? (wholeUse ? left : this.moveDir === 'l') : !detail && !useDirectionalIdle && left;
         this.ksyusha.setFlipX(walk?.flipX ?? flipPose);
         this.ksyusha.setOrigin(0.5, key.startsWith('ksyusha_full_') ? FULL_POSE_ORIGIN_Y : 1);
@@ -1450,6 +1480,8 @@ export class LevelScene extends Scene
         k.setDepth(this.pos.y);
         if (this.walk && this.pose === 'idle' && this.walkDirections.has(this.moveDir)) {
             this.syncWalkFrames(this.walk);
+        } else if (this.hasWalkFrames) {
+            this.syncIdleTurn(delta);
         }
         if (this.puppet) {
             this.puppet.setPosition(this.pos.x, this.pos.y);
@@ -1476,6 +1508,27 @@ export class LevelScene extends Scene
         if (this.ksyusha.texture.key !== texture) this.ksyusha.setTexture(texture, frame);
         else if (frame !== undefined && Number(this.ksyusha.frame.name) !== frame) this.ksyusha.setFrame(frame);
         this.ksyusha.setFlipX(direction === 'l');
+    }
+
+    private syncIdleTurn (delta: number): void
+    {
+        if (this.walk || this.pose !== 'idle' || this.moveDir !== 'd' || this.restingThreeQuarter
+            || this.isBusy || !this.anims.exists(KSYUSHA_POSE_ANIMS.idle)) return;
+        this.idleElapsed += delta;
+        const time = this.idleElapsed - IDLE_TURN_DELAY_MS;
+        if (time < 0) return;
+        const frame = Math.floor(time / IDLE_TURN_FRAME_MS);
+        if (frame >= IDLE_TURN_COUNT || !this.textures.exists(IDLE_TURN_TEXTURE)) {
+            this.restingThreeQuarter = true;
+            this.applyTexture();
+            return;
+        }
+        const k = this.ksyusha;
+        if (k.texture.key !== IDLE_TURN_TEXTURE) {
+            k.setTexture(IDLE_TURN_TEXTURE, frame).setFlipX(this.facing === 'dl');
+        } else if (Number(k.frame.name) !== frame) {
+            k.setFrame(frame);
+        }
     }
 
     private resetIdle ()

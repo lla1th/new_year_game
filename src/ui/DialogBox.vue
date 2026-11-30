@@ -46,6 +46,8 @@ watch(() => [q.job, q.index] as const, () => {
     now.value = startedAt.value;
     revealed.value = false;
     uiState.dialogActive = q.active;
+    const activeLine = q.line;
+    bus.emit('dialog:line', activeLine ? { speaker: activeLine.speaker, textKey: activeLine.key } : null);
     if (q.active && !raf) raf = requestAnimationFrame(tick);
     if (!q.active && raf) { cancelAnimationFrame(raf); raf = 0; }
 });
@@ -89,6 +91,7 @@ onUnmounted(() => {
     window.removeEventListener('keydown', onKey);
     if (raf) cancelAnimationFrame(raf);
     uiState.dialogActive = false;
+    bus.emit('dialog:line', null);
 });
 
 /** Shows a single line not requested by Phaser (e.g. inspecting an inventory item). */

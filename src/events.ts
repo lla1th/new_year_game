@@ -5,6 +5,7 @@ export type GameEvents = {
     'say:done': void;
     'dialog:start': { dialogId: string };
     'dialog:end': { dialogId: string };
+    'dialog:line': { speaker: SpeakerId; textKey: string } | null;
     'item:drop': { itemId: ItemId; x: number; y: number };     // game coordinates 1920×1080
     'item:combine': { a: ItemId; b: ItemId };
     'hint:request': void;
