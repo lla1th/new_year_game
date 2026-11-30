@@ -62,3 +62,12 @@ test('cruising interpolates the second half of each step drawing, including the 
     expect(walkFrameForSpeed(WALK_STEP_PX * 2 - 1, 300, 300)).toEqual({ kind: 'inbetween', frame: 15 });
     expect(walkFrameForSpeed(WALK_STEP_PX * 2, 300, 300)).toEqual({ kind: 'step', frame: 0 });
 });
+
+test('a shorter trot uses the same blends with a shorter distance per step', () => {
+    const step = 64;
+    expect(walkFrameForSpeed(step, 0, 300, step)).toEqual({ kind: 'idle' });
+    expect(walkFrameForSpeed(step, 120, 300, step)).toEqual({ kind: 'transition', frame: 24 });
+    expect(walkFrameForSpeed(step, 360, 300, step)).toEqual({ kind: 'step', frame: 8 });
+    expect(walkFrameForSpeed(step * 2 - 1, 300, 300, step)).toEqual({ kind: 'inbetween', frame: 15 });
+    expect(walkFrameForSpeed(step * 2, 300, 300, step)).toEqual({ kind: 'step', frame: 0 });
+});

@@ -79,6 +79,13 @@ const PHONE_DURATION_MS = 4000;
 const PHONE_INTERVAL_MS = 20000;
 const HIGHLIGHT_MS = 2000;
 const SPITZ_FOLLOW_DIST = 80;
+const SPITZ_SPEED = WALK_SPEED + 60;
+const SPITZ_STEP_PX = 64;
+const SPITZ_IDLE = 'spitz_idle_wag';
+const SPITZ_ORIGIN_Y = 184 / 192;
+const SPITZ_WALK = { step: 'spitz_trot', inbetween: 'spitz_trot_inbetween', transition: 'spitz_trot_transition' };
+const SPITZ_ACTIONS = { bark: 'spitz_bark_once', sneeze: 'spitz_sneeze_once', crawlOut: 'spitz_crawl_out_once' };
+const SPITZ_ACTION_KEYS = new Set(Object.values(SPITZ_ACTIONS));
 const KSYUSHA_W = 90;
 const KSYUSHA_H = 360;
 const SPITZ_W = 120;
@@ -97,6 +104,7 @@ const CAPTION_DEPTH = 950_000;
 const DEBUG_DEPTH = 1_000_000;
 
 type Pose = 'idle' | 'use' | 'talk' | 'hihik';
+type SpitzAction = keyof typeof SPITZ_ACTIONS;
 const POSES: readonly Pose[] = ['idle', 'use', 'talk', 'hihik'];
 type WalkTurn = { phase: number; speed: number; direction: MoveDir };
 type Walk = {
@@ -150,6 +158,9 @@ export class LevelScene extends Scene
     private idleDetailKey: string | undefined;
     private trail: Vec2[] = [];
     private spitzMoving = false;
+    private spitzSpeed = 0;
+    private spitzPhase = SPITZ_STEP_PX / 2;
+    private hasSpitzFrames = false;
     private ksyushaShadow: GameObjects.Ellipse;
     private spitzShadow: GameObjects.Ellipse | null = null;
 
@@ -259,6 +270,9 @@ export class LevelScene extends Scene
     /** A standalone spitz for cutscenes or for the follower. */
     createSpitzSprite (p: Vec2): GameObjects.Sprite
     {
+        if (this.hasSpitzFrames) {
+            return this.add.sprite(p.x, p.y, 'spitz_idle', 0).setOrigin(0.5, SPITZ_ORIGIN_Y).play(SPITZ_IDLE);
+        }
         const idle = `spitz_${this.charStyle()}_idle`;
         const texture = animOwner(idle)?.key ?? ensureTexture(this, idle, SPITZ_W, SPITZ_H, characterName('spitz'));
         const sprite = this.add.sprite(p.x, p.y, texture).setOrigin(0.5, 1);
@@ -266,6 +280,36 @@ export class LevelScene extends Scene
         sprite.setScale(this.spriteScale(idle));
         this.attachPuppet(sprite, 'spitz', 'spitz', () => this.spitzMoving);
         return sprite;
+    }
+
+    hasSpitzAction (action: SpitzAction): boolean
+    {
+        return this.hasSpitzFrames && this.anims.exists(SPITZ_ACTIONS[action]);
+    }
+
+    playSpitzAction (sprite: GameObjects.Sprite, action: SpitzAction): Promise<void>
+    {
+        if (!sprite.active || !this.hasSpitzAction(action) || this.spitzActing(sprite)) return Promise.resolve();
+        const key = SPITZ_ACTIONS[action];
+        if (sprite === this.spitz) this.spitzSpeed = 0;
+        return new Promise(resolve => {
+            const event = `animationcomplete-${key}`;
+            const destroyed = () => { sprite.off(event, complete); resolve(); };
+            const complete = () => {
+                sprite.off('destroy', destroyed);
+                showVisual(sprite, SPITZ_IDLE);
+                resolve();
+            };
+            sprite.once(event, complete);
+            sprite.once('destroy', destroyed);
+            sprite.play(key);
+        });
+    }
+
+    private spitzActing (sprite: GameObjects.Sprite): boolean
+    {
+        const key = sprite.anims.currentAnim?.key;
+        return sprite.anims.isPlaying && key !== undefined && SPITZ_ACTION_KEYS.has(key);
     }
 
     /**
@@ -304,6 +348,8 @@ export class LevelScene extends Scene
             this.spitzMoving = false;
         }
         this.spitz.setVisible(true).setPosition(p.x, p.y).setDepth(p.y);
+        this.spitzSpeed = 0;
+        this.spitzPhase = SPITZ_STEP_PX / 2;
         this.trail = [{ x: p.x, y: p.y }, { ...this.pos }];
         return this.spitz;
     }
@@ -691,6 +737,11 @@ export class LevelScene extends Scene
             }
         }
         this.hasWalkFrames = this.walkDirections.size > 0;
+        this.hasSpitzFrames = this.anims.get(SPITZ_IDLE)?.frames.length === 8
+            && Object.values(SPITZ_WALK).every(key => this.textures.exists(key))
+            && this.textures.get(SPITZ_WALK.step).has(String(WALK_FRAME_COUNT - 1))
+            && this.textures.get(SPITZ_WALK.inbetween).has(String(WALK_FRAME_COUNT - 1))
+            && this.textures.get(SPITZ_WALK.transition).has(String(WALK_TRANSITION_FRAMES - 1));
         if (!this.hasWalkFrames) {
             for (const up of [false, true]) {
                 for (const pose of POSES) ensureTexture(this, this.ksyushaKey(up, pose), KSYUSHA_W, KSYUSHA_H, characterName('ksyusha'));
@@ -1075,6 +1126,7 @@ export class LevelScene extends Scene
         }
         const npc = [...this.followers.values()].find(f => f.name === speaker)?.view;
         npc?.setTalking(true);
+        if (speaker === 'spitz' && this.spitz?.visible) void this.playSpitzAction(this.spitz, 'bark');
         return this.talk(done => bus.on('say:done', done), () => bus.emit('say', { speaker, textKey: key, mood }))
             .then(() => {
                 npc?.setTalking(false);
@@ -1346,11 +1398,23 @@ export class LevelScene extends Scene
         return walkAnimChoices(`ksyusha_${this.charStyle()}`, this.facing, this.moveDir).find(c => this.anims.exists(c.key));
     }
 
-    /** Spitz: `spitz_<style>_walk` while he follows (if there is such an animation), else `spitz_<style>_idle`. */
     private applySpitzVisual (moving: boolean)
     {
         const sp = this.spitz;
-        if (!sp || this.spitzMoving === moving) return;
+        if (!sp) return;
+        if (this.hasSpitzFrames) {
+            const view = walkFrameForSpeed(this.spitzPhase, this.spitzSpeed, WALK_SPEED, SPITZ_STEP_PX);
+            if (view.kind === 'idle') {
+                showVisual(sp, SPITZ_IDLE);
+            } else {
+                const key = SPITZ_WALK[view.kind];
+                if (sp.anims.isPlaying) sp.anims.stop();
+                if (sp.texture.key !== key) sp.setTexture(key, view.frame);
+                else if (Number(sp.frame.name) !== view.frame) sp.setFrame(view.frame);
+            }
+            return;
+        }
+        if (this.spitzMoving === moving) return;
         this.spitzMoving = moving;
         const st = this.charStyle();
         const key = (moving ? firstAnimated(this, [`spitz_${st}_walk`]) : undefined) ?? `spitz_${st}_idle`;
@@ -1475,7 +1539,7 @@ export class LevelScene extends Scene
     private updateSpitz (delta: number)
     {
         const sp = this.spitz;
-        if (!sp || !sp.visible || this.trail.length === 0 || this.tweens.isTweening(sp)) return;
+        if (!sp || !sp.visible || this.trail.length === 0 || this.tweens.isTweening(sp) || this.spitzActing(sp)) return;
         let remaining = SPITZ_FOLLOW_DIST;
         let target = this.trail[0];
         for (let i = this.trail.length - 1; i > 0; i--) {
@@ -1490,18 +1554,31 @@ export class LevelScene extends Scene
             }
             remaining -= d;
         }
-        if (remaining > 0) {
-            // trail shorter than the follow distance: do not move closer than it
-            if (distance({ x: sp.x, y: sp.y }, this.pos) <= SPITZ_FOLLOW_DIST) { this.applySpitzVisual(false); return; }
+        // With a short trail, stop as soon as the companion is close enough.
+        const gap = remaining > 0 && distance(sp, this.pos) <= SPITZ_FOLLOW_DIST ? 0 : distance(sp, target);
+        if (gap <= 0.5) {
+            this.spitzSpeed = 0;
+            this.spitzPhase = SPITZ_STEP_PX / 2;
+            this.applySpitzVisual(false);
+            return;
         }
-        const gap = distance(sp, target);
-        this.applySpitzVisual(gap > 0.5);
-        if (gap <= 0.5) return;
-        const step = Math.min(1, ((WALK_SPEED + 60) * delta / 1000) / gap);
+        const dx = target.x - sp.x;
+        const flip = Math.abs(dx) > 1 ? dx < 0 : sp.flipX;
+        if (this.hasSpitzFrames && flip !== sp.flipX && this.spitzSpeed > 0) {
+            this.spitzSpeed = Math.max(0, this.spitzSpeed - SPITZ_SPEED * delta / TURN_SETTLE_MS);
+            this.applySpitzVisual(false);
+            return;
+        }
+        const motion = this.hasSpitzFrames
+            ? advanceWalk(this.spitzSpeed, gap, delta, SPITZ_SPEED)
+            : { speed: SPITZ_SPEED, pixels: Math.min(gap, SPITZ_SPEED * delta / 1000) };
+        const step = motion.pixels / gap;
         const x = sp.x + (target.x - sp.x) * step;
         const y = sp.y + (target.y - sp.y) * step;
-        if (Math.abs(target.x - sp.x) > 1) sp.setFlipX(target.x < sp.x);
-        sp.setPosition(x, y).setDepth(y);
+        this.spitzSpeed = motion.speed;
+        this.spitzPhase += motion.pixels;
+        sp.setPosition(x, y).setDepth(y).setFlipX(flip);
+        this.applySpitzVisual(true);
     }
 
     // --- drawing ------------------------------------------------------------

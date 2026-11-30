@@ -18,7 +18,7 @@ export const HOME: LevelScript = {
                     onUse: [{ say: 'ksyusha', key: 'home.sofa.use' }],
                     onItem: {
                         ITEM_TANGERINE: [
-                            { sfx: 'sfx_spitz_sneeze' },
+                            { anim: 'spitz_sneeze' },
                             { say: 'spitz', key: 'home.sofa.tangerine.spitz' },
                             { removeItem: 'ITEM_TANGERINE' },
                             { say: 'ksyusha', key: 'home.sofa.tangerine.eat' },

@@ -7,8 +7,7 @@ export const WALK_STEP_PX = 112;
 export const WALK_FRAME_COUNT = 16;
 const WALK_TRANSITION_TIERS = 4;
 export const WALK_TRANSITION_FRAMES = WALK_FRAME_COUNT * WALK_TRANSITION_TIERS;
-const CYCLE_PX = WALK_STEP_PX * 2;
-export const WALK_START_PHASE = CYCLE_PX / 4;
+export const WALK_START_PHASE = WALK_STEP_PX / 2;
 
 /** Ease into walking, brake in time, and never pass the end of the path. */
 export function advanceWalk(speed: number, remaining: number, dtMs: number, speedLimit: number): { speed: number; pixels: number } {
@@ -22,19 +21,24 @@ export function advanceWalk(speed: number, remaining: number, dtMs: number, spee
 
 /** The frame and heel contacts use the same distance reference. */
 export function walkFrame(distance: number): number {
-    return Math.floor((distance % CYCLE_PX) * WALK_FRAME_COUNT / CYCLE_PX);
+    return Math.floor(framePosition(distance, WALK_STEP_PX));
+}
+
+function framePosition(distance: number, stepPx: number): number {
+    const cycle = stepPx * 2;
+    return (distance % cycle) * WALK_FRAME_COUNT / cycle;
 }
 
 type WalkFrame = { kind: 'idle' } | { kind: 'step' | 'inbetween' | 'transition'; frame: number };
 
 /** The stride opens with speed and closes into the same standing drawing, at any step phase. */
-export function walkFrameForSpeed(phase: number, speed: number, speedLimit: number): WalkFrame {
+export function walkFrameForSpeed(phase: number, speed: number, speedLimit: number, stepPx = WALK_STEP_PX): WalkFrame {
     const tier = Math.min(WALK_TRANSITION_TIERS + 1, Math.round(speed / speedLimit * (WALK_TRANSITION_TIERS + 1)));
     if (tier <= 0) return { kind: 'idle' };
-    const frame = walkFrame(phase);
+    const position = framePosition(phase, stepPx);
+    const frame = Math.floor(position);
     if (tier <= WALK_TRANSITION_TIERS) return { kind: 'transition', frame: (tier - 1) * WALK_FRAME_COUNT + frame };
-    const fractionalFrame = (phase % CYCLE_PX) * WALK_FRAME_COUNT / CYCLE_PX - frame;
-    return { kind: fractionalFrame < 0.5 ? 'step' : 'inbetween', frame };
+    return { kind: position - frame < 0.5 ? 'step' : 'inbetween', frame };
 }
 
 export function crossedHeelContact(before: number, after: number): boolean {
