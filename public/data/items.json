@@ -44,11 +44,6 @@
   "nameKey": "item.ITEM_SLEIGH_KEY.name",
   "inspectKey": "item.ITEM_SLEIGH_KEY.inspect"
  },
- "ITEM_WHEEL": {
-  "icon": "img/items/ITEM_WHEEL.png",
-  "nameKey": "item.ITEM_WHEEL.name",
-  "inspectKey": "item.ITEM_WHEEL.inspect"
- },
  "ITEM_VALVE": {
   "icon": "img/items/ITEM_VALVE.png",
   "nameKey": "item.ITEM_VALVE.name",

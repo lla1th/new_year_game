@@ -40,3 +40,17 @@ test('неизвестный район в сохранении → null', () =>
   const d = { ...s.toSaveData(new Date(0)), levelId: 'L03' };
   expect(loadGame(memStorage({ 'onye-save-v1': JSON.stringify(d) }))).toBeNull();
 });
+
+test('старое сохранение: ITEM_WHEEL → ITEM_SLEIGH_KEY, удалённые флаги и неизвестные предметы отбрасываются', () => {
+  const s = new GameStateModel();
+  const d = { ...s.toSaveData(new Date(0)), inventory: ['ITEM_WHEEL', 'ITEM_OLD_THING'], flags: { SLEIGH_MOVED: true, FAIR_SPARE_BULB_TAKEN: true } };
+  const loaded = loadGame(memStorage({ 'onye-save-v1': JSON.stringify(d) }));
+  expect(loaded).not.toBeNull();
+  expect(loaded!.inventory).toEqual(['ITEM_SLEIGH_KEY']);
+  expect(loaded!.flags).toEqual({ SLEIGH_MOVED: true });
+});
+test('старое сохранение: ITEM_WHEEL при уже имеющемся ключе не дублируется', () => {
+  const s = new GameStateModel();
+  const d = { ...s.toSaveData(new Date(0)), inventory: ['ITEM_SLEIGH_KEY', 'ITEM_WHEEL'] };
+  expect(loadGame(memStorage({ 'onye-save-v1': JSON.stringify(d) }))!.inventory).toEqual(['ITEM_SLEIGH_KEY']);
+});

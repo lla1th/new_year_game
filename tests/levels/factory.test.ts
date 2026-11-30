@@ -5,22 +5,21 @@ import { SQUARE } from '../../src/game/levels/SQUARE';
 import { parseTiledMap } from '../../src/game/map/parseTiledMap';
 import { isFrozen } from '../../src/game/systems/frozen';
 
-test('сани: ключ от саней открывает переулок и даёт руль', async () => {
+test('сани: ключ от саней открывает переулок и остаётся у Ксюши', async () => {
   const h = harness(SQUARE); await h.enter();
   h.state.addItem('ITEM_SLEIGH_KEY');
   await h.click('to_factory');
   expect(h.log.some(l => l.startsWith('goto:FACTORY'))).toBe(false);
   await h.use('to_factory', 'ITEM_SLEIGH_KEY');
   expect(h.state.hasFlag('SLEIGH_MOVED')).toBe(true);
-  expect(h.state.hasItem('ITEM_SLEIGH_KEY')).toBe(false);
-  expect(h.state.hasItem('ITEM_WHEEL')).toBe(true);
+  expect(h.state.hasItem('ITEM_SLEIGH_KEY')).toBe(true);
   await h.click('to_factory');
   expect(h.log).toContain('goto:FACTORY:');
 });
 
 function inHall() {
   const h = harness(FACTORY);
-  h.state.addItem('ITEM_COCOA'); h.state.addItem('ITEM_WHEEL'); h.state.setFlag('SLEIGH_MOVED');
+  h.state.addItem('ITEM_COCOA'); h.state.addItem('ITEM_SLEIGH_KEY'); h.state.setFlag('SLEIGH_MOVED');
   return h;
 }
 
@@ -31,16 +30,16 @@ test('акт 3 целиком: Пряня, Кондитер, вентиль, с�
   await h.click('to_storage');                                   // склад заперт
   expect(h.log.some(l => l === 'goto:FACTORY:storage')).toBe(false);
 
-  await h.use('konditer', 'ITEM_WHEEL');                         // пока не знает про Пряню — руль не берёт
-  expect(h.state.hasItem('ITEM_WHEEL')).toBe(true);
+  await h.use('konditer', 'ITEM_SLEIGH_KEY');                         // пока не знает про Пряню — ключ не берёт
+  expect(h.state.hasItem('ITEM_SLEIGH_KEY')).toBe(true);
   await h.click('pryanya');
   expect(h.state.hasFlag('FACTORY_PRYANYA_HEARD')).toBe(true);
-  await h.use('pryanya', 'ITEM_WHEEL');                          // напрямую Пряне — вежливый отказ
-  expect(h.state.hasItem('ITEM_WHEEL')).toBe(true);
+  await h.use('pryanya', 'ITEM_SLEIGH_KEY');                          // напрямую Пряне — вежливый отказ
+  expect(h.state.hasItem('ITEM_SLEIGH_KEY')).toBe(true);
   expect(h.state.hasFlag('FACTORY_RECONCILED')).toBe(false);
 
-  await h.use('konditer', 'ITEM_WHEEL');
-  expect(h.state.hasItem('ITEM_WHEEL')).toBe(false);
+  await h.use('konditer', 'ITEM_SLEIGH_KEY');
+  expect(h.state.hasItem('ITEM_SLEIGH_KEY')).toBe(false);   // подарок Пряне через Кондитера: ключа больше нет
   expect(h.state.hasFlag('FACTORY_RECONCILED')).toBe(true);
   expect(h.state.hasItem('ITEM_VALVE')).toBe(true);
   expect(h.state.hasItem('ITEM_STORAGE_KEY')).toBe(true);

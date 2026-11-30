@@ -67,7 +67,7 @@ export const SQUARE: LevelScript = {
                 {
                     hotspot: 'to_factory',
                     onUse: [{ say: 'ksyusha', key: 'square.to_factory.locked' }],
-                    onItem: { ITEM_SLEIGH_KEY: [{ removeItem: 'ITEM_SLEIGH_KEY' }, { sfx: 'sfx_ice_slide' }, { setFlag: 'SLEIGH_MOVED' }, { say: 'ksyusha', key: 'square.sleigh.moved' }, { giveItem: 'ITEM_WHEEL' }, { checkpoint: true }] },
+                    onItem: { ITEM_SLEIGH_KEY: [{ sfx: 'sfx_ice_slide' }, { setFlag: 'SLEIGH_MOVED' }, { say: 'ksyusha', key: 'square.sleigh.moved' }, { checkpoint: true }] },
                 },
                 { hotspot: 'gate', when: 'GATES_OPEN', onUse: [{ goto: { level: 'FOREST' } }] },
                 { hotspot: 'gate', when: 'DEDUCED', onUse: [{ ifFlag: 'SQUARE_STAR_LIT', then: GATE_SCENE, else: [{ say: 'ksyusha', key: 'square.gate.need_star' }] }] },

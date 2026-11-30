@@ -2,7 +2,6 @@ import type { LevelScript, Step } from '../script/types';
 
 /** Свет вернулся: на вход ярмарки, огни, Ника оттаивает и даёт какао и ключ от саней (`docs/QUESTS.md` 2.6–2.7). */
 const LIGHTS_ON: Step[] = [
-    { giveClue: 'CLUE_FUR' },
     { sfx: 'sfx_garland_on' },
     { goto: { level: 'FAIR', screen: 'entrance' } },
     { setFlag: 'FAIR_LIT' },
@@ -41,7 +40,7 @@ export const FAIR: LevelScript = {
                 {
                     hotspot: 'shed', unless: 'FAIR_SHED_DUG',
                     onUse: [{ say: 'ksyusha', key: 'fair.shed.blocked' }],
-                    onItem: { ITEM_SHOVEL: [{ removeItem: 'ITEM_SHOVEL' }, { sfx: 'sfx_step_snow' }, { setFlag: 'FAIR_SHED_DUG' }, { say: 'ksyusha', key: 'fair.shed.dug' }] },
+                    onItem: { ITEM_SHOVEL: [{ removeItem: 'ITEM_SHOVEL' }, { sfx: 'sfx_step_snow' }, { setFlag: 'FAIR_SHED_DUG' }, { setFlag: 'FAIR_DRIFT_BULB' }, { giveItem: 'ITEM_BULB' }, { say: 'ksyusha', key: 'fair.shed.dug' }] },
                 },
                 { hotspot: 'shed', onInspect: [{ say: 'ksyusha', key: 'fair.shed.open' }] },
                 { hotspot: 'generator', unless: 'FAIR_SHED_DUG', onInspect: [{ say: 'ksyusha', key: 'fair.shed.blocked' }], onUse: [{ say: 'ksyusha', key: 'fair.shed.blocked' }] },
@@ -65,12 +64,15 @@ export const FAIR: LevelScript = {
                         }],
                     },
                 },
-                { hotspot: 'lever', onUse: [{ giveClue: 'CLUE_FUR' }, { say: 'ksyusha', key: 'fair.lever.fur' }] },
                 {
-                    hotspot: 'chest', unless: 'FAIR_SPARE_BULB_TAKEN',
-                    onUse: [{ giveClue: 'CLUE_COSTUME_TAG' }, { say: 'ksyusha', key: 'fair.chest.tag' }, { setFlag: 'FAIR_SPARE_BULB_TAKEN' }, { giveItem: 'ITEM_BULB' }],
+                    hotspot: 'lever',
+                    onUse: [{ say: 'ksyusha', key: 'fair.lever.plain' }],
+                    onItem: { ITEM_LOUPE: [{ giveClue: 'CLUE_FUR' }, { say: 'ksyusha', key: 'fair.lever.fur' }] },
                 },
-                { hotspot: 'chest', onUse: [{ say: 'ksyusha', key: 'fair.chest.empty' }] },
+                {
+                    hotspot: 'chest',
+                    onUse: [{ ifClue: 'CLUE_COSTUME_TAG', then: [{ say: 'ksyusha', key: 'fair.chest.empty' }], else: [{ giveClue: 'CLUE_COSTUME_TAG' }, { say: 'ksyusha', key: 'fair.chest.tag' }] }],
+                },
                 { hotspot: 'hook', unless: 'FAIR_HOOK_TAKEN', onUse: [{ setFlag: 'FAIR_HOOK_TAKEN' }, { giveItem: 'ITEM_HOOK' }, { say: 'ksyusha', key: 'fair.hook.take' }] },
                 { hotspot: 'hook', onUse: [{ say: 'ksyusha', key: 'fair.hook.gone' }] },
                 { hotspot: 'to_entrance', onUse: [{ goto: { level: 'FAIR', screen: 'entrance' } }] },

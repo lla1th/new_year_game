@@ -28,7 +28,7 @@ test('ярмарка и фабрика руками: лампочки, пров�
     await startNewGame(game);
     await page.evaluate(() => (window as unknown as { __levelScene: { runScript(s: unknown[]): Promise<void> } }).__levelScene.runScript([
         { setFlag: 'HOME_SPITZ_FREED' }, { setFlag: 'HOME_NAME_CHOSEN' }, { setFlag: 'HOME_LEFT' }, { setFlag: 'CHAPEL_BRIEFED' },
-        { setFlag: 'SQUARE_REACHED' }, { goto: { level: 'SQUARE' } },
+        { setFlag: 'SQUARE_REACHED' }, { giveItem: 'ITEM_LOUPE' }, { goto: { level: 'SQUARE' } },
     ]));
     await game.waitLevel('SQUARE');
 
@@ -40,10 +40,10 @@ test('ярмарка и фабрика руками: лампочки, пров�
     await game.waitLevel('FAIR', 'entrance');
     await game.act(() => game.click(1750, 520));
     await game.waitLevel('FAIR', 'backyard');
-    await game.act(async () => game.drag(await game.slot('ITEM_SHOVEL'), 300, 350));  // сугроб у сарая
-    await game.act(() => game.click(1020, 630));                                      // сундук → У2, лампочка
+    await game.act(async () => game.drag(await game.slot('ITEM_SHOVEL'), 300, 350));  // сугроб у сарая → лампочка
+    await game.act(() => game.click(1020, 630));                                      // сундук → У2
     await game.act(() => game.click(1205, 520));                                      // крюк
-    await game.act(() => game.click(620, 540));                                       // рубильник → У1
+    await game.act(async () => game.drag(await game.slot('ITEM_LOUPE'), 620, 540));  // лупа на рубильник → У1
     await game.act(() => game.click(1840, 850));
     await game.waitLevel('FAIR', 'entrance');
     await game.act(async () => game.drag(await game.slot('ITEM_HOOK'), 820, 720));    // Блеск → лампочка
@@ -63,12 +63,12 @@ test('ярмарка и фабрика руками: лампочки, пров�
     // Акт 3: сани → фабрика.
     await game.act(() => game.click(210, 910));
     await game.waitLevel('SQUARE');
-    await game.act(async () => game.drag(await game.slot('ITEM_SLEIGH_KEY'), 665, 615));   // сани → руль
-    expect(await game.inv()).toContain('ITEM_WHEEL');
+    await game.act(async () => game.drag(await game.slot('ITEM_SLEIGH_KEY'), 665, 615));   // сани отъехали, ключ остался
+    expect(await game.inv()).toContain('ITEM_SLEIGH_KEY');
     await game.act(() => game.click(665, 615));
     await game.waitLevel('FACTORY', 'hall');
     await game.act(() => game.click(1480, 720));                                      // Пряня бастует
-    await game.act(async () => game.drag(await game.slot('ITEM_WHEEL'), 645, 680));   // руль Кондитеру → мир
+    await game.act(async () => game.drag(await game.slot('ITEM_SLEIGH_KEY'), 645, 680));   // ключ саней Кондитеру → мир
     expect(await game.inv()).toEqual(expect.arrayContaining(['ITEM_VALVE', 'ITEM_STORAGE_KEY']));
     await game.act(async () => game.drag(await game.slot('ITEM_VALVE'), 1260, 330));  // вентиль на бак
     await game.act(() => game.click(55, 850));                                        // склад (ключ)

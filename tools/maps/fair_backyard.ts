@@ -17,6 +17,7 @@ const spec: MapSpec = {
   sprites: [
     { name: 'generator', texture: 'anim_generator', pos: { x: 430, y: 760 }, depthY: 760, scale: 0.9, showIf: 'FAIR_SHED_DUG' },
     { name: 'lever', texture: 'prop_lever_down', pos: { x: 620, y: 600 }, depthY: 600, scale: 0.9, showIf: 'FAIR_SHED_DUG', hideIf: 'FAIR_LIT' },
+    { name: 'shovel_in_drift', texture: 'prop_shovel_in_drift', pos: { x: 300, y: 900 }, depthY: 900, showIf: 'FAIR_SHED_DUG' },
     { name: 'lever_up', texture: 'prop_lever_up', pos: { x: 620, y: 600 }, depthY: 600, scale: 0.9, showIf: 'FAIR_LIT' },
   ],
 };

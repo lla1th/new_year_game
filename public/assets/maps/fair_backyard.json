@@ -581,6 +581,35 @@
         },
         {
           "id": 13,
+          "name": "shovel_in_drift",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 300,
+          "y": 900,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 900,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_shovel_in_drift",
+              "type": "string"
+            },
+            {
+              "name": "showIf",
+              "value": "FAIR_SHED_DUG",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 14,
           "name": "lever_up",
           "type": "",
           "rotation": 0,
@@ -617,5 +646,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 14
+  "nextobjectid": 15
 }

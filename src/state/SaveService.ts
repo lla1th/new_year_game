@@ -58,10 +58,34 @@ export function saveGame(d: SaveData, storage: Storage | undefined = defaultStor
     write(storage, SAVE_KEY, d);
 }
 
+/**
+ * Миграция сохранений внутри версии 3: убранные предметы и флаги отбрасываются (иначе вся запись признана битой),
+ * руль от саней превращается в ключ от саней.
+ */
+function migrate(v: unknown): unknown {
+    if (!isRecord(v) || v.version !== 3) return v;
+    const out: Record<string, unknown> = { ...v };
+    if (Array.isArray(v.inventory)) {
+        const inv: unknown[] = [];
+        for (const i of v.inventory) {
+            const item = i === 'ITEM_WHEEL' ? 'ITEM_SLEIGH_KEY' : i;
+            if (!(ALL_ITEM_IDS as readonly unknown[]).includes(item)) continue;
+            if (i === 'ITEM_WHEEL' && inv.includes(item)) continue;   // ключ уже есть
+            inv.push(item);
+        }
+        out.inventory = inv;
+    }
+    if (isRecord(v.flags)) {
+        out.flags = Object.fromEntries(Object.entries(v.flags).filter(([k]) => (FLAG_IDS as readonly string[]).includes(k)));
+    }
+    return out;
+}
+
 /** null: no save, corrupted, or version !== 3 (сохранения v1 отбрасываются: игра пересобрана в районы). */
 export function loadGame(storage: Storage | undefined = defaultStorage()): SaveData | null {
     const v = read(storage, SAVE_KEY);
-    return isSaveData(v) ? v : null;
+    const m = migrate(v);
+    return isSaveData(m) ? m : null;
 }
 
 export function clearSave(storage: Storage | undefined = defaultStorage()): void {

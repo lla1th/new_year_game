@@ -34,27 +34,27 @@ export const FACTORY: LevelScript = {
                         { ifSpitzName: 1, then: [{ say: 'pryanya', key: 'factory.pryanya.namesake' }] },
                         { setFlag: 'FACTORY_PRYANYA_HEARD' },
                     ],
-                    onItem: { ITEM_WHEEL: [{ say: 'pryanya', key: 'factory.pryanya.wheel' }] },
+                    onItem: { ITEM_SLEIGH_KEY: [{ say: 'pryanya', key: 'factory.pryanya.key' }] },
                 },
                 {
                     hotspot: 'pryanya', unless: 'FACTORY_RECONCILED',
                     onUse: [{ say: 'pryanya', key: 'factory.pryanya.again' }],
-                    onItem: { ITEM_WHEEL: [{ say: 'pryanya', key: 'factory.pryanya.wheel' }] },
+                    onItem: { ITEM_SLEIGH_KEY: [{ say: 'pryanya', key: 'factory.pryanya.key' }] },
                 },
                 { hotspot: 'pryanya', onUse: [{ say: 'pryanya', key: 'factory.pryanya.happy' }] },
 
-                // Кондитер: занят → узнаёт про Пряню → руль-подарок, мир, вентиль и ключ от склада.
+                // Кондитер: занят → узнаёт про Пряню → подарок Пряне — поездка на санях, мир, вентиль и ключ от склада.
                 {
                     hotspot: 'konditer', unless: 'FACTORY_PRYANYA_HEARD',
                     onUse: [{ say: 'konditer', key: 'factory.konditer.busy' }],
-                    onItem: { ITEM_WHEEL: [{ say: 'konditer', key: 'factory.konditer.wheel_busy' }] },
+                    onItem: { ITEM_SLEIGH_KEY: [{ say: 'konditer', key: 'factory.konditer.key_busy' }] },
                 },
                 {
                     hotspot: 'konditer', unless: 'FACTORY_RECONCILED',
                     onUse: [{ dialog: 'factory_konditer_notice' }],
                     onItem: {
-                        ITEM_WHEEL: [
-                            { removeItem: 'ITEM_WHEEL' }, { dialog: 'factory_reconcile' }, { setFlag: 'FACTORY_RECONCILED' },
+                        ITEM_SLEIGH_KEY: [
+                            { removeItem: 'ITEM_SLEIGH_KEY' }, { dialog: 'factory_reconcile' }, { setFlag: 'FACTORY_RECONCILED' },
                             { giveItem: 'ITEM_VALVE' }, { giveItem: 'ITEM_STORAGE_KEY' }, { checkpoint: true },
                         ],
                     },
