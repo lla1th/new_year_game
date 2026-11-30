@@ -1,5 +1,6 @@
 # ART BIBLE — рисовка и задание на графику для ChatGPT
 
+> Версия 2.6 (30.11.2026): куклы отменены полностью, все персонажи — листы кадров; панорамы; задачи T22–T24.
 > Версия 2.5 (29.11.2026). Заменяет `docs/archive/ART_BIBLE.md` и `docs/archive/ASSET_REQUIREMENTS.md`.
 > Статусы: **[APPROVED]** — решил автор; **[PROPOSED]** — предложение Claude.
 > Картинки делает ChatGPT по этому файлу [APPROVED]. Анимирует **код игры** (§3, §4) [PROPOSED].
@@ -10,7 +11,8 @@
 ## Часть 0. Инструкция для ChatGPT — строгий порядок работы (прочитай первой)
 
 **Роль.** Ты — художник браузерной point-and-click игры «Операция: Новый год» (подарок на Новый год).
-**Цель.** Нарисовать всю графику игры в **одном стиле**, по задачам **T01–T16** (часть 5), **ровно по этой спецификации**.
+**Цель.** Нарисовать всю графику игры в **одном стиле**, по задачам части 5, **ровно по этой спецификации**.
+**Сейчас (30.11):** задачи **T22 → T23 → T24** (T01–T21 уже сделаны).
 
 ### 0.1 Обязательные эталоны
 - **ЭТАЛОНЫ СТИЛЯ (главные)** — скриншоты квестов в `docs/refs/`: `PREVIEW_SCREENSHOT7_493907.png`, `images.jpg`
@@ -25,7 +27,7 @@
   утверждённый лист персонажа главнее `ksyusha_style_ref.png`.
 
 ### 0.2 План работы (строго)
-1. Задачи выполняются **только по порядку**: T01 → T02 → … → T16. Ничего не пропускай, не меняй порядок, не делай
+1. Задачи выполняются **только по порядку** (сейчас T22 → T23 → T24). Ничего не пропускай, не меняй порядок, не делай
    несколько задач сразу.
 2. Внутри задачи рисуй **по одной картинке**. Промпт каждой картинки = набор **[CHAR]** или **[BG]** (§1.3–1.4) + текст задачи.
 3. После каждой картинки пройди **самопроверку** (§0.3). Хоть один пункт не выполнен → переделай, прежде чем идти дальше.
@@ -234,6 +236,7 @@ top-down view, important details in the bottom 15% of the image, blocking the wa
 | Тип | Размер | Формат | Правило |
 |---|---|---|---|
 | Фон, слой переднего плана | 1920×1080 | PNG (фон можно WebP) | Передний план — прозрачный PNG того же размера |
+| Фон-панорама | 2880×1080 или 3840×1080 | PNG | Рисуется кусками с нахлёстом, склеивает код (§2.1) |
 | Лист кадров персонажа | ячейки одинакового размера | PNG, прозрачность | Правила — §3.2 |
 | Анимированный предмет / часть предмета | по месту | PNG, прозрачность | Отдельно от фона, §4.2 |
 | Портрет для диалога | 256×256 | PNG | Голова и плечи |
@@ -243,19 +246,27 @@ top-down view, important details in the bottom 15% of the image, blocking the wa
 обрезать по высоте до 1536×864 и увеличить до 1920×1080. Поэтому важное держим по центру, сверху и снизу оставляем запас.
 Слой переднего плана режем **точно так же**, как фон, чтобы совпали.
 
+### 2.1 Панорамы [APPROVED 30.11: часть экранов — широкие, камера едет за Ксюшей]
+ChatGPT не рисует такие широкие картинки за раз, поэтому панорама собирается **из кусков 3:2 с нахлёстом**:
+1. Кусок 1 — левая часть сцены; правый край открытый (ничего не «закрывает» кадр справа).
+2. Каждый следующий кусок: `Continue this exact scene to the right as the next part of the panorama, landscape 3:2. The left quarter of the new image must repeat the right quarter of the attached previous part exactly (same objects, same positions, same light), then the scene continues: {CONTINUATION}.` — приложить предыдущий кусок.
+3. Куски кладутся как `bg_<экран>_part1.png`, `_part2.png`, `_part3.png`; склеит и обрежет нахлёст код или Claude.
+4. На панорамах **нарисованы опоры для жителей** (лавки, стойки, столики, ящики) — **без самих жителей**.
+
 ---
 
 ## Часть 3. Анимация кадрами, как в Deponia [APPROVED 29.11]
 
 ### 3.1 Решение
-- Персонажи анимируются **кадрами**: каждый кадр — отдельный рисунок, как в Deponia и Darkestville. Кукла из деталей
-  больше **не основной способ**. [APPROVED 29.11]
+- Персонажи анимируются **кадрами**: каждый кадр — отдельный рисунок, как в Deponia и Darkestville. [APPROVED 29.11]
+- **Куклы из деталей отменены полностью** — у всех персонажей, включая жителей и пассажиров. [APPROVED 30.11]
 - **Ксюша, шпиц и главные герои** (Мудрая улитка, Ника, Лёха, Света, Василиса) — **полная анимация**.
   **Остальные жители** — **короткие петли**: покой 2–4 кадра, речь 2–3 кадра. [APPROVED 29.11, вариант «б»]
 - Уже нарисованные детали кукол (тело/голова/руки) — **образцы внешности** для кадров. Новых деталей кукол не рисовать.
-- Пока у персонажа нет кадров, игра временно показывает его прежней куклой; как только кадры появились, кукла
-  для него выключается сама. [PROPOSED: запасной вариант на время перехода]
-- **Порядок:** сначала проверка T17 (один лист), потом T18 → T19 → T20.
+- Пока у персонажа нет кадров, игра показывает его прежнюю картинку тела или заглушку.
+- **Жители не стоят просто так** [APPROVED 30.11]: у каждого своё **занятие** (сидит на лавке и сортирует письма, разливает
+  какао, бастует на мешке). Петля занятия заменяет «покой». Список занятий — T22.
+- **Порядок:** T17 → T18 → T19 → T20 сделаны; дальше **T22** (листы занятий всех жителей).
 
 ### 3.2 Как рисовать лист кадров (для ChatGPT)
 1. Один лист = одно действие одного персонажа в одном направлении (например, «Ксюша идёт вправо»).
@@ -267,6 +278,13 @@ top-down view, important details in the bottom 15% of the image, blocking the wa
 7. Волосы, шарф, хвосты, одежда **двигаются вместе с шагом** — в этом и смысл кадровой анимации.
 8. Кадры одного действия идут по порядку: слева направо, сверху вниз.
 
+9. **Размер ячейки:** персонажи — 384×384 (лист 8 кадров = 1536×768); высокие позы — 384×512, если это сказано в задаче;
+   шпиц — 256×192. **Масштаб персонажа одинаков во всех его листах** — приложи его готовый лист как образец.
+10. **Речь — в той же позе, что занятие:** лист `<id>_<занятие>_talk_sheet` повторяет позу `<id>_<занятие>_sheet`, двигаются
+    только рот, брови и руки. Сидящий говорит сидя.
+11. **Замёрзшая поза** `<id>_frozen.png` — один кадр **позы действия** в обычных цветах (иней наложит код): видно, на чём
+    персонажа «остановило».
+
 Код сам нарежет лист, выровняет кадры по ногам и подберёт скорость. Влево — зеркало, отдельно не рисовать.
 
 ### 3.3 Сколько кадров кому
@@ -276,9 +294,9 @@ top-down view, important details in the bottom 15% of the image, blocking the wa
 | **Ксюша** | ходьба вбок 16 · на камеру 16 · от камеры 16 · покой 8 · речь 8 · «взять» 4 · «хихик» 4 |
 | **Шпиц** | бег вбок 16 · покой (виляет хвостом) 8 · лай 4 · чих 4 · из-под дивана 4 |
 | **Главные герои**: Мудрая улитка, Ника, Лёха, Света, Василиса | покой 8 · речь 8 · + своё: Улитка — затяжка кальяна 6; Света — «водружает звезду» 6; Василиса — в пещере «замёрзла» (1 поза), «на руках» 4, «плачет и улыбается» 6, «гордо рядом со шпицем» покой 8 |
-| **Остальные жители** (снеговик, пингвин, ворона, Тик, Так, Маятник, продавец тира, Блеск, гости ярмарки, Кондитер, Пряня, Мармеладыч, сова, Брюзгин, Самоварова, Фифа, Маркиз Белопер, Пломбир, Леденчик, контролёр) | покой 4 · речь 3 · + особые позы, где нужны сюжету (Пряня «бастует» и «счастлив с рулём», Брюзгин «замер» и «с подарками», сова «спит» и «ОРИТЕ!», павлин «хвост веером», Морковкин с носом-пробкой) — по 1–2 кадра |
+| **Остальные жители** (снеговик, пингвин, ворона, Тик, Так, Маятник, продавец тира, Блеск, гости ярмарки, Кондитер, Пряня, Мармеладыч, сова, Брюзгин, Самоварова, Фифа, Маркиз Белопер, Пломбир, Леденчик, контролёр) | **с 30.11:** занятие 8 · речь в той же позе 8 · «после события» — та же пара · ходячим (Кондитер, Самоварова) — ходьба вбок 8 · замёрзшим — 1 кадр позы. Полный список — T22 |
 
-Замёрзших отдельно не рисуем: игра берёт первый кадр покоя и накладывает иней (§1.2).
+Замёрзших в инее не рисуем: игра накладывает иней сама (§1.2). Позу действия замёрзшего (`<id>_frozen`) рисуем, если она есть в T22; иначе игра берёт первый кадр покоя.
 
 ---
 
@@ -291,7 +309,7 @@ top-down view, important details in the bottom 15% of the image, blocking the wa
 |---|---|---|
 | 1. Фон | Здания, небо, пол | ChatGPT |
 | 2. Анимированные предметы | Флажки, карусель, маятник, вывеска, фонарь, дым — **отдельными PNG** | ChatGPT |
-| 3. Персонажи | Куклы | ChatGPT (детали) + код |
+| 3. Персонажи | Листы кадров (§3) | ChatGPT |
 | 4. Передний план | То, что ближе Ксюши: столб, край прилавка, ветки, сугроб — прозрачный PNG 1920×1080, Ксюша проходит **за** ним | ChatGPT |
 | 5. Эффекты | Снег, искры, свечение окон и гирлянд, пар, лучи света | **Код** (картинки не нужны) |
 
@@ -310,12 +328,14 @@ top-down view, important details in the bottom 15% of the image, blocking the wa
 - **После разморозки района** туда возвращается движение: на ярмарке зажигаются огни, крутится карусель, гуляют гости;
   на фабрике едет конвейер. Игрок видит результат своей помощи.
 - **В полночь** движение возвращается везде: снег падает, дым идёт, гирлянды мерцают, салют.
-- **Замёрзших отдельно не рисуем:** код берёт первый кадр покоя, накладывает голубой оттенок инея `#BFE3F2` и останавливает анимацию.
+- **Иней не рисуем:** код берёт `<id>_frozen` (или первый кадр покоя), накладывает голубой оттенок инея `#BFE3F2` и останавливает анимацию.
 
 ---
 
 ## Часть 5. Задачи для ChatGPT (по порядку)
 
+> **30.11:** T17–T21 сделаны. **Дальше T22 → T23 → T24** (в конце части 5). Шаблоны «Персонаж-кукла» и «Головы-эмоции» больше не используются.
+>
 > **29.11:** задачи T01–T16 выполнены по прежней схеме (детали кукол, фоны, реквизит) — их картинки остаются в игре как фоны, реквизит и образцы внешности. **Анимация теперь кадрами: делай T17, затем T18–T20** (§3).
 
 Шаблоны промптов. `[BG]` и `[CHAR]` — наборы блоков из §1.3–1.4. Ниже `[STYLE]` в шаблонах **фона, переднего
@@ -324,8 +344,8 @@ top-down view, important details in the bottom 15% of the image, blocking the wa
 - **Фон:** `[STYLE] Side-view point-and-click adventure game background, slight perspective, landscape 3:2, no characters, walkable floor in the lower 40%, important details in the vertical middle. Time has stopped at 23:59 on New Year's Eve: snowflakes hang still in the air. {SCENE}`
 - **Передний план:** `[STYLE] The foreground layer for the attached background, same composition and size, transparent background. Only these near objects, drawn exactly in place: {OBJECTS}.`
 - **Анимированный предмет:** `[STYLE] A single object for animation, transparent background, same style as the attached background, drawn separately: {OBJECT}.`
-- **Персонаж-кукла:** `[STYLE] Cutout animation rig sheet of {CHARACTER}, 3/4 view facing right, transparent background. Separate body parts laid out apart with generous spacing, all in the same scale: {PARTS}. Limbs hang straight down with the joint at the top center; rounded overlapping joint ends; the head has the neck at the bottom center. Next to the parts, the fully assembled character in a neutral standing pose for reference.`
-- **Головы-эмоции:** `[STYLE] The head of {CHARACTER} from the attached rig sheet, identical design and size, 3/4 right, transparent background, neck at the bottom center, separate images: {EMOTIONS}.`
+- ~~**Персонаж-кукла**~~ (отменено 30.11): `[STYLE] Cutout animation rig sheet of {CHARACTER}, 3/4 view facing right, transparent background. Separate body parts laid out apart with generous spacing, all in the same scale: {PARTS}. Limbs hang straight down with the joint at the top center; rounded overlapping joint ends; the head has the neck at the bottom center. Next to the parts, the fully assembled character in a neutral standing pose for reference.`
+- ~~**Головы-эмоции**~~ (отменено 30.11): `[STYLE] The head of {CHARACTER} from the attached rig sheet, identical design and size, 3/4 right, transparent background, neck at the bottom center, separate images: {EMOTIONS}.`
 
 ### T01. Тест стиля — площадь → ЭТАЛОН СТИЛЯ
 - **Файл:** `bg_square.png`
@@ -438,13 +458,13 @@ top-down view, important details in the bottom 15% of the image, blocking the wa
 Полный список — `QUESTS.md` §4:
 `item_tangerine` мандарин · `item_sausage` колбаса · `item_loupe` лупа часовщика · `item_cork` пробка от шампанского · `item_bulb` стеклянная лампочка-предохранитель ·
 `item_shovel` лопата для снега · `item_hook` крюк-багор · `item_cocoa` термос какао · `item_sleigh_key` ключ от саней (с брелоком-колокольчиком) ·
-`item_wheel` маленький руль от саней · `item_valve` вентиль-колесо · `item_storage_key` большой ключ от склада ·
+`item_valve` вентиль-колесо · `item_storage_key` большой ключ от склада ·
 `item_turnstile_key` ключ турникета · `item_star` звезда на ёлку ·
 `item_spring` / `item_gear` / `item_hands` пружина / шестерёнка / стрелки Часов.
 **Иконки улик для Блокнота:** `clue_fur` клок полосатой шерсти · `clue_tag` бирка от костюма (без текста) · `clue_paw` мучной след лапы ·
 `clue_tinsel` нитка чёрной мишуры · `clue_witnesses` силуэты маленькой и высокой фигуры · `clue_cave` пещера на детском рисунке ·
 `clue_tea` струя чая в воздухе · `clue_snowflake` снежинка на ресницах · `clue_watch` карманные часы на 11:59 · `clue_salt` солонка ·
-`clue_earplugs` беруши · `clue_cracker` целая хлопушка · `clue_boots` ботинки · `clue_hotdog` надкусанный хот-дог с кетчупом · `clue_cage` царапины когтей на золотом пруте · `clue_cat_hat` шапка с кошачьими ушками (загадка Улитки).
+`clue_earplugs` беруши · `clue_cracker` целая хлопушка · `clue_boots` ботинки · `clue_hotdog` надкусанный хот-дог с кетчупом · `clue_cage` царапины когтей вокруг щеколды золотой клетки · `clue_cat_hat` шапка с кошачьими ушками (загадка Улитки).
 
 
 ### T17. Проверка: кадровая ходьба Ксюши вбок (16 кадров)
@@ -477,12 +497,85 @@ top-down view, important details in the bottom 15% of the image, blocking the wa
 Всё ниже — отдельные PNG с прозрачным фоном, в масштабе фонов T09/T10 (если не сказано иначе), рисовка — `[STYLE]`.
 - `prop_shed_snowdrift.png` — `a big snowdrift heaped against a wooden shed door, a few icicles` (закрывает дверь сарая на `bg_fair_backyard`, слева; исчезает после лопаты).
 - `prop_ornament_hook.png` — `a small iron hook for Christmas ornaments sticking out of the snow` (задворки ярмарки, на земле у палатки).
-- `snowman_body_noshovel.png` — тело снеговика Морковкина **без лопаты** (он отдаёт её Ксюше; сейчас лопата нарисована прямо в `snowman_body`).
-- `prop_sleigh_stuck.png` — `a delivery sleigh frozen across a narrow alley entrance, a crate of cocoa thermoses on it, no reindeer` (площадь, переулок к фабрике, `bg_square` x≈580–750) и `prop_sleigh_moved.png` — те же сани без руля, отъехавшие в сторону.
+- - `prop_sleigh_stuck.png` — `a delivery sleigh frozen across a narrow alley entrance, a crate of cocoa thermoses on it, no reindeer` (площадь, переулок к фабрике, `bg_square` x≈580–750) и `prop_sleigh_moved.png` — те же сани, отъехавшие в сторону.
 - **Крупные планы головоломок** (1920×1080, середина спокойная — код рисует поверх сетку/кнопки):
   `close_generator.png` — `a close-up of an old fair generator panel: three glass bulbs on top, brass terminals on the right, a dark empty wiring board in the centre`;
   `close_sacks.png` — `a close-up of three flour sacks on a wooden floor in a factory storage, blank cardboard tags hanging on strings (no letters)`.
-- **Иконки T15** для ярмарки и фабрики — в первую очередь: `item_cork`, `item_bulb`, `item_shovel`, `item_hook`, `item_cocoa`, `item_sleigh_key`, `item_wheel`, `item_valve`, `item_storage_key`; улики `clue_fur`, `clue_tag`, `clue_paw`.
+- **Иконки T15** для ярмарки и фабрики — в первую очередь: `item_cork`, `item_bulb`, `item_shovel`, `item_hook`, `item_cocoa`, `item_sleigh_key`, `item_valve`, `item_storage_key`; улики `clue_fur`, `clue_tag`, `clue_paw`.
+
+### T22. Листы занятий всех жителей + новые действия Ксюши и шпица [APPROVED 30.11]
+Общий промпт — «Общий промпт для листов T18–T20» плюс правила §3.2 п. 9–11. К каждому персонажу прикладывай его
+готовый лист (`<id>_idle_sheet.png`), иначе `docs/refs/<id>_assembled.png` или `<id>_body.png` + `<id>_head.png` из
+`public/assets/img/characters/`. Все листы 8 кадров — сетка 4×2, ячейка 384×384, если не сказано иное.
+В `{ACTION}` пиши занятие из скобок; для `_talk_sheet` — `the same pose as <занятие>, talking`.
+
+**Ксюша и шпиц (эпизод в клетке, §5 спеки 2026-11-30).** Приложи `prop_golden_cage_closed.png`.
+- `ksyusha_caged_sheet` (`sitting on the floor inside a golden birdcage, holding two bars, bored and annoyed; draw ONLY the girl, the cage is separate`, 4×1) · `ksyusha_caged_talk_sheet` (4×1) · `ksyusha_unlatch_sheet` (`still sitting, pushes her hand out between the bars and flicks a latch upward, then smiles`, 4×1).
+- Шпиц, ячейка 256×192, 4×1: `spitz_sniff_sheet` (`sniffing the ground, nose down, tail wagging`) · `spitz_push_sheet` (`pushing a box with his nose and chest, paws braced`) · `spitz_climb_sheet` (`crouch, leap up onto a step, land`) · `spitz_pull_sheet` (`tugging something with his teeth, growling playfully`) · `spitz_fall_sheet` (`slips and tumbles into a fluffy ball, dizzy`).
+
+**Часовня.**
+- Тик: `tik_shelf_sheet` (`sits on the edge of a shelf, swinging his legs, mischievous`) · `tik_shelf_talk_sheet` · `tik_panic_sheet` (`jumps up in panic, arms flailing`, 4×1).
+- Так: `tak_shelf_sheet` (`sits on a shelf edge, tossing a little nut up and catching it`) · `tak_shelf_talk_sheet` · `tak_panic_sheet` (`jumps up in panic, holding his head`, 4×1).
+- Маятник: `pendulum_swing_sheet` (`hangs and slowly swings side to side, sulky face`) · `pendulum_swing_talk_sheet`.
+
+**Площадь.**
+- Снеговик: `snowman_sweep_sheet` (`a light bulb for a nose, leans on a snow shovel and sweeps snow lazily`) · `snowman_sweep_talk_sheet` · `snowman_cork_admire_sheet` (`a champagne cork for a nose, WITHOUT a shovel, proudly admires his reflection, turning his head`) · `snowman_cork_admire_talk_sheet`.
+- Пингвин: `penguin_sort_sheet` (`SITS on a bench and sorts letters from his bag, glancing around suspiciously`) · `penguin_sort_talk_sheet`.
+- Ворона: `crow_shout_sheet` (`perches as on top of a lamp post holding a newspaper without text, shouting headlines`) · `crow_shout_talk_sheet`.
+- Света (ячейка 384×512): `sveta_frozen` (1 кадр: `stands on the top step of a stepladder reaching up high with empty hands; only the girl, no ladder`) · `sveta_sit_sheet` (`sits on top of a stepladder, only the girl, looking up happily at a tree, swinging one foot`) · `sveta_sit_talk_sheet`. Реквизит `prop_stepladder.png` (`a wooden painted stepladder for decorating a Christmas tree, side view`).
+
+**Ярмарка.**
+- Ника: `nika_frozen` (1 кадр: `stands beside a counter pouring cocoa from a big thermos, missing the mug, worried; only the girl and the thermos`) · `nika_pour_sheet` (`happily pours cocoa from the thermos into a mug, steam rises`) · `nika_pour_talk_sheet`.
+- Зазывала тира: `fair_barker_polish_sheet` (`polishes a toy rifle and yawns`) · `fair_barker_polish_talk_sheet`.
+- Шар Блеск: `blesk_sulk_sheet` (`sits in a wooden box of ornaments hugging a golden light bulb, sulking; draw the ball and the box`) · `blesk_sulk_talk_sheet` · `blesk_hung_sheet` (`hangs from a hook by his loop, swinging slightly and shining proudly`) · `blesk_hung_talk_sheet`.
+- Гости: `fair_guest_1_cocoa_sheet` (`drinks cocoa from a mug, steam`) · `fair_guest_1_cocoa_talk_sheet` (4×1) · `fair_guest_2_dance_sheet` (`dances happily to music`) · `fair_guest_2_dance_talk_sheet` (4×1).
+
+**Фабрика.**
+- Лёха: `lekha_frozen` (1 кадр: `in flour, has just bitten a gingerbread and grimaces at the salty taste`).
+- Кондитер: `konditer_walk_side_sheet` (`hurries to the right with papers in his hands`) · `konditer_papers_sheet` (`standing, frantically shuffles papers, too busy to look up`) · `konditer_papers_talk_sheet` · `konditer_calm_sheet` (`stands calmly, looks around warmly, hands behind his back`) · `konditer_calm_talk_sheet`.
+- Пряня: `pryanya_strike_sheet` (`SITS on a flour sack holding a valve wheel, arms crossed, turning away offended`) · `pryanya_strike_talk_sheet` · `pryanya_sleigh_sheet` (`rides a small delivery sleigh, waving joyfully; draw him with the sleigh`).
+- Мармеладыч: `marmeladych_hide_sheet` (`crouches and peeks out, trembling like jelly`) · `marmeladych_hide_talk_sheet` · `marmeladych_chew_sheet` (`sits on a crate, calm, chewing marmalade`) · `marmeladych_chew_talk_sheet`.
+
+**Вокзал и экспресс.** Внешность — §1.8 и тела из T11.
+- Контролёр: `walrus_frozen` (1 кадр: `frozen in the middle of a huge yawn`) · `walrus_tickets_sheet` (`checks tickets with a puncher`) · `walrus_tickets_talk_sheet`.
+- Брюзгин: `bryuzgin_frozen` (1 кадр: `stands at a train window, 3/4 from behind, a red ketchup stain on his shirt`) · `bryuzgin_gifts_sit_sheet` (`sits with gifts on his lap, touched, smiling`) · `bryuzgin_gifts_sit_talk_sheet`.
+- Самоварова: `samovarova_walk_side_sheet` (`walks to the right carrying a tray of tea glasses, puffing steam`) · `samovarova_pour_sheet` (`standing, pours tea from her own tap into a glass`) · `samovarova_pour_talk_sheet`.
+- Фифа: `fifa_sit_sheet` (`SITS at a table admiring her hat in the reflection of a spoon`) · `fifa_sit_talk_sheet` · `fifa_sorry_sheet` (`seated, guilty, apologising`, 4×1).
+- Маркиз Белопер: `beloper_sing_sheet` (`stands, tail half fanned, warming up his voice silently, arrogant`) · `beloper_sing_talk_sheet` · `beloper_fan_sheet` (`fans his tail fully`, 4×1).
+- Пломбир: `plombir_fan_sheet` (`SITS and fans himself with his panama hat, too warm`) · `plombir_fan_talk_sheet`.
+- Леденчик: `ledenchik_sleep_sheet` (`"sleeps" standing up, peeking with one eye`) · `ledenchik_sleep_talk_sheet`.
+
+**Ворота.** Сова-бабушка (§1.8: очки, шаль, вязание): `owl_sleep_sheet` (`asleep with knitting in her wings, snoring softly`, 4×1) · `owl_knit_sheet` (`awake, knitting`) · `owl_knit_talk_sheet` · `owl_shout_sheet` (`leans forward and shouts, hand at her ear`, 4×1).
+
+- **Проверка:** §0.3 + во всех листах персонажа один рост; речь в той же позе, что занятие; у замёрзших поза читается
+  («на чём остановило»). Уже готовые листы покоя не удаляются.
+
+### T23. Фоны-панорамы [APPROVED 30.11: часть экранов — панорамы]
+Как рисовать — §2.1. Приложи эталоны стиля и **прежний фон этого экрана** (композицию сохраняем, сцену расширяем).
+На фоне нарисованы опоры для жителей — **без жителей**.
+
+| Файл | Ширина / куски | `{SCENE}` и продолжения |
+|---|---|---|
+| `bg_square` | 3840 / 3 | Слева дорога к дому, лавка (место снеговика), переулок к фабрике с санями; в центре огромная ёлка **без звезды** и место под стремянку; справа почтовый ящик с лавкой (место пингвина), фонарный столб над стопкой газет, выход к Часовне, городские ворота, выход на ярмарку |
+| `bg_train_dining` | 2880 / 2 | Длинный вагон-ресторан: столики **в два ряда** (у окон и ближе к проходу), стулья, одно открытое окно у столика, пробковая доска улик, угол с багажной полкой, дверь в коридор слева |
+| `bg_fair_entrance` + `bg_fair_entrance_lit` | 2880 / 2+2 | Какао-бар со стойкой слева, тир, ящик с игрушками на земле, карусель, сцена с крюком сверху, проход на задворки справа. `_lit` — то же со светом гирлянд, рисуй после тёмной, прикладывая её |
+| `bg_factory_hall` | 2880 / 2 | Печи слева, стол с бумагами, длинный конвейер, бак глазури, мешки у стены, ворота к вокзалу справа, дверь склада слева, выход на площадь внизу |
+| `bg_station` | 2880 / 2 | Турникет и будка контролёра, урна, киоск с газетами, длинный экспресс вдоль перрона с дверью вагона, застывший пар паровоза, проход к фабрике слева |
+
+- **Проверка:** куски совпадают в нахлёсте; горизонт и линия пола на одной высоте во всех кусках; нет жителей.
+
+### T24. Второй этаж башни, головоломки, реквизит [APPROVED 30.11]
+Шаблон — «Фон» или «Анимированный предмет» (часть 5, начало). По одной картинке.
+- `bg_tower_mechanism.png` — фон: `the inside of a clock tower behind a giant clock face seen from behind (glowing, mirrored, no numbers), a huge brass clock mechanism on the wall with THREE clearly empty places outlined in dust (a big spring, a big gear, a pair of clock hands), a small wooden keeper's cabinet with a brass handle, a narrow gap at the bottom of the wall, a spiral staircase going down on the left`.
+- `close_gears.png` — крупный план 16:9: `an old brass gear-drive panel: a crank on the left, a round brass lock with an arrow on the right, a dark empty board with small pegs in the centre (keep the centre calm and empty)`.
+- `prop_spare_gear_s/m/l.png` — `single brass gears, front view, three sizes with radius ratio 1:2:3`.
+- `prop_clock_box_s/m/l.png` — `wooden clock boxes, side view, three sizes, a small dog could climb them like steps`.
+- `prop_cage_stopper.png` — `a small brass gear-shaped stopper pin`.
+- `prop_shovel_in_drift.png` — `a snow shovel stuck upright in a big snowdrift`.
+- `prop_bulb_red.png`, `prop_bulb_gold.png`, `prop_bulb_blue.png` — `old glass light bulbs with red / golden / icy-blue glass`.
+- `bg_forest.png` — фон: `a dark snowy forest path lit by a soft star glow that splits into THREE paths: left, straight ahead into the depth, right. Not scary`.
+- `prop_branch_snowfall_sheet.png` — 4 кадра 4×1: `snow falling off a fir branch`.
+- **Проверка:** на `bg_tower_mechanism` три пустых места читаются сразу; у шестерёнок и коробок одинаковая рисовка и разные размеры.
 
 ### T16. Интерфейс
 `ui_note.png` (записка «М.»: сложенный листок кремовой бумаги, без текста) · `ui_dialog_frame.png` и `ui_inventory_bar.png`
@@ -501,11 +594,13 @@ top-down view, important details in the bottom 15% of the image, blocking the wa
 - [ ] T08 площадь · [ ] T09 ярмарка · [ ] T10 фабрика · [ ] T11 экспресс
 - [ ] T12 Света, ворота · [ ] T13 лес, пещера, Василиса · [ ] T14 финал
 - [ ] T15 предметы · [ ] T16 интерфейс
-- [ ] T17 проверка кадровой ходьбы (стоп, смотрим вместе)
-- [ ] T18 Ксюша и шпиц · [ ] T19 главные герои · [ ] T20 остальные жители
+- [x] T17 · [x] T18 Ксюша и шпиц · [x] T19 главные герои · [ ] T20 остальные жители · [x] T21 реквизит
+- [ ] T22 занятия жителей (Ксюша+шпиц · Часовня · площадь · Света · ярмарка · фабрика · экспресс · сова)
+- [ ] T23 панорамы (площадь · ресторан · ярмарка · цех · перрон)
+- [ ] T24 башня, головоломки, реквизит, лес
 
-**Сейчас главное — T17:** один лист ходьбы Ксюши. Как только он в репозитории, код нарежет кадры и покажет ходьбу в игре.
-Если кадры не дрожат — T18–T20 по порядку.
+**Сейчас главное — T22, затем T23 и T24.** Если лимит картинок кончился — новый чат: загрузи этот файл, эталоны и
+напиши «Продолжай с задачи T22 (раздел <персонаж>). Соблюдай Часть 0».
 
 ---
 
@@ -514,7 +609,7 @@ top-down view, important details in the bottom 15% of the image, blocking the wa
 ```
 public/assets/img/
   backgrounds/   bg_*.png, fg_*.png, close_*.png
-  characters/    <персонаж>_*.png   (детали кукол, головы, позы)
+  characters/    <персонаж>_*_sheet.png, <персонаж>_frozen.png (листы кадров)
   props/         prop_*.png, anim_*.png
   portraits/     portrait_*.png     (256×256)
   items/         item_*.png, clue_*.png (128×128)
