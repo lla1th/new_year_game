@@ -1246,6 +1246,7 @@ export class LevelScene extends Scene
                     state: gameState,
                     progress: () => { this.hints?.notifyProgress(); this.refreshVisuals(); },
                     say: (speaker, key) => this.say(speaker, key),
+                    note: id => { gameState.addNote(id); return this.note(id); },
                     sfx: name => this.playSfx(name),
                 },
                 onFinish: resolve,
@@ -1744,6 +1745,7 @@ const CLOSEUP_BG: Partial<Record<PuzzleId, string>> = {
     fridge: 'close_fridge',
     'P-GEN': 'close_generator',   // ART_BIBLE T21; until the picture exists the panel stays plain
     'P-SACKS': 'close_sacks',
+    'P-VERDICT': 'close_clue_board',
 };
 
 function centroid (poly: readonly Vec2[]): Vec2

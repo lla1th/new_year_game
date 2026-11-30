@@ -1,0 +1,58 @@
+import type { GameObjects } from 'phaser';
+import { getGameData } from '../../game/data/gameData';
+import { OverlayScreen } from '../../game/scenes/OverlayScene';
+import { EXPRESS_CLUE_IDS, type ExpressClueId } from '../../game/data/types';
+import { flagOf, presentCard, suspect, type SuspectId } from '../logic/case';
+
+const t = (k: string) => getGameData()?.texts.t(k) ?? k;
+
+/** Допрос: подозреваемому предъявляют карточку из Блокнота. Верная — признание или оправдание, неверная — шутка без штрафа. */
+export class EvidenceScreen extends OverlayScreen {
+    constructor(private readonly who: SuspectId) { super(); }
+
+    private busy = false;
+
+    create(container: GameObjects.Container): void {
+        const s = this.scene;
+        const def = suspect(this.who);
+        container.add(s.add.text(0, -340, `${t(`express.ask.title`)}: ${getGameData()?.characters.names[def.speaker] ?? def.speaker}`, {
+            fontFamily: 'Georgia, serif', fontSize: '40px', color: '#ffffff', align: 'center',
+        }).setOrigin(0.5));
+        const cards = this.services.state.clues.filter((c): c is ExpressClueId => (EXPRESS_CLUE_IDS as readonly string[]).includes(c));
+        if (!cards.length) {
+            container.add(s.add.text(0, 0, t('express.ask.empty'), { fontFamily: 'Georgia, serif', fontSize: '34px', color: '#ffd75e', align: 'center', wordWrap: { width: 1000 } }).setOrigin(0.5));
+            return;
+        }
+        cards.forEach((card, i) => {
+            const col = i % 2, row = Math.floor(i / 2);
+            const b = s.add.text(-290 + col * 580, -240 + row * 110, t(`clue.${card}.title`), {
+                fontFamily: 'Georgia, serif', fontSize: '34px', color: '#3e2723', backgroundColor: '#f3e9d2', padding: { x: 18, y: 14 }, fixedWidth: 540, align: 'center',
+            }).setOrigin(0.5).setInteractive({ useHandCursor: true }).setName(`ask-card-${card}`);
+            b.on('pointerdown', () => { void this.onCard(card); });
+            container.add(b);
+        });
+    }
+
+    private async onCard(card: ExpressClueId): Promise<void> {
+        if (this.busy) return;
+        this.busy = true;
+        const { state, say, progress } = this.services;
+        const def = suspect(this.who);
+        const r = presentCard(state, this.who, card);
+        try {
+            if (r === 'confess') {
+                state.setFlag(flagOf('CONFESSED', this.who)); progress();
+                await say(def.speaker, `express.${this.who}.confess`);
+                this.solve();
+            } else if (r === 'clear') {
+                state.setFlag(flagOf('CLEARED', this.who)); progress();
+                await say('ksyusha', `express.${this.who}.clear`);
+                this.solve();
+            } else if (r === 'repeat') {
+                await say('ksyusha', 'express.ask.repeat');
+            } else {
+                await say(def.speaker, `express.${this.who}.wrong`);
+            }
+        } finally { this.busy = false; }
+    }
+}

@@ -16,7 +16,7 @@ export const dialogs: Record<string, unknown[]> = readJson('data/dialogs.json');
  * Runs a level script with a fake ScriptContext (no Phaser), the same step selection as LevelScene.
  * `puzzles` decides what openPuzzle returns (default: solved). goto to the same level switches the screen.
  */
-export function harness(level: LevelScript, opts: { puzzles?: Partial<Record<PuzzleId, boolean>> } = {}) {
+export function harness(level: LevelScript, opts: { puzzles?: Partial<Record<PuzzleId, boolean>>; onPuzzle?: (id: PuzzleId, state: GameStateModel) => void } = {}) {
   const state = new GameStateModel();
   const log: string[] = [];
   let screen = level.firstScreen;
@@ -27,7 +27,7 @@ export function harness(level: LevelScript, opts: { puzzles?: Partial<Record<Puz
     anim: async n => { log.push(`anim:${n}`); },
     sfx: n => { log.push(`sfx:${n}`); },
     walkTo: async p => { log.push(`walkTo:${p}`); },
-    openPuzzle: async id => { log.push(`puzzle:${id}`); return opts.puzzles?.[id] ?? true; },
+    openPuzzle: async id => { log.push(`puzzle:${id}`); opts.onPuzzle?.(id, state); return opts.puzzles?.[id] ?? true; },
     goto: async (l, s) => {
       log.push(`goto:${l}:${s ?? ''}`);
       if (l === level.levelId) screen = s ?? level.firstScreen;
@@ -62,7 +62,7 @@ export function allSteps(level: LevelScript): Step[] {
     for (const st of steps) {
       out.push(st);
       if ('onSolved' in st && st.onSolved) walk(st.onSolved);
-      if ('ifFlag' in st || 'ifItem' in st || 'ifCount' in st || 'ifSpitzName' in st) { walk(st.then); walk(st.else ?? []); }
+      if ('ifFlag' in st || 'ifItem' in st || 'ifClue' in st || 'ifCount' in st || 'ifSpitzName' in st) { walk(st.then); walk(st.else ?? []); }
     }
   };
   for (const sc of Object.values(level.screens)) {

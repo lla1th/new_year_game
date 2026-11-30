@@ -1,4 +1,4 @@
-import { ALL_CLUE_IDS, ALL_NOTE_IDS, type ClueId, type NoteId } from '../data/types';
+import { ALL_NOTE_IDS, EXPRESS_CLUE_IDS, MAIN_CLUE_IDS, type ClueId, type ExpressClueId, type NoteId } from '../data/types';
 import { GOALS } from '../levels/goals';
 import type { GameStateModel } from '../../state/GameStateModel';
 
@@ -7,6 +7,8 @@ export interface NotebookView {
     goals: { key: string; done: boolean }[];
     /** Ровно 7 ячеек У0–У6; ненайденная — `{ id: null }` (рисуется «?»). */
     clues: ({ id: ClueId } | { id: null })[];
+    /** Найденные карточки дела экспресса (в порядке нахождения). */
+    express: ExpressClueId[];
     /** Найденные записки в порядке ALL_NOTE_IDS. */
     notes: NoteId[];
 }
@@ -21,7 +23,8 @@ export function notebookView(state: GameStateModel): NotebookView {
     ];
     return {
         goals,
-        clues: ALL_CLUE_IDS.map(id => (state.hasClue(id) ? { id } : { id: null })),
+        clues: MAIN_CLUE_IDS.map(id => (state.hasClue(id) ? { id } : { id: null })),
+        express: state.clues.filter((c): c is ExpressClueId => (EXPRESS_CLUE_IDS as readonly string[]).includes(c)),
         notes: ALL_NOTE_IDS.filter(n => state.notes.includes(n)),
     };
 }

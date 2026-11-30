@@ -1052,5 +1052,247 @@
    "talk": "marmeladych_head_talk",
    "calm": "marmeladych_head_calm"
   }
+ },
+ "bryuzgin": {
+  "scale": 0.9,
+  "parts": [
+   {
+    "id": "torso",
+    "texture": "bryuzgin_body",
+    "x": 0,
+    "y": 0,
+    "pivotX": 0.5,
+    "pivotY": 0.99,
+    "z": 1,
+    "joint": "bodyTilt"
+   },
+   {
+    "id": "head",
+    "texture": "bryuzgin_head",
+    "x": 0,
+    "y": -352,
+    "pivotX": 0.5,
+    "pivotY": 0.9,
+    "z": 3,
+    "parent": "torso",
+    "joint": "headTilt"
+   }
+  ],
+  "heads": {
+   "blink": "bryuzgin_head_blink",
+   "talk": "bryuzgin_head_talk",
+   "touched": "bryuzgin_head_touched"
+  }
+ },
+ "bryuzgin_gifts": {
+  "scale": 0.9,
+  "parts": [
+   {
+    "id": "torso",
+    "texture": "bryuzgin_body_gifts",
+    "x": 0,
+    "y": 0,
+    "pivotX": 0.5,
+    "pivotY": 0.99,
+    "z": 1,
+    "joint": "bodyTilt"
+   },
+   {
+    "id": "head",
+    "texture": "bryuzgin_head_touched",
+    "x": 0,
+    "y": -352,
+    "pivotX": 0.5,
+    "pivotY": 0.9,
+    "z": 3,
+    "parent": "torso",
+    "joint": "headTilt"
+   }
+  ],
+  "heads": {
+   "blink": "bryuzgin_head_touched",
+   "talk": "bryuzgin_head_talk",
+   "touched": "bryuzgin_head_touched"
+  }
+ },
+ "samovarova": {
+  "scale": 0.95,
+  "parts": [
+   {
+    "id": "torso",
+    "texture": "samovarova_body",
+    "x": 0,
+    "y": 0,
+    "pivotX": 0.5,
+    "pivotY": 0.99,
+    "z": 1,
+    "joint": "bodyTilt"
+   },
+   {
+    "id": "head",
+    "texture": "samovarova_head",
+    "x": 0,
+    "y": -252,
+    "pivotX": 0.5,
+    "pivotY": 0.9,
+    "z": 3,
+    "parent": "torso",
+    "joint": "headTilt"
+   }
+  ],
+  "heads": {
+   "blink": "samovarova_head_blink",
+   "talk": "samovarova_head_talk",
+   "boiling": "samovarova_head_boiling"
+  }
+ },
+ "fifa": {
+  "scale": 0.95,
+  "parts": [
+   {
+    "id": "torso",
+    "texture": "fifa_body",
+    "x": 0,
+    "y": 0,
+    "pivotX": 0.5,
+    "pivotY": 0.99,
+    "z": 1,
+    "joint": "bodyTilt"
+   },
+   {
+    "id": "head",
+    "texture": "fifa_head",
+    "x": 0,
+    "y": -252,
+    "pivotX": 0.5,
+    "pivotY": 0.9,
+    "z": 3,
+    "parent": "torso",
+    "joint": "headTilt"
+   }
+  ],
+  "heads": {
+   "blink": "fifa_head_blink",
+   "talk": "fifa_head_talk",
+   "sorry": "fifa_head_sorry"
+  }
+ },
+ "peacock": {
+  "scale": 0.95,
+  "parts": [
+   {
+    "id": "torso",
+    "texture": "beloper_body",
+    "x": 0,
+    "y": 0,
+    "pivotX": 0.5,
+    "pivotY": 0.99,
+    "z": 1,
+    "joint": "bodyTilt"
+   },
+   {
+    "id": "head",
+    "texture": "beloper_head",
+    "x": 120,
+    "y": -250,
+    "pivotX": 0.5,
+    "pivotY": 0.9,
+    "z": 3,
+    "parent": "torso",
+    "joint": "headTilt"
+   }
+  ],
+  "heads": {
+   "blink": "beloper_head_blink",
+   "talk": "beloper_head_talk",
+   "offended": "beloper_head_offended"
+  }
+ },
+ "plombir": {
+  "scale": 0.95,
+  "parts": [
+   {
+    "id": "torso",
+    "texture": "plombir_body",
+    "x": 0,
+    "y": 0,
+    "pivotX": 0.5,
+    "pivotY": 0.99,
+    "z": 1,
+    "joint": "bodyTilt"
+   },
+   {
+    "id": "head",
+    "texture": "plombir_head",
+    "x": 0,
+    "y": -247,
+    "pivotX": 0.5,
+    "pivotY": 0.9,
+    "z": 3,
+    "parent": "torso",
+    "joint": "headTilt"
+   }
+  ],
+  "heads": {
+   "blink": "plombir_head_blink",
+   "talk": "plombir_head_talk"
+  }
+ },
+ "ledenchik": {
+  "scale": 0.95,
+  "parts": [
+   {
+    "id": "torso",
+    "texture": "ledenchik_body",
+    "x": 0,
+    "y": 0,
+    "pivotX": 0.5,
+    "pivotY": 0.99,
+    "z": 1,
+    "joint": "bodyTilt"
+   },
+   {
+    "id": "head",
+    "texture": "ledenchik_head",
+    "x": 0,
+    "y": -248,
+    "pivotX": 0.5,
+    "pivotY": 0.9,
+    "z": 3,
+    "parent": "torso",
+    "joint": "headTilt"
+   }
+  ],
+  "heads": {
+   "blink": "ledenchik_head_blink",
+   "talk": "ledenchik_head_talk"
+  }
+ },
+ "walrus": {
+  "scale": 0.9,
+  "parts": [
+   {
+    "id": "torso",
+    "texture": "walrus_inspector_body",
+    "x": 0,
+    "y": 0,
+    "pivotX": 0.5,
+    "pivotY": 0.99,
+    "z": 1,
+    "joint": "bodyTilt"
+   },
+   {
+    "id": "head",
+    "texture": "walrus_inspector_head",
+    "x": 0,
+    "y": -307,
+    "pivotX": 0.5,
+    "pivotY": 0.9,
+    "z": 3,
+    "parent": "torso",
+    "joint": "headTilt"
+   }
+  ],
+  "heads": {}
  }
 }

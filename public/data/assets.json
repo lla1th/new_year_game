@@ -544,7 +544,9 @@
    "key": "ksyusha_t17_inbetween",
    "path": "img/characters/ksyusha_walk_side_inbetween_sheet.png",
    "kind": "spritesheet",
-   "levels": ["common"],
+   "levels": [
+    "common"
+   ],
    "frameWidth": 384,
    "frameHeight": 384
   },
@@ -552,7 +554,9 @@
    "key": "ksyusha_t17_transition",
    "path": "img/characters/ksyusha_walk_side_transition_sheet.png",
    "kind": "spritesheet",
-   "levels": ["common"],
+   "levels": [
+    "common"
+   ],
    "frameWidth": 256,
    "frameHeight": 384
   },
@@ -560,7 +564,9 @@
    "key": "ksyusha_walk_front",
    "path": "img/characters/ksyusha_walk_front_sheet.png",
    "kind": "spritesheet",
-   "levels": ["common"],
+   "levels": [
+    "common"
+   ],
    "frameWidth": 384,
    "frameHeight": 384
   },
@@ -568,7 +574,9 @@
    "key": "ksyusha_walk_front_inbetween",
    "path": "img/characters/ksyusha_walk_front_inbetween_sheet.png",
    "kind": "spritesheet",
-   "levels": ["common"],
+   "levels": [
+    "common"
+   ],
    "frameWidth": 224,
    "frameHeight": 384
   },
@@ -576,7 +584,9 @@
    "key": "ksyusha_walk_front_transition",
    "path": "img/characters/ksyusha_walk_front_transition_sheet.png",
    "kind": "spritesheet",
-   "levels": ["common"],
+   "levels": [
+    "common"
+   ],
    "frameWidth": 224,
    "frameHeight": 384
   },
@@ -584,7 +594,9 @@
    "key": "ksyusha_walk_back",
    "path": "img/characters/ksyusha_walk_back_sheet.png",
    "kind": "spritesheet",
-   "levels": ["common"],
+   "levels": [
+    "common"
+   ],
    "frameWidth": 384,
    "frameHeight": 384
   },
@@ -592,7 +604,9 @@
    "key": "ksyusha_walk_back_inbetween",
    "path": "img/characters/ksyusha_walk_back_inbetween_sheet.png",
    "kind": "spritesheet",
-   "levels": ["common"],
+   "levels": [
+    "common"
+   ],
    "frameWidth": 224,
    "frameHeight": 384
   },
@@ -600,7 +614,9 @@
    "key": "ksyusha_walk_back_transition",
    "path": "img/characters/ksyusha_walk_back_transition_sheet.png",
    "kind": "spritesheet",
-   "levels": ["common"],
+   "levels": [
+    "common"
+   ],
    "frameWidth": 224,
    "frameHeight": 384
   },
@@ -608,25 +624,33 @@
    "key": "ksyusha_full_front",
    "path": "img/characters/ksyusha_full_front.png",
    "kind": "image",
-   "levels": ["common"]
+   "levels": [
+    "common"
+   ]
   },
   {
    "key": "ksyusha_full_side",
    "path": "img/characters/ksyusha_full_side.png",
    "kind": "image",
-   "levels": ["common"]
+   "levels": [
+    "common"
+   ]
   },
   {
    "key": "ksyusha_full_back",
    "path": "img/characters/ksyusha_full_back.png",
    "kind": "image",
-   "levels": ["common"]
+   "levels": [
+    "common"
+   ]
   },
   {
    "key": "ksyusha_full_use",
    "path": "img/characters/ksyusha_full_use.png",
    "kind": "image",
-   "levels": ["common"]
+   "levels": [
+    "common"
+   ]
   },
   {
    "key": "ksyusha_idle",
@@ -949,7 +973,26 @@
    "frameHeight": 384,
    "anims": {
     "loop": {
-     "frames": [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 3, 3, 3, 0, 0, 0, 0],
+     "frames": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      2,
+      3,
+      3,
+      3,
+      0,
+      0,
+      0,
+      0
+     ],
      "frameRate": 6,
      "repeat": -1
     }
@@ -986,7 +1029,26 @@
    "frameHeight": 384,
    "anims": {
     "loop": {
-     "frames": [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 3, 3, 3, 0, 0, 0, 0],
+     "frames": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      2,
+      3,
+      3,
+      3,
+      0,
+      0,
+      0,
+      0
+     ],
      "frameRate": 6,
      "repeat": -1
     }
@@ -1055,7 +1117,26 @@
    "frameHeight": 384,
    "anims": {
     "loop": {
-     "frames": [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 3, 3, 3, 0, 0, 0, 0],
+     "frames": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      2,
+      3,
+      3,
+      3,
+      0,
+      0,
+      0,
+      0
+     ],
      "frameRate": 6,
      "repeat": -1
     }
@@ -1124,7 +1205,26 @@
    "frameHeight": 384,
    "anims": {
     "loop": {
-     "frames": [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 3, 3, 3, 0, 0, 0, 0],
+     "frames": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      2,
+      3,
+      3,
+      3,
+      0,
+      0,
+      0,
+      0
+     ],
      "frameRate": 6,
      "repeat": -1
     }
@@ -1401,7 +1501,26 @@
    "frameHeight": 384,
    "anims": {
     "loop": {
-     "frames": [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 3, 3, 3, 0, 0, 0, 0],
+     "frames": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      2,
+      3,
+      3,
+      3,
+      0,
+      0,
+      0,
+      0
+     ],
      "frameRate": 6,
      "repeat": -1
     }
@@ -2511,6 +2630,270 @@
    "kind": "image",
    "levels": [
     "common"
+   ]
+  },
+  {
+   "key": "beloper_body",
+   "path": "img/characters/beloper_body.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "beloper_body_fanned",
+   "path": "img/characters/beloper_body_fanned.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "beloper_head",
+   "path": "img/characters/beloper_head.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "beloper_head_blink",
+   "path": "img/characters/beloper_head_blink.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "beloper_head_offended",
+   "path": "img/characters/beloper_head_offended.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "beloper_head_talk",
+   "path": "img/characters/beloper_head_talk.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "beloper_tail_fan",
+   "path": "img/characters/beloper_tail_fan.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "bryuzgin_body",
+   "path": "img/characters/bryuzgin_body.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "bryuzgin_body_gifts",
+   "path": "img/characters/bryuzgin_body_gifts.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "bryuzgin_head",
+   "path": "img/characters/bryuzgin_head.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "bryuzgin_head_blink",
+   "path": "img/characters/bryuzgin_head_blink.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "bryuzgin_head_talk",
+   "path": "img/characters/bryuzgin_head_talk.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "bryuzgin_head_touched",
+   "path": "img/characters/bryuzgin_head_touched.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "fifa_body",
+   "path": "img/characters/fifa_body.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "fifa_head",
+   "path": "img/characters/fifa_head.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "fifa_head_blink",
+   "path": "img/characters/fifa_head_blink.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "fifa_head_sorry",
+   "path": "img/characters/fifa_head_sorry.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "fifa_head_talk",
+   "path": "img/characters/fifa_head_talk.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "ledenchik_body",
+   "path": "img/characters/ledenchik_body.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "ledenchik_head",
+   "path": "img/characters/ledenchik_head.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "ledenchik_head_blink",
+   "path": "img/characters/ledenchik_head_blink.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "ledenchik_head_talk",
+   "path": "img/characters/ledenchik_head_talk.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "plombir_body",
+   "path": "img/characters/plombir_body.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "plombir_head",
+   "path": "img/characters/plombir_head.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "plombir_head_blink",
+   "path": "img/characters/plombir_head_blink.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "plombir_head_talk",
+   "path": "img/characters/plombir_head_talk.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "samovarova_body",
+   "path": "img/characters/samovarova_body.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "samovarova_head",
+   "path": "img/characters/samovarova_head.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "samovarova_head_blink",
+   "path": "img/characters/samovarova_head_blink.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "samovarova_head_boiling",
+   "path": "img/characters/samovarova_head_boiling.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "samovarova_head_talk",
+   "path": "img/characters/samovarova_head_talk.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "walrus_inspector_body",
+   "path": "img/characters/walrus_inspector_body.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "walrus_inspector_head",
+   "path": "img/characters/walrus_inspector_head.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
    ]
   }
  ]

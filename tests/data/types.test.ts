@@ -8,5 +8,5 @@ test('ID registries have no duplicates', () => {
 });
 test('flag ids follow the district prefix convention', () => {
   const prefixes = DISTRICT_ORDER.join('|');
-  for (const f of FLAG_IDS) expect(f).toMatch(new RegExp(`^((${prefixes}|FAIR|SLEIGH|EXPRESS|SVETA|CAGE|DEDUCED|GATES|MIDNIGHT|GAME)(_[A-Z_]+)?)$`));
+  for (const f of FLAG_IDS) expect(f).toMatch(new RegExp(`^((${prefixes}|FAIR|SLEIGH|EXPRESS|EXP|SVETA|CAGE|DEDUCED|GATES|MIDNIGHT|GAME)(_[A-Z_]+)?)$`));
 });

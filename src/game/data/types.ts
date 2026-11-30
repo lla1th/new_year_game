@@ -13,13 +13,24 @@ export const ALL_ITEM_IDS: readonly ItemId[] = [
 /** Предметы, которые лежат в одной ячейке со счётчиком («Лампочка 2/3»). */
 export const STACKABLE_ITEMS: readonly ItemId[] = ['ITEM_BULB'];
 
-/** Главные улики У0–У6 (`docs/CASE_FILE.md` §6). Улики экспресса добавит план 3. */
-export type ClueId = 'CLUE_CAT_HAT' | 'CLUE_FUR' | 'CLUE_COSTUME_TAG' | 'CLUE_PAWS' | 'CLUE_SVETA' | 'CLUE_TWO_SPIRITS' | 'CLUE_CAGE';
-export const ALL_CLUE_IDS: readonly ClueId[] = ['CLUE_CAT_HAT', 'CLUE_FUR', 'CLUE_COSTUME_TAG', 'CLUE_PAWS', 'CLUE_SVETA', 'CLUE_TWO_SPIRITS', 'CLUE_CAGE'];
+/** Главные улики У0–У6 (`docs/CASE_FILE.md` §6) — семь ячеек Блокнота. */
+export type MainClueId = 'CLUE_CAT_HAT' | 'CLUE_FUR' | 'CLUE_COSTUME_TAG' | 'CLUE_PAWS' | 'CLUE_SVETA' | 'CLUE_TWO_SPIRITS' | 'CLUE_CAGE';
+export const MAIN_CLUE_IDS: readonly MainClueId[] = ['CLUE_CAT_HAT', 'CLUE_FUR', 'CLUE_COSTUME_TAG', 'CLUE_PAWS', 'CLUE_SVETA', 'CLUE_TWO_SPIRITS', 'CLUE_CAGE'];
+
+/** Карточки дела экспресса (`docs/CASE_FILE.md` §5): доказательства, улики против и оправдания. Лежат в Блокноте отдельным разделом. */
+export type ExpressClueId = 'CLUE_HOTDOG' | 'CLUE_KETCHUP' | 'CLUE_TEA' | 'CLUE_SNOWFLAKE' | 'CLUE_WATCH_STOPPED'
+  | 'CLUE_SALT' | 'CLUE_WATCH_HAT' | 'CLUE_PEACOCK_CRY' | 'CLUE_WET_TRACKS' | 'CLUE_WRAPPER'
+  | 'CLUE_EARPLUGS' | 'CLUE_BOOTS' | 'CLUE_CRACKER';
+export const EXPRESS_CLUE_IDS: readonly ExpressClueId[] = ['CLUE_HOTDOG', 'CLUE_KETCHUP', 'CLUE_TEA', 'CLUE_SNOWFLAKE', 'CLUE_WATCH_STOPPED',
+  'CLUE_SALT', 'CLUE_WATCH_HAT', 'CLUE_PEACOCK_CRY', 'CLUE_WET_TRACKS', 'CLUE_WRAPPER', 'CLUE_EARPLUGS', 'CLUE_BOOTS', 'CLUE_CRACKER'];
+
+export type ClueId = MainClueId | ExpressClueId;
+export const ALL_CLUE_IDS: readonly ClueId[] = [...MAIN_CLUE_IDS, ...EXPRESS_CLUE_IDS];
 
 /** Записки «М.» (`docs/CASE_FILE.md` §8). */
-export type NoteId = 'NOTE_M1' | 'NOTE_M2' | 'NOTE_M3' | 'NOTE_M4' | 'NOTE_M5';
-export const ALL_NOTE_IDS: readonly NoteId[] = ['NOTE_M1', 'NOTE_M2', 'NOTE_M3', 'NOTE_M4', 'NOTE_M5'];
+/** М2 — «Не он.», М2F — «Не она.» (записка падает после неверного обвинения в экспрессе). */
+export type NoteId = 'NOTE_M1' | 'NOTE_M2' | 'NOTE_M2F' | 'NOTE_M3' | 'NOTE_M4' | 'NOTE_M5';
+export const ALL_NOTE_IDS: readonly NoteId[] = ['NOTE_M1', 'NOTE_M2', 'NOTE_M2F', 'NOTE_M3', 'NOTE_M4', 'NOTE_M5'];
 
 export type PartId = 'PART_SPRING' | 'PART_GEAR' | 'PART_HANDS';
 
@@ -30,12 +41,20 @@ export const FLAG_IDS = [
   // план 2: ярмарка и фабрика
   'FAIR_SNOWMAN_NOSE', 'FAIR_SHED_DUG', 'FAIR_HOOK_TAKEN', 'FAIR_SPARE_BULB_TAKEN', 'FAIR_BLESK_HUNG', 'FAIR_BULBS_IN',
   'FACTORY_PRYANYA_HEARD', 'FACTORY_RECONCILED', 'FACTORY_VALVE_ON', 'FACTORY_SACKS_DONE', 'FACTORY_SACKS_HELP', 'FACTORY_HINT_NOTED', 'FACTORY_STORAGE_OPEN',
+  // план 3: вокзал и экспресс
+  'STATION_BIN_SEARCHED', 'STATION_TURNSTILE_OPEN', 'EXPRESS_ENTERED',
+  'EXP_SAMOVAROVA_ASKED', 'EXP_FIFA_ASKED', 'EXP_PEACOCK_ASKED', 'EXP_PLOMBIR_ASKED', 'EXP_LEDENCHIK_ASKED',
+  'EXP_SAMOVAROVA_CONFESSED', 'EXP_FIFA_CONFESSED', 'EXP_PEACOCK_CONFESSED', 'EXP_PLOMBIR_CONFESSED', 'EXP_LEDENCHIK_CONFESSED',
+  'EXP_SAMOVAROVA_CLEARED', 'EXP_FIFA_CLEARED', 'EXP_PEACOCK_CLEARED', 'EXP_PLOMBIR_CLEARED', 'EXP_LEDENCHIK_CLEARED',
+  'EXP_ACCUSED_SAMOVAROVA', 'EXP_ACCUSED_FIFA', 'EXP_ACCUSED_PEACOCK', 'EXP_ACCUSED_PLOMBIR', 'EXP_ACCUSED_LEDENCHIK',
+  'EXPRESS_VERDICT', 'EXPRESS_BRYUZGIN_THAWED',
   'GAME_COMPLETED',
 ] as const;
 export type FlagId = typeof FLAG_IDS[number];
 
 /** Приближённые экраны (головоломки и крупные планы). Регистрируются планами 2–4. */
-export type PuzzleId = 'fridge' | 'P-GEN' | 'P-SACKS';
+export type PuzzleId = 'fridge' | 'P-GEN' | 'P-SACKS' | 'P-VERDICT'
+  | 'P-ASK-SAMOVAROVA' | 'P-ASK-FIFA' | 'P-ASK-PEACOCK' | 'P-ASK-PLOMBIR' | 'P-ASK-LEDENCHIK';
 
 export type SpeakerId = 'ksyusha' | 'spitz' | 'snail' | 'vasilisa' | 'nika' | 'lekha' | 'sveta' | 'snowman' | 'owl'
   | 'tik' | 'tak' | 'pendulum' | 'vendor' | 'ball' | 'penguin' | 'crow' | 'konditer' | 'pryanya' | 'marmeladych'

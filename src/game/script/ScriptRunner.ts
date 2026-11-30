@@ -64,6 +64,7 @@ export class ScriptRunner {
             return;
         }
         if ('ifFlag' in step) return this.run(c.state.hasFlag(step.ifFlag) ? step.then : step.else ?? [], alive);
+        if ('ifClue' in step) return this.run(c.state.hasClue(step.ifClue) ? step.then : step.else ?? [], alive);
         if ('ifItem' in step) return this.run(c.state.hasItem(step.ifItem) ? step.then : step.else ?? [], alive);
         if ('ifCount' in step) return this.run(c.state.itemCount(step.ifCount) >= step.atLeast ? step.then : step.else ?? [], alive);
         if ('ifSpitzName' in step) return this.run(c.state.spitzName === step.ifSpitzName ? step.then : step.else ?? [], alive);

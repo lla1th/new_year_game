@@ -13,6 +13,7 @@ export type Step =
     | { openTalk: string }                   // меню разговоров, id из talks.json
     | { chooseName: true }                   // экран выбора имени шпица (L01)
     | { ifFlag: FlagId; then: Step[]; else?: Step[] }
+    | { ifClue: ClueId; then: Step[]; else?: Step[] }
     | { ifItem: ItemId; then: Step[]; else?: Step[] }
     | { ifCount: ItemId; atLeast: number; then: Step[]; else?: Step[] }   // по числу одинаковых предметов (лампочки)
     | { ifSpitzName: 1 | 2; then: Step[]; else?: Step[] };   // по выбранному имени шпица

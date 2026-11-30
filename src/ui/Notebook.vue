@@ -29,6 +29,12 @@ function close () { uiState.notebookOpen = false; }
                     <template v-if="c.id"><b>{{ t(`clue.${c.id}.title`) }}</b><p>{{ t(`clue.${c.id}.text`) }}</p></template>
                     <span v-else class="unknown">{{ t('notebook.clue.unknown') }}</span>
                 </div>
+                <template v-if="view.express.length">
+                    <h3 class="express-title">{{ t('notebook.express.title') }}</h3>
+                    <div v-for="c in view.express" :key="c" class="clue express" :data-test="`nb-express-${c}`">
+                        <b>{{ t(`clue.${c}.title`) }}</b><p>{{ t(`clue.${c}.text`) }}</p>
+                    </div>
+                </template>
             </div>
             <div v-else class="notes">
                 <p v-if="!view.notes.length">{{ t('notebook.empty.notes') }}</p>
@@ -51,6 +57,7 @@ h2 { font-size: 48px; margin: 0 0 16px; }
 .clues { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .clue { min-height: 220px; padding: 16px; background: #fffaf0; border: 3px dashed #b08d57; border-radius: 10px; font-size: 28px; }
 .clue p { margin: 8px 0 0; font-size: 28px; }
+.express-title { grid-column: 1 / -1; margin: 12px 0 0; font-size: 36px; }
 .unknown { display: flex; height: 100%; align-items: center; justify-content: center; font-size: 96px; opacity: .4; }
 .notes { font-size: 36px; }
 .note { font-style: italic; }

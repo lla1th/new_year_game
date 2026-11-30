@@ -1,6 +1,6 @@
 import { Scene, GameObjects } from 'phaser';
 import { bus } from '../../events';
-import { GAME_HEIGHT, GAME_WIDTH, type ItemId, type PartId, type PuzzleId, type SpeakerId } from '../data/types';
+import { GAME_HEIGHT, GAME_WIDTH, type NoteId, type ItemId, type PartId, type PuzzleId, type SpeakerId } from '../data/types';
 import type { Vec2 } from '../nav/geometry';
 import { closeResult } from './overlayClose';
 import { isPlaceholder } from '../assets/placeholder';
@@ -14,6 +14,7 @@ export interface OverlayServices {
     state: GameStateModel;
     progress(): void;
     say(speaker: SpeakerId, key: string): Promise<void>;
+    note(id: NoteId): Promise<void>;   // записка «М.» падает с неба поверх экрана
     sfx(name: string): void;   // audio arrives in M4
 }
 
