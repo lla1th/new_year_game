@@ -73,3 +73,9 @@ test('route с неизвестной точкой — ошибка', () => {
   const raw = buildTiledMap({ ...spec, sprites: [{ name: 'x', texture: 't', pos: { x: 900, y: 800 }, depthY: 800, route: ['nope'] }] });
   expect(() => parseTiledMap(raw)).toThrow(/route point "nope"/);
 });
+
+test('ширина панорамы: по умолчанию 1920, width 2880 → widthPx 2880', () => {
+  expect(parseTiledMap(buildTiledMap(spec)).widthPx).toBe(1920);
+  const m = parseTiledMap(buildTiledMap({ ...spec, width: 2880 }));
+  expect(m.widthPx).toBe(2880);
+});

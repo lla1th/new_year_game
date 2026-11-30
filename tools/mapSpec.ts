@@ -6,6 +6,7 @@ export type { Polygon, Vec2, HotspotDef, SpriteDef };
 
 export interface MapSpec {
   levelId: string; background: string; pixelArt: boolean;
+  /** Ширина сцены в px; по умолчанию 1920. */ width?: 1920 | 2880 | 3840;
   footsteps: 'snow' | 'floor' | 'metal'; music: string;
   walkable: Polygon[]; blockers?: Polygon[];
   hotspots: HotspotDef[];
@@ -48,7 +49,7 @@ const layer = (id: number, name: string, objects: unknown[]) => ({
 /** Строит готовый Tiled JSON, который читает `parseTiledMap`. */
 export function buildTiledMap(spec: MapSpec): Record<string, unknown> {
   const blockers = spec.blockers ?? [];
-  const nav = new NavGrid(spec.walkable, blockers);
+  const nav = new NavGrid(spec.walkable, blockers, 16, spec.width ?? 1920, 1080);
   for (const [name, p] of Object.entries(spec.points)) {
     if ((name.startsWith('spawn') || name.startsWith('spitz')) && !nav.isWalkable(p)) {
       throw new Error(`Map ${spec.levelId}: point "${name}" (${p.x}, ${p.y}) is outside the walkable area`);
@@ -62,7 +63,7 @@ export function buildTiledMap(spec: MapSpec): Record<string, unknown> {
     ...(h.hiddenIf ? [prop('hiddenIf', h.hiddenIf)] : []),
   ]));
   return {
-    compressionlevel: -1, height: 135, width: 240, tilewidth: 8, tileheight: 8,
+    compressionlevel: -1, height: 135, width: (spec.width ?? 1920) / 8, tilewidth: 8, tileheight: 8,
     infinite: false, orientation: 'orthogonal', renderorder: 'right-down', type: 'map',
     version: '1.10', tiledversion: '1.11.2', tilesets: [],
     properties: [

@@ -13,6 +13,7 @@ export interface SpriteDef { name: string; texture: string; pos: Vec2; depthY: n
     /** Префикс ключей реплик мимоходом. */ ambient?: string }
 export interface LevelMap {
     levelId: string; background: string; pixelArt: boolean;
+    /** Ширина сцены в px (1920 / 2880 / 3840); высота всегда 1080. */ widthPx: number;
     footsteps: 'snow' | 'floor' | 'metal'; music: string;
     walkable: Polygon[]; blockers: Polygon[]; hotspots: HotspotDef[];
     points: Record<string, Vec2>; sprites: SpriteDef[];
@@ -202,7 +203,9 @@ export function parseTiledMap(json: unknown): LevelMap {
 
     const altKey = mp.get('backgroundAlt');
     const altIf = optFlag(mp, 'backgroundAltIf', 'map');
-    const map: LevelMap = { levelId, background, pixelArt, footsteps, music, walkable, blockers, hotspots, points, sprites };
+    const widthTiles = json.width;
+    const widthPx = typeof widthTiles === 'number' && widthTiles > 0 ? widthTiles * 8 : 1920;
+    const map: LevelMap = { levelId, background, pixelArt, widthPx, footsteps, music, walkable, blockers, hotspots, points, sprites };
     if (typeof altKey === 'string' && altKey && altIf) map.backgroundIf = { flag: altIf, key: altKey };
     return map;
 }

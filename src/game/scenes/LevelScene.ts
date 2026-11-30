@@ -16,6 +16,7 @@ import type { HotspotScript, LevelScript, ScreenScript, Step } from '../script/t
 import { inspectSteps, itemSteps, leadsAway, useSteps } from '../script/selectSteps';
 import { HintSystem } from '../systems/HintSystem';
 import { FROST_TINT, isFrozen } from '../systems/frozen';
+import { followScrollX, zoomScrollX } from '../systems/camera';
 import { npcAnimKey, spritesForSpeaker } from '../systems/npcAnim';
 import { backgroundFor, isSpriteShown } from '../systems/spriteRules';
 import { GOALS } from '../levels/goals';
@@ -153,6 +154,8 @@ export class LevelScene extends Scene
     private loading = false;
     private transitioning = false;
     private levelGeneration = 0;
+    /** Камера занята зумом к головоломке — слежение за Ксюшей выключено. */
+    private cameraLocked = false;
 
     // characters
     ksyusha: GameObjects.Sprite;
@@ -397,7 +400,7 @@ export class LevelScene extends Scene
             this.interactionMarkers = null;
             this.spitz = null;
             this.spitzShadow = null;
-            this.cameras.main.removeBounds().setZoom(1).centerOn(GAME_WIDTH / 2, GAME_HEIGHT / 2);
+            this.cameras.main.removeBounds().setZoom(1).setScroll(0, 0);
             this.busy = false;
             this.scriptPhase = false;
             this.hoverId = null;
@@ -406,7 +409,7 @@ export class LevelScene extends Scene
             const mapKey = `map:${screenScript.map}`;
             await this.loadFiles(l => { if (!this.cache.json.exists(mapKey)) l.json(mapKey, screenScript.map); });
             this.map = parseTiledMap(this.cache.json.get(mapKey));
-            this.nav = new NavGrid(this.map.walkable, this.map.blockers, 16, GAME_WIDTH, GAME_HEIGHT);
+            this.nav = new NavGrid(this.map.walkable, this.map.blockers, 16, this.map.widthPx, GAME_HEIGHT);
             const bgKey = this.map.background;   // a key of public/data/assets.json
             const manifest = getGameData()?.manifest;
             bus.emit('loading', { progress: 0 });
@@ -525,7 +528,7 @@ export class LevelScene extends Scene
         if (!bg || !this.map) return;
         const key = backgroundFor(this.map, f => gameState.hasFlag(f));
         if (bg.texture.key === key || !this.textures.exists(key) || isPlaceholder(key)) return;
-        const next = this.add.image(0, 0, key).setOrigin(0, 0).setDepth(-1).setDisplaySize(GAME_WIDTH, GAME_HEIGHT).setAlpha(0);
+        const next = this.add.image(0, 0, key).setOrigin(0, 0).setDepth(-1).setDisplaySize(this.map.widthPx, GAME_HEIGHT).setAlpha(0);
         this.bgImage = next;
         this.tweens.add({ targets: next, alpha: 1, duration: FADE_MS, onComplete: () => bg.destroy() });
     }
@@ -628,6 +631,10 @@ export class LevelScene extends Scene
     update (_time: number, delta: number)
     {
         if (!this.ksyusha || this.loading) return;
+        if (!this.cameraLocked && this.map.widthPx > GAME_WIDTH) {
+            const cam = this.cameras.main;
+            cam.scrollX = followScrollX(this.pos.x, cam.scrollX, this.map.widthPx);
+        }
         if (this.movingHotspots.size) {
             const patrolDelta = this.isBusy || this.touch ? 0 : delta;
             for (const advance of this.movingHotspots.values()) advance(patrolDelta);
@@ -685,15 +692,15 @@ export class LevelScene extends Scene
     private buildScene (bgKey: string)
     {
         const bgMissing = !this.textures.exists(bgKey);
-        ensureTexture(this, bgKey, GAME_WIDTH, GAME_HEIGHT, this.map.background);
+        ensureTexture(this, bgKey, this.map.widthPx, GAME_HEIGHT, this.map.background);
         const shownBg = backgroundFor(this.map, f => gameState.hasFlag(f));
         const startKey = this.textures.exists(shownBg) ? shownBg : bgKey;
-        this.bgImage = this.add.image(0, 0, startKey).setOrigin(0, 0).setDepth(-1).setDisplaySize(GAME_WIDTH, GAME_HEIGHT);
+        this.bgImage = this.add.image(0, 0, startKey).setOrigin(0, 0).setDepth(-1).setDisplaySize(this.map.widthPx, GAME_HEIGHT);
         if (bgMissing) this.drawPlaceholderObjects();
         // Foreground layer (ART_BIBLE §4.1): `bg_x` → `fg_x`, drawn above the characters, only when the picture exists.
         const fgKey = bgKey.replace(/^bg_/, 'fg_');
         if (fgKey !== bgKey && this.textures.exists(fgKey) && !isPlaceholder(fgKey)) {
-            this.add.image(0, 0, fgKey).setOrigin(0, 0).setDepth(FOREGROUND_DEPTH).setDisplaySize(GAME_WIDTH, GAME_HEIGHT);
+            this.add.image(0, 0, fgKey).setOrigin(0, 0).setDepth(FOREGROUND_DEPTH).setDisplaySize(this.map.widthPx, GAME_HEIGHT);
         }
         for (const s of this.map.sprites) {
             const idle = npcAnimKey(s, 'idle');
@@ -742,6 +749,7 @@ export class LevelScene extends Scene
         const initialTexture = this.hasWalkFrames ? FULL_POSES.d : this.ksyushaKey(false, 'idle');
         this.ksyusha = this.add.sprite(this.pos.x, this.pos.y, initialTexture).setOrigin(0.5, 1);
         this.setFacing('dr');
+        this.cameras.main.setBounds(0, 0, this.map.widthPx, GAME_HEIGHT).setScroll(followScrollX(this.pos.x, 0, this.map.widthPx), 0);
         const markers = this.add.container().setDepth(OUTLINE_DEPTH - 1)
             .setName('interaction-markers').setVisible(false);
         this.interactionMarkers = markers;
@@ -1186,9 +1194,10 @@ export class LevelScene extends Scene
         const h = this.actionHotspot;
         if (h) {
             const c = centroid(h.shape);
-            cam.setBounds(0, 0, GAME_WIDTH, GAME_HEIGHT);
+            this.cameraLocked = true;
+            cam.setBounds(0, 0, this.map.widthPx, GAME_HEIGHT);
             await new Promise<void>(resolve => {
-                cam.pan(c.x, c.y, ZOOM_MS, 'Sine.easeInOut');
+                cam.pan(zoomScrollX(c.x, this.map.widthPx) + GAME_WIDTH / 2, c.y, ZOOM_MS, 'Sine.easeInOut');
                 cam.zoomTo(ZOOM_LEVEL, ZOOM_MS, 'Sine.easeInOut', false, (_c: unknown, progress: number) => { if (progress >= 1) resolve(); });
             });
         }
@@ -1209,7 +1218,8 @@ export class LevelScene extends Scene
             this.scene.launch('OverlayScene', data);
             this.scene.bringToTop('OverlayScene');
         });
-        cam.setZoom(1).centerOn(GAME_WIDTH / 2, GAME_HEIGHT / 2);
+        cam.setZoom(1).setScroll(followScrollX(this.pos.x, 0, this.map.widthPx), 0);
+        this.cameraLocked = false;
         bus.emit('puzzle:close', { puzzleId, solved });
         if (solved) this.hints?.notifyProgress();   // checkpoints come from the scripts' { checkpoint: true }
         this.refreshVisuals();
