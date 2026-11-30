@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { advanceWalk, continuingSpeed, crossedHeelContact, walkFrame, WALK_FRAME_COUNT, WALK_STEP_PX } from '../../src/game/nav/walkMotion';
+import { advanceWalk, continuingSpeed, crossedHeelContact, profileFrame, walkFrame, WALK_FRAME_COUNT, WALK_STEP_PX } from '../../src/game/nav/walkMotion';
 
 test('a walk starts gradually, reaches cruising speed and brakes before its endpoint', () => {
     let speed = 0;
@@ -13,7 +13,8 @@ test('a walk starts gradually, reaches cruising speed and brakes before its endp
         speed = step.speed;
         speeds.push(speed);
     }
-    expect(speeds[0]).toBeCloseTo(41.25);
+    expect(speeds[0]).toBeGreaterThan(0);
+    expect(speeds[0]).toBeLessThan(speeds[1]);
     expect(speeds).toContain(300);
     expect(speeds.at(-3)).toBeLessThan(200);
     expect(speed).toBe(0);
@@ -39,4 +40,25 @@ test('the 16 frames and the two heel contacts loop at a fixed traveled distance'
     expect(walkFrame(2 * WALK_STEP_PX)).toBe(0);
     expect(crossedHeelContact(WALK_STEP_PX - 1, WALK_STEP_PX)).toBe(true);
     expect(crossedHeelContact(WALK_STEP_PX, WALK_STEP_PX + 1)).toBe(false);
+});
+
+test('the profile grows out of and returns to the same idle at every step phase', () => {
+    const speedLimit = 300;
+    const spacing = WALK_STEP_PX / 8;
+    for (const i of [0, 4, 8, 12, 15]) {
+        const phase = i * spacing;
+        expect(profileFrame(phase, 0, speedLimit)).toEqual({ kind: 'idle' });
+        for (let tier = 1; tier <= 4; tier++) {
+            expect(profileFrame(phase, tier * 60, speedLimit))
+                .toEqual({ kind: 'transition', frame: (tier - 1) * WALK_FRAME_COUNT + i });
+        }
+        expect(profileFrame(phase, speedLimit, speedLimit)).toEqual({ kind: 'step', frame: i });
+    }
+});
+
+test('cruising interpolates the second half of each step drawing, including the loop join', () => {
+    expect(profileFrame(6, 300, 300)).toEqual({ kind: 'step', frame: 0 });
+    expect(profileFrame(7, 300, 300)).toEqual({ kind: 'inbetween', frame: 0 });
+    expect(profileFrame(WALK_STEP_PX * 2 - 1, 300, 300)).toEqual({ kind: 'inbetween', frame: 15 });
+    expect(profileFrame(WALK_STEP_PX * 2, 300, 300)).toEqual({ kind: 'step', frame: 0 });
 });

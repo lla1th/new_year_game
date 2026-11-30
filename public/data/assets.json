@@ -541,6 +541,22 @@
    }
   },
   {
+   "key": "ksyusha_t17_inbetween",
+   "path": "img/characters/ksyusha_walk_side_inbetween_sheet.png",
+   "kind": "spritesheet",
+   "levels": ["common"],
+   "frameWidth": 384,
+   "frameHeight": 384
+  },
+  {
+   "key": "ksyusha_t17_transition",
+   "path": "img/characters/ksyusha_walk_side_transition_sheet.png",
+   "kind": "spritesheet",
+   "levels": ["common"],
+   "frameWidth": 256,
+   "frameHeight": 384
+  },
+  {
    "key": "ksyusha_full_front",
    "path": "img/characters/ksyusha_full_front.png",
    "kind": "image",
