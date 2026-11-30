@@ -78,8 +78,8 @@
 Света (`sveta_frozen`, `sveta_sit` + `_talk`, `prop_stepladder`). Листы ровные, ноги на одной линии — так и продолжай.
 
 **Листы ярмарки T22 готовы:** Ника, зазывала тира, Блеск и двое гостей с какао и танцем.
-**Фабрика:** готовы замёрзшая поза Лёхи с надкушенным пряником, пять листов Кондитера и три листа Пряни.
-Далее по T22: Мармеладыч, вокзал и экспресс, Сова.
+**Фабрика T22 готова:** замёрзшая поза Лёхи с надкушенным пряником, пять листов Кондитера, три листа
+Пряни и четыре листа Мармеладыча. Далее по T22: вокзал и экспресс, Сова.
 
 **Поправить (до или во время T23):**
 1. **Фоны не принимают новых персонажей.** На старом `bg_square` нет лавки Пингвина, фонаря Вороны, витрины
@@ -634,6 +634,11 @@ ChatGPT не рисует такие широкие картинки за раз
   В цехе оставь просвет для движения саней и взмаха руки.
 - Мармеладыч: `marmeladych_hide_sheet` (`crouches and peeks out, trembling like jelly`) · `marmeladych_hide_talk_sheet` · `marmeladych_chew_sheet` (`sits on a crate, calm, chewing marmalade`) · `marmeladych_chew_talk_sheet`.
 
+- **Посадка Мармеладыча [PROPOSED].** Все четыре листа имеют ячейку 384×384 и линию подошв около
+  Y=376. В прятках силуэт до 152 px в ширину. Примерь крайние кадры у конца конвейера и оставь лицо
+  видимым со стороны подхода. В обоих сидячих листах ящик относится к сцене: примерь переднюю кромку
+  сиденья под тазом, около (148, 303) внутри ячейки, и оставь голени перед ящиком.
+
 **Вокзал и экспресс.** Внешность — §1.8 и тела из T11.
 - Контролёр: `walrus_frozen` (1 кадр: `frozen in the middle of a huge yawn`) · `walrus_tickets_sheet` (`checks tickets with a puncher`) · `walrus_tickets_talk_sheet`.
 - Брюзгин: `bryuzgin_frozen` (1 кадр: `stands at a train window, 3/4 from behind, a red ketchup stain on his shirt`) · `bryuzgin_gifts_sit_sheet` (`sits with gifts on his lap, touched, smiling`) · `bryuzgin_gifts_sit_talk_sheet`.
@@ -768,14 +773,15 @@ ChatGPT не рисует такие широкие картинки за раз
     - [x] Зазывала тира — полировка, зевок и речь (`fair_barker_polish_sheet.png`, `fair_barker_polish_talk_sheet.png`)
     - [x] Блеск — поза с лампочкой в ящике и качание на крюке, обе с речью (четыре листа)
     - [x] Гости ярмарки — какао, танец и речь для обеих поз (четыре листа)
-  - [ ] Фабрика
+  - [x] Фабрика
     - [x] Лёха — замёрзшая поза с пряником (`lekha_frozen.png`)
     - [x] Кондитер — ходьба с бумагами (`konditer_walk_side_sheet.png`)
     - [x] Кондитер — перебирает бумаги и отдыхает после примирения, обе позы с речью
       (`konditer_papers_sheet.png`, `konditer_papers_talk_sheet.png`, `konditer_calm_sheet.png`, `konditer_calm_talk_sheet.png`)
     - [x] Пряня — забастовка, речь на мешке и поездка на санях
       (`pryanya_strike_sheet.png`, `pryanya_strike_talk_sheet.png`, `pryanya_sleigh_sheet.png`)
-    - [ ] Мармеладыч
+    - [x] Мармеладыч — прячется и дрожит, жуёт мармелад на ящике, обе позы с речью
+      (`marmeladych_hide_sheet.png`, `marmeladych_hide_talk_sheet.png`, `marmeladych_chew_sheet.png`, `marmeladych_chew_talk_sheet.png`)
   - [ ] Вокзал и экспресс
   - [ ] Сова у ворот
 - [ ] T23 все локации под персонажей
@@ -783,8 +789,8 @@ ChatGPT не рисует такие широкие картинки за раз
   - [ ] Квартира · улица · Часовня · башня · ярмарка вход · задворки · цех · склад · перрон · коридор · купе · ресторан · лес · пещера
 - [ ] T24 головоломки башни и клетки, реквизит
 
-**Следующая локация T23 после утверждения площади — квартира.** Следующий ассет T22 — `marmeladych_hide_sheet.png`.
-Приложи `marmeladych_body.png` и `marmeladych_head.png` как эталон внешности Мармеладыча.
+**Следующая локация T23 после утверждения площади — квартира.** Следующий ассет T22 — `walrus_frozen.png`.
+Приложи `walrus_inspector_body.png` и `walrus_inspector_head.png` как эталон внешности контролёра.
 
 ---
 
