@@ -77,8 +77,8 @@
 `pendulum_swing` + `_talk`) · Площадь (`snowman_sweep`, `snowman_cork_admire`, `penguin_sort`, `crow_shout` + `_talk`) ·
 Света (`sveta_frozen`, `sveta_sit` + `_talk`, `prop_stepladder`). Листы ровные, ноги на одной линии — так и продолжай.
 
-**Ярмарка начата:** добавлена замёрзшая поза Ники. Дальше по списку T22: разлив какао и речь Ники,
-остальные жители ярмарки, фабрика, вокзал и экспресс, Сова.
+**Ярмарка начата:** у Ники готовы замёрзшая поза, разлив какао и речь в той же позе. Далее по T22: зазывала тира,
+Блеск и гости ярмарки, фабрика, вокзал и экспресс, Сова.
 
 **Поправить (до или во время T23):**
 1. **Фоны не принимают новых персонажей.** На старом `bg_square` нет лавки Пингвина, фонаря Вороны, витрины
@@ -599,8 +599,9 @@ ChatGPT не рисует такие широкие картинки за раз
 - Ника: `nika_frozen` (1 кадр: `stands beside a counter pouring cocoa from a big thermos, missing the mug, worried; only the girl and the thermos`) · `nika_pour_sheet` (`happily pours cocoa from the thermos into a mug, steam rises`) · `nika_pour_talk_sheet`.
 - **Посадка Ники [PROPOSED].** В готовом `nika_frozen.png` ячейка 384×384, подошвы на Y ≈ 377,
   середина опоры на X ≈ 195. Носик термоса примерно в (286, 188), край застывшей струи — в (316, 232).
-  Для примерки на новом фоне T23 поставь Нику сбоку от стойки. Сверь высоту её кромки с кружкой в цикле
-  разлива и оставь зазор между застывшей струёй и кружкой. Все координаты указаны внутри ячейки.
+  В листах разлива и речи дно кружки примерно в (292, 234). Все координаты указаны внутри ячейки.
+  Для примерки на новом фоне T23 поставь Нику сбоку от стойки. Привяжи кружку к кромке стойки по её дну
+  и проверь промах в замёрзшей позе: край струи правее кружки. На текущем фоне стойка для этой позы высока.
 - Зазывала тира: `fair_barker_polish_sheet` (`polishes a toy rifle and yawns`) · `fair_barker_polish_talk_sheet`.
 - Шар Блеск: `blesk_sulk_sheet` (`sits in a wooden box of ornaments hugging a golden light bulb, sulking; draw the ball and the box`) · `blesk_sulk_talk_sheet` · `blesk_hung_sheet` (`hangs from a hook by his loop, swinging slightly and shining proudly`) · `blesk_hung_talk_sheet`.
 - Гости: `fair_guest_1_cocoa_sheet` (`drinks cocoa from a mug, steam`) · `fair_guest_1_cocoa_talk_sheet` (4×1) · `fair_guest_2_dance_sheet` (`dances happily to music`) · `fair_guest_2_dance_talk_sheet` (4×1).
@@ -741,8 +742,7 @@ ChatGPT не рисует такие широкие картинки за раз
     - [x] Ворона — выкрики и речь на фонаре
     - [x] Света — замёрзшая поза, сидячая петля и речь, отдельная стремянка
   - [ ] Ярмарка
-    - [x] Ника — замёрзшая поза `nika_frozen.png`
-    - [ ] Ника — разлив какао и речь
+    - [x] Ника — замёрзшая поза, разлив какао и речь (`nika_frozen.png`, `nika_pour_sheet.png`, `nika_pour_talk_sheet.png`)
     - [ ] Зазывала тира, Блеск и гости
   - [ ] Фабрика
   - [ ] Вокзал и экспресс
@@ -752,8 +752,8 @@ ChatGPT не рисует такие широкие картинки за раз
   - [ ] Квартира · улица · Часовня · башня · ярмарка вход · задворки · цех · склад · перрон · коридор · купе · ресторан · лес · пещера
 - [ ] T24 головоломки башни и клетки, реквизит
 
-**Следующая локация T23 после утверждения площади — квартира.** Для T22 следующим идёт `nika_pour_sheet.png`.
-Используй `nika_idle_sheet.png` как эталон внешности и `nika_frozen.png` как ориентир масштаба и посадки.
+**Следующая локация T23 после утверждения площади — квартира.** Следующий ассет T22 — `fair_barker_polish_sheet.png`.
+Приложи `fair_barker_idle_sheet.png` и сверь высоту рук с будущей стойкой тира.
 
 ---
 
