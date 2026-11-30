@@ -1993,6 +1993,46 @@
    ]
   },
   {
+   "key": "lekha_idle",
+   "path": "img/characters/lekha_idle_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FACTORY"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "lekha_talk",
+   "path": "img/characters/lekha_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FACTORY"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
    "key": "lekha_body",
    "path": "img/characters/lekha_body.png",
    "kind": "image",
