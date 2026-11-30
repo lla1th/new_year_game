@@ -15,6 +15,23 @@ export interface MapSpec {
   backgroundIf?: { flag: string; key: string };
 }
 
+/**
+ * Растягивает разметку по X до панорамы (2880 или 3840): жители и точки раздвигаются, пока автор не нарисует новый фон.
+ * Размеры спрайтов не меняются — только позиции.
+ */
+export function stretchX(spec: MapSpec, width: 2880 | 3840): MapSpec {
+  const k = width / 1920;
+  const sx = (p: Vec2): Vec2 => ({ x: Math.round(p.x * k), y: p.y });
+  return {
+    ...spec, width,
+    walkable: spec.walkable.map(poly => poly.map(sx)),
+    blockers: spec.blockers?.map(poly => poly.map(sx)),
+    hotspots: spec.hotspots.map(h => ({ ...h, shape: h.shape.map(sx), approach: sx(h.approach) })),
+    points: Object.fromEntries(Object.entries(spec.points).map(([n, p]) => [n, sx(p)])),
+    sprites: spec.sprites?.map(s => ({ ...s, pos: sx(s.pos) })),
+  };
+}
+
 export const rect = (x: number, y: number, w: number, h: number): Polygon => [
   { x, y }, { x: x + w, y }, { x: x + w, y: y + h }, { x, y: y + h },
 ];

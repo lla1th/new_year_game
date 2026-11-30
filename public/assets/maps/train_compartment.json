@@ -491,6 +491,16 @@
               "name": "hideIf",
               "value": "EXPRESS_BRYUZGIN_THAWED",
               "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "bryuzgin_gifts_sit",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.bryuzgin_gifts_sit",
+              "type": "string"
             }
           ]
         },
@@ -527,8 +537,18 @@
               "type": "string"
             },
             {
+              "name": "anim",
+              "value": "bryuzgin_gifts_sit",
+              "type": "string"
+            },
+            {
               "name": "speaker",
               "value": "bryuzgin",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.bryuzgin_gifts_sit",
               "type": "string"
             }
           ]

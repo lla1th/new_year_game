@@ -1,5 +1,5 @@
 import { gridPoint } from '../../src/puzzles/logic/cage.ts';
-import { rect, type MapSpec } from '../mapSpec.ts';
+import { rect, stretchX, type MapSpec } from '../mapSpec.ts';
 
 /** Сетка коробок для эпизода за шпица: 4 ряда × 6 колонок (точки `box_r<ряд>_c<колонка>`). */
 const gridPoints = Object.fromEntries(
@@ -25,15 +25,15 @@ const spec: MapSpec = {
   ],
   points: { spawn: { x: 300, y: 880 }, spitz_spawn: { x: 380, y: 920 }, ...gridPoints },
   sprites: [
-    { name: 'snail', texture: 'snail_body', pos: { x: 1160, y: 900 }, depthY: 900, flip: true },
-    { name: 'tik', texture: 'tik', pos: { x: 1500, y: 640 }, depthY: 640 },
-    { name: 'tak', texture: 'tak', pos: { x: 1640, y: 640 }, depthY: 640 },
-    { name: 'pendulum', texture: 'pendulum', pos: { x: 825, y: 890 }, depthY: 890 },
+    { name: 'snail', ambient: 'ambient.snail', texture: 'snail_body', pos: { x: 1160, y: 900 }, depthY: 900, flip: true },
+    { name: 'tik', anim: 'tik_shelf', ambient: 'ambient.tik_shelf', texture: 'tik', pos: { x: 1500, y: 640 }, depthY: 640 },
+    { name: 'tak', anim: 'tak_shelf', ambient: 'ambient.tak_shelf', texture: 'tak', pos: { x: 1640, y: 640 }, depthY: 640 },
+    { name: 'pendulum', anim: 'pendulum_swing', ambient: 'ambient.pendulum_swing', texture: 'pendulum', pos: { x: 825, y: 890 }, depthY: 890 },
     { name: 'cage', texture: 'prop_golden_cage_closed', pos: { x: 400, y: 920 }, depthY: 920, scale: 0.55 },
     // Эпизод за шпица: Ксюша в клетке, Тик и Так на крыше, стопор в петле, три коробки из-под часов.
     { name: 'ksyusha_caged', texture: 'ksyusha_caged', pos: { x: 400, y: 900 }, depthY: 905, showIf: 'CHAPEL_CAGED', hideIf: 'CAGE_DONE', speaker: 'ksyusha' },
-    { name: 'tik_cage', texture: 'tik', pos: { x: 350, y: 520 }, depthY: 930, showIf: 'CHAPEL_CAGED', hideIf: 'CAGE_DONE', speaker: 'tik' },
-    { name: 'tak_cage', texture: 'tak', pos: { x: 450, y: 520 }, depthY: 930, showIf: 'CHAPEL_CAGED', hideIf: 'CAGE_DONE', speaker: 'tak' },
+    { name: 'tik_cage', anim: 'tik_shelf', ambient: 'ambient.tik_shelf', texture: 'tik', pos: { x: 350, y: 520 }, depthY: 930, showIf: 'CHAPEL_CAGED', hideIf: 'CAGE_DONE', speaker: 'tik' },
+    { name: 'tak_cage', anim: 'tak_shelf', ambient: 'ambient.tak_shelf', texture: 'tak', pos: { x: 450, y: 520 }, depthY: 930, showIf: 'CHAPEL_CAGED', hideIf: 'CAGE_DONE', speaker: 'tak' },
     { name: 'stopper', texture: 'prop_stopper', pos: { x: 400, y: 560 }, depthY: 560, showIf: 'CHAPEL_CAGED', hideIf: 'CAGE_DONE' },
     { name: 'box_l', texture: 'prop_box_l', pos: start(1, 1), depthY: start(1, 1).y, showIf: 'CHAPEL_CAGED', hideIf: 'CAGE_DONE' },
     { name: 'box_m', texture: 'prop_box_m', pos: start(1, 2), depthY: start(1, 2).y, showIf: 'CHAPEL_CAGED', hideIf: 'CAGE_DONE' },

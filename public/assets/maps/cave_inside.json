@@ -430,6 +430,11 @@
               "name": "frozenUntil",
               "value": "CAVE_DONE",
               "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.vasilisa",
+              "type": "string"
             }
           ]
         }

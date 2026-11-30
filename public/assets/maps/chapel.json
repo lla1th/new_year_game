@@ -1002,6 +1002,11 @@
               "name": "flip",
               "value": true,
               "type": "bool"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.snail",
+              "type": "string"
             }
           ]
         },
@@ -1025,6 +1030,16 @@
             {
               "name": "texture",
               "value": "tik",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "tik_shelf",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.tik_shelf",
               "type": "string"
             }
           ]
@@ -1050,6 +1065,16 @@
               "name": "texture",
               "value": "tak",
               "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "tak_shelf",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.tak_shelf",
+              "type": "string"
             }
           ]
         },
@@ -1073,6 +1098,16 @@
             {
               "name": "texture",
               "value": "pendulum",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "pendulum_swing",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.pendulum_swing",
               "type": "string"
             }
           ]
@@ -1178,8 +1213,18 @@
               "type": "string"
             },
             {
+              "name": "anim",
+              "value": "tik_shelf",
+              "type": "string"
+            },
+            {
               "name": "speaker",
               "value": "tik",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.tik_shelf",
               "type": "string"
             }
           ]
@@ -1217,8 +1262,18 @@
               "type": "string"
             },
             {
+              "name": "anim",
+              "value": "tak_shelf",
+              "type": "string"
+            },
+            {
               "name": "speaker",
               "value": "tak",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.tak_shelf",
               "type": "string"
             }
           ]

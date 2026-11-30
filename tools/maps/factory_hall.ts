@@ -1,4 +1,4 @@
-import { rect, type MapSpec } from '../mapSpec.ts';
+import { rect, stretchX, type MapSpec } from '../mapSpec.ts';
 
 /** Пряничная фабрика: цех (`docs/WORLD_MAP.md` §3 (5a)). Разметка — по bg_factory_hall; трубы слева — fg_factory_hall. */
 const spec: MapSpec = {
@@ -16,13 +16,13 @@ const spec: MapSpec = {
     { id: 'to_storage', shape: rect(0, 700, 110, 300), approach: { x: 140, y: 880 }, facing: 'ul', cursor: 'exit' },
     { id: 'to_square', shape: rect(700, 1010, 500, 70), approach: { x: 950, y: 1040 }, facing: 'dl', cursor: 'exit' },
   ],
-  points: { spawn: { x: 1190, y: 900 }, spitz_spawn: { x: 1280, y: 920 } },
+  points: { spawn: { x: 1190, y: 900 }, spitz_spawn: { x: 1280, y: 920 }, konditer_oven: { x: 480, y: 870 }, konditer_desk: { x: 760, y: 900 } },
   sprites: [
-    { name: 'marmeladych', texture: 'marmeladych_body', pos: { x: 330, y: 900 }, depthY: 900 },
-    { name: 'konditer', texture: 'konditer_body', pos: { x: 645, y: 890 }, depthY: 890 },
-    { name: 'lekha', texture: 'lekha_body', pos: { x: 980, y: 880 }, depthY: 880, frozenUntil: 'FACTORY_DONE' },
-    { name: 'pryanya', texture: 'pryanya_body_strike', pos: { x: 1480, y: 880 }, depthY: 880, flip: true, hideIf: 'FACTORY_RECONCILED' },
-    { name: 'pryanya_happy', speaker: 'pryanya', texture: 'pryanya_body_happy', pos: { x: 1480, y: 880 }, depthY: 880, flip: true, showIf: 'FACTORY_RECONCILED' },
+    { name: 'marmeladych', anim: 'marmeladych_hide', ambient: 'ambient.marmeladych_hide', texture: 'marmeladych_body', pos: { x: 330, y: 900 }, depthY: 900 },
+    { name: 'konditer', anim: 'konditer_papers', ambient: 'ambient.konditer_papers', route: ['konditer_oven', 'konditer_desk'], texture: 'konditer_body', pos: { x: 760, y: 900 }, depthY: 900 },
+    { name: 'lekha', ambient: 'ambient.lekha', texture: 'lekha_body', pos: { x: 980, y: 880 }, depthY: 880, frozenUntil: 'FACTORY_DONE' },
+    { name: 'pryanya', anim: 'pryanya_strike', ambient: 'ambient.pryanya_strike', canTurn: true, texture: 'pryanya_body_strike', pos: { x: 1480, y: 880 }, depthY: 880, flip: true, hideIf: 'FACTORY_RECONCILED' },
+    { name: 'pryanya_happy', anim: 'pryanya_sleigh', ambient: 'ambient.pryanya_sleigh', canTurn: true, speaker: 'pryanya', texture: 'pryanya_body_happy', pos: { x: 1480, y: 880 }, depthY: 880, flip: true, showIf: 'FACTORY_RECONCILED' },
   ],
 };
-export default { file: 'factory_hall', spec };
+export default { file: 'factory_hall', spec: stretchX(spec, 2880) };

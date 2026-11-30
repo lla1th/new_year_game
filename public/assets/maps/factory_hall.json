@@ -1,7 +1,7 @@
 {
   "compressionlevel": -1,
   "height": 135,
-  "width": 240,
+  "width": 360,
   "tilewidth": 8,
   "tileheight": 8,
   "infinite": false,
@@ -55,7 +55,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 60,
+          "x": 90,
           "y": 800,
           "width": 0,
           "height": 0,
@@ -65,11 +65,11 @@
               "y": 0
             },
             {
-              "x": 1820,
+              "x": 2730,
               "y": 0
             },
             {
-              "x": 1820,
+              "x": 2730,
               "y": 260
             },
             {
@@ -84,7 +84,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1700,
+          "x": 2550,
           "y": 760,
           "width": 0,
           "height": 0,
@@ -94,11 +94,11 @@
               "y": 0
             },
             {
-              "x": 180,
+              "x": 270,
               "y": 0
             },
             {
-              "x": 180,
+              "x": 270,
               "y": 60
             },
             {
@@ -136,7 +136,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 250,
+          "x": 375,
           "y": 560,
           "width": 0,
           "height": 0,
@@ -146,11 +146,11 @@
               "y": 0
             },
             {
-              "x": 160,
+              "x": 240,
               "y": 0
             },
             {
-              "x": 160,
+              "x": 240,
               "y": 340
             },
             {
@@ -161,7 +161,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 450,
+              "value": 675,
               "type": "int"
             },
             {
@@ -187,7 +187,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 560,
+          "x": 840,
           "y": 470,
           "width": 0,
           "height": 0,
@@ -197,11 +197,11 @@
               "y": 0
             },
             {
-              "x": 170,
+              "x": 255,
               "y": 0
             },
             {
-              "x": 170,
+              "x": 255,
               "y": 420
             },
             {
@@ -212,7 +212,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 770,
+              "value": 1155,
               "type": "int"
             },
             {
@@ -238,7 +238,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 900,
+          "x": 1350,
           "y": 490,
           "width": 0,
           "height": 0,
@@ -248,11 +248,11 @@
               "y": 0
             },
             {
-              "x": 160,
+              "x": 240,
               "y": 0
             },
             {
-              "x": 160,
+              "x": 240,
               "y": 390
             },
             {
@@ -263,7 +263,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1090,
+              "value": 1635,
               "type": "int"
             },
             {
@@ -289,7 +289,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1390,
+          "x": 2085,
           "y": 560,
           "width": 0,
           "height": 0,
@@ -299,11 +299,11 @@
               "y": 0
             },
             {
-              "x": 180,
+              "x": 270,
               "y": 0
             },
             {
-              "x": 180,
+              "x": 270,
               "y": 320
             },
             {
@@ -314,7 +314,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1360,
+              "value": 2040,
               "type": "int"
             },
             {
@@ -340,7 +340,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 150,
+          "x": 225,
           "y": 300,
           "width": 0,
           "height": 0,
@@ -350,11 +350,11 @@
               "y": 0
             },
             {
-              "x": 400,
+              "x": 600,
               "y": 0
             },
             {
-              "x": 400,
+              "x": 600,
               "y": 260
             },
             {
@@ -365,7 +365,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 450,
+              "value": 675,
               "type": "int"
             },
             {
@@ -391,7 +391,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1060,
+          "x": 1590,
           "y": 180,
           "width": 0,
           "height": 0,
@@ -401,11 +401,11 @@
               "y": 0
             },
             {
-              "x": 400,
+              "x": 600,
               "y": 0
             },
             {
-              "x": 400,
+              "x": 600,
               "y": 300
             },
             {
@@ -416,7 +416,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1250,
+              "value": 1875,
               "type": "int"
             },
             {
@@ -442,7 +442,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1100,
+          "x": 1650,
           "y": 620,
           "width": 0,
           "height": 0,
@@ -452,11 +452,11 @@
               "y": 0
             },
             {
-              "x": 290,
+              "x": 435,
               "y": 0
             },
             {
-              "x": 290,
+              "x": 435,
               "y": 170
             },
             {
@@ -467,7 +467,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1240,
+              "value": 1860,
               "type": "int"
             },
             {
@@ -493,7 +493,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1740,
+          "x": 2610,
           "y": 420,
           "width": 0,
           "height": 0,
@@ -503,11 +503,11 @@
               "y": 0
             },
             {
-              "x": 160,
+              "x": 240,
               "y": 0
             },
             {
-              "x": 160,
+              "x": 240,
               "y": 340
             },
             {
@@ -518,7 +518,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1790,
+              "value": 2685,
               "type": "int"
             },
             {
@@ -554,11 +554,11 @@
               "y": 0
             },
             {
-              "x": 110,
+              "x": 165,
               "y": 0
             },
             {
-              "x": 110,
+              "x": 165,
               "y": 300
             },
             {
@@ -569,7 +569,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 140,
+              "value": 210,
               "type": "int"
             },
             {
@@ -595,7 +595,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 700,
+          "x": 1050,
           "y": 1010,
           "width": 0,
           "height": 0,
@@ -605,11 +605,11 @@
               "y": 0
             },
             {
-              "x": 500,
+              "x": 750,
               "y": 0
             },
             {
-              "x": 500,
+              "x": 750,
               "y": 70
             },
             {
@@ -620,7 +620,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 950,
+              "value": 1425,
               "type": "int"
             },
             {
@@ -659,7 +659,7 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1190,
+          "x": 1785,
           "y": 900,
           "width": 0,
           "height": 0
@@ -671,8 +671,32 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1280,
+          "x": 1920,
           "y": 920,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 15,
+          "name": "konditer_oven",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 720,
+          "y": 870,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 16,
+          "name": "konditer_desk",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1140,
+          "y": 900,
           "width": 0,
           "height": 0
         }
@@ -689,13 +713,13 @@
       "y": 0,
       "objects": [
         {
-          "id": 15,
+          "id": 17,
           "name": "marmeladych",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 330,
+          "x": 495,
           "y": 900,
           "width": 0,
           "height": 0,
@@ -709,41 +733,66 @@
               "name": "texture",
               "value": "marmeladych_body",
               "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "marmeladych_hide",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.marmeladych_hide",
+              "type": "string"
             }
           ]
         },
         {
-          "id": 16,
+          "id": 18,
           "name": "konditer",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 645,
-          "y": 890,
+          "x": 1140,
+          "y": 900,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 890,
+              "value": 900,
               "type": "int"
             },
             {
               "name": "texture",
               "value": "konditer_body",
               "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "konditer_papers",
+              "type": "string"
+            },
+            {
+              "name": "route",
+              "value": "konditer_oven,konditer_desk",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.konditer_papers",
+              "type": "string"
             }
           ]
         },
         {
-          "id": 17,
+          "id": 19,
           "name": "lekha",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 980,
+          "x": 1470,
           "y": 880,
           "width": 0,
           "height": 0,
@@ -762,17 +811,22 @@
               "name": "frozenUntil",
               "value": "FACTORY_DONE",
               "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.lekha",
+              "type": "string"
             }
           ]
         },
         {
-          "id": 18,
+          "id": 20,
           "name": "pryanya",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1480,
+          "x": 2220,
           "y": 880,
           "width": 0,
           "height": 0,
@@ -796,17 +850,32 @@
               "name": "hideIf",
               "value": "FACTORY_RECONCILED",
               "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "pryanya_strike",
+              "type": "string"
+            },
+            {
+              "name": "canTurn",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.pryanya_strike",
+              "type": "string"
             }
           ]
         },
         {
-          "id": 19,
+          "id": 21,
           "name": "pryanya_happy",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1480,
+          "x": 2220,
           "y": 880,
           "width": 0,
           "height": 0,
@@ -832,8 +901,23 @@
               "type": "string"
             },
             {
+              "name": "anim",
+              "value": "pryanya_sleigh",
+              "type": "string"
+            },
+            {
               "name": "speaker",
               "value": "pryanya",
+              "type": "string"
+            },
+            {
+              "name": "canTurn",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.pryanya_sleigh",
               "type": "string"
             }
           ]
@@ -842,5 +926,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 20
+  "nextobjectid": 22
 }

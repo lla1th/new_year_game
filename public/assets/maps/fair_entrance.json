@@ -1,7 +1,7 @@
 {
   "compressionlevel": -1,
   "height": 135,
-  "width": 240,
+  "width": 360,
   "tilewidth": 8,
   "tileheight": 8,
   "infinite": false,
@@ -65,7 +65,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 160,
+          "x": 240,
           "y": 790,
           "width": 0,
           "height": 0,
@@ -75,11 +75,11 @@
               "y": 0
             },
             {
-              "x": 1720,
+              "x": 2580,
               "y": 0
             },
             {
-              "x": 1720,
+              "x": 2580,
               "y": 270
             },
             {
@@ -94,7 +94,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1560,
+          "x": 2340,
           "y": 650,
           "width": 0,
           "height": 0,
@@ -104,11 +104,11 @@
               "y": 0
             },
             {
-              "x": 300,
+              "x": 450,
               "y": 0
             },
             {
-              "x": 300,
+              "x": 450,
               "y": 160
             },
             {
@@ -146,7 +146,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 200,
+          "x": 300,
           "y": 330,
           "width": 0,
           "height": 0,
@@ -156,11 +156,11 @@
               "y": 0
             },
             {
-              "x": 220,
+              "x": 330,
               "y": 0
             },
             {
-              "x": 220,
+              "x": 330,
               "y": 450
             },
             {
@@ -171,7 +171,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 430,
+              "value": 645,
               "type": "int"
             },
             {
@@ -197,7 +197,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 420,
+          "x": 630,
           "y": 520,
           "width": 0,
           "height": 0,
@@ -207,11 +207,11 @@
               "y": 0
             },
             {
-              "x": 160,
+              "x": 240,
               "y": 0
             },
             {
-              "x": 160,
+              "x": 240,
               "y": 330
             },
             {
@@ -222,7 +222,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 640,
+              "value": 960,
               "type": "int"
             },
             {
@@ -248,7 +248,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 680,
+          "x": 1020,
           "y": 380,
           "width": 0,
           "height": 0,
@@ -258,11 +258,11 @@
               "y": 0
             },
             {
-              "x": 400,
+              "x": 600,
               "y": 0
             },
             {
-              "x": 400,
+              "x": 600,
               "y": 400
             },
             {
@@ -273,7 +273,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 880,
+              "value": 1320,
               "type": "int"
             },
             {
@@ -299,7 +299,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1000,
+          "x": 1500,
           "y": 520,
           "width": 0,
           "height": 0,
@@ -309,11 +309,11 @@
               "y": 0
             },
             {
-              "x": 120,
+              "x": 180,
               "y": 0
             },
             {
-              "x": 120,
+              "x": 180,
               "y": 300
             },
             {
@@ -324,7 +324,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1000,
+              "value": 1500,
               "type": "int"
             },
             {
@@ -350,7 +350,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 760,
+          "x": 1140,
           "y": 640,
           "width": 0,
           "height": 0,
@@ -360,11 +360,11 @@
               "y": 0
             },
             {
-              "x": 120,
+              "x": 180,
               "y": 0
             },
             {
-              "x": 120,
+              "x": 180,
               "y": 160
             },
             {
@@ -375,7 +375,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 820,
+              "value": 1230,
               "type": "int"
             },
             {
@@ -401,7 +401,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1120,
+          "x": 1680,
           "y": 200,
           "width": 0,
           "height": 0,
@@ -411,11 +411,11 @@
               "y": 0
             },
             {
-              "x": 470,
+              "x": 705,
               "y": 0
             },
             {
-              "x": 470,
+              "x": 705,
               "y": 560
             },
             {
@@ -426,7 +426,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1350,
+              "value": 2025,
               "type": "int"
             },
             {
@@ -452,7 +452,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 160,
+          "x": 240,
           "y": 760,
           "width": 0,
           "height": 0,
@@ -462,11 +462,11 @@
               "y": 0
             },
             {
-              "x": 100,
+              "x": 150,
               "y": 0
             },
             {
-              "x": 100,
+              "x": 150,
               "y": 300
             },
             {
@@ -477,7 +477,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 240,
+              "value": 360,
               "type": "int"
             },
             {
@@ -503,7 +503,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1620,
+          "x": 2430,
           "y": 360,
           "width": 0,
           "height": 0,
@@ -513,11 +513,11 @@
               "y": 0
             },
             {
-              "x": 260,
+              "x": 390,
               "y": 0
             },
             {
-              "x": 260,
+              "x": 390,
               "y": 330
             },
             {
@@ -528,7 +528,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1720,
+              "value": 2580,
               "type": "int"
             },
             {
@@ -567,7 +567,7 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 360,
+          "x": 540,
           "y": 920,
           "width": 0,
           "height": 0
@@ -579,7 +579,7 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 300,
+          "x": 450,
           "y": 960,
           "width": 0,
           "height": 0
@@ -603,7 +603,7 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 500,
+          "x": 750,
           "y": 850,
           "width": 0,
           "height": 0,
@@ -622,6 +622,16 @@
               "name": "frozenUntil",
               "value": "FAIR_LIT",
               "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "nika_pour",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.nika_pour",
+              "type": "string"
             }
           ]
         },
@@ -632,7 +642,7 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1060,
+          "x": 1590,
           "y": 820,
           "width": 0,
           "height": 0,
@@ -651,6 +661,21 @@
               "name": "flip",
               "value": true,
               "type": "bool"
+            },
+            {
+              "name": "anim",
+              "value": "fair_barker_polish",
+              "type": "string"
+            },
+            {
+              "name": "canTurn",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.fair_barker_polish",
+              "type": "string"
             }
           ]
         },
@@ -661,7 +686,7 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 820,
+          "x": 1230,
           "y": 800,
           "width": 0,
           "height": 0,
@@ -680,6 +705,26 @@
               "name": "hideIf",
               "value": "FAIR_BLESK_HUNG",
               "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "blesk_sulk",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "ball",
+              "type": "string"
+            },
+            {
+              "name": "canTurn",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.blesk_sulk",
+              "type": "string"
             }
           ]
         },
@@ -690,7 +735,7 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 870,
+          "x": 1305,
           "y": 330,
           "width": 0,
           "height": 0,
@@ -709,6 +754,21 @@
               "name": "showIf",
               "value": "FAIR_BLESK_HUNG",
               "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "blesk_hung",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "ball",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.blesk_hung",
+              "type": "string"
             }
           ]
         },
@@ -719,7 +779,7 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1300,
+          "x": 1950,
           "y": 900,
           "width": 0,
           "height": 0,
@@ -738,6 +798,11 @@
               "name": "showIf",
               "value": "FAIR_LIT",
               "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "fair_guest_1_cocoa",
+              "type": "string"
             }
           ]
         },
@@ -748,14 +813,14 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1480,
-          "y": 930,
+          "x": 2220,
+          "y": 960,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 930,
+              "value": 960,
               "type": "int"
             },
             {
@@ -771,6 +836,11 @@
             {
               "name": "showIf",
               "value": "FAIR_LIT",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "fair_guest_2_dance",
               "type": "string"
             }
           ]

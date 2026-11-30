@@ -13,7 +13,7 @@ const spec: MapSpec = {
   ],
   points: { spawn: { x: 300, y: 900 }, spitz_spawn: { x: 230, y: 930 } },
   sprites: [
-    { name: 'vasilisa', texture: 'vasilisa_curled', pos: { x: 910, y: 930 }, depthY: 930, frozenUntil: 'CAVE_DONE' },
+    { name: 'vasilisa', ambient: 'ambient.vasilisa', texture: 'vasilisa_curled', pos: { x: 910, y: 930 }, depthY: 930, frozenUntil: 'CAVE_DONE' },
   ],
 };
 export default { file: 'cave_inside', spec };

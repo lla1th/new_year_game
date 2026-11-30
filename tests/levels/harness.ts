@@ -78,7 +78,7 @@ export function checkLevelData(level: LevelScript, expect: (v: unknown, msg?: st
   const lvl = level.levelId.toLowerCase();
   for (const [name, sc] of Object.entries(level.screens)) {
     const map = parseTiledMap(readJson(sc.map));
-    const nav = new NavGrid(map.walkable, map.blockers);
+    const nav = new NavGrid(map.walkable, map.blockers, 16, map.widthPx, 1080);
     const ids = map.hotspots.map(h => h.id);
     for (const h of sc.hotspots) expect(ids, `${name}:${h.hotspot}`).toContain(h.hotspot);
     for (const id of ids) {

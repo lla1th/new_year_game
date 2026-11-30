@@ -1,4 +1,4 @@
-import { rect, type MapSpec } from '../mapSpec.ts';
+import { rect, stretchX, type MapSpec } from '../mapSpec.ts';
 
 /** Вокзал: перрон (`docs/WORLD_MAP.md` §3 (6a)). Разметка — по bg_station. */
 const spec: MapSpec = {
@@ -15,7 +15,7 @@ const spec: MapSpec = {
   points: { spawn: { x: 650, y: 1000 }, spitz_spawn: { x: 560, y: 1020 } },
   sprites: [
     { name: 'bin', texture: 'prop_trash_bin', pos: { x: 1050, y: 940 }, depthY: 940 },
-    { name: 'walrus', texture: 'walrus_inspector_body', pos: { x: 765, y: 930 }, depthY: 930, frozenUntil: 'MIDNIGHT' },
+    { name: 'walrus', anim: 'walrus_tickets', ambient: 'ambient.walrus_tickets', texture: 'walrus_inspector_body', pos: { x: 765, y: 930 }, depthY: 930, frozenUntil: 'MIDNIGHT' },
   ],
 };
-export default { file: 'station_platform', spec };
+export default { file: 'station_platform', spec: stretchX(spec, 2880) };

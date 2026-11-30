@@ -2911,6 +2911,966 @@
    "levels": [
     "CAVE"
    ]
+  },
+  {
+   "key": "snowman_sweep_idle",
+   "path": "img/characters/snowman_sweep_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "SQUARE"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "snowman_sweep_talk",
+   "path": "img/characters/snowman_sweep_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "SQUARE"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "snowman_cork_admire_idle",
+   "path": "img/characters/snowman_cork_admire_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "SQUARE"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "snowman_cork_admire_talk",
+   "path": "img/characters/snowman_cork_admire_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "SQUARE"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "penguin_sort_idle",
+   "path": "img/characters/penguin_sort_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "SQUARE"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "penguin_sort_talk",
+   "path": "img/characters/penguin_sort_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "SQUARE"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "crow_shout_idle",
+   "path": "img/characters/crow_shout_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "SQUARE"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "crow_shout_talk",
+   "path": "img/characters/crow_shout_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "SQUARE"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "tik_shelf_idle",
+   "path": "img/characters/tik_shelf_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "CHAPEL"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "tik_shelf_talk",
+   "path": "img/characters/tik_shelf_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "CHAPEL"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "tak_shelf_idle",
+   "path": "img/characters/tak_shelf_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "CHAPEL"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "tak_shelf_talk",
+   "path": "img/characters/tak_shelf_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "CHAPEL"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "pendulum_swing_idle",
+   "path": "img/characters/pendulum_swing_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "CHAPEL"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "pendulum_swing_talk",
+   "path": "img/characters/pendulum_swing_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "CHAPEL"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "nika_pour_idle",
+   "path": "img/characters/nika_pour_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FAIR"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "nika_pour_talk",
+   "path": "img/characters/nika_pour_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FAIR"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "nika_pour_frozen",
+   "path": "img/characters/nika_frozen.png",
+   "kind": "image",
+   "levels": [
+    "FAIR"
+   ]
+  },
+  {
+   "key": "fair_barker_polish_idle",
+   "path": "img/characters/fair_barker_polish_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FAIR"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "fair_barker_polish_talk",
+   "path": "img/characters/fair_barker_polish_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FAIR"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "blesk_sulk_idle",
+   "path": "img/characters/blesk_sulk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FAIR"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "blesk_sulk_talk",
+   "path": "img/characters/blesk_sulk_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FAIR"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "blesk_hung_idle",
+   "path": "img/characters/blesk_hung_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FAIR"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "blesk_hung_talk",
+   "path": "img/characters/blesk_hung_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FAIR"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "marmeladych_hide_idle",
+   "path": "img/characters/marmeladych_hide_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FACTORY"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "marmeladych_hide_talk",
+   "path": "img/characters/marmeladych_hide_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FACTORY"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "konditer_papers_idle",
+   "path": "img/characters/konditer_papers_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FACTORY"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "konditer_papers_talk",
+   "path": "img/characters/konditer_papers_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FACTORY"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "konditer_papers_walk",
+   "path": "img/characters/konditer_walk_side_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FACTORY"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "pryanya_strike_idle",
+   "path": "img/characters/pryanya_strike_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FACTORY"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "pryanya_strike_talk",
+   "path": "img/characters/pryanya_strike_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FACTORY"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "pryanya_sleigh_idle",
+   "path": "img/characters/pryanya_sleigh_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FACTORY"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "pryanya_sleigh_talk",
+   "path": "img/characters/pryanya_sleigh_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FACTORY"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "walrus_tickets_idle",
+   "path": "img/characters/walrus_tickets_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "STATION"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "walrus_tickets_talk",
+   "path": "img/characters/walrus_tickets_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "STATION"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "walrus_tickets_frozen",
+   "path": "img/characters/walrus_frozen.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "bryuzgin_gifts_sit_idle",
+   "path": "img/characters/bryuzgin_gifts_sit_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "STATION"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "bryuzgin_gifts_sit_talk",
+   "path": "img/characters/bryuzgin_gifts_sit_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "STATION"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "bryuzgin_gifts_sit_frozen",
+   "path": "img/characters/bryuzgin_frozen.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "samovarova_pour_idle",
+   "path": "img/characters/samovarova_pour_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "STATION"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "samovarova_pour_talk",
+   "path": "img/characters/samovarova_pour_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "STATION"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "samovarova_pour_walk",
+   "path": "img/characters/samovarova_walk_side_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "STATION"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "fifa_sit_idle",
+   "path": "img/characters/fifa_sit_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "STATION"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "fifa_sit_talk",
+   "path": "img/characters/fifa_sit_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "STATION"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "beloper_sing_idle",
+   "path": "img/characters/beloper_sing_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "STATION"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "beloper_sing_talk",
+   "path": "img/characters/beloper_sing_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "STATION"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "plombir_fan_idle",
+   "path": "img/characters/plombir_fan_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "STATION"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "plombir_fan_talk",
+   "path": "img/characters/plombir_fan_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "STATION"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "ledenchik_sleep_idle",
+   "path": "img/characters/ledenchik_sleep_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "STATION"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "ledenchik_sleep_talk",
+   "path": "img/characters/ledenchik_sleep_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "STATION"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "sveta_frozen",
+   "path": "img/characters/sveta_frozen.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "lekha_frozen",
+   "path": "img/characters/lekha_frozen.png",
+   "kind": "image",
+   "levels": [
+    "FACTORY"
+   ]
   }
  ]
 }

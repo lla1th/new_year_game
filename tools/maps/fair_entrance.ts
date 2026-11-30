@@ -1,4 +1,4 @@
-import { rect, type MapSpec } from '../mapSpec.ts';
+import { rect, stretchX, type MapSpec } from '../mapSpec.ts';
 
 /** Ярмарка: вход (`docs/WORLD_MAP.md` §3 (4a)). Разметка — по bg_fair_entrance; после FAIR_LIT — bg_fair_entrance_lit. */
 const spec: MapSpec = {
@@ -17,12 +17,12 @@ const spec: MapSpec = {
   ],
   points: { spawn: { x: 360, y: 920 }, spitz_spawn: { x: 300, y: 960 } },
   sprites: [
-    { name: 'nika', texture: 'nika_body', pos: { x: 500, y: 850 }, depthY: 850, frozenUntil: 'FAIR_LIT' },
-    { name: 'vendor', texture: 'fair_barker_body', pos: { x: 1060, y: 820 }, depthY: 820, flip: true },
-    { name: 'blesk', texture: 'blesk_body', pos: { x: 820, y: 800 }, depthY: 800, hideIf: 'FAIR_BLESK_HUNG' },
-    { name: 'blesk_hung', texture: 'blesk_body', pos: { x: 870, y: 330 }, depthY: 330, showIf: 'FAIR_BLESK_HUNG' },
-    { name: 'guest1', texture: 'fair_guest_1_body', pos: { x: 1300, y: 900 }, depthY: 900, showIf: 'FAIR_LIT' },
-    { name: 'guest2', texture: 'fair_guest_2_body', pos: { x: 1480, y: 930 }, depthY: 930, showIf: 'FAIR_LIT', flip: true },
+    { name: 'nika', anim: 'nika_pour', ambient: 'ambient.nika_pour', texture: 'nika_body', pos: { x: 500, y: 850 }, depthY: 850, frozenUntil: 'FAIR_LIT' },
+    { name: 'vendor', anim: 'fair_barker_polish', ambient: 'ambient.fair_barker_polish', canTurn: true, texture: 'fair_barker_body', pos: { x: 1060, y: 820 }, depthY: 820, flip: true },
+    { name: 'blesk', speaker: 'ball', anim: 'blesk_sulk', ambient: 'ambient.blesk_sulk', canTurn: true, texture: 'blesk_body', pos: { x: 820, y: 800 }, depthY: 800, hideIf: 'FAIR_BLESK_HUNG' },
+    { name: 'blesk_hung', speaker: 'ball', anim: 'blesk_hung', ambient: 'ambient.blesk_hung', texture: 'blesk_body', pos: { x: 870, y: 330 }, depthY: 330, showIf: 'FAIR_BLESK_HUNG' },
+    { name: 'guest1', anim: 'fair_guest_1_cocoa', texture: 'fair_guest_1_body', pos: { x: 1300, y: 900 }, depthY: 900, showIf: 'FAIR_LIT' },
+    { name: 'guest2', anim: 'fair_guest_2_dance', texture: 'fair_guest_2_body', pos: { x: 1480, y: 960 }, depthY: 960, showIf: 'FAIR_LIT', flip: true },
   ],
 };
-export default { file: 'fair_entrance', spec };
+export default { file: 'fair_entrance', spec: stretchX(spec, 2880) };
