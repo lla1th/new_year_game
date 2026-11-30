@@ -1035,6 +1035,114 @@
    ]
   },
   {
+   "key": "vasilisa_curled",
+   "path": "img/characters/vasilisa_curled.png",
+   "kind": "image",
+   "levels": [
+    "CAVE"
+   ]
+  },
+  {
+   "key": "vasilisa_in_arms",
+   "path": "img/characters/vasilisa_in_arms_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "CAVE"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "once": {
+     "frames": {
+      "start": 0,
+      "end": 3
+     },
+     "frameRate": 5,
+     "repeat": 0
+    }
+   }
+  },
+  {
+   "key": "vasilisa_cry_smile",
+   "path": "img/characters/vasilisa_cry_smile_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "CAVE"
+   ],
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "anims": {
+    "once": {
+     "frames": {
+      "start": 0,
+      "end": 5
+     },
+     "frameRate": 6,
+     "repeat": 0
+    }
+   }
+  },
+  {
+   "key": "vasilisa_idle",
+   "path": "img/characters/vasilisa_idle_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "CAVE"
+   ],
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "vasilisa_talk",
+   "path": "img/characters/vasilisa_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "CAVE"
+   ],
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "vasilisa_costume_run",
+   "path": "img/characters/vasilisa_costume_run_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "STATION"
+   ],
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 15,
+     "repeat": -1
+    }
+   }
+  },
+  {
    "key": "sveta_idle",
    "path": "img/characters/sveta_idle_sheet.png",
    "kind": "spritesheet",
