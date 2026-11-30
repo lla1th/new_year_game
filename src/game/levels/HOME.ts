@@ -52,12 +52,12 @@ export const HOME: LevelScript = {
         street: {
             map: 'assets/maps/home_street.json',
             onEnter: [{
-                ifFlag: 'CHAPEL_BRIEFED', then: [],
+                ifFlag: 'NOTEBOOK_GOT', then: [],
                 else: [{ cutscene: 'prologue_street' }, { goto: { level: 'CHAPEL' } }],
             }],
             hotspots: [
                 { hotspot: 'to_apartment', onUse: [{ goto: { level: 'HOME', screen: 'apartment' } }] },
-                { hotspot: 'to_square', when: 'CHAPEL_BRIEFED', onUse: [{ goto: { level: 'SQUARE' } }] },
+                { hotspot: 'to_square', when: 'NOTEBOOK_GOT', onUse: [{ goto: { level: 'SQUARE' } }] },
                 { hotspot: 'to_square', onUse: [{ say: 'spitz', key: 'home.street.to_square.locked' }] },
             ],
         },

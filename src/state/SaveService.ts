@@ -77,6 +77,13 @@ function migrate(v: unknown): unknown {
     }
     if (isRecord(v.flags)) {
         out.flags = Object.fromEntries(Object.entries(v.flags).filter(([k]) => (FLAG_IDS as readonly string[]).includes(k)));
+        // Блокнот теперь из шкафчика в башне: кто уже дошёл до площади, получает его и лупу сразу.
+        const flags = out.flags as Record<string, boolean>;
+        if (flags.CHAPEL_BRIEFED && flags.SQUARE_REACHED && !flags.NOTEBOOK_GOT) {
+            flags.NOTEBOOK_GOT = true;
+            const inv = Array.isArray(out.inventory) ? (out.inventory as unknown[]) : [];
+            if (!inv.includes('ITEM_LOUPE')) out.inventory = [...inv, 'ITEM_LOUPE'];
+        }
     }
     return out;
 }

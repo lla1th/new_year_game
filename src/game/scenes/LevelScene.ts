@@ -1147,6 +1147,7 @@ export class LevelScene extends Scene
             wait: ms => new Promise(resolve => this.time.delayedCall(ms, resolve)),
             checkpoint: () => this.checkpoint(),
             chooseName: () => this.chooseName(),
+            notebookArrive: () => this.talk(done => bus.on('notebook:arrived', done), () => bus.emit('notebook:arrive')),
             note: id => this.note(id),
             openTalk: id => this.openTalk(id),
             progress: () => {

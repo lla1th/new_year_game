@@ -18,6 +18,7 @@ export interface ScriptContext {
     progress(): void;                                // tell HintSystem about progress
     openTalk(talkId: string): Promise<void>;         // меню разговоров; резолвится при закрытии меню
     chooseName(): Promise<void>;                     // экран выбора имени шпица; резолвится после выбора
+    notebookArrive(): Promise<void>;                 // анимация появления Блокнота
     note(id: NoteId): Promise<void>;                 // записка «М.»; резолвится, когда игрок её закрыл
 }
 
@@ -55,6 +56,7 @@ export class ScriptRunner {
         if ('setFlag' in step) { c.state.setFlag(step.setFlag); c.progress(); return; }
         if ('giveClue' in step) { if (c.state.addClue(step.giveClue)) { c.progress(); bus.emit('clue:new', { clueId: step.giveClue }); } return; }
         if ('note' in step) { c.state.addNote(step.note); return c.note(step.note); }
+        if ('notebookArrive' in step) return c.notebookArrive();
         if ('anim' in step) return c.anim(step.anim);
         if ('sfx' in step) { c.sfx(step.sfx); return; }
         if ('walkTo' in step) return c.walkTo(step.walkTo);

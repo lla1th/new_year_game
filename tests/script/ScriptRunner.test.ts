@@ -23,6 +23,7 @@ function fakeCtx() {
     chooseName: async () => { log.push('chooseName'); },
     openTalk: async id => { log.push(`openTalk:${id}`); },
     note: async id => { log.push(`note:${id}`); },
+    notebookArrive: async () => { log.push('notebook:arrive'); },
   };
   return { ctx, log, releaseAnim: () => release?.() };
 }

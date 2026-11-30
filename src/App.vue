@@ -22,6 +22,7 @@ import Inventory from './ui/Inventory.vue';
 import MainMenu from './ui/MainMenu.vue';
 import NameChoice from './ui/NameChoice.vue';
 import NoteCard from './ui/NoteCard.vue';
+import NotebookArrive from './ui/NotebookArrive.vue';
 import Notebook from './ui/Notebook.vue';
 import CityMap from './ui/CityMap.vue';
 import TalkMenu from './ui/TalkMenu.vue';
@@ -224,6 +225,7 @@ onUnmounted(() => {
                 <Notebook v-if="uiState.notebookOpen" />
                 <CityMap v-if="uiState.mapOpen" />
                 <NoteCard />
+                <NotebookArrive />
                 <DebugPanel v-if="debug && !introActive" />
                 <EndingCard v-if="uiState.ending === 'card'" @next="endingNext" />
                 <Credits v-if="uiState.ending === 'credits'" @done="creditsDone" />

@@ -13,6 +13,7 @@ function ctx() {
     openPuzzle: async () => true, goto: async () => {}, cutscene: async () => {}, wait: async () => {},
     checkpoint: () => {}, progress: () => { progressCalls++; }, openTalk: async () => {}, chooseName: async () => {},
     note: async id => { log.push(`note:${id}`); },
+    notebookArrive: async () => {},
   };
   return { c, log, progress: () => progressCalls };
 }

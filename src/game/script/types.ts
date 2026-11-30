@@ -11,6 +11,7 @@ export type Step =
     | { goto: { level: LevelId; screen?: string } }
     | { cutscene: string } | { wait: number } | { checkpoint: true }
     | { openTalk: string }                   // меню разговоров, id из talks.json
+    | { notebookArrive: true }               // журнал «улетает» на кнопку 📓; шаг ждёт конца анимации
     | { chooseName: true }                   // экран выбора имени шпица (L01)
     | { ifFlag: FlagId; then: Step[]; else?: Step[] }
     | { ifClue: ClueId; then: Step[]; else?: Step[] }

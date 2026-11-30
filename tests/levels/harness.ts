@@ -39,6 +39,7 @@ export function harness(level: LevelScript, opts: { puzzles?: Partial<Record<Puz
     chooseName: async () => { log.push('chooseName'); },
     openTalk: async id => { log.push(`openTalk:${id}`); },
     note: async id => { log.push(`note:${id}`); },
+    notebookArrive: async () => { log.push('notebook:arrive'); },
   };
   const runner = new ScriptRunner(ctx);
   const scr = () => level.screens[screen];

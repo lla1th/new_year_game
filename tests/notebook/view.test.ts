@@ -19,7 +19,7 @@ test('цели: первая невыполненная и до трёх впе�
   const s = new GameStateModel(); s.setFlag('HOME_SPITZ_FREED');
   const v = notebookView(s);
   expect(v.goals[0]).toEqual({ key: 'goal.HOME_SPITZ_FREED', done: true });
-  expect(v.goals.filter(g => !g.done).map(g => g.key)).toEqual(['goal.HOME_LEFT', 'goal.CHAPEL_BRIEFED', 'goal.FAIR_LIT']);
+  expect(v.goals.filter(g => !g.done).map(g => g.key)).toEqual(['goal.HOME_LEFT', 'goal.CHAPEL_BRIEFED', 'goal.NOTEBOOK_GOT']);
 });
 
 test('в начале игры — без выполненных', () => {

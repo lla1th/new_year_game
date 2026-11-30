@@ -12,6 +12,7 @@ const spec: MapSpec = {
     { id: 'cage', shape: rect(250, 560, 300, 360), approach: { x: 560, y: 930 }, facing: 'ul', cursor: 'eye' },
     { id: 'tik', shape: rect(1440, 520, 120, 120), approach: { x: 1500, y: 860 }, facing: 'ur', cursor: 'talk' },
     { id: 'tak', shape: rect(1580, 520, 120, 120), approach: { x: 1640, y: 860 }, facing: 'ur', cursor: 'talk' },
+    { id: 'stairs', shape: rect(1730, 340, 170, 440), approach: { x: 1790, y: 900 }, facing: 'ur', cursor: 'exit' },
     { id: 'pendulum', shape: rect(770, 640, 110, 250), approach: { x: 900, y: 920 }, facing: 'ul', cursor: 'talk' },
   ],
   points: { spawn: { x: 300, y: 880 }, spitz_spawn: { x: 380, y: 920 } },

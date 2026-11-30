@@ -576,5 +576,20 @@
    "speaker": "ksyusha",
    "key": "finale_party.6"
   }
+ ],
+ "tower_cabinet": [
+  {
+   "speaker": "spitz",
+   "key": "tower.cabinet.1",
+   "mood": "embarrassed"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "tower.cabinet.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "tower.cabinet.3"
+  }
  ]
 }

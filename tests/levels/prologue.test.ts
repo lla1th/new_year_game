@@ -30,26 +30,11 @@ test('улица: в первый раз катсцена и сразу в Ча�
   await h.enter('street');
   expect(h.log).toContain('cutscene:prologue_street');
   expect(h.log).toContain('goto:CHAPEL:');
-  const g = harness(HOME); g.state.setFlag('HOME_LEFT'); g.state.setFlag('CHAPEL_BRIEFED');
+  const g = harness(HOME); g.state.setFlag('HOME_LEFT'); g.state.setFlag('NOTEBOOK_GOT');
   await g.enter('street');
   expect(g.log).not.toContain('cutscene:prologue_street');
   await g.click('to_square');
   expect(g.log).toContain('goto:SQUARE:');
-});
-
-test('Часовня: лупа, улика У0, выход на площадь только после брифинга', async () => {
-  const h = harness(CHAPEL); await h.enter();
-  await h.click('door');
-  expect(h.log.some(l => l.startsWith('goto:'))).toBe(false);
-  await h.click('snail');
-  expect(h.log).toContain('dialog:chapel_brief');
-  expect(h.state.hasItem('ITEM_LOUPE')).toBe(true);
-  expect(h.state.hasClue('CLUE_CAT_HAT')).toBe(true);
-  expect(h.state.hasFlag('CHAPEL_BRIEFED')).toBe(true);
-  await h.click('snail');
-  expect(h.log).toContain('say:snail:chapel.snail.riddle.1');
-  await h.click('door');
-  expect(h.log).toContain('goto:SQUARE:');
 });
 
 test('утверждённые реплики стоят дословно', () => {

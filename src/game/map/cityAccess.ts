@@ -7,8 +7,8 @@ export interface DistrictAccess { open: boolean; lockKey?: string }
 const OPENED_BY: Record<LevelId, FlagId | null> = {
     HOME: null,
     CHAPEL: 'HOME_LEFT',
-    SQUARE: 'CHAPEL_BRIEFED',
-    FAIR: 'CHAPEL_BRIEFED',
+    SQUARE: 'NOTEBOOK_GOT',
+    FAIR: 'NOTEBOOK_GOT',
     FACTORY: 'SLEIGH_MOVED',
     STATION: 'FACTORY_DONE',
     FOREST: 'GATES_OPEN',

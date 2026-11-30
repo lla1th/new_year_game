@@ -36,6 +36,7 @@ export type PartId = 'PART_SPRING' | 'PART_GEAR' | 'PART_HANDS';
 
 export const FLAG_IDS = [
   'HOME_SPITZ_FREED', 'HOME_NAME_CHOSEN', 'HOME_LEFT', 'CHAPEL_BRIEFED', 'SQUARE_REACHED',
+  'NOTEBOOK_GOT', 'NOTEBOOK_TUTORIAL_SEEN', 'TOWER_GAP_SEEN',
   'FAIR_LIT', 'SLEIGH_MOVED', 'FACTORY_DONE', 'EXPRESS_SOLVED', 'SVETA_THAWED', 'SQUARE_STAR_LIT', 'CAGE_DONE', 'DEDUCED',
   'GATES_OPEN', 'CAVE_FOUND', 'CAVE_DONE', 'MIDNIGHT',
   // план 2: ярмарка и фабрика
@@ -55,7 +56,7 @@ export const FLAG_IDS = [
 export type FlagId = typeof FLAG_IDS[number];
 
 /** Приближённые экраны (головоломки и крупные планы). Регистрируются планами 2–4. */
-export type PuzzleId = 'fridge' | 'P-GEN' | 'P-SACKS' | 'P-VERDICT' | 'P-CAGE' | 'P-DEDUCE' | 'P-COURIER'
+export type PuzzleId = 'fridge' | 'P-GEN' | 'P-SACKS' | 'P-VERDICT' | 'P-CAGE' | 'P-DEDUCE' | 'P-COURIER' | 'P-GEARS'
   | 'P-ASK-SAMOVAROVA' | 'P-ASK-FIFA' | 'P-ASK-PEACOCK' | 'P-ASK-PLOMBIR' | 'P-ASK-LEDENCHIK';
 
 export type SpeakerId = 'ksyusha' | 'spitz' | 'snail' | 'vasilisa' | 'nika' | 'lekha' | 'sveta' | 'snowman' | 'owl'

@@ -10,7 +10,7 @@ import { mapAvailable } from '../game/controller';
 const emit = defineEmits<{ pause: [] }>();
 const t = (k: string) => getGameData()!.texts.t(k);
 const spitzVisible = computed(() => gameState.hasFlag('HOME_SPITZ_FREED'));
-const notebookVisible = computed(() => gameState.hasFlag('CHAPEL_BRIEFED'));
+const notebookVisible = computed(() => gameState.hasFlag('NOTEBOOK_GOT'));
 const mapVisible = computed(() => gameState.hasFlag('SQUARE_REACHED'));
 const offClue = bus.on('clue:new', () => { uiState.notebookNew = true; });
 

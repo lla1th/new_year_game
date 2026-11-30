@@ -10,7 +10,7 @@ test('скриншоты оверлеев и финальных экранов',
     const fire = (steps: unknown[]) => page.evaluate(s => { void (window as unknown as { __levelScene: { runScript(s: unknown[]): Promise<void> } }).__levelScene.runScript(s); }, steps);
     const dir = process.env.SHOTS_DIR;
     await fire([
-        { setFlag: 'HOME_SPITZ_FREED' }, { setFlag: 'HOME_NAME_CHOSEN' }, { setFlag: 'HOME_LEFT' }, { setFlag: 'CHAPEL_BRIEFED' }, { setFlag: 'SQUARE_REACHED' },
+        { setFlag: 'HOME_SPITZ_FREED' }, { setFlag: 'HOME_NAME_CHOSEN' }, { setFlag: 'HOME_LEFT' }, { setFlag: 'CHAPEL_BRIEFED' }, { setFlag: 'NOTEBOOK_GOT' }, { setFlag: 'SQUARE_REACHED' },
         { setFlag: 'SLEIGH_MOVED' }, { setFlag: 'FACTORY_DONE' }, { setFlag: 'EXPRESS_ENTERED' }, { giveItem: 'ITEM_LOUPE' },
         { giveClue: 'CLUE_HOTDOG' }, { giveClue: 'CLUE_KETCHUP' }, { giveClue: 'CLUE_TEA' }, { giveClue: 'CLUE_SNOWFLAKE' }, { giveClue: 'CLUE_SALT' },
         { giveClue: 'CLUE_CAT_HAT' }, { giveClue: 'CLUE_FUR' }, { giveClue: 'CLUE_PAWS' }, { giveClue: 'CLUE_SVETA' }, { giveClue: 'CLUE_TWO_SPIRITS' }, { giveClue: 'CLUE_CAGE' },

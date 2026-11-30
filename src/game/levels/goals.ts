@@ -3,7 +3,7 @@ import type { Goal } from '../script/types';
 
 /** Цели всей игры по порядку прохождения (`docs/QUESTS.md` §2). Текущая — первая невыполненная. */
 const ORDER: FlagId[] = [
-    'HOME_SPITZ_FREED', 'HOME_LEFT', 'CHAPEL_BRIEFED',
+    'HOME_SPITZ_FREED', 'HOME_LEFT', 'CHAPEL_BRIEFED', 'NOTEBOOK_GOT',
     'FAIR_LIT', 'SLEIGH_MOVED', 'FACTORY_DONE',
     'EXPRESS_SOLVED', 'SVETA_THAWED', 'CAGE_DONE', 'DEDUCED',
     'GATES_OPEN', 'CAVE_FOUND', 'CAVE_DONE', 'MIDNIGHT',
