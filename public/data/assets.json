@@ -847,6 +847,66 @@
    ]
   },
   {
+   "key": "snail_idle",
+   "path": "img/characters/snail_idle_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "CHAPEL"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "snail_talk",
+   "path": "img/characters/snail_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "CHAPEL"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "snail_puff",
+   "path": "img/characters/snail_puff_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "CHAPEL"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "once": {
+     "frames": {
+      "start": 0,
+      "end": 5
+     },
+     "frameRate": 4,
+     "repeat": 0
+    }
+   }
+  },
+  {
    "key": "snail_body",
    "path": "img/characters/snail_body.png",
    "kind": "image",

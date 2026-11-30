@@ -90,6 +90,10 @@ const SPITZ_ORIGIN_Y = 184 / 192;
 const SPITZ_WALK = { step: 'spitz_trot', inbetween: 'spitz_trot_inbetween', transition: 'spitz_trot_transition' };
 const SPITZ_ACTIONS = { bark: 'spitz_bark_once', sneeze: 'spitz_sneeze_once', crawlOut: 'spitz_crawl_out_once' };
 const SPITZ_ACTION_KEYS = new Set(Object.values(SPITZ_ACTIONS));
+const SNAIL_IDLE = 'snail_idle_loop';
+const SNAIL_TALK = 'snail_talk_loop';
+const SNAIL_PUFF = 'snail_puff_once';
+const SNAIL_PUFF_DELAY_MS = 8000;
 const KSYUSHA_W = 90;
 const KSYUSHA_H = 360;
 const SPITZ_W = 120;
@@ -166,6 +170,7 @@ export class LevelScene extends Scene
     private pose: Pose = 'idle';
     private restingThreeQuarter = false;
     private speakingPuppet: PuppetView | undefined;
+    private snailIdleElapsed = 0;
     private idleElapsed = 0;
     private idleDetailKey: string | undefined;
     private trail: Vec2[] = [];
@@ -431,6 +436,7 @@ export class LevelScene extends Scene
             this.sprites.clear();
             this.frozen.clear();
             this.speakingPuppet = undefined;
+            this.snailIdleElapsed = 0;
             this.puppet = null;   // its container went with children.removeAll
             this.followers.clear();
             this.bgImage = null;
@@ -716,6 +722,7 @@ export class LevelScene extends Scene
         }
         this.syncSprite(delta);
         this.updateSpitz(delta);
+        this.updateSnail(delta);
         this.syncShadows();
         this.syncInteractionMarkers();
         this.drawOutlines();
@@ -737,13 +744,15 @@ export class LevelScene extends Scene
             this.add.image(0, 0, fgKey).setOrigin(0, 0).setDepth(FOREGROUND_DEPTH).setDisplaySize(GAME_WIDTH, GAME_HEIGHT);
         }
         for (const s of this.map.sprites) {
-            const key = ensureTexture(this, s.texture, SPRITE_PLACEHOLDER_W, SPRITE_PLACEHOLDER_H, s.name);
+            const snailFrames = s.name === 'snail' && this.anims.exists(SNAIL_IDLE) ? animOwner(SNAIL_IDLE) : undefined;
+            const key = snailFrames?.key ?? ensureTexture(this, s.texture, SPRITE_PLACEHOLDER_W, SPRITE_PLACEHOLDER_H, s.name);
             // an animation with the same key as the sprite's texture (e.g. `l01b_tik`) plays in a loop: the world lives
-            const spr = this.add.sprite(s.pos.x, s.pos.y, key).setOrigin(0.5, 1).setDepth(s.depthY);
-            showVisual(spr, s.texture);
+            const spr = this.add.sprite(s.pos.x, s.pos.y, key).setOrigin(0.5, snailFrames ? FULL_POSE_ORIGIN_Y : 1).setDepth(s.depthY);
+            showVisual(spr, snailFrames ? SNAIL_IDLE : s.texture);
             this.sprites.set(s.name, spr.setScale(s.scale ?? this.spriteScale(s.texture)));
             if (s.flip) spr.setFlipX(true);
-            this.attachPuppet(spr, s.rig, s.name);
+            if (snailFrames) spr.on(`animationcomplete-${SNAIL_PUFF}`, () => showVisual(spr, SNAIL_IDLE));
+            else this.attachPuppet(spr, s.rig, s.name);
         }
         this.walkDirections.clear();
         if (Object.values(FULL_POSES).every(key => this.textures.exists(key))) {
@@ -1148,6 +1157,11 @@ export class LevelScene extends Scene
         this.speakingPuppet = line ? [...this.followers.values()].find(f => f.name === line.speaker)?.view : undefined;
         this.speakingPuppet?.setTalking(true);
         if (line?.speaker === 'spitz' && this.spitz?.visible) void this.playSpitzAction(this.spitz, 'bark');
+        const snail = this.sprites.get('snail');
+        if (snail?.visible && !this.followers.has(snail)) {
+            if (line?.speaker === 'snail' && this.anims.exists(SNAIL_TALK)) showVisual(snail, SNAIL_TALK);
+            else if (snail.anims.currentAnim?.key === SNAIL_TALK) showVisual(snail, SNAIL_IDLE);
+        }
         if (this.pose === 'use') return;
         const pose = line?.speaker === 'ksyusha' ? (isHihik(getGameData()?.texts.t(line.textKey) ?? '') ? 'hihik' : 'talk') : 'idle';
         if (this.pose === pose && pose !== 'hihik') return;
@@ -1528,6 +1542,24 @@ export class LevelScene extends Scene
             k.setTexture(IDLE_TURN_TEXTURE, frame).setFlipX(this.facing === 'dl');
         } else if (Number(k.frame.name) !== frame) {
             k.setFrame(frame);
+        }
+    }
+
+    private updateSnail (delta: number): void
+    {
+        const snail = this.sprites.get('snail');
+        if (!snail?.visible || !this.anims.exists(SNAIL_PUFF)) return;
+        const animation = snail.anims.currentAnim?.key;
+        const busy = this.isBusy;
+        if (busy && animation === SNAIL_PUFF) showVisual(snail, SNAIL_IDLE);
+        if (busy || animation !== SNAIL_IDLE) {
+            this.snailIdleElapsed = 0;
+            return;
+        }
+        this.snailIdleElapsed += delta;
+        if (this.snailIdleElapsed >= SNAIL_PUFF_DELAY_MS) {
+            this.snailIdleElapsed = 0;
+            showVisual(snail, SNAIL_PUFF);
         }
     }
 
