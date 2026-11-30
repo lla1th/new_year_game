@@ -5,6 +5,7 @@ import { LevelScene } from './scenes/LevelScene';
 import { OverlayScene } from './scenes/OverlayScene';
 import { LEVELS } from './levels';
 import './cutscenes/prologue';
+import './cutscenes/square';
 import '../puzzles/screens';
 import { isDebug } from './debug';
 import { AudioManager, setAudio, type SoundManagerLike } from './audio/AudioManager';

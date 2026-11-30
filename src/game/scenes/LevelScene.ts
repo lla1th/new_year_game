@@ -3,7 +3,7 @@ import { bus, type GameEvents } from '../../events';
 import { GAME_HEIGHT, GAME_WIDTH, type NoteId, type CursorKind, type Facing, type ItemId, type LevelId, type MoodId, type PuzzleId, type SpeakerId } from '../data/types';
 import { colorFromKey, ensureTexture, isPlaceholder } from '../assets/placeholder';
 import { loadLevelAssets } from '../assets/loadLevelAssets';
-import { animOwner, firstAnimated, showVisual, walkAnimChoices, type WalkChoice } from '../assets/anims';
+import { animOwner, firstAnimated, playVisualOnce, showVisual, walkAnimChoices, type WalkChoice } from '../assets/anims';
 import { getGameData } from '../data/gameData';
 import { forcePuppet, isDebug } from '../debug';
 import { parseTiledMap, type HotspotDef, type LevelMap } from '../map/parseTiledMap';
@@ -312,20 +312,8 @@ export class LevelScene extends Scene
     playSpitzAction (sprite: GameObjects.Sprite, action: SpitzAction): Promise<void>
     {
         if (!sprite.active || !this.hasSpitzAction(action) || this.spitzActing(sprite)) return Promise.resolve();
-        const key = SPITZ_ACTIONS[action];
         if (sprite === this.spitz) this.spitzSpeed = 0;
-        return new Promise(resolve => {
-            const event = `animationcomplete-${key}`;
-            const destroyed = () => { sprite.off(event, complete); resolve(); };
-            const complete = () => {
-                sprite.off('destroy', destroyed);
-                showVisual(sprite, SPITZ_IDLE);
-                resolve();
-            };
-            sprite.once(event, complete);
-            sprite.once('destroy', destroyed);
-            sprite.play(key);
-        });
+        return playVisualOnce(sprite, SPITZ_ACTIONS[action], SPITZ_IDLE);
     }
 
     private spitzActing (sprite: GameObjects.Sprite): boolean

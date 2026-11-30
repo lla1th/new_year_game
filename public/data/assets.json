@@ -1035,6 +1035,66 @@
    ]
   },
   {
+   "key": "sveta_idle",
+   "path": "img/characters/sveta_idle_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "SQUARE"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "sveta_talk",
+   "path": "img/characters/sveta_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "SQUARE"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "sveta_star",
+   "path": "img/characters/sveta_star_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "SQUARE"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 512,
+   "anims": {
+    "once": {
+     "frames": {
+      "start": 0,
+      "end": 5
+     },
+     "frameRate": 8,
+     "repeat": 0
+    }
+   }
+  },
+  {
    "key": "sveta_body",
    "path": "img/characters/sveta_body.png",
    "kind": "image",

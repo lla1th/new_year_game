@@ -1,8 +1,9 @@
-import type { LevelScript } from '../script/types';
+import type { LevelScript, Step } from '../script/types';
+
+const SVETA_STORY: Step = { say: 'sveta', key: 'square.sveta.story' };
 
 /**
- * Центральная площадь — хаб (`docs/QUESTS.md` §2, акт 1). Обмен пробки на лампочку у Морковкина и звезда Светы —
- * в планах 2 и 4; здесь — встреча, записка М1, пробка и выходы.
+ * Центральная площадь — хаб и место возвращения звезды Свете (`docs/QUESTS.md` §2).
  */
 export const SQUARE: LevelScript = {
     levelId: 'SQUARE',
@@ -34,7 +35,20 @@ export const SQUARE: LevelScript = {
                     },
                 },
                 { hotspot: 'snowman', onUse: [{ say: 'snowman', key: 'square.snowman.proud' }] },
-                { hotspot: 'sveta', unless: 'SVETA_THAWED', onInspect: [{ say: 'ksyusha', key: 'square.sveta.frozen' }], onUse: [{ say: 'ksyusha', key: 'square.sveta.frozen' }] },
+                {
+                    hotspot: 'sveta', unless: 'SVETA_THAWED',
+                    onInspect: [{ say: 'ksyusha', key: 'square.sveta.frozen' }],
+                    onUse: [{ say: 'ksyusha', key: 'square.sveta.frozen' }],
+                    onItem: {
+                        ITEM_STAR: [
+                            { removeItem: 'ITEM_STAR' }, { setFlag: 'SVETA_THAWED' }, { wait: 700 },
+                            { anim: 'sveta_star' }, { setFlag: 'SQUARE_STAR_LIT' },
+                            SVETA_STORY, { giveClue: 'CLUE_SVETA' }, { checkpoint: true },
+                        ],
+                    },
+                },
+                { hotspot: 'sveta', onUse: [SVETA_STORY], onInspect: [SVETA_STORY] },
+                { hotspot: 'tree', when: 'SQUARE_STAR_LIT', onInspect: [{ say: 'ksyusha', key: 'square.tree.lit' }] },
                 { hotspot: 'penguin', onUse: [{ openTalk: 'penguin' }] },
                 { hotspot: 'crow', onUse: [{ say: 'crow', key: 'square.crow.talk' }] },
                 { hotspot: 'to_home', onUse: [{ goto: { level: 'HOME', screen: 'street' } }] },

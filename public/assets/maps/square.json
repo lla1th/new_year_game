@@ -884,10 +884,44 @@
               "type": "bool"
             }
           ]
+        },
+        {
+          "id": 20,
+          "name": "tree_star",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 967,
+          "y": 206,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 206,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_tree_star_lit",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.55
+            },
+            {
+              "name": "showIf",
+              "value": "SQUARE_STAR_LIT",
+              "type": "string"
+            }
+          ]
         }
       ]
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 20
+  "nextobjectid": 21
 }

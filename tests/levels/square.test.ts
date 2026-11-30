@@ -3,6 +3,7 @@ import { harness, checkLevelData, readJson } from './harness';
 import { SQUARE } from '../../src/game/levels/SQUARE';
 import { parseTiledMap } from '../../src/game/map/parseTiledMap';
 import { isFrozen } from '../../src/game/systems/frozen';
+import { isSpriteShown } from '../../src/game/systems/spriteRules';
 
 test('первый вход: SQUARE_REACHED и записка М1 один раз', async () => {
   const h = harness(SQUARE);
@@ -16,6 +17,25 @@ test('Света замёрзшая до SVETA_THAWED', () => {
   const sveta = map.sprites.find(s => s.name === 'sveta')!;
   expect(isFrozen(sveta, () => false)).toBe(true);
   expect(isFrozen(sveta, f => f === 'SVETA_THAWED')).toBe(false);
+});
+
+test('звезда оттаивает Свету, зажигается на ёлке и открывает её рассказ', async () => {
+  const map = parseTiledMap(readJson(SQUARE.screens.square.map));
+  const star = map.sprites.find(s => s.name === 'tree_star')!;
+  const h = harness(SQUARE);
+  await h.enter();
+  const visible = () => isSpriteShown(star, f => h.state.hasFlag(f));
+  expect(visible()).toBe(false);
+
+  h.state.addItem('ITEM_STAR');
+  await h.use('sveta', 'ITEM_STAR');
+  expect(h.state.hasItem('ITEM_STAR')).toBe(false);
+  expect(h.state.hasFlag('SVETA_THAWED')).toBe(true);
+  expect(visible()).toBe(true);
+  expect(h.state.clues).toContain('CLUE_SVETA');
+  expect(h.log.slice(-3)).toEqual(['anim:sveta_star', 'say:sveta:square.sveta.story', 'checkpoint']);
+  await h.click('sveta');
+  expect(h.log.filter(line => line === 'anim:sveta_star')).toHaveLength(1);
 });
 
 test('пробка берётся один раз', async () => {
