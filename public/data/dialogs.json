@@ -366,5 +366,215 @@
    "speaker": "ksyusha",
    "key": "express_fifa_sorry.2"
   }
+ ],
+ "chapel_cage_intro": [
+  {
+   "speaker": "snail",
+   "key": "chapel_cage_intro.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "chapel_cage_intro.2"
+  },
+  {
+   "speaker": "tik",
+   "key": "chapel_cage_intro.3"
+  },
+  {
+   "speaker": "tak",
+   "key": "chapel_cage_intro.4"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "chapel_cage_intro.5"
+  },
+  {
+   "speaker": "snail",
+   "key": "chapel_cage_intro.6"
+  },
+  {
+   "speaker": "spitz",
+   "key": "chapel_cage_intro.7"
+  }
+ ],
+ "chapel_cage_free": [
+  {
+   "speaker": "ksyusha",
+   "key": "chapel_cage_free.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "chapel_cage_free.2"
+  }
+ ],
+ "deduce_done": [
+  {
+   "speaker": "ksyusha",
+   "key": "deduce_done.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "deduce_done.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "deduce_done.3"
+  }
+ ],
+ "gate_owl_1": [
+  {
+   "speaker": "ksyusha",
+   "key": "gate_owl_1.1"
+  }
+ ],
+ "gate_owl_2": [
+  {
+   "speaker": "owl",
+   "key": "gate_owl_2.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "gate_owl_2.2"
+  },
+  {
+   "speaker": "owl",
+   "key": "gate_owl_2.3"
+  }
+ ],
+ "forest_enter": [
+  {
+   "speaker": "ksyusha",
+   "key": "forest_enter.1"
+  },
+  {
+   "speaker": "spitz",
+   "key": "forest_enter.2"
+  }
+ ],
+ "cave_hug": [
+  {
+   "speaker": "ksyusha",
+   "key": "cave_hug.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "cave_hug.2"
+  }
+ ],
+ "cave_talk": [
+  {
+   "speaker": "vasilisa",
+   "key": "cave_talk.1"
+  },
+  {
+   "speaker": "spitz",
+   "key": "cave_talk.2"
+  },
+  {
+   "speaker": "vasilisa",
+   "key": "cave_talk.3"
+  },
+  {
+   "speaker": "spitz",
+   "key": "cave_talk.4"
+  },
+  {
+   "speaker": "vasilisa",
+   "key": "cave_talk.5"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "cave_talk.6"
+  },
+  {
+   "speaker": "vasilisa",
+   "key": "cave_talk.7"
+  }
+ ],
+ "finale_clock": [
+  {
+   "speaker": "snail",
+   "key": "finale_clock.1"
+  },
+  {
+   "speaker": "spitz",
+   "key": "finale_clock.2"
+  },
+  {
+   "speaker": "vasilisa",
+   "key": "finale_clock.3"
+  }
+ ],
+ "finale_midnight": [
+  {
+   "speaker": "nika",
+   "key": "finale_midnight.1"
+  },
+  {
+   "speaker": "lekha",
+   "key": "finale_midnight.2"
+  },
+  {
+   "speaker": "sveta",
+   "key": "finale_midnight.3"
+  },
+  {
+   "speaker": "snail",
+   "key": "finale_midnight.4"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "finale_midnight.5"
+  }
+ ],
+ "finale_box": [
+  {
+   "speaker": "ksyusha",
+   "key": "finale_box.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "finale_box.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "finale_box.3"
+  }
+ ],
+ "finale_courier": [
+  {
+   "speaker": "spitz",
+   "key": "finale_courier.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "finale_courier.2"
+  }
+ ],
+ "finale_party": [
+  {
+   "speaker": "ksyusha",
+   "key": "finale_party.1"
+  },
+  {
+   "speaker": "bryuzgin",
+   "key": "finale_party.2"
+  },
+  {
+   "speaker": "pryanya",
+   "key": "finale_party.3"
+  },
+  {
+   "speaker": "fifa",
+   "key": "finale_party.4"
+  },
+  {
+   "speaker": "vasilisa",
+   "key": "finale_party.5"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "finale_party.6"
+  }
  ]
 }

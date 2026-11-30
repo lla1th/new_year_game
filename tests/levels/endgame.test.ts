@@ -1,0 +1,115 @@
+import { test, expect } from 'vitest';
+import { harness, checkLevelData } from './harness';
+import { CHAPEL } from '../../src/game/levels/CHAPEL';
+import { SQUARE } from '../../src/game/levels/SQUARE';
+import { FOREST } from '../../src/game/levels/FOREST';
+import { CAVE } from '../../src/game/levels/CAVE';
+
+const MAIN = ['CLUE_CAT_HAT', 'CLUE_FUR', 'CLUE_PAWS', 'CLUE_SVETA', 'CLUE_TWO_SPIRITS'] as const;
+
+test('клетка: Улитка запирает Ксюшу только после экспресса и Светы; после побега — У6 и озарение', async () => {
+  const h = harness(CHAPEL); h.state.setFlag('CHAPEL_BRIEFED'); await h.enter();
+  await h.click('snail');
+  expect(h.log).not.toContain('puzzle:P-CAGE');
+  h.state.setFlag('EXPRESS_SOLVED');
+  await h.click('snail');
+  expect(h.log).not.toContain('puzzle:P-CAGE');
+  h.state.setFlag('SVETA_THAWED');
+  for (const c of MAIN) h.state.addClue(c);
+  await h.click('snail');
+  expect(h.log).toContain('dialog:chapel_cage_intro');
+  expect(h.log).toContain('puzzle:P-CAGE');
+  expect(h.state.hasClue('CLUE_CAGE')).toBe(true);
+  expect(h.state.hasFlag('CAGE_DONE')).toBe(true);
+  expect(h.log).toContain('puzzle:P-DEDUCE');
+  expect(h.state.hasFlag('DEDUCED')).toBe(true);
+});
+
+test('клетка закрыта недорешённой: можно вернуться через клетку или Улитку без повторной сцены', async () => {
+  const h = harness(CHAPEL, { puzzles: { 'P-CAGE': false } });
+  h.state.setFlag('CHAPEL_BRIEFED'); h.state.setFlag('EXPRESS_SOLVED'); h.state.setFlag('SVETA_THAWED'); await h.enter();
+  await h.click('snail');
+  expect(h.state.hasFlag('CHAPEL_CAGED')).toBe(true);
+  await h.click('cage');
+  await h.click('snail');
+  expect(h.log.filter(l => l === 'dialog:chapel_cage_intro')).toHaveLength(1);
+  expect(h.log.filter(l => l === 'puzzle:P-CAGE')).toHaveLength(3);
+  expect(h.state.hasFlag('CAGE_DONE')).toBe(false);
+});
+
+test('озарение, закрытое без ответа, не ставит DEDUCED и открывается снова у Улитки', async () => {
+  const h = harness(CHAPEL, { puzzles: { 'P-DEDUCE': false } });
+  h.state.setFlag('CHAPEL_BRIEFED'); h.state.setFlag('CAGE_DONE'); await h.enter();
+  await h.click('snail'); await h.click('snail');
+  expect(h.state.hasFlag('DEDUCED')).toBe(false);
+  expect(h.log.filter(l => l === 'puzzle:P-DEDUCE')).toHaveLength(2);
+});
+
+test('ворота: без озарения заперты, с ним — сова просыпается от лая, затем лес', async () => {
+  const h = harness(SQUARE); h.state.setFlag('SQUARE_REACHED'); h.state.setFlag('SQUARE_STAR_LIT'); await h.enter();
+  await h.click('gate');
+  expect(h.state.hasFlag('GATES_OPEN')).toBe(false);
+  h.state.setFlag('DEDUCED');
+  await h.click('gate');
+  expect(h.log).toContain('anim:spitz_bark');
+  expect(h.state.hasFlag('GATES_OPEN')).toBe(true);
+  await h.click('gate');
+  expect(h.log).toContain('goto:FOREST:');
+});
+
+test('ворота: без звезды на ёлке не открываются даже после озарения', async () => {
+  const h = harness(SQUARE); h.state.setFlag('SQUARE_REACHED'); h.state.setFlag('DEDUCED'); await h.enter();
+  await h.click('gate');
+  expect(h.state.hasFlag('GATES_OPEN')).toBe(false);
+});
+
+test('лес: три зова — мяуканье, записка М4, тропа к пещере', async () => {
+  const h = harness(FOREST); await h.enter();
+  await h.click('to_cave');
+  expect(h.log.some(l => l.startsWith('goto:CAVE'))).toBe(false);
+  await h.click('call'); await h.click('call');
+  expect(h.state.hasFlag('CAVE_FOUND')).toBe(false);
+  await h.click('call');
+  expect(h.state.hasFlag('CAVE_FOUND')).toBe(true);
+  expect(h.log.filter(l => l === 'note:NOTE_M4')).toHaveLength(1);
+  await h.click('call');
+  expect(h.log.filter(l => l === 'note:NOTE_M4')).toHaveLength(1);
+  await h.click('to_cave');
+  expect(h.log).toContain('goto:CAVE:');
+});
+
+test('пещера: Василиса оттаивает, отдаёт три детали, возвращение на площадь', async () => {
+  const h = harness(CAVE); await h.enter();
+  await h.click('vasilisa');
+  expect(h.state.hasFlag('CAVE_DONE')).toBe(true);
+  expect(h.state.parts.sort()).toEqual(['PART_GEAR', 'PART_HANDS', 'PART_SPRING']);
+  expect(h.log).toContain('goto:SQUARE:');
+});
+
+test('полночь: детали в Часы, записка М5, Курьер, дом, конец игры; повторный вход — без повтора', async () => {
+  const h = harness(SQUARE);
+  h.state.setFlag('SQUARE_REACHED'); h.state.setFlag('CAVE_DONE');
+  h.state.addPart('PART_SPRING'); h.state.addPart('PART_GEAR'); h.state.addPart('PART_HANDS');
+  await h.enter();
+  expect(h.state.parts).toHaveLength(0);
+  expect(h.state.hasFlag('MIDNIGHT')).toBe(true);
+  expect(h.log).toContain('note:NOTE_M5');
+  expect(h.log).toContain('puzzle:P-COURIER');
+  expect(h.log).toContain('goto:HOME:apartment');
+  expect(h.state.hasFlag('GAME_COMPLETED')).toBe(true);
+  expect(h.log).toContain('anim:finale_ending');
+  await h.enter();
+  expect(h.log.filter(l => l === 'dialog:finale_clock')).toHaveLength(1);
+});
+
+test('Курьер закрыт без вызова: ёлку можно нажать и вызвать снова', async () => {
+  const h = harness(SQUARE, { puzzles: { 'P-COURIER': false } });
+  h.state.setFlag('SQUARE_REACHED'); h.state.setFlag('CAVE_DONE'); await h.enter();
+  expect(h.state.hasFlag('GAME_COMPLETED')).toBe(false);
+  await h.click('tree');
+  expect(h.log.filter(l => l === 'puzzle:P-COURIER')).toHaveLength(2);
+});
+
+for (const [name, lvl] of [['CHAPEL', CHAPEL], ['SQUARE', SQUARE], ['FOREST', FOREST], ['CAVE', CAVE]] as const) {
+  test(`тексты, хотспоты, точки ${name} согласованы`, () => checkLevelData(lvl, expect));
+}

@@ -24,6 +24,8 @@ const spec: MapSpec = {
     { name: 'snowman_cork', texture: 'snowman_body', pos: { x: 420, y: 850 }, depthY: 850, rig: 'snowman_cork', showIf: 'FAIR_SNOWMAN_NOSE' },
     { name: 'penguin', texture: 'penguin_body', pos: { x: 1460, y: 890 }, depthY: 890, rig: 'penguin', flip: true },
     { name: 'crow', texture: 'crow_body', pos: { x: 1665, y: 870 }, depthY: 870, rig: 'crow', flip: true },
+    { name: 'gate_closed', texture: 'prop_town_gate_closed', pos: { x: 1580, y: 690 }, depthY: 690, scale: 0.45, hideIf: 'GATES_OPEN' },
+    { name: 'gate_open', texture: 'prop_town_gate_open', pos: { x: 1580, y: 690 }, depthY: 690, scale: 0.45, showIf: 'GATES_OPEN' },
     { name: 'tree_star', texture: 'prop_tree_star_lit', pos: { x: 967, y: 206 }, depthY: 206, scale: 0.55, showIf: 'SQUARE_STAR_LIT' },
   ],
 };

@@ -2895,6 +2895,22 @@
    "levels": [
     "STATION"
    ]
+  },
+  {
+   "key": "bg_forest",
+   "path": "img/backgrounds/bg_forest.png",
+   "kind": "image",
+   "levels": [
+    "FOREST"
+   ]
+  },
+  {
+   "key": "bg_cave",
+   "path": "img/backgrounds/bg_cave.png",
+   "kind": "image",
+   "levels": [
+    "CAVE"
+   ]
   }
  ]
 }

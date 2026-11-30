@@ -1,0 +1,441 @@
+{
+  "compressionlevel": -1,
+  "height": 135,
+  "width": 240,
+  "tilewidth": 8,
+  "tileheight": 8,
+  "infinite": false,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.11.2",
+  "tilesets": [],
+  "properties": [
+    {
+      "name": "background",
+      "value": "bg_cave",
+      "type": "string"
+    },
+    {
+      "name": "footsteps",
+      "value": "floor",
+      "type": "string"
+    },
+    {
+      "name": "levelId",
+      "value": "CAVE",
+      "type": "string"
+    },
+    {
+      "name": "music",
+      "value": "mus_mystery",
+      "type": "string"
+    },
+    {
+      "name": "pixelArt",
+      "value": false,
+      "type": "bool"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "walkable",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 6,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 150,
+          "y": 800,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 1620,
+              "y": 0
+            },
+            {
+              "x": 1620,
+              "y": 220
+            },
+            {
+              "x": 0,
+              "y": 220
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "blockers",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": []
+    },
+    {
+      "id": 3,
+      "name": "hotspots",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 1,
+          "name": "sack",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 250,
+          "y": 640,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 260,
+              "y": 0
+            },
+            {
+              "x": 260,
+              "y": 280
+            },
+            {
+              "x": 0,
+              "y": 280
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 420,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 960,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "board",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1250,
+          "y": 180,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 460,
+              "y": 0
+            },
+            {
+              "x": 460,
+              "y": 380
+            },
+            {
+              "x": 0,
+              "y": 380
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1400,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 860,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "drawing",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1480,
+          "y": 620,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 250,
+              "y": 0
+            },
+            {
+              "x": 250,
+              "y": 280
+            },
+            {
+              "x": 0,
+              "y": 280
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1560,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 950,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "vasilisa",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 760,
+          "y": 640,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 300,
+              "y": 0
+            },
+            {
+              "x": 300,
+              "y": 300
+            },
+            {
+              "x": 0,
+              "y": 300
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 760,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 980,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "to_forest",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 0,
+          "y": 560,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 120,
+              "y": 0
+            },
+            {
+              "x": 120,
+              "y": 460
+            },
+            {
+              "x": 0,
+              "y": 460
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 200,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 900,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "exit",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "dl",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "points",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 7,
+          "name": "spawn",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 300,
+          "y": 900,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 8,
+          "name": "spitz_spawn",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 230,
+          "y": 930,
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "sprites",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 9,
+          "name": "vasilisa",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 910,
+          "y": 930,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 930,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "vasilisa_curled",
+              "type": "string"
+            },
+            {
+              "name": "frozenUntil",
+              "value": "CAVE_DONE",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "nextlayerid": 6,
+  "nextobjectid": 10
+}

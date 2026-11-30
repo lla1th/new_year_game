@@ -48,12 +48,14 @@ export const FLAG_IDS = [
   'EXP_SAMOVAROVA_CLEARED', 'EXP_FIFA_CLEARED', 'EXP_PEACOCK_CLEARED', 'EXP_PLOMBIR_CLEARED', 'EXP_LEDENCHIK_CLEARED',
   'EXP_ACCUSED_SAMOVAROVA', 'EXP_ACCUSED_FIFA', 'EXP_ACCUSED_PEACOCK', 'EXP_ACCUSED_PLOMBIR', 'EXP_ACCUSED_LEDENCHIK',
   'EXPRESS_VERDICT', 'EXPRESS_BRYUZGIN_THAWED',
+  // планы 4–5: клетка, озарение, лес, пещера, финал
+  'CHAPEL_CAGED', 'FOREST_CALL_1', 'FOREST_CALL_2',
   'GAME_COMPLETED',
 ] as const;
 export type FlagId = typeof FLAG_IDS[number];
 
 /** Приближённые экраны (головоломки и крупные планы). Регистрируются планами 2–4. */
-export type PuzzleId = 'fridge' | 'P-GEN' | 'P-SACKS' | 'P-VERDICT'
+export type PuzzleId = 'fridge' | 'P-GEN' | 'P-SACKS' | 'P-VERDICT' | 'P-CAGE' | 'P-DEDUCE' | 'P-COURIER'
   | 'P-ASK-SAMOVAROVA' | 'P-ASK-FIFA' | 'P-ASK-PEACOCK' | 'P-ASK-PLOMBIR' | 'P-ASK-LEDENCHIK';
 
 export type SpeakerId = 'ksyusha' | 'spitz' | 'snail' | 'vasilisa' | 'nika' | 'lekha' | 'sveta' | 'snowman' | 'owl'

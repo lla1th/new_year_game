@@ -887,6 +887,74 @@
         },
         {
           "id": 20,
+          "name": "gate_closed",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1580,
+          "y": 690,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 690,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_town_gate_closed",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.45
+            },
+            {
+              "name": "hideIf",
+              "value": "GATES_OPEN",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "name": "gate_open",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1580,
+          "y": 690,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 690,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_town_gate_open",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.45
+            },
+            {
+              "name": "showIf",
+              "value": "GATES_OPEN",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 22,
           "name": "tree_star",
           "type": "",
           "rotation": 0,
@@ -923,5 +991,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 21
+  "nextobjectid": 23
 }

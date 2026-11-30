@@ -6,6 +6,8 @@ import { SQUARE } from './SQUARE';
 import { FAIR } from './FAIR';
 import { FACTORY } from './FACTORY';
 import { STATION } from './STATION';
+import { FOREST } from './FOREST';
+import { CAVE } from './CAVE';
 
 /** Район-заглушка: один экран, выход ведёт на площадь. Настоящие районы подменяют свою запись в LEVELS. */
 function stub(levelId: LevelId): LevelScript {
@@ -21,7 +23,7 @@ function stub(levelId: LevelId): LevelScript {
     };
 }
 
-const READY: Partial<Record<LevelId, LevelScript>> = { HOME, CHAPEL, SQUARE, FAIR, FACTORY, STATION };
+const READY: Partial<Record<LevelId, LevelScript>> = { HOME, CHAPEL, SQUARE, FAIR, FACTORY, STATION, FOREST, CAVE };
 
 export const LEVELS: Record<LevelId, LevelScript> =
     Object.fromEntries(DISTRICT_ORDER.map(d => [d, READY[d] ?? stub(d)])) as Record<LevelId, LevelScript>;

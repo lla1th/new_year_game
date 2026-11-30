@@ -100,7 +100,7 @@ export const FACTORY: LevelScript = {
                         {
                             openPuzzle: 'P-SACKS',
                             onSolved: [
-                                { setFlag: 'FACTORY_SACKS_DONE' }, { say: 'ksyusha', key: 'factory.sacks.sugar' },
+                                { setFlag: 'FACTORY_SACKS_DONE' }, { giveClue: 'CLUE_PAWS' }, { say: 'ksyusha', key: 'factory.sacks.sugar' },
                                 { ifFlag: 'FACTORY_VALVE_ON', then: LEKHA_THAW, else: [{ say: 'ksyusha', key: 'factory.need.glaze' }] },
                             ],
                         },

@@ -1,6 +1,18 @@
 import type { LevelScript, Step } from '../script/types';
+import { COURIER, FINALE } from './finale';
 
 const SVETA_STORY: Step = { say: 'sveta', key: 'square.sveta.story' };
+
+/** Сова-бабушка спит: лай шпица будит её, «В лес идите и орите!» — ворота открыты (`docs/QUESTS.md` 5.6). */
+const GATE_SCENE: Step[] = [{ dialog: 'gate_owl_1' }, { anim: 'spitz_bark' }, { dialog: 'gate_owl_2' }, { setFlag: 'GATES_OPEN' }, { checkpoint: true }];
+
+const FIRST_VISIT: Step[] = [
+    { setFlag: 'SQUARE_REACHED' },
+    { say: 'spitz', key: 'square.arrive.spitz', mood: 'scared' },
+    { note: 'NOTE_M1' },
+    { say: 'ksyusha', key: 'square.arrive.ksyusha' },
+    { checkpoint: true },
+];
 
 /**
  * Центральная площадь — хаб и место возвращения звезды Свете (`docs/QUESTS.md` §2).
@@ -11,15 +23,11 @@ export const SQUARE: LevelScript = {
     screens: {
         square: {
             map: 'assets/maps/square.json',
+            // Детали у Ксюши и Часы ещё не заведены → полночь на площади; иначе первый приход (M1).
             onEnter: [{
-                ifFlag: 'SQUARE_REACHED', then: [],
-                else: [
-                    { setFlag: 'SQUARE_REACHED' },
-                    { say: 'spitz', key: 'square.arrive.spitz', mood: 'scared' },
-                    { note: 'NOTE_M1' },
-                    { say: 'ksyusha', key: 'square.arrive.ksyusha' },
-                    { checkpoint: true },
-                ],
+                ifFlag: 'CAVE_DONE',
+                then: [{ ifFlag: 'MIDNIGHT', then: [], else: FINALE }],
+                else: [{ ifFlag: 'SQUARE_REACHED', then: [], else: FIRST_VISIT }],
             }],
             hotspots: [
                 { hotspot: 'bench', onUse: [{ giveItem: 'ITEM_CORK' }, { say: 'ksyusha', key: 'square.bench.take' }] },
@@ -48,6 +56,7 @@ export const SQUARE: LevelScript = {
                     },
                 },
                 { hotspot: 'sveta', onUse: [SVETA_STORY], onInspect: [SVETA_STORY] },
+                { hotspot: 'tree', when: 'MIDNIGHT', unless: 'GAME_COMPLETED', onUse: COURIER, onInspect: [{ say: 'ksyusha', key: 'square.tree.lit' }] },
                 { hotspot: 'tree', when: 'SQUARE_STAR_LIT', onInspect: [{ say: 'ksyusha', key: 'square.tree.lit' }] },
                 { hotspot: 'penguin', onUse: [{ openTalk: 'penguin' }] },
                 { hotspot: 'crow', onUse: [{ say: 'crow', key: 'square.crow.talk' }] },
@@ -61,6 +70,7 @@ export const SQUARE: LevelScript = {
                     onItem: { ITEM_SLEIGH_KEY: [{ removeItem: 'ITEM_SLEIGH_KEY' }, { sfx: 'sfx_ice_slide' }, { setFlag: 'SLEIGH_MOVED' }, { say: 'ksyusha', key: 'square.sleigh.moved' }, { giveItem: 'ITEM_WHEEL' }, { checkpoint: true }] },
                 },
                 { hotspot: 'gate', when: 'GATES_OPEN', onUse: [{ goto: { level: 'FOREST' } }] },
+                { hotspot: 'gate', when: 'DEDUCED', onUse: [{ ifFlag: 'SQUARE_STAR_LIT', then: GATE_SCENE, else: [{ say: 'ksyusha', key: 'square.gate.need_star' }] }] },
                 { hotspot: 'gate', onUse: [{ say: 'ksyusha', key: 'square.gate.locked' }] },
             ],
         },
