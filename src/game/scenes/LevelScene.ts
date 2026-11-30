@@ -6,7 +6,7 @@ import { loadLevelAssets } from '../assets/loadLevelAssets';
 import { animOwner, firstAnimated, playVisualOnce, showVisual, walkAnimChoices, type WalkChoice } from '../assets/anims';
 import { getGameData } from '../data/gameData';
 import { isDebug } from '../debug';
-import { parseTiledMap, type HotspotDef, type LevelMap } from '../map/parseTiledMap';
+import { parseTiledMap, type HotspotDef, type LevelMap, type SpriteDef } from '../map/parseTiledMap';
 import { NavGrid } from '../nav/NavGrid';
 import { facingFromVector, moveDirFromVector, type MoveDir } from '../nav/facing';
 import { distance, type Vec2 } from '../nav/geometry';
@@ -17,6 +17,7 @@ import { inspectSteps, itemSteps, leadsAway, useSteps } from '../script/selectSt
 import { HintSystem } from '../systems/HintSystem';
 import { FROST_TINT, isFrozen } from '../systems/frozen';
 import { pickAmbient } from '../systems/ambient';
+import { routeStep } from '../systems/route';
 import { followScrollX, zoomScrollX } from '../systems/camera';
 import { npcAnimKey, spritesForSpeaker } from '../systems/npcAnim';
 import { backgroundFor, isSpriteShown } from '../systems/spriteRules';
@@ -208,6 +209,8 @@ export class LevelScene extends Scene
     private offBus: (() => void)[] = [];
     private actionHotspot: HotspotDef | null = null;
     private movingHotspots = new Map<string, (delta: number) => void>();
+    /** Ходячие жители без хотспота (с хотспотом — через animateHotspot). */
+    private walkers = new Map<string, (delta: number) => void>();
     private screens = new Map<PuzzleId, OverlayScreen>();
     private skipCutscene: (() => void) | null = null;
     private pendingTalk = new Set<() => void>();   // resolvers of say/dialog promises waiting for the UI
@@ -266,6 +269,31 @@ export class LevelScene extends Scene
             hotspot.approach.y = approach.y + dy;
             if (markerOrigin) marker?.setPosition(markerOrigin.x + dx, markerOrigin.y + dy);
         });
+    }
+
+    /** Ходячий житель: идёт по точкам `route`, на реплике и при клике по нему стоит. */
+    private startRoute (def: SpriteDef): void
+    {
+        const spr = this.sprites.get(def.name);
+        const points = (def.route ?? []).map(r => this.map.points[r]);
+        if (!spr || points.length < 2) return;
+        let state = { pos: { x: spr.x, y: spr.y }, index: 0, pausedFor: 0 };
+        const play = (kind: 'idle' | 'walk') => {
+            const key = npcAnimKey(def, kind);
+            if (this.anims.exists(key) && spr.anims.currentAnim?.key !== key) showVisual(spr, key);
+        };
+        const advance = (delta: number) => {
+            if (!spr.active || !spr.visible) return;
+            const standing = delta === 0 || this.frozen.get(def.name) || this.actionHotspot?.id === def.name;
+            if (standing) { play('idle'); return; }
+            const r = routeStep(state.pos, points, state.index, 120, delta, 2500, state.pausedFor);
+            state = { pos: r.pos, index: r.index, pausedFor: r.pausedFor };
+            spr.setPosition(r.pos.x, r.pos.y).setDepth(r.pos.y);
+            if (r.dx !== 0) spr.setFlipX(r.dx < 0);
+            play(r.moving ? 'walk' : 'idle');
+        };
+        if (this.map.hotspots.some(h => h.id === def.name)) this.animateHotspot(def.name, advance);
+        else this.walkers.set(def.name, advance);
     }
 
     /** Teleports Ksyusha (cutscenes / animations). */
@@ -400,6 +428,7 @@ export class LevelScene extends Scene
             this.snailIdleElapsed = 0;
             this.bgImage = null;
             this.movingHotspots.clear();
+            this.walkers.clear();
             if (this.script?.levelId !== script.levelId) this.screens.clear();   // puzzle state lives until the level ends
             this.placeholderBoxes = [];
             this.interactionMarkers = null;
@@ -644,6 +673,7 @@ export class LevelScene extends Scene
             cam.scrollX = followScrollX(this.pos.x, cam.scrollX, this.map.widthPx);
         }
         this.updateAmbient(delta);
+        for (const advance of this.walkers.values()) advance(this.isBusy || this.touch ? 0 : delta);
         if (this.movingHotspots.size) {
             const patrolDelta = this.isBusy || this.touch ? 0 : delta;
             for (const advance of this.movingHotspots.values()) advance(patrolDelta);
@@ -724,6 +754,7 @@ export class LevelScene extends Scene
                 spr.on(`animationcomplete-${SNAIL_PUFF}`, () => showVisual(spr, SNAIL_IDLE));
             }
         }
+        for (const s of this.map.sprites) if (s.route && s.route.length > 1) this.startRoute(s);
         this.walkDirections.clear();
         if (Object.values(FULL_POSES).every(key => this.textures.exists(key))) {
             for (const direction of ['d', 'u', 'l', 'r'] as const) {
