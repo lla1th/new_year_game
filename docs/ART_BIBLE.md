@@ -12,7 +12,7 @@
 
 **Роль.** Ты — художник браузерной point-and-click игры «Операция: Новый год» (подарок на Новый год).
 **Цель.** Нарисовать всю графику игры в **одном стиле**, по задачам части 5, **ровно по этой спецификации**.
-**Сейчас (30.11):** задачи **T22 → T23 → T24** (T01–T21 уже сделаны).
+**Сейчас (30.11):** T22, следующий блок — жители часовни. Листы Ксюши и шпица для клетки готовы. После T22 — T23 → T24.
 
 ### 0.1 Обязательные эталоны
 - **ЭТАЛОНЫ СТИЛЯ (главные)** — скриншоты квестов в `docs/refs/`: `PREVIEW_SCREENSHOT7_493907.png`, `images.jpg`
@@ -509,7 +509,7 @@ ChatGPT не рисует такие широкие картинки за раз
 `public/assets/img/characters/`. Все листы 8 кадров — сетка 4×2, ячейка 384×384, если не сказано иное.
 В `{ACTION}` пиши занятие из скобок; для `_talk_sheet` — `the same pose as <занятие>, talking`.
 
-**Ксюша и шпиц (эпизод в клетке, §5 спеки 2026-11-30).** Приложи `prop_golden_cage_closed.png`.
+**Ксюша и шпиц (эпизод в клетке, §5 спеки 2026-11-30) — PNG готовы.** Приложи `prop_golden_cage_closed.png`.
 - `ksyusha_caged_sheet` (`sitting on the floor inside a golden birdcage, holding two bars, bored and annoyed; draw ONLY the girl, the cage is separate`, 4×1) · `ksyusha_caged_talk_sheet` (4×1) · `ksyusha_unlatch_sheet` (`still sitting, pushes her hand out between the bars and flicks a latch upward, then smiles`, 4×1).
 - Шпиц, ячейка 256×192, 4×1: `spitz_sniff_sheet` (`sniffing the ground, nose down, tail wagging`) · `spitz_push_sheet` (`pushing a box with his nose and chest, paws braced`) · `spitz_climb_sheet` (`crouch, leap up onto a step, land`) · `spitz_pull_sheet` (`tugging something with his teeth, growling playfully`) · `spitz_fall_sheet` (`slips and tumbles into a fluffy ball, dizzy`).
 
@@ -595,12 +595,19 @@ ChatGPT не рисует такие широкие картинки за раз
 - [ ] T12 Света, ворота · [ ] T13 лес, пещера, Василиса · [ ] T14 финал
 - [ ] T15 предметы · [ ] T16 интерфейс
 - [x] T17 · [x] T18 Ксюша и шпиц · [x] T19 главные герои · [ ] T20 остальные жители · [x] T21 реквизит
-- [ ] T22 занятия жителей (Ксюша+шпиц · Часовня · площадь · Света · ярмарка · фабрика · экспресс · сова)
+- [ ] T22 занятия жителей
+  - [x] Ксюша и шпиц, эпизод в клетке — восемь PNG в `public/assets/img/characters/`. Ксюша: покой в клетке, речь, открытие защёлки. Шпиц: нюхает, толкает, запрыгивает, тянет, падает.
+  - [ ] Часовня — Тик (`tik_shelf_sheet.png` первым), Так, Маятник
+  - [ ] Площадь и Света
+  - [ ] Ярмарка
+  - [ ] Фабрика
+  - [ ] Вокзал и экспресс
+  - [ ] Сова у ворот
 - [ ] T23 панорамы (площадь · ресторан · ярмарка · цех · перрон)
 - [ ] T24 башня, головоломки, реквизит, лес
 
-**Сейчас главное — T22, затем T23 и T24.** Если лимит картинок кончился — новый чат: загрузи этот файл, эталоны и
-напиши «Продолжай с задачи T22 (раздел <персонаж>). Соблюдай Часть 0».
+**Следующий лист — `tik_shelf_sheet.png` (T22, часовня).** В качестве эталона Тика приложи `tik_idle_sheet.png`.
+Проверяй посадку на край полки и оставляй полку отдельным элементом сцены. После T22 идут T23 и T24.
 
 ---
 
