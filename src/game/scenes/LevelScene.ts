@@ -1044,7 +1044,7 @@ export class LevelScene extends Scene
     private reactFor (h: HotspotDef): { speaker: SpeakerId; has: (key: string) => boolean } | undefined
     {
         const tb = getGameData()?.texts;
-        const def = this.map.sprites.find(d => d.name === h.id && this.sprites.get(d.name)?.visible);
+        const def = this.map.sprites.find(d => (d.name === h.id || d.speaker === h.id) && this.sprites.get(d.name)?.visible);
         if (!tb || !def) return undefined;
         return { speaker: def.speaker ?? (def.name as SpeakerId), has: k => tb.has(k) };
     }
