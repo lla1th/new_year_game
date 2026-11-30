@@ -557,6 +557,54 @@
    "frameHeight": 384
   },
   {
+   "key": "ksyusha_walk_front",
+   "path": "img/characters/ksyusha_walk_front_sheet.png",
+   "kind": "spritesheet",
+   "levels": ["common"],
+   "frameWidth": 384,
+   "frameHeight": 384
+  },
+  {
+   "key": "ksyusha_walk_front_inbetween",
+   "path": "img/characters/ksyusha_walk_front_inbetween_sheet.png",
+   "kind": "spritesheet",
+   "levels": ["common"],
+   "frameWidth": 224,
+   "frameHeight": 384
+  },
+  {
+   "key": "ksyusha_walk_front_transition",
+   "path": "img/characters/ksyusha_walk_front_transition_sheet.png",
+   "kind": "spritesheet",
+   "levels": ["common"],
+   "frameWidth": 224,
+   "frameHeight": 384
+  },
+  {
+   "key": "ksyusha_walk_back",
+   "path": "img/characters/ksyusha_walk_back_sheet.png",
+   "kind": "spritesheet",
+   "levels": ["common"],
+   "frameWidth": 384,
+   "frameHeight": 384
+  },
+  {
+   "key": "ksyusha_walk_back_inbetween",
+   "path": "img/characters/ksyusha_walk_back_inbetween_sheet.png",
+   "kind": "spritesheet",
+   "levels": ["common"],
+   "frameWidth": 224,
+   "frameHeight": 384
+  },
+  {
+   "key": "ksyusha_walk_back_transition",
+   "path": "img/characters/ksyusha_walk_back_transition_sheet.png",
+   "kind": "spritesheet",
+   "levels": ["common"],
+   "frameWidth": 224,
+   "frameHeight": 384
+  },
+  {
    "key": "ksyusha_full_front",
    "path": "img/characters/ksyusha_full_front.png",
    "kind": "image",

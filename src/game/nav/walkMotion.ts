@@ -25,10 +25,10 @@ export function walkFrame(distance: number): number {
     return Math.floor((distance % CYCLE_PX) * WALK_FRAME_COUNT / CYCLE_PX);
 }
 
-type ProfileFrame = { kind: 'idle' } | { kind: 'step' | 'inbetween' | 'transition'; frame: number };
+type WalkFrame = { kind: 'idle' } | { kind: 'step' | 'inbetween' | 'transition'; frame: number };
 
 /** The stride opens with speed and closes into the same standing drawing, at any step phase. */
-export function profileFrame(phase: number, speed: number, speedLimit: number): ProfileFrame {
+export function walkFrameForSpeed(phase: number, speed: number, speedLimit: number): WalkFrame {
     const tier = Math.min(WALK_TRANSITION_TIERS + 1, Math.round(speed / speedLimit * (WALK_TRANSITION_TIERS + 1)));
     if (tier <= 0) return { kind: 'idle' };
     const frame = walkFrame(phase);

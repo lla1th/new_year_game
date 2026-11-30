@@ -10,7 +10,7 @@ import { parseTiledMap, type HotspotDef, type LevelMap } from '../map/parseTiled
 import { NavGrid } from '../nav/NavGrid';
 import { facingFromVector, moveDirFromVector, type MoveDir } from '../nav/facing';
 import { distance, type Vec2 } from '../nav/geometry';
-import { advanceWalk, continuingSpeed, crossedHeelContact, profileFrame, WALK_FRAME_COUNT, WALK_START_PHASE, WALK_TRANSITION_FRAMES } from '../nav/walkMotion';
+import { advanceWalk, continuingSpeed, crossedHeelContact, walkFrameForSpeed, WALK_FRAME_COUNT, WALK_START_PHASE, WALK_TRANSITION_FRAMES } from '../nav/walkMotion';
 import { ScriptRunner, type ScriptContext } from '../script/ScriptRunner';
 import type { HotspotScript, LevelScript, ScreenScript, Step } from '../script/types';
 import { inspectSteps, itemSteps, leadsAway, useSteps } from '../script/selectSteps';
@@ -46,17 +46,28 @@ export interface LevelSceneData { script?: LevelScript; screen?: string }
 export type LevelResolver = (level: LevelId) => LevelScript | undefined;
 
 const WALK_SPEED = 300;        // px/s in 1920×1080 coordinates
-const WALK_SHEET = 'ksyusha_t17';
-const FRAME_WALK = `${WALK_SHEET}_r_walk`;
-const PROFILE_TEXTURES = {
-    idle: 'ksyusha_full_side',
-    step: WALK_SHEET,
+const SIDE_WALK = {
+    step: 'ksyusha_t17',
     inbetween: 'ksyusha_t17_inbetween',
     transition: 'ksyusha_t17_transition',
-} as const;
+};
+const WALK_TEXTURES = {
+    l: SIDE_WALK,
+    r: SIDE_WALK,
+    d: {
+        step: 'ksyusha_walk_front',
+        inbetween: 'ksyusha_walk_front_inbetween',
+        transition: 'ksyusha_walk_front_transition',
+    },
+    u: {
+        step: 'ksyusha_walk_back',
+        inbetween: 'ksyusha_walk_back_inbetween',
+        transition: 'ksyusha_walk_back_transition',
+    },
+};
 const TURN_SETTLE_MS = 125;
 const FULL_POSE_ORIGIN_Y = 378 / 384;  // the shared sole baseline
-const FULL_POSES = { d: 'ksyusha_full_front', u: 'ksyusha_full_back', r: PROFILE_TEXTURES.idle, l: PROFILE_TEXTURES.idle };
+const FULL_POSES = { d: 'ksyusha_full_front', u: 'ksyusha_full_back', r: 'ksyusha_full_side', l: 'ksyusha_full_side' };
 const BOB_HEIGHT = 6;          // px
 const BOB_PERIOD_MS = 350;
 const TILT_DEG = 3;
@@ -87,7 +98,7 @@ const DEBUG_DEPTH = 1_000_000;
 
 type Pose = 'idle' | 'use' | 'talk' | 'hihik';
 const POSES: readonly Pose[] = ['idle', 'use', 'talk', 'hihik'];
-type WalkTurn = { phase: number; speed: number; flipX: boolean };
+type WalkTurn = { phase: number; speed: number; direction: MoveDir };
 type Walk = {
     resolve: () => void;
     reject: (error: Error) => void;
@@ -117,6 +128,7 @@ export class LevelScene extends Scene
     private puppet: PuppetView | null = null;
     private bgImage: GameObjects.Image | null = null;
     private hasWalkFrames = false;
+    private readonly walkDirections = new Set<MoveDir>();
     /** Куклы жителей и шпица: следуют за своими (прозрачными) спрайтами-якорями. */
     private followers = new Map<GameObjects.Sprite, { view: PuppetView; name: string; moving: () => boolean }>();
     private runner: ScriptRunner;
@@ -305,7 +317,6 @@ export class LevelScene extends Scene
         this.resetIdle();
         const previous = this.walk;
         const previousTarget = this.path[0];
-        const previousSide = this.moveDir === 'l' || this.moveDir === 'r';
         this.cancelWalk();
         const path = this.nav.findPath(this.pos, target);
         this.path = path;
@@ -322,13 +333,12 @@ export class LevelScene extends Scene
             from = to;
         }
         const direction = moveDirFromVector(path[0].x - this.pos.x, path[0].y - this.pos.y);
-        const shownStride = previous?.turn ?? (previous && previousSide && previous.speed > 0 ? {
-            phase: previous.phase, speed: previous.speed, flipX: this.moveDir === 'l',
+        const shownStride = previous?.turn ?? (previous && this.walkDirections.has(this.moveDir) && previous.speed > 0 ? {
+            phase: previous.phase, speed: previous.speed, direction: this.moveDir,
         } : undefined);
-        const side = direction === 'l' || direction === 'r';
-        const turn = this.hasWalkFrames && side && shownStride?.flipX !== (direction === 'l') ? shownStride : undefined;
-        const resumed = side && !turn ? previous?.turn : undefined;
-        const speed = resumed?.speed ?? (previous && previousTarget
+        const turn = this.walkDirections.has(direction) && shownStride?.direction !== direction ? shownStride : undefined;
+        const resumed = previous?.turn?.direction === direction ? previous.turn : undefined;
+        const speed = turn ? 0 : resumed?.speed ?? (previous && previousTarget
             ? continuingSpeed(previous.speed, this.pos, previousTarget, path[0]) : 0);
         return new Promise<void>((resolve, reject) => {
             this.walk = {
@@ -668,11 +678,19 @@ export class LevelScene extends Scene
             if (s.flip) spr.setFlipX(true);
             this.attachPuppet(spr, s.rig, s.name);
         }
-        this.hasWalkFrames = this.anims.exists(FRAME_WALK) && this.anims.get(FRAME_WALK)?.frames.length === WALK_FRAME_COUNT
-            && [FULL_POSES.d, FULL_POSES.u, FULL_POSES.r, PROFILE_TEXTURES.inbetween, PROFILE_TEXTURES.transition]
-                .every(key => this.textures.exists(key))
-            && this.textures.get(PROFILE_TEXTURES.inbetween).has(String(WALK_FRAME_COUNT - 1))
-            && this.textures.get(PROFILE_TEXTURES.transition).has(String(WALK_TRANSITION_FRAMES - 1));
+        this.walkDirections.clear();
+        if (Object.values(FULL_POSES).every(key => this.textures.exists(key))) {
+            for (const direction of ['d', 'u', 'l', 'r'] as const) {
+                const art = WALK_TEXTURES[direction];
+                if (Object.values(art).every(key => this.textures.exists(key))
+                    && this.textures.get(art.step).has(String(WALK_FRAME_COUNT - 1))
+                    && this.textures.get(art.inbetween).has(String(WALK_FRAME_COUNT - 1))
+                    && this.textures.get(art.transition).has(String(WALK_TRANSITION_FRAMES - 1))) {
+                    this.walkDirections.add(direction);
+                }
+            }
+        }
+        this.hasWalkFrames = this.walkDirections.size > 0;
         if (!this.hasWalkFrames) {
             for (const up of [false, true]) {
                 for (const pose of POSES) ensureTexture(this, this.ksyushaKey(up, pose), KSYUSHA_W, KSYUSHA_H, characterName('ksyusha'));
@@ -1284,6 +1302,12 @@ export class LevelScene extends Scene
     private applyTexture ()
     {
         if (!this.ksyusha) return;
+        if (this.walk && this.pose === 'idle' && this.walkDirections.has(this.moveDir)) {
+            this.ksyusha.anims.stop();
+            this.ksyusha.setScale(1).setOrigin(0.5, FULL_POSE_ORIGIN_Y);
+            this.syncWalkFrames(this.walk);
+            return;
+        }
         const up = this.facing === 'ur' || this.facing === 'ul';
         const walk = this.walkAnim();
         const poseKey = this.ksyushaKey(up, this.pose);
@@ -1294,12 +1318,6 @@ export class LevelScene extends Scene
         const wholeUse = this.pose === 'use' && this.textures.exists('ksyusha_full_use');
         const wholePose = wholeUse ? 'ksyusha_full_use' : FULL_POSES[this.moveDir];
         const key = walk?.key ?? (this.hasWalkFrames ? wholePose : detail ?? (useDirectionalIdle ? directionalIdle : poseKey));
-        if (key === FRAME_WALK && this.walk) {
-            this.ksyusha.anims.stop();
-            this.ksyusha.setScale(this.spriteScale(key)).setOrigin(0.5, FULL_POSE_ORIGIN_Y);
-            this.syncProfileWalk(this.walk);
-            return;
-        }
         const { currentAnim, currentFrame, isPlaying } = this.ksyusha.anims;
         // Direction changes retain the current step phase.
         const directionalWalk = /^ksyusha_main_[dulr]_walk$/;
@@ -1325,10 +1343,6 @@ export class LevelScene extends Scene
     private walkAnim (): WalkChoice | undefined
     {
         if (!this.walk || this.pose !== 'idle') return undefined;
-        const side = this.moveDir === 'l' || this.moveDir === 'r';
-        if (this.hasWalkFrames && side) {
-            return { key: FRAME_WALK, flipX: this.moveDir === 'l' };
-        }
         return walkAnimChoices(`ksyusha_${this.charStyle()}`, this.facing, this.moveDir).find(c => this.anims.exists(c.key));
     }
 
@@ -1370,8 +1384,8 @@ export class LevelScene extends Scene
         k.setPosition(this.pos.x, this.pos.y + this.bob.y);
         k.setAngle(this.bob.angle);
         k.setDepth(this.pos.y);
-        if (this.walk && this.hasWalkFrames && this.pose === 'idle' && (this.moveDir === 'l' || this.moveDir === 'r')) {
-            this.syncProfileWalk(this.walk);
+        if (this.walk && this.pose === 'idle' && this.walkDirections.has(this.moveDir)) {
+            this.syncWalkFrames(this.walk);
         }
         if (this.puppet) {
             this.puppet.setPosition(this.pos.x, this.pos.y);
@@ -1388,15 +1402,16 @@ export class LevelScene extends Scene
         }
     }
 
-    private syncProfileWalk (walk: Walk): void
+    private syncWalkFrames (walk: Walk): void
     {
         const stride = walk.turn ?? walk;
-        const view = profileFrame(stride.phase, stride.speed, WALK_SPEED);
-        const texture = PROFILE_TEXTURES[view.kind];
+        const direction = walk.turn?.direction ?? this.moveDir;
+        const view = walkFrameForSpeed(stride.phase, stride.speed, WALK_SPEED);
+        const texture = view.kind === 'idle' ? FULL_POSES[direction] : WALK_TEXTURES[direction][view.kind];
         const frame = view.kind === 'idle' ? undefined : view.frame;
         if (this.ksyusha.texture.key !== texture) this.ksyusha.setTexture(texture, frame);
         else if (frame !== undefined && Number(this.ksyusha.frame.name) !== frame) this.ksyusha.setFrame(frame);
-        this.ksyusha.setFlipX(walk.turn?.flipX ?? (this.moveDir === 'l'));
+        this.ksyusha.setFlipX(direction === 'l');
     }
 
     private resetIdle ()
