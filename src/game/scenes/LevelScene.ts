@@ -469,10 +469,10 @@ export class LevelScene extends Scene
     }
 
     /** Sound effect (AudioManager; missing files are skipped silently). */
-    playSfx (name: string, gain = 1): void
+    playSfx (name: string, gain = 1, pan = 0): void
     {
         if (isDebug()) console.debug(`[sfx] ${name}`);
-        getAudio()?.playSfx(name, gain);
+        getAudio()?.playSfx(name, gain, pan);
     }
 
     /** Music of the district and its background noise. */
@@ -1125,7 +1125,7 @@ export class LevelScene extends Scene
                 await fn(this);
                 this.refreshVisuals();
             },
-            sfx: name => this.playSfx(name),
+            sfx: (name, pan) => this.playSfx(name, 1, pan),
             walkTo: async point => {
                 const p = this.map.points[point];
                 if (!p) { console.warn(`[LevelScene] unknown point "${point}"`); return; }

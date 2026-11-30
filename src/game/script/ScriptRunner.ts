@@ -8,7 +8,7 @@ export interface ScriptContext {
     say(speaker: SpeakerId, key: string, mood?: MoodId): Promise<void>;
     dialog(id: string): Promise<void>;
     anim(name: string): Promise<void>;
-    sfx(name: string): void;
+    sfx(name: string, pan?: -1 | 0 | 1): void;
     walkTo(point: string): Promise<void>;
     openPuzzle(id: PuzzleId): Promise<boolean>;      // true = solved
     goto(level: LevelId, screen?: string): Promise<void>;
@@ -54,11 +54,12 @@ export class ScriptRunner {
         if ('givePart' in step) { c.state.addPart(step.givePart); c.progress(); return; }
         if ('removePart' in step) { c.state.removePart(step.removePart); c.progress(); return; }
         if ('setFlag' in step) { c.state.setFlag(step.setFlag); c.progress(); return; }
+        if ('clearFlag' in step) { c.state.clearFlag(step.clearFlag); c.progress(); return; }
         if ('giveClue' in step) { if (c.state.addClue(step.giveClue)) { c.progress(); bus.emit('clue:new', { clueId: step.giveClue }); } return; }
         if ('note' in step) { c.state.addNote(step.note); return c.note(step.note); }
         if ('notebookArrive' in step) return c.notebookArrive();
         if ('anim' in step) return c.anim(step.anim);
-        if ('sfx' in step) { c.sfx(step.sfx); return; }
+        if ('sfx' in step) { c.sfx(step.sfx, step.pan); return; }
         if ('walkTo' in step) return c.walkTo(step.walkTo);
         if ('openPuzzle' in step) {
             const solved = await c.openPuzzle(step.openPuzzle);

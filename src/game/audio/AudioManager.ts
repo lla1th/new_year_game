@@ -8,7 +8,7 @@ const AMBIENT_FACTOR = 0.25;   // background noise stays quiet
 export interface SoundLike { key: string; volume: number; isPlaying: boolean; play(): unknown; stop(): unknown; destroy(): unknown; setVolume(v: number): unknown }
 export interface SoundManagerLike {
     add(key: string, cfg: { loop?: boolean; volume?: number }): SoundLike;
-    play(key: string, cfg?: { volume?: number }): unknown;
+    play(key: string, cfg?: { volume?: number; pan?: number }): unknown;
 }
 
 interface Track { key: string; sound: SoundLike; from: number; to: number; t0: number; stopAtEnd: boolean }
@@ -47,10 +47,10 @@ export class AudioManager {
         this.startWanted();
     }
 
-    playSfx(key: string, gain = 1): void {
+    playSfx(key: string, gain = 1, pan = 0): void {
         const v = effectiveVolume(this.settings.sfxVolume, false, false) * gain;
         if (!this.unlocked || v === 0 || !this.has(key)) return;
-        this.mgr.play(key, { volume: v });
+        this.mgr.play(key, pan ? { volume: v, pan } : { volume: v });
     }
 
     /** New files were loaded: start the wanted music / ambience if they were missing before. */

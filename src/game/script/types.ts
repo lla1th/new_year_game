@@ -3,7 +3,8 @@ import type { ClueId, FlagId, ItemId, LevelId, MoodId, NoteId, PartId, PuzzleId,
 export type Step =
     | { say: SpeakerId; key: string; mood?: MoodId } | { dialog: string }
     | { giveItem: ItemId } | { removeItem: ItemId } | { givePart: PartId } | { removePart: PartId }
-    | { setFlag: FlagId } | { anim: string } | { sfx: string }
+    | { setFlag: FlagId } | { clearFlag: FlagId } | { anim: string }
+    | { sfx: string; pan?: -1 | 0 | 1 }       // pan: стереопанорама (лес: откуда мяукает)
     | { giveClue: ClueId }                   // улика в Блокнот (повторная не считается прогрессом)
     | { note: NoteId }                       // записка «М.» падает с неба; шаг ждёт, пока её закроют
     | { walkTo: string }                     // point name from the `points` layer

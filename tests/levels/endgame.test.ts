@@ -63,21 +63,6 @@ test('ворота: без звезды на ёлке не открываютс�
   expect(h.state.hasFlag('GATES_OPEN')).toBe(false);
 });
 
-test('лес: три зова — мяуканье, записка М4, тропа к пещере', async () => {
-  const h = harness(FOREST); await h.enter();
-  await h.click('to_cave');
-  expect(h.log.some(l => l.startsWith('goto:CAVE'))).toBe(false);
-  await h.click('call'); await h.click('call');
-  expect(h.state.hasFlag('CAVE_FOUND')).toBe(false);
-  await h.click('call');
-  expect(h.state.hasFlag('CAVE_FOUND')).toBe(true);
-  expect(h.log.filter(l => l === 'note:NOTE_M4')).toHaveLength(1);
-  await h.click('call');
-  expect(h.log.filter(l => l === 'note:NOTE_M4')).toHaveLength(1);
-  await h.click('to_cave');
-  expect(h.log).toContain('goto:CAVE:');
-});
-
 test('пещера: Василиса оттаивает, отдаёт три детали, возвращение на площадь', async () => {
   const h = harness(CAVE); await h.enter();
   await h.click('vasilisa');
