@@ -16,6 +16,7 @@ import type { HotspotScript, LevelScript, ScreenScript, Step } from '../script/t
 import { inspectSteps, itemSteps, leadsAway, useSteps } from '../script/selectSteps';
 import { HintSystem } from '../systems/HintSystem';
 import { FROST_TINT, isFrozen } from '../systems/frozen';
+import { pickAmbient } from '../systems/ambient';
 import { followScrollX, zoomScrollX } from '../systems/camera';
 import { npcAnimKey, spritesForSpeaker } from '../systems/npcAnim';
 import { backgroundFor, isSpriteShown } from '../systems/spriteRules';
@@ -89,7 +90,7 @@ const SPITZ_STEP_PX = 64;
 const SPITZ_IDLE = 'spitz_idle_wag';
 const SPITZ_ORIGIN_Y = 184 / 192;
 const SPITZ_WALK = { step: 'spitz_trot', inbetween: 'spitz_trot_inbetween', transition: 'spitz_trot_transition' };
-const SPITZ_ACTIONS = { bark: 'spitz_bark_once', sneeze: 'spitz_sneeze_once', crawlOut: 'spitz_crawl_out_once' };
+const SPITZ_ACTIONS = { sniff: 'spitz_sniff_once', bark: 'spitz_bark_once', sneeze: 'spitz_sneeze_once', crawlOut: 'spitz_crawl_out_once' };
 const SPITZ_ACTION_KEYS = new Set(Object.values(SPITZ_ACTIONS));
 const SNAIL_IDLE = 'snail_idle_loop';
 const SNAIL_PUFF = 'snail_puff_once';
@@ -194,6 +195,10 @@ export class LevelScene extends Scene
     private cursorKind: CursorKind = 'default';
     private highlightUntil = 0;
     private lastWrongKey: string | undefined;
+    /** Реплики мимоходом: кто уже говорил в этот визит, и таймер проверки. */
+    private ambientSaid = new Set<string>();
+    private ambientElapsed = 0;
+    private nameTag: GameObjects.Text | null = null;
     private touch: { pt: Vec2; t0: number; dragged: boolean; timer: { remove: () => void } } | null = null;
     private tapFlash: { id: string; until: number } | null = null;
     private outlineGfx: GameObjects.Graphics;
@@ -409,6 +414,8 @@ export class LevelScene extends Scene
             const mapKey = `map:${screenScript.map}`;
             await this.loadFiles(l => { if (!this.cache.json.exists(mapKey)) l.json(mapKey, screenScript.map); });
             this.map = parseTiledMap(this.cache.json.get(mapKey));
+            this.ambientSaid.clear();
+            this.nameTag = null;
             this.nav = new NavGrid(this.map.walkable, this.map.blockers, 16, this.map.widthPx, GAME_HEIGHT);
             const bgKey = this.map.background;   // a key of public/data/assets.json
             const manifest = getGameData()?.manifest;
@@ -601,6 +608,7 @@ export class LevelScene extends Scene
             bus.on('map:travel', ({ level }) => this.onMapTravel(level)),
             bus.on('item:combine', ({ a, b }) => this.onCombine(a, b)),
             bus.on('dialog:line', line => this.presentLine(line)),
+            bus.on('clue:new', () => this.onNewClue()),
         );
         this.time.addEvent({ delay: 1000, loop: true, callback: () => this.onHintTick() });
         this.events.once('shutdown', () => {
@@ -635,6 +643,7 @@ export class LevelScene extends Scene
             const cam = this.cameras.main;
             cam.scrollX = followScrollX(this.pos.x, cam.scrollX, this.map.widthPx);
         }
+        this.updateAmbient(delta);
         if (this.movingHotspots.size) {
             const patrolDelta = this.isBusy || this.touch ? 0 : delta;
             for (const advance of this.movingHotspots.values()) advance(patrolDelta);
@@ -862,11 +871,67 @@ export class LevelScene extends Scene
         const h = this.isBusy ? null : this.hotspotAt(pt);
         const id = h?.id ?? null;
         if (id !== this.hoverId) this.hoverId = id;
+        this.showNameTag(h, pt);
         const kind = h ? this.cursorFor(h) : 'default';
         if (kind !== this.cursorKind) {
             this.cursorKind = kind;
             bus.emit('cursor', { kind });
         }
+    }
+
+    /** Подпись имени объекта у курсора (ключ `<lvl>.<hotspot>.name`); `null` — убрать. */
+    private showNameTag (h: HotspotDef | null, pt: Vec2): void
+    {
+        const tb = getGameData()?.texts;
+        const key = h ? `${(this.script?.levelId ?? 'HOME').toLowerCase()}.${h.id}.name` : '';
+        if (!h || !tb?.has(key)) { this.nameTag?.setVisible(false); return; }
+        if (!this.nameTag?.active) {
+            this.nameTag = this.add.text(0, 0, '', {
+                fontFamily: 'sans-serif', fontSize: '32px', color: '#ffffff', backgroundColor: '#000000aa', padding: { x: 12, y: 6 },
+            }).setOrigin(0.5, 1).setDepth(CAPTION_DEPTH);
+        }
+        this.nameTag.setText(tb.t(key)).setPosition(pt.x, pt.y - 24).setVisible(true);
+    }
+
+    /** Облачко над точкой на `ms` миллисекунд: не блокирует ввод. */
+    private bubble (x: number, y: number, text: string, ms: number): void
+    {
+        const t = this.add.text(x, y, text, {
+            fontFamily: 'sans-serif', fontSize: '32px', color: '#222222', backgroundColor: '#fffbe8e6', padding: { x: 14, y: 8 },
+            align: 'center', wordWrap: { width: 480 },
+        }).setOrigin(0.5, 1).setDepth(CAPTION_DEPTH);
+        this.time.delayedCall(ms, () => t.destroy());
+    }
+
+    /** Раз в 250 мс: ближайший житель в радиусе бросает реплику мимоходом. */
+    private updateAmbient (delta: number): void
+    {
+        this.ambientElapsed += delta;
+        if (this.ambientElapsed < 250) return;
+        this.ambientElapsed = 0;
+        const tb = getGameData()?.texts;
+        if (!tb || !this.map || this.isBusy || this.cameraLocked) return;
+        const npcs = this.map.sprites
+            .filter(d => d.ambient && this.sprites.get(d.name)?.visible && !this.frozen.get(d.name))
+            .map(d => { const s = this.sprites.get(d.name)!; return { name: d.name, x: s.x, y: s.y, ambient: d.ambient }; });
+        const keysOf = (prefix: string): string[] => {
+            const keys: string[] = [];
+            for (let i = 1; tb.has(`${prefix}.${i}`); i++) keys.push(`${prefix}.${i}`);
+            return keys;
+        };
+        const pick = pickAmbient(npcs, this.pos, this.ambientSaid, keysOf);
+        if (!pick) return;
+        this.ambientSaid.add(pick.name);
+        const spr = this.sprites.get(pick.name)!;
+        this.bubble(spr.x, spr.y - spr.displayHeight - 10, tb.t(pick.key), 2500);
+    }
+
+    /** Новая улика: шпиц принюхивается и вскидывается «!». */
+    private onNewClue (): void
+    {
+        if (!this.spitz?.visible) return;
+        void this.playSpitzAction(this.spitz, 'sniff');
+        this.bubble(this.spitz.x, this.spitz.y - this.spitz.displayHeight - 10, '!', 1000);
     }
 
     /** Hotspots whose current use leads to another screen show the exit cursor. */
@@ -936,6 +1001,15 @@ export class LevelScene extends Scene
         return key;
     }
 
+    /** Личные реакции: житель — спрайт с тем же именем, что у хотспота (неживые объекты без `react`). */
+    private reactFor (h: HotspotDef): { speaker: SpeakerId; has: (key: string) => boolean } | undefined
+    {
+        const tb = getGameData()?.texts;
+        const def = this.map.sprites.find(d => d.name === h.id && this.sprites.get(d.name)?.visible);
+        if (!tb || !def) return undefined;
+        return { speaker: def.speaker ?? (def.name as SpeakerId), has: k => tb.has(k) };
+    }
+
     private async interact (h: HotspotDef, a: { kind: 'use' } | { kind: 'inspect' } | { kind: 'item'; itemId: ItemId })
     {
         if (this.busy) return;
@@ -958,7 +1032,7 @@ export class LevelScene extends Scene
             const lvl = this.script?.levelId ?? 'HOME';
             const steps = a.kind === 'inspect' ? inspectSteps(lvl, h.id, s)
                 : a.kind === 'use' ? useSteps(lvl, h.id, s, gameState)
-                    : itemSteps(s, a.itemId, () => this.pickWrongKey());
+                    : itemSteps(s, a.itemId, () => this.pickWrongKey(), this.reactFor(h));
             await this.runScript(steps);
         } finally {
             if (gen === this.levelGeneration) { this.busy = false; this.actionHotspot = null; }

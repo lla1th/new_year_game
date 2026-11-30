@@ -1,4 +1,4 @@
-import { STACKABLE_ITEMS, type ItemId, type LevelId } from '../data/types';
+import { STACKABLE_ITEMS, type ItemId, type LevelId, type SpeakerId } from '../data/types';
 import type { GameStateModel } from '../../state/GameStateModel';
 import type { HotspotScript, Step } from './types';
 
@@ -20,9 +20,19 @@ export function useSteps(levelId: LevelId, hotspotId: string, s: HotspotScript |
     return steps;
 }
 
-/** Item-on-hotspot steps: the script's reaction or a random `common.wrongItem.*` line (key from `pickWrongKey`). */
-export function itemSteps(s: HotspotScript | undefined, itemId: ItemId, pickWrongKey: () => string): Step[] {
-    return s?.onItem?.[itemId] ?? [{ say: 'ksyusha', key: pickWrongKey() }];
+/**
+ * Item-on-hotspot steps: the script's reaction; else a personal `react.<speaker>.<ITEM_ID>` line of the character
+ * (if `react` is given and the key exists); else a random `common.wrongItem.*` line (key from `pickWrongKey`).
+ */
+export function itemSteps(
+    s: HotspotScript | undefined, itemId: ItemId, pickWrongKey: () => string,
+    react?: { speaker: SpeakerId; has: (key: string) => boolean },
+): Step[] {
+    const own = s?.onItem?.[itemId];
+    if (own) return own;
+    const key = react ? `react.${react.speaker}.${itemId}` : '';
+    if (react && react.has(key)) return [{ say: react.speaker, key }];
+    return [{ say: 'ksyusha', key: pickWrongKey() }];
 }
 
 /** True if using the hotspot takes Ksyusha to another level/screen (exit cursor). Puzzle rewards do not count. */
