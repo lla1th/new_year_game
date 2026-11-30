@@ -101,10 +101,15 @@ export function minPushes(start: BoxesState): number { return bfs(start)?.length
 /** Кратчайшее решение (для e2e и 3-й подсказки). */
 export function solvePushes(start: BoxesState): { box: BoxId; dir: Dir }[] { return bfs(start) ?? []; }
 
+/** Точка клетки на полу Часовни (px): колонка 5 — у клетки слева, ряд 0 — дальний. Общая для карты, сцены и e2e. */
+export function gridPoint(row: number, col: number): { x: number; y: number } {
+    return { x: 1000 - col * 115, y: 790 + row * 70 };
+}
+
 // --- эпизод ---------------------------------------------------------------------------------------------------------
 
 export interface CageState { sniffed: boolean; boxes: BoxesState; onTop: boolean; ticTacGone: boolean; stopperOut: boolean; free: boolean }
-export type CageAct = { t: 'sniff' } | { t: 'push'; box: BoxId; dir: Dir } | { t: 'climb' } | { t: 'bark' } | { t: 'pull' } | { t: 'reset' };
+export type CageAct = { t: 'move'; to: Cell } | { t: 'sniff' } | { t: 'push'; box: BoxId; dir: Dir } | { t: 'climb' } | { t: 'bark' } | { t: 'pull' } | { t: 'reset' };
 export type CageLine = { speaker: 'spitz' | 'ksyusha' | 'tik' | 'tak'; key: string };
 
 export const CAGE_START: CageState = { sniffed: false, boxes: BOXES_START, onTop: false, ticTacGone: false, stopperOut: false, free: false };
@@ -121,6 +126,10 @@ export function cageAct(s: CageState, a: CageAct): { state: CageState; lines: Ca
     const line = (speaker: CageLine['speaker'], key: string): CageLine => ({ speaker, key });
     if (s.free) return { state: s, lines: [] };
     switch (a.t) {
+        case 'move': {
+            if (s.onTop || occupied(s.boxes, a.to) || !inField(a.to.row, a.to.col) || !reachable(s.boxes, a.to)) return { state: s, lines: [] };
+            return { state: { ...s, boxes: { ...s.boxes, spitz: { ...a.to } } }, lines: [] };
+        }
         case 'sniff':
             return { state: { ...s, sniffed: true }, lines: [line('ksyusha', 'chapel.cage.sniff')] };
         case 'push': {

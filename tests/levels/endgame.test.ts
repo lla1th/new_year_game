@@ -115,3 +115,13 @@ test('Курьер закрыт без вызова: ёлку можно наж�
 for (const [name, lvl] of [['CHAPEL', CHAPEL], ['SQUARE', SQUARE], ['FOREST', FOREST], ['CAVE', CAVE]] as const) {
   test(`тексты, хотспоты, точки ${name} согласованы`, () => checkLevelData(lvl, expect));
 }
+
+test('вход в Часовню с CHAPEL_CAGED без CAGE_DONE возобновляет эпизод за шпица', async () => {
+  const h = harness(CHAPEL); h.state.setFlag('CHAPEL_BRIEFED'); h.state.setFlag('CHAPEL_CAGED');
+  await h.enter();
+  expect(h.log).toContain('puzzle:P-CAGE');
+  expect(h.state.hasFlag('CAGE_DONE')).toBe(true);
+  const g = harness(CHAPEL); g.state.setFlag('CHAPEL_CAGED'); g.state.setFlag('CAGE_DONE');
+  await g.enter();
+  expect(g.log).not.toContain('puzzle:P-CAGE');
+});

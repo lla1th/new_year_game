@@ -75,3 +75,11 @@ test('все ключи реплик перечислены в CAGE_TEXT_KEYS', 
   const acts: CageAct[] = [{ t: 'sniff' }, { t: 'bark' }, { t: 'pull' }, { t: 'climb' }, { t: 'reset' }, { t: 'push', box: 'l', dir: 'left' }];
   for (const a of acts) for (const l of cageAct(CAGE_START, a).lines) expect(CAGE_TEXT_KEYS).toContain(l.key);
 });
+
+test('move: шпиц идёт по свободным клеткам; в клетку с коробкой и вне поля — нет; reachability учитывается при толчке', () => {
+  const to = { row: 3 as const, col: 4 };
+  const moved = cageAct(CAGE_START, { t: 'move', to }).state;
+  expect(moved.boxes.spitz).toEqual(to);
+  expect(cageAct(CAGE_START, { t: 'move', to: { row: 1, col: 1 } }).state).toBe(CAGE_START);   // там большая коробка
+  expect(cageAct(CAGE_START, { t: 'move', to: { row: 3, col: 9 } }).state).toBe(CAGE_START);
+});

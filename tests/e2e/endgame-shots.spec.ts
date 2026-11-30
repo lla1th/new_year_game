@@ -17,7 +17,7 @@ test('скриншоты оверлеев и финальных экранов',
         { goto: { level: 'STATION', screen: 'dining' } },
     ]);
     await game.waitLevel('STATION', 'dining');
-    for (const id of ['P-ASK-SAMOVAROVA', 'P-VERDICT', 'P-CAGE', 'P-DEDUCE', 'P-COURIER']) {
+    for (const id of ['P-ASK-SAMOVAROVA', 'P-VERDICT', 'P-DEDUCE', 'P-COURIER']) {
         await fire([{ openPuzzle: id }]);
         await page.waitForTimeout(1200);
         await page.screenshot({ path: `${dir}/ov_${id}.png` });

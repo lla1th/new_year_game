@@ -16,6 +16,7 @@ import type { HotspotScript, LevelScript, ScreenScript, Step } from '../script/t
 import { inspectSteps, itemSteps, leadsAway, useSteps } from '../script/selectSteps';
 import { HintSystem } from '../systems/HintSystem';
 import { FROST_TINT, isFrozen } from '../systems/frozen';
+import { SpitzEpisode } from './SpitzEpisode';
 import { pickAmbient } from '../systems/ambient';
 import { routeStep } from '../systems/route';
 import { followScrollX, zoomScrollX } from '../systems/camera';
@@ -158,6 +159,8 @@ export class LevelScene extends Scene
     private levelGeneration = 0;
     /** Камера занята зумом к головоломке — слежение за Ксюшей выключено. */
     private cameraLocked = false;
+    /** Эпизод «играем за шпица» (P-CAGE); null — обычная игра. */
+    private episode: SpitzEpisode | null = null;
 
     // characters
     ksyusha: GameObjects.Sprite;
@@ -418,6 +421,8 @@ export class LevelScene extends Scene
         if (!screenScript) throw new Error(`level ${script.levelId} has no screen "${screenId}"`);
         this.loading = true;
         this.levelGeneration++;
+        this.episode?.abort();
+        this.episode = null;
         try {
             this.cancelWalk();
             this.stopBob();
@@ -979,6 +984,8 @@ export class LevelScene extends Scene
 
     private primaryAt (pt: Vec2)
     {
+        // Эпизод за шпица идёт внутри скрипта (scriptPhase), поэтому перехватываем клик раньше общих блокировок.
+        if (this.episode) { if (!this.loading && !this.transitioning && this.talking === 0) void this.episode.onClick(pt); return; }
         if (this.scriptPhase || this.talking > 0 || this.loading || this.transitioning) return;
         const h = this.hotspotAt(pt);
         if (h) {
@@ -996,6 +1003,7 @@ export class LevelScene extends Scene
 
     private inspectAt (pt: Vec2)
     {
+        if (this.episode) return;
         if (this.busy || this.scriptPhase || this.talking > 0 || this.loading || this.transitioning) return;
         const h = this.hotspotAt(pt);
         if (h) void this.interact(h, { kind: 'inspect' });
@@ -1074,7 +1082,7 @@ export class LevelScene extends Scene
     /** What the city map needs to know: it opens only when nothing is going on (cityAccess.canOpenMap). */
     get mapStatus (): { busy: boolean; cutscene: boolean; talking: boolean; playingAsSpitz: boolean }
     {
-        return { busy: this.busy || this.scriptPhase || this.loading || this.isWalking, cutscene: this.skipCutscene !== null, talking: this.talking > 0, playingAsSpitz: false };
+        return { busy: this.busy || this.scriptPhase || this.loading || this.isWalking, cutscene: this.skipCutscene !== null, talking: this.talking > 0, playingAsSpitz: this.episode !== null };
     }
 
     /** City map: travel to the first screen of an open district (a locked one is refused by the map UI already). */
@@ -1291,8 +1299,19 @@ export class LevelScene extends Scene
         return screen;
     }
 
+    /** Ксюшу (и её тень) прячут на время эпизода за шпица. */
+    setKsyushaHidden (hidden: boolean): void
+    {
+        this.ksyusha.setVisible(!hidden);
+    }
+
     async openPuzzle (puzzleId: PuzzleId): Promise<boolean>
     {
+        if (puzzleId === 'P-CAGE') {
+            const episode = new SpitzEpisode(this);
+            this.episode = episode;
+            try { return await episode.run(); } finally { if (this.episode === episode) this.episode = null; }
+        }
         const screen = this.ensureScreen(puzzleId);
         if (!screen) { console.warn(`[LevelScene] no overlay screen "${puzzleId}"`); return false; }
         if (openShortcut(screen)) return true;   // solved before (e.g. closed during the success animation)
@@ -1373,6 +1392,7 @@ export class LevelScene extends Scene
 
     private hintSpeaker (): SpeakerId
     {
+        if (this.episode) return 'ksyusha';   // подсказки из клетки говорит Ксюша
         return gameState.hasFlag('HOME_SPITZ_FREED') ? 'spitz' : 'ksyusha';
     }
 
@@ -1689,7 +1709,7 @@ export class LevelScene extends Scene
     private updateSpitz (delta: number)
     {
         const sp = this.spitz;
-        if (!sp || !sp.visible || this.trail.length === 0 || this.tweens.isTweening(sp) || this.spitzActing(sp)) return;
+        if (this.episode || !sp || !sp.visible || this.trail.length === 0 || this.tweens.isTweening(sp) || this.spitzActing(sp)) return;
         let remaining = SPITZ_FOLLOW_DIST;
         let target = this.trail[0];
         for (let i = this.trail.length - 1; i > 0; i--) {

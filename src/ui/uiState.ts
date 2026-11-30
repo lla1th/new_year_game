@@ -19,6 +19,8 @@ export const uiState = reactive({
     notebookOpen: false,
     mapOpen: false,
     notebookNew: false,       // точка «новое» на кнопке Блокнота
+    playAs: 'ksyusha' as 'ksyusha' | 'spitz',   // эпизод за шпица в Часовне: вместо инвентаря — «Гав!»
+    spitzCanReset: false,     // в эпизоде за шпица видна кнопка «Сначала»
 });
 
 /** Закрывает игровые окна поверх сцены (карта, Блокнот): при выходе в меню и новом старте они не должны «переезжать». */
@@ -26,4 +28,6 @@ export function closeGameOverlays (): void {
     uiState.mapOpen = false;
     uiState.notebookOpen = false;
     uiState.notebookNew = false;
+    uiState.playAs = 'ksyusha';
+    uiState.spitzCanReset = false;
 }

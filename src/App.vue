@@ -218,7 +218,7 @@ onUnmounted(() => {
             <template v-if="uiState.screen === 'game'">
                 <Hud v-show="!introActive && !uiState.ending" @pause="pause(true)" />
                 <!-- Hidden on overlay screens that take no items. -->
-                <div v-show="!introActive && !uiState.ending && (!uiState.puzzleOpen || uiState.puzzleTakesItems)" class="layer"><Inventory @inspect="inspectItem" /></div>
+                <div v-show="!introActive && !uiState.ending && uiState.playAs !== 'spitz' && (!uiState.puzzleOpen || uiState.puzzleTakesItems)" class="layer"><Inventory @inspect="inspectItem" /></div>
                 <NameChoice v-if="uiState.nameOpen" />
                 <TalkMenu v-if="uiState.talkId" :key="uiState.talkId" :talk-id="uiState.talkId" />
                 <DialogBox ref="dialogBox" />

@@ -11,7 +11,7 @@ const DEDUCE: Step = { openPuzzle: 'P-DEDUCE', onSolved: [{ dialog: 'deduce_done
 const CAGE_FREE: Step[] = [{ dialog: 'chapel_cage_free' }, { giveClue: 'CLUE_CAGE' }, { setFlag: 'CAGE_DONE' }, { checkpoint: true }, DEDUCE];
 
 /** Второй визит: «Посиди на её месте» → Ксюша в золотой клетке → игра за шпица (`docs/QUESTS.md` 5.2). */
-const CAGE_SCENE: Step[] = [{ setFlag: 'CHAPEL_CAGED' }, { dialog: 'chapel_cage_intro' }, { openPuzzle: 'P-CAGE', onSolved: CAGE_FREE }];
+const CAGE_SCENE: Step[] = [{ setFlag: 'CHAPEL_CAGED' }, { dialog: 'chapel_cage_intro' }, { checkpoint: true }, { openPuzzle: 'P-CAGE', onSolved: CAGE_FREE }];
 
 /** Часовня Мудрой улитки (`docs/QUESTS.md` §2, акты 1 и 5). */
 export const CHAPEL: LevelScript = {
@@ -20,6 +20,8 @@ export const CHAPEL: LevelScript = {
     screens: {
         chapel: {
             map: 'assets/maps/chapel.json',
+            // Сохранение или перезагрузка посреди эпизода за шпица: клетка снова закрыта, коробки на старте (спека §5.3).
+            onEnter: [{ ifFlag: 'CHAPEL_CAGED', then: [{ ifFlag: 'CAGE_DONE', then: [], else: [{ openPuzzle: 'P-CAGE', onSolved: CAGE_FREE }] }], else: [] }],
             hotspots: [
                 {
                     hotspot: 'snail',
