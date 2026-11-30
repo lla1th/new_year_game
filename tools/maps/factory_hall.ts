@@ -22,7 +22,7 @@ const spec: MapSpec = {
     { name: 'konditer', texture: 'konditer_body', pos: { x: 645, y: 890 }, depthY: 890 },
     { name: 'lekha', texture: 'lekha_body', pos: { x: 980, y: 880 }, depthY: 880, frozenUntil: 'FACTORY_DONE' },
     { name: 'pryanya', texture: 'pryanya_body_strike', pos: { x: 1480, y: 880 }, depthY: 880, flip: true, hideIf: 'FACTORY_RECONCILED' },
-    { name: 'pryanya_happy', texture: 'pryanya_body_happy', pos: { x: 1480, y: 880 }, depthY: 880, flip: true, showIf: 'FACTORY_RECONCILED' },
+    { name: 'pryanya_happy', speaker: 'pryanya', texture: 'pryanya_body_happy', pos: { x: 1480, y: 880 }, depthY: 880, flip: true, showIf: 'FACTORY_RECONCILED' },
   ],
 };
 export default { file: 'factory_hall', spec };

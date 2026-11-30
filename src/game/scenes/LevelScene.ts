@@ -16,6 +16,7 @@ import type { HotspotScript, LevelScript, ScreenScript, Step } from '../script/t
 import { inspectSteps, itemSteps, leadsAway, useSteps } from '../script/selectSteps';
 import { HintSystem } from '../systems/HintSystem';
 import { FROST_TINT, isFrozen } from '../systems/frozen';
+import { npcAnimKey, spritesForSpeaker } from '../systems/npcAnim';
 import { backgroundFor, isSpriteShown } from '../systems/spriteRules';
 import { GOALS } from '../levels/goals';
 import { canOpenMap, districtAccess } from '../map/cityAccess';
@@ -489,8 +490,12 @@ export class LevelScene extends Scene
             if (before === now) continue;
             if (now) {
                 spr.setTint(FROST_TINT);
-                const idle = `${def.name}_idle_loop`;
-                if (this.anims.exists(idle)) {
+                const idle = npcAnimKey(def, 'idle');
+                const frozenKey = npcAnimKey(def, 'frozen');
+                if (this.textures.exists(frozenKey) && !isPlaceholder(frozenKey)) {
+                    spr.anims.stop();
+                    spr.setTexture(frozenKey);
+                } else if (this.anims.exists(idle)) {
                     showVisual(spr, idle);
                     spr.anims.pause(spr.anims.currentAnim?.frames[0]);
                 } else {
@@ -499,7 +504,7 @@ export class LevelScene extends Scene
             } else if (before === undefined) {
                 spr.clearTint();
             } else {
-                this.thaw(spr);
+                this.thaw(spr, () => { if (spr.texture.key === npcAnimKey(def, 'frozen')) showVisual(spr, npcAnimKey(def, 'idle')); });
             }
         }
     }
@@ -526,7 +531,7 @@ export class LevelScene extends Scene
     }
 
     /** Thaw: the frost fades to the normal colours in 600 ms with a burst of sparkles, then the animation resumes. */
-    private thaw (spr: GameObjects.Sprite): void
+    private thaw (spr: GameObjects.Sprite, restore?: () => void): void
     {
         const from = { r: (FROST_TINT >> 16) & 0xff, g: (FROST_TINT >> 8) & 0xff, b: FROST_TINT & 0xff };
         this.tweens.addCounter({
@@ -539,6 +544,7 @@ export class LevelScene extends Scene
             },
             onComplete: () => {
                 spr.clearTint();
+                restore?.();
                 spr.anims.resume();
             },
         });
@@ -690,7 +696,7 @@ export class LevelScene extends Scene
             this.add.image(0, 0, fgKey).setOrigin(0, 0).setDepth(FOREGROUND_DEPTH).setDisplaySize(GAME_WIDTH, GAME_HEIGHT);
         }
         for (const s of this.map.sprites) {
-            const idle = `${s.name}_idle_loop`;
+            const idle = npcAnimKey(s, 'idle');
             const framedNpc = this.anims.exists(idle) ? animOwner(idle) : undefined;
             const key = framedNpc?.key ?? ensureTexture(this, s.texture, SPRITE_PLACEHOLDER_W, SPRITE_PLACEHOLDER_H, s.name);
             // an animation with the same key as the sprite's texture (e.g. `l01b_tik`) plays in a loop: the world lives
@@ -1096,16 +1102,23 @@ export class LevelScene extends Scene
     private presentLine (line: GameEvents['dialog:line']): void
     {
         if (!this.ksyusha?.active || this.loading) return;
-        const speaker = line?.speaker === 'snowman' && this.sprites.get('snowman_cork')?.visible
-            ? 'snowman_cork'
-            : line?.speaker;
+        const speakingNames = new Set(line?.speaker
+            ? spritesForSpeaker(this.map.sprites, line.speaker, n => this.sprites.get(n)?.visible === true).map(d => d.name)
+            : []);
         if (line?.speaker === 'spitz' && this.spitz?.visible) void this.playSpitzAction(this.spitz, 'bark');
-        for (const [name, sprite] of this.sprites) {
-            const idle = `${name}_idle_loop`;
-            if (!sprite.visible || this.frozen.get(name) || !this.anims.exists(idle)) continue;
-            const talk = `${name}_talk_loop`;
-            if (speaker === name && this.anims.exists(talk)) showVisual(sprite, talk);
+        for (const def of this.map.sprites) {
+            const sprite = this.sprites.get(def.name);
+            const idle = npcAnimKey(def, 'idle');
+            if (!sprite?.visible || this.frozen.get(def.name) || !this.anims.exists(idle)) continue;
+            const talk = npcAnimKey(def, 'talk');
+            if (speakingNames.has(def.name) && this.anims.exists(talk)) showVisual(sprite, talk);
             else if (sprite.anims.currentAnim?.key === talk) showVisual(sprite, idle);
+        }
+        for (const def of this.map.sprites) {
+            const sprite = this.sprites.get(def.name);
+            if (!def.canTurn || !sprite) continue;
+            if (speakingNames.has(def.name)) sprite.setFlipX(this.pos.x < sprite.x);
+            else sprite.setFlipX(def.flip === true);
         }
         if (this.pose === 'use') return;
         const pose = line?.speaker === 'ksyusha' ? (isHihik(getGameData()?.texts.t(line.textKey) ?? '') ? 'hihik' : 'talk') : 'idle';

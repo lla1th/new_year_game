@@ -60,3 +60,16 @@ test('showIf/hideIf и второй фон переживают build → parse'
   expect(m.backgroundIf).toEqual({ flag: 'FAIR_LIT', key: 'bg_lit' });
   expect([m.sprites[0].showIf, m.sprites[0].hideIf]).toEqual(['FAIR_LIT', 'SLEIGH_MOVED']);
 });
+
+test('мизансцена жителя: anim/speaker/canTurn/route/ambient переживают build → parse', () => {
+  const m = parseTiledMap(buildTiledMap({
+    ...spec,
+    points: { ...spec.points, a: { x: 400, y: 700 }, b: { x: 900, y: 700 } },
+    sprites: [{ name: 'nika_bar', texture: 't', pos: { x: 900, y: 800 }, depthY: 800, anim: 'nika_pour', speaker: 'nika', canTurn: true, route: ['a', 'b'], ambient: 'ambient.nika' }],
+  }));
+  expect(m.sprites[0]).toMatchObject({ anim: 'nika_pour', speaker: 'nika', canTurn: true, route: ['a', 'b'], ambient: 'ambient.nika' });
+});
+test('route с неизвестной точкой — ошибка', () => {
+  const raw = buildTiledMap({ ...spec, sprites: [{ name: 'x', texture: 't', pos: { x: 900, y: 800 }, depthY: 800, route: ['nope'] }] });
+  expect(() => parseTiledMap(raw)).toThrow(/route point "nope"/);
+});

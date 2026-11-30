@@ -21,7 +21,7 @@ const spec: MapSpec = {
   sprites: [
     { name: 'sveta', texture: 'sveta_body', pos: { x: 1265, y: 800 }, depthY: 800, frozenUntil: 'SVETA_THAWED', flip: true },
     { name: 'snowman', texture: 'snowman_body', pos: { x: 420, y: 850 }, depthY: 850, hideIf: 'FAIR_SNOWMAN_NOSE' },
-    { name: 'snowman_cork', texture: 'snowman_body', pos: { x: 420, y: 850 }, depthY: 850, showIf: 'FAIR_SNOWMAN_NOSE' },
+    { name: 'snowman_cork', speaker: 'snowman', texture: 'snowman_body', pos: { x: 420, y: 850 }, depthY: 850, showIf: 'FAIR_SNOWMAN_NOSE' },
     { name: 'penguin', texture: 'penguin_body', pos: { x: 1460, y: 890 }, depthY: 890, flip: true },
     { name: 'crow', texture: 'crow_body', pos: { x: 1665, y: 870 }, depthY: 870, flip: true },
     { name: 'gate_closed', texture: 'prop_town_gate_closed', pos: { x: 1580, y: 690 }, depthY: 690, scale: 0.45, hideIf: 'GATES_OPEN' },

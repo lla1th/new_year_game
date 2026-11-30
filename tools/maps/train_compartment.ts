@@ -15,7 +15,7 @@ const spec: MapSpec = {
   points: { spawn: { x: 300, y: 990 }, spitz_spawn: { x: 230, y: 1010 } },
   sprites: [
     { name: 'bryuzgin', texture: 'bryuzgin_body', pos: { x: 1150, y: 1040 }, depthY: 1040, scale: 2.3, frozenUntil: 'EXPRESS_BRYUZGIN_THAWED', hideIf: 'EXPRESS_BRYUZGIN_THAWED' },
-    { name: 'bryuzgin_thawed', texture: 'bryuzgin_body_gifts', pos: { x: 1150, y: 1040 }, depthY: 1040, scale: 2.3, showIf: 'EXPRESS_BRYUZGIN_THAWED' },
+    { name: 'bryuzgin_thawed', speaker: 'bryuzgin', texture: 'bryuzgin_body_gifts', pos: { x: 1150, y: 1040 }, depthY: 1040, scale: 2.3, showIf: 'EXPRESS_BRYUZGIN_THAWED' },
   ],
 };
 export default { file: 'train_compartment', spec };

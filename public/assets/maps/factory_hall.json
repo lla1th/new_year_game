@@ -830,6 +830,11 @@
               "name": "showIf",
               "value": "FACTORY_RECONCILED",
               "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "pryanya",
+              "type": "string"
             }
           ]
         }

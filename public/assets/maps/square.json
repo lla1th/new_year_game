@@ -799,6 +799,11 @@
               "name": "showIf",
               "value": "FAIR_SNOWMAN_NOSE",
               "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "snowman",
+              "type": "string"
             }
           ]
         },

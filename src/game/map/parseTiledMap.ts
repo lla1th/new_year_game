@@ -1,11 +1,16 @@
-import { FLAG_IDS, type CursorKind, type Facing, type FlagId } from '../data/types';
+import { FLAG_IDS, type CursorKind, type Facing, type FlagId, type SpeakerId } from '../data/types';
 import type { Polygon, Vec2 } from '../nav/geometry';
 
 export interface HotspotDef {
     id: string; shape: Polygon; approach: Vec2; facing: Facing; cursor: CursorKind;
     enabledIf?: FlagId; hiddenIf?: FlagId;
 }
-export interface SpriteDef { name: string; texture: string; pos: Vec2; depthY: number; frozenUntil?: FlagId; /** Смотрит влево (зеркало). */ flip?: boolean; /** Масштаб картинки (реквизит нарисован крупнее сцены). */ scale?: number; showIf?: FlagId; hideIf?: FlagId }
+export interface SpriteDef { name: string; texture: string; pos: Vec2; depthY: number; frozenUntil?: FlagId; /** Смотрит влево (зеркало). */ flip?: boolean; /** Масштаб картинки (реквизит нарисован крупнее сцены). */ scale?: number; showIf?: FlagId; hideIf?: FlagId;
+    /** Префикс кадровых анимаций (`<anim>_idle_loop` …), по умолчанию — `name`. */ anim?: string;
+    /** Чьи реплики озвучивает спрайт, по умолчанию — `name`. */ speaker?: SpeakerId;
+    /** На время реплики поворачивается лицом к Ксюше. */ canTurn?: boolean;
+    /** Маршрут: имена точек слоя `points`. */ route?: string[];
+    /** Префикс ключей реплик мимоходом. */ ambient?: string }
 export interface LevelMap {
     levelId: string; background: string; pixelArt: boolean;
     footsteps: 'snow' | 'floor' | 'metal'; music: string;
@@ -180,6 +185,18 @@ export function parseTiledMap(json: unknown): LevelMap {
         if (hideIf) def.hideIf = hideIf;
         const scale = p.get('scale');
         if (typeof scale === 'number' && scale > 0) def.scale = scale;
+        const anim = p.get('anim');
+        if (typeof anim === 'string' && anim) def.anim = anim;
+        const speaker = p.get('speaker');
+        if (typeof speaker === 'string' && speaker) def.speaker = speaker as SpeakerId;
+        if (p.get('canTurn') === true) def.canTurn = true;
+        const ambient = p.get('ambient');
+        if (typeof ambient === 'string' && ambient) def.ambient = ambient;
+        const route = p.get('route');
+        if (typeof route === 'string' && route) {
+            def.route = route.split(',').map(r => r.trim()).filter(Boolean);
+            for (const r of def.route) if (!(r in points)) fail(`route point "${r}" is not in the points layer (${where})`);
+        }
         return def;
     });
 

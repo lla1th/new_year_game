@@ -81,7 +81,12 @@ export function buildTiledMap(spec: MapSpec): Record<string, unknown> {
           ...(s.flip ? [prop('flip', true)] : []),
           ...(s.scale ? [{ name: 'scale', type: 'float', value: s.scale }] : []),
           ...(s.showIf ? [prop('showIf', s.showIf)] : []),
-          ...(s.hideIf ? [prop('hideIf', s.hideIf)] : [])]))),
+          ...(s.hideIf ? [prop('hideIf', s.hideIf)] : []),
+          ...(s.anim ? [prop('anim', s.anim)] : []),
+          ...(s.speaker ? [prop('speaker', s.speaker)] : []),
+          ...(s.canTurn ? [prop('canTurn', true)] : []),
+          ...(s.route?.length ? [prop('route', s.route.join(','))] : []),
+          ...(s.ambient ? [prop('ambient', s.ambient)] : [])]))),
     ],
     nextlayerid: 6, nextobjectid: nextId,
   };

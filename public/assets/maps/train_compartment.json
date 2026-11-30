@@ -525,6 +525,11 @@
               "name": "showIf",
               "value": "EXPRESS_BRYUZGIN_THAWED",
               "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "bryuzgin",
+              "type": "string"
             }
           ]
         }
