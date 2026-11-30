@@ -27,7 +27,6 @@ test('башня: шкафчик → P-GEARS → журнал, лупа, У0, NO
   await h.click('cabinet');
   expect(h.log).toContain('puzzle:P-GEARS');
   expect(h.log).toContain('dialog:tower_cabinet');
-  expect(h.log).toContain('notebook:arrive');
   expect(h.state.hasItem('ITEM_LOUPE')).toBe(true);
   expect(h.state.hasClue('CLUE_CAT_HAT')).toBe(true);
   expect(h.state.hasFlag('NOTEBOOK_GOT')).toBe(true);
@@ -44,7 +43,6 @@ test('нерешённый P-GEARS ничего не выдаёт', async () => 
   await h.click('cabinet');
   expect(h.state.hasItem('ITEM_LOUPE')).toBe(false);
   expect(h.state.hasFlag('NOTEBOOK_GOT')).toBe(false);
-  expect(h.log).not.toContain('notebook:arrive');
 });
 
 test('щель в башне: лупа показывает волосок, это не улика', async () => {

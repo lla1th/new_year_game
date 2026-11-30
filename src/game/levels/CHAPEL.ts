@@ -70,7 +70,6 @@ export const CHAPEL: LevelScript = {
                         openPuzzle: 'P-GEARS',
                         onSolved: [
                             { dialog: 'tower_cabinet' },
-                            { notebookArrive: true },
                             { giveItem: 'ITEM_LOUPE' },
                             { giveClue: 'CLUE_CAT_HAT' },
                             { setFlag: 'NOTEBOOK_GOT' },

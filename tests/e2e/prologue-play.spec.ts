@@ -20,7 +20,7 @@ test('пролог руками: мандарин, колбаса, имя, Ча�
     const st = await game.state();
     expect(st?.flags).toContain('CHAPEL_BRIEFED');
     expect(await game.inv()).not.toContain('ITEM_LOUPE');         // лупа и Блокнот — в шкафчике наверху
-    await expect(page.locator('[data-test=notebook-btn]')).toHaveCount(0);
+    await expect(page.locator('[data-test=notebook-btn]')).toHaveCount(1);   // Блокнот есть с начала игры
 
     await game.act(() => game.click(1810, 560));                  // лестница → второй этаж башни
     await game.waitLevel('CHAPEL', 'tower');
