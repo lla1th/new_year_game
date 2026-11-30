@@ -79,6 +79,8 @@ function migrate(v: unknown): unknown {
         out.flags = Object.fromEntries(Object.entries(v.flags).filter(([k]) => (FLAG_IDS as readonly string[]).includes(k)));
         // Блокнот теперь из шкафчика в башне: кто уже дошёл до площади, получает его и лупу сразу.
         const flags = out.flags as Record<string, boolean>;
+        // Старый финал целиком проходил на площади: праздник уже был, повторять его не нужно.
+        if (flags.MIDNIGHT && !flags.MIDNIGHT_SQUARE) flags.MIDNIGHT_SQUARE = true;
         if (flags.CHAPEL_BRIEFED && flags.SQUARE_REACHED && !flags.NOTEBOOK_GOT) {
             flags.NOTEBOOK_GOT = true;
             const inv = Array.isArray(out.inventory) ? (out.inventory as unknown[]) : [];

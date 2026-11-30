@@ -71,3 +71,10 @@ test('сохранение «побывал у Улитки, ещё не на п
 });
 
 test('данные Часовни согласованы', () => checkLevelData(CHAPEL, expect));
+
+test('старое сохранение с MIDNIGHT: праздник на площади не повторяется', () => {
+  const s = new GameStateModel();
+  const d = { ...s.toSaveData(new Date(0)), flags: { MIDNIGHT: true, CAVE_DONE: true }, inventory: [] };
+  const loaded = loadGame({ getItem: () => JSON.stringify(d) } as unknown as Storage)!;
+  expect(loaded.flags.MIDNIGHT_SQUARE).toBe(true);
+});

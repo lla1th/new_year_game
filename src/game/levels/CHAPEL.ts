@@ -1,4 +1,5 @@
 import type { HotspotScript, LevelScript, Step } from '../script/types';
+import { FINALE_CLOCK } from './finale';
 
 const talker = (hotspot: 'tik' | 'tak' | 'pendulum'): HotspotScript =>
     ({ hotspot, onUse: [{ say: hotspot, key: `chapel.${hotspot}.talk` }] });
@@ -57,6 +58,8 @@ export const CHAPEL: LevelScript = {
         },
         tower: {
             map: 'assets/maps/tower_mechanism.json',
+            // После пещеры детали ставятся в механизм: полночь бьёт в башне, праздник — на площади.
+            onEnter: [{ ifFlag: 'CAVE_DONE', then: [{ ifFlag: 'MIDNIGHT', then: [], else: FINALE_CLOCK }], else: [] }],
             hotspots: [
                 { hotspot: 'mechanism', onUse: [{ say: 'ksyusha', key: 'tower.mechanism.empty' }] },
                 {

@@ -1,6 +1,6 @@
 import type { LevelScript, Step } from '../script/types';
 
-/** Ксюша берёт Василису на руки, слёзы размораживают, разговор, детали Часов, возвращение на площадь (`docs/CASE_FILE.md` §7). */
+/** Ксюша берёт Василису на руки, слёзы размораживают, разговор, детали Часов, в Часовую башню к механизму (`docs/CASE_FILE.md` §7). */
 const HUG: Step[] = [
     { dialog: 'cave_hug' },
     { anim: 'vasilisa_thaw' },
@@ -8,7 +8,7 @@ const HUG: Step[] = [
     { dialog: 'cave_talk' },
     { givePart: 'PART_SPRING' }, { givePart: 'PART_GEAR' }, { givePart: 'PART_HANDS' },
     { checkpoint: true },
-    { goto: { level: 'SQUARE' } },
+    { goto: { level: 'CHAPEL', screen: 'tower' } },
 ];
 
 /** Пещера — убежище Василисы (`docs/WORLD_MAP.md` §3 (9)). Головоломок нет, только разговор. */

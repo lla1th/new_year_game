@@ -1,5 +1,5 @@
 import type { LevelScript, Step } from '../script/types';
-import { COURIER, FINALE } from './finale';
+import { COURIER, FINALE_SQUARE } from './finale';
 
 const SVETA_STORY: Step = { say: 'sveta', key: 'square.sveta.story' };
 
@@ -23,11 +23,12 @@ export const SQUARE: LevelScript = {
     screens: {
         square: {
             map: 'assets/maps/square.json',
-            // Детали у Ксюши и Часы ещё не заведены → полночь на площади; иначе первый приход (M1).
+            // Полночь пробили в башне → праздник на площади (один раз); пещера пройдена, а башня ещё нет → ждём;
+            // иначе первый приход (M1).
             onEnter: [{
-                ifFlag: 'CAVE_DONE',
-                then: [{ ifFlag: 'MIDNIGHT', then: [], else: FINALE }],
-                else: [{ ifFlag: 'SQUARE_REACHED', then: [], else: FIRST_VISIT }],
+                ifFlag: 'MIDNIGHT',
+                then: [{ ifFlag: 'MIDNIGHT_SQUARE', then: [], else: FINALE_SQUARE }],
+                else: [{ ifFlag: 'CAVE_DONE', then: [], else: [{ ifFlag: 'SQUARE_REACHED', then: [], else: FIRST_VISIT }] }],
             }],
             hotspots: [
                 { hotspot: 'bench', onUse: [{ giveItem: 'ITEM_CORK' }, { say: 'ksyusha', key: 'square.bench.take' }] },

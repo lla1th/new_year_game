@@ -68,28 +68,45 @@ test('пещера: Василиса оттаивает, отдаёт три д�
   await h.click('vasilisa');
   expect(h.state.hasFlag('CAVE_DONE')).toBe(true);
   expect(h.state.parts.sort()).toEqual(['PART_GEAR', 'PART_HANDS', 'PART_SPRING']);
-  expect(h.log).toContain('goto:SQUARE:');
+  expect(h.log).toContain('goto:CHAPEL:tower');
 });
 
-test('полночь: детали в Часы, записка М5, Курьер, дом, конец игры; повторный вход — без повтора', async () => {
+test('финал в башне: детали в механизм, полночь, затем праздник на площади один раз', async () => {
+  const t = harness(CHAPEL);
+  t.state.setFlag('CAVE_DONE');
+  t.state.addPart('PART_SPRING'); t.state.addPart('PART_GEAR'); t.state.addPart('PART_HANDS');
+  await t.enter('tower');
+  expect(t.log).toContain('dialog:finale_clock');
+  expect(t.state.parts).toHaveLength(0);
+  expect(t.state.hasFlag('MIDNIGHT')).toBe(true);
+  expect(t.log).toContain('sfx:sfx_chime');
+  expect(t.log).toContain('goto:SQUARE:');
+  expect(t.log).not.toContain('note:NOTE_M5');          // праздник — уже на площади
+  await t.enter('tower');                                 // повторный вход в башню сцену не повторяет
+  expect(t.log.filter(l => l === 'dialog:finale_clock')).toHaveLength(1);
+
   const h = harness(SQUARE);
-  h.state.setFlag('SQUARE_REACHED'); h.state.setFlag('CAVE_DONE');
-  h.state.addPart('PART_SPRING'); h.state.addPart('PART_GEAR'); h.state.addPart('PART_HANDS');
+  h.state.loadFrom(t.state.toSaveData());
+  h.state.setFlag('SQUARE_REACHED');
   await h.enter();
-  expect(h.state.parts).toHaveLength(0);
-  expect(h.state.hasFlag('MIDNIGHT')).toBe(true);
+  expect(h.state.hasFlag('MIDNIGHT_SQUARE')).toBe(true);
   expect(h.log).toContain('note:NOTE_M5');
   expect(h.log).toContain('puzzle:P-COURIER');
   expect(h.log).toContain('goto:HOME:apartment');
   expect(h.state.hasFlag('GAME_COMPLETED')).toBe(true);
   expect(h.log).toContain('anim:finale_ending');
   await h.enter();
-  expect(h.log.filter(l => l === 'dialog:finale_clock')).toHaveLength(1);
+  expect(h.log.filter(l => l === 'dialog:finale_midnight')).toHaveLength(1);
+});
+
+test('пещера пройдена, а в башню не зашли: площадь праздник не начинает', async () => {
+  const h = harness(SQUARE); h.state.setFlag('SQUARE_REACHED'); h.state.setFlag('CAVE_DONE'); await h.enter();
+  expect(h.log).not.toContain('dialog:finale_midnight');
 });
 
 test('Курьер закрыт без вызова: ёлку можно нажать и вызвать снова', async () => {
   const h = harness(SQUARE, { puzzles: { 'P-COURIER': false } });
-  h.state.setFlag('SQUARE_REACHED'); h.state.setFlag('CAVE_DONE'); await h.enter();
+  h.state.setFlag('SQUARE_REACHED'); h.state.setFlag('CAVE_DONE'); h.state.setFlag('MIDNIGHT'); await h.enter();
   expect(h.state.hasFlag('GAME_COMPLETED')).toBe(false);
   await h.click('tree');
   expect(h.log.filter(l => l === 'puzzle:P-COURIER')).toHaveLength(2);
