@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { expectNoErrors, openGame, startNewGame } from './helpers';
+import { WIRES_LEVEL, solveWires } from '../../src/puzzles/logic/wires';
 
 /** Игровые координаты (1920×1080) → экран. */
 async function toScreen(p: Page, x: number, y: number) {
@@ -7,9 +8,9 @@ async function toScreen(p: Page, x: number, y: number) {
     return { x: r.x + (x * r.width) / 1920, y: r.y + (y * r.height) / 1080 };
 }
 
-/** P-GEN: клетка (r, c) сетки 5×5 по 120 px, панель по центру (960, 500). */
+/** P-GEN: клетка (r, c) сетки 6×6 по 100 px, панель по центру (960, 500). */
 async function drawWire(p: Page, cells: [number, number][]) {
-    const at = (r: number, c: number) => toScreen(p, 720 + c * 120, 260 + r * 120);
+    const at = (r: number, c: number) => toScreen(p, 710 + c * 100, 250 + r * 100);
     const s = await at(...cells[0]);
     await p.mouse.move(s.x, s.y);
     await p.mouse.down();
@@ -51,9 +52,8 @@ test('ярмарка и фабрика руками: лампочки, пров�
     await game.waitLevel('FAIR', 'backyard');
     expect(await game.act(async () => game.drag(await game.slot('ITEM_BULB'), 430, 660))).toBe('overlay');   // три лампочки → P-GEN
     await page.waitForTimeout(800);
-    await drawWire(page, [[0, 0], [0, 1], [0, 2], [1, 2], [1, 3], [1, 4]]);
-    await drawWire(page, [[1, 0], [1, 1], [2, 1], [3, 1], [3, 2], [3, 3]]);
-    await drawWire(page, [[2, 0], [3, 0], [4, 0], [4, 1], [4, 2], [4, 3], [4, 4], [3, 4], [2, 4], [2, 3]]);
+    const solution = solveWires(WIRES_LEVEL)!;
+    for (const cells of Object.values(solution)) await drawWire(page, cells.map(x => [x.r, x.c] as [number, number]));
     await game.overlayClosed();
     await game.waitLevel('FAIR', 'entrance');
     let st = await game.state();

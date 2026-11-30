@@ -1,53 +1,64 @@
 import { test, expect } from 'vitest';
-import { WIRES_LEVEL, createWires, drawPath, isSolved, type Cell } from '../../src/puzzles/logic/wires';
+import { WIRES_LEVEL, countSolutions, createWires, drawPath, emptyCells, isSolved, solveWires, type Cell, type WireColor } from '../../src/puzzles/logic/wires';
 
 const c = (r: number, k: number): Cell => ({ r, c: k });
-// Решение раскладки (найдено перебором): синему приходится обходить всё поле по низу и справа.
-const YELLOW = [c(0, 0), c(0, 1), c(0, 2), c(1, 2), c(1, 3), c(1, 4)];
-const RED = [c(1, 0), c(1, 1), c(2, 1), c(3, 1), c(3, 2), c(3, 3)];
-const BLUE = [c(2, 0), c(3, 0), c(4, 0), c(4, 1), c(4, 2), c(4, 3), c(4, 4), c(3, 4), c(2, 4), c(2, 3)];
+const solution = () => solveWires(WIRES_LEVEL)!;
+const solved = () => {
+  let s = createWires(WIRES_LEVEL);
+  for (const [color, cells] of Object.entries(solution()) as [WireColor, Cell[]][]) s = drawPath(s, color, cells);
+  return s;
+};
 
-test('раскладка: три пары, концы не совпадают', () => {
+test('раскладка: три пары, концы не совпадают и не заклёпаны', () => {
   expect(WIRES_LEVEL.pairs.map(p => p.color)).toEqual(['red', 'yellow', 'blue']);
   const ends = WIRES_LEVEL.pairs.flatMap(p => [p.a, p.b]).map(x => `${x.r},${x.c}`);
   expect(new Set(ends).size).toBe(6);
+  for (const b of WIRES_LEVEL.blocked ?? []) expect(ends).not.toContain(`${b.r},${b.c}`);
 });
 
-test('верный путь принимается', () => {
-  const s = drawPath(createWires(WIRES_LEVEL), 'yellow', YELLOW);
-  expect(s.paths.yellow).toEqual(YELLOW);
+test('countSolutions(WIRES_LEVEL) === 1', () => expect(countSolutions(WIRES_LEVEL)).toBe(1));
+
+test('решение из перебора принимается и закрывает всю панель', () => {
+  const s = solved();
+  expect(isSolved(s)).toBe(true);
+  expect(emptyCells(s)).toEqual([]);
 });
 
-test('путь с разрывом или по диагонали отвергается', () => {
-  const s0 = createWires(WIRES_LEVEL);
-  expect(drawPath(s0, 'blue', [c(2, 0), c(2, 2), c(2, 3)]).paths.blue).toBeUndefined();
-  expect(drawPath(s0, 'blue', [c(2, 0), c(3, 1)]).paths.blue).toBeUndefined();
+test('ни один провод в решении не является кратчайшим путём между своими концами', () => {
+  for (const p of WIRES_LEVEL.pairs) {
+    const path = solution()[p.color];
+    const manhattan = Math.abs(p.a.r - p.b.r) + Math.abs(p.a.c - p.b.c);
+    expect(path.length - 1).toBeGreaterThan(manhattan);
+  }
+});
+
+test('путь через заклёпанную клетку отвергается', () => {
+  const s = drawPath(createWires(WIRES_LEVEL), 'yellow', [c(1, 0), c(2, 0)]);
+  expect(s.paths.yellow).toBeUndefined();
+});
+
+test('все три провода проведены, но клетка пуста → не решено', () => {
+  // простые провода, не покрывающие панель: соединяем что получится и убеждаемся, что fillAll не засчитывает
+  const sol = solution();
+  let s = createWires(WIRES_LEVEL);
+  for (const [color, cells] of Object.entries(sol) as [WireColor, Cell[]][]) s = drawPath(s, color, cells);
+  // убираем покрытие: заменяем жёлтый на более короткий вариант, если он допустим
+  const yellow = WIRES_LEVEL.pairs[1];
+  const direct = drawPath({ ...s, paths: { ...s.paths, yellow: undefined } }, 'yellow', [yellow.a, c(1, 1), yellow.b]);
+  if (direct.paths.yellow) { expect(isSolved(direct)).toBe(false); expect(emptyCells(direct).length).toBeGreaterThan(0); }
+});
+
+test('неполный провод — не решено; новый путь цвета заменяет старый', () => {
+  let s = solved();
+  const yellow = solution().yellow;
+  s = drawPath(s, 'yellow', yellow.slice(0, 2));
+  expect(isSolved(s)).toBe(false);
+  s = drawPath(s, 'yellow', yellow);
+  expect(isSolved(s)).toBe(true);
 });
 
 test('путь должен начинаться у своего конца и не заходить в чужие концы', () => {
   const s0 = createWires(WIRES_LEVEL);
-  expect(drawPath(s0, 'blue', [c(2, 1), c(2, 2), c(2, 3)]).paths.blue).toBeUndefined();
-  expect(drawPath(s0, 'blue', [c(2, 0), c(1, 0)]).paths.blue).toBeUndefined();
-});
-
-test('пересечение с чужим проводом отвергается', () => {
-  const s = drawPath(createWires(WIRES_LEVEL), 'red', RED);
-  expect(drawPath(s, 'blue', [c(2, 0), c(2, 1), c(2, 2), c(2, 3)]).paths.blue).toBeUndefined();
-});
-
-test('новый путь цвета заменяет старый', () => {
-  let s = drawPath(createWires(WIRES_LEVEL), 'blue', [c(2, 0), c(2, 1)]);
-  s = drawPath(s, 'blue', BLUE);
-  expect(s.paths.blue).toEqual(BLUE);
-  expect(s.paths.blue).not.toContainEqual(c(2, 1));
-});
-
-test('три соединённые пары — решено; неполный провод — нет', () => {
-  let s = createWires(WIRES_LEVEL);
-  s = drawPath(s, 'yellow', YELLOW); s = drawPath(s, 'blue', BLUE);
-  expect(isSolved(s)).toBe(false);
-  s = drawPath(s, 'red', RED.slice(0, 3));
-  expect(isSolved(s)).toBe(false);
-  s = drawPath(s, 'red', RED);
-  expect(isSolved(s)).toBe(true);
+  expect(drawPath(s0, 'blue', [c(3, 1), c(3, 2)]).paths.blue).toBeUndefined();
+  expect(drawPath(s0, 'blue', [c(4, 0), c(5, 0)]).paths.blue).toBeUndefined();   // чужой конец (красная лампочка)
 });

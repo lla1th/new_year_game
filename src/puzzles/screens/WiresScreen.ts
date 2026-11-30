@@ -1,8 +1,9 @@
 import type { GameObjects, Input } from 'phaser';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
-import { WIRES_LEVEL, createWires, drawPath, isSolved, type Cell, type WireColor, type WiresState } from '../logic/wires';
+import { getGameData } from '../../game/data/gameData';
+import { WIRES_LEVEL, createWires, drawPath, emptyCells, isSolved, type Cell, type WireColor, type WiresState } from '../logic/wires';
 
-const CELL = 120;
+const CELL = 100;
 const COLORS: Record<WireColor, number> = { red: 0xe53935, yellow: 0xffc107, blue: 0x1e88e5 };
 // Second cue besides colour (UI_UX §8): each colour has its own mark.
 const MARKS: Record<WireColor, string> = { red: '●', yellow: '★', blue: '◆' };
@@ -14,6 +15,8 @@ export class WiresScreen extends OverlayScreen {
     private gfx: GameObjects.Graphics;
     private drag: { color: WireColor; cells: Cell[] } | null = null;
     private solvedOnce = false;
+    private flash: GameObjects.Graphics | null = null;
+    private caption: GameObjects.Text | null = null;
 
     isSolved(): boolean { return this.state ? isSolved(this.state) : false; }
 
@@ -27,8 +30,17 @@ export class WiresScreen extends OverlayScreen {
         for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
             container.add(s.add.rectangle(-half + c * CELL + CELL / 2, -half + r * CELL + CELL / 2, CELL - 6, CELL - 6, 0x2b3550, 1));
         }
+        for (const b of WIRES_LEVEL.blocked ?? []) {
+            const { x, y } = this.center(b);
+            container.add(s.add.rectangle(x, y, CELL - 6, CELL - 6, 0x4a4f5c, 1).setStrokeStyle(4, 0x222222));
+            container.add(s.add.text(x, y, '⚙', { fontFamily: 'sans-serif', fontSize: '44px', color: '#9aa0ad' }).setOrigin(0.5));   // клёпка: сюда провод не проходит
+        }
+        this.flash = s.add.graphics();
+        container.add(this.flash);
         this.gfx = s.add.graphics();
         container.add(this.gfx);
+        this.caption = s.add.text(0, -half - 50, getGameData()?.texts.t('fair.gen.rule') ?? '', { fontFamily: 'sans-serif', fontSize: '30px', color: '#fff3c4', align: 'center', wordWrap: { width: 1000 } }).setOrigin(0.5);
+        container.add(this.caption);
         for (const p of WIRES_LEVEL.pairs) for (const end of [p.a, p.b]) {
             const { x, y } = this.center(end);
             container.add(s.add.circle(x, y, 40, COLORS[p.color]).setStrokeStyle(6, 0x111111));
@@ -36,7 +48,7 @@ export class WiresScreen extends OverlayScreen {
         }
         const reset = s.add.text(0, half + 70, '↺', { fontFamily: 'sans-serif', fontSize: '56px', color: '#ffffff', backgroundColor: '#2d3a7a', padding: { x: 24, y: 4 } })
             .setOrigin(0.5).setInteractive({ useHandCursor: true }).setName('wires-reset');
-        reset.on('pointerdown', () => { if (!this.isSolved()) { this.state = createWires(WIRES_LEVEL); this.redraw(); } });
+        reset.on('pointerdown', () => { if (!this.isSolved()) { this.state = createWires(WIRES_LEVEL); this.flash?.clear(); this.redraw(); } });
         container.add(reset);
         s.input.on('pointerdown', this.onDown, this);
         s.input.on('pointermove', this.onMove, this);
@@ -94,11 +106,23 @@ export class WiresScreen extends OverlayScreen {
         if (next !== this.state) this.state = next;
         this.drag = null;
         this.redraw();
+        const connected = isSolved({ ...this.state, level: { ...this.state.level, fillAll: false } });
+        if (connected && !isSolved(this.state)) this.showEmpty();
         if (isSolved(this.state) && !this.solvedOnce) {
             this.solvedOnce = true;
             this.services.sfx('sfx_solve');
             this.scene.time.delayedCall(700, () => this.solve());
         }
+    }
+
+    /** Все провода проведены, но панель заполнена не вся: пустые клетки подсвечиваются. */
+    private showEmpty(): void {
+        if (!this.state || !this.flash) return;
+        const g = this.flash.clear().setAlpha(1);
+        g.fillStyle(0xff5252, 0.45);
+        for (const cell of emptyCells(this.state)) { const { x, y } = this.center(cell); g.fillRect(x - CELL / 2 + 3, y - CELL / 2 + 3, CELL - 6, CELL - 6); }
+        this.caption?.setText(getGameData()?.texts.t('fair.gen.fill') ?? '');
+        this.scene.tweens.add({ targets: g, alpha: 0, duration: 1800, delay: 400 });
     }
 
     private redraw(blocked = false): void {
