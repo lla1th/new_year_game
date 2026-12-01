@@ -1,21 +1,26 @@
-import { rect, stretchX, type MapSpec } from '../mapSpec.ts';
+import { rect, type MapSpec } from '../mapSpec.ts';
 
-/** Вокзал: перрон (`docs/WORLD_MAP.md` §3 (6a)). Разметка — по bg_station. */
+/**
+ * Вокзал: перрон (`docs/WORLD_MAP.md` §3 (6a)). Панорама 2880×1080: `bg_station_t23.png` + `fg_station_t23.png`
+ * (турникет на переднем плане перекрывает персонажа при подходе с дальней стороны).
+ * Опоры (ART_BIBLE T23): контролёр (960, 877) справа от турникета; урна — низ (1244, 900) при 53%;
+ * дорога к фабрике слева (230, 776); нижняя ступень входа в поезд (2395, 741); Ксюша идёт по Y≈952.
+ */
 const spec: MapSpec = {
-  levelId: 'STATION', background: 'bg_station', pixelArt: false, footsteps: 'floor', music: 'mus_mystery',
-  walkable: [rect(180, 790, 1700, 270)],
+  levelId: 'STATION', background: 'bg_station', pixelArt: false, width: 2880, footsteps: 'floor', music: 'mus_mystery',
+  walkable: [rect(100, 860, 2680, 200), rect(120, 770, 280, 100), rect(2300, 735, 220, 130)],
   hotspots: [
-    { id: 'loco', shape: rect(300, 260, 780, 480), approach: { x: 800, y: 900 }, facing: 'ur', cursor: 'eye' },
-    { id: 'turnstile', shape: rect(330, 660, 260, 300), approach: { x: 470, y: 1010 }, facing: 'ur', cursor: 'hand' },
-    { id: 'walrus', shape: rect(680, 620, 170, 320), approach: { x: 900, y: 960 }, facing: 'ul', cursor: 'talk' },
-    { id: 'bin', shape: rect(950, 690, 200, 260), approach: { x: 1050, y: 1000 }, facing: 'ur', cursor: 'hand' },
-    { id: 'train_door', shape: rect(1170, 440, 120, 230), approach: { x: 1230, y: 820 }, facing: 'ur', cursor: 'exit' },
-    { id: 'to_factory', shape: rect(300, 1010, 600, 70), approach: { x: 600, y: 1040 }, facing: 'dl', cursor: 'exit' },
+    { id: 'loco', shape: rect(640, 230, 780, 420), approach: { x: 1100, y: 960 }, facing: 'ur', cursor: 'eye' },
+    { id: 'turnstile', shape: rect(700, 640, 230, 260), approach: { x: 800, y: 950 }, facing: 'ur', cursor: 'hand' },
+    { id: 'walrus', shape: rect(880, 620, 160, 270), approach: { x: 1000, y: 960 }, facing: 'ul', cursor: 'talk' },
+    { id: 'bin', shape: rect(1190, 760, 110, 150), approach: { x: 1244, y: 960 }, facing: 'ur', cursor: 'hand' },
+    { id: 'train_door', shape: rect(2330, 430, 220, 310), approach: { x: 2395, y: 800 }, facing: 'ur', cursor: 'exit' },
+    { id: 'to_factory', shape: rect(60, 560, 260, 280), approach: { x: 260, y: 830 }, facing: 'ul', cursor: 'exit' },
   ],
-  points: { spawn: { x: 650, y: 1000 }, spitz_spawn: { x: 560, y: 1020 } },
+  points: { spawn: { x: 400, y: 930 }, spitz_spawn: { x: 320, y: 970 } },
   sprites: [
-    { name: 'bin', texture: 'prop_trash_bin', pos: { x: 1050, y: 940 }, depthY: 940 },
-    { name: 'walrus', anim: 'walrus_tickets', ambient: 'ambient.walrus_tickets', texture: 'walrus_inspector_body', pos: { x: 765, y: 930 }, depthY: 930, frozenUntil: 'MIDNIGHT' },
+    { name: 'bin', texture: 'prop_trash_bin', pos: { x: 1244, y: 900 }, depthY: 900, scale: 0.53 },
+    { name: 'walrus', anim: 'walrus_tickets', ambient: 'ambient.walrus_tickets', texture: 'walrus_inspector_body', pos: { x: 960, y: 877 }, depthY: 877, frozenUntil: 'MIDNIGHT' },
   ],
 };
-export default { file: 'station_platform', spec: stretchX(spec, 2880) };
+export default { file: 'station_platform', spec };

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
 
 /**
@@ -133,4 +134,13 @@ export async function startNewGame(game: Game): Promise<void> {
     await p.waitForTimeout(1200);
     await game.click(960, 540);   // skips the cutscene
     await game.settle();
+}
+
+/** Центр области клика из собранной карты (`public/assets/maps/<карта>.json`): тест не привязан к раскладке фона. */
+export function hotspotCenter(map: string, id: string): [number, number] {
+    const m = JSON.parse(readFileSync(new URL(`../../public/assets/maps/${map}.json`, import.meta.url), 'utf8'));
+    const o = m.layers.find((l: { name: string }) => l.name === 'hotspots').objects.find((h: { name: string }) => h.name === id);
+    if (!o) throw new Error(`Нет области ${id} в карте ${map}`);
+    const xs = o.polygon.map((p: { x: number }) => o.x + p.x), ys = o.polygon.map((p: { y: number }) => o.y + p.y);
+    return [Math.round((Math.min(...xs) + Math.max(...xs)) / 2), Math.round((Math.min(...ys) + Math.max(...ys)) / 2)];
 }

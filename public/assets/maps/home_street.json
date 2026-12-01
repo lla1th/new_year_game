@@ -56,7 +56,7 @@
           "rotation": 0,
           "visible": true,
           "x": 40,
-          "y": 830,
+          "y": 1060,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -65,45 +65,40 @@
               "y": 0
             },
             {
+              "x": 0,
+              "y": -160
+            },
+            {
+              "x": 460,
+              "y": -180
+            },
+            {
+              "x": 860,
+              "y": -260
+            },
+            {
+              "x": 1210,
+              "y": -330
+            },
+            {
+              "x": 1460,
+              "y": -380
+            },
+            {
+              "x": 1600,
+              "y": -380
+            },
+            {
+              "x": 1660,
+              "y": -320
+            },
+            {
+              "x": 1840,
+              "y": -240
+            },
+            {
               "x": 1840,
               "y": 0
-            },
-            {
-              "x": 1840,
-              "y": 230
-            },
-            {
-              "x": 0,
-              "y": 230
-            }
-          ]
-        },
-        {
-          "id": 4,
-          "name": "",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 1260,
-          "y": 660,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 420,
-              "y": 0
-            },
-            {
-              "x": 420,
-              "y": 200
-            },
-            {
-              "x": 0,
-              "y": 200
             }
           ]
         }
@@ -136,8 +131,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 270,
-          "y": 330,
+          "x": 320,
+          "y": 400,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -146,27 +141,27 @@
               "y": 0
             },
             {
-              "x": 200,
+              "x": 190,
               "y": 0
             },
             {
-              "x": 200,
-              "y": 470
+              "x": 190,
+              "y": 400
             },
             {
               "x": 0,
-              "y": 470
+              "y": 400
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 370,
+              "value": 414,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 880,
+              "value": 918,
               "type": "int"
             },
             {
@@ -187,8 +182,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1470,
-          "y": 470,
+          "x": 1480,
+          "y": 500,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -202,17 +197,17 @@
             },
             {
               "x": 190,
-              "y": 190
+              "y": 170
             },
             {
               "x": 0,
-              "y": 190
+              "y": 170
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 1500,
+              "value": 1556,
               "type": "int"
             },
             {
@@ -245,26 +240,26 @@
       "y": 0,
       "objects": [
         {
-          "id": 5,
+          "id": 4,
           "name": "spawn",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
           "x": 430,
-          "y": 900,
+          "y": 940,
           "width": 0,
           "height": 0
         },
         {
-          "id": 6,
+          "id": 5,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
           "x": 520,
-          "y": 940,
+          "y": 970,
           "width": 0,
           "height": 0
         }
@@ -283,5 +278,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 7
+  "nextobjectid": 6
 }

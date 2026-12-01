@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { expectNoErrors, openGame, startNewGame } from './helpers';
+import { expectNoErrors, hotspotCenter, openGame, startNewGame } from './helpers';
 
 /** Пролог как игрок: клики и перетаскивание предметов, без debug-флагов. Координаты — по картам tools/maps. */
 test('пролог руками: мандарин, колбаса, имя, Часовня, площадь', async ({ page }) => {
@@ -7,24 +7,24 @@ test('пролог руками: мандарин, колбаса, имя, Ча�
     const game = await openGame(page);
     await startNewGame(game);
 
-    await game.act(() => game.click(1070, 640));                  // стол → мандарин
-    await game.act(async () => game.drag(await game.slot('ITEM_TANGERINE'), 300, 650));   // шпиц чихает, мандарин съеден
+    await game.act(() => game.click(...hotspotCenter('home_apartment', 'table')));   // стол → мандарин
+    await game.act(async () => game.drag(await game.slot('ITEM_TANGERINE'), 410, 850));   // шпиц чихает, мандарин съеден
     expect(await game.inv()).not.toContain('ITEM_TANGERINE');
-    await game.act(() => game.click(1450, 500));                  // холодильник → колбаса
-    await game.act(async () => game.drag(await game.slot('ITEM_SAUSAGE'), 300, 650));     // шпиц вылез, имя
+    await game.act(() => game.click(...hotspotCenter('home_apartment', 'fridge')));   // холодильник → колбаса
+    await game.act(async () => game.drag(await game.slot('ITEM_SAUSAGE'), 410, 850));     // шпиц вылез, имя
     expect((await game.state())?.flags).toContain('HOME_SPITZ_FREED');
 
-    await game.act(() => game.click(1730, 500));                  // дверь → улица → Часовня
+    await game.act(() => game.click(...hotspotCenter('home_apartment', 'door')));   // дверь → улица → Часовня
     await game.waitLevel('CHAPEL');
-    await game.act(() => game.click(1160, 780));                  // Улитка: брифинг
+    await game.act(() => game.click(...hotspotCenter('chapel', 'snail')));   // Улитка: брифинг
     const st = await game.state();
     expect(st?.flags).toContain('CHAPEL_BRIEFED');
     expect(await game.inv()).not.toContain('ITEM_LOUPE');         // лупа и Блокнот — в шкафчике наверху
     await expect(page.locator('[data-test=notebook-btn]')).toHaveCount(1);   // Блокнот есть с начала игры
 
-    await game.act(() => game.click(1810, 560));                  // лестница → второй этаж башни
+    await game.act(() => game.click(...hotspotCenter('chapel', 'stairs')));   // лестница → второй этаж башни
     await game.waitLevel('CHAPEL', 'tower');
-    expect(await game.act(() => game.click(1630, 690))).toBe('overlay');   // шкафчик → P-GEARS
+    expect(await game.act(() => game.click(...hotspotCenter('tower_mechanism', 'cabinet')))).toBe('overlay');   // шкафчик → P-GEARS
     await page.waitForTimeout(600);
     const at = async (x: number, y: number) => { const r = (await page.locator('canvas').boundingBox())!; return { x: r.x + (x * r.width) / 1920, y: r.y + (y * r.height) / 1080 }; };
     const drag = async (from: [number, number], to: [number, number]) => {
@@ -41,10 +41,10 @@ test('пролог руками: мандарин, колбаса, имя, Ча�
     await game.settle();
     expect(await game.inv()).toContain('ITEM_LOUPE');
     expect((await game.state())?.flags).toContain('NOTEBOOK_GOT');
-    await game.act(() => game.click(100, 600));                    // вниз в Часовню
+    await game.act(() => game.click(...hotspotCenter('tower_mechanism', 'to_chapel')));   // вниз в Часовню
     await game.waitLevel('CHAPEL', 'chapel');
 
-    await game.act(() => game.click(160, 580));                   // дверь Часовни → площадь, записка М1
+    await game.act(() => game.click(...hotspotCenter('chapel', 'door')));   // дверь Часовни → площадь, записка М1
     await game.waitLevel('SQUARE');
     expect((await game.state())?.flags).toContain('SQUARE_REACHED');
     await expect(page.locator('[data-test=map-btn]')).toBeVisible();

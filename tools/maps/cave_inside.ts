@@ -1,19 +1,23 @@
 import { rect, type MapSpec } from '../mapSpec.ts';
 
-/** Пещера Василисы (`docs/WORLD_MAP.md` §3 (9)). Фон bg_cave — задача T13 (пока заглушка); разметка предварительная. */
+/**
+ * Пещера Василисы (`docs/WORLD_MAP.md` §3 (9)). Фон `bg_cave_t23.png` + `fg_cave_t23.png` (правый край скалы).
+ * Опоры (ART_BIBLE T23): Василиса в гнезде — низ (1040, 777); Ксюша берёт её, стоя в (890, 930); мешок с деталями — низ (540, 748);
+ * рисунок на уступе (1510, 691), доска над правым уступом; проём из леса — низ (144, 740).
+ */
 const spec: MapSpec = {
   levelId: 'CAVE', background: 'bg_cave', pixelArt: false, footsteps: 'floor', music: 'mus_mystery',
-  walkable: [rect(150, 800, 1620, 220)],
+  walkable: [rect(150, 860, 1620, 200), rect(100, 730, 260, 140)],
   hotspots: [
-    { id: 'sack', shape: rect(250, 640, 260, 280), approach: { x: 420, y: 960 }, facing: 'ul', cursor: 'eye' },
-    { id: 'board', shape: rect(1250, 180, 460, 380), approach: { x: 1400, y: 860 }, facing: 'ur', cursor: 'eye' },
-    { id: 'drawing', shape: rect(1480, 620, 250, 280), approach: { x: 1560, y: 950 }, facing: 'ur', cursor: 'eye' },
-    { id: 'vasilisa', shape: rect(760, 640, 300, 300), approach: { x: 760, y: 980 }, facing: 'ur', cursor: 'talk' },
-    { id: 'to_forest', shape: rect(0, 560, 120, 460), approach: { x: 200, y: 900 }, facing: 'dl', cursor: 'exit' },
+    { id: 'sack', shape: rect(420, 560, 260, 200), approach: { x: 560, y: 900 }, facing: 'ul', cursor: 'eye' },
+    { id: 'board', shape: rect(1300, 180, 460, 330), approach: { x: 1400, y: 880 }, facing: 'ur', cursor: 'eye' },
+    { id: 'drawing', shape: rect(1400, 560, 220, 200), approach: { x: 1520, y: 920 }, facing: 'ur', cursor: 'eye' },
+    { id: 'vasilisa', shape: rect(930, 620, 220, 170), approach: { x: 890, y: 930 }, facing: 'ur', cursor: 'talk' },
+    { id: 'to_forest', shape: rect(0, 430, 260, 380), approach: { x: 220, y: 860 }, facing: 'dl', cursor: 'exit' },
   ],
-  points: { spawn: { x: 300, y: 900 }, spitz_spawn: { x: 230, y: 930 } },
+  points: { spawn: { x: 320, y: 900 }, spitz_spawn: { x: 240, y: 930 } },
   sprites: [
-    { name: 'vasilisa', ambient: 'ambient.vasilisa', texture: 'vasilisa_curled', pos: { x: 910, y: 930 }, depthY: 930, frozenUntil: 'CAVE_DONE' },
+    { name: 'vasilisa', ambient: 'ambient.vasilisa', texture: 'vasilisa_curled', pos: { x: 1040, y: 777 }, depthY: 777, frozenUntil: 'CAVE_DONE' },
   ],
 };
 export default { file: 'cave_inside', spec };

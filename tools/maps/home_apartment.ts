@@ -1,20 +1,23 @@
 import { rect, type MapSpec } from '../mapSpec.ts';
 
-/** Квартира Ксюши (`docs/WORLD_MAP.md` §3 (0)). Разметка — по фону bg_apartment (ChatGPT, T06). */
+/**
+ * Квартира Ксюши (`docs/WORLD_MAP.md` §3 (0)). Фон bg_apartment → файл `bg_apartment_t23.png` (1920×1080).
+ * Опоры (ART_BIBLE T23): Ксюша стоит на ковре (760, 992), порог двери — (1787, 875), шпиц вылезает из-под дивана (410, 902).
+ * Как менять: прямоугольники `hotspots` — область клика, `approach` — куда подойдёт Ксюша, `facing` — куда смотрит.
+ */
 const spec: MapSpec = {
   levelId: 'HOME', background: 'bg_apartment', pixelArt: false, footsteps: 'floor', music: 'mus_town',
-  walkable: [rect(40, 770, 1840, 290)],
-  blockers: [rect(30, 770, 560, 90)],   // передний край дивана
+  walkable: [rect(40, 900, 1840, 160)],
   hotspots: [
-    { id: 'wall_clock', shape: rect(110, 60, 220, 420), approach: { x: 340, y: 900 }, facing: 'ul', cursor: 'eye' },
-    { id: 'tree', shape: rect(460, 170, 300, 580), approach: { x: 610, y: 880 }, facing: 'ur', cursor: 'eye' },
-    { id: 'window', shape: rect(770, 60, 190, 500), approach: { x: 860, y: 880 }, facing: 'ur', cursor: 'eye' },
-    { id: 'sofa', shape: rect(30, 500, 540, 340), approach: { x: 420, y: 900 }, facing: 'ul', cursor: 'hand' },
-    { id: 'table', shape: rect(830, 560, 470, 200), approach: { x: 1070, y: 880 }, facing: 'ur', cursor: 'hand' },
-    { id: 'terrarium', shape: rect(1060, 290, 230, 130), approach: { x: 1170, y: 880 }, facing: 'ur', cursor: 'eye' },
-    { id: 'fridge', shape: rect(1340, 315, 210, 420), approach: { x: 1450, y: 880 }, facing: 'ur', cursor: 'hand' },
-    { id: 'door', shape: rect(1600, 200, 270, 560), approach: { x: 1730, y: 880 }, facing: 'ur', cursor: 'exit' },
+    { id: 'wall_clock', shape: rect(165, 305, 165, 320), approach: { x: 330, y: 960 }, facing: 'ul', cursor: 'eye' },
+    { id: 'tree', shape: rect(500, 470, 220, 410), approach: { x: 610, y: 950 }, facing: 'ur', cursor: 'eye' },
+    { id: 'window', shape: rect(700, 330, 270, 330), approach: { x: 830, y: 950 }, facing: 'ur', cursor: 'eye' },
+    { id: 'sofa', shape: rect(27, 640, 470, 300), approach: { x: 420, y: 960 }, facing: 'ul', cursor: 'hand' },
+    { id: 'table', shape: rect(770, 640, 520, 240), approach: { x: 1030, y: 960 }, facing: 'ur', cursor: 'hand' },
+    { id: 'terrarium', shape: rect(1053, 483, 194, 90), approach: { x: 1150, y: 950 }, facing: 'ur', cursor: 'eye' },
+    { id: 'fridge', shape: rect(1337, 513, 210, 354), approach: { x: 1450, y: 950 }, facing: 'ur', cursor: 'hand' },
+    { id: 'door', shape: rect(1607, 433, 273, 434), approach: { x: 1740, y: 920 }, facing: 'ur', cursor: 'exit' },
   ],
-  points: { spawn: { x: 760, y: 930 }, spitz_spawn: { x: 380, y: 900 } },
+  points: { spawn: { x: 760, y: 992 }, spitz_spawn: { x: 410, y: 902 } },
 };
 export default { file: 'home_apartment', spec };

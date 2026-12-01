@@ -1,22 +1,31 @@
 import { rect, type MapSpec } from '../mapSpec.ts';
 
-/** Тёмный лес (`docs/WORLD_MAP.md` §3 (8)). Фон bg_forest — задача T13 (пока заглушка); разметка предварительная. */
+/**
+ * Тёмный лес (`docs/WORLD_MAP.md` §3 (8)). Фон `bg_forest_t23.png` + `fg_forest_t23.png` (еловая лапа справа внизу).
+ * Опоры (ART_BIBLE T23): подходы к тропам по снегу — левая (460, 690), прямо (950, 670), правая (1440, 690);
+ * ветки, с которых осыпается снег, — (300, 310), (950, 303), (1660, 338); общая поляна (899, 970); дорога назад (115, 770).
+ */
 const spec: MapSpec = {
   levelId: 'FOREST', background: 'bg_forest', pixelArt: false, footsteps: 'snow', music: 'mus_mystery',
-  walkable: [rect(120, 800, 1700, 220)],
-  hotspots: [
-    { id: 'call', shape: rect(700, 330, 520, 420), approach: { x: 960, y: 900 }, facing: 'ur', cursor: 'talk' },
-    { id: 'path_left', shape: rect(150, 300, 450, 480), approach: { x: 420, y: 900 }, facing: 'ul', cursor: 'hand' },
-    { id: 'path_ahead', shape: rect(700, 100, 520, 220), approach: { x: 960, y: 880 }, facing: 'ur', cursor: 'hand' },
-    { id: 'path_right', shape: rect(1260, 250, 450, 520), approach: { x: 1500, y: 900 }, facing: 'ur', cursor: 'hand' },
-    { id: 'to_cave', shape: rect(1780, 560, 140, 460), approach: { x: 1740, y: 900 }, facing: 'ur', cursor: 'exit' },
-    { id: 'to_square', shape: rect(0, 560, 120, 460), approach: { x: 180, y: 900 }, facing: 'ul', cursor: 'exit' },
+  walkable: [
+    rect(100, 890, 1720, 170), rect(60, 740, 200, 160),
+    [{ x: 380, y: 680 }, { x: 540, y: 680 }, { x: 640, y: 900 }, { x: 260, y: 900 }],
+    [{ x: 880, y: 650 }, { x: 1020, y: 650 }, { x: 1100, y: 900 }, { x: 800, y: 900 }],
+    [{ x: 1360, y: 680 }, { x: 1520, y: 680 }, { x: 1620, y: 900 }, { x: 1260, y: 900 }],
   ],
-  points: { spawn: { x: 260, y: 900 }, spitz_spawn: { x: 190, y: 930 } },
+  hotspots: [
+    { id: 'call', shape: rect(700, 760, 400, 200), approach: { x: 899, y: 960 }, facing: 'ur', cursor: 'talk' },
+    { id: 'path_left', shape: rect(250, 300, 420, 400), approach: { x: 460, y: 690 }, facing: 'ul', cursor: 'hand' },
+    { id: 'path_ahead', shape: rect(780, 250, 340, 400), approach: { x: 950, y: 670 }, facing: 'ur', cursor: 'hand' },
+    { id: 'path_right', shape: rect(1280, 280, 380, 400), approach: { x: 1440, y: 690 }, facing: 'ur', cursor: 'hand' },
+    { id: 'to_cave', shape: rect(1780, 560, 140, 460), approach: { x: 1760, y: 920 }, facing: 'ur', cursor: 'exit' },
+    { id: 'to_square', shape: rect(0, 560, 200, 420), approach: { x: 140, y: 800 }, facing: 'ul', cursor: 'exit' },
+  ],
+  points: { spawn: { x: 260, y: 920 }, spitz_spawn: { x: 190, y: 950 } },
   sprites: [
-    { name: 'snow_left', texture: 'forest_snow', pos: { x: 380, y: 520 }, depthY: 520 },
-    { name: 'snow_ahead', texture: 'forest_snow', pos: { x: 960, y: 260 }, depthY: 260 },
-    { name: 'snow_right', texture: 'forest_snow', pos: { x: 1480, y: 520 }, depthY: 520 },
+    { name: 'snow_left', texture: 'forest_snow', pos: { x: 300, y: 340 }, depthY: 340 },
+    { name: 'snow_ahead', texture: 'forest_snow', pos: { x: 950, y: 333 }, depthY: 333 },
+    { name: 'snow_right', texture: 'forest_snow', pos: { x: 1660, y: 368 }, depthY: 368 },
   ],
 };
 export default { file: 'forest_path', spec };

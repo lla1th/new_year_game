@@ -840,7 +840,7 @@
   },
   {
    "key": "bg_apartment",
-   "path": "img/backgrounds/bg_apartment.png",
+   "path": "img/backgrounds/bg_apartment_t23.png",
    "kind": "image",
    "levels": [
     "HOME"
@@ -848,7 +848,7 @@
   },
   {
    "key": "bg_street_home",
-   "path": "img/backgrounds/bg_street_home.png",
+   "path": "img/backgrounds/bg_street_home_t23.png",
    "kind": "image",
    "levels": [
     "HOME"
@@ -856,7 +856,7 @@
   },
   {
    "key": "bg_chapel",
-   "path": "img/backgrounds/bg_chapel.png",
+   "path": "img/backgrounds/bg_chapel_t23.png",
    "kind": "image",
    "levels": [
     "CHAPEL"
@@ -864,7 +864,7 @@
   },
   {
    "key": "bg_square",
-   "path": "img/backgrounds/bg_square.png",
+   "path": "img/backgrounds/bg_square_t23.png",
    "kind": "image",
    "levels": [
     "SQUARE"
@@ -1770,7 +1770,7 @@
   },
   {
    "key": "fg_apartment",
-   "path": "img/backgrounds/fg_apartment.png",
+   "path": "img/backgrounds/fg_apartment_t23.png",
    "kind": "image",
    "levels": [
     "common"
@@ -1778,7 +1778,7 @@
   },
   {
    "key": "fg_street_home",
-   "path": "img/backgrounds/fg_street_home.png",
+   "path": "img/backgrounds/fg_street_home_t23.png",
    "kind": "image",
    "levels": [
     "common"
@@ -1786,7 +1786,7 @@
   },
   {
    "key": "fg_chapel",
-   "path": "img/backgrounds/fg_chapel.png",
+   "path": "img/backgrounds/fg_chapel_t23.png",
    "kind": "image",
    "levels": [
     "common"
@@ -1794,7 +1794,7 @@
   },
   {
    "key": "fg_square",
-   "path": "img/backgrounds/fg_square.png",
+   "path": "img/backgrounds/fg_square_t23.png",
    "kind": "image",
    "levels": [
     "common"
@@ -2066,7 +2066,7 @@
   },
   {
    "key": "bg_factory_hall",
-   "path": "img/backgrounds/bg_factory_hall.png",
+   "path": "img/backgrounds/bg_factory_hall_t23.png",
    "kind": "image",
    "levels": [
     "common"
@@ -2074,7 +2074,7 @@
   },
   {
    "key": "bg_factory_storage",
-   "path": "img/backgrounds/bg_factory_storage.png",
+   "path": "img/backgrounds/bg_factory_storage_t23.png",
    "kind": "image",
    "levels": [
     "common"
@@ -2082,7 +2082,7 @@
   },
   {
    "key": "bg_fair_backyard",
-   "path": "img/backgrounds/bg_fair_backyard.png",
+   "path": "img/backgrounds/bg_fair_backyard_t23.png",
    "kind": "image",
    "levels": [
     "common"
@@ -2090,7 +2090,7 @@
   },
   {
    "key": "bg_fair_entrance",
-   "path": "img/backgrounds/bg_fair_entrance.png",
+   "path": "img/backgrounds/bg_fair_entrance_t23.png",
    "kind": "image",
    "levels": [
     "common"
@@ -2098,7 +2098,7 @@
   },
   {
    "key": "bg_fair_entrance_lit",
-   "path": "img/backgrounds/bg_fair_entrance_lit.png",
+   "path": "img/backgrounds/bg_fair_entrance_lit_t23.png",
    "kind": "image",
    "levels": [
     "common"
@@ -2106,7 +2106,7 @@
   },
   {
    "key": "bg_station",
-   "path": "img/backgrounds/bg_station.png",
+   "path": "img/backgrounds/bg_station_t23.png",
    "kind": "image",
    "levels": [
     "common"
@@ -2114,7 +2114,7 @@
   },
   {
    "key": "bg_train_corridor",
-   "path": "img/backgrounds/bg_train_corridor.png",
+   "path": "img/backgrounds/bg_train_corridor_t23.png",
    "kind": "image",
    "levels": [
     "common"
@@ -2122,7 +2122,7 @@
   },
   {
    "key": "bg_train_dining",
-   "path": "img/backgrounds/bg_train_dining.png",
+   "path": "img/backgrounds/bg_train_dining_t23.png",
    "kind": "image",
    "levels": [
     "common"
@@ -2138,7 +2138,7 @@
   },
   {
    "key": "close_compartment",
-   "path": "img/backgrounds/close_compartment.png",
+   "path": "img/backgrounds/close_compartment_t23.png",
    "kind": "image",
    "levels": [
     "common"
@@ -2146,7 +2146,7 @@
   },
   {
    "key": "fg_factory_hall",
-   "path": "img/backgrounds/fg_factory_hall.png",
+   "path": "img/backgrounds/fg_factory_hall_t23.png",
    "kind": "image",
    "levels": [
     "common"
@@ -2154,7 +2154,7 @@
   },
   {
    "key": "fg_factory_storage",
-   "path": "img/backgrounds/fg_factory_storage.png",
+   "path": "img/backgrounds/fg_factory_storage_t23.png",
    "kind": "image",
    "levels": [
     "common"
@@ -2162,7 +2162,7 @@
   },
   {
    "key": "fg_fair_backyard",
-   "path": "img/backgrounds/fg_fair_backyard.png",
+   "path": "img/backgrounds/fg_fair_backyard_t23.png",
    "kind": "image",
    "levels": [
     "common"
@@ -2170,7 +2170,7 @@
   },
   {
    "key": "fg_fair_entrance",
-   "path": "img/backgrounds/fg_fair_entrance.png",
+   "path": "img/backgrounds/fg_fair_entrance_t23.png",
    "kind": "image",
    "levels": [
     "common"
@@ -2898,7 +2898,7 @@
   },
   {
    "key": "bg_forest",
-   "path": "img/backgrounds/bg_forest.png",
+   "path": "img/backgrounds/bg_forest_t23.png",
    "kind": "image",
    "levels": [
     "FOREST"
@@ -2906,7 +2906,7 @@
   },
   {
    "key": "bg_cave",
-   "path": "img/backgrounds/bg_cave.png",
+   "path": "img/backgrounds/bg_cave_t23.png",
    "kind": "image",
    "levels": [
     "CAVE"
@@ -3911,6 +3911,86 @@
      "repeat": -1
     }
    }
+  },
+  {
+   "key": "bg_tower_mechanism",
+   "path": "img/backgrounds/bg_tower_mechanism_t23.png",
+   "kind": "image",
+   "levels": [
+    "CHAPEL"
+   ]
+  },
+  {
+   "key": "fg_forest",
+   "path": "img/backgrounds/fg_forest_t23.png",
+   "kind": "image",
+   "levels": [
+    "FOREST"
+   ]
+  },
+  {
+   "key": "fg_cave",
+   "path": "img/backgrounds/fg_cave_t23.png",
+   "kind": "image",
+   "levels": [
+    "CAVE"
+   ]
+  },
+  {
+   "key": "fg_station",
+   "path": "img/backgrounds/fg_station_t23.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "fg_train_dining",
+   "path": "img/backgrounds/fg_train_dining_t23.png",
+   "kind": "image",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "bg_apartment_end",
+   "path": "img/backgrounds/bg_apartment_end_t23.png",
+   "kind": "image",
+   "levels": [
+    "HOME"
+   ]
+  },
+  {
+   "key": "bg_square_midnight",
+   "path": "img/backgrounds/bg_square_midnight_t23.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "bg_square_gate",
+   "path": "img/backgrounds/bg_square_gate_t23.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "bg_square_sleigh",
+   "path": "img/backgrounds/bg_square_sleigh_t23.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "bg_square_tree",
+   "path": "img/backgrounds/bg_square_tree_t23.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
   }
  ]
 }

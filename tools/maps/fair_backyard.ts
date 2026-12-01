@@ -1,24 +1,29 @@
 import { rect, type MapSpec } from '../mapSpec.ts';
 
-/** Ярмарка: задворки (`docs/WORLD_MAP.md` §3 (4b)). Разметка — по bg_fair_backyard. */
+/**
+ * Ярмарка: задворки (`docs/WORLD_MAP.md` §3 (4b)). Фон `bg_fair_backyard_t23.png` + `fg_fair_backyard_t23.png`.
+ * Опоры (ART_BIBLE T23): генератор — низ (438, 704) при 79%; рубильник — центр пластины (618, 535) при 49%;
+ * сундук (1020, 658), средний крючок (1020, 505); Ксюша идёт по Y≈895.
+ */
 const spec: MapSpec = {
   levelId: 'FAIR', background: 'bg_fair_backyard', pixelArt: false, footsteps: 'snow', music: 'mus_town',
-  walkable: [rect(200, 780, 1500, 280)],
+  walkable: [rect(200, 840, 1600, 220)],
   hotspots: [
-    { id: 'shed', shape: rect(60, 180, 700, 560), approach: { x: 420, y: 840 }, facing: 'ul', cursor: 'hand' },
-    { id: 'generator', shape: rect(300, 560, 260, 200), approach: { x: 430, y: 860 }, facing: 'ul', cursor: 'hand' },
-    { id: 'lever', shape: rect(560, 480, 120, 120), approach: { x: 620, y: 860 }, facing: 'ul', cursor: 'eye' },
-    { id: 'chest', shape: rect(900, 530, 240, 200), approach: { x: 1020, y: 840 }, facing: 'ur', cursor: 'hand' },
-    { id: 'hook', shape: rect(1160, 420, 90, 200), approach: { x: 1200, y: 840 }, facing: 'ur', cursor: 'hand' },
-    { id: 'stage', shape: rect(1310, 260, 520, 480), approach: { x: 1560, y: 860 }, facing: 'ur', cursor: 'eye' },
-    { id: 'to_entrance', shape: rect(1760, 700, 160, 300), approach: { x: 1660, y: 900 }, facing: 'ur', cursor: 'exit' },
+    { id: 'shed', shape: rect(60, 180, 700, 520), approach: { x: 420, y: 880 }, facing: 'ul', cursor: 'hand' },
+    { id: 'generator', shape: rect(300, 540, 280, 190), approach: { x: 460, y: 890 }, facing: 'ul', cursor: 'hand' },
+    { id: 'lever', shape: rect(570, 470, 100, 130), approach: { x: 660, y: 890 }, facing: 'ul', cursor: 'eye' },
+    { id: 'chest', shape: rect(890, 540, 260, 190), approach: { x: 1020, y: 890 }, facing: 'ur', cursor: 'hand' },
+    { id: 'hook', shape: rect(970, 430, 100, 100), approach: { x: 1020, y: 890 }, facing: 'ur', cursor: 'hand' },
+    { id: 'stage', shape: rect(1310, 260, 520, 480), approach: { x: 1560, y: 890 }, facing: 'ur', cursor: 'eye' },
+    { id: 'to_entrance', shape: rect(1760, 700, 160, 320), approach: { x: 1700, y: 900 }, facing: 'ur', cursor: 'exit' },
   ],
-  points: { spawn: { x: 1600, y: 900 }, spitz_spawn: { x: 1660, y: 950 } },
+  points: { spawn: { x: 1600, y: 920 }, spitz_spawn: { x: 1660, y: 960 } },
   sprites: [
-    { name: 'generator', texture: 'anim_generator', pos: { x: 430, y: 760 }, depthY: 760, scale: 0.9, showIf: 'FAIR_SHED_DUG' },
-    { name: 'lever', texture: 'prop_lever_down', pos: { x: 620, y: 600 }, depthY: 600, scale: 0.9, showIf: 'FAIR_SHED_DUG', hideIf: 'FAIR_LIT' },
+    { name: 'generator', texture: 'anim_generator', pos: { x: 438, y: 704 }, depthY: 704, scale: 0.79, showIf: 'FAIR_SHED_DUG' },
+    // пластина (618, 535) — центр; спрайт рубильника 80×134 при 49% стоит низом на 33 px ниже центра
+    { name: 'lever', texture: 'prop_lever_down', pos: { x: 618, y: 568 }, depthY: 568, scale: 0.49, showIf: 'FAIR_SHED_DUG', hideIf: 'FAIR_LIT' },
     { name: 'shovel_in_drift', texture: 'prop_shovel_in_drift', pos: { x: 300, y: 900 }, depthY: 900, showIf: 'FAIR_SHED_DUG' },
-    { name: 'lever_up', texture: 'prop_lever_up', pos: { x: 620, y: 600 }, depthY: 600, scale: 0.9, showIf: 'FAIR_LIT' },
+    { name: 'lever_up', texture: 'prop_lever_up', pos: { x: 618, y: 568 }, depthY: 568, scale: 0.49, showIf: 'FAIR_LIT' },
   ],
 };
 export default { file: 'fair_backyard', spec };
