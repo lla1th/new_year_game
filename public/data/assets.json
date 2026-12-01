@@ -872,7 +872,7 @@
   },
   {
    "key": "snail_idle",
-   "path": "img/characters/snail_idle_sheet.png",
+   "path": "img/characters/snail_flower_idle_sheet.png",
    "kind": "spritesheet",
    "levels": [
     "CHAPEL"
@@ -892,7 +892,7 @@
   },
   {
    "key": "snail_talk",
-   "path": "img/characters/snail_talk_sheet.png",
+   "path": "img/characters/snail_flower_talk_sheet.png",
    "kind": "spritesheet",
    "levels": [
     "CHAPEL"
@@ -912,7 +912,7 @@
   },
   {
    "key": "snail_puff",
-   "path": "img/characters/snail_puff_sheet.png",
+   "path": "img/characters/snail_flower_puff_sheet.png",
    "kind": "spritesheet",
    "levels": [
     "CHAPEL"
