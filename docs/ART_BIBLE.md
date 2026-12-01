@@ -499,6 +499,10 @@ ChatGPT не рисует такие широкие картинки за раз
 `clue_earplugs` беруши · `clue_cracker` целая хлопушка · `clue_boots` ботинки · `clue_hotdog` надкусанный хот-дог с кетчупом · `clue_cage` царапины когтей вокруг щеколды золотой клетки · `clue_cat_hat` шапка с кошачьими ушками (загадка Улитки).
 
 
+**Готово.** В `public/assets/img/items/` лежат 16 иконок предметов и 16 иконок улик, 128×128,
+с прозрачностью. Для звезды используется существующий `ITEM_STAR.png`. Иконка `clue_tea.png` соответствует
+новому купе: чайник стоит рядом с чашкой. [Примерка на двух фонах](refs/items_clues_t15_preview.webp).
+
 ### T17. Проверка: кадровая ходьба Ксюши вбок (16 кадров)
 - **Файл:** `ksyusha_walk_side_sheet.png`, сетка 4×4. Приложи эталон `docs/refs/ref_ksyusha_sheet.webp`.
 - **Промпт:** `[CHAR] Sprite sheet: a walking cycle of the heroine from the attached model sheet, side view, walking to the right. 16 frames in a 4×4 grid, all cells exactly the same size, transparent background. The feet stand on the same baseline at the bottom of every cell; the same height and scale in every frame. The cycle loops: after frame 16 comes frame 1 again (frame 1 = right foot forward contact, frame 9 = left foot forward contact). The same design in every frame: beanie with cat ears, wavy copper hair, pink scarf with fringe, dark-brown puffer jacket, wide grey jeans with rolled cuffs, light sneakers. Style and painting exactly like the reference; hair and scarf move with the steps.`
@@ -1092,7 +1096,7 @@ ChatGPT не рисует такие широкие картинки за раз
 - [ ] T06 квартира · [ ] T07 улица, Часовня, Улитка
 - [ ] T08 площадь · [ ] T09 ярмарка · [ ] T10 фабрика · [ ] T11 экспресс
 - [ ] T12 Света, ворота · [ ] T13 лес, пещера, Василиса · [ ] T14 финал
-- [ ] T15 предметы · [x] T16 интерфейс
+- [x] T15 предметы и улики · [x] T16 интерфейс
 - [x] T17 · [x] T18 Ксюша и шпиц · [x] T19 главные герои · [ ] T20 остальные жители · [x] T21 реквизит
 - [x] T22 графика занятий жителей
   - [x] Ксюша и шпиц, эпизод в клетке — восемь PNG в `public/assets/img/characters/`. Ксюша: покой в клетке, речь, открытие защёлки. Шпиц: нюхает, толкает, запрыгивает, тянет, падает.
