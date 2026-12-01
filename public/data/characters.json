@@ -30,7 +30,30 @@
  "portraits": {
   "ksyusha": "img/portraits/portrait_ksyusha.png",
   "spitz": "img/portraits/portrait_spitz.png",
-  "snail": "img/portraits/portrait_snail.png"
+  "snail": "img/portraits/portrait_snail.png",
+  "vasilisa": "img/portraits/portrait_vasilisa.png",
+  "nika": "img/portraits/portrait_nika.png",
+  "lekha": "img/portraits/portrait_lekha.png",
+  "sveta": "img/portraits/portrait_sveta.png",
+  "snowman": "img/portraits/portrait_snowman.png",
+  "owl": "img/portraits/portrait_owl.png",
+  "tik": "img/portraits/portrait_tik.png",
+  "tak": "img/portraits/portrait_tak.png",
+  "pendulum": "img/portraits/portrait_pendulum.png",
+  "vendor": "img/portraits/portrait_vendor.png",
+  "ball": "img/portraits/portrait_ball.png",
+  "penguin": "img/portraits/portrait_penguin.png",
+  "crow": "img/portraits/portrait_crow.png",
+  "konditer": "img/portraits/portrait_konditer.png",
+  "pryanya": "img/portraits/portrait_pryanya.png",
+  "marmeladych": "img/portraits/portrait_marmeladych.png",
+  "bryuzgin": "img/portraits/portrait_bryuzgin.png",
+  "samovarova": "img/portraits/portrait_samovarova.png",
+  "fifa": "img/portraits/portrait_fifa.png",
+  "peacock": "img/portraits/portrait_peacock.png",
+  "plombir": "img/portraits/portrait_plombir.png",
+  "ledenchik": "img/portraits/portrait_ledenchik.png",
+  "walrus": "img/portraits/portrait_walrus.png"
  },
  "moods": {}
 }
