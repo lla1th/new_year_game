@@ -480,10 +480,28 @@ ChatGPT не рисует такие широкие картинки за раз
 - **Тень «М.» и «Дух»:** `m_shadow.png`, `m_shadow_peek.png` (`a tall slim faceless silhouette in a long coat, semi-transparent dark blue shadow, no details`); `spirit_small_silhouette.png` (`a small silhouette in a fringed hooded cloak with a tail and a sack`).
 - **Передний план:** `fg_forest.png` (`dark pine branches at the edges`).
 
+**Готовая графика T13.** Лес и пещера используют фоны и передние планы T23. Для сцен с Василисой
+используются кадровые листы `vasilisa_costume_run`, `vasilisa_in_arms`, `vasilisa_cry_smile`,
+`vasilisa_idle` и одиночная поза `vasilisa_curled.png`. Диалоговый портрет `portrait_vasilisa.png` — 256×256.
+Доска, рисунки и `prop_clock_parts_sack.png` лежат в `props/`. В примерке пещеры верхние левые
+углы доски и мешка соответственно (1380, 270) при 72% и (413, 530) при 100%.
+Сюжетные силуэты лежат в `characters/`. Обе позы «М.» выровнены по нижнему центру ячейки 288×432.
+[Примерка реквизита в пещере](refs/cave_story_props_preview.webp) ·
+[Силуэты и подарки](refs/story_silhouettes_gifts_preview.webp).
+
+
 ### T14. Финал
 - `bg_square_midnight.png`: площадь T01, `the star on the tree shines, garlands lit, fireworks in the sky, snow falling` — правкой T01, композиция та же.
 - `bg_apartment_end.png`: квартира T06, **праздник дома у Ксюши**, персонажи прямо на картинке: Ника, Лёха, Света, шпиц, Василиса, Мудрая улитка в праздничном колпаке, Брюзгин с подарками, Пряня, обезьянка Фифа (статичный последний кадр).
 - `prop_gift_box_empty.png` (открытая пустая коробка, бант), `prop_gift_box_closed.png`.
+
+**Готовая графика T14.** `bg_square_midnight_t23.png` — полуночная панорама. `bg_apartment_end_t23.png` —
+фон квартиры для монтажа. `bg_apartment_finale_t23.png` — статичный кадр праздника 1920×1080.
+В кадре Ксюша, Ника, Лёха, Света, шпиц, Василиса, Улитка в колпачке, Брюзгин, Пряня и Фифа.
+Оба состояния коробки имеют холст 256×256 и общую нижнюю опору.
+`prop_snail_party_hat.png` доступен отдельно для монтажа.
+[Последний кадр](refs/apartment_finale_t23_preview.webp).
+
 
 ### T15. Предметы и улики (иконки 128×128)
 Шаблон: `[STYLE] A single game inventory icon, centered, transparent background, thick ink outline, readable at small size: {ITEM}`.
@@ -1095,7 +1113,7 @@ ChatGPT не рисует такие широкие картинки за раз
 - [ ] T05 шпиц
 - [ ] T06 квартира · [ ] T07 улица, Часовня, Улитка
 - [ ] T08 площадь · [ ] T09 ярмарка · [ ] T10 фабрика · [ ] T11 экспресс
-- [ ] T12 Света, ворота · [ ] T13 лес, пещера, Василиса · [ ] T14 финал
+- [ ] T12 Света, ворота · [x] T13 лес, пещера, Василиса · [x] T14 финал
 - [x] T15 предметы и улики · [x] T16 интерфейс
 - [x] T17 · [x] T18 Ксюша и шпиц · [x] T19 главные герои · [ ] T20 остальные жители · [x] T21 реквизит
 - [x] T22 графика занятий жителей
