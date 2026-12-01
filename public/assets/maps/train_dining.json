@@ -311,8 +311,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1245,
-          "y": 600,
+          "x": 1508,
+          "y": 398,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -321,27 +321,27 @@
               "y": 0
             },
             {
-              "x": 315,
+              "x": 187,
               "y": 0
             },
             {
-              "x": 315,
-              "y": 330
+              "x": 187,
+              "y": 236
             },
             {
               "x": 0,
-              "y": 330
+              "y": 236
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 1395,
+              "value": 1605,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 990,
+              "value": 835,
               "type": "int"
             },
             {
@@ -615,14 +615,14 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1395,
-          "y": 960,
+          "x": 1635,
+          "y": 624,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 960,
+              "value": 624,
               "type": "int"
             },
             {
@@ -631,14 +631,14 @@
               "type": "string"
             },
             {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
+            },
+            {
               "name": "anim",
               "value": "plombir_fan",
               "type": "string"
-            },
-            {
-              "name": "canTurn",
-              "value": true,
-              "type": "bool"
             },
             {
               "name": "ambient",
