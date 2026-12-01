@@ -3871,6 +3871,46 @@
    "levels": [
     "FACTORY"
    ]
+  },
+  {
+   "key": "m_shadow_walk",
+   "path": "img/characters/m_shadow_walk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "common"
+   ],
+   "frameWidth": 288,
+   "frameHeight": 432,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "spirit_small_run",
+   "path": "img/characters/spirit_small_run_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "common"
+   ],
+   "frameWidth": 320,
+   "frameHeight": 248,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 14,
+     "repeat": -1
+    }
+   }
   }
  ]
 }
