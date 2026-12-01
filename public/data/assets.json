@@ -3737,8 +3737,8 @@
    }
   },
   {
-   "key": "beloper_sing_idle",
-   "path": "img/characters/beloper_sing_sheet.png",
+   "key": "beloper_tea_idle",
+   "path": "img/characters/beloper_tea_sheet.png",
    "kind": "spritesheet",
    "levels": [
     "STATION"
@@ -3757,8 +3757,8 @@
    }
   },
   {
-   "key": "beloper_sing_talk",
-   "path": "img/characters/beloper_sing_talk_sheet.png",
+   "key": "beloper_tea_talk",
+   "path": "img/characters/beloper_tea_talk_sheet.png",
    "kind": "spritesheet",
    "levels": [
     "STATION"

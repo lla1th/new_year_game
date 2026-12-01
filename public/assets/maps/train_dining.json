@@ -362,8 +362,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1695,
-          "y": 560,
+          "x": 2205,
+          "y": 420,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -372,27 +372,27 @@
               "y": 0
             },
             {
-              "x": 420,
+              "x": 225,
               "y": 0
             },
             {
-              "x": 420,
-              "y": 380
+              "x": 225,
+              "y": 260
             },
             {
               "x": 0,
-              "y": 380
+              "y": 260
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 1875,
+              "value": 2303,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 1000,
+              "value": 835,
               "type": "int"
             },
             {
@@ -654,14 +654,14 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1875,
-          "y": 900,
+          "x": 2318,
+          "y": 674,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 900,
+              "value": 674,
               "type": "int"
             },
             {
@@ -670,23 +670,13 @@
               "type": "string"
             },
             {
-              "name": "flip",
-              "value": true,
-              "type": "bool"
-            },
-            {
               "name": "anim",
-              "value": "beloper_sing",
+              "value": "beloper_tea",
               "type": "string"
             },
             {
-              "name": "canTurn",
-              "value": true,
-              "type": "bool"
-            },
-            {
               "name": "ambient",
-              "value": "ambient.beloper_sing",
+              "value": "ambient.beloper_tea",
               "type": "string"
             }
           ]

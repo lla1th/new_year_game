@@ -10,7 +10,7 @@ const spec: MapSpec = {
     { id: 'samovarova', shape: rect(300, 590, 220, 330), approach: { x: 400, y: 990 }, facing: 'ur', cursor: 'talk' },
     { id: 'fifa', shape: rect(540, 590, 200, 340), approach: { x: 640, y: 1000 }, facing: 'ur', cursor: 'talk' },
     { id: 'plombir', shape: rect(830, 600, 210, 330), approach: { x: 930, y: 990 }, facing: 'ur', cursor: 'talk' },
-    { id: 'peacock', shape: rect(1130, 560, 280, 380), approach: { x: 1250, y: 1000 }, facing: 'ur', cursor: 'talk' },
+    { id: 'peacock', shape: rect(1470, 420, 150, 260), approach: { x: 1535, y: 835 }, facing: 'ur', cursor: 'talk' },
     { id: 'ledenchik', shape: rect(1620, 590, 160, 340), approach: { x: 1700, y: 1000 }, facing: 'ul', cursor: 'talk' },
   ],
   points: { spawn: { x: 330, y: 880 }, spitz_spawn: { x: 260, y: 900 }, samovarova_a: { x: 410, y: 920 }, samovarova_b: { x: 560, y: 960 } },
@@ -18,7 +18,7 @@ const spec: MapSpec = {
     { name: 'samovarova', anim: 'samovarova_pour', ambient: 'ambient.samovarova_pour', route: ['samovarova_a', 'samovarova_b'], texture: 'samovarova_body', pos: { x: 410, y: 920 }, depthY: 920 },
     { name: 'fifa', anim: 'fifa_sit', ambient: 'ambient.fifa_sit', canTurn: true, texture: 'fifa_body', pos: { x: 640, y: 880 }, depthY: 880 },
     { name: 'plombir', anim: 'plombir_fan', ambient: 'ambient.plombir_fan', canTurn: true, texture: 'plombir_body', pos: { x: 930, y: 960 }, depthY: 960 },
-    { name: 'peacock', anim: 'beloper_sing', ambient: 'ambient.beloper_sing', canTurn: true, texture: 'beloper_body', pos: { x: 1250, y: 900 }, depthY: 900, flip: true },
+    { name: 'peacock', anim: 'beloper_tea', ambient: 'ambient.beloper_tea', texture: 'beloper_body', pos: { x: 1545, y: 674 }, depthY: 674 },
     { name: 'ledenchik', anim: 'ledenchik_sleep', ambient: 'ambient.ledenchik_sleep', texture: 'ledenchik_body', pos: { x: 1700, y: 930 }, depthY: 930, flip: true },
   ],
 };
