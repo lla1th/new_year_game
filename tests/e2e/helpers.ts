@@ -144,3 +144,11 @@ export function hotspotCenter(map: string, id: string): [number, number] {
     const xs = o.polygon.map((p: { x: number }) => o.x + p.x), ys = o.polygon.map((p: { y: number }) => o.y + p.y);
     return [Math.round((Math.min(...xs) + Math.max(...xs)) / 2), Math.round((Math.min(...ys) + Math.max(...ys)) / 2)];
 }
+
+/** Точка слоя `points` собранной карты (например, клетка пола башни `box_r1_c2`). */
+export function mapPoint(map: string, name: string): { x: number; y: number } {
+    const m = JSON.parse(readFileSync(new URL(`../../public/assets/maps/${map}.json`, import.meta.url), 'utf8'));
+    const o = m.layers.find((l: { name: string }) => l.name === 'points').objects.find((p: { name: string }) => p.name === name);
+    if (!o) throw new Error(`Нет точки ${name} в карте ${map}`);
+    return { x: o.x, y: o.y };
+}

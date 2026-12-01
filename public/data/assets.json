@@ -1199,7 +1199,8 @@
    "path": "img/characters/crow_idle_sheet.png",
    "kind": "spritesheet",
    "levels": [
-    "SQUARE"
+    "SQUARE",
+    "STATION"
    ],
    "frameWidth": 384,
    "frameHeight": 384,
@@ -1235,7 +1236,8 @@
    "path": "img/characters/crow_talk_sheet.png",
    "kind": "spritesheet",
    "levels": [
-    "SQUARE"
+    "SQUARE",
+    "STATION"
    ],
    "frameWidth": 384,
    "frameHeight": 384,
@@ -3990,6 +3992,208 @@
    "kind": "image",
    "levels": [
     "SQUARE"
+   ]
+  },
+  {
+   "key": "prop_stepladder",
+   "path": "img/props/prop_stepladder.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "prop_stopper",
+   "path": "img/props/prop_cage_stopper.png",
+   "kind": "image",
+   "levels": [
+    "CHAPEL"
+   ]
+  },
+  {
+   "key": "prop_box_l",
+   "path": "img/props/prop_clock_box_l.png",
+   "kind": "image",
+   "levels": [
+    "CHAPEL"
+   ]
+  },
+  {
+   "key": "prop_box_m",
+   "path": "img/props/prop_clock_box_m.png",
+   "kind": "image",
+   "levels": [
+    "CHAPEL"
+   ]
+  },
+  {
+   "key": "prop_box_s",
+   "path": "img/props/prop_clock_box_s.png",
+   "kind": "image",
+   "levels": [
+    "CHAPEL"
+   ]
+  },
+  {
+   "key": "prop_tower_cage_back",
+   "path": "img/props/prop_tower_cage_back.png",
+   "kind": "image",
+   "levels": [
+    "CHAPEL"
+   ]
+  },
+  {
+   "key": "prop_tower_cage_front",
+   "path": "img/props/prop_tower_cage_front.png",
+   "kind": "image",
+   "levels": [
+    "CHAPEL"
+   ]
+  },
+  {
+   "key": "prop_nika_sleigh_back",
+   "path": "img/props/prop_nika_sleigh_back.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "prop_nika_sleigh_front",
+   "path": "img/props/prop_nika_sleigh_front.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "ksyusha_caged_idle",
+   "path": "img/characters/ksyusha_caged_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "CHAPEL"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 3
+     },
+     "frameRate": 5,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "ksyusha_caged_talk",
+   "path": "img/characters/ksyusha_caged_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "CHAPEL"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 3
+     },
+     "frameRate": 7,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "owl_sleep_idle",
+   "path": "img/characters/owl_sleep_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "SQUARE"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 3
+     },
+     "frameRate": 3,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "owl_sleep_talk",
+   "path": "img/characters/owl_shout_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "SQUARE"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 3
+     },
+     "frameRate": 7,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "owl_knit_idle",
+   "path": "img/characters/owl_knit_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "SQUARE",
+    "CHAPEL"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "owl_knit_talk",
+   "path": "img/characters/owl_knit_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "SQUARE",
+    "CHAPEL"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "prop_tower_cage_closed",
+   "path": "img/props/prop_tower_cage_closed.png",
+   "kind": "image",
+   "levels": [
+    "CHAPEL"
    ]
   }
  ]

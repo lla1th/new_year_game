@@ -1,0 +1,388 @@
+{
+  "compressionlevel": -1,
+  "height": 135,
+  "width": 240,
+  "tilewidth": 8,
+  "tileheight": 8,
+  "infinite": false,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.11.2",
+  "tilesets": [],
+  "properties": [
+    {
+      "name": "background",
+      "value": "bg_square_tree",
+      "type": "string"
+    },
+    {
+      "name": "footsteps",
+      "value": "snow",
+      "type": "string"
+    },
+    {
+      "name": "levelId",
+      "value": "SQUARE",
+      "type": "string"
+    },
+    {
+      "name": "music",
+      "value": "mus_town",
+      "type": "string"
+    },
+    {
+      "name": "pixelArt",
+      "value": false,
+      "type": "bool"
+    },
+    {
+      "name": "depthScale",
+      "value": "{\"stops\":[[889,0.94],[1020,0.98]]}",
+      "type": "string"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "walkable",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 4,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 500,
+          "y": 880,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 1400,
+              "y": 0
+            },
+            {
+              "x": 1400,
+              "y": 180
+            },
+            {
+              "x": 0,
+              "y": 180
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "blockers",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": []
+    },
+    {
+      "id": 3,
+      "name": "hotspots",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 1,
+          "name": "tree",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 150,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 1100,
+              "y": 0
+            },
+            {
+              "x": 1100,
+              "y": 830
+            },
+            {
+              "x": 0,
+              "y": 830
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1150,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 920,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "sveta",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1400,
+          "y": 480,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 220,
+              "y": 0
+            },
+            {
+              "x": 220,
+              "y": 380
+            },
+            {
+              "x": 0,
+              "y": 380
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1280,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 889,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "to_square",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 700,
+          "y": 1010,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 700,
+              "y": 0
+            },
+            {
+              "x": 700,
+              "y": 70
+            },
+            {
+              "x": 0,
+              "y": 70
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1100,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 1040,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "exit",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "dl",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "points",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 5,
+          "name": "spawn",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1100,
+          "y": 1020,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 6,
+          "name": "spitz_spawn",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1080,
+          "y": 1009,
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "sprites",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 7,
+          "name": "stepladder",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1510,
+          "y": 981,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 800,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_stepladder",
+              "type": "string"
+            },
+            {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.42
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "sveta",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1510,
+          "y": 811,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 811,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "sveta_body",
+              "type": "string"
+            },
+            {
+              "name": "frozenUntil",
+              "value": "SVETA_THAWED",
+              "type": "string"
+            },
+            {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.sveta",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "nextlayerid": 6,
+  "nextobjectid": 9
+}

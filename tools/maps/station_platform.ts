@@ -15,10 +15,13 @@ const spec: MapSpec = {
     { id: 'walrus', shape: rect(880, 620, 160, 270), approach: { x: 1000, y: 960 }, facing: 'ul', cursor: 'talk' },
     { id: 'bin', shape: rect(1190, 760, 110, 150), approach: { x: 1244, y: 960 }, facing: 'ur', cursor: 'hand' },
     { id: 'train_door', shape: rect(2330, 430, 220, 310), approach: { x: 2395, y: 800 }, facing: 'ur', cursor: 'exit' },
+    { id: 'crow', shape: rect(1570, 380, 130, 170), approach: { x: 1640, y: 900 }, facing: 'ur', cursor: 'talk' },
     { id: 'to_factory', shape: rect(60, 560, 260, 280), approach: { x: 260, y: 830 }, facing: 'ul', cursor: 'exit' },
   ],
   points: { spawn: { x: 400, y: 930 }, spitz_spawn: { x: 320, y: 970 } },
   sprites: [
+    // Ворона на снежном краю крыши киоска: лапы (1637, 551), 80%, отражена влево
+    { name: 'crow', anim: 'crow', ambient: 'ambient.crow_station', texture: 'crow_body', pos: { x: 1637, y: 551 }, depthY: 551, scale: 0.8, flip: true },
     { name: 'bin', texture: 'prop_trash_bin', pos: { x: 1244, y: 900 }, depthY: 900, scale: 0.53 },
     { name: 'walrus', anim: 'walrus_tickets', ambient: 'ambient.walrus_tickets', texture: 'walrus_inspector_body', pos: { x: 960, y: 877 }, depthY: 877, frozenUntil: 'MIDNIGHT' },
   ],

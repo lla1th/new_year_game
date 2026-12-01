@@ -13,6 +13,8 @@ export interface MapSpec {
   points: Record<string, Vec2>;
   sprites?: SpriteDef[];
   backgroundIf?: { flag: string; key: string };
+  /** Масштаб Ксюши и шпица по линии подошв: `stops` — [Y, масштаб]; `zone` — только внутри многоугольника. */
+  depthScale?: { stops: [number, number][]; zone?: Polygon };
 }
 
 /**
@@ -86,6 +88,7 @@ export function buildTiledMap(spec: MapSpec): Record<string, unknown> {
     properties: [
       prop('background', spec.background), prop('footsteps', spec.footsteps),
       prop('levelId', spec.levelId), prop('music', spec.music), prop('pixelArt', spec.pixelArt),
+      ...(spec.depthScale ? [prop('depthScale', JSON.stringify({ stops: spec.depthScale.stops, ...(spec.depthScale.zone ? { zone: spec.depthScale.zone.map(p => [p.x, p.y]) } : {}) }))] : []),
       ...(spec.backgroundIf ? [prop('backgroundAlt', spec.backgroundIf.key), prop('backgroundAltIf', spec.backgroundIf.flag)] : []),
     ],
     layers: [

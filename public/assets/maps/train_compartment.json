@@ -36,6 +36,11 @@
       "name": "pixelArt",
       "value": false,
       "type": "bool"
+    },
+    {
+      "name": "depthScale",
+      "value": "{\"stops\":[[0,0.96]]}",
+      "type": "string"
     }
   ],
   "layers": [

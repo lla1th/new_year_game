@@ -1,0 +1,486 @@
+{
+  "compressionlevel": -1,
+  "height": 135,
+  "width": 240,
+  "tilewidth": 8,
+  "tileheight": 8,
+  "infinite": false,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.11.2",
+  "tilesets": [],
+  "properties": [
+    {
+      "name": "background",
+      "value": "bg_square_gate",
+      "type": "string"
+    },
+    {
+      "name": "footsteps",
+      "value": "snow",
+      "type": "string"
+    },
+    {
+      "name": "levelId",
+      "value": "SQUARE",
+      "type": "string"
+    },
+    {
+      "name": "music",
+      "value": "mus_town",
+      "type": "string"
+    },
+    {
+      "name": "pixelArt",
+      "value": false,
+      "type": "bool"
+    },
+    {
+      "name": "depthScale",
+      "value": "{\"stops\":[[0,0.96]]}",
+      "type": "string"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "walkable",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 4,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 40,
+          "y": 880,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 1840,
+              "y": 0
+            },
+            {
+              "x": 1840,
+              "y": 180
+            },
+            {
+              "x": 0,
+              "y": 180
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "blockers",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": []
+    },
+    {
+      "id": 3,
+      "name": "hotspots",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 1,
+          "name": "gate",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1065,
+          "y": 413,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 502,
+              "y": 0
+            },
+            {
+              "x": 502,
+              "y": 430
+            },
+            {
+              "x": 0,
+              "y": 430
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1316,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 940,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "exit",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "owl",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 850,
+          "y": 300,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 180,
+              "y": 0
+            },
+            {
+              "x": 180,
+              "y": 240
+            },
+            {
+              "x": 0,
+              "y": 240
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 940,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 940,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "DEDUCED",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "to_square",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 0,
+          "y": 700,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 180,
+              "y": 0
+            },
+            {
+              "x": 180,
+              "y": 360
+            },
+            {
+              "x": 0,
+              "y": 360
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 220,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 950,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "exit",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "points",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 5,
+          "name": "spawn",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 260,
+          "y": 960,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 6,
+          "name": "spitz_spawn",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 180,
+          "y": 990,
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "sprites",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 7,
+          "name": "gate_closed",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1316,
+          "y": 842,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 842,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_town_gate_closed",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 1.45
+            },
+            {
+              "name": "hideIf",
+              "value": "GATES_OPEN",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "gate_open",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1316,
+          "y": 842,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 842,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_town_gate_open",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 1.45
+            },
+            {
+              "name": "showIf",
+              "value": "GATES_OPEN",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "owl",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 936,
+          "y": 456,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 456,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "owl_body",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.9
+            },
+            {
+              "name": "showIf",
+              "value": "DEDUCED",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "GATES_OPEN",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "owl_sleep",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.owl_sleep",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "owl_awake",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 936,
+          "y": 456,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 456,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "owl_body",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.9
+            },
+            {
+              "name": "showIf",
+              "value": "GATES_OPEN",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "owl_knit",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "owl",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.owl_knit",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "nextlayerid": 6,
+  "nextobjectid": 11
+}

@@ -42,6 +42,7 @@ export const STATION: LevelScript = {
             map: 'assets/maps/station_platform.json',
             hotspots: [
                 { hotspot: 'walrus', onUse: [{ say: 'ksyusha', key: 'station.walrus.frozen' }] },
+                { hotspot: 'crow', onUse: [{ say: 'crow', key: 'square.crow.talk' }] },
                 {
                     hotspot: 'turnstile', unless: 'STATION_TURNSTILE_OPEN',
                     onUse: [{ say: 'ksyusha', key: 'station.turnstile.locked' }],

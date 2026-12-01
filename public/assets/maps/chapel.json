@@ -36,6 +36,11 @@
       "name": "pixelArt",
       "value": false,
       "type": "bool"
+    },
+    {
+      "name": "depthScale",
+      "value": "{\"stops\":[[0,0.96]]}",
+      "type": "string"
     }
   ],
   "layers": [
@@ -50,7 +55,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 11,
+          "id": 9,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -307,57 +312,6 @@
         },
         {
           "id": 5,
-          "name": "cage",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 250,
-          "y": 560,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 300,
-              "y": 0
-            },
-            {
-              "x": 300,
-              "y": 360
-            },
-            {
-              "x": 0,
-              "y": 360
-            }
-          ],
-          "properties": [
-            {
-              "name": "approachX",
-              "value": 560,
-              "type": "int"
-            },
-            {
-              "name": "approachY",
-              "value": 950,
-              "type": "int"
-            },
-            {
-              "name": "cursor",
-              "value": "eye",
-              "type": "string"
-            },
-            {
-              "name": "facing",
-              "value": "ul",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 6,
           "name": "tik",
           "type": "",
           "rotation": 0,
@@ -408,7 +362,7 @@
           ]
         },
         {
-          "id": 7,
+          "id": 6,
           "name": "tak",
           "type": "",
           "rotation": 0,
@@ -459,7 +413,7 @@
           ]
         },
         {
-          "id": 8,
+          "id": 7,
           "name": "stairs",
           "type": "",
           "rotation": 0,
@@ -510,58 +464,7 @@
           ]
         },
         {
-          "id": 9,
-          "name": "stopper",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 360,
-          "y": 500,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 90,
-              "y": 0
-            },
-            {
-              "x": 90,
-              "y": 70
-            },
-            {
-              "x": 0,
-              "y": 70
-            }
-          ],
-          "properties": [
-            {
-              "name": "approachX",
-              "value": 560,
-              "type": "int"
-            },
-            {
-              "name": "approachY",
-              "value": 950,
-              "type": "int"
-            },
-            {
-              "name": "cursor",
-              "value": "hand",
-              "type": "string"
-            },
-            {
-              "name": "facing",
-              "value": "ul",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 10,
+          "id": 8,
           "name": "pendulum",
           "type": "",
           "rotation": 0,
@@ -624,7 +527,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 12,
+          "id": 10,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -636,7 +539,7 @@
           "height": 0
         },
         {
-          "id": 13,
+          "id": 11,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -648,290 +551,26 @@
           "height": 0
         },
         {
-          "id": 14,
-          "name": "box_r0_c0",
+          "id": 12,
+          "name": "spawn_from_tower",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1000,
-          "y": 790,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 15,
-          "name": "box_r0_c1",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 885,
-          "y": 790,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 16,
-          "name": "box_r0_c2",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 770,
-          "y": 790,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 17,
-          "name": "box_r0_c3",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 655,
-          "y": 790,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 18,
-          "name": "box_r0_c4",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 540,
-          "y": 790,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 19,
-          "name": "box_r0_c5",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 425,
-          "y": 790,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 20,
-          "name": "box_r1_c0",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 1000,
+          "x": 1740,
           "y": 860,
           "width": 0,
           "height": 0
         },
         {
-          "id": 21,
-          "name": "box_r1_c1",
+          "id": 13,
+          "name": "spitz_from_tower",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 885,
-          "y": 860,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 22,
-          "name": "box_r1_c2",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 770,
-          "y": 860,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 23,
-          "name": "box_r1_c3",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 655,
-          "y": 860,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 24,
-          "name": "box_r1_c4",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 540,
-          "y": 860,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 25,
-          "name": "box_r1_c5",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 425,
-          "y": 860,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 26,
-          "name": "box_r2_c0",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 1000,
-          "y": 930,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 27,
-          "name": "box_r2_c1",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 885,
-          "y": 930,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 28,
-          "name": "box_r2_c2",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 770,
-          "y": 930,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 29,
-          "name": "box_r2_c3",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 655,
-          "y": 930,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 30,
-          "name": "box_r2_c4",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 540,
-          "y": 930,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 31,
-          "name": "box_r2_c5",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 425,
-          "y": 930,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 32,
-          "name": "box_r3_c0",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 1000,
-          "y": 1000,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 33,
-          "name": "box_r3_c1",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 885,
-          "y": 1000,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 34,
-          "name": "box_r3_c2",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 770,
-          "y": 1000,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 35,
-          "name": "box_r3_c3",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 655,
-          "y": 1000,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 36,
-          "name": "box_r3_c4",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 540,
-          "y": 1000,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 37,
-          "name": "box_r3_c5",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 425,
-          "y": 1000,
+          "x": 1660,
+          "y": 900,
           "width": 0,
           "height": 0
         }
@@ -948,7 +587,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 38,
+          "id": 14,
           "name": "snail",
           "type": "",
           "rotation": 0,
@@ -987,7 +626,7 @@
           ]
         },
         {
-          "id": 39,
+          "id": 15,
           "name": "tik",
           "type": "",
           "rotation": 0,
@@ -1021,7 +660,7 @@
           ]
         },
         {
-          "id": 40,
+          "id": 16,
           "name": "tak",
           "type": "",
           "rotation": 0,
@@ -1055,7 +694,7 @@
           ]
         },
         {
-          "id": 41,
+          "id": 17,
           "name": "pendulum",
           "type": "",
           "rotation": 0,
@@ -1087,312 +726,10 @@
               "type": "string"
             }
           ]
-        },
-        {
-          "id": 42,
-          "name": "cage",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 400,
-          "y": 920,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 920,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "prop_golden_cage_closed",
-              "type": "string"
-            },
-            {
-              "name": "scale",
-              "type": "float",
-              "value": 0.55
-            }
-          ]
-        },
-        {
-          "id": 43,
-          "name": "ksyusha_caged",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 400,
-          "y": 900,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 905,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "ksyusha_caged",
-              "type": "string"
-            },
-            {
-              "name": "showIf",
-              "value": "CHAPEL_CAGED",
-              "type": "string"
-            },
-            {
-              "name": "hideIf",
-              "value": "CAGE_DONE",
-              "type": "string"
-            },
-            {
-              "name": "speaker",
-              "value": "ksyusha",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 44,
-          "name": "tik_cage",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 350,
-          "y": 520,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 930,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "tik",
-              "type": "string"
-            },
-            {
-              "name": "showIf",
-              "value": "CHAPEL_CAGED",
-              "type": "string"
-            },
-            {
-              "name": "hideIf",
-              "value": "CAGE_DONE",
-              "type": "string"
-            },
-            {
-              "name": "anim",
-              "value": "tik_shelf",
-              "type": "string"
-            },
-            {
-              "name": "speaker",
-              "value": "tik",
-              "type": "string"
-            },
-            {
-              "name": "ambient",
-              "value": "ambient.tik_shelf",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 45,
-          "name": "tak_cage",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 450,
-          "y": 520,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 930,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "tak",
-              "type": "string"
-            },
-            {
-              "name": "showIf",
-              "value": "CHAPEL_CAGED",
-              "type": "string"
-            },
-            {
-              "name": "hideIf",
-              "value": "CAGE_DONE",
-              "type": "string"
-            },
-            {
-              "name": "anim",
-              "value": "tak_shelf",
-              "type": "string"
-            },
-            {
-              "name": "speaker",
-              "value": "tak",
-              "type": "string"
-            },
-            {
-              "name": "ambient",
-              "value": "ambient.tak_shelf",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 46,
-          "name": "stopper",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 400,
-          "y": 560,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 560,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "prop_stopper",
-              "type": "string"
-            },
-            {
-              "name": "showIf",
-              "value": "CHAPEL_CAGED",
-              "type": "string"
-            },
-            {
-              "name": "hideIf",
-              "value": "CAGE_DONE",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 47,
-          "name": "box_l",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 885,
-          "y": 860,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 860,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "prop_box_l",
-              "type": "string"
-            },
-            {
-              "name": "showIf",
-              "value": "CHAPEL_CAGED",
-              "type": "string"
-            },
-            {
-              "name": "hideIf",
-              "value": "CAGE_DONE",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 48,
-          "name": "box_m",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 770,
-          "y": 860,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 860,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "prop_box_m",
-              "type": "string"
-            },
-            {
-              "name": "showIf",
-              "value": "CHAPEL_CAGED",
-              "type": "string"
-            },
-            {
-              "name": "hideIf",
-              "value": "CAGE_DONE",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 49,
-          "name": "box_s",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 655,
-          "y": 860,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 860,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "prop_box_s",
-              "type": "string"
-            },
-            {
-              "name": "showIf",
-              "value": "CHAPEL_CAGED",
-              "type": "string"
-            },
-            {
-              "name": "hideIf",
-              "value": "CAGE_DONE",
-              "type": "string"
-            }
-          ]
         }
       ]
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 50
+  "nextobjectid": 18
 }

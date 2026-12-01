@@ -11,7 +11,10 @@ const DEDUCE: Step = { openPuzzle: 'P-DEDUCE', onSolved: [{ dialog: 'deduce_done
 const CAGE_FREE: Step[] = [{ dialog: 'chapel_cage_free' }, { giveClue: 'CLUE_CAGE' }, { setFlag: 'CAGE_DONE' }, { checkpoint: true }, DEDUCE];
 
 /** Второй визит: «Посиди на её месте» → Ксюша в золотой клетке → игра за шпица (`docs/QUESTS.md` 5.2). */
-const CAGE_SCENE: Step[] = [{ setFlag: 'CHAPEL_CAGED' }, { dialog: 'chapel_cage_intro' }, { checkpoint: true }, { openPuzzle: 'P-CAGE', onSolved: CAGE_FREE }];
+const CAGE_SCENE: Step[] = [{ setFlag: 'CHAPEL_CAGED' }, { dialog: 'chapel_cage_intro' }, { checkpoint: true }, { goto: { level: 'CHAPEL', screen: 'tower' } }];
+
+/** Эпизод за шпица идёт на втором этаже башни (клетка падает с крюка); отсюда его и возобновляют. */
+const CAGE_EPISODE: Step = { openPuzzle: 'P-CAGE', onSolved: CAGE_FREE };
 
 /** Часовня Мудрой улитки (`docs/QUESTS.md` §2, акты 1 и 5). */
 export const CHAPEL: LevelScript = {
@@ -21,7 +24,7 @@ export const CHAPEL: LevelScript = {
         chapel: {
             map: 'assets/maps/chapel.json',
             // Сохранение или перезагрузка посреди эпизода за шпица: клетка снова закрыта, коробки на старте (спека §5.3).
-            onEnter: [{ ifFlag: 'CHAPEL_CAGED', then: [{ ifFlag: 'CAGE_DONE', then: [], else: [{ openPuzzle: 'P-CAGE', onSolved: CAGE_FREE }] }], else: [] }],
+            onEnter: [{ ifFlag: 'CHAPEL_CAGED', then: [{ ifFlag: 'CAGE_DONE', then: [], else: [{ goto: { level: 'CHAPEL', screen: 'tower' } }] }], else: [] }],
             hotspots: [
                 {
                     hotspot: 'snail',
@@ -37,7 +40,7 @@ export const CHAPEL: LevelScript = {
                 { hotspot: 'snail', when: 'CAGE_DONE', onUse: [DEDUCE, { say: 'snail', key: 'chapel.snail.riddle.3' }] },
                 {
                     hotspot: 'snail', when: 'CHAPEL_CAGED',
-                    onUse: [{ openPuzzle: 'P-CAGE', onSolved: CAGE_FREE }],
+                    onUse: [{ goto: { level: 'CHAPEL', screen: 'tower' } }],
                 },
                 {
                     hotspot: 'snail', when: 'CHAPEL_BRIEFED',
@@ -47,8 +50,6 @@ export const CHAPEL: LevelScript = {
                         else: [{ say: 'snail', key: 'chapel.snail.riddle.1' }],
                     }],
                 },
-                { hotspot: 'cage', when: 'CAGE_DONE', onUse: [{ say: 'ksyusha', key: 'chapel.cage.after' }] },
-                { hotspot: 'cage', when: 'CHAPEL_CAGED', onUse: [{ openPuzzle: 'P-CAGE', onSolved: CAGE_FREE }] },
                 talker('tik'),
                 talker('tak'),
                 talker('pendulum'),
@@ -61,8 +62,13 @@ export const CHAPEL: LevelScript = {
         tower: {
             map: 'assets/maps/tower_mechanism.json',
             // После пещеры детали ставятся в механизм: полночь бьёт в башне, праздник — на площади.
-            onEnter: [{ ifFlag: 'CAVE_DONE', then: [{ ifFlag: 'MIDNIGHT', then: [], else: FINALE_CLOCK }], else: [] }],
+            onEnter: [
+                { ifFlag: 'CHAPEL_CAGED', then: [{ ifFlag: 'CAGE_DONE', then: [], else: [CAGE_EPISODE] }], else: [] },
+                { ifFlag: 'CAVE_DONE', then: [{ ifFlag: 'MIDNIGHT', then: [], else: FINALE_CLOCK }], else: [] },
+            ],
             hotspots: [
+                { hotspot: 'cage', when: 'CAGE_DONE', onUse: [{ say: 'ksyusha', key: 'chapel.cage.after' }] },
+                { hotspot: 'cage', when: 'CHAPEL_CAGED', onUse: [CAGE_EPISODE] },
                 { hotspot: 'mechanism', onUse: [{ say: 'ksyusha', key: 'tower.mechanism.empty' }] },
                 {
                     hotspot: 'cabinet', unless: 'NOTEBOOK_GOT',

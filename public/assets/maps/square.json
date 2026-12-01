@@ -38,6 +38,11 @@
       "type": "bool"
     },
     {
+      "name": "depthScale",
+      "value": "{\"stops\":[[620,0.35],[690,0.49],[800,1]],\"zone\":[[780,600],[940,600],[1100,730],[1100,800],[640,800],[640,730]]}",
+      "type": "string"
+    },
+    {
       "name": "backgroundAlt",
       "value": "bg_square_midnight",
       "type": "string"
@@ -765,6 +770,78 @@
           "y": 940,
           "width": 0,
           "height": 0
+        },
+        {
+          "id": 17,
+          "name": "spawn_from_tree",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 2020,
+          "y": 800,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 18,
+          "name": "spitz_from_tree",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1950,
+          "y": 840,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 19,
+          "name": "spawn_from_gate",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 3500,
+          "y": 790,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 20,
+          "name": "spitz_from_gate",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 3430,
+          "y": 830,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 21,
+          "name": "spawn_from_sleigh",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 900,
+          "y": 790,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 22,
+          "name": "spitz_from_sleigh",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 840,
+          "y": 830,
+          "width": 0,
+          "height": 0
         }
       ]
     },
@@ -779,7 +856,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 17,
+          "id": 23,
           "name": "sveta",
           "type": "",
           "rotation": 0,
@@ -823,7 +900,7 @@
           ]
         },
         {
-          "id": 18,
+          "id": 24,
           "name": "snowman",
           "type": "",
           "rotation": 0,
@@ -872,7 +949,7 @@
           ]
         },
         {
-          "id": 19,
+          "id": 25,
           "name": "snowman_cork",
           "type": "",
           "rotation": 0,
@@ -926,7 +1003,7 @@
           ]
         },
         {
-          "id": 20,
+          "id": 26,
           "name": "penguin",
           "type": "",
           "rotation": 0,
@@ -975,7 +1052,7 @@
           ]
         },
         {
-          "id": 21,
+          "id": 27,
           "name": "crow",
           "type": "",
           "rotation": 0,
@@ -1024,7 +1101,7 @@
           ]
         },
         {
-          "id": 22,
+          "id": 28,
           "name": "gate_closed",
           "type": "",
           "rotation": 0,
@@ -1058,7 +1135,7 @@
           ]
         },
         {
-          "id": 23,
+          "id": 29,
           "name": "gate_open",
           "type": "",
           "rotation": 0,
@@ -1092,7 +1169,7 @@
           ]
         },
         {
-          "id": 24,
+          "id": 30,
           "name": "tree_star",
           "type": "",
           "rotation": 0,
@@ -1134,5 +1211,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 25
+  "nextobjectid": 31
 }

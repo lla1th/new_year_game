@@ -8,9 +8,11 @@ import { isFrozen } from '../../src/game/systems/frozen';
 test('сани: ключ от саней открывает переулок и остаётся у Ксюши', async () => {
   const h = harness(SQUARE); await h.enter();
   h.state.addItem('ITEM_SLEIGH_KEY');
-  await h.click('to_factory');
+  await h.click('to_factory');                       // площадь → отдельный экран переулка с санями
+  expect(h.log).toContain('goto:SQUARE:sleigh');
+  await h.click('to_factory');                       // арка фабрики закрыта санями
   expect(h.log.some(l => l.startsWith('goto:FACTORY'))).toBe(false);
-  await h.use('to_factory', 'ITEM_SLEIGH_KEY');
+  await h.use('sleigh', 'ITEM_SLEIGH_KEY');
   expect(h.state.hasFlag('SLEIGH_MOVED')).toBe(true);
   expect(h.state.hasItem('ITEM_SLEIGH_KEY')).toBe(true);
   await h.click('to_factory');

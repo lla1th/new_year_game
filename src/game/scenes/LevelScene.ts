@@ -19,6 +19,7 @@ import { FROST_TINT, isFrozen } from '../systems/frozen';
 import { SpitzEpisode } from './SpitzEpisode';
 import { pickAmbient } from '../systems/ambient';
 import { routeStep } from '../systems/route';
+import { depthScaleAt } from '../systems/depthScale';
 import { followScrollX, zoomScrollX } from '../systems/camera';
 import { npcAnimKey, spritesForSpeaker } from '../systems/npcAnim';
 import { backgroundFor, isSpriteShown } from '../systems/spriteRules';
@@ -243,6 +244,8 @@ export class LevelScene extends Scene
     get currentLevel (): LevelScript | null { return this.script; }
 
     get currentScreenId (): string { return this.screenId; }
+    /** Экран, с которого пришли: точки `spawn_from_<экран>` и `spitz_from_<экран>` задают место появления. */
+    private arrivedFrom = '';
 
     /** Game state for level visuals and animations. */
     registryState (): typeof gameState { return gameState; }
@@ -329,13 +332,13 @@ export class LevelScene extends Scene
     createSpitzSprite (p: Vec2): GameObjects.Sprite
     {
         if (this.hasSpitzFrames) {
-            return this.add.sprite(p.x, p.y, 'spitz_idle', 0).setOrigin(0.5, SPITZ_ORIGIN_Y).play(SPITZ_IDLE);
+            return this.add.sprite(p.x, p.y, 'spitz_idle', 0).setOrigin(0.5, SPITZ_ORIGIN_Y).setScale(this.depthFactor(p)).play(SPITZ_IDLE);
         }
         const idle = `spitz_${this.charStyle()}_idle`;
         const texture = animOwner(idle)?.key ?? ensureTexture(this, idle, SPITZ_W, SPITZ_H, characterName('spitz'));
         const sprite = this.add.sprite(p.x, p.y, texture).setOrigin(0.5, 1);
         showVisual(sprite, idle);
-        sprite.setScale(this.spriteScale(idle));
+        sprite.setScale(this.depthFactor(p));
         return sprite;
     }
 
@@ -458,6 +461,7 @@ export class LevelScene extends Scene
             bus.emit('loading', { progress: 0 });
             if (manifest) await loadLevelAssets(this, script.levelId, manifest, undefined, p => bus.emit('loading', { progress: p }));
 
+            this.arrivedFrom = this.screenId;
             this.script = script;
             this.screenId = screenId;
             this.screen = screenScript;
@@ -786,7 +790,7 @@ export class LevelScene extends Scene
                 for (const pose of POSES) ensureTexture(this, this.ksyushaKey(up, pose), KSYUSHA_W, KSYUSHA_H, characterName('ksyusha'));
             }
         }
-        const spawn = this.map.points.spawn ?? this.nav.nearestWalkable({ x: GAME_WIDTH / 2, y: GAME_HEIGHT / 2 }) ?? { x: GAME_WIDTH / 2, y: GAME_HEIGHT / 2 };
+        const spawn = this.map.points[`spawn_from_${this.arrivedFrom}`] ?? this.map.points.spawn ?? this.nav.nearestWalkable({ x: GAME_WIDTH / 2, y: GAME_HEIGHT / 2 }) ?? { x: GAME_WIDTH / 2, y: GAME_HEIGHT / 2 };
         this.pos = { x: spawn.x, y: spawn.y };
         this.trail = [{ ...this.pos }];
         this.pose = 'idle';
@@ -811,7 +815,7 @@ export class LevelScene extends Scene
         this.outlineGfx = this.add.graphics().setDepth(OUTLINE_DEPTH);
         this.debugGfx = isDebug() ? this.add.graphics().setDepth(DEBUG_DEPTH) : null;
         if (gameState.hasFlag('HOME_SPITZ_FREED')) {
-            const sp = this.map.points.spitz_spawn ?? this.nav.nearestWalkable({ x: this.pos.x - SPITZ_FOLLOW_DIST, y: this.pos.y }) ?? this.pos;
+            const sp = this.map.points[`spitz_from_${this.arrivedFrom}`] ?? this.map.points.spitz_spawn ?? this.nav.nearestWalkable({ x: this.pos.x - SPITZ_FOLLOW_DIST, y: this.pos.y }) ?? this.pos;
             this.showSpitz(sp);
         }
         this.refreshVisuals();
@@ -1491,7 +1495,7 @@ export class LevelScene extends Scene
         if (!this.ksyusha) return;
         if (this.walk && this.pose === 'idle' && this.walkDirections.has(this.moveDir)) {
             this.ksyusha.anims.stop();
-            this.ksyusha.setScale(1).setOrigin(0.5, FULL_POSE_ORIGIN_Y);
+            this.ksyusha.setScale(this.depthFactor(this.pos)).setOrigin(0.5, FULL_POSE_ORIGIN_Y);
             this.syncWalkFrames(this.walk);
             return;
         }
@@ -1500,7 +1504,7 @@ export class LevelScene extends Scene
         if (this.hasWalkFrames && !this.walk && (this.pose !== 'idle' || this.restingThreeQuarter) && this.anims.exists(framedPose)) {
             this.restingThreeQuarter = true;
             showVisual(this.ksyusha, framedPose);
-            this.ksyusha.setScale(1).setOrigin(0.5, FULL_POSE_ORIGIN_Y).setFlipX(left);
+            this.ksyusha.setScale(this.depthFactor(this.pos)).setOrigin(0.5, FULL_POSE_ORIGIN_Y).setFlipX(left);
             return;
         }
         const up = this.facing === 'ur' || this.facing === 'ul';
@@ -1561,7 +1565,7 @@ export class LevelScene extends Scene
         const st = this.charStyle();
         const key = (moving ? firstAnimated(this, [`spitz_${st}_walk`]) : undefined) ?? `spitz_${st}_idle`;
         showVisual(sp, key);
-        sp.setScale(this.spriteScale(key));
+        sp.setScale(this.depthFactor(sp));
     }
 
     /** One art style for the whole game (texture keys `ksyusha_main_*`, `spitz_main_*`). */
@@ -1580,7 +1584,13 @@ export class LevelScene extends Scene
     /** One style, no pixel art: every sprite is drawn 1:1. */
     private spriteScale (_key: string): number
     {
-        return 1;
+        return this.depthFactor(this.pos);
+    }
+
+    /** Масштаб по глубине (`map.depthScale`): подошвы выше по экрану → фигурка меньше. */
+    private depthFactor (p: Vec2): number
+    {
+        return depthScaleAt(this.map?.depthScale, p);
     }
 
     private syncSprite (delta = 0)
@@ -1588,6 +1598,7 @@ export class LevelScene extends Scene
         const k = this.ksyusha;
         if (!k || this.tweens.isTweening(k)) return;
         k.setPosition(this.pos.x, this.pos.y + this.bob.y);
+        k.setScale(this.depthFactor(this.pos));
         k.setAngle(this.bob.angle);
         k.setDepth(this.pos.y);
         if (this.walk && this.pose === 'idle' && this.walkDirections.has(this.moveDir)) {
@@ -1687,7 +1698,7 @@ export class LevelScene extends Scene
     {
         const k = this.ksyusha;
         const kAlpha = Math.min(1, k.scaleX) * k.alpha;
-        this.ksyushaShadow.setPosition(this.pos.x, this.pos.y - 1).setDepth(this.pos.y - 0.5)
+        this.ksyushaShadow.setPosition(this.pos.x, this.pos.y - 1).setScale(this.depthFactor(this.pos)).setDepth(this.pos.y - 0.5)
             .setVisible(k.visible).setAlpha(SHADOW_ALPHA * kAlpha);
 
         const sp = this.spitz;
@@ -1753,7 +1764,7 @@ export class LevelScene extends Scene
         const y = sp.y + (target.y - sp.y) * step;
         this.spitzSpeed = motion.speed;
         this.spitzPhase += motion.pixels;
-        sp.setPosition(x, y).setDepth(y).setFlipX(flip);
+        sp.setPosition(x, y).setDepth(y).setFlipX(flip).setScale(this.depthFactor({ x, y }));
         this.applySpitzVisual(true);
     }
 

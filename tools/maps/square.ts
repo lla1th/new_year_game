@@ -3,12 +3,19 @@ import { rect, type MapSpec } from '../mapSpec.ts';
 /**
  * Центральная площадь — хаб (`docs/WORLD_MAP.md` §3 (3)). Панорама 3840×1080: `bg_square_t23.png`,
  * после полуночи — `bg_square_midnight_t23.png`, передний план `fg_square_t23.png`.
+ * Ёлка (со Светой), ворота и сани открываются отдельными экранами: `square_tree`, `square_gate`, `square_sleigh`.
+ * Возвращение с них — в точку `spawn_from_<экран>` (ту, откуда Ксюша ушла).
  * Опоры (ART_BIBLE T23, таблица «Площадь»): Снеговик (716, 867), Света у ёлки (2260, 816), Пингвин на лавке (2872, 698),
  * Ворона на фонаре (3010, 467), створки ворот (3549, 725), звезда (2017, 76). Все координаты — на всей панораме.
  */
 const spec: MapSpec = {
   levelId: 'SQUARE', background: 'bg_square', pixelArt: false, width: 3840, footsteps: 'snow', music: 'mus_town',
   backgroundIf: { flag: 'MIDNIGHT', key: 'bg_square_midnight' },
+  // Переулок к фабрике уходит вглубь: у входа в него Ксюша и шпиц 100%, в глубине 35% (таблица T23: 100% → 67% → 49% → 35%)
+  depthScale: {
+    stops: [[620, 0.35], [690, 0.49], [800, 1]],
+    zone: [{ x: 780, y: 600 }, { x: 940, y: 600 }, { x: 1100, y: 730 }, { x: 1100, y: 800 }, { x: 640, y: 800 }, { x: 640, y: 730 }],
+  },
   walkable: [
     rect(40, 730, 3760, 330),
     // переулок к фабрике (вглубь у витрины слева)
@@ -29,7 +36,12 @@ const spec: MapSpec = {
     { id: 'to_fair', shape: rect(3760, 700, 80, 300), approach: { x: 3720, y: 860 }, facing: 'ur', cursor: 'exit' },
     { id: 'gate', shape: rect(3390, 480, 260, 260), approach: { x: 3500, y: 790 }, facing: 'ur', cursor: 'exit' },
   ],
-  points: { spawn: { x: 300, y: 900 }, spitz_spawn: { x: 380, y: 940 } },
+  points: {
+    spawn: { x: 300, y: 900 }, spitz_spawn: { x: 380, y: 940 },
+    spawn_from_tree: { x: 2020, y: 800 }, spitz_from_tree: { x: 1950, y: 840 },
+    spawn_from_gate: { x: 3500, y: 790 }, spitz_from_gate: { x: 3430, y: 830 },
+    spawn_from_sleigh: { x: 900, y: 790 }, spitz_from_sleigh: { x: 840, y: 830 },
+  },
   sprites: [
     { name: 'sveta', texture: 'sveta_body', pos: { x: 2260, y: 816 }, depthY: 816, scale: 0.72, frozenUntil: 'SVETA_THAWED', flip: true, ambient: 'ambient.sveta' },
     { name: 'snowman', anim: 'snowman_sweep', ambient: 'ambient.snowman_sweep', canTurn: true, texture: 'snowman_body', pos: { x: 716, y: 867 }, depthY: 867, scale: 1.02, hideIf: 'FAIR_SNOWMAN_NOSE' },

@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { expectNoErrors, startNewGame, type Game } from './helpers';
+import { expectNoErrors, hotspotCenter, startNewGame, type Game } from './helpers';
 import { fire, lines, playCage } from './episode';
 
 /**
@@ -19,7 +19,8 @@ export async function playEndgame(game: Game) {
     await game.waitLevel('CHAPEL', 'chapel');
 
     // Клетка: Улитка → эпизод за шпица.
-    await game.click(1160, 770);
+    await game.click(...hotspotCenter('chapel', 'snail'));
+    await game.waitLevel('CHAPEL', 'tower');   // клетка падает на втором этаже башни
     for (let i = 0; i < 100 && !(await p.locator('[data-test=spitz-bar]').count()); i++) await lines(p, 300);
     await playCage(game);
     await p.waitForFunction(() => (window as unknown as { __levelScene: { registryState(): { flags: Record<string, boolean> } } }).__levelScene.registryState().flags.CAGE_DONE, null, { timeout: 60_000 });
@@ -43,17 +44,17 @@ export async function playEndgame(game: Game) {
     // Ворота (сцена с совой покрыта юнит-тестами) → лес: зов и три верные дороги.
     await fire(p, [{ setFlag: 'GATES_OPEN' }, { goto: { level: 'FOREST' } }]);
     await game.waitLevel('FOREST', 'path');
-    for (const [x, y] of [[1485, 510], [375, 540], [960, 210]] as const) {
-        await game.act(() => game.click(960, 540));   // позвать
-        await game.act(() => game.click(x, y));       // верная дорога
-        if (x !== 960) await game.waitLevel('FOREST', 'path');
+    for (const road of ['path_right', 'path_left', 'path_ahead'] as const) {
+        await game.act(() => game.click(...hotspotCenter('forest_path', 'call')));   // позвать
+        await game.act(() => game.click(...hotspotCenter('forest_path', road)));      // верная дорога
+        if (road !== 'path_ahead') await game.waitLevel('FOREST', 'path');
     }
     expect((await game.state())?.flags).toContain('CAVE_FOUND');
 
     // Пещера: взять Василису на руки → детали → башня (механизм) → полночь → праздник на площади.
-    await game.act(() => game.click(1850, 790));
+    await game.act(() => game.click(...hotspotCenter('forest_path', 'to_cave')));
     await game.waitLevel('CAVE');
-    await game.act(() => game.click(910, 790));
+    await game.act(() => game.click(...hotspotCenter('cave_inside', 'vasilisa')));
     await game.waitLevel('SQUARE');
     expect((await game.state())?.flags).toEqual(expect.arrayContaining(['CAVE_DONE', 'MIDNIGHT', 'MIDNIGHT_SQUARE']));
 

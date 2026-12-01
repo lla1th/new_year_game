@@ -54,7 +54,7 @@ export class SpitzEpisode {
                 const spr = s.getSprite(name);
                 if (spr?.visible) { spr.setVisible(false); this.hidden.push(spr); }
             }
-            const start = gridPoint(this.state.boxes.spitz.row, this.state.boxes.spitz.col);
+            const start = this.pos(this.state.boxes.spitz);
             s.showSpitz(start);
             this.layoutBoxes();
             this.offs.push(
@@ -100,7 +100,7 @@ export class SpitzEpisode {
         // пол: ближайшая клетка сетки
         let best: Cell | null = null, bestD = 90;
         for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) {
-            const p = gridPoint(r, c);
+            const p = this.pos({ row: r as Cell['row'], col: c });
             const d = Math.hypot(p.x - pt.x, p.y - pt.y);
             if (d < bestD) { bestD = d; best = { row: r as Cell['row'], col: c }; }
         }
@@ -219,7 +219,7 @@ export class SpitzEpisode {
             }
             case 'reset': {
                 this.layoutBoxes();
-                const s0 = gridPoint(after.boxes.spitz.row, after.boxes.spitz.col);
+                const s0 = this.pos(after.boxes.spitz);
                 if (sp) { sp.setPosition(s0.x, s0.y).setDepth(s0.y); }
                 break;
             }
@@ -235,7 +235,7 @@ export class SpitzEpisode {
         for (const name of ['tik_cage', 'tak_cage']) s.getSprite(name)?.setVisible(false);
         for (const spr of this.hidden) spr.setVisible(true);
         this.hidden = [];
-        s.placeKsyusha({ x: 560, y: 930 });
+        s.placeKsyusha(s.map.points.cage_exit ?? { x: 560, y: 930 });
         s.setKsyushaHidden(false);
         this.cleanup(true);
     }

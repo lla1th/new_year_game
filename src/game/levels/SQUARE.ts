@@ -1,6 +1,11 @@
 import type { LevelScript, Step } from '../script/types';
 import { COURIER, FINALE_SQUARE } from './finale';
 
+const TO_TREE: Step = { goto: { level: 'SQUARE', screen: 'tree' } };
+const TO_SLEIGH: Step = { goto: { level: 'SQUARE', screen: 'sleigh' } };
+const TO_GATE: Step = { goto: { level: 'SQUARE', screen: 'gate' } };
+const BACK: Step = { goto: { level: 'SQUARE', screen: 'square' } };
+
 const SVETA_STORY: Step = { say: 'sveta', key: 'square.sveta.story' };
 
 /** Сова-бабушка спит: лай шпица будит её, «В лес идите и орите!» — ворота открыты (`docs/QUESTS.md` 5.6). */
@@ -44,6 +49,24 @@ export const SQUARE: LevelScript = {
                     },
                 },
                 { hotspot: 'snowman', onUse: [{ say: 'snowman', key: 'square.snowman.proud' }] },
+                // Света у ёлки, ворота и сани — на отдельных экранах подхода (ART_BIBLE T23, «Площадь как развилка»)
+                { hotspot: 'sveta', onUse: [TO_TREE], onInspect: [TO_TREE], onItem: { ITEM_STAR: [TO_TREE] } },
+                { hotspot: 'tree', when: 'MIDNIGHT', unless: 'GAME_COMPLETED', onUse: COURIER, onInspect: [{ say: 'ksyusha', key: 'square.tree.lit' }] },
+                { hotspot: 'tree', onUse: [TO_TREE], onInspect: [TO_TREE] },
+                { hotspot: 'penguin', onUse: [{ openTalk: 'penguin' }] },
+                { hotspot: 'crow', onUse: [{ say: 'crow', key: 'square.crow.talk' }] },
+                { hotspot: 'to_home', onUse: [{ goto: { level: 'HOME', screen: 'street' } }] },
+                { hotspot: 'to_chapel', onUse: [{ goto: { level: 'CHAPEL' } }] },
+                { hotspot: 'to_fair', onUse: [{ goto: { level: 'FAIR' } }] },
+                { hotspot: 'to_factory', when: 'SLEIGH_MOVED', onUse: [{ goto: { level: 'FACTORY' } }] },
+                { hotspot: 'to_factory', onUse: [TO_SLEIGH], onItem: { ITEM_SLEIGH_KEY: [TO_SLEIGH] } },
+                { hotspot: 'gate', onUse: [TO_GATE], onInspect: [TO_GATE] },
+            ],
+        },
+        // Под ёлкой: замёрзшая Света на стремянке (ART_BIBLE T23, «Под ёлкой»).
+        tree: {
+            map: 'assets/maps/square_tree.json',
+            hotspots: [
                 {
                     hotspot: 'sveta', unless: 'SVETA_THAWED',
                     onInspect: [{ say: 'ksyusha', key: 'square.sveta.frozen' }],
@@ -57,22 +80,36 @@ export const SQUARE: LevelScript = {
                     },
                 },
                 { hotspot: 'sveta', onUse: [SVETA_STORY], onInspect: [SVETA_STORY] },
-                { hotspot: 'tree', when: 'MIDNIGHT', unless: 'GAME_COMPLETED', onUse: COURIER, onInspect: [{ say: 'ksyusha', key: 'square.tree.lit' }] },
                 { hotspot: 'tree', when: 'SQUARE_STAR_LIT', onInspect: [{ say: 'ksyusha', key: 'square.tree.lit' }] },
-                { hotspot: 'penguin', onUse: [{ openTalk: 'penguin' }] },
-                { hotspot: 'crow', onUse: [{ say: 'crow', key: 'square.crow.talk' }] },
-                { hotspot: 'to_home', onUse: [{ goto: { level: 'HOME', screen: 'street' } }] },
-                { hotspot: 'to_chapel', onUse: [{ goto: { level: 'CHAPEL' } }] },
-                { hotspot: 'to_fair', onUse: [{ goto: { level: 'FAIR' } }] },
-                { hotspot: 'to_factory', when: 'SLEIGH_MOVED', onUse: [{ goto: { level: 'FACTORY' } }] },
+                { hotspot: 'tree', onInspect: [{ say: 'ksyusha', key: 'square.tree.inspect' }], onUse: [{ say: 'ksyusha', key: 'square.tree.inspect' }] },
+                { hotspot: 'to_square', onUse: [BACK] },
+            ],
+        },
+        // Городские ворота: Сова-бабушка на левом столбе (ART_BIBLE T23, «Отдельный экран Ворота»).
+        gate: {
+            map: 'assets/maps/square_gate.json',
+            hotspots: [
+                { hotspot: 'gate', when: 'GATES_OPEN', onUse: [{ goto: { level: 'FOREST' } }] },
+                { hotspot: 'gate', when: 'DEDUCED', onUse: [{ ifFlag: 'SQUARE_STAR_LIT', then: GATE_SCENE, else: [{ say: 'ksyusha', key: 'square.gate.need_star' }] }] },
+                { hotspot: 'gate', onUse: [{ say: 'ksyusha', key: 'square.gate.locked' }], onInspect: [{ say: 'ksyusha', key: 'square.gate.inspect' }] },
+                { hotspot: 'owl', when: 'GATES_OPEN', onUse: [{ goto: { level: 'FOREST' } }] },
+                { hotspot: 'owl', onUse: [{ ifFlag: 'SQUARE_STAR_LIT', then: GATE_SCENE, else: [{ say: 'ksyusha', key: 'square.gate.need_star' }] }] },
+                { hotspot: 'to_square', onUse: [BACK] },
+            ],
+        },
+        // Переулок с санями: ключ Ники сдвигает сани в карман справа (ART_BIBLE T23, «Переулок с санями»).
+        sleigh: {
+            map: 'assets/maps/square_sleigh.json',
+            hotspots: [
+                { hotspot: 'sleigh', when: 'SLEIGH_MOVED', onUse: [{ say: 'ksyusha', key: 'square.sleigh.moved' }] },
                 {
-                    hotspot: 'to_factory',
+                    hotspot: 'sleigh',
                     onUse: [{ say: 'ksyusha', key: 'square.to_factory.locked' }],
                     onItem: { ITEM_SLEIGH_KEY: [{ sfx: 'sfx_ice_slide' }, { setFlag: 'SLEIGH_MOVED' }, { say: 'ksyusha', key: 'square.sleigh.moved' }, { checkpoint: true }] },
                 },
-                { hotspot: 'gate', when: 'GATES_OPEN', onUse: [{ goto: { level: 'FOREST' } }] },
-                { hotspot: 'gate', when: 'DEDUCED', onUse: [{ ifFlag: 'SQUARE_STAR_LIT', then: GATE_SCENE, else: [{ say: 'ksyusha', key: 'square.gate.need_star' }] }] },
-                { hotspot: 'gate', onUse: [{ say: 'ksyusha', key: 'square.gate.locked' }] },
+                { hotspot: 'to_factory', when: 'SLEIGH_MOVED', onUse: [{ goto: { level: 'FACTORY' } }] },
+                { hotspot: 'to_factory', onUse: [{ say: 'ksyusha', key: 'square.to_factory.locked' }] },
+                { hotspot: 'to_square', onUse: [BACK] },
             ],
         },
     },

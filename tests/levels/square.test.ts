@@ -28,6 +28,8 @@ test('звезда оттаивает Свету, зажигается на ёл
   expect(visible()).toBe(false);
 
   h.state.addItem('ITEM_STAR');
+  await h.click('sveta');                      // на площади Света ведёт на экран под ёлкой
+  expect(h.screen).toBe('tree');
   await h.use('sveta', 'ITEM_STAR');
   expect(h.state.hasItem('ITEM_STAR')).toBe(false);
   expect(h.state.hasFlag('SVETA_THAWED')).toBe(true);

@@ -1,0 +1,467 @@
+{
+  "compressionlevel": -1,
+  "height": 135,
+  "width": 240,
+  "tilewidth": 8,
+  "tileheight": 8,
+  "infinite": false,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.11.2",
+  "tilesets": [],
+  "properties": [
+    {
+      "name": "background",
+      "value": "bg_square_sleigh",
+      "type": "string"
+    },
+    {
+      "name": "footsteps",
+      "value": "snow",
+      "type": "string"
+    },
+    {
+      "name": "levelId",
+      "value": "SQUARE",
+      "type": "string"
+    },
+    {
+      "name": "music",
+      "value": "mus_town",
+      "type": "string"
+    },
+    {
+      "name": "pixelArt",
+      "value": false,
+      "type": "bool"
+    },
+    {
+      "name": "depthScale",
+      "value": "{\"stops\":[[560,0.4],[760,0.7],[917,0.96]]}",
+      "type": "string"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "walkable",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 4,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 100,
+          "y": 1060,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": -160
+            },
+            {
+              "x": 550,
+              "y": -280
+            },
+            {
+              "x": 900,
+              "y": -460
+            },
+            {
+              "x": 1200,
+              "y": -500
+            },
+            {
+              "x": 1400,
+              "y": -360
+            },
+            {
+              "x": 1700,
+              "y": -260
+            },
+            {
+              "x": 1780,
+              "y": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "blockers",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": []
+    },
+    {
+      "id": 3,
+      "name": "hotspots",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 1,
+          "name": "sleigh",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 735,
+          "y": 560,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 530,
+              "y": 0
+            },
+            {
+              "x": 530,
+              "y": 360
+            },
+            {
+              "x": 0,
+              "y": 360
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 640,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 917,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "hand",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "to_factory",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1170,
+          "y": 330,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 250,
+              "y": 0
+            },
+            {
+              "x": 250,
+              "y": 220
+            },
+            {
+              "x": 0,
+              "y": 220
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1250,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 590,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "exit",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "to_square",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 0,
+          "y": 600,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 180,
+              "y": 0
+            },
+            {
+              "x": 180,
+              "y": 460
+            },
+            {
+              "x": 0,
+              "y": 460
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 220,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 940,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "exit",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "points",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 5,
+          "name": "spawn",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 330,
+          "y": 960,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 6,
+          "name": "spitz_spawn",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 590,
+          "y": 917,
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "sprites",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 7,
+          "name": "sleigh_back",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 997,
+          "y": 913,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 905,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_nika_sleigh_back",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.67
+            },
+            {
+              "name": "hideIf",
+              "value": "SLEIGH_MOVED",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "sleigh_front",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 997,
+          "y": 913,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 915,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_nika_sleigh_front",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.67
+            },
+            {
+              "name": "hideIf",
+              "value": "SLEIGH_MOVED",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "sleigh_parked_back",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1546,
+          "y": 767,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 760,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_nika_sleigh_back",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.59
+            },
+            {
+              "name": "showIf",
+              "value": "SLEIGH_MOVED",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "sleigh_parked_front",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1546,
+          "y": 767,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 770,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_nika_sleigh_front",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.59
+            },
+            {
+              "name": "showIf",
+              "value": "SLEIGH_MOVED",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "nextlayerid": 6,
+  "nextobjectid": 11
+}

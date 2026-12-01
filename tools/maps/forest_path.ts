@@ -7,6 +7,7 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  */
 const spec: MapSpec = {
   levelId: 'FOREST', background: 'bg_forest', pixelArt: false, footsteps: 'snow', music: 'mus_mystery',
+  depthScale: { stops: [[0, 0.96]] },   // Ксюша и шпиц 96% (таблица T23)
   walkable: [
     rect(100, 890, 1720, 170), rect(60, 740, 200, 160),
     [{ x: 380, y: 680 }, { x: 540, y: 680 }, { x: 640, y: 900 }, { x: 260, y: 900 }],

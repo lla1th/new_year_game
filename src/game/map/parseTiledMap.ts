@@ -1,5 +1,6 @@
 import { FLAG_IDS, type CursorKind, type Facing, type FlagId, type SpeakerId } from '../data/types';
 import type { Polygon, Vec2 } from '../nav/geometry';
+import { parseDepthScale, type DepthScale } from '../systems/depthScale';
 
 export interface HotspotDef {
     id: string; shape: Polygon; approach: Vec2; facing: Facing; cursor: CursorKind;
@@ -19,6 +20,8 @@ export interface LevelMap {
     points: Record<string, Vec2>; sprites: SpriteDef[];
     /** Второй фон экрана после флага (ярмарка со светом). */
     backgroundIf?: { flag: FlagId; key: string };
+    /** Масштаб Ксюши и шпица по глубине (подошвы Y → масштаб); без таблицы — 100%. */
+    depthScale?: DepthScale;
 }
 
 interface TiledProperty { name: string; type?: string; value: unknown }
@@ -207,5 +210,7 @@ export function parseTiledMap(json: unknown): LevelMap {
     const widthPx = typeof widthTiles === 'number' && widthTiles > 0 ? widthTiles * 8 : 1920;
     const map: LevelMap = { levelId, background, pixelArt, widthPx, footsteps, music, walkable, blockers, hotspots, points, sprites };
     if (typeof altKey === 'string' && altKey && altIf) map.backgroundIf = { flag: altIf, key: altKey };
+    const depth = parseDepthScale(mp.get('depthScale'));
+    if (depth) map.depthScale = depth;
     return map;
 }

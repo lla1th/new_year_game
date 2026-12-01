@@ -7,6 +7,7 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  */
 const spec: MapSpec = {
   levelId: 'FACTORY', background: 'bg_factory_storage', pixelArt: false, footsteps: 'floor', music: 'mus_town',
+  depthScale: { stops: [[0, 0.96]] },   // Ксюша и шпиц 96% (таблица T23)
   walkable: [rect(150, 800, 1660, 260)],
   hotspots: [
     { id: 'freezer', shape: rect(440, 220, 330, 520), approach: { x: 585, y: 830 }, facing: 'ul', cursor: 'eye' },

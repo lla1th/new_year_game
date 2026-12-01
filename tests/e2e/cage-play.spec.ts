@@ -1,8 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { expectNoErrors, openGame } from './helpers';
-import { gridPoint } from '../../src/puzzles/logic/cage';
 import { clickOffsetFor } from '../../src/game/scenes/SpitzEpisode';
-import { playCage, toCage } from './episode';
+import { playCage, toCage, towerCell } from './episode';
 
 test('эпизод за шпица: нюх, лесенка из коробок, лай наверху, стопор — Ксюша свободна', async ({ page }) => {
     test.setTimeout(420_000);
@@ -18,7 +17,7 @@ test('перезагрузка посреди эпизода: снова упр�
     test.setTimeout(300_000);
     const game = await openGame(page);
     await toCage(game);
-    const start = gridPoint(1, 2);
+    const start = towerCell(1, 2);
     const off = clickOffsetFor('back');
     await game.click(start.x + off.x, start.y + off.y);   // сдвинули среднюю коробку
     await page.waitForTimeout(1500);

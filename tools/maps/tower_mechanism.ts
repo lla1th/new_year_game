@@ -1,20 +1,50 @@
 import { rect, type MapSpec } from '../mapSpec.ts';
 
+/** Клетка пола башни для эпизода за шпица: 4 ряда × 6 колонок; колонка 5 — под клеткой (X=648), колонка 0 — у шкафчика. */
+const cell = (row: number, col: number) => ({ x: 648 + 115 * (5 - col), y: 850 + 65 * row });
+const gridPoints = Object.fromEntries(
+  [0, 1, 2, 3].flatMap(r => [0, 1, 2, 3, 4, 5].map(c => [`box_r${r}_c${c}`, cell(r, c)])),
+);
+const start = (row: number, col: number) => cell(row, col);
+const CAGED = { showIf: 'CHAPEL_CAGED', hideIf: 'CAGE_DONE' } as const;
+
 /**
- * Второй этаж Часовой башни (`docs/superpowers/specs/2026-11-30-v2-mechanics-staging-design.md` §4.1).
- * Фон `bg_tower_mechanism_t23.png`. Опоры (ART_BIBLE T23): нижняя ступень лестницы (196, 819), щель (782, 786),
- * ручка шкафчика (1740, 594), ось крюка X=648, пол Y≈932; полка Совы справа (1570, 624).
+ * Второй этаж Часовой башни (`docs/superpowers/specs/2026-11-30-v2-mechanics-staging-design.md` §4.1) и эпизод за шпица.
+ * Фон `bg_tower_mechanism_t23.png`. Опоры (ART_BIBLE T23): нижняя ступень лестницы (196, 819), щель (782, 786), ручка шкафчика (1740, 594);
+ * ось крюка и клетки X=648, пол Y≈932; клетка до падения: верх на подвесе Y=160, после — верхний левый угол (487, 453), 78%;
+ * Ксюша внутри — подошвы (650, 875); Сова-бабушка на правой полке (1570, 624), 82%.
+ * Всё в башне рисуется в масштабе 82% (`depthScale`).
  */
 const spec: MapSpec = {
   levelId: 'CHAPEL', background: 'bg_tower_mechanism', pixelArt: false, footsteps: 'floor', music: 'mus_town',
+  depthScale: { stops: [[0, 0.82]] },
   walkable: [rect(100, 870, 1700, 190), rect(140, 800, 220, 80)],
   hotspots: [
     { id: 'mechanism', shape: rect(900, 70, 680, 520), approach: { x: 1200, y: 900 }, facing: 'ur', cursor: 'eye' },
     { id: 'cabinet', shape: rect(1620, 380, 260, 440), approach: { x: 1700, y: 930 }, facing: 'ur', cursor: 'gear' },
     { id: 'gap', shape: rect(720, 730, 130, 110), approach: { x: 790, y: 900 }, facing: 'ur', cursor: 'eye' },
     { id: 'to_chapel', shape: rect(40, 380, 300, 440), approach: { x: 240, y: 880 }, facing: 'ul', cursor: 'exit' },
+    // клетка и стопор — для эпизода за шпица (центр стопора выше области клетки, чтобы они не перекрывались)
+    { id: 'cage', shape: rect(487, 500, 230, 438), approach: { x: 900, y: 935 }, facing: 'ul', cursor: 'eye' },
+    { id: 'stopper', shape: rect(600, 425, 100, 70), approach: { x: 900, y: 935 }, facing: 'ul', cursor: 'hand', enabledIf: 'CHAPEL_CAGED' },
   ],
-  points: { spawn: { x: 320, y: 920 }, spitz_spawn: { x: 400, y: 960 } },
-  sprites: [],
+  points: { spawn: { x: 320, y: 920 }, spitz_spawn: { x: 400, y: 960 }, cage_exit: { x: 880, y: 935 }, ...gridPoints },
+  sprites: [
+    // до падения клетка висит на крюке (верх Y=160, высота 485 при 78%), после освобождения — открытая на полу
+    { name: 'cage_hung', texture: 'prop_tower_cage_closed', pos: { x: 648, y: 645 }, depthY: 645, scale: 0.78, hideIf: 'CHAPEL_CAGED' },
+    { name: 'cage_open', texture: 'prop_golden_cage_open', pos: { x: 648, y: 938 }, depthY: 938, scale: 0.55, showIf: 'CAGE_DONE' },
+    // эпизод за шпица: дальние прутья → Ксюша внутри → ближние прутья; Тик и Так на крыше, стопор в петле, три коробки
+    { name: 'cage_back', texture: 'prop_tower_cage_back', pos: { x: 648, y: 938 }, depthY: 500, scale: 0.78, ...CAGED },
+    { name: 'ksyusha_caged', anim: 'ksyusha_caged', texture: 'ksyusha_caged', pos: { x: 650, y: 875 }, depthY: 880, scale: 0.82, speaker: 'ksyusha', ...CAGED },
+    { name: 'cage_front', texture: 'prop_tower_cage_front', pos: { x: 648, y: 938 }, depthY: 890, scale: 0.78, ...CAGED },
+    { name: 'tik_cage', anim: 'tik_shelf', ambient: 'ambient.tik_shelf', texture: 'tik', pos: { x: 585, y: 458 }, depthY: 940, speaker: 'tik', ...CAGED },
+    { name: 'tak_cage', anim: 'tak_shelf', ambient: 'ambient.tak_shelf', texture: 'tak', pos: { x: 705, y: 458 }, depthY: 940, speaker: 'tak', ...CAGED },
+    { name: 'stopper', texture: 'prop_stopper', pos: { x: 648, y: 470 }, depthY: 941, ...CAGED },
+    { name: 'box_l', texture: 'prop_box_l', pos: start(1, 1), depthY: start(1, 1).y, ...CAGED },
+    { name: 'box_m', texture: 'prop_box_m', pos: start(1, 2), depthY: start(1, 2).y, ...CAGED },
+    { name: 'box_s', texture: 'prop_box_s', pos: start(1, 3), depthY: start(1, 3).y, ...CAGED },
+    // Сова-бабушка вяжет на правой полке
+    { name: 'owl', anim: 'owl_knit', ambient: 'ambient.owl_knit', texture: 'owl_body', pos: { x: 1570, y: 624 }, depthY: 624, scale: 0.82 },
+  ],
 };
 export default { file: 'tower_mechanism', spec };

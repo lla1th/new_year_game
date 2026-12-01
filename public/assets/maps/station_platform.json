@@ -50,7 +50,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 7,
+          "id": 8,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -79,7 +79,7 @@
           ]
         },
         {
-          "id": 8,
+          "id": 9,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -108,7 +108,7 @@
           ]
         },
         {
-          "id": 9,
+          "id": 10,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -416,6 +416,57 @@
         },
         {
           "id": 6,
+          "name": "crow",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1570,
+          "y": 380,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 130,
+              "y": 0
+            },
+            {
+              "x": 130,
+              "y": 170
+            },
+            {
+              "x": 0,
+              "y": 170
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1640,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 900,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 7,
           "name": "to_factory",
           "type": "",
           "rotation": 0,
@@ -478,7 +529,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 10,
+          "id": 11,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -490,7 +541,7 @@
           "height": 0
         },
         {
-          "id": 11,
+          "id": 12,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -514,7 +565,51 @@
       "y": 0,
       "objects": [
         {
-          "id": 12,
+          "id": 13,
+          "name": "crow",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1637,
+          "y": 551,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 551,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "crow_body",
+              "type": "string"
+            },
+            {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.8
+            },
+            {
+              "name": "anim",
+              "value": "crow",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.crow_station",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 14,
           "name": "bin",
           "type": "",
           "rotation": 0,
@@ -543,7 +638,7 @@
           ]
         },
         {
-          "id": 13,
+          "id": 15,
           "name": "walrus",
           "type": "",
           "rotation": 0,
@@ -585,5 +680,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 14
+  "nextobjectid": 16
 }

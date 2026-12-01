@@ -18,6 +18,8 @@ test('клетка: Улитка запирает Ксюшу только пос
   for (const c of MAIN) h.state.addClue(c);
   await h.click('snail');
   expect(h.log).toContain('dialog:chapel_cage_intro');
+  expect(h.log).toContain('goto:CHAPEL:tower');   // клетка падает на втором этаже башни
+  await h.enter('tower');
   expect(h.log).toContain('puzzle:P-CAGE');
   expect(h.state.hasClue('CLUE_CAGE')).toBe(true);
   expect(h.state.hasFlag('CAGE_DONE')).toBe(true);
@@ -30,8 +32,11 @@ test('клетка закрыта недорешённой: можно верн�
   h.state.setFlag('CHAPEL_BRIEFED'); h.state.setFlag('EXPRESS_SOLVED'); h.state.setFlag('SVETA_THAWED'); await h.enter();
   await h.click('snail');
   expect(h.state.hasFlag('CHAPEL_CAGED')).toBe(true);
+  await h.enter('tower');          // эпизод за шпица идёт в башне
   await h.click('cage');
-  await h.click('snail');
+  h.setScreen('chapel');
+  await h.click('snail');          // Улитка отправляет обратно в башню, без повторной сцены
+  await h.enter('tower');
   expect(h.log.filter(l => l === 'dialog:chapel_cage_intro')).toHaveLength(1);
   expect(h.log.filter(l => l === 'puzzle:P-CAGE')).toHaveLength(3);
   expect(h.state.hasFlag('CAGE_DONE')).toBe(false);
@@ -119,10 +124,12 @@ for (const [name, lvl] of [['CHAPEL', CHAPEL], ['SQUARE', SQUARE], ['FOREST', FO
 test('вход в Часовню с CHAPEL_CAGED без CAGE_DONE возобновляет эпизод за шпица', async () => {
   const h = harness(CHAPEL); h.state.setFlag('CHAPEL_BRIEFED'); h.state.setFlag('CHAPEL_CAGED');
   await h.enter();
+  expect(h.log).toContain('goto:CHAPEL:tower');   // из Часовни возвращает в башню
+  await h.enter('tower');
   expect(h.log).toContain('puzzle:P-CAGE');
   expect(h.state.hasFlag('CAGE_DONE')).toBe(true);
   const g = harness(CHAPEL); g.state.setFlag('CHAPEL_CAGED'); g.state.setFlag('CAGE_DONE');
-  await g.enter();
+  await g.enter('tower');
   expect(g.log).not.toContain('puzzle:P-CAGE');
 });
 

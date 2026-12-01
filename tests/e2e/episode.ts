@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
-import { startNewGame, type Game } from './helpers';
-import { BOXES_START, gridPoint, push, solvePushes, type BoxesState } from '../../src/puzzles/logic/cage';
+import { hotspotCenter, mapPoint, startNewGame, type Game } from './helpers';
+import { BOXES_START, push, solvePushes, type BoxesState } from '../../src/puzzles/logic/cage';
 import { clickOffsetFor } from '../../src/game/scenes/SpitzEpisode';
 
 export const fire = (p: Page, steps: unknown[]) => p.evaluate(s => { void (window as unknown as { __levelScene: { runScript(s: unknown[]): Promise<void> } }).__levelScene.runScript(s); }, steps);
@@ -41,31 +41,35 @@ export async function toCage(game: Game) {
         { goto: { level: 'CHAPEL' } },
     ]);
     await game.waitLevel('CHAPEL', 'chapel');
-    await game.click(1160, 770);                       // Улитка → клетка
+    await game.click(...hotspotCenter('chapel', 'snail'));      // Улитка → клетка падает в башне
+    await game.waitLevel('CHAPEL', 'tower');
     for (let i = 0; i < 100 && !(await game.p.locator('[data-test=spitz-bar]').count()); i++) await lines(game.p, 300);
     await game.p.locator('[data-test=spitz-bar]').waitFor({ timeout: 30_000 });
 }
 
 
 /** Проходит эпизод за шпица мышью до освобождения Ксюши. */
+/** Клетка пола башни, где идёт эпизод (точки `box_r<ряд>_c<колонка>` карты tower_mechanism). */
+export const towerCell = (row: number, col: number) => mapPoint('tower_mechanism', `box_r${row}_c${col}`);
+
 export async function playCage(game: Game) {
     const { p } = game;
-    await game.click(400, 740);                        // клетка → нюх
+    await game.click(...hotspotCenter('tower_mechanism', 'cage'));   // клетка → нюх
     await turnDone(p);
     let state: BoxesState = BOXES_START;
     for (const m of solvePushes(BOXES_START)) {
-        const c = gridPoint(state.boxes[m.box].row, state.boxes[m.box].col);
+        const c = towerCell(state.boxes[m.box].row, state.boxes[m.box].col);
         const off = clickOffsetFor(m.dir);
         await game.click(c.x + off.x, c.y + off.y);
         await p.waitForTimeout(100);
         await turnDone(p);
         state = push(state, m.box, m.dir);
     }
-    const top = gridPoint(0, 5);
+    const top = towerCell(0, 5);
     await game.click(top.x, top.y);                    // клик по лесенке — залезть
     await turnDone(p);
     await p.locator('[data-test=spitz-bark]').click();   // «Гав!» наверху, в глаза
     await turnDone(p);
-    await game.click(400, 535);                        // стопор
+    await game.click(...hotspotCenter('tower_mechanism', 'stopper'));   // стопор
     await turnDone(p);
 }
