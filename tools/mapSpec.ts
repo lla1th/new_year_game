@@ -103,6 +103,7 @@ export function buildTiledMap(spec: MapSpec): Record<string, unknown> {
           ...(s.scale ? [{ name: 'scale', type: 'float', value: s.scale }] : []),
           ...(s.showIf ? [prop('showIf', s.showIf)] : []),
           ...(s.hideIf ? [prop('hideIf', s.hideIf)] : []),
+          ...(s.hideIfItem ? [prop('hideIfItem', s.hideIfItem)] : []),
           ...(s.anim ? [prop('anim', s.anim)] : []),
           ...(s.speaker ? [prop('speaker', s.speaker)] : []),
           ...(s.canTurn ? [prop('canTurn', true)] : []),

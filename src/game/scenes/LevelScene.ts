@@ -125,7 +125,7 @@ const OUTLINE_DEPTH = 900_000;
 const ZOOM_MS = 500;
 const FADE_MS = 400;
 const THAW_MS = 600;
-const FOREGROUND_DEPTH = 100_000;   // above every character (depth = y ≤ 1080), below outlines and captions
+const FOREGROUND_DEPTH = 100_000;
 const ZOOM_LEVEL = 1.6;
 const CAPTION_DEPTH = 950_000;
 const DEBUG_DEPTH = 1_000_000;
@@ -384,7 +384,8 @@ export class LevelScene extends Scene
             this.spitzShadow = createContactShadow(this, this.lighting.shadow);
             this.spitzMoving = false;
         }
-        this.spitz.setVisible(true).setPosition(p.x, p.y).setDepth(p.y);
+        const depth = gameState.hasFlag('HOME_SPITZ_FREED') ? this.companionDepth(p.y) : p.y;
+        this.spitz.setVisible(true).setPosition(p.x, p.y).setDepth(depth);
         this.spitzSpeed = 0;
         this.spitzPhase = SPITZ_STEP_PX / 2;
         this.trail = [{ x: p.x, y: p.y }, { ...this.pos }];
@@ -576,12 +577,13 @@ export class LevelScene extends Scene
         }
     }
 
-    /** Map sprites with showIf / hideIf appear and disappear with their flags (puppets follow their anchor). */
+    /** Map sprites follow quest flags and inventory changes. */
     private applySpriteRules (): void
     {
         for (const def of this.map?.sprites ?? []) {
-            if (!def.showIf && !def.hideIf) continue;
-            this.sprites.get(def.name)?.setVisible(isSpriteShown(def, f => gameState.hasFlag(f)));
+            if (!def.showIf && !def.hideIf && !def.hideIfItem) continue;
+            const pickedUp = def.hideIfItem !== undefined && gameState.hasItem(def.hideIfItem);
+            this.sprites.get(def.name)?.setVisible(!pickedUp && isSpriteShown(def, f => gameState.hasFlag(f)));
         }
     }
 
@@ -761,6 +763,13 @@ export class LevelScene extends Scene
 
     // --- building -----------------------------------------------------------
 
+    private hasForeground = false;
+
+    private companionDepth (y: number): number
+    {
+        return this.hasForeground ? FOREGROUND_DEPTH + 1 + y : y;
+    }
+
     private buildScene (bgKey: string)
     {
         const bgMissing = !this.textures.exists(bgKey);
@@ -769,9 +778,10 @@ export class LevelScene extends Scene
         const startKey = this.textures.exists(shownBg) ? shownBg : bgKey;
         this.bgImage = this.add.image(0, 0, startKey).setOrigin(0, 0).setDepth(-1).setDisplaySize(this.map.widthPx, GAME_HEIGHT);
         if (bgMissing) this.drawPlaceholderObjects();
-        // Foreground layer (ART_BIBLE §4.1): `bg_x` → `fg_x`, drawn above the characters, only when the picture exists.
+        // Foreground layer (ART_BIBLE §4.1): `bg_x` → `fg_x`, drawn above the scene sprites, only when the picture exists.
         const fgKey = bgKey.replace(/^bg_/, 'fg_');
-        if (fgKey !== bgKey && this.textures.exists(fgKey) && !isPlaceholder(fgKey)) {
+        this.hasForeground = fgKey !== bgKey && this.textures.exists(fgKey) && !isPlaceholder(fgKey);
+        if (this.hasForeground) {
             this.add.image(0, 0, fgKey).setOrigin(0, 0).setDepth(FOREGROUND_DEPTH).setDisplaySize(this.map.widthPx, GAME_HEIGHT);
         }
         this.lighting = characterLighting(this.map);
@@ -1614,7 +1624,7 @@ export class LevelScene extends Scene
         k.setPosition(this.pos.x, this.pos.y + this.bob.y);
         k.setScale(this.depthFactor(this.pos));
         k.setAngle(this.bob.angle);
-        k.setDepth(this.pos.y);
+        k.setDepth(this.companionDepth(this.pos.y));
         if (this.walk && this.pose === 'idle' && this.walkDirections.has(this.moveDir)) {
             this.syncWalkFrames(this.walk);
         } else if (this.hasWalkFrames) {
@@ -1712,7 +1722,7 @@ export class LevelScene extends Scene
     {
         const opacity = this.lighting.opacity;
         const k = this.ksyusha;
-        this.ksyushaShadow.setPosition(this.pos.x, this.pos.y).setDepth(this.pos.y - 0.5)
+        this.ksyushaShadow.setPosition(this.pos.x, this.pos.y).setDepth(this.companionDepth(this.pos.y) - 0.5)
             .setDisplaySize(92 * k.scaleX, 26 * k.scaleY).setVisible(k.visible).setAlpha(opacity * k.alpha);
 
         for (const [sprite, shadow] of this.npcShadows) {
@@ -1728,10 +1738,11 @@ export class LevelScene extends Scene
         const sp = this.spitz;
         if (!sp || !this.spitzShadow) return;
         // While he jumps out from under the sofa, his shadow stays on the floor.
-        const ground = gameState.hasFlag('HOME_SPITZ_FREED') ? sp : this.trail[0];
+        const freed = gameState.hasFlag('HOME_SPITZ_FREED');
+        const ground = freed ? sp : this.trail[0];
         const spread = 1 - Math.min(0.4, Math.max(0, ground.y - sp.y) / 200);
         const scale = this.depthFactor(ground) * spread;
-        this.spitzShadow.setPosition(ground.x, ground.y).setDepth(ground.y - 0.5)
+        this.spitzShadow.setPosition(ground.x, ground.y).setDepth((freed ? this.companionDepth(ground.y) : ground.y) - 0.5)
             .setDisplaySize(102 * scale, 29 * scale).setVisible(sp.visible).setAlpha(opacity * spread * sp.alpha);
     }
 
@@ -1752,6 +1763,8 @@ export class LevelScene extends Scene
     {
         const sp = this.spitz;
         if (this.episode || !sp || !sp.visible || this.trail.length === 0 || this.tweens.isTweening(sp) || this.spitzActing(sp)) return;
+        const freed = gameState.hasFlag('HOME_SPITZ_FREED');
+        sp.setDepth(freed ? this.companionDepth(sp.y) : sp.y);
         let remaining = SPITZ_FOLLOW_DIST;
         let target = this.trail[0];
         for (let i = this.trail.length - 1; i > 0; i--) {
@@ -1789,7 +1802,7 @@ export class LevelScene extends Scene
         const y = sp.y + (target.y - sp.y) * step;
         this.spitzSpeed = motion.speed;
         this.spitzPhase += motion.pixels;
-        sp.setPosition(x, y).setDepth(y).setFlipX(flip).setScale(this.depthFactor({ x, y }));
+        sp.setPosition(x, y).setDepth(freed ? this.companionDepth(y) : y).setFlipX(flip).setScale(this.depthFactor({ x, y }));
         this.applySpitzVisual(true);
     }
 

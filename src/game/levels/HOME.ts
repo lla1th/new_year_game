@@ -20,7 +20,7 @@ export const HOME: LevelScript = {
                         ITEM_TANGERINE: [
                             { anim: 'spitz_sneeze' },
                             { say: 'spitz', key: 'home.sofa.tangerine.spitz' },
-                            { removeItem: 'ITEM_TANGERINE' },
+                            { removeItem: 'ITEM_TANGERINE' }, { setFlag: 'HOME_TANGERINE_EATEN' },
                             { say: 'ksyusha', key: 'home.sofa.tangerine.eat' },
                         ],
                         ITEM_SAUSAGE: [
@@ -39,8 +39,8 @@ export const HOME: LevelScript = {
                     },
                 },
                 { hotspot: 'sofa', onInspect: [{ say: 'ksyusha', key: 'home.sofa.freed.inspect' }] },
-                { hotspot: 'table', onUse: [{ giveItem: 'ITEM_TANGERINE' }, { say: 'ksyusha', key: 'home.table.take' }] },
-                { hotspot: 'fridge', onUse: [{ sfx: 'sfx_fridge' }, { giveItem: 'ITEM_SAUSAGE' }, { say: 'ksyusha', key: 'home.fridge.take' }] },
+                { hotspot: 'table', unless: 'HOME_TANGERINE_EATEN', onUse: [{ giveItem: 'ITEM_TANGERINE' }, { say: 'ksyusha', key: 'home.table.take' }] },
+                { hotspot: 'fridge', unless: 'HOME_SPITZ_FREED', onUse: [{ sfx: 'sfx_fridge' }, { giveItem: 'ITEM_SAUSAGE' }, { say: 'ksyusha', key: 'home.fridge.take' }] },
                 {
                     hotspot: 'door',
                     when: 'HOME_SPITZ_FREED',

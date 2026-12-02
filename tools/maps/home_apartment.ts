@@ -22,5 +22,9 @@ const spec: MapSpec = {
     { id: 'door', shape: rect(1607, 433, 273, 434), approach: { x: 1770, y: 899 }, facing: 'ur', cursor: 'exit' },
   ],
   points: { spawn: { x: 760, y: 992 }, spitz_spawn: { x: 410, y: 902 } },
+  sprites: [
+    { name: 'table_tangerine', texture: 'ITEM_TANGERINE', pos: { x: 1040, y: 704 }, depthY: 704, scale: 0.46, hideIf: 'HOME_TANGERINE_EATEN', hideIfItem: 'ITEM_TANGERINE' },
+    { name: 'fridge_sausage', texture: 'prop_fridge_open', pos: { x: 1500, y: 892 }, depthY: 864, scale: 0.39, hideIf: 'HOME_SPITZ_FREED', hideIfItem: 'ITEM_SAUSAGE' },
+  ],
 };
 export default { file: 'home_apartment', spec };

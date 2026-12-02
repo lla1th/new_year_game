@@ -1,4 +1,4 @@
-import { FLAG_IDS, type CursorKind, type Facing, type FlagId, type SpeakerId } from '../data/types';
+import { ALL_ITEM_IDS, FLAG_IDS, type CursorKind, type Facing, type FlagId, type ItemId, type SpeakerId } from '../data/types';
 import type { Polygon, Vec2 } from '../nav/geometry';
 import { parseDepthScale, type DepthScale } from '../systems/depthScale';
 
@@ -6,7 +6,7 @@ export interface HotspotDef {
     id: string; shape: Polygon; approach: Vec2; facing: Facing; cursor: CursorKind;
     enabledIf?: FlagId; hiddenIf?: FlagId;
 }
-export interface SpriteDef { name: string; texture: string; pos: Vec2; depthY: number; frozenUntil?: FlagId; /** Смотрит влево (зеркало). */ flip?: boolean; /** Масштаб картинки (реквизит нарисован крупнее сцены). */ scale?: number; showIf?: FlagId; hideIf?: FlagId;
+export interface SpriteDef { name: string; texture: string; pos: Vec2; depthY: number; frozenUntil?: FlagId; /** Смотрит влево (зеркало). */ flip?: boolean; /** Масштаб картинки (реквизит нарисован крупнее сцены). */ scale?: number; showIf?: FlagId; hideIf?: FlagId; hideIfItem?: ItemId;
     /** Префикс кадровых анимаций (`<anim>_idle_loop` …), по умолчанию — `name`. */ anim?: string;
     /** Чьи реплики озвучивает спрайт, по умолчанию — `name`. */ speaker?: SpeakerId;
     /** На время реплики поворачивается лицом к Ксюше. */ canTurn?: boolean;
@@ -187,6 +187,11 @@ export function parseTiledMap(json: unknown): LevelMap {
         const hideIf = optFlag(p, 'hideIf', where);
         if (showIf) def.showIf = showIf;
         if (hideIf) def.hideIf = hideIf;
+        const item = p.get('hideIfItem');
+        if (item !== undefined) {
+            if (!(ALL_ITEM_IDS as readonly unknown[]).includes(item)) fail(`invalid hideIfItem (${where})`);
+            def.hideIfItem = item as ItemId;
+        }
         const scale = p.get('scale');
         if (typeof scale === 'number' && scale > 0) def.scale = scale;
         const anim = p.get('anim');

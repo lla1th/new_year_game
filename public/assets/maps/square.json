@@ -945,6 +945,45 @@
       "objects": [
         {
           "id": 26,
+          "name": "bench_cork",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 220,
+          "y": 798,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 100001,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "ITEM_CORK",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.42
+            },
+            {
+              "name": "hideIf",
+              "value": "FAIR_SNOWMAN_NOSE",
+              "type": "string"
+            },
+            {
+              "name": "hideIfItem",
+              "value": "ITEM_CORK",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 27,
           "name": "sveta",
           "type": "",
           "rotation": 0,
@@ -988,7 +1027,7 @@
           ]
         },
         {
-          "id": 27,
+          "id": 28,
           "name": "snowman",
           "type": "",
           "rotation": 0,
@@ -1037,7 +1076,7 @@
           ]
         },
         {
-          "id": 28,
+          "id": 29,
           "name": "snowman_cork",
           "type": "",
           "rotation": 0,
@@ -1091,7 +1130,7 @@
           ]
         },
         {
-          "id": 29,
+          "id": 30,
           "name": "penguin",
           "type": "",
           "rotation": 0,
@@ -1140,7 +1179,7 @@
           ]
         },
         {
-          "id": 30,
+          "id": 31,
           "name": "crow",
           "type": "",
           "rotation": 0,
@@ -1189,7 +1228,7 @@
           ]
         },
         {
-          "id": 31,
+          "id": 32,
           "name": "gate_closed",
           "type": "",
           "rotation": 0,
@@ -1223,7 +1262,7 @@
           ]
         },
         {
-          "id": 32,
+          "id": 33,
           "name": "gate_open",
           "type": "",
           "rotation": 0,
@@ -1257,7 +1296,7 @@
           ]
         },
         {
-          "id": 33,
+          "id": 34,
           "name": "tree_star",
           "type": "",
           "rotation": 0,
@@ -1299,5 +1338,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 34
+  "nextobjectid": 35
 }

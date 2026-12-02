@@ -4251,6 +4251,46 @@
    "levels": [
     "CHAPEL"
    ]
+  },
+  {
+   "key": "ITEM_TANGERINE",
+   "path": "img/items/ITEM_TANGERINE.png",
+   "kind": "image",
+   "levels": [
+    "HOME"
+   ]
+  },
+  {
+   "key": "ITEM_CORK",
+   "path": "img/items/ITEM_CORK.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "ITEM_BULB",
+   "path": "img/items/ITEM_BULB.png",
+   "kind": "image",
+   "levels": [
+    "FAIR"
+   ]
+  },
+  {
+   "key": "ITEM_HOOK",
+   "path": "img/items/ITEM_HOOK.png",
+   "kind": "image",
+   "levels": [
+    "FAIR"
+   ]
+  },
+  {
+   "key": "ITEM_TURNSTILE_KEY",
+   "path": "img/items/ITEM_TURNSTILE_KEY.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
   }
  ]
 }

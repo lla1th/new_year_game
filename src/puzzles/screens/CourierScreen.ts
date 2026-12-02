@@ -39,6 +39,11 @@ export class CourierScreen extends OverlayScreen {
             .setOrigin(0.5).setInteractive({ useHandCursor: true }).setName('courier-go');
         go.on('pointerdown', () => { void this.onGo(); });
         container.add(go);
+        const back = s.add.text(-390, 145, t('ui.back'), {
+            fontFamily: 'Georgia, serif', fontSize: '30px', color: '#fff0cf', backgroundColor: '#642836', padding: { x: 18, y: 12 },
+        }).setOrigin(0, 0.5).setInteractive({ useHandCursor: true }).setName('courier-back');
+        back.on('pointerdown', () => this.close());
+        container.add(back);
         this.info = s.add.text(0, 228, '', { fontFamily: 'Georgia, serif', fontSize: '27px', color: '#792b2b', align: 'center', wordWrap: { width: 860 } }).setOrigin(0.5);
         container.add(this.info);
         this.refresh();

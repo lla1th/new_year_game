@@ -41,6 +41,7 @@ const spec: MapSpec = {
     spawn_from_sleigh: { x: 900, y: 790 }, spitz_from_sleigh: { x: 840, y: 830 },
   },
   sprites: [
+    { name: 'bench_cork', texture: 'ITEM_CORK', pos: { x: 220, y: 798 }, depthY: 100_001, scale: 0.42, hideIf: 'FAIR_SNOWMAN_NOSE', hideIfItem: 'ITEM_CORK' },
     { name: 'sveta', texture: 'sveta_body', pos: { x: 2260, y: 816 }, depthY: 816, scale: 0.72, frozenUntil: 'SVETA_THAWED', flip: true, ambient: 'ambient.sveta' },
     { name: 'snowman', anim: 'snowman_sweep', ambient: 'ambient.snowman_sweep', canTurn: true, texture: 'snowman_body', pos: { x: 716, y: 867 }, depthY: 867, scale: 1.02, hideIf: 'FAIR_SNOWMAN_NOSE' },
     { name: 'snowman_cork', anim: 'snowman_cork_admire', ambient: 'ambient.snowman_cork_admire', canTurn: true, speaker: 'snowman', texture: 'snowman_body', pos: { x: 724, y: 866 }, depthY: 866, scale: 1.02, showIf: 'FAIR_SNOWMAN_NOSE' },

@@ -7,8 +7,7 @@ import { clientToGame } from './coords';
 import { canvasRect } from './stage';
 
 const SOCKETS: PartId[] = ['PART_SPRING', 'PART_GEAR', 'PART_HANDS'];
-const MARK: Record<PartId, string> = { PART_SPRING: 'item_spring', PART_GEAR: 'item_gear', PART_HANDS: 'item_hands' };
-const icon = (part: PartId) => `${import.meta.env.BASE_URL}assets/img/items/${MARK[part]}.png`;
+const icon = (part: PartId) => `${import.meta.env.BASE_URL}assets/img/items/${part}.png`;
 const filled = computed(() => SOCKETS.map(p => gameState.parts.includes(p)));
 const count = computed(() => filled.value.filter(Boolean).length);
 

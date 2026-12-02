@@ -601,6 +601,79 @@
       "objects": [
         {
           "id": 14,
+          "name": "drift_bulb",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 445,
+          "y": 755,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 755,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "ITEM_BULB",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.45
+            },
+            {
+              "name": "hideIf",
+              "value": "FAIR_DRIFT_BULB",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "wall_hook",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1020,
+          "y": 530,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 530,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "ITEM_HOOK",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.78
+            },
+            {
+              "name": "hideIf",
+              "value": "FAIR_HOOK_TAKEN",
+              "type": "string"
+            },
+            {
+              "name": "hideIfItem",
+              "value": "ITEM_HOOK",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 16,
           "name": "generator",
           "type": "",
           "rotation": 0,
@@ -634,7 +707,7 @@
           ]
         },
         {
-          "id": 15,
+          "id": 17,
           "name": "lever",
           "type": "",
           "rotation": 0,
@@ -673,7 +746,7 @@
           ]
         },
         {
-          "id": 16,
+          "id": 18,
           "name": "shovel_in_drift",
           "type": "",
           "rotation": 0,
@@ -702,7 +775,7 @@
           ]
         },
         {
-          "id": 17,
+          "id": 19,
           "name": "lever_up",
           "type": "",
           "rotation": 0,
@@ -739,5 +812,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 18
+  "nextobjectid": 20
 }

@@ -36,7 +36,7 @@ export const SQUARE: LevelScript = {
                 else: [{ ifFlag: 'CAVE_DONE', then: [], else: [{ ifFlag: 'SQUARE_REACHED', then: [], else: FIRST_VISIT }] }],
             }],
             hotspots: [
-                { hotspot: 'bench', onUse: [{ giveItem: 'ITEM_CORK' }, { say: 'ksyusha', key: 'square.bench.take' }] },
+                { hotspot: 'bench', unless: 'FAIR_SNOWMAN_NOSE', onUse: [{ giveItem: 'ITEM_CORK' }, { say: 'ksyusha', key: 'square.bench.take' }] },
                 {
                     hotspot: 'snowman', unless: 'FAIR_SNOWMAN_NOSE',
                     onUse: [{ say: 'snowman', key: 'square.snowman.talk' }],
