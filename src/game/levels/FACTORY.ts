@@ -1,6 +1,6 @@
 import type { LevelScript, Step } from '../script/types';
 
-/** Глазурь и сахар на месте: Лёха оттаивает и открывает задние ворота к вокзалу (`docs/QUESTS.md` 3.8). */
+/** Глазурь и сахар на месте: Лёха оттаивает и открывает дорогу с площади на вокзал (`docs/QUESTS.md` 3.8). */
 const LEKHA_THAW: Step[] = [
     { goto: { level: 'FACTORY', screen: 'hall' } },
     { sfx: 'sfx_chime' },
@@ -75,8 +75,6 @@ export const FACTORY: LevelScript = {
                 },
                 { hotspot: 'vat', onUse: [{ say: 'ksyusha', key: 'factory.vat.flowing' }] },
 
-                { hotspot: 'to_station', when: 'FACTORY_DONE', onUse: [{ goto: { level: 'STATION' } }] },
-                { hotspot: 'to_station', onUse: [{ say: 'ksyusha', key: 'factory.to_station.locked' }] },
                 { hotspot: 'to_storage', when: 'FACTORY_STORAGE_OPEN', onUse: [{ goto: { level: 'FACTORY', screen: 'storage' } }] },
                 {
                     hotspot: 'to_storage',

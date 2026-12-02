@@ -27,8 +27,6 @@ function inHall() {
 
 test('акт 3 целиком: Пряня, Кондитер, вентиль, склад, мешки, Лёха, ворота', async () => {
   const h = inHall(); await h.enter();
-  await h.click('to_station');                                   // ворота заперты
-  expect(h.log.some(l => l.startsWith('goto:STATION'))).toBe(false);
   await h.click('to_storage');                                   // склад заперт
   expect(h.log.some(l => l === 'goto:FACTORY:storage')).toBe(false);
 
@@ -62,8 +60,9 @@ test('акт 3 целиком: Пряня, Кондитер, вентиль, с�
   expect(h.state.hasFlag('FACTORY_DONE')).toBe(true);
   expect(h.log).toContain('dialog:factory_lekha_thaw');
 
-  await h.click('to_station');
-  expect(h.log).toContain('goto:STATION:');
+  await h.click('to_square');
+  expect(h.log).toContain('goto:SQUARE:');
+  expect(h.log.some(l => l.startsWith('goto:STATION'))).toBe(false);
 });
 
 test('мешки до вентиля: Лёха ждёт глазурь, вентиль потом завершает акт', async () => {

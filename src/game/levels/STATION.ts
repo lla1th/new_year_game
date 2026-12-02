@@ -60,7 +60,7 @@ export const STATION: LevelScript = {
                 { hotspot: 'bin', onUse: [{ say: 'ksyusha', key: 'station.bin.empty' }] },
                 { hotspot: 'train_door', when: 'STATION_TURNSTILE_OPEN', onUse: [{ goto: { level: 'STATION', screen: 'corridor' } }] },
                 { hotspot: 'train_door', onUse: [{ say: 'ksyusha', key: 'station.train_door.locked' }] },
-                { hotspot: 'to_factory', onUse: [{ goto: { level: 'FACTORY' } }] },
+                { hotspot: 'to_square', onUse: [{ goto: { level: 'SQUARE' } }] },
             ],
         },
         corridor: {

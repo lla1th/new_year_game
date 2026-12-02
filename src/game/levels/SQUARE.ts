@@ -57,6 +57,8 @@ export const SQUARE: LevelScript = {
                 { hotspot: 'crow', onUse: [{ say: 'crow', key: 'square.crow.talk' }] },
                 { hotspot: 'to_home', onUse: [{ goto: { level: 'HOME', screen: 'street' } }] },
                 { hotspot: 'to_chapel', onUse: [{ goto: { level: 'CHAPEL' } }] },
+                { hotspot: 'to_station', when: 'FACTORY_DONE', onUse: [{ goto: { level: 'STATION' } }] },
+                { hotspot: 'to_station', onUse: [{ say: 'ksyusha', key: 'square.to_station.locked' }] },
                 { hotspot: 'to_fair', onUse: [{ goto: { level: 'FAIR' } }] },
                 { hotspot: 'to_factory', when: 'SLEIGH_MOVED', onUse: [{ goto: { level: 'FACTORY' } }] },
                 { hotspot: 'to_factory', onUse: [TO_SLEIGH], onItem: { ITEM_SLEIGH_KEY: [TO_SLEIGH] } },

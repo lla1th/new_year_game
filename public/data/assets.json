@@ -2043,6 +2043,14 @@
    ]
   },
   {
+   "key": "prop_station_sign",
+   "path": "img/props/prop_station_sign.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
    "key": "prop_town_gate_closed",
    "path": "img/props/prop_town_gate_closed.png",
    "kind": "image",

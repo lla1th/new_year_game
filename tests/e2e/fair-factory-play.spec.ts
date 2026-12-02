@@ -115,8 +115,13 @@ test('ярмарка и фабрика руками: лампочки, пров�
     st = await game.state();
     expect(st?.flags).toContain('FACTORY_DONE');
 
-    await fh.click(...hc('factory_hall', 'to_station'));                                                        // задние ворота → вокзал
+    await fh.click(...hc('factory_hall', 'to_square'));
+    await game.waitLevel('SQUARE', 'square');
+    await fh.click(...hc('square', 'to_station'));
     await game.waitLevel('STATION');
     expect((await game.state())?.level).toBe('STATION');
+    await fh.click(...hc('station_platform', 'to_square'));
+    await game.waitLevel('SQUARE', 'square');
+    expect((await game.state())?.level).toBe('SQUARE');
     expectNoErrors(game.errors);
 });

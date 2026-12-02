@@ -560,7 +560,7 @@
         },
         {
           "id": 7,
-          "name": "to_factory",
+          "name": "to_square",
           "type": "",
           "rotation": 0,
           "visible": true,

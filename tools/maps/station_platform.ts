@@ -19,7 +19,7 @@ const spec: MapSpec = {
     { id: 'bin', shape: rect(1190, 740, 110, 170), approach: { x: 1244, y: 960 }, facing: 'ur', cursor: 'hand' },
     { id: 'train_door', shape: rect(2330, 430, 220, 310), approach: { x: 2370, y: 800 }, facing: 'ur', cursor: 'exit' },
     { id: 'crow', shape: rect(1570, 380, 130, 170), approach: { x: 1640, y: 900 }, facing: 'ur', cursor: 'talk' },
-    { id: 'to_factory', shape: rect(60, 560, 260, 280), approach: { x: 210, y: 838 }, facing: 'ul', cursor: 'exit' },
+    { id: 'to_square', shape: rect(60, 560, 260, 280), approach: { x: 210, y: 838 }, facing: 'ul', cursor: 'exit' },
   ],
   points: { spawn: { x: 400, y: 930 }, spitz_spawn: { x: 320, y: 970 },
     spawn_from_corridor: { x: 2370, y: 832 }, spitz_from_corridor: { x: 2350, y: 912 }, },

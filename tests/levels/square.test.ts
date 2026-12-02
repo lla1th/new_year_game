@@ -66,6 +66,18 @@ test('переулок к фабрике закрыт до SLEIGH_MOVED', async 
   expect(h.log).toContain('goto:FACTORY:');
 });
 
+test('дорога с площади на вокзал открывается после восстановления фабрики', async () => {
+  const h = harness(SQUARE);
+  await h.enter();
+  await h.click('to_station');
+  expect(h.log).toContain('say:ksyusha:square.to_station.locked');
+  expect(h.log).not.toContain('goto:STATION:');
+
+  h.state.setFlag('FACTORY_DONE');
+  await h.click('to_station');
+  expect(h.log).toContain('goto:STATION:');
+});
+
 test('выходы: ярмарка, Часовня, дом; ворота закрыты', async () => {
   const h = harness(SQUARE); await h.enter();
   await h.click('to_fair'); await h.click('to_chapel'); await h.click('to_home'); await h.click('gate');

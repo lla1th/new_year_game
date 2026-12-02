@@ -18,12 +18,10 @@ const spec: MapSpec = {
     { id: 'ovens', shape: rect(420, 300, 480, 380), approach: { x: 740, y: 900 }, facing: 'ul', cursor: 'eye' },
     { id: 'vat', shape: rect(1600, 200, 420, 380), approach: { x: 1800, y: 900 }, facing: 'ur', cursor: 'hand' },
     { id: 'conveyor', shape: rect(1700, 610, 420, 140), approach: { x: 1900, y: 900 }, facing: 'ur', cursor: 'eye' },
-    { id: 'to_station', shape: rect(2580, 420, 250, 360), approach: { x: 2700, y: 779 }, facing: 'ur', cursor: 'exit' },
     { id: 'to_storage', shape: rect(60, 520, 220, 280), approach: { x: 175, y: 786 }, facing: 'ul', cursor: 'exit' },
     { id: 'to_square', shape: rect(1190, 1010, 500, 70), approach: { x: 1440, y: 1040 }, facing: 'dl', cursor: 'exit' },
   ],
   points: { spawn: { x: 1440, y: 960 }, spitz_spawn: { x: 1360, y: 990 },
-    spawn_from_platform: { x: 2680, y: 797 }, spitz_from_platform: { x: 2650, y: 862 },
     spawn_from_storage: { x: 175, y: 822 }, spitz_from_storage: { x: 240, y: 878 }, konditer_oven: { x: 742, y: 870 }, konditer_desk: { x: 997, y: 853 } },
   sprites: [
     { name: 'marmeladych', anim: 'marmeladych_hide', ambient: 'ambient.marmeladych_hide', texture: 'marmeladych_body', pos: { x: 1312, y: 728 }, depthY: 728 },
