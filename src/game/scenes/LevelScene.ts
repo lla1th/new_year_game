@@ -31,7 +31,7 @@ import { saveGame } from '../../state/SaveService';
 import { getAnim, getCutscene, getHintResolver, getLevelVisual } from './registry';
 import { createScreen, type OverlayScreen, type OverlaySceneData } from './OverlayScene';
 import { openShortcut } from './overlayClose';
-import { addInteractionMarker } from './interactionMarker';
+import { backgroundContour } from './interactionContours';
 import { applyNameChoice, applySpitzName } from '../data/names';
 import { getAudio } from '../audio/AudioManager';
 import { ambientForLevel, musicForLevel } from '../audio/volume';
@@ -87,6 +87,18 @@ const PHONE_IDLE_MS = 12000;
 const PHONE_DURATION_MS = 4000;
 const PHONE_INTERVAL_MS = 20000;
 const HIGHLIGHT_MS = 2000;
+const OUTLINE_SPRITES: Record<string, readonly string[]> = {
+    blesk: ['blesk_hung', 'blesk'],
+    bryuzgin: ['bryuzgin_thawed', 'bryuzgin'],
+    cage: ['cage_hung', 'cage_open', 'cage_back', 'cage_front'],
+    gate: ['gate_closed', 'gate_open'],
+    lever: ['lever_up', 'lever'],
+    owl: ['owl_awake', 'owl'],
+    pryanya: ['pryanya_happy', 'pryanya'],
+    sleigh: ['sleigh_back', 'sleigh_front', 'sleigh_parked_back', 'sleigh_parked_front'],
+    snowman: ['snowman_cork', 'snowman'],
+    sveta: ['sveta_thawed', 'sveta'],
+};
 const SPITZ_FOLLOW_DIST = 80;
 const SPITZ_SPEED = WALK_SPEED + 60;
 const SPITZ_STEP_PX = 64;
@@ -208,9 +220,10 @@ export class LevelScene extends Scene
     private nameTag: GameObjects.Text | null = null;
     private touch: { pt: Vec2; t0: number; dragged: boolean; timer: { remove: () => void } } | null = null;
     private tapFlash: { id: string; until: number } | null = null;
-    private outlineGfx: GameObjects.Graphics;
-    private interactionMarkers: GameObjects.Container | null = null;
-    private spitzMarker: GameObjects.Graphics;
+    private outlineGfx: GameObjects.Graphics | null = null;
+    private outlinedSprites = new Set<GameObjects.Sprite>();
+    private outlineFilters = new WeakSet<GameObjects.Sprite>();
+    private spitzHovered = false;
     private debugGfx: GameObjects.Graphics | null = null;
     private offBus: (() => void)[] = [];
     private actionHotspot: HotspotDef | null = null;
@@ -263,8 +276,6 @@ export class LevelScene extends Scene
         const start = { x: sprite.x, y: sprite.y };
         const shape = hotspot.shape.map(p => ({ ...p }));
         const approach = { ...hotspot.approach };
-        const marker = this.interactionMarkers?.getByName(id) as GameObjects.Graphics | undefined;
-        const markerOrigin = marker && { x: marker.x, y: marker.y };
         this.movingHotspots.set(id, delta => {
             advance(delta);
             const dx = sprite.x - start.x;
@@ -275,7 +286,6 @@ export class LevelScene extends Scene
             }
             hotspot.approach.x = approach.x + dx;
             hotspot.approach.y = approach.y + dy;
-            if (markerOrigin) marker?.setPosition(markerOrigin.x + dx, markerOrigin.y + dy);
         });
     }
 
@@ -441,7 +451,11 @@ export class LevelScene extends Scene
             this.walkers.clear();
             if (this.script?.levelId !== script.levelId) this.screens.clear();   // puzzle state lives until the level ends
             this.placeholderBoxes = [];
-            this.interactionMarkers = null;
+            this.outlineGfx = null;
+            this.outlinedSprites.clear();
+            this.highlightUntil = 0;
+            this.tapFlash = null;
+            this.spitzHovered = false;
             this.spitz = null;
             this.spitzShadow = null;
             this.cameras.main.removeBounds().setZoom(1).setScroll(0, 0);
@@ -513,10 +527,6 @@ export class LevelScene extends Scene
         for (const { h, objs } of this.placeholderBoxes) {
             const on = isHotspotActive(h, f => gameState.hasFlag(f));
             for (const o of objs) o.setVisible(on);
-        }
-        for (const h of this.map?.hotspots ?? []) {
-            const marker = this.interactionMarkers?.getByName(h.id) as GameObjects.Graphics | undefined;
-            marker?.setVisible(isHotspotActive(h, f => gameState.hasFlag(f)));
         }
         this.applyFrost();
         this.applySpriteRules();
@@ -623,7 +633,8 @@ export class LevelScene extends Scene
         this.scriptPhase = false;
         this.talking = 0;
         this.debugGfx = null;
-        this.interactionMarkers = null;
+        this.outlineGfx = null;
+        this.outlinedSprites.clear();
         this.spitz = null;
         this.spitzShadow = null;
         this.sprites = new Map();
@@ -734,7 +745,6 @@ export class LevelScene extends Scene
         this.updateSpitz(delta);
         this.updateSnail(delta);
         this.syncShadows();
-        this.syncInteractionMarkers();
         this.drawOutlines();
     }
 
@@ -803,16 +813,6 @@ export class LevelScene extends Scene
             .setVisible(!this.screen?.illustration);
         this.setFacing('dr');
         this.cameras.main.setBounds(0, 0, this.map.widthPx, GAME_HEIGHT).setScroll(followScrollX(this.pos.x, 0, this.map.widthPx), 0);
-        const markers = this.add.container().setDepth(OUTLINE_DEPTH - 1)
-            .setName('interaction-markers').setVisible(false);
-        this.interactionMarkers = markers;
-        for (const h of this.map.hotspots) {
-            const center = centroid(h.shape);
-            const { x, y } = this.map.points[`marker_${h.id}`] ?? { x: center.x, y: center.y - (bgMissing ? 34 : 0) };
-            markers.add(addInteractionMarker(this, x, y).setName(h.id));
-        }
-        this.spitzMarker = addInteractionMarker(this, 0, 0).setName('spitz-companion').setVisible(false);
-        markers.add(this.spitzMarker);
         this.outlineGfx = this.add.graphics().setDepth(OUTLINE_DEPTH);
         this.debugGfx = isDebug() ? this.add.graphics().setDepth(DEBUG_DEPTH) : null;
         if (!this.screen?.illustration && gameState.hasFlag('HOME_SPITZ_FREED')) {
@@ -913,10 +913,11 @@ export class LevelScene extends Scene
     private updateHover (pt: Vec2)
     {
         const h = this.isBusy ? null : this.hotspotAt(pt);
+        this.spitzHovered = !h && !this.isBusy && this.spitzAt(pt);
         const id = h?.id ?? null;
         if (id !== this.hoverId) this.hoverId = id;
         this.showNameTag(h, pt);
-        const kind = h ? this.cursorFor(h) : 'default';
+        const kind = this.spitzHovered ? 'talk' : h ? this.cursorFor(h) : 'default';
         if (kind !== this.cursorKind) {
             this.cursorKind = kind;
             bus.emit('cursor', { kind });
@@ -1765,33 +1766,71 @@ export class LevelScene extends Scene
 
     // --- drawing ------------------------------------------------------------
 
-    private syncInteractionMarkers ()
-    {
-        const markers = this.interactionMarkers;
-        if (!markers) return;
-        const show = !this.isBusy;
-        markers.setVisible(show);
-        if (!show) return;
-        const sp = this.talkableSpitz();
-        this.spitzMarker.setVisible(!!sp);
-        if (sp) this.spitzMarker.setPosition(sp.x + 30, sp.y - sp.displayHeight + 12);
-    }
-
     private drawOutlines ()
     {
         const g = this.outlineGfx;
         if (!g || !this.map) return;
         g.clear();
-        const all = this.time.now < this.highlightUntil;
+        const all = this.time.now < this.highlightUntil && !this.isBusy;
         const flash = this.tapFlash && this.time.now < this.tapFlash.until ? this.tapFlash.id : null;
-        if (!all && !this.hoverId && !flash) return;
-        g.lineStyle(4, 0xffffff, 0.9);
-        for (const h of this.map.hotspots) {
-            if (!isHotspotActive(h, f => gameState.hasFlag(f))) continue;
-            if (!all && h.id !== this.hoverId && h.id !== flash) continue;
-            tracePath(g, h.shape, true);
-            g.strokePath();
+        const next = new Set<GameObjects.Sprite>();
+        const paths: { points: Vec2[]; closed: boolean }[] = [];
+        const spitz = this.talkableSpitz();
+        if (spitz && (all || (this.spitzHovered && !this.isBusy))) {
+            if (!this.addSpriteOutline(spitz, next)) {
+                paths.push({ points: this.locationChevron({ x: spitz.x, y: spitz.getTopCenter().y - 12 }), closed: false });
+            }
         }
+        for (const h of this.map.hotspots) {
+            if (!all && h.id !== flash && (this.isBusy || h.id !== this.hoverId)) continue;
+            if (!isHotspotActive(h, f => gameState.hasFlag(f))) continue;
+            let outlined = false;
+            for (const name of OUTLINE_SPRITES[h.id] ?? [h.id]) {
+                if (this.addSpriteOutline(this.sprites.get(name), next)) outlined = true;
+            }
+            if (outlined) continue;
+            const contour = this.bgImage && !isPlaceholder(this.bgImage.texture.key)
+                && backgroundContour(this.bgImage.texture.key, h.id, this.map.widthPx);
+            if (contour) {
+                paths.push({ points: contour, closed: true });
+            } else {
+                // Some hotspots are locations (an edge of the screen, for example).
+                const point = this.map.points[`marker_${h.id}`] ?? centroid(h.shape);
+                paths.push({ points: this.locationChevron(point), closed: false });
+            }
+        }
+        for (const object of this.outlinedSprites) {
+            if (!next.has(object) && object.active) object.renderFilters = false;
+        }
+        this.outlinedSprites = next;
+        if (paths.length === 0) return;
+        for (const [width, color] of [[9, 0x39263a], [4, 0xffe6a3]]) {
+            g.lineStyle(width, color, 0.95);
+            for (const { points, closed } of paths) {
+                tracePath(g, points, closed);
+                g.strokePath();
+            }
+        }
+    }
+
+    private addSpriteOutline (sprite: GameObjects.Sprite | undefined, outlines: Set<GameObjects.Sprite>): boolean
+    {
+        if (!sprite?.visible || !sprite.active) return false;
+        if (sprite.alpha === 0 || isPlaceholder(sprite.texture.key)) return false;
+        if (!this.outlineFilters.has(sprite)) {
+            sprite.enableFilters();
+            if (!sprite.filters) return false;   // Canvas renderer
+            sprite.filters.external.addGlow(0xffe6a3, 5, 0, 1, false, 8, 6);
+            this.outlineFilters.add(sprite);
+        }
+        sprite.renderFilters = true;
+        outlines.add(sprite);
+        return true;
+    }
+
+    private locationChevron ({ x, y }: Vec2): Vec2[]
+    {
+        return [{ x: x - 13, y: y - 10 }, { x, y }, { x: x + 13, y: y - 10 }];
     }
 
     private drawDebug ()
