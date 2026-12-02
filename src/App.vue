@@ -33,10 +33,16 @@ import { isFullscreen } from './ui/fullscreen';
 import { useStageRect } from './ui/stage';
 import { closeGameOverlays, uiState } from './ui/uiState';
 
-const CURSOR_FALLBACK: Record<CursorKind, string> = { default: 'default', hand: 'pointer', eye: 'zoom-in', gear: 'pointer', talk: 'pointer', exit: 'e-resize' };
-/** 32×32 cursor pictures (ASSET_REQUIREMENTS §4); the browser falls back to the system cursor while a file is missing. */
-const CURSORS = Object.fromEntries(Object.entries(CURSOR_FALLBACK).map(([k, v]) =>
-    [k, `url(${import.meta.env.BASE_URL}assets/img/ui/cursor_${k}.png) 4 4, ${v}`])) as Record<CursorKind, string>;
+const cursorAsset = (name: Exclude<CursorKind, 'default'>, hotspot: string, fallback: string) =>
+    `url(${import.meta.env.BASE_URL}assets/img/ui/cursor_${name}.png) ${hotspot}, ${fallback}`;
+const CURSORS: Record<CursorKind, string> = {
+    default: 'default',
+    hand: cursorAsset('hand', '4 4', 'pointer'),
+    eye: cursorAsset('eye', '11 11', 'zoom-in'),
+    gear: cursorAsset('gear', '16 16', 'pointer'),
+    talk: cursorAsset('talk', '5 27', 'pointer'),
+    exit: cursorAsset('exit', '28 16', 'e-resize'),
+};
 const CHECKPOINT_ICON_MS = 1500;
 
 const stage = useStageRect();
@@ -245,3 +251,5 @@ onUnmounted(() => {
 @keyframes spin { to { transform: rotate(360deg); } }
 .msg { color: #fff; font: 24px sans-serif; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 </style>
+
+<style src="./ui/theme.css"></style>

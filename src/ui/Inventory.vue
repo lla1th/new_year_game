@@ -141,9 +141,13 @@ onUnmounted(reset);
 </template>
 
 <style scoped>
-.inventory { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 16px; pointer-events: auto; transition: opacity .2s; }
-.inventory.disabled { opacity: .45; pointer-events: none; }
-.slot { width: max(120px, var(--min-touch, 0px)); height: max(120px, var(--min-touch, 0px)); box-sizing: border-box; border: 4px solid #f3e3b5; border-radius: 16px; background: rgba(20, 24, 48, .75); padding: 8px; touch-action: none; cursor: grab; }
+/* The illustrated border leaves 6–94% of the width available for the slots. */
+.inventory { --slot: max(106px, var(--min-touch, 0px)); position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); width: calc(6 * var(--slot) + 188px); height: calc(var(--slot) + 48px); display: flex; align-items: center; justify-content: center; gap: 12px; background: url('/assets/img/ui/ui_inventory_bar.png') center / 100% 100% no-repeat; filter: drop-shadow(0 6px 9px #1a0c1a70); pointer-events: none; transition: opacity .2s; }
+.inventory.disabled { opacity: .55; }
+.slot { width: var(--slot); height: var(--slot); box-sizing: border-box; border: 1px solid #e6b5705c; border-radius: 10px; background: #20090f73; box-shadow: inset 0 3px 8px #1706088c; padding: 7px; touch-action: none; pointer-events: auto; }
+.slot[data-item]:not([data-item='']) { cursor: grab; background: #7d354060; }
+.slot[data-item]:not([data-item='']):hover { border-color: #efc880; }
+.inventory.disabled .slot { pointer-events: none; }
 .slot.lifted { opacity: .35; }
 .ghost { position: absolute; width: 120px; height: 120px; pointer-events: none; opacity: .9; z-index: 10; }
 </style>

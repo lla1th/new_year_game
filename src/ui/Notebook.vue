@@ -50,17 +50,17 @@ function close () { uiState.notebookOpen = false; }
 
 <style scoped>
 .nb-layer { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 40, .55); pointer-events: auto; }
-.book { width: 1500px; height: 880px; box-sizing: border-box; padding: 40px 56px; background: #f3e9d2; border-radius: 16px; border: 8px solid #6b4a2b; color: #3e2723; overflow: auto; font-family: Georgia, serif; }
+.book { width: 1500px; height: 880px; box-sizing: border-box; padding: 40px 56px; background: linear-gradient(110deg, #f8eaca, #efd6a6); box-shadow: inset 0 0 0 5px #bf9254, 0 12px 40px #1c102078; border-radius: 16px; border: 8px solid #63383a; color: #3e2723; overflow: auto; font-family: Georgia, serif; }
 h2 { font-size: 48px; margin: 0 0 16px; }
 .tutorial { font-size: 32px; font-style: italic; color: #8a5a00; margin: 0 0 16px; }
 .tabs { display: flex; gap: 16px; margin-bottom: 24px; }
-.tabs button { min-width: 180px; height: 88px; font: 34px Georgia, serif; border-radius: 14px; border: 4px solid #6b4a2b; background: #fffaf0; cursor: pointer; }
-.tabs button.on { background: #ffd75e; }
+.tabs button { min-width: 180px; height: 88px; font: 34px Georgia, serif; border-radius: 14px; border: 4px solid #6b4a2b; background: #fff5dc; cursor: pointer; }
+.tabs button.on { background: #e6ba71; }
 .tabs .close { margin-left: auto; min-width: 88px; }
 .goals { font-size: 36px; line-height: 1.6; }
 .goals .done { text-decoration: line-through; opacity: .6; }
 .clues { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.clue { min-height: 220px; padding: 16px; background: #fffaf0; border: 3px dashed #b08d57; border-radius: 10px; font-size: 28px; }
+.clue { min-height: 220px; padding: 16px; background: #fff5dc; border: 3px dashed #b08d57; border-radius: 10px; font-size: 28px; }
 .clue p { margin: 8px 0 0; font-size: 28px; }
 .express-title { grid-column: 1 / -1; margin: 12px 0 0; font-size: 36px; }
 .unknown { display: flex; height: 100%; align-items: center; justify-content: center; font-size: 96px; opacity: .4; }

@@ -31,7 +31,7 @@ async function toggleFullscreen () {
 </script>
 
 <template>
-    <div class="panel" data-test="settings">
+    <div class="panel brass-panel" data-test="settings">
         <h2>{{ t('ui.settings.title') }}</h2>
         <label class="row">
             <span>{{ t('ui.settings.music') }}</span>
@@ -46,7 +46,7 @@ async function toggleFullscreen () {
         <div class="row">
             <span>{{ t('ui.settings.textSpeed') }}</span>
             <div class="seg">
-                <button v-for="s in speeds" :key="s" :class="{ on: uiState.settings.textSpeed === s }" :data-test="`speed-${s}`" @click="setSpeed(s)">
+                <button class="brass-button" v-for="s in speeds" :key="s" :class="{ on: uiState.settings.textSpeed === s }" :data-test="`speed-${s}`" @click="setSpeed(s)">
                     {{ t(`ui.settings.${s}`) }}
                 </button>
             </div>
@@ -54,24 +54,24 @@ async function toggleFullscreen () {
         <div v-if="fsSupported" class="row">
             <span>{{ t('ui.settings.fullscreen') }}</span>
             <div class="seg">
-                <button :class="{ on: uiState.settings.fullscreen }" data-test="fullscreen" @click="toggleFullscreen">
+                <button class="brass-button" :class="{ on: uiState.settings.fullscreen }" data-test="fullscreen" @click="toggleFullscreen">
                     {{ uiState.settings.fullscreen ? t('ui.on') : t('ui.off') }}
                 </button>
             </div>
         </div>
-        <button class="big" data-test="settings-back" @click="emit('back')">{{ t('ui.back') }}</button>
+        <button class="big brass-button" data-test="settings-back" @click="emit('back')">{{ t('ui.back') }}</button>
     </div>
 </template>
 
 <style scoped>
-.panel { display: flex; flex-direction: column; gap: 28px; align-items: stretch; min-width: 900px; padding: 48px 64px; background: rgba(20, 24, 48, .95); border: 4px solid #f3e3b5; border-radius: 24px; color: #fff; font: 32px sans-serif; pointer-events: auto; }
-h2 { margin: 0 0 8px; text-align: center; font-size: 48px; color: #ffd75e; }
+.panel { display: flex; flex-direction: column; gap: 28px; align-items: stretch; min-width: 900px; padding: 48px 64px; font: 32px var(--ui-serif); pointer-events: auto; }
+h2 { margin: 0 0 8px; text-align: center; font-size: 48px; color: var(--ui-cream); }
 .row { display: flex; align-items: center; gap: 24px; }
 .row > span { flex: 1; }
-input[type=range] { width: 360px; height: 32px; }
+input[type=range] { width: 360px; height: 32px; accent-color: var(--ui-brass); }
 b { width: 64px; text-align: right; }
 .seg { display: flex; gap: 8px; }
-.seg button, .big { font: 30px sans-serif; padding: 10px 24px; border-radius: 12px; border: 3px solid #f3e3b5; background: #2d3a7a; color: #fff; cursor: pointer; }
-.seg button.on { background: #ffd75e; color: #1d2240; }
+.seg button, .big { font: 30px var(--ui-serif); padding: 10px 24px; }
+.seg button.on { background: #f3d9a1; color: var(--ui-ink); }
 .big { align-self: center; margin-top: 12px; min-width: 320px; }
 </style>

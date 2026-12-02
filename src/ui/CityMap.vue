@@ -42,11 +42,11 @@ function close () { uiState.mapOpen = false; reason.value = null; }
 
 <style scoped>
 .map-layer { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 40, .6); pointer-events: auto; }
-.map { position: relative; width: 1500px; height: 900px; box-sizing: border-box; background: #f3e9d2; border: 8px solid #6b4a2b; border-radius: 16px; font-family: Georgia, serif; color: #3e2723; }
+.map { position: relative; width: 1500px; height: 900px; box-sizing: border-box; background: linear-gradient(110deg, #f8eaca, #efd6a6); box-shadow: inset 0 0 0 5px #bf9254, 0 12px 40px #1c102078; border: 8px solid #63383a; border-radius: 16px; font-family: Georgia, serif; color: #3e2723; }
 h2 { position: absolute; left: 40px; top: 16px; margin: 0; font-size: 48px; }
-.close { position: absolute; right: 24px; top: 16px; width: 88px; height: 88px; font-size: 40px; border-radius: 14px; border: 4px solid #6b4a2b; background: #fffaf0; cursor: pointer; }
-.district { position: absolute; transform: translate(-50%, 0); min-width: 240px; min-height: 88px; padding: 8px 20px; font: 32px Georgia, serif; border-radius: 16px; border: 4px solid #6b4a2b; background: #ffd75e; cursor: pointer; }
+.close { position: absolute; right: 24px; top: 16px; width: 88px; height: 88px; font-size: 40px; border-radius: 14px; border: 4px solid #6b4a2b; background: #fff5dc; cursor: pointer; }
+.district { position: absolute; transform: translate(-50%, 0); min-width: 240px; min-height: 88px; padding: 8px 20px; font: 32px Georgia, serif; border-radius: 16px; border: 4px solid #6b4a2b; background: #e6ba71; cursor: pointer; }
 .district.locked { background: #c9c1b0; color: #6d645a; }
-.district.here { box-shadow: 0 0 0 6px #c62828; }
+.district.here { box-shadow: 0 0 0 4px #9b413f; }
 .reason { position: absolute; left: 40px; right: 40px; bottom: 16px; margin: 0; font-size: 34px; font-style: italic; text-align: center; }
 </style>

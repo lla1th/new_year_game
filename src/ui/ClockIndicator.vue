@@ -7,7 +7,8 @@ import { clientToGame } from './coords';
 import { canvasRect } from './stage';
 
 const SOCKETS: PartId[] = ['PART_SPRING', 'PART_GEAR', 'PART_HANDS'];
-const MARK: Record<PartId, string> = { PART_SPRING: '〰', PART_GEAR: '⚙', PART_HANDS: '⌚' };
+const MARK: Record<PartId, string> = { PART_SPRING: 'item_spring', PART_GEAR: 'item_gear', PART_HANDS: 'item_hands' };
+const icon = (part: PartId) => `${import.meta.env.BASE_URL}assets/img/items/${MARK[part]}.png`;
 const filled = computed(() => SOCKETS.map(p => gameState.parts.includes(p)));
 const count = computed(() => filled.value.filter(Boolean).length);
 
@@ -64,18 +65,20 @@ onUnmounted(reset);
             v-for="(f, i) in filled" :key="SOCKETS[i]" class="socket" :class="{ filled: f, dragging: drag.part === SOCKETS[i] }"
             :data-part="SOCKETS[i]" @pointerdown="onDown($event, SOCKETS[i])"
         >
-            <span v-if="f">{{ MARK[SOCKETS[i]] }}</span>
+            <img v-if="f" :src="icon(SOCKETS[i])" alt="" />
         </div>
         <div class="count">{{ count }}/3</div>
     </div>
-    <div v-if="drag.part && drag.moved" class="ghost" :style="{ left: `${drag.gx - 40}px`, top: `${drag.gy - 40}px` }">{{ MARK[drag.part] }}</div>
+    <div v-if="drag.part && drag.moved" class="ghost" :style="{ left: `${drag.gx - 40}px`, top: `${drag.gy - 40}px` }"><img :src="icon(drag.part)" alt="" /></div>
 </template>
 
 <style scoped>
-.clock { position: absolute; left: 24px; top: 24px; display: flex; gap: 12px; align-items: center; pointer-events: auto; }
-.socket { width: max(72px, var(--min-touch, 0px)); height: max(72px, var(--min-touch, 0px)); border-radius: 50%; border: 4px solid #f3e3b5; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; color: #ffd75e; font-size: 40px; transition: transform .3s; touch-action: none; }
-.socket.filled { background: rgba(255,215,94,.25); transform: scale(1.08); cursor: grab; }
+.clock { position: absolute; left: 24px; top: 24px; display: flex; gap: 8px; align-items: center; padding: 8px 14px 8px 8px; border: 1px solid #c8985285; border-radius: 17px; background: #261620c7; pointer-events: auto; }
+.socket { width: max(62px, var(--min-touch, 0px)); height: max(62px, var(--min-touch, 0px)); box-sizing: border-box; border-radius: 50%; border: 2px solid #a47746; background: radial-gradient(circle, #4a2530, #24121b); box-shadow: inset 0 2px 6px #160e1b; display: grid; place-items: center; touch-action: none; }
+.socket.filled { border-color: #efc880; cursor: grab; }
 .socket.dragging { opacity: .35; }
-.count { color: #fff; font: bold 32px sans-serif; text-shadow: 0 2px 4px #000; margin-left: 8px; }
-.ghost { position: absolute; width: 80px; height: 80px; font-size: 64px; color: #ffd75e; text-align: center; pointer-events: none; z-index: 10; text-shadow: 0 0 8px #000; }
+.count { color: var(--ui-cream); font: bold 30px var(--ui-serif); margin-left: 6px; }
+.socket img { width: 85%; height: 85%; object-fit: contain; pointer-events: none; }
+.ghost { position: absolute; width: 80px; height: 80px; pointer-events: none; z-index: 10; filter: drop-shadow(0 3px 4px #190e1c); }
+.ghost img { width: 100%; height: 100%; object-fit: contain; }
 </style>

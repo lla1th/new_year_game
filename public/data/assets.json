@@ -1,6 +1,14 @@
 {
  "entries": [
   {
+   "key": "ui_courier_window",
+   "path": "img/ui/ui_courier_window.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
    "key": "sfx_clock_tick",
    "path": "audio/sfx/sfx_clock_tick",
    "kind": "audio",

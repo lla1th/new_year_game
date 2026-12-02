@@ -109,7 +109,7 @@ defineExpose({ sayLocal });
                 <div class="name">{{ name }}</div>
                 <div class="text" data-test="dialog-text">{{ shown }}</div>
                 <div v-if="choices.length" class="choices">
-                    <button v-for="c in choices" :key="c.key" class="choice" @click.stop="choose(c)">{{ data.texts.t(c.key) }}</button>
+                    <button v-for="c in choices" :key="c.key" class="choice brass-button" @click.stop="choose(c)">{{ data.texts.t(c.key) }}</button>
                 </div>
             </div>
             <div v-if="done && !choices.length" class="next">▼</div>
@@ -119,13 +119,14 @@ defineExpose({ sayLocal });
 
 <style scoped>
 .catcher { position: absolute; inset: 0; pointer-events: auto; cursor: pointer; }
-.box { position: absolute; left: 260px; top: 140px; width: 1400px; height: 220px; box-sizing: border-box; display: flex; gap: 24px; padding: 20px 28px; background: rgba(20, 24, 48, .92); border: 4px solid #f3e3b5; border-radius: 16px; color: #fff; }
-.portrait { width: 176px; height: 176px; flex: none; border-radius: 12px; overflow: hidden; }
-.body { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.name { font: bold 30px sans-serif; color: #ffd75e; margin-bottom: 6px; }
-.text { font: 30px/1.3 sans-serif; white-space: pre-wrap; }
-.choices { display: flex; gap: 16px; margin-top: auto; }
-.choice { font: 28px sans-serif; padding: 8px 20px; min-height: var(--min-touch, 0px); background: #2d3a7a; color: #fff; border: 3px solid #f3e3b5; border-radius: 10px; cursor: pointer; }
-.next { position: absolute; right: 24px; bottom: 12px; font-size: 32px; color: #ffd75e; animation: blink 1s infinite; }
-@keyframes blink { 50% { opacity: 0; } }
+.box { position: absolute; left: 50%; top: 76px; transform: translateX(-50%); width: 1600px; height: 470px; box-sizing: border-box; display: flex; align-items: center; gap: 24px; padding: 150px 124px 123px 116px; background: url('/assets/img/ui/ui_dialog_frame.png') center / 100% 100% no-repeat; filter: drop-shadow(0 7px 12px #1c102078); color: var(--ui-ink); }
+.portrait { width: 164px; height: 164px; flex: none; border: 2px solid #a87a49; border-radius: 12px; overflow: hidden; background: #b3804e26; }
+.body { flex: 1; align-self: stretch; display: flex; flex-direction: column; min-width: 0; }
+.name { font: bold 33px var(--ui-serif); color: #702b30; margin-bottom: 4px; }
+.text { font: 32px/1.2 var(--ui-serif); white-space: pre-wrap; overflow-y: auto; padding-right: 20px; }
+.choices { display: flex; gap: 12px; margin-top: auto; padding-top: 6px; flex: none; }
+.choice { font: 26px/1.12 var(--ui-serif); padding: 7px 18px; min-height: var(--min-touch, 0px); }
+.next { position: absolute; right: 111px; bottom: 122px; font-size: 26px; color: #702b30; animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .next { animation: none; } }
 </style>
