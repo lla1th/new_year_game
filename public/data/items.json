@@ -64,6 +64,11 @@
   "nameKey": "item.ITEM_TURNSTILE_KEY.name",
   "inspectKey": "item.ITEM_TURNSTILE_KEY.inspect"
  },
+ "ITEM_TRAIN_TICKET": {
+  "icon": "img/items/ITEM_TRAIN_TICKET.png",
+  "nameKey": "item.ITEM_TRAIN_TICKET.name",
+  "inspectKey": "item.ITEM_TRAIN_TICKET.inspect"
+ },
  "ITEM_STAR": {
   "icon": "img/items/ITEM_STAR.png",
   "nameKey": "item.ITEM_STAR.name",

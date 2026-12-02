@@ -207,9 +207,27 @@
    "key": "talk.lekha.spirit.2"
   }
  ],
- "express_intro": [
+ "station_hotdog_tug": [
+  {
+   "speaker": "spitz",
+   "key": "station.hotdog.mine"
+  },
   {
    "speaker": "ksyusha",
+   "key": "station.hotdog.give"
+  },
+  {
+   "speaker": "spitz",
+   "key": "station.hotdog.bite"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "station.hotdog.no"
+  }
+ ],
+ "express_intro": [
+  {
+   "speaker": "spitz",
    "key": "express_intro.1"
   },
   {
@@ -217,12 +235,28 @@
    "key": "express_intro.2"
   },
   {
-   "speaker": "spitz",
+   "speaker": "peacock",
    "key": "express_intro.3"
   },
   {
-   "speaker": "ksyusha",
+   "speaker": "fifa",
    "key": "express_intro.4"
+  },
+  {
+   "speaker": "plombir",
+   "key": "express_intro.5"
+  },
+  {
+   "speaker": "ledenchik",
+   "key": "express_intro.6"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "express_intro.7"
+  },
+  {
+   "speaker": "samovarova",
+   "key": "express_intro.8"
   }
  ],
  "express_ask_samovarova": [

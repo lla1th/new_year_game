@@ -7,7 +7,7 @@ export type { Polygon, Vec2, HotspotDef, SpriteDef };
 export interface MapSpec {
   levelId: string; background: string; pixelArt: boolean;
   footsteps: 'snow' | 'floor' | 'metal'; music: string;
-  walkable: Polygon[]; blockers?: Polygon[];
+  walkable: Polygon[]; blockers?: Polygon[]; blockersUntil?: import('../src/game/data/types').FlagId;
   hotspots: HotspotDef[];
   points: Record<string, Vec2>;
   sprites?: SpriteDef[];
@@ -68,6 +68,7 @@ export function buildTiledMap(spec: MapSpec): Record<string, unknown> {
     properties: [
       prop('background', spec.background), prop('footsteps', spec.footsteps),
       prop('levelId', spec.levelId), prop('music', spec.music), prop('pixelArt', spec.pixelArt),
+      ...(spec.blockersUntil ? [prop('blockersUntil', spec.blockersUntil)] : []),
       ...(spec.backgroundIf ? [prop('backgroundAlt', spec.backgroundIf.key), prop('backgroundAltIf', spec.backgroundIf.flag)] : []),
     ],
     layers: [

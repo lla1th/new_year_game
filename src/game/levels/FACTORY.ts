@@ -1,5 +1,12 @@
 import type { LevelScript, Step } from '../script/types';
 
+const LEKHA_TICKET: Step[] = [
+    { say: 'lekha', key: 'factory.lekha.ticket' },
+    { removeItem: 'ITEM_TURNSTILE_KEY' },
+    { giveItem: 'ITEM_TRAIN_TICKET' },
+    { checkpoint: true },
+];
+
 /** Глазурь и сахар на месте: Лёха оттаивает и открывает задние ворота к вокзалу (`docs/QUESTS.md` 3.8). */
 const LEKHA_THAW: Step[] = [
     { goto: { level: 'FACTORY', screen: 'hall' } },
@@ -7,6 +14,7 @@ const LEKHA_THAW: Step[] = [
     { setFlag: 'FACTORY_DONE' },
     { wait: 900 },
     { dialog: 'factory_lekha_thaw' },
+    ...LEKHA_TICKET,
     { checkpoint: true },
 ];
 
@@ -24,7 +32,10 @@ export const FACTORY: LevelScript = {
             map: 'assets/maps/factory_hall.json',
             hotspots: [
                 { hotspot: 'lekha', unless: 'FACTORY_DONE', onInspect: [{ say: 'ksyusha', key: 'factory.lekha.frozen' }], onUse: [{ say: 'ksyusha', key: 'factory.lekha.frozen' }] },
-                { hotspot: 'lekha', onUse: [{ openTalk: 'lekha' }] },
+                { hotspot: 'lekha', onUse: [{
+                    ifFlag: 'STATION_TURNSTILE_OPEN', then: [{ openTalk: 'lekha' }],
+                    else: [{ ifItem: 'ITEM_TRAIN_TICKET', then: [{ openTalk: 'lekha' }], else: LEKHA_TICKET }],
+                }] },
 
                 // Пряня: забастовка → после мира счастлив. Руль напрямую не берёт — ему важно, чтобы заметил Кондитер.
                 {

@@ -83,7 +83,8 @@ const PHONE_DURATION_MS = 4000;
 const PHONE_INTERVAL_MS = 20000;
 const HIGHLIGHT_MS = 2000;
 const SPITZ_FOLLOW_DIST = 80;
-const SPITZ_SPEED = WALK_SPEED + 60;
+const SPITZ_SPEED_BONUS = 60;
+const SPITZ_SPEED = WALK_SPEED + SPITZ_SPEED_BONUS;
 const SPITZ_STEP_PX = 64;
 const SPITZ_IDLE = 'spitz_idle_wag';
 const SPITZ_ORIGIN_Y = 184 / 192;
@@ -124,6 +125,7 @@ type Walk = {
     resolve: () => void;
     reject: (error: Error) => void;
     speed: number;
+    maxSpeed: number;
     remaining: number;
     phase: number;
     turn?: WalkTurn;
@@ -142,6 +144,7 @@ export class LevelScene extends Scene
     private screen: ScreenScript | null = null;
     map: LevelMap;
     nav: NavGrid;
+    private navigationBlockers?: LevelMap['blockers'];
     private sprites = new Map<string, GameObjects.Sprite>();
     /** Frozen state of sprites with `frozenUntil` (name → frozen), to play the thaw once when the flag appears. */
     private frozen = new Map<string, boolean>();
@@ -161,6 +164,7 @@ export class LevelScene extends Scene
     // characters
     ksyusha: GameObjects.Sprite;
     spitz: GameObjects.Sprite | null = null;
+    spitzFollows = true;
     private nameCancel: (() => void) | null = null;
     private talkCancel: (() => void) | null = null;
     private pos: Vec2 = { x: 0, y: 0 };
@@ -368,7 +372,7 @@ export class LevelScene extends Scene
      * Walks Ksyusha to `target` (or to the nearest walkable point).
      * Resolves on arrival; rejects with WalkInterruptedError if a new walk replaces this one.
      */
-    walkTo (target: Vec2): Promise<void>
+    walkTo (target: Vec2, maxSpeed = WALK_SPEED): Promise<void>
     {
         this.resetIdle();
         const previous = this.walk;
@@ -399,7 +403,7 @@ export class LevelScene extends Scene
             ? continuingSpeed(previous.speed, this.pos, previousTarget, path[0]) : 0);
         return new Promise<void>((resolve, reject) => {
             this.walk = {
-                resolve, reject, remaining, turn,
+                resolve, reject, remaining, turn, maxSpeed,
                 speed, phase: resumed?.phase ?? (speed > 0 && previous ? previous.phase : WALK_START_PHASE),
             };
             this.faceTowards(path[0]);   // also switches to the walk animation, if there is one
@@ -408,7 +412,7 @@ export class LevelScene extends Scene
     }
 
     /** Loads a level screen: map, background, characters; saves a checkpoint; then runs onEnter. */
-    async loadLevel (script: LevelScript, screen?: string): Promise<void>
+    async loadLevel (script: LevelScript, screen?: string, deferOnEnter = false): Promise<void>
     {
         const screenId = screen ?? script.firstScreen;
         const screenScript = script.screens[screenId];
@@ -432,6 +436,7 @@ export class LevelScene extends Scene
             this.placeholderBoxes = [];
             this.interactionMarkers = null;
             this.spitz = null;
+            this.spitzFollows = true;
             this.spitzShadow = null;
             this.cameras.main.removeBounds().setZoom(1).centerOn(GAME_WIDTH / 2, GAME_HEIGHT / 2);
             this.busy = false;
@@ -442,7 +447,7 @@ export class LevelScene extends Scene
             const mapKey = `map:${screenScript.map}`;
             await this.loadFiles(l => { if (!this.cache.json.exists(mapKey)) l.json(mapKey, screenScript.map); });
             this.map = parseTiledMap(this.cache.json.get(mapKey));
-            this.nav = new NavGrid(this.map.walkable, this.map.blockers, 16, GAME_WIDTH, GAME_HEIGHT);
+            this.syncNavigation();
             const bgKey = this.map.background;   // a key of public/data/assets.json
             const manifest = getGameData()?.manifest;
             bus.emit('loading', { progress: 0 });
@@ -462,7 +467,7 @@ export class LevelScene extends Scene
         this.checkpoint();
         this.updateMusic();
         bus.emit('scene:ready', { levelId: script.levelId, screenId: screen ?? null });
-        if (screenScript.onEnter?.length) void this.runScript(screenScript.onEnter);
+        if (!deferOnEnter && screenScript.onEnter?.length) void this.runScript(screenScript.onEnter);
     }
 
     /** Sound effect (AudioManager; missing files are skipped silently). */
@@ -493,9 +498,20 @@ export class LevelScene extends Scene
         });
     }
 
+    private syncNavigation (refresh = false): void
+    {
+        const { walkable, blockers, blockersUntil } = this.map;
+        const active = blockersUntil && gameState.hasFlag(blockersUntil) ? undefined : blockers;
+        if (refresh && this.navigationBlockers === active) return;
+        this.navigationBlockers = active;
+        this.nav = new NavGrid(walkable, active ?? [], 16, GAME_WIDTH, GAME_HEIGHT);
+        if (refresh) this.drawDebug();
+    }
+
     /** Re-applies level visuals (call after state changes outside scripts). */
     refreshVisuals (): void
     {
+        if (this.map?.blockersUntil) this.syncNavigation(true);
         for (const { h, objs } of this.placeholderBoxes) {
             const on = isHotspotActive(h, f => gameState.hasFlag(f));
             for (const o of objs) o.setVisible(on);
@@ -615,6 +631,7 @@ export class LevelScene extends Scene
         this.debugGfx = null;
         this.interactionMarkers = null;
         this.spitz = null;
+        this.spitzFollows = true;
         this.spitzShadow = null;
         this.sprites = new Map();
         this.movingHotspots.clear();
@@ -681,8 +698,9 @@ export class LevelScene extends Scene
             if (turn.speed === 0) this.walk.turn = undefined;
         } else if (this.path.length > 0) {
             const walk = this.walk;
-            const motion = this.hasWalkFrames && walk && advanceWalk(walk.speed, walk.remaining, delta, WALK_SPEED);
-            const allowance = motion ? motion.pixels : (WALK_SPEED * delta) / 1000;
+            const maxSpeed = walk?.maxSpeed ?? WALK_SPEED;
+            const motion = this.hasWalkFrames && walk && advanceWalk(walk.speed, walk.remaining, delta, maxSpeed);
+            const allowance = motion ? motion.pixels : (maxSpeed * delta) / 1000;
             let budget = allowance;
             while (budget > 0 && this.path.length > 0) {
                 const next = this.path[0];
@@ -1074,9 +1092,12 @@ export class LevelScene extends Scene
                 // other scripts of the old screen end at their next step.
                 const life = this.scriptLives.at(-1);
                 await this.fade(true);   // one town: 0.4 s fade between screens and districts
-                await this.loadLevel(next, screen);
+                await this.loadLevel(next, screen, true);
                 if (life) { life.gen = this.levelGeneration; this.scriptPhase = true; }
                 await this.fade(false);
+                // Play the entrance after the fade, under the same input lock.
+                const onEnter = next.screens[screen ?? next.firstScreen].onEnter;
+                if (life && onEnter) await this.runner.run(onEnter, () => life.gen === this.levelGeneration);
             },
             cutscene: name => this.playCutscene(name),
             wait: ms => new Promise(resolve => this.time.delayedCall(ms, resolve)),
@@ -1623,11 +1644,33 @@ export class LevelScene extends Scene
         }
     }
 
+    /** Walks the companion independently during a staged scene. */
+    walkSpitzTo (target: Vec2): Promise<void>
+    {
+        const sp = this.spitz;
+        if (!sp?.active) return Promise.resolve();
+        const length = distance(sp, target);
+        if (length < 1) return Promise.resolve();
+        const initialPhase = this.spitzPhase;
+        sp.setFlipX(target.x < sp.x);
+        this.spitzSpeed = SPITZ_SPEED;
+        return new Promise(resolve => this.tweens.add({
+            targets: sp, x: target.x, y: target.y, duration: length / SPITZ_SPEED * 1000,
+            onUpdate: tween => {
+                this.spitzPhase = initialPhase + length * tween.progress;
+                sp.setDepth(sp.y);
+                this.applySpitzVisual(true);
+            },
+            onComplete: () => { this.spitzSpeed = 0; this.applySpitzVisual(false); resolve(); },
+            onStop: () => resolve(),
+        }));
+    }
+
     /** The spitz walks along Ksyusha's trail and stays SPITZ_FOLLOW_DIST behind her. */
     private updateSpitz (delta: number)
     {
         const sp = this.spitz;
-        if (!sp || !sp.visible || this.trail.length === 0 || this.tweens.isTweening(sp) || this.spitzActing(sp)) return;
+        if (!this.spitzFollows || !sp || !sp.visible || this.trail.length === 0 || this.tweens.isTweening(sp) || this.spitzActing(sp)) return;
         let remaining = SPITZ_FOLLOW_DIST;
         let target = this.trail[0];
         for (let i = this.trail.length - 1; i > 0; i--) {
@@ -1657,9 +1700,10 @@ export class LevelScene extends Scene
             this.applySpitzVisual(false);
             return;
         }
+        const maxSpeed = this.walk ? this.walk.maxSpeed + SPITZ_SPEED_BONUS : SPITZ_SPEED;
         const motion = this.hasSpitzFrames
-            ? advanceWalk(this.spitzSpeed, gap, delta, SPITZ_SPEED)
-            : { speed: SPITZ_SPEED, pixels: Math.min(gap, SPITZ_SPEED * delta / 1000) };
+            ? advanceWalk(this.spitzSpeed, gap, delta, maxSpeed)
+            : { speed: maxSpeed, pixels: Math.min(gap, maxSpeed * delta / 1000) };
         const step = motion.pixels / gap;
         const x = sp.x + (target.x - sp.x) * step;
         const y = sp.y + (target.y - sp.y) * step;
@@ -1708,7 +1752,7 @@ export class LevelScene extends Scene
         g.fillStyle(0x00ff00, 0.25);
         for (const poly of this.map.walkable) { tracePath(g, poly, true); g.fillPath(); }
         g.fillStyle(0xff0000, 0.35);
-        for (const poly of this.map.blockers) { tracePath(g, poly, true); g.fillPath(); }
+        for (const poly of this.navigationBlockers ?? []) { tracePath(g, poly, true); g.fillPath(); }
         g.fillStyle(0xffff00, 0.3);
         g.lineStyle(2, 0xffff00, 0.9);
         for (const h of this.map.hotspots) {

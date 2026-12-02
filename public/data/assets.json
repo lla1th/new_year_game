@@ -2881,6 +2881,58 @@
    ]
   },
   {
+   "key": "station_crate",
+   "path": "img/props/station_crate.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "walrus_idle",
+   "path": "img/characters/walrus_tickets_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "STATION"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": [
+      0
+     ]
+    },
+    "check": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": 0
+    }
+   }
+  },
+  {
+   "key": "walrus_talk",
+   "path": "img/characters/walrus_tickets_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "STATION"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9
+    }
+   }
+  },
+  {
    "key": "walrus_inspector_body",
    "path": "img/characters/walrus_inspector_body.png",
    "kind": "image",

@@ -9,7 +9,7 @@ export interface SpriteDef { name: string; texture: string; pos: Vec2; depthY: n
 export interface LevelMap {
     levelId: string; background: string; pixelArt: boolean;
     footsteps: 'snow' | 'floor' | 'metal'; music: string;
-    walkable: Polygon[]; blockers: Polygon[]; hotspots: HotspotDef[];
+    walkable: Polygon[]; blockers: Polygon[]; blockersUntil?: FlagId; hotspots: HotspotDef[];
     points: Record<string, Vec2>; sprites: SpriteDef[];
     /** Второй фон экрана после флага (ярмарка со светом). */
     backgroundIf?: { flag: FlagId; key: string };
@@ -185,9 +185,11 @@ export function parseTiledMap(json: unknown): LevelMap {
         return def;
     });
 
+    const blockersUntil = optFlag(mp, 'blockersUntil', 'map');
     const altKey = mp.get('backgroundAlt');
     const altIf = optFlag(mp, 'backgroundAltIf', 'map');
     const map: LevelMap = { levelId, background, pixelArt, footsteps, music, walkable, blockers, hotspots, points, sprites };
+    if (blockersUntil) map.blockersUntil = blockersUntil;
     if (typeof altKey === 'string' && altKey && altIf) map.backgroundIf = { flag: altIf, key: altKey };
     return map;
 }
