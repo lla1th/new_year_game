@@ -1,12 +1,25 @@
 import { test, expect } from 'vitest';
-import { harness, checkLevelData, ru, dialogs } from './harness';
+import { harness, checkLevelData, ru, dialogs, readJson } from './harness';
 import { HOME } from '../../src/game/levels/HOME';
 import { CHAPEL } from '../../src/game/levels/CHAPEL';
+import { parseTiledMap } from '../../src/game/map/parseTiledMap';
+import { hitTestHotspots } from '../../src/game/systems/hotspots';
+
+test('тарелка вне зоны подбора блокнота и мандарина', () => {
+  const { hotspots } = parseTiledMap(readJson(HOME.screens.apartment.map));
+  const hit = (x: number, y: number) => hitTestHotspots(hotspots, { x, y }, () => false)?.id;
+  expect(hit(942, 686)).toBeUndefined();
+  expect(hit(1009, 702)).toBeUndefined();
+  expect(hit(1040, 675)).toBe('table');
+  expect(hit(1132, 694)).toBe('table');
+});
 
 test('пролог: мандарин съеден, колбаса выманивает, имя, выход', async () => {
   const h = harness(HOME); await h.enter();
   expect(h.log).toContain('cutscene:prologue_clock');
+  expect(h.state.hasFlag('HOME_NOTEBOOK_GOT')).toBe(false);
   await h.click('table');
+  expect(h.state.hasFlag('HOME_NOTEBOOK_GOT')).toBe(true);
   expect(h.state.hasItem('ITEM_TANGERINE')).toBe(true);
   await h.use('sofa', 'ITEM_TANGERINE');
   expect(h.state.hasItem('ITEM_TANGERINE')).toBe(false);
@@ -25,12 +38,21 @@ test('пролог: мандарин съеден, колбаса выманив
   expect(h.log).toContain('goto:HOME:street');
 });
 
+test('старое сохранение с мандарином позволяет забрать блокнот со стола', async () => {
+  const h = harness(HOME);
+  h.state.addItem('ITEM_TANGERINE');
+  await h.enter();
+  await h.click('table');
+  expect(h.state.hasFlag('HOME_NOTEBOOK_GOT')).toBe(true);
+  expect(h.state.itemCount('ITEM_TANGERINE')).toBe(1);
+});
+
 test('улица: в первый раз катсцена и сразу в Часовню; после брифинга — просто улица', async () => {
   const h = harness(HOME); h.state.setFlag('HOME_LEFT');
   await h.enter('street');
   expect(h.log).toContain('cutscene:prologue_street');
   expect(h.log).toContain('goto:CHAPEL:');
-  const g = harness(HOME); g.state.setFlag('HOME_LEFT'); g.state.setFlag('NOTEBOOK_GOT');
+  const g = harness(HOME); g.state.setFlag('HOME_LEFT'); g.state.setFlag('TOWER_CABINET_OPEN');
   await g.enter('street');
   expect(g.log).not.toContain('cutscene:prologue_street');
   await g.click('to_square');

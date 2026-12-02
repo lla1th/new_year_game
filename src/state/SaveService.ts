@@ -77,12 +77,17 @@ function migrate(v: unknown): unknown {
     }
     if (isRecord(v.flags)) {
         out.flags = Object.fromEntries(Object.entries(v.flags).filter(([k]) => (FLAG_IDS as readonly string[]).includes(k)));
-        // Блокнот теперь из шкафчика в башне: кто уже дошёл до площади, получает его и лупу сразу.
         const flags = out.flags as Record<string, boolean>;
         // Старый финал целиком проходил на площади: праздник уже был, повторять его не нужно.
         if (flags.MIDNIGHT && !flags.MIDNIGHT_SQUARE) flags.MIDNIGHT_SQUARE = true;
-        if (flags.CHAPEL_BRIEFED && flags.SQUARE_REACHED && !flags.NOTEBOOK_GOT) {
-            flags.NOTEBOOK_GOT = true;
+        if (flags.HOME_LEFT || flags.CHAPEL_BRIEFED || flags.SQUARE_REACHED || v.flags.NOTEBOOK_GOT === true) {
+            flags.HOME_NOTEBOOK_GOT = true;
+        }
+        if (flags.CHAPEL_BRIEFED && Array.isArray(out.clues) && !out.clues.includes('CLUE_CAT_HAT')) {
+            out.clues = [...out.clues, 'CLUE_CAT_HAT'];
+        }
+        if (v.flags.NOTEBOOK_GOT === true || (flags.CHAPEL_BRIEFED && flags.SQUARE_REACHED && !flags.TOWER_CABINET_OPEN)) {
+            flags.TOWER_CABINET_OPEN = true;
             const inv = Array.isArray(out.inventory) ? (out.inventory as unknown[]) : [];
             if (!inv.includes('ITEM_LOUPE')) out.inventory = [...inv, 'ITEM_LOUPE'];
         }

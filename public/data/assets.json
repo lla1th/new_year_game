@@ -4277,6 +4277,42 @@
    ]
   },
   {
+   "key": "prop_home_sweets",
+   "path": "img/props/prop_home_sweets.png",
+   "kind": "image",
+   "levels": ["HOME"]
+  },
+  {
+   "key": "prop_ksyusha_notebook",
+   "path": "img/props/prop_ksyusha_notebook.png",
+   "kind": "image",
+   "levels": ["HOME"]
+  },
+  {
+   "key": "prop_tower_cabinet_open",
+   "path": "img/props/prop_tower_cabinet_open.png",
+   "kind": "image",
+   "levels": ["CHAPEL"]
+  },
+  {
+   "key": "ITEM_LOUPE",
+   "path": "img/items/ITEM_LOUPE.png",
+   "kind": "image",
+   "levels": ["CHAPEL"]
+  },
+  {
+   "key": "clue_tinsel",
+   "path": "img/items/clue_tinsel.png",
+   "kind": "image",
+   "levels": ["CHAPEL", "SQUARE"]
+  },
+  {
+   "key": "clue_fur",
+   "path": "img/items/clue_fur.png",
+   "kind": "image",
+   "levels": ["CHAPEL"]
+  },
+  {
    "key": "ITEM_TANGERINE",
    "path": "img/items/ITEM_TANGERINE.png",
    "kind": "image",

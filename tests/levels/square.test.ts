@@ -35,7 +35,10 @@ test('звезда оттаивает Свету, зажигается на ёл
   expect(h.state.hasFlag('SVETA_THAWED')).toBe(true);
   expect(visible()).toBe(true);
   expect(h.state.clues).toContain('CLUE_SVETA');
-  expect(h.log.slice(-3)).toEqual(['anim:sveta_star', 'say:sveta:square.sveta.story', 'checkpoint']);
+  expect(h.log.slice(-5)).toEqual([
+    'anim:sveta_star', 'say:sveta:square.sveta.story', 'say:sveta:square.sveta.ribbon',
+    'say:ksyusha:square.sveta.tower', 'checkpoint',
+  ]);
   await h.click('sveta');
   expect(h.log.filter(line => line === 'anim:sveta_star')).toHaveLength(1);
 });

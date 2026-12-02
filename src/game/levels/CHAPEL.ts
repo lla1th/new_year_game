@@ -32,7 +32,7 @@ export const CHAPEL: LevelScript = {
                     onUse: [
                         { dialog: 'chapel_brief' },
                         { setFlag: 'CHAPEL_BRIEFED' },
-                        { say: 'snail', key: 'chapel.brief.stairs' },
+                        { giveClue: 'CLUE_CAT_HAT' },
                         { checkpoint: true },
                     ],
                 },
@@ -55,7 +55,8 @@ export const CHAPEL: LevelScript = {
                 talker('pendulum'),
                 { hotspot: 'stairs', when: 'CHAPEL_BRIEFED', onUse: [{ goto: { level: 'CHAPEL', screen: 'tower' } }] },
                 { hotspot: 'stairs', onUse: [{ say: 'ksyusha', key: 'chapel.stairs.locked' }] },
-                { hotspot: 'door', when: 'NOTEBOOK_GOT', onUse: [{ goto: { level: 'SQUARE' } }] },
+                { hotspot: 'door', when: 'TOWER_CABINET_OPEN', onUse: [{ goto: { level: 'SQUARE' } }] },
+                { hotspot: 'door', when: 'CHAPEL_BRIEFED', onUse: [{ say: 'ksyusha', key: 'chapel.door.investigate' }] },
                 { hotspot: 'door', onUse: [{ say: 'ksyusha', key: 'chapel.door.locked' }] },
             ],
         },
@@ -69,16 +70,17 @@ export const CHAPEL: LevelScript = {
             hotspots: [
                 { hotspot: 'cage', when: 'CAGE_DONE', onUse: [{ say: 'ksyusha', key: 'chapel.cage.after' }] },
                 { hotspot: 'cage', when: 'CHAPEL_CAGED', onUse: [CAGE_EPISODE] },
+                { hotspot: 'cage', onUse: [{ say: 'ksyusha', key: 'chapel.cage.inspect' }] },
+                { hotspot: 'cage_tinsel', onUse: [{ say: 'ksyusha', key: 'chapel.cage_tinsel.inspect' }] },
                 { hotspot: 'mechanism', onUse: [{ say: 'ksyusha', key: 'tower.mechanism.empty' }] },
                 {
-                    hotspot: 'cabinet', unless: 'NOTEBOOK_GOT',
+                    hotspot: 'cabinet', unless: 'TOWER_CABINET_OPEN',
                     onUse: [{
                         openPuzzle: 'P-GEARS',
                         onSolved: [
+                            { setFlag: 'TOWER_CABINET_OPEN' },
                             { dialog: 'tower_cabinet' },
                             { giveItem: 'ITEM_LOUPE' },
-                            { giveClue: 'CLUE_CAT_HAT' },
-                            { setFlag: 'NOTEBOOK_GOT' },
                             { checkpoint: true },
                         ],
                     }],

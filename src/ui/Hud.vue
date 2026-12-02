@@ -11,7 +11,7 @@ const art = `${import.meta.env.BASE_URL}assets/img`;
 const emit = defineEmits<{ pause: [] }>();
 const t = (k: string) => getGameData()!.texts.t(k);
 const spitzVisible = computed(() => gameState.hasFlag('HOME_SPITZ_FREED'));
-const notebookVisible = computed(() => true);   // Блокнот у Ксюши с самого начала игры
+const notebookVisible = computed(() => gameState.hasFlag('HOME_NOTEBOOK_GOT'));
 const mapVisible = computed(() => gameState.hasFlag('SQUARE_REACHED'));
 const offClue = bus.on('clue:new', () => { uiState.notebookNew = true; });
 const offMode = bus.on('spitz:mode', ({ on, canReset }) => { uiState.playAs = on ? 'spitz' : 'ksyusha'; uiState.spitzCanReset = on && canReset; });

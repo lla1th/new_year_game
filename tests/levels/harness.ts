@@ -90,7 +90,8 @@ export function checkLevelData(level: LevelScript, expect: (v: unknown, msg?: st
       const hs = map.hotspots.find(h => h.id === id)!;
       const xs = hs.shape.map(v => v.x), ys = hs.shape.map(v => v.y);
       const c = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
-      expect(hitTestHotspots(map.hotspots, c, () => true)?.id, `${name}:${id} covered`).toBe(id);
+      const hasFlag = (flag: string) => flag !== hs.hiddenIf;
+      expect(hitTestHotspots(map.hotspots, c, hasFlag)?.id, `${name}:${id} covered`).toBe(id);
     }
     for (const [p, v] of Object.entries(map.points)) {
       if (p.startsWith('spawn') || p.startsWith('spitz')) expect(nav.isWalkable(v), `${name}:${p}`).toBe(true);

@@ -19,7 +19,7 @@ test('цели: первая невыполненная и до трёх впе�
   const s = new GameStateModel(); s.setFlag('HOME_SPITZ_FREED');
   const v = notebookView(s);
   expect(v.goals[0]).toEqual({ key: 'goal.HOME_SPITZ_FREED', done: true });
-  expect(v.goals.filter(g => !g.done).map(g => g.key)).toEqual(['goal.HOME_LEFT', 'goal.CHAPEL_BRIEFED', 'goal.NOTEBOOK_GOT']);
+  expect(v.goals.filter(g => !g.done).map(g => g.key)).toEqual(['goal.HOME_NOTEBOOK_GOT', 'goal.HOME_LEFT', 'goal.CHAPEL_BRIEFED']);
 });
 
 test('в начале игры — без выполненных', () => {
@@ -38,4 +38,16 @@ test('у каждой улики, записки и цели есть текст
   for (const n of ALL_NOTE_IDS) expect(ru[`note.${n}`], n).toBeDefined();
   for (const g of GOALS) expect(ru[`goal.${g.flag}`], g.flag).toBeDefined();
   for (const t of ['goals', 'clues', 'notes']) expect(ru[`notebook.tab.${t}`], t).toBeDefined();
+});
+
+test('дневник показывает пройденные этапы по порядку и не раскрывает будущие записи', () => {
+  const state = new GameStateModel();
+  expect(notebookView(state).diary).toEqual([]);
+
+  state.setFlag('CHAPEL_BRIEFED');
+  state.setFlag('HOME_NOTEBOOK_GOT');
+  expect(notebookView(state).diary.map(entry => entry.id)).toEqual(['home', 'snail']);
+
+  state.setFlag('EXPRESS_SOLVED');
+  expect(notebookView(state).diary.map(entry => entry.id)).toEqual(['home', 'snail', 'express']);
 });

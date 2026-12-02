@@ -27,12 +27,17 @@ const spec: MapSpec = {
     { id: 'to_chapel', shape: rect(40, 380, 300, 440), approach: { x: 240, y: 880 }, facing: 'ul', cursor: 'exit' },
     // клетка и стопор — для эпизода за шпица (центр стопора выше области клетки, чтобы они не перекрывались)
     { id: 'cage', shape: rect(487, 500, 230, 438), approach: { x: 900, y: 935 }, facing: 'ul', cursor: 'eye' },
+    { id: 'cage_tinsel', shape: rect(702, 442, 70, 60), approach: { x: 900, y: 935 }, facing: 'ul', cursor: 'eye', hiddenIf: 'CHAPEL_CAGED' },
     { id: 'stopper', shape: rect(600, 425, 100, 70), approach: { x: 900, y: 935 }, facing: 'ul', cursor: 'hand', enabledIf: 'CHAPEL_CAGED' },
   ],
   points: { spawn: { x: 320, y: 920 }, spitz_spawn: { x: 400, y: 960 }, cage_exit: { x: 880, y: 935 }, ...gridPoints },
   sprites: [
     // до падения клетка висит на крюке (верх Y=160, высота 485 при 78%), после освобождения — открытая на полу
     { name: 'cage_hung', texture: 'prop_tower_cage_closed', pos: { x: 648, y: 645 }, depthY: 645, scale: 0.78, hideIf: 'CHAPEL_CAGED' },
+    { name: 'cage_tinsel', texture: 'clue_tinsel', pos: { x: 725, y: 493 }, depthY: 646, scale: 0.48, hideIf: 'CHAPEL_CAGED' },
+    { name: 'cabinet_open', texture: 'prop_tower_cabinet_open', pos: { x: 1825, y: 785 }, depthY: 820, scale: 0.97, showIf: 'TOWER_CABINET_OPEN' },
+    { name: 'cabinet_loupe', texture: 'ITEM_LOUPE', pos: { x: 1754, y: 633 }, depthY: 821, scale: 0.49, showIf: 'TOWER_CABINET_OPEN', hideIfItem: 'ITEM_LOUPE' },
+    { name: 'gap_fur', texture: 'clue_fur', pos: { x: 781, y: 800 }, depthY: 802, scale: 0.28, showIf: 'TOWER_GAP_SEEN' },
     { name: 'cage_open', texture: 'prop_golden_cage_open', pos: { x: 648, y: 938 }, depthY: 938, scale: 0.55, showIf: 'CAGE_DONE' },
     // эпизод за шпица: дальние прутья → Ксюша внутри → ближние прутья; Тик и Так на крыше, стопор в петле, три коробки
     { name: 'cage_back', texture: 'prop_tower_cage_back', pos: { x: 648, y: 938 }, depthY: 500, scale: 0.78, ...CAGED },

@@ -10,7 +10,7 @@ const open = (s: GameStateModel) => { const a = districtAccess(s); return DISTRI
 test('в начале открыт только HOME', () => expect(open(new GameStateModel())).toEqual(['HOME']));
 
 test('после блокнота — Часовня, площадь и ярмарка', () => {
-  const s = new GameStateModel(); s.setFlag('HOME_LEFT'); s.setFlag('NOTEBOOK_GOT');
+  const s = new GameStateModel(); s.setFlag('HOME_LEFT'); s.setFlag('TOWER_CABINET_OPEN');
   expect(open(s)).toEqual(['HOME', 'CHAPEL', 'SQUARE', 'FAIR']);
 });
 

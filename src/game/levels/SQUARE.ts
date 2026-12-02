@@ -6,7 +6,11 @@ const TO_SLEIGH: Step = { goto: { level: 'SQUARE', screen: 'sleigh' } };
 const TO_GATE: Step = { goto: { level: 'SQUARE', screen: 'gate' } };
 const BACK: Step = { goto: { level: 'SQUARE', screen: 'square' } };
 
-const SVETA_STORY: Step = { say: 'sveta', key: 'square.sveta.story' };
+const SVETA_STORY: Step[] = [
+    { say: 'sveta', key: 'square.sveta.story' },
+    { say: 'sveta', key: 'square.sveta.ribbon' },
+    { say: 'ksyusha', key: 'square.sveta.tower' },
+];
 
 /** Сова-бабушка спит: лай шпица будит её, «В лес идите и орите!» — ворота открыты (`docs/QUESTS.md` 5.6). */
 const GATE_SCENE: Step[] = [{ dialog: 'gate_owl_1' }, { anim: 'spitz_bark' }, { dialog: 'gate_owl_2' }, { setFlag: 'GATES_OPEN' }, { checkpoint: true }];
@@ -77,11 +81,12 @@ export const SQUARE: LevelScript = {
                         ITEM_STAR: [
                             { removeItem: 'ITEM_STAR' }, { setFlag: 'SVETA_THAWED' }, { wait: 700 },
                             { anim: 'sveta_star' }, { setFlag: 'SQUARE_STAR_LIT' },
-                            SVETA_STORY, { giveClue: 'CLUE_SVETA' }, { checkpoint: true },
+                            ...SVETA_STORY, { giveClue: 'CLUE_SVETA' }, { checkpoint: true },
                         ],
                     },
                 },
-                { hotspot: 'sveta', onUse: [SVETA_STORY], onInspect: [SVETA_STORY] },
+                { hotspot: 'sveta', onUse: SVETA_STORY, onInspect: SVETA_STORY },
+                { hotspot: 'sveta_tinsel', onUse: [{ say: 'ksyusha', key: 'square.sveta_tinsel.inspect' }] },
                 { hotspot: 'tree', when: 'SQUARE_STAR_LIT', onInspect: [{ say: 'ksyusha', key: 'square.tree.lit' }] },
                 { hotspot: 'tree', onInspect: [{ say: 'ksyusha', key: 'square.tree.inspect' }], onUse: [{ say: 'ksyusha', key: 'square.tree.inspect' }] },
                 { hotspot: 'to_square', onUse: [BACK] },

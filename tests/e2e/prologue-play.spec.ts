@@ -7,7 +7,9 @@ test('пролог руками: мандарин, колбаса, имя, Ча�
     const game = await openGame(page);
     await startNewGame(game);
 
-    await game.act(() => game.click(...hotspotCenter('home_apartment', 'table')));   // стол → мандарин
+    await expect(page.locator('[data-test=notebook-btn]')).toHaveCount(0);
+    await game.act(() => game.click(...hotspotCenter('home_apartment', 'table')));   // стол → блокнот и мандарин
+    await expect(page.locator('[data-test=notebook-btn]')).toBeVisible();
     await game.act(async () => game.drag(await game.slot('ITEM_TANGERINE'), 410, 850));   // шпиц чихает, мандарин съеден
     expect(await game.inv()).not.toContain('ITEM_TANGERINE');
     await game.act(() => game.click(...hotspotCenter('home_apartment', 'fridge')));   // холодильник → колбаса
@@ -19,11 +21,12 @@ test('пролог руками: мандарин, колбаса, имя, Ча�
     await game.act(() => game.click(...hotspotCenter('chapel', 'snail')));   // Улитка: брифинг
     const st = await game.state();
     expect(st?.flags).toContain('CHAPEL_BRIEFED');
-    expect(await game.inv()).not.toContain('ITEM_LOUPE');         // лупа и Блокнот — в шкафчике наверху
-    await expect(page.locator('[data-test=notebook-btn]')).toHaveCount(1);   // Блокнот есть с начала игры
+    expect(await game.inv()).not.toContain('ITEM_LOUPE');         // лупа — в шкафчике наверху
+    await expect(page.locator('[data-test=notebook-btn]')).toHaveCount(1);
 
     await game.act(() => game.click(...hotspotCenter('chapel', 'stairs')));   // лестница → второй этаж башни
     await game.waitLevel('CHAPEL', 'tower');
+    expect((await game.state())?.screen).toBe('tower');
     expect(await game.act(() => game.click(...hotspotCenter('tower_mechanism', 'cabinet')))).toBe('overlay');   // шкафчик → P-GEARS
     await page.waitForTimeout(600);
     const at = async (x: number, y: number) => { const r = (await page.locator('canvas').boundingBox())!; return { x: r.x + (x * r.width) / 1920, y: r.y + (y * r.height) / 1080 }; };
@@ -40,7 +43,7 @@ test('пролог руками: мандарин, колбаса, имя, Ча�
     await game.overlayClosed();
     await game.settle();
     expect(await game.inv()).toContain('ITEM_LOUPE');
-    expect((await game.state())?.flags).toContain('NOTEBOOK_GOT');
+    expect((await game.state())?.flags).toContain('TOWER_CABINET_OPEN');
     await game.act(() => game.click(...hotspotCenter('tower_mechanism', 'to_chapel')));   // вниз в Часовню
     await game.waitLevel('CHAPEL', 'chapel');
 

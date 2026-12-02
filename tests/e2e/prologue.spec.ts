@@ -8,7 +8,7 @@ test('пролог → площадь: записка М1, Блокнот и к�
     await startNewGame(game);
     expect((await game.state())?.level).toBe('HOME');
 
-    for (const f of ['HOME_SPITZ_FREED', 'HOME_NAME_CHOSEN', 'HOME_LEFT', 'CHAPEL_BRIEFED', 'NOTEBOOK_GOT']) {
+    for (const f of ['HOME_SPITZ_FREED', 'HOME_NAME_CHOSEN', 'HOME_NOTEBOOK_GOT', 'HOME_LEFT', 'CHAPEL_BRIEFED', 'TOWER_CABINET_OPEN']) {
         await page.locator('[data-test=debug-panel] .toggle').click();
         await page.locator('[data-test=dbg-flag]').selectOption(f);
         await page.locator('[data-test=dbg-set]').click();
