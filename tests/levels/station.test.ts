@@ -1,5 +1,8 @@
 import { test, expect } from 'vitest';
-import { harness, checkLevelData } from './harness';
+import { harness, checkLevelData, readJson } from './harness';
+import { FACTORY } from '../../src/game/levels/FACTORY';
+import { NavGrid } from '../../src/game/nav/NavGrid';
+import { parseTiledMap } from '../../src/game/map/parseTiledMap';
 import { STATION } from '../../src/game/levels/STATION';
 import { presentCard } from '../../src/puzzles/logic/case';
 
@@ -7,22 +10,71 @@ const ask = (who: string, flags: string[]) => (id: string, st: import('../../src
   if (id === `P-ASK-${who.toUpperCase()}`) for (const f of flags) st.setFlag(f as never);
 };
 
-test('урна даёт ключ и хот-дог один раз; турникет открывается ключом; поезд — только после турникета', async () => {
-  const h = harness(STATION); await h.enter();
-  await h.click('train_door');
-  expect(h.log.some(l => l.startsWith('goto:STATION:corridor'))).toBe(false);
-  await h.click('turnstile');
-  expect(h.state.hasFlag('STATION_TURNSTILE_OPEN')).toBe(false);
+test('Лёха даёт билет, который морж принимает до посадки', async () => {
+  const factory = harness(FACTORY);
+  factory.state.setFlag('FACTORY_DONE');
+  await factory.click('lekha');
+  expect(factory.log).toContain('say:lekha:factory.lekha.ticket');
+  expect(factory.state.hasItem('ITEM_TRAIN_TICKET')).toBe(true);
+
+  const station = harness(STATION);
+  await station.click('train_door');
+  await station.click('walrus');
+  expect(station.screen).toBe('platform');
+  expect(station.state.hasFlag('STATION_TURNSTILE_OPEN')).toBe(false);
+
+  station.state.addItem('ITEM_TRAIN_TICKET');
+  await station.use('walrus', 'ITEM_TRAIN_TICKET');
+  expect(station.state.hasFlag('STATION_TURNSTILE_OPEN')).toBe(true);
+  expect(station.state.hasItem('ITEM_TRAIN_TICKET')).toBe(false);
+  await station.click('train_door');
+  expect(station.screen).toBe('corridor');
+});
+
+test('ящики и турникет перекрывают все маршруты к вагону до проверки билета', () => {
+  const map = parseTiledMap(readJson(STATION.screens.platform.map));
+  const destination = map.points.spawn_from_corridor;
+  expect(map.blockersUntil).toBe('STATION_TURNSTILE_OPEN');
+  expect(new NavGrid(map.walkable, [...map.blockers, ...map.closedBlockers!], 16, map.widthPx).findPath(map.points.spawn, destination)).toEqual([]);
+  expect(new NavGrid(map.walkable, map.blockers, 16, map.widthPx).findPath(map.points.spawn, destination).at(-1)).toEqual(destination);
+});
+
+test('шпиц сам находит хот-дог при первом выходе из поезда во время расследования', async () => {
+  const h = harness(STATION);
   await h.click('bin');
-  expect(h.state.hasItem('ITEM_TURNSTILE_KEY')).toBe(true);
+  expect(h.state.hasClue('CLUE_HOTDOG')).toBe(false);
+  h.state.setFlag('STATION_TURNSTILE_OPEN');
+  h.state.setFlag('EXPRESS_ENTERED');
+  h.setScreen('corridor');
+  await h.click('to_platform');
+  expect(h.log).toContain('anim:station_spitz_hotdog');
   expect(h.state.hasClue('CLUE_HOTDOG')).toBe(true);
+  h.setScreen('corridor');
+  await h.click('to_platform');
   await h.click('bin');
-  expect(h.log.filter(l => l === 'say:ksyusha:station.bin.nope')).toHaveLength(1);
-  await h.use('turnstile', 'ITEM_TURNSTILE_KEY');
-  expect(h.state.hasFlag('STATION_TURNSTILE_OPEN')).toBe(true);
-  expect(h.state.hasItem('ITEM_TURNSTILE_KEY')).toBe(false);
-  await h.click('train_door');
-  expect(h.log).toContain('goto:STATION:corridor');
+  expect(h.log.filter(line => line === 'anim:station_spitz_hotdog')).toHaveLength(1);
+});
+
+test('первая посадка запускает переполох и ведёт в ресторан, повторная пропускает катсцену', async () => {
+  const h = harness(STATION);
+  await h.enter('corridor');
+  expect(h.log).toEqual([
+    'say:samovarova:express_intro.shout',
+    'anim:express_run_to_dining',
+    'goto:STATION:dining',
+  ]);
+  expect(h.screen).toBe('dining');
+  expect(h.state.hasFlag('EXPRESS_ENTERED')).toBe(false);
+
+  await h.enter();
+  expect(h.log.slice(-2)).toEqual(['anim:express_dining_intro', 'checkpoint']);
+  expect(h.state.hasFlag('EXPRESS_ENTERED')).toBe(true);
+
+  h.log.length = 0;
+  await h.enter('corridor');
+  await h.click('to_dining');
+  await h.enter();
+  expect(h.log).toEqual(['goto:STATION:dining']);
 });
 
 test('кетчуп — только когда есть хот-дог', async () => {

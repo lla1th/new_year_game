@@ -41,6 +41,11 @@
       "name": "depthScale",
       "value": "{\"stops\":[[745,0.74],[950,0.96],[1060,1.02]]}",
       "type": "string"
+    },
+    {
+      "name": "blockersUntil",
+      "value": "STATION_TURNSTILE_OPEN",
+      "type": "string"
     }
   ],
   "layers": [
@@ -239,6 +244,35 @@
               "y": 42
             }
           ]
+        },
+        {
+          "id": 14,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 725,
+          "y": 1015,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 90,
+              "y": 0
+            },
+            {
+              "x": 90,
+              "y": 45
+            },
+            {
+              "x": 0,
+              "y": 45
+            }
+          ]
         }
       ]
     },
@@ -283,12 +317,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1100,
+              "value": 675,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 960,
+              "value": 937,
               "type": "int"
             },
             {
@@ -334,7 +368,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 800,
+              "value": 675,
               "type": "int"
             },
             {
@@ -385,12 +419,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1000,
+              "value": 690,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 960,
+              "value": 928,
               "type": "int"
             },
             {
@@ -400,7 +434,7 @@
             },
             {
               "name": "facing",
-              "value": "ul",
+              "value": "ur",
               "type": "string"
             }
           ]
@@ -453,6 +487,11 @@
               "name": "facing",
               "value": "ur",
               "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "STATION_TURNSTILE_OPEN",
+              "type": "string"
             }
           ]
         },
@@ -504,6 +543,11 @@
               "name": "facing",
               "value": "ur",
               "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "STATION_TURNSTILE_OPEN",
+              "type": "string"
             }
           ]
         },
@@ -554,6 +598,11 @@
             {
               "name": "facing",
               "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "STATION_TURNSTILE_OPEN",
               "type": "string"
             }
           ]
@@ -622,7 +671,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 14,
+          "id": 15,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -634,7 +683,7 @@
           "height": 0
         },
         {
-          "id": 15,
+          "id": 16,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -646,7 +695,7 @@
           "height": 0
         },
         {
-          "id": 16,
+          "id": 17,
           "name": "spawn_from_corridor",
           "type": "",
           "rotation": 0,
@@ -658,7 +707,7 @@
           "height": 0
         },
         {
-          "id": 17,
+          "id": 18,
           "name": "spitz_from_corridor",
           "type": "",
           "rotation": 0,
@@ -668,6 +717,47 @@
           "y": 912,
           "width": 0,
           "height": 0
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "closedBlockers",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 19,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 720,
+          "y": 855,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 115,
+              "y": 0
+            },
+            {
+              "x": 115,
+              "y": 210
+            },
+            {
+              "x": 0,
+              "y": 210
+            }
+          ]
         }
       ]
     },
@@ -682,46 +772,60 @@
       "y": 0,
       "objects": [
         {
-          "id": 18,
-          "name": "bin_key",
+          "id": 20,
+          "name": "crate_gate",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1244,
-          "y": 789,
+          "x": 774,
+          "y": 963,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 901,
+              "value": 963,
               "type": "int"
             },
             {
               "name": "texture",
-              "value": "ITEM_TURNSTILE_KEY",
+              "value": "station_crate",
               "type": "string"
-            },
-            {
-              "name": "scale",
-              "type": "float",
-              "value": 0.4
             },
             {
               "name": "hideIf",
-              "value": "STATION_BIN_SEARCHED",
-              "type": "string"
-            },
-            {
-              "name": "hideIfItem",
-              "value": "ITEM_TURNSTILE_KEY",
+              "value": "STATION_TURNSTILE_OPEN",
               "type": "string"
             }
           ]
         },
         {
-          "id": 19,
+          "id": 21,
+          "name": "crate_front",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 770,
+          "y": 1050,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 1050,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "station_crate",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 22,
           "name": "crow",
           "type": "",
           "rotation": 0,
@@ -765,7 +869,7 @@
           ]
         },
         {
-          "id": 20,
+          "id": 23,
           "name": "bin",
           "type": "",
           "rotation": 0,
@@ -794,7 +898,7 @@
           ]
         },
         {
-          "id": 21,
+          "id": 24,
           "name": "walrus",
           "type": "",
           "rotation": 0,
@@ -816,9 +920,9 @@
               "type": "string"
             },
             {
-              "name": "frozenUntil",
-              "value": "MIDNIGHT",
-              "type": "string"
+              "name": "flip",
+              "value": true,
+              "type": "bool"
             },
             {
               "name": "anim",
@@ -835,6 +939,6 @@
       ]
     }
   ],
-  "nextlayerid": 6,
-  "nextobjectid": 22
+  "nextlayerid": 7,
+  "nextobjectid": 25
 }

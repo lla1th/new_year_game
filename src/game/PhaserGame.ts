@@ -6,6 +6,7 @@ import { OverlayScene } from './scenes/OverlayScene';
 import { LEVELS } from './levels';
 import './cutscenes/prologue';
 import './cutscenes/square';
+import './cutscenes/express';
 import './cutscenes/finale';
 import './cutscenes/forest';
 import '../puzzles/screens';

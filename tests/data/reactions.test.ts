@@ -42,6 +42,6 @@ test('осмотр объектов цепочки подсказывает, ч�
   expect(ru['fair.shed.inspect']).toMatch(/лопат/);
   expect(ru['factory.vat.inspect']).toMatch(/вентил/);
   expect(ru['station.bin.inspect']).toMatch(/шпиц|лап/i);
-  expect(ru['station.turnstile.inspect']).toMatch(/ключ/);
+  expect(ru['station.turnstile.inspect']).toMatch(/билет/);
   expect(ru['fair.generator.inspect']).toMatch(/лампоч/);
 });

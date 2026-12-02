@@ -2899,6 +2899,14 @@
    ]
   },
   {
+   "key": "station_crate",
+   "path": "img/props/station_crate.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
    "key": "walrus_inspector_body",
    "path": "img/characters/walrus_inspector_body.png",
    "kind": "image",
@@ -3568,6 +3576,14 @@
    "frameWidth": 384,
    "frameHeight": 384,
    "anims": {
+    "check": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": 0
+    },
     "loop": {
      "frames": {
       "start": 0,

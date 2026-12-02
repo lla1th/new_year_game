@@ -5,6 +5,30 @@ import { flagOf, type SuspectId } from '../../puzzles/logic/case';
 const FLAG = (kind: 'ASKED', id: SuspectId) => flagOf(kind, id);
 const PUZZLE = (id: SuspectId) => `P-ASK-${id.toUpperCase()}` as PuzzleId;
 
+const CHECK_TICKET: Step[] = [
+    { say: 'ksyusha', key: 'station.walrus.offer' },
+    { anim: 'station_check_ticket' },
+    { say: 'walrus', key: 'station.walrus.checked' },
+    { removeItem: 'ITEM_TRAIN_TICKET' },
+    { sfx: 'sfx_factory_door' },
+    { setFlag: 'STATION_TURNSTILE_OPEN' },
+    { checkpoint: true },
+];
+
+const FIND_HOTDOG: Step[] = [{
+    ifClue: 'CLUE_HOTDOG', then: [],
+    else: [{
+        ifFlag: 'EXPRESS_SOLVED', then: [],
+        else: [{
+            ifFlag: 'EXPRESS_ENTERED', then: [
+                { anim: 'station_spitz_hotdog' },
+                { giveClue: 'CLUE_HOTDOG' },
+                { checkpoint: true },
+            ],
+        }],
+    }],
+}];
+
 /** После верного вердикта: допрос → подарки в купе → Брюзгин оттаял → Фифа извиняется и отдаёт звезду (`docs/CASE_FILE.md` §5.5). */
 const VERDICT_SCENE: Step[] = [
     { setFlag: 'EXPRESS_VERDICT' },
@@ -41,23 +65,19 @@ export const STATION: LevelScript = {
         platform: {
             map: 'assets/maps/station_platform.json',
             hotspots: [
-                { hotspot: 'walrus', onUse: [{ say: 'ksyusha', key: 'station.walrus.frozen' }] },
                 { hotspot: 'crow', onUse: [{ say: 'crow', key: 'square.crow.talk' }] },
                 {
-                    hotspot: 'turnstile', unless: 'STATION_TURNSTILE_OPEN',
-                    onUse: [{ say: 'ksyusha', key: 'station.turnstile.locked' }],
-                    onItem: { ITEM_TURNSTILE_KEY: [{ removeItem: 'ITEM_TURNSTILE_KEY' }, { sfx: 'sfx_factory_door' }, { setFlag: 'STATION_TURNSTILE_OPEN' }, { say: 'ksyusha', key: 'station.turnstile.open' }, { checkpoint: true }] },
+                    hotspot: 'walrus', unless: 'STATION_TURNSTILE_OPEN',
+                    onUse: [{ ifItem: 'ITEM_TRAIN_TICKET', then: CHECK_TICKET, else: [{ say: 'walrus', key: 'station.walrus.ask' }] }],
+                    onItem: { ITEM_TRAIN_TICKET: CHECK_TICKET },
                 },
+                { hotspot: 'walrus', onUse: [{ say: 'walrus', key: 'station.walrus.after' }] },
+                { hotspot: 'turnstile', unless: 'STATION_TURNSTILE_OPEN', onUse: [{ say: 'ksyusha', key: 'station.turnstile.locked' }] },
                 { hotspot: 'turnstile', onUse: [{ say: 'ksyusha', key: 'station.turnstile.opened' }] },
-                {
-                    hotspot: 'bin', unless: 'STATION_BIN_SEARCHED',
-                    onUse: [
-                        { say: 'ksyusha', key: 'station.bin.nope' }, { say: 'spitz', key: 'station.bin.dive', mood: 'scared' },
-                        { giveItem: 'ITEM_TURNSTILE_KEY' }, { giveClue: 'CLUE_HOTDOG' }, { setFlag: 'STATION_BIN_SEARCHED' },
-                        { say: 'ksyusha', key: 'station.bin.found' }, { checkpoint: true },
-                    ],
-                },
-                { hotspot: 'bin', onUse: [{ say: 'ksyusha', key: 'station.bin.empty' }] },
+                { hotspot: 'bin', when: 'EXPRESS_ENTERED', onUse: [
+                    { ifClue: 'CLUE_HOTDOG', then: [{ say: 'ksyusha', key: 'station.bin.empty' }], else: FIND_HOTDOG },
+                ] },
+                { hotspot: 'bin', onUse: [{ say: 'ksyusha', key: 'station.bin.inspect' }] },
                 { hotspot: 'train_door', when: 'STATION_TURNSTILE_OPEN', onUse: [{ goto: { level: 'STATION', screen: 'corridor' } }] },
                 { hotspot: 'train_door', onUse: [{ say: 'ksyusha', key: 'station.train_door.locked' }] },
                 { hotspot: 'to_square', onUse: [{ goto: { level: 'SQUARE' } }] },
@@ -65,11 +85,21 @@ export const STATION: LevelScript = {
         },
         corridor: {
             map: 'assets/maps/train_corridor.json',
-            onEnter: [{ ifFlag: 'EXPRESS_ENTERED', then: [], else: [{ setFlag: 'EXPRESS_ENTERED' }, { dialog: 'express_intro' }] }],
+            onEnter: [{
+                ifFlag: 'EXPRESS_ENTERED', then: [],
+                else: [
+                    { say: 'samovarova', key: 'express_intro.shout' },
+                    { anim: 'express_run_to_dining' },
+                    { goto: { level: 'STATION', screen: 'dining' } },
+                ],
+            }],
             hotspots: [
                 { hotspot: 'door_bryuzgin', onUse: [{ goto: { level: 'STATION', screen: 'compartment' } }] },
                 { hotspot: 'wet_tracks', onUse: [{ giveClue: 'CLUE_WET_TRACKS' }, { say: 'ksyusha', key: 'station.wet_tracks.found' }] },
-                { hotspot: 'to_platform', onUse: [{ goto: { level: 'STATION', screen: 'platform' } }] },
+                { hotspot: 'to_platform', onUse: [
+                    { goto: { level: 'STATION', screen: 'platform' } },
+                    ...FIND_HOTDOG,
+                ] },
                 { hotspot: 'to_dining', onUse: [{ goto: { level: 'STATION', screen: 'dining' } }] },
             ],
         },
@@ -100,6 +130,14 @@ export const STATION: LevelScript = {
         },
         dining: {
             map: 'assets/maps/train_dining.json',
+            onEnter: [{
+                ifFlag: 'EXPRESS_ENTERED', then: [],
+                else: [
+                    { anim: 'express_dining_intro' },
+                    { setFlag: 'EXPRESS_ENTERED' },
+                    { checkpoint: true },
+                ],
+            }],
             hotspots: [
                 { hotspot: 'board', when: 'EXPRESS_VERDICT', onUse: [{ say: 'ksyusha', key: 'express.board.done' }] },
                 { hotspot: 'board', onUse: [{ openPuzzle: 'P-VERDICT', onSolved: VERDICT_SCENE }] },

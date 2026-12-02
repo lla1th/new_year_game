@@ -8,7 +8,7 @@ export interface MapSpec {
   levelId: string; background: string; pixelArt: boolean;
   /** Ширина сцены в px; по умолчанию 1920. */ width?: 1920 | 2880 | 3840;
   footsteps: 'snow' | 'floor' | 'metal'; music: string;
-  walkable: Polygon[]; blockers?: Polygon[];
+  walkable: Polygon[]; blockers?: Polygon[]; closedBlockers?: Polygon[]; blockersUntil?: import('../src/game/data/types').FlagId;
   hotspots: HotspotDef[];
   points: Record<string, Vec2>;
   sprites?: SpriteDef[];
@@ -28,6 +28,7 @@ export function stretchX(spec: MapSpec, width: 2880 | 3840): MapSpec {
     ...spec, width,
     walkable: spec.walkable.map(poly => poly.map(sx)),
     blockers: spec.blockers?.map(poly => poly.map(sx)),
+    closedBlockers: spec.closedBlockers?.map(poly => poly.map(sx)),
     hotspots: spec.hotspots.map(h => ({ ...h, shape: h.shape.map(sx), approach: sx(h.approach) })),
     points: Object.fromEntries(Object.entries(spec.points).map(([n, p]) => [n, sx(p)])),
     sprites: spec.sprites?.map(s => ({ ...s, pos: sx(s.pos) })),
@@ -89,6 +90,7 @@ export function buildTiledMap(spec: MapSpec): Record<string, unknown> {
       prop('background', spec.background), prop('footsteps', spec.footsteps),
       prop('levelId', spec.levelId), prop('music', spec.music), prop('pixelArt', spec.pixelArt),
       ...(spec.depthScale ? [prop('depthScale', JSON.stringify({ stops: spec.depthScale.stops, ...(spec.depthScale.zone ? { zone: spec.depthScale.zone.map(p => [p.x, p.y]) } : {}) }))] : []),
+      ...(spec.blockersUntil ? [prop('blockersUntil', spec.blockersUntil)] : []),
       ...(spec.backgroundIf ? [prop('backgroundAlt', spec.backgroundIf.key), prop('backgroundAltIf', spec.backgroundIf.flag)] : []),
     ],
     layers: [
@@ -96,6 +98,7 @@ export function buildTiledMap(spec: MapSpec): Record<string, unknown> {
       layer(2, 'blockers', blockers.map(p => polyObject('', p))),
       layer(3, 'hotspots', hotspots),
       layer(4, 'points', Object.entries(spec.points).map(([n, p]) => pointObject(n, p))),
+      ...(spec.closedBlockers ? [layer(6, 'closedBlockers', spec.closedBlockers.map(p => polyObject('', p)))] : []),
       layer(5, 'sprites', (spec.sprites ?? []).map(s =>
         pointObject(s.name, s.pos, [prop('depthY', s.depthY), prop('texture', s.texture),
           ...(s.frozenUntil ? [prop('frozenUntil', s.frozenUntil)] : []),
@@ -110,6 +113,6 @@ export function buildTiledMap(spec: MapSpec): Record<string, unknown> {
           ...(s.route?.length ? [prop('route', s.route.join(','))] : []),
           ...(s.ambient ? [prop('ambient', s.ambient)] : [])]))),
     ],
-    nextlayerid: 6, nextobjectid: nextId,
+    nextlayerid: spec.closedBlockers ? 7 : 6, nextobjectid: nextId,
   };
 }
