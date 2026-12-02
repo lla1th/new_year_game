@@ -1,4 +1,7 @@
+import type { GalleryCourseId } from '../puzzles/logic/gallery';
 import { INVENTORY_SIZE, STACKABLE_ITEMS, type ClueId, type FlagId, type ItemId, type LevelId, type NoteId, type PartId } from '../game/data/types';
+
+type GalleryScores = Partial<Record<GalleryCourseId, number>>;
 
 export interface SaveData {
     version: 3; levelId: LevelId; screenId: string | null;
@@ -6,6 +9,7 @@ export interface SaveData {
     clues: ClueId[]; notes: NoteId[];
     completed: boolean; savedAt: string;
     spitzName: 1 | 2 | null; talksSeen: string[];
+    galleryScores?: GalleryScores;
 }
 
 /**
@@ -27,6 +31,7 @@ export class GameStateModel {
     spitzName: 1 | 2 | null = null;
     /** Ключи просмотренных разговоров. */
     talksSeen: string[] = [];
+    galleryScores: GalleryScores = {};
 
     hasFlag(f: FlagId): boolean { return this.flags[f] === true; }
     setFlag(f: FlagId): void {
@@ -91,6 +96,7 @@ export class GameStateModel {
             savedAt: now.toISOString(),
             spitzName: this.spitzName,
             talksSeen: [...this.talksSeen],
+            ...(Object.keys(this.galleryScores).length ? { galleryScores: { ...this.galleryScores } } : {}),
         };
     }
 
@@ -105,6 +111,7 @@ export class GameStateModel {
         this.completed = d.completed;
         this.spitzName = d.spitzName;
         this.talksSeen = [...d.talksSeen];
+        this.galleryScores = { ...d.galleryScores };
     }
 
     /** Back to the very beginning: home, nothing collected. */
@@ -119,5 +126,6 @@ export class GameStateModel {
         this.completed = false;
         this.spitzName = null;
         this.talksSeen = [];
+        this.galleryScores = {};
     }
 }

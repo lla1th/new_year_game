@@ -17,6 +17,9 @@ import { inspectSteps, itemSteps, leadsAway, useSteps } from '../script/selectSt
 import { HintSystem } from '../systems/HintSystem';
 import { FROST_TINT, isFrozen } from '../systems/frozen';
 import { SpitzEpisode } from './SpitzEpisode';
+import { ShadowEncounter } from './ShadowEncounter';
+import { shadowSighting } from '../systems/shadowSightings';
+import { uiState } from '../../ui/uiState';
 import { pickAmbient } from '../systems/ambient';
 import { routeStep } from '../systems/route';
 import { depthScaleAt } from '../systems/depthScale';
@@ -184,6 +187,7 @@ export class LevelScene extends Scene
     private cameraLocked = false;
     /** Эпизод «играем за шпица» (P-CAGE); null — обычная игра. */
     private episode: SpitzEpisode | null = null;
+    private shadowEncounter: ShadowEncounter | null = null;
     /** Игрок тащит предмет: ходячие жители замирают, чтобы в них можно было попасть. */
     private itemDragging = false;
 
@@ -453,6 +457,7 @@ export class LevelScene extends Scene
         this.levelGeneration++;
         this.episode?.abort();
         this.episode = null;
+        this.shadowEncounter = null;
         try {
             this.cancelWalk();
             this.stopBob();
@@ -499,6 +504,10 @@ export class LevelScene extends Scene
             gameState.levelId = script.levelId;
             gameState.screenId = screen ?? null;
             this.buildScene(bgKey);
+            const sighting = shadowSighting(script.levelId, screenId);
+            if (sighting && !gameState.hasFlag(sighting.flag) && !gameState.hasFlag('MIDNIGHT')) {
+                this.shadowEncounter = new ShadowEncounter(this, sighting);
+            }
             this.hints ??= new HintSystem(GOALS, f => gameState.hasFlag(f), () => this.time.now);   // one goal list for the whole town
         } finally {
             this.loading = false;
@@ -677,6 +686,7 @@ export class LevelScene extends Scene
         this.skipCutscene = null;
         this.actionHotspot = null;
         this.pendingTalk = new Set();
+        this.shadowEncounter = null;
     }
 
     create ()
@@ -731,6 +741,7 @@ export class LevelScene extends Scene
             cam.scrollX = followScrollX(this.pos.x, cam.scrollX, this.map.widthPx);
         }
         this.updateAmbient(delta);
+        this.shadowEncounter?.update(delta, this.canCatchShadow());
         for (const advance of this.walkers.values()) advance(this.isBusy || this.touch || this.itemDragging ? 0 : delta);
         if (this.movingHotspots.size) {
             const patrolDelta = this.isBusy || this.touch || this.itemDragging ? 0 : delta;
@@ -927,7 +938,7 @@ export class LevelScene extends Scene
             this.touch = { pt, t0: this.time.now, dragged: false, timer };
             return;
         }
-        this.primaryAt(pt);
+        if (!this.catchShadow({ x: p.x, y: p.y })) this.primaryAt(pt);
     }
 
     /** Finger movement in CSS pixels since it touched down. */
@@ -946,9 +957,31 @@ export class LevelScene extends Scene
         const action = releaseAction(this.time.now - t.t0, t.dragged ? Infinity : this.movedCss(p, t.pt), p.wasCanceled);
         if (action === 'inspect') { this.inspectAt(t.pt); return; }   // released before the long-press timer ticked
         if (action !== 'use') return;   // cancelled touch or drag (scroll gesture) never uses a hotspot
+        if (this.catchShadow({ x: p.x, y: p.y })) return;
         const h = this.hotspotAt(t.pt);
         if (h) this.tapFlash = { id: h.id, until: this.time.now + 400 };   // phones: the first tap briefly outlines it
         this.primaryAt(t.pt);
+    }
+
+    private canCatchShadow (): boolean
+    {
+        return !this.isBusy && !this.cameraLocked && !this.itemDragging && !uiState.mapOpen && !uiState.notebookOpen;
+    }
+
+    private catchShadow (point: Vec2): boolean
+    {
+        if (!this.canCatchShadow()) return false;
+        const flag = this.shadowEncounter?.catchAt(point);
+        if (!flag) return false;
+        this.shadowEncounter = null;
+        gameState.setFlag(flag);
+        uiState.notebookNew = true;
+        this.checkpoint();
+        this.playSfx('sfx_gallery_star', 0.55);
+        const speaker = this.spitz?.visible ? this.spitz : this.ksyusha;
+        const text = getGameData()?.texts.t('shadow.caught');
+        if (text) this.bubble(speaker.x, speaker.y - speaker.displayHeight - 10, text, 2200);
+        return true;
     }
 
     private onPointerMove (p: Input.Pointer)
@@ -1399,6 +1432,7 @@ export class LevelScene extends Scene
                 services: {
                     state: gameState,
                     progress: () => { this.hints?.notifyProgress(); this.refreshVisuals(); },
+                    checkpoint: () => this.checkpoint(),
                     say: (speaker, key) => this.say(speaker, key),
                     note: id => { gameState.addNote(id); return this.note(id); },
                     sfx: name => this.playSfx(name),
@@ -1966,6 +2000,7 @@ export function isHihik (text: string): boolean
 /** Background picture of each close-up screen (ASSET_REQUIREMENTS §2), drawn under the screen when it exists. */
 /** Background of a close-up screen (key of assets.json); plans 2–4 add theirs. */
 const CLOSEUP_BG: Partial<Record<PuzzleId, string>> = {
+    'X1-GALLERY': 'bg_gallery_cabinet',
     fridge: 'close_fridge',
     'P-GEN': 'close_generator',   // ART_BIBLE T21; until the picture exists the panel stays plain
     'P-SACKS': 'close_sacks',

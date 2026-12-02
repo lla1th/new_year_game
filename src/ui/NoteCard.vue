@@ -2,6 +2,8 @@
 import { onUnmounted, ref } from 'vue';
 import { bus } from '../events';
 import { getGameData } from '../game/data/gameData';
+import { gameState } from '../state/gameState';
+import { noteText } from '../game/notebook/noteText';
 import type { NoteId } from '../game/data/types';
 
 /** Записка «М.»: листок падает сверху (~1 с), затем текст и подпись; клик закрывает. */
@@ -28,7 +30,7 @@ onUnmounted(() => { offShow(); clearTimeout(timer); });
     <div v-if="noteId" class="note-layer" data-test="note" @click="close">
         <div class="paper" :class="{ landed }">
             <template v-if="landed">
-                <p class="text" data-test="note-text">{{ t(`note.${noteId}`) }}</p>
+                <p class="text" data-test="note-text">{{ noteText(noteId, gameState, t) }}</p>
                 <p class="sign">— М.</p>
             </template>
         </div>

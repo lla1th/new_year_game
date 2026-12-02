@@ -18,13 +18,13 @@ function levelScene (): LevelScene | null {
 /** Starts (or restarts) LevelScene on the given level/screen. The state must already be set up. */
 export function startLevel (level: LevelId, screen?: string | null): void {
     if (!game) return;
-    if (game.scene.isActive('OverlayScene')) game.scene.stop('OverlayScene');
+    if (game.scene.isActive('OverlayScene') || game.scene.isPaused('OverlayScene')) game.scene.stop('OverlayScene');
     game.scene.start('LevelScene', { script: LEVELS[level], screen: screen ?? undefined });
 }
 
 export function stopLevel (): void {
     if (!game) return;
-    if (game.scene.isActive('OverlayScene')) game.scene.stop('OverlayScene');
+    if (game.scene.isActive('OverlayScene') || game.scene.isPaused('OverlayScene')) game.scene.stop('OverlayScene');
     if (game.scene.isActive('LevelScene') || game.scene.isPaused('LevelScene')) game.scene.stop('LevelScene');
 }
 

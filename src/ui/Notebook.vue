@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { getGameData } from '../game/data/gameData';
+import { noteText } from '../game/notebook/noteText';
+import { SHADOW_FLAGS, shadowCount } from '../game/systems/shadowSightings';
 import { notebookView } from '../game/notebook/view';
 import { gameState } from '../state/gameState';
 import { uiState } from './uiState';
@@ -11,6 +13,7 @@ const tabs = ['diary', 'goals', 'clues', 'notes'] as const;
 type Tab = typeof tabs[number];
 const tinselArt = `${import.meta.env.BASE_URL}assets/img/items/clue_tinsel.png`;
 const tab = ref<Tab>('diary');
+const sightings = computed(() => shadowCount(gameState));
 const book = ref<HTMLElement | null>(null);
 const view = computed(() => notebookView(gameState));
 const page = ref(Math.max(0, view.value.diary.length - 1));
@@ -92,8 +95,9 @@ function close () { uiState.notebookOpen = false; }
                     </template>
                 </div>
                 <div v-else class="notes">
+                    <p v-if="sightings" data-test="shadow-count">{{ t('shadow.count') }} {{ sightings }} / {{ SHADOW_FLAGS.length }}</p>
                     <p v-if="!view.notes.length">{{ t('notebook.empty.notes') }}</p>
-                    <p v-for="n in view.notes" :key="n" class="note">«{{ t(`note.${n}`) }}» — М.</p>
+                    <p v-for="n in view.notes" :key="n" class="note">«{{ noteText(n, gameState, t) }}» — М.</p>
                 </div>
             </div>
         </section>
@@ -135,5 +139,5 @@ function close () { uiState.notebookOpen = false; }
 .express-title { grid-column: 1 / -1; margin: 12px 0 0; font-size: 36px; }
 .unknown { display: flex; height: 100%; align-items: center; justify-content: center; font-size: 96px; opacity: .4; }
 .notes { font-size: 36px; }
-.note { font-style: italic; }
+.note { font-style: italic; white-space: pre-wrap; }
 </style>

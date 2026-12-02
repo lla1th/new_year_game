@@ -1,3 +1,4 @@
+import { GALLERY_COURSE_IDS } from '../puzzles/logic/gallery';
 import { ALL_CLUE_IDS, ALL_ITEM_IDS, ALL_NOTE_IDS, DISTRICT_ORDER, FLAG_IDS } from '../game/data/types';
 import type { SaveData } from './GameStateModel';
 
@@ -51,6 +52,10 @@ function isSaveData(v: unknown): v is SaveData {
     if (!Array.isArray(v.notes) || !v.notes.every(n => (ALL_NOTE_IDS as readonly unknown[]).includes(n))) return false;
     if (v.spitzName !== null && v.spitzName !== 1 && v.spitzName !== 2) return false;
     if (!Array.isArray(v.talksSeen) || !v.talksSeen.every(k => typeof k === 'string')) return false;
+    if (v.galleryScores !== undefined && (!isRecord(v.galleryScores) || !Object.entries(v.galleryScores).every(
+        ([course, score]) => (GALLERY_COURSE_IDS as readonly string[]).includes(course)
+            && typeof score === 'number' && Number.isSafeInteger(score) && score >= 0,
+    ))) return false;
     return typeof v.completed === 'boolean' && typeof v.savedAt === 'string';
 }
 

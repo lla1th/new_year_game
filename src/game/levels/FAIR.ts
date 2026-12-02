@@ -23,7 +23,7 @@ export const FAIR: LevelScript = {
                 { hotspot: 'nika', unless: 'FAIR_LIT', onInspect: [{ say: 'ksyusha', key: 'fair.nika.frozen' }], onUse: [{ say: 'ksyusha', key: 'fair.nika.frozen' }] },
                 { hotspot: 'nika', onUse: [{ openTalk: 'nika' }] },
                 { hotspot: 'vendor', unless: 'FAIR_LIT', onUse: [{ say: 'vendor', key: 'fair.vendor.dark' }] },
-                { hotspot: 'vendor', onUse: [{ say: 'vendor', key: 'fair.vendor.lit' }] },
+                { hotspot: 'vendor', onUse: [{ openPuzzle: 'X1-GALLERY', onSolved: [] }] },
                 {
                     hotspot: 'blesk', unless: 'FAIR_BLESK_HUNG',
                     onUse: [{ say: 'ball', key: 'fair.blesk.talk' }],

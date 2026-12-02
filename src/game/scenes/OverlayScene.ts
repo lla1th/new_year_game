@@ -13,6 +13,7 @@ export const PANEL_H = 800;
 export interface OverlayServices {
     state: GameStateModel;
     progress(): void;
+    checkpoint(): void;
     say(speaker: SpeakerId, key: string): Promise<void>;
     note(id: NoteId): Promise<void>;   // записка «М.» падает с неба поверх экрана
     sfx(name: string): void;   // audio arrives in M4
@@ -25,6 +26,7 @@ export interface OverlayServices {
 export abstract class OverlayScreen {
     scene: Scene;
     services: OverlayServices;
+    readonly closeStyle?: Pick<GameObjects.TextStyle, 'color' | 'backgroundColor' | 'stroke' | 'strokeThickness'>;
     private finishFn: ((solved: boolean) => void) | null = null;
 
     /** Build the screen inside `container` (origin = panel centre, panel is PANEL_W×PANEL_H). */
@@ -108,10 +110,10 @@ export class OverlayScene extends Scene {
         const container = this.add.container(cx, cy);
 
         const close = this.add.text(cx + PANEL_W / 2 - 20, cy - PANEL_H / 2 + 20, '✕', {
-            fontFamily: 'sans-serif', fontSize: '56px', color: '#ffffff', backgroundColor: '#3a2d5a', padding: { x: 14, y: 2 },
+            fontFamily: 'sans-serif', fontSize: '56px', color: '#ffffff', backgroundColor: '#3a2d5a', padding: { x: 14, y: 2 }, ...screen.closeStyle,
         }).setOrigin(1, 0).setInteractive({ useHandCursor: true });
         close.on('pointerdown', () => this.finish(false));
-        close.setName('overlay-close');
+        close.setName('overlay-close').setDepth(1);
 
         screen.attach(this, services, solved => this.finish(solved));
         screen.create(container);

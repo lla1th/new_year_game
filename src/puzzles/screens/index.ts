@@ -22,3 +22,6 @@ import { CourierScreen } from './CourierScreen';
 registerScreen('P-GEARS', () => new GearsScreen());
 registerScreen('P-DEDUCE', () => new DeduceScreen());
 registerScreen('P-COURIER', () => new CourierScreen());
+
+import { GalleryScreen } from './GalleryScreen';
+registerScreen('X1-GALLERY', () => new GalleryScreen());

@@ -37,7 +37,7 @@ export type PartId = 'PART_SPRING' | 'PART_GEAR' | 'PART_HANDS';
 export const FLAG_IDS = [
   'HOME_SPITZ_FREED', 'HOME_TANGERINE_EATEN', 'HOME_NAME_CHOSEN', 'HOME_LEFT', 'CHAPEL_BRIEFED', 'SQUARE_REACHED',
   'HOME_NOTEBOOK_GOT', 'TOWER_CABINET_OPEN', 'NOTEBOOK_TUTORIAL_SEEN', 'TOWER_GAP_SEEN',
-  'FAIR_LIT', 'SLEIGH_MOVED', 'FACTORY_DONE', 'EXPRESS_SOLVED', 'SVETA_THAWED', 'SQUARE_STAR_LIT', 'CAGE_DONE', 'DEDUCED',
+  'FAIR_LIT', 'FAIR_GALLERY_RECORD', 'SLEIGH_MOVED', 'FACTORY_DONE', 'EXPRESS_SOLVED', 'SVETA_THAWED', 'SQUARE_STAR_LIT', 'CAGE_DONE', 'DEDUCED',
   'GATES_OPEN', 'CAVE_FOUND', 'CAVE_DONE', 'MIDNIGHT', 'MIDNIGHT_SQUARE',
   // план 2: ярмарка и фабрика
   'FAIR_SNOWMAN_NOSE', 'FAIR_SHED_DUG', 'FAIR_HOOK_TAKEN', 'FAIR_DRIFT_BULB', 'FAIR_BLESK_HUNG', 'FAIR_BULBS_IN',
@@ -52,11 +52,12 @@ export const FLAG_IDS = [
   // планы 4–5: клетка, озарение, лес, пещера, финал
   'CHAPEL_CAGED', 'FOREST_FORK_1', 'FOREST_FORK_2', 'FOREST_HEARD',
   'GAME_COMPLETED',
+  'SQUARE_SHADOW_SEEN', 'FAIR_SHADOW_SEEN', 'FACTORY_SHADOW_SEEN', 'STATION_SHADOW_SEEN', 'FOREST_SHADOW_SEEN',
 ] as const;
 export type FlagId = typeof FLAG_IDS[number];
 
 /** Приближённые экраны (головоломки и крупные планы). Регистрируются планами 2–4. */
-export type PuzzleId = 'fridge' | 'P-GEN' | 'P-SACKS' | 'P-VERDICT' | 'P-CAGE' | 'P-DEDUCE' | 'P-COURIER' | 'P-GEARS'
+export type PuzzleId = 'fridge' | 'P-GEN' | 'X1-GALLERY' | 'P-SACKS' | 'P-VERDICT' | 'P-CAGE' | 'P-DEDUCE' | 'P-COURIER' | 'P-GEARS'
   | 'P-ASK-SAMOVAROVA' | 'P-ASK-FIFA' | 'P-ASK-PEACOCK' | 'P-ASK-PLOMBIR' | 'P-ASK-LEDENCHIK';
 
 export type SpeakerId = 'ksyusha' | 'spitz' | 'snail' | 'vasilisa' | 'nika' | 'lekha' | 'sveta' | 'snowman' | 'owl'

@@ -57,6 +57,62 @@
    ]
   },
   {
+   "key": "sfx_gallery_miss",
+   "path": "audio/sfx/sfx_gallery_miss",
+   "kind": "audio",
+   "levels": [
+    "FAIR"
+   ]
+  },
+  {
+   "key": "sfx_gallery_hit",
+   "path": "audio/sfx/sfx_gallery_hit",
+   "kind": "audio",
+   "levels": [
+    "FAIR"
+   ]
+  },
+  {
+   "key": "sfx_gallery_star",
+   "path": "audio/sfx/sfx_gallery_star",
+   "kind": "audio",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "sfx_gallery_foul",
+   "path": "audio/sfx/sfx_gallery_foul",
+   "kind": "audio",
+   "levels": [
+    "FAIR"
+   ]
+  },
+  {
+   "key": "sfx_gallery_reload",
+   "path": "audio/sfx/sfx_gallery_reload",
+   "kind": "audio",
+   "levels": [
+    "FAIR"
+   ]
+  },
+  {
+   "key": "sfx_gallery_wave",
+   "path": "audio/sfx/sfx_gallery_wave",
+   "kind": "audio",
+   "levels": [
+    "FAIR"
+   ]
+  },
+  {
+   "key": "sfx_gallery_record",
+   "path": "audio/sfx/sfx_gallery_record",
+   "kind": "audio",
+   "levels": [
+    "FAIR"
+   ]
+  },
+  {
    "key": "sfx_step_snow",
    "path": "audio/sfx/sfx_step_snow",
    "kind": "audio",
@@ -2120,6 +2176,62 @@
    "kind": "image",
    "levels": [
     "common"
+   ]
+  },
+  {
+   "key": "bg_gallery_cabinet",
+   "path": "img/gallery/bg_gallery_cabinet.webp",
+   "kind": "image",
+   "levels": [
+    "FAIR"
+   ]
+  },
+  {
+   "key": "bg_gallery_stage",
+   "path": "img/gallery/bg_gallery_stage.webp",
+   "kind": "image",
+   "levels": [
+    "FAIR"
+   ]
+  },
+  {
+   "key": "ui_gallery_button",
+   "path": "img/gallery/ui_gallery_button.webp",
+   "kind": "image",
+   "levels": [
+    "FAIR"
+   ]
+  },
+  {
+   "key": "gallery_target_flake",
+   "path": "img/gallery/gallery_target_flake.webp",
+   "kind": "image",
+   "levels": [
+    "FAIR"
+   ]
+  },
+  {
+   "key": "gallery_target_bell",
+   "path": "img/gallery/gallery_target_bell.webp",
+   "kind": "image",
+   "levels": [
+    "FAIR"
+   ]
+  },
+  {
+   "key": "gallery_target_star",
+   "path": "img/gallery/gallery_target_star.webp",
+   "kind": "image",
+   "levels": [
+    "FAIR"
+   ]
+  },
+  {
+   "key": "gallery_target_spitz",
+   "path": "img/gallery/gallery_target_spitz.webp",
+   "kind": "image",
+   "levels": [
+    "FAIR"
    ]
   },
   {

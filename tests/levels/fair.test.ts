@@ -78,3 +78,14 @@ test('после света: фон со светом и Ника оттаявш
 });
 
 test('тексты, хотспоты, точки ярмарки согласованы', () => checkLevelData(FAIR, expect));
+
+test('зазывала открывает тир только после включения огней, повторный вход доступен', async () => {
+  const h = harness(FAIR, { puzzles: { 'X1-GALLERY': false } });
+  await h.enter('entrance');
+  await h.click('vendor');
+  expect(h.log).not.toContain('puzzle:X1-GALLERY');
+  h.state.setFlag('FAIR_LIT');
+  await h.click('vendor');
+  await h.click('vendor');
+  expect(h.log.filter(entry => entry === 'puzzle:X1-GALLERY')).toHaveLength(2);
+});

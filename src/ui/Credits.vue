@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { getGameData } from '../game/data/gameData';
+import { gameState } from '../state/gameState';
 import type { SpeakerId } from '../game/data/types';
 
 /** Credits: «Сделано с любовью для Ксюши» and the cast (names from characters.json); ≈30 s, a click skips. */
@@ -16,6 +17,7 @@ const names = computed(() => CAST.map(id => data.characters.names[id]));
             <h1>{{ data.texts.t('credits.title') }}</h1>
             <h2>{{ data.texts.t('credits.cast') }}</h2>
             <p v-for="n in names" :key="n" class="name">{{ n }} 👋</p>
+            <p v-if="gameState.hasFlag('FAIR_GALLERY_RECORD')" class="name" data-test="gallery-credit">{{ data.texts.t('gallery.credit') }}</p>
             <p class="end">{{ data.texts.t('ui.title') }}</p>
         </div>
     </div>
