@@ -14,31 +14,51 @@ const reason = ref<string | null>(null);
 const closeButton = ref<HTMLButtonElement | null>(null);
 let previousFocus: HTMLElement | null = null;
 
-const districts: Record<LevelId, { x: number; y: number; art: string }> = {
-    HOME: { x: 205, y: 318, art: 'home' },
-    CHAPEL: { x: 680, y: 129, art: 'chapel' },
-    SQUARE: { x: 680, y: 350, art: 'square' },
-    FAIR: { x: 1130, y: 500, art: 'fair' },
-    FACTORY: { x: 350, y: 522, art: 'factory' },
-    STATION: { x: 300, y: 128, art: 'station' },
-    FOREST: { x: 1020, y: 287, art: 'forest' },
-    CAVE: { x: 1140, y: 127, art: 'cave' },
+type MapPoint = [x: number, y: number];
+
+// Entrances and pedestrian routes are measured on the 1774 × 887 illustration.
+const districts: Record<LevelId, MapPoint> = {
+    HOME: [325, 443],
+    CHAPEL: [750, 280],
+    SQUARE: [780, 565],
+    FAIR: [1085, 755],
+    FACTORY: [635, 798],
+    STATION: [455, 222],
+    FOREST: [1375, 465],
+    CAVE: [1628, 226],
 };
 
-const roads = DISTRICT_ORDER.filter(district => district !== 'SQUARE').map(destination => {
-    const origin: LevelId = destination === 'CAVE' ? 'FOREST' : 'SQUARE';
-    const from = districts[origin];
-    const to = districts[destination];
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
+const westSide: MapPoint[] = [[701, 555], [645, 535], [609, 502], [601, 455]];
+const southStreet: MapPoint[] = [[754, 616], [754, 672]];
+const routes: { origin: LevelId; destination: LevelId; points: MapPoint[] }[] = [
+    { origin: 'SQUARE', destination: 'HOME', points: [...westSide, [527, 448], [428, 447]] },
+    { origin: 'SQUARE', destination: 'CHAPEL', points: [[858, 542], [914, 497], [927, 452], [890, 409], [828, 365], [765, 329]] },
+    { origin: 'SQUARE', destination: 'STATION', points: [...westSide, [572, 421], [608, 382], [631, 342], [599, 296], [525, 251]] },
+    { origin: 'SQUARE', destination: 'FACTORY', points: [...southStreet, [737, 740], [700, 779]] },
+    { origin: 'SQUARE', destination: 'FAIR', points: [...southStreet, [799, 722], [875, 754], [984, 771]] },
+    { origin: 'SQUARE', destination: 'FOREST', points: [[875, 561], [955, 524], [1042, 490], [1153, 483], [1255, 484], [1326, 472]] },
+    { origin: 'FOREST', destination: 'CAVE', points: [[1415, 418], [1460, 372], [1523, 334], [1563, 283], [1589, 245]] },
+];
+
+function boardPoint([x, y]: MapPoint): MapPoint {
+    return [x * 1496 / 1774 - 68, y * 660 / 887];
+}
+
+const positions = Object.fromEntries(DISTRICT_ORDER.map(district => [district, boardPoint(districts[district])])) as Record<LevelId, MapPoint>;
+
+const roads = routes.map(({ origin, destination, points }) => {
+    const path = [districts[origin], ...points, districts[destination]].map(boardPoint);
     return {
         origin, destination,
-        style: {
-            left: `${from.x}px`,
-            top: `${from.y}px`,
-            width: `${Math.hypot(dx, dy)}px`,
-            transform: `rotate(${Math.atan2(dy, dx)}rad)`,
-        },
+        segments: path.slice(1).map(([x, y], i) => {
+            const [fromX, fromY] = path[i];
+            return {
+                left: `${fromX}px`,
+                top: `${fromY}px`,
+                width: `${Math.hypot(x - fromX, y - fromY)}px`,
+                transform: `rotate(${Math.atan2(y - fromY, x - fromX)}rad)`,
+            };
+        }),
     };
 });
 
@@ -86,7 +106,7 @@ function applyKeys(event: KeyboardEvent) {
 <template>
     <div class="map-layer" data-test="city-map" @click.self="close">
         <section class="atlas" role="dialog" aria-modal="true" aria-labelledby="city-map-title"
-            :style="{ '--terrain': `url(${art}terrain.webp)` }" @keydown="applyKeys">
+            @keydown="applyKeys">
             <header class="atlas-header">
                 <h2 id="city-map-title">{{ t('map.title') }}</h2>
                 <button ref="closeButton" type="button" class="close" :aria-label="t('map.close')"
@@ -94,24 +114,29 @@ function applyKeys(event: KeyboardEvent) {
             </header>
 
             <div class="board">
+                <img class="townscape" :src="`${art}town-and-forest.webp`" alt="" draggable="false">
                 <div class="roads" aria-hidden="true">
-                    <span v-for="road in roads" :key="road.destination" class="road" :style="road.style"
-                        :class="{ 'road-open': access[road.origin].open && access[road.destination].open }"></span>
+                    <div v-for="road in roads" :key="road.destination" class="road"
+                        :class="{ 'road-open': access[road.origin].open && access[road.destination].open }">
+                        <span v-for="(segment, i) in road.segments" :key="i" :style="segment"></span>
+                    </div>
                 </div>
+                <span class="gate-label">{{ t('map.gate') }}</span>
                 <div v-for="district in DISTRICT_ORDER" :key="district" class="place"
                     :class="{ square: district === 'SQUARE', current: district === gameState.levelId, locked: !access[district].open }"
-                    :style="{ left: `${districts[district].x}px`, top: `${districts[district].y}px` }">
+                    :style="{ left: `${positions[district][0]}px`, top: `${positions[district][1]}px` }">
                     <button type="button" class="landmark" :data-test="`map-${district}`"
                         :aria-current="district === gameState.levelId ? 'location' : undefined"
                         :aria-label="!access[district].open ? `${t(`map.${district}`)} · ${t('map.locked')}` : undefined"
                         @click="pick(district)">
-                        <img class="landmark-art" :src="`${art}${districts[district].art}.webp`" alt="" draggable="false">
-                        <span class="name">{{ t(`map.${district}`) }}</span>
-                        <span v-if="!access[district].open" class="lock" aria-hidden="true"></span>
+                        <span class="waypoint" aria-hidden="true"></span>
+                        <span class="name">
+                            <span v-if="!access[district].open" class="lock" aria-hidden="true"></span>
+                            {{ t(`map.${district}`) }}
+                        </span>
                     </button>
                     <div v-if="district === gameState.levelId" class="party-marker" data-test="map-party-marker" aria-hidden="true">
                         <img :src="`${art}ksyusha-spitz.webp`" alt="" draggable="false">
-                        <span class="marker-pin"></span>
                     </div>
                 </div>
             </div>
@@ -211,123 +236,127 @@ h2 {
     isolation: isolate;
 }
 
-.board::before {
-    content: '';
+.townscape {
     position: absolute;
-    z-index: -1;
     inset: 0 -68px;
-    background:
-        radial-gradient(ellipse at 50% 53%, #dd9d5838, transparent 39%),
-        linear-gradient(90deg, #0d1b2ad4, #1025384d 22%, #10253852 80%, #0d1b2acc),
-        var(--terrain) center 52% / cover no-repeat;
+    width: 1496px;
+    height: 660px;
+    object-fit: fill;
+    pointer-events: none;
 }
 
 .roads { position: absolute; inset: 0; pointer-events: none; }
-.road {
+.road span {
     position: absolute;
-    height: 4px;
-    transform-origin: 0 50%;
-    border-top: 3px dashed #c5d6e0a1;
-    filter: drop-shadow(0 1px 3px #081321);
+    height: 0;
+    transform-origin: left center;
+    border-top: 3px dashed #e2ecfab8;
+    filter: drop-shadow(0 1px 2px #0a162b);
 }
-.road-open {
+.road-open { position: relative; z-index: 1; }
+.road-open span {
     border-top-style: solid;
-    border-top-color: #eaca8c;
-    filter: drop-shadow(0 0 5px #f4ba655c);
+    border-top-color: #ffe2a6;
+    filter: drop-shadow(0 0 4px #a44f24);
 }
 
-.place {
-    position: absolute;
-    width: 228px;
-    height: 142px;
-    transform: translate(-50%, -50%);
-}
-.place.square { width: 300px; height: 196px; }
+.place { position: absolute; transform: translate(-50%, -10px); }
 .place.current, .place:focus-within { z-index: 1; }
 
 .landmark {
-    position: relative;
-    display: block;
-    overflow: hidden;
-    width: 100%;
-    height: 100%;
+    display: grid;
+    justify-items: center;
+    gap: 7px;
     padding: 0;
-    border: 2px solid #af895d;
-    border-radius: 14px;
-    background: #1d3448;
-    color: #fff0d4;
-    font: 24px/1.1 Georgia, serif;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: #fff3da;
+    font: 25px/1.1 Georgia, serif;
     cursor: pointer;
-    box-shadow: 0 10px 24px #060e18b3;
-    transition: border-color .2s, box-shadow .2s;
 }
 
-.landmark-art { display: block; width: 100%; height: 100%; object-fit: cover; }
-.landmark::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, transparent 25%, #08132148 47%, #081321 100%);
-    pointer-events: none;
+.waypoint {
+    width: 20px;
+    height: 20px;
+    border: 3px solid #fff0bc;
+    border-radius: 50%;
+    box-sizing: border-box;
+    background: #95643b;
+    box-shadow: 0 0 0 4px #402530b8, 0 0 12px #ffba68;
 }
-.landmark:hover { border-color: #fff0bc; box-shadow: 0 0 22px #efca8066; }
-.square .landmark { border-color: #e9bd7a; font-size: 33px; box-shadow: 0 0 34px #ffc87e44, 0 14px 28px #060e18b3; }
-.locked .landmark { border-color: #8296a3; color: #ecedf2; }
-.locked .landmark-art { filter: saturate(.48) brightness(.77); }
-.current .landmark { border-color: #fff1bd; box-shadow: 0 0 0 3px #c88d57, 0 0 30px #f8c6778c; }
-.name { position: absolute; z-index: 1; inset: auto 3px 13px; text-align: center; line-height: 1.12; text-shadow: 0 2px 6px #000; }
+
+.name {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 14px;
+    border: 1px solid #d5ab73;
+    border-radius: 8px;
+    background: #181c30eb;
+    box-shadow: 0 3px 8px #081120b3;
+    white-space: nowrap;
+    transition: background .2s, color .2s;
+}
+
+.landmark:hover .name, .current .name { color: #271b25; background: #ffe0a2; }
+.square .name { font-size: 30px; border-width: 2px; }
+.locked .name { border-color: #acbbd3; color: #eef4ff; background: #17243dec; }
+.locked .landmark:hover .name { background: #385273; }
+.locked .waypoint { background: #354d73; border-color: #d3ddf2; box-shadow: 0 0 0 4px #192941c4; }
+.current .waypoint { background: #ffdb8d; box-shadow: 0 0 0 5px #9a5d39, 0 0 18px #ffebaa; }
 
 .lock {
-    position: absolute;
-    z-index: 1;
-    right: 12px;
-    top: 17px;
-    width: 15px;
-    height: 13px;
-    border-radius: 3px;
-    background: #e3eaf1;
-    box-shadow: 0 2px 5px #07111e;
+    position: relative;
+    width: 13px;
+    height: 10px;
+    margin-top: 4px;
+    border-radius: 2px;
+    background: currentColor;
 }
 .lock::before {
     content: '';
     position: absolute;
-    left: 3px;
-    top: -8px;
+    left: 2px;
+    top: -6px;
     width: 9px;
-    height: 10px;
-    border: 2px solid #e3eaf1;
-    border-radius: 7px 7px 0 0;
+    height: 8px;
+    border: 2px solid currentColor;
+    border-radius: 5px 5px 0 0;
     box-sizing: border-box;
+}
+
+.gate-label {
+    position: absolute;
+    left: 923px;
+    top: 267px;
+    transform: translateX(-50%);
+    padding: 4px 9px;
+    border-radius: 4px;
+    background: #192338dd;
+    color: #e7e8ee;
+    font-size: 19px;
+    pointer-events: none;
 }
 
 .party-marker {
     position: absolute;
-    z-index: 2;
-    top: -49px;
-    right: -49px;
-    width: 117px;
-    height: 132px;
+    bottom: calc(100% - 13px);
+    left: 50%;
+    width: 100px;
+    height: 108px;
+    transform: translateX(-50%);
     pointer-events: none;
-    display: grid;
-    justify-items: center;
-    align-content: end;
-    filter: drop-shadow(0 4px 5px #070d18) drop-shadow(0 0 6px #ffe2aa8c);
+    filter: drop-shadow(0 4px 5px #070d18) drop-shadow(0 0 5px #ffe2aa86);
 }
+
 .party-marker img {
-    width: 117px;
-    height: 116px;
+    width: 100%;
+    height: 100%;
     object-fit: contain;
     object-position: center bottom;
     transform-origin: 50% 100%;
     animation: marker-idle 3.8s ease-in-out infinite;
-}
-.marker-pin {
-    width: 11px;
-    height: 11px;
-    margin-top: 3px;
-    background: #ffdf97;
-    transform: rotate(45deg);
-    box-shadow: 0 0 8px #f4c27a;
 }
 
 .atlas-footer {
@@ -359,6 +388,6 @@ h2 {
 }
 @media (prefers-reduced-motion: reduce) {
     .party-marker img { animation: none; }
-    .landmark { transition: none; }
+    .name { transition: none; }
 }
 </style>
