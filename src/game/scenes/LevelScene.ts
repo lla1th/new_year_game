@@ -32,6 +32,7 @@ import { getAnim, getCutscene, getHintResolver, getLevelVisual } from './registr
 import { createScreen, type OverlayScreen, type OverlaySceneData } from './OverlayScene';
 import { openShortcut } from './overlayClose';
 import { backgroundContour } from './interactionContours';
+import { characterLighting, createContactShadow } from './characterGrounding';
 import { applyNameChoice, applySpitzName } from '../data/names';
 import { getAudio } from '../audio/AudioManager';
 import { ambientForLevel, musicForLevel } from '../audio/volume';
@@ -114,8 +115,10 @@ const KSYUSHA_W = 90;
 const KSYUSHA_H = 360;
 const SPITZ_W = 120;
 const SPITZ_H = 90;
-const SHADOW_COLOR = 0x221522;
-const SHADOW_ALPHA = 0.36;
+// These characters sit on props or appear above the walkable floor.
+const SUPPORTED_NPCS = new Set([
+    'blesk_hung', 'crow', 'owl', 'owl_awake', 'snail', 'tik', 'tak', 'tik_cage', 'tak_cage', 'ksyusha_caged',
+]);
 const SPRITE_PLACEHOLDER_W = 64;
 const SPRITE_PLACEHOLDER_H = 128;
 const OUTLINE_DEPTH = 900_000;
@@ -195,8 +198,10 @@ export class LevelScene extends Scene
     private spitzSpeed = 0;
     private spitzPhase = SPITZ_STEP_PX / 2;
     private hasSpitzFrames = false;
-    private ksyushaShadow: GameObjects.Ellipse;
-    private spitzShadow: GameObjects.Ellipse | null = null;
+    private lighting: ReturnType<typeof characterLighting>;
+    private ksyushaShadow: GameObjects.Image;
+    private spitzShadow: GameObjects.Image | null = null;
+    private readonly npcShadows = new Map<GameObjects.Sprite, GameObjects.Image>();
 
     // walking
     private path: Vec2[] = [];
@@ -342,13 +347,14 @@ export class LevelScene extends Scene
     createSpitzSprite (p: Vec2): GameObjects.Sprite
     {
         if (this.hasSpitzFrames) {
-            return this.add.sprite(p.x, p.y, 'spitz_idle', 0).setOrigin(0.5, SPITZ_ORIGIN_Y).setScale(this.depthFactor(p)).play(SPITZ_IDLE);
+            return this.add.sprite(p.x, p.y, 'spitz_idle', 0).setOrigin(0.5, SPITZ_ORIGIN_Y)
+                .setScale(this.depthFactor(p)).setTint(this.lighting.tint).play(SPITZ_IDLE);
         }
         const idle = `spitz_${this.charStyle()}_idle`;
         const texture = animOwner(idle)?.key ?? ensureTexture(this, idle, SPITZ_W, SPITZ_H, characterName('spitz'));
         const sprite = this.add.sprite(p.x, p.y, texture).setOrigin(0.5, 1);
         showVisual(sprite, idle);
-        sprite.setScale(this.depthFactor(p));
+        sprite.setScale(this.depthFactor(p)).setTint(this.lighting.tint);
         return sprite;
     }
 
@@ -375,7 +381,7 @@ export class LevelScene extends Scene
     {
         if (!this.spitz) {
             this.spitz = this.createSpitzSprite(p);
-            this.spitzShadow = this.add.ellipse(p.x, p.y, 74, 18, SHADOW_COLOR);
+            this.spitzShadow = createContactShadow(this, this.lighting.shadow);
             this.spitzMoving = false;
         }
         this.spitz.setVisible(true).setPosition(p.x, p.y).setDepth(p.y);
@@ -444,6 +450,7 @@ export class LevelScene extends Scene
             this.tweens.killAll();
             this.children.removeAll(true);
             this.sprites.clear();
+            this.npcShadows.clear();
             this.frozen.clear();
             this.snailIdleElapsed = 0;
             this.bgImage = null;
@@ -562,7 +569,7 @@ export class LevelScene extends Scene
                     spr.anims.pause();
                 }
             } else if (before === undefined) {
-                spr.clearTint();
+                spr.setTint(this.lighting.tint);
             } else {
                 this.thaw(spr, () => { if (spr.texture.key === npcAnimKey(def, 'frozen')) showVisual(spr, npcAnimKey(def, 'idle')); });
             }
@@ -593,17 +600,20 @@ export class LevelScene extends Scene
     /** Thaw: the frost fades to the normal colours in 600 ms with a burst of sparkles, then the animation resumes. */
     private thaw (spr: GameObjects.Sprite, restore?: () => void): void
     {
-        const from = { r: (FROST_TINT >> 16) & 0xff, g: (FROST_TINT >> 8) & 0xff, b: FROST_TINT & 0xff };
+        const ambient = this.lighting.tint;
         this.tweens.addCounter({
             from: 0, to: 1, duration: THAW_MS,
             onUpdate: tw => {
                 const t = tw.getValue() ?? 1;
-                const c = (v: number) => Math.round(v + (255 - v) * t);
-                const color = (c(from.r) << 16) | (c(from.g) << 8) | c(from.b);
-                spr.setTint(color);
+                const channel = (shift: number) => {
+                    const frost = (FROST_TINT >> shift) & 0xff;
+                    const light = (ambient >> shift) & 0xff;
+                    return Math.round(frost + (light - frost) * t);
+                };
+                spr.setTint((channel(16) << 16) | (channel(8) << 8) | channel(0));
             },
             onComplete: () => {
-                spr.clearTint();
+                spr.setTint(ambient);
                 restore?.();
                 spr.anims.resume();
             },
@@ -638,6 +648,7 @@ export class LevelScene extends Scene
         this.spitz = null;
         this.spitzShadow = null;
         this.sprites = new Map();
+        this.npcShadows.clear();
         this.movingHotspots.clear();
         this.skipCutscene = null;
         this.actionHotspot = null;
@@ -763,6 +774,7 @@ export class LevelScene extends Scene
         if (fgKey !== bgKey && this.textures.exists(fgKey) && !isPlaceholder(fgKey)) {
             this.add.image(0, 0, fgKey).setOrigin(0, 0).setDepth(FOREGROUND_DEPTH).setDisplaySize(this.map.widthPx, GAME_HEIGHT);
         }
+        this.lighting = characterLighting(this.map);
         for (const s of this.map.sprites) {
             const idle = npcAnimKey(s, 'idle');
             const framedNpc = this.anims.exists(idle) ? animOwner(idle) : undefined;
@@ -775,6 +787,12 @@ export class LevelScene extends Scene
             if (framedNpc && s.name === 'snail') {
                 spr.on(`animationcomplete-${SNAIL_PUFF}`, () => showVisual(spr, SNAIL_IDLE));
             }
+            if (!framedNpc && s.name !== 'vasilisa' && !SUPPORTED_NPCS.has(s.name)) continue;
+            spr.setTint(this.lighting.tint);
+            // A different depth anchor often means the figure is placed on a prop, as on the tree ladder.
+            if (SUPPORTED_NPCS.has(s.name) || s.depthY !== s.pos.y) continue;
+            const width = Math.min(140, Math.max(50, spr.displayHeight * 0.42));
+            this.npcShadows.set(spr, createContactShadow(this, this.lighting.shadow, width, width * 0.28));
         }
         for (const s of this.map.sprites) if (s.route && s.route.length > 1) this.startRoute(s);
         this.walkDirections.clear();
@@ -807,10 +825,10 @@ export class LevelScene extends Scene
         this.restingThreeQuarter = false;
         this.idleElapsed = 0;
         this.idleDetailKey = undefined;
-        this.ksyushaShadow = this.add.ellipse(this.pos.x, this.pos.y, 65, 16, SHADOW_COLOR);
+        this.ksyushaShadow = createContactShadow(this, this.lighting.shadow);
         const initialTexture = this.hasWalkFrames ? FULL_POSES.d : this.ksyushaKey(false, 'idle');
         this.ksyusha = this.add.sprite(this.pos.x, this.pos.y, initialTexture).setOrigin(0.5, 1)
-            .setVisible(!this.screen?.illustration);
+            .setTint(this.lighting.tint).setVisible(!this.screen?.illustration);
         this.setFacing('dr');
         this.cameras.main.setBounds(0, 0, this.map.widthPx, GAME_HEIGHT).setScroll(followScrollX(this.pos.x, 0, this.map.widthPx), 0);
         this.outlineGfx = this.add.graphics().setDepth(OUTLINE_DEPTH);
@@ -1692,18 +1710,29 @@ export class LevelScene extends Scene
 
     private syncShadows ()
     {
+        const opacity = this.lighting.opacity;
         const k = this.ksyusha;
-        const kAlpha = Math.min(1, k.scaleX) * k.alpha;
-        this.ksyushaShadow.setPosition(this.pos.x, this.pos.y - 1).setScale(this.depthFactor(this.pos)).setDepth(this.pos.y - 0.5)
-            .setVisible(k.visible).setAlpha(SHADOW_ALPHA * kAlpha);
+        this.ksyushaShadow.setPosition(this.pos.x, this.pos.y).setDepth(this.pos.y - 0.5)
+            .setDisplaySize(92 * k.scaleX, 26 * k.scaleY).setVisible(k.visible).setAlpha(opacity * k.alpha);
+
+        for (const [sprite, shadow] of this.npcShadows) {
+            if (!sprite.active) {
+                shadow.destroy();
+                this.npcShadows.delete(sprite);
+                continue;
+            }
+            shadow.setPosition(sprite.x, sprite.y).setDepth(sprite.depth - 0.5)
+                .setVisible(sprite.visible).setAlpha(opacity * sprite.alpha);
+        }
 
         const sp = this.spitz;
         if (!sp || !this.spitzShadow) return;
         // While he jumps out from under the sofa, his shadow stays on the floor.
         const ground = gameState.hasFlag('HOME_SPITZ_FREED') ? sp : this.trail[0];
         const spread = 1 - Math.min(0.4, Math.max(0, ground.y - sp.y) / 200);
-        this.spitzShadow.setPosition(ground.x, ground.y - 1).setDepth(ground.y - 0.5)
-            .setVisible(sp.visible).setScale(spread).setAlpha(SHADOW_ALPHA * spread * Math.min(1, sp.scaleX) * sp.alpha);
+        const scale = this.depthFactor(ground) * spread;
+        this.spitzShadow.setPosition(ground.x, ground.y).setDepth(ground.y - 0.5)
+            .setDisplaySize(102 * scale, 29 * scale).setVisible(sp.visible).setAlpha(opacity * spread * sp.alpha);
     }
 
     private pushTrail ()
