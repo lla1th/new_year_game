@@ -38,6 +38,11 @@
       "type": "bool"
     },
     {
+      "name": "depthScale",
+      "value": "{\"stops\":[[700,0.7],[930,0.96],[1060,1.03]]}",
+      "type": "string"
+    },
+    {
       "name": "backgroundAlt",
       "value": "bg_fair_entrance_lit",
       "type": "string"
@@ -94,7 +99,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 2480,
+          "x": 2600,
           "y": 690,
           "width": 0,
           "height": 0,
@@ -104,16 +109,16 @@
               "y": 0
             },
             {
-              "x": 300,
+              "x": 180,
               "y": 0
             },
             {
-              "x": 300,
-              "y": 110
+              "x": 180,
+              "y": 115
             },
             {
               "x": 0,
-              "y": 110
+              "y": 115
             }
           ]
         }
@@ -128,7 +133,66 @@
       "visible": true,
       "x": 0,
       "y": 0,
-      "objects": []
+      "objects": [
+        {
+          "id": 11,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1460,
+          "y": 787,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 193,
+              "y": 0
+            },
+            {
+              "x": 193,
+              "y": 49
+            },
+            {
+              "x": 0,
+              "y": 49
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1880,
+          "y": 778,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 475,
+              "y": 0
+            },
+            {
+              "x": 475,
+              "y": 32
+            },
+            {
+              "x": 0,
+              "y": 32
+            }
+          ]
+        }
+      ]
     },
     {
       "id": 3,
@@ -561,7 +625,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 11,
+          "id": 13,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -573,7 +637,7 @@
           "height": 0
         },
         {
-          "id": 12,
+          "id": 14,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -581,6 +645,30 @@
           "point": true,
           "x": 290,
           "y": 970,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 15,
+          "name": "spawn_from_backyard",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 2698,
+          "y": 778,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 16,
+          "name": "spitz_from_backyard",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 2635,
+          "y": 830,
           "width": 0,
           "height": 0
         }
@@ -597,7 +685,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 13,
+          "id": 17,
           "name": "nika",
           "type": "",
           "rotation": 0,
@@ -636,7 +724,7 @@
           ]
         },
         {
-          "id": 14,
+          "id": 18,
           "name": "vendor",
           "type": "",
           "rotation": 0,
@@ -680,7 +768,7 @@
           ]
         },
         {
-          "id": 15,
+          "id": 19,
           "name": "blesk",
           "type": "",
           "rotation": 0,
@@ -729,7 +817,7 @@
           ]
         },
         {
-          "id": 16,
+          "id": 20,
           "name": "blesk_hung",
           "type": "",
           "rotation": 0,
@@ -778,7 +866,7 @@
           ]
         },
         {
-          "id": 17,
+          "id": 21,
           "name": "guest1",
           "type": "",
           "rotation": 0,
@@ -812,7 +900,7 @@
           ]
         },
         {
-          "id": 18,
+          "id": 22,
           "name": "guest2",
           "type": "",
           "rotation": 0,
@@ -854,5 +942,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 19
+  "nextobjectid": 23
 }

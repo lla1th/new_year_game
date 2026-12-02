@@ -36,6 +36,11 @@
       "name": "pixelArt",
       "value": false,
       "type": "bool"
+    },
+    {
+      "name": "depthScale",
+      "value": "{\"stops\":[[735,0.76],[950,0.96],[1060,1.02]]}",
+      "type": "string"
     }
   ],
   "layers": [
@@ -85,7 +90,7 @@
           "rotation": 0,
           "visible": true,
           "x": 100,
-          "y": 730,
+          "y": 725,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -94,16 +99,16 @@
               "y": 0
             },
             {
-              "x": 260,
+              "x": 140,
               "y": 0
             },
             {
-              "x": 260,
-              "y": 80
+              "x": 140,
+              "y": 110
             },
             {
               "x": 0,
-              "y": 80
+              "y": 110
             }
           ]
         },
@@ -113,8 +118,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 2540,
-          "y": 730,
+          "x": 2610,
+          "y": 725,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -123,16 +128,16 @@
               "y": 0
             },
             {
-              "x": 240,
+              "x": 170,
               "y": 0
             },
             {
-              "x": 240,
-              "y": 80
+              "x": 170,
+              "y": 110
             },
             {
               "x": 0,
-              "y": 80
+              "y": 110
             }
           ]
         }
@@ -552,7 +557,7 @@
             },
             {
               "name": "approachY",
-              "value": 800,
+              "value": 779,
               "type": "int"
             },
             {
@@ -598,12 +603,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 200,
+              "value": 175,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 830,
+              "value": 786,
               "type": "int"
             },
             {
@@ -707,6 +712,54 @@
         },
         {
           "id": 16,
+          "name": "spawn_from_platform",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 2680,
+          "y": 797,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 17,
+          "name": "spitz_from_platform",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 2650,
+          "y": 862,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 18,
+          "name": "spawn_from_storage",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 175,
+          "y": 822,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 19,
+          "name": "spitz_from_storage",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 240,
+          "y": 878,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 20,
           "name": "konditer_oven",
           "type": "",
           "rotation": 0,
@@ -718,7 +771,7 @@
           "height": 0
         },
         {
-          "id": 17,
+          "id": 21,
           "name": "konditer_desk",
           "type": "",
           "rotation": 0,
@@ -742,7 +795,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 18,
+          "id": 22,
           "name": "marmeladych",
           "type": "",
           "rotation": 0,
@@ -776,7 +829,7 @@
           ]
         },
         {
-          "id": 19,
+          "id": 23,
           "name": "konditer",
           "type": "",
           "rotation": 0,
@@ -815,7 +868,7 @@
           ]
         },
         {
-          "id": 20,
+          "id": 24,
           "name": "lekha",
           "type": "",
           "rotation": 0,
@@ -849,7 +902,7 @@
           ]
         },
         {
-          "id": 21,
+          "id": 25,
           "name": "pryanya",
           "type": "",
           "rotation": 0,
@@ -898,7 +951,7 @@
           ]
         },
         {
-          "id": 22,
+          "id": 26,
           "name": "pryanya_happy",
           "type": "",
           "rotation": 0,
@@ -955,5 +1008,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 23
+  "nextobjectid": 27
 }

@@ -28,5 +28,5 @@ export interface HotspotScript {
     when?: FlagId; unless?: FlagId;           // variants of one hotspot by flags; first match wins
 }
 export interface Goal { flag: FlagId; hintKeys: [string, string, string] }
-export interface ScreenScript { map: string /* path to the Tiled JSON */; hotspots: HotspotScript[]; onEnter?: Step[] }
+export interface ScreenScript { map: string /* path to the Tiled JSON */; hotspots: HotspotScript[]; onEnter?: Step[]; illustration?: boolean }
 export interface LevelScript { levelId: LevelId; screens: Record<string, ScreenScript>; firstScreen: string }

@@ -5,11 +5,7 @@ export const COURIER: Step[] = [{
     openPuzzle: 'P-COURIER',
     onSolved: [
         { dialog: 'finale_courier' },
-        { goto: { level: 'HOME', screen: 'apartment' } },
-        { dialog: 'finale_party' },
-        { setFlag: 'GAME_COMPLETED' },
-        { checkpoint: true },
-        { anim: 'finale_ending' },
+        { goto: { level: 'HOME', screen: 'party' } },
     ],
 }];
 

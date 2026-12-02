@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { test, expect } from 'vitest';
 import { parseTiledMap } from '../../src/game/map/parseTiledMap';
+import { depthScaleAt } from '../../src/game/systems/depthScale';
 import { NavGrid } from '../../src/game/nav/NavGrid';
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(`../../public/${p}`, import.meta.url), 'utf8'));
@@ -65,5 +66,33 @@ test('объекты не за пределами сцены', () => {
   for (const { f, map } of maps) {
     for (const s of map.sprites) expect(s.pos.x, `${f}:${s.name}`).toBeLessThanOrEqual(map.widthPx);
     for (const h of map.hotspots) for (const p of h.shape) expect(p.x, `${f}:${h.id}`).toBeLessThanOrEqual(map.widthPx);
+  }
+});
+
+test('на проходимых экранах масштаб уменьшается с глубиной по всей ширине', () => {
+  for (const { f, map } of maps) {
+    if (f === 'home_party.json' || f === 'test.json') continue;
+    const ys = map.walkable.flatMap(poly => poly.map(p => p.y));
+    const top = Math.min(...ys);
+    const bottom = Math.max(...ys);
+    for (const x of [map.widthPx / 4, map.widthPx / 2, 3 * map.widthPx / 4]) {
+      expect(depthScaleAt(map.depthScale, { x, y: top }), f).toBeLessThan(depthScaleAt(map.depthScale, { x, y: bottom }));
+    }
+    const y = (top + bottom) / 2;
+    expect(depthScaleAt(map.depthScale, { x: 0, y }), f).toBe(depthScaleAt(map.depthScale, { x: map.widthPx, y }));
+  }
+});
+
+test('преграды оставляют проход от точек появления к каждому хотспоту', () => {
+  for (const { f, map } of maps) {
+    const nav = new NavGrid(map.walkable, map.blockers, 16, map.widthPx, 1080);
+    for (const [name, spawn] of Object.entries(map.points)) {
+      if (!name.startsWith('spawn')) continue;
+      for (const { id, approach } of map.hotspots) {
+        expect(nav.isWalkable(approach), `${f}:${id}`).toBe(true);
+        if (spawn.x === approach.x && spawn.y === approach.y) continue;
+        expect(nav.findPath(spawn, approach).at(-1), `${f}:${name} → ${id}`).toEqual(approach);
+      }
+    }
   }
 });

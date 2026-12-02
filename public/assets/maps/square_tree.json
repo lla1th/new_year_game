@@ -39,7 +39,7 @@
     },
     {
       "name": "depthScale",
-      "value": "{\"stops\":[[889,0.94],[1020,0.98]]}",
+      "value": "{\"stops\":[[750,0.78],[889,0.94],[1020,0.98],[1060,1]]}",
       "type": "string"
     }
   ],
@@ -60,8 +60,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 500,
-          "y": 880,
+          "x": 30,
+          "y": 845,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -70,16 +70,36 @@
               "y": 0
             },
             {
-              "x": 1400,
+              "x": 130,
               "y": 0
             },
             {
-              "x": 1400,
-              "y": 180
+              "x": 280,
+              "y": 43
+            },
+            {
+              "x": 1120,
+              "y": 43
+            },
+            {
+              "x": 1310,
+              "y": -25
+            },
+            {
+              "x": 1365,
+              "y": -95
+            },
+            {
+              "x": 1780,
+              "y": -30
+            },
+            {
+              "x": 1850,
+              "y": 215
             },
             {
               "x": 0,
-              "y": 180
+              "y": 215
             }
           ]
         }
@@ -94,7 +114,37 @@
       "visible": true,
       "x": 0,
       "y": 0,
-      "objects": []
+      "objects": [
+        {
+          "id": 5,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1450,
+          "y": 935,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 120,
+              "y": 0
+            },
+            {
+              "x": 120,
+              "y": 55
+            },
+            {
+              "x": 0,
+              "y": 55
+            }
+          ]
+        }
+      ]
     },
     {
       "id": 3,
@@ -272,7 +322,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 5,
+          "id": 6,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -284,7 +334,7 @@
           "height": 0
         },
         {
-          "id": 6,
+          "id": 7,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -308,7 +358,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 7,
+          "id": 8,
           "name": "stepladder",
           "type": "",
           "rotation": 0,
@@ -342,14 +392,58 @@
           ]
         },
         {
-          "id": 8,
+          "id": 9,
           "name": "sveta",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
           "x": 1510,
-          "y": 811,
+          "y": 819,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 811,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "sveta_frozen",
+              "type": "string"
+            },
+            {
+              "name": "frozenUntil",
+              "value": "SVETA_THAWED",
+              "type": "string"
+            },
+            {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "hideIf",
+              "value": "SVETA_THAWED",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.sveta",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "sveta_thawed",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1510,
+          "y": 926,
           "width": 0,
           "height": 0,
           "properties": [
@@ -364,14 +458,24 @@
               "type": "string"
             },
             {
-              "name": "frozenUntil",
+              "name": "flip",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "showIf",
               "value": "SVETA_THAWED",
               "type": "string"
             },
             {
-              "name": "flip",
-              "value": true,
-              "type": "bool"
+              "name": "anim",
+              "value": "sveta_sit",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "sveta",
+              "type": "string"
             },
             {
               "name": "ambient",
@@ -384,5 +488,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 9
+  "nextobjectid": 11
 }

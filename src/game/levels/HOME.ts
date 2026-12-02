@@ -49,6 +49,19 @@ export const HOME: LevelScript = {
                 { hotspot: 'door', onUse: [{ say: 'ksyusha', key: 'home.door.locked' }] },
             ],
         },
+        party: {
+            map: 'assets/maps/home_party.json',
+            hotspots: [],
+            illustration: true,
+            onEnter: [
+                { ifFlag: 'GAME_COMPLETED', then: [], else: [
+                    { dialog: 'finale_party' },
+                    { setFlag: 'GAME_COMPLETED' },
+                    { checkpoint: true },
+                ] },
+                { anim: 'finale_ending' },
+            ],
+        },
         street: {
             map: 'assets/maps/home_street.json',
             onEnter: [{

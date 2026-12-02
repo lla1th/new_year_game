@@ -760,7 +760,7 @@ export class LevelScene extends Scene
             // an animation with the same key as the sprite's texture (e.g. `l01b_tik`) plays in a loop: the world lives
             const spr = this.add.sprite(s.pos.x, s.pos.y, key).setOrigin(0.5, framedNpc ? FULL_POSE_ORIGIN_Y : 1).setDepth(s.depthY);
             showVisual(spr, framedNpc ? idle : s.texture);
-            this.sprites.set(s.name, spr.setScale(s.scale ?? this.spriteScale(s.texture)));
+            this.sprites.set(s.name, spr.setScale(s.scale ?? 1));
             if (s.flip) spr.setFlipX(true);
             if (framedNpc && s.name === 'snail') {
                 spr.on(`animationcomplete-${SNAIL_PUFF}`, () => showVisual(spr, SNAIL_IDLE));
@@ -799,7 +799,8 @@ export class LevelScene extends Scene
         this.idleDetailKey = undefined;
         this.ksyushaShadow = this.add.ellipse(this.pos.x, this.pos.y, 65, 16, SHADOW_COLOR);
         const initialTexture = this.hasWalkFrames ? FULL_POSES.d : this.ksyushaKey(false, 'idle');
-        this.ksyusha = this.add.sprite(this.pos.x, this.pos.y, initialTexture).setOrigin(0.5, 1);
+        this.ksyusha = this.add.sprite(this.pos.x, this.pos.y, initialTexture).setOrigin(0.5, 1)
+            .setVisible(!this.screen?.illustration);
         this.setFacing('dr');
         this.cameras.main.setBounds(0, 0, this.map.widthPx, GAME_HEIGHT).setScroll(followScrollX(this.pos.x, 0, this.map.widthPx), 0);
         const markers = this.add.container().setDepth(OUTLINE_DEPTH - 1)
@@ -814,7 +815,7 @@ export class LevelScene extends Scene
         markers.add(this.spitzMarker);
         this.outlineGfx = this.add.graphics().setDepth(OUTLINE_DEPTH);
         this.debugGfx = isDebug() ? this.add.graphics().setDepth(DEBUG_DEPTH) : null;
-        if (gameState.hasFlag('HOME_SPITZ_FREED')) {
+        if (!this.screen?.illustration && gameState.hasFlag('HOME_SPITZ_FREED')) {
             const sp = this.map.points[`spitz_from_${this.arrivedFrom}`] ?? this.map.points.spitz_spawn ?? this.nav.nearestWalkable({ x: this.pos.x - SPITZ_FOLLOW_DIST, y: this.pos.y }) ?? this.pos;
             this.showSpitz(sp);
         }
@@ -860,7 +861,7 @@ export class LevelScene extends Scene
     private onPointerDown (p: Input.Pointer)
     {
         if (this.skipCutscene) { this.skipCutscene(); return; }   // any click skips a cutscene
-        if (this.loading || !this.map) return;
+        if (this.loading || !this.map || this.screen?.illustration) return;
         this.resetIdle();
         const pt = { x: p.worldX, y: p.worldY };
         if (p.rightButtonDown()) { this.inspectAt(pt); return; }
@@ -1526,7 +1527,7 @@ export class LevelScene extends Scene
         } else {
             showVisual(this.ksyusha, key);
         }
-        this.ksyusha.setScale(this.spriteScale(key));
+        this.ksyusha.setScale(this.depthFactor(this.pos));
         // Directional frames already face the right way; diagonal poses are mirrored.
         const flipPose = this.hasWalkFrames ? (wholeUse ? left : this.moveDir === 'l') : !detail && !useDirectionalIdle && left;
         this.ksyusha.setFlipX(walk?.flipX ?? flipPose);
@@ -1579,12 +1580,6 @@ export class LevelScene extends Scene
     {
         const dir = pose === 'idle' && up ? 'ur' : 'dr';
         return `ksyusha_${this.charStyle()}_${dir}_${pose}`;
-    }
-
-    /** One style, no pixel art: every sprite is drawn 1:1. */
-    private spriteScale (_key: string): number
-    {
-        return this.depthFactor(this.pos);
     }
 
     /** Масштаб по глубине (`map.depthScale`): подошвы выше по экрану → фигурка меньше. */

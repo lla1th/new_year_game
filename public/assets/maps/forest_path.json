@@ -39,7 +39,7 @@
     },
     {
       "name": "depthScale",
-      "value": "{\"stops\":[[0,0.96]]}",
+      "value": "{\"stops\":[[650,0.48],[900,0.86],[1060,1.02]]}",
       "type": "string"
     }
   ],
@@ -61,7 +61,7 @@
           "rotation": 0,
           "visible": true,
           "x": 100,
-          "y": 890,
+          "y": 880,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -70,16 +70,20 @@
               "y": 0
             },
             {
-              "x": 1720,
+              "x": 1710,
               "y": 0
             },
             {
-              "x": 1720,
-              "y": 170
+              "x": 1710,
+              "y": 52
+            },
+            {
+              "x": 1480,
+              "y": 180
             },
             {
               "x": 0,
-              "y": 170
+              "y": 180
             }
           ]
         },
@@ -176,7 +180,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1360,
+          "x": 1400,
           "y": 680,
           "width": 0,
           "height": 0,
@@ -186,15 +190,15 @@
               "y": 0
             },
             {
-              "x": 160,
+              "x": 150,
               "y": 0
             },
             {
-              "x": 260,
+              "x": 220,
               "y": 220
             },
             {
-              "x": -100,
+              "x": -140,
               "y": 220
             }
           ]
@@ -210,7 +214,37 @@
       "visible": true,
       "x": 0,
       "y": 0,
-      "objects": []
+      "objects": [
+        {
+          "id": 12,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 55,
+          "y": 805,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 67,
+              "y": 0
+            },
+            {
+              "x": 67,
+              "y": 133
+            },
+            {
+              "x": 0,
+              "y": 133
+            }
+          ]
+        }
+      ]
     },
     {
       "id": 3,
@@ -541,7 +575,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 12,
+          "id": 13,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -553,7 +587,7 @@
           "height": 0
         },
         {
-          "id": 13,
+          "id": 14,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -561,6 +595,30 @@
           "point": true,
           "x": 190,
           "y": 950,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 15,
+          "name": "spawn_from_cave",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1750,
+          "y": 918,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 16,
+          "name": "spitz_from_cave",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1680,
+          "y": 932,
           "width": 0,
           "height": 0
         }
@@ -577,7 +635,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 14,
+          "id": 17,
           "name": "snow_left",
           "type": "",
           "rotation": 0,
@@ -601,7 +659,7 @@
           ]
         },
         {
-          "id": 15,
+          "id": 18,
           "name": "snow_ahead",
           "type": "",
           "rotation": 0,
@@ -625,7 +683,7 @@
           ]
         },
         {
-          "id": 16,
+          "id": 19,
           "name": "snow_right",
           "type": "",
           "rotation": 0,
@@ -652,5 +710,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 17
+  "nextobjectid": 20
 }

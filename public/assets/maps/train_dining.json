@@ -36,6 +36,11 @@
       "name": "pixelArt",
       "value": false,
       "type": "bool"
+    },
+    {
+      "name": "depthScale",
+      "value": "{\"stops\":[[750,0.76],[940,0.96],[1060,1.02]]}",
+      "type": "string"
     }
   ],
   "layers": [
@@ -56,7 +61,7 @@
           "rotation": 0,
           "visible": true,
           "x": 120,
-          "y": 880,
+          "y": 860,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -70,11 +75,11 @@
             },
             {
               "x": 2640,
-              "y": 180
+              "y": 200
             },
             {
               "x": 0,
-              "y": 180
+              "y": 200
             }
           ]
         },
@@ -118,7 +123,37 @@
       "visible": true,
       "x": 0,
       "y": 0,
-      "objects": []
+      "objects": [
+        {
+          "id": 10,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 2640,
+          "y": 952,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 240,
+              "y": -47
+            },
+            {
+              "x": 240,
+              "y": 128
+            },
+            {
+              "x": -110,
+              "y": 128
+            }
+          ]
+        }
+      ]
     },
     {
       "id": 3,
@@ -500,7 +535,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 10,
+          "id": 11,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -512,7 +547,7 @@
           "height": 0
         },
         {
-          "id": 11,
+          "id": 12,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -524,7 +559,7 @@
           "height": 0
         },
         {
-          "id": 12,
+          "id": 13,
           "name": "samovarova_a",
           "type": "",
           "rotation": 0,
@@ -536,7 +571,7 @@
           "height": 0
         },
         {
-          "id": 13,
+          "id": 14,
           "name": "samovarova_b",
           "type": "",
           "rotation": 0,
@@ -560,7 +595,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 14,
+          "id": 15,
           "name": "samovarova",
           "type": "",
           "rotation": 0,
@@ -599,7 +634,7 @@
           ]
         },
         {
-          "id": 15,
+          "id": 16,
           "name": "fifa",
           "type": "",
           "rotation": 0,
@@ -638,7 +673,7 @@
           ]
         },
         {
-          "id": 16,
+          "id": 17,
           "name": "plombir",
           "type": "",
           "rotation": 0,
@@ -677,7 +712,7 @@
           ]
         },
         {
-          "id": 17,
+          "id": 18,
           "name": "peacock",
           "type": "",
           "rotation": 0,
@@ -711,7 +746,7 @@
           ]
         },
         {
-          "id": 18,
+          "id": 19,
           "name": "ledenchik",
           "type": "",
           "rotation": 0,
@@ -753,5 +788,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 19
+  "nextobjectid": 20
 }

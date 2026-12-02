@@ -7,14 +7,18 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  */
 const spec: MapSpec = {
   levelId: 'SQUARE', background: 'bg_square_gate', pixelArt: false, footsteps: 'snow', music: 'mus_town',
-  depthScale: { stops: [[0, 0.96]] },
-  walkable: [rect(40, 880, 1840, 180)],
-  hotspots: [
-    { id: 'gate', shape: rect(1065, 413, 502, 430), approach: { x: 1316, y: 940 }, facing: 'ur', cursor: 'exit' },
-    { id: 'owl', shape: rect(850, 300, 180, 240), approach: { x: 940, y: 940 }, facing: 'ur', cursor: 'talk', enabledIf: 'DEDUCED' },
-    { id: 'to_square', shape: rect(0, 700, 180, 360), approach: { x: 220, y: 950 }, facing: 'ul', cursor: 'exit' },
+  depthScale: { stops: [[780, 0.7], [960, 0.96], [1060, 1.02]] },
+  walkable: [rect(40, 880, 1840, 180), rect(1110, 840, 420, 72),
+    [{ x: 420, y: 765 }, { x: 585, y: 765 }, { x: 700, y: 895 }, { x: 400, y: 895 }],
   ],
-  points: { spawn: { x: 260, y: 960 }, spitz_spawn: { x: 180, y: 990 } },
+  blockers: [rect(800, 815, 300, 79), rect(1530, 810, 240, 91)],
+  hotspots: [
+    { id: 'gate', shape: rect(1065, 413, 502, 430), approach: { x: 1316, y: 871 }, facing: 'ur', cursor: 'exit' },
+    { id: 'owl', shape: rect(850, 300, 180, 240), approach: { x: 1150, y: 916 }, facing: 'ur', cursor: 'talk', enabledIf: 'DEDUCED' },
+    { id: 'to_square', shape: rect(410, 550, 170, 270), approach: { x: 510, y: 825 }, facing: 'ul', cursor: 'exit' },
+  ],
+  points: { spawn: { x: 490, y: 907 }, spitz_spawn: { x: 440, y: 945 },
+    spawn_from_path: { x: 1316, y: 871 }, spitz_from_path: { x: 1255, y: 899 }, },
   sprites: [
     { name: 'gate_closed', texture: 'prop_town_gate_closed', pos: { x: 1316, y: 842 }, depthY: 842, scale: 1.45, hideIf: 'GATES_OPEN' },
     { name: 'gate_open', texture: 'prop_town_gate_open', pos: { x: 1316, y: 842 }, depthY: 842, scale: 1.45, showIf: 'GATES_OPEN' },

@@ -39,7 +39,7 @@
     },
     {
       "name": "depthScale",
-      "value": "{\"stops\":[[0,0.96]]}",
+      "value": "{\"stops\":[[765,0.77],[935,0.96],[1060,1.03]]}",
       "type": "string"
     }
   ],
@@ -60,8 +60,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 100,
-          "y": 860,
+          "x": 65,
+          "y": 775,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -70,74 +70,32 @@
               "y": 0
             },
             {
-              "x": 1800,
+              "x": 115,
               "y": 0
             },
             {
-              "x": 1800,
-              "y": 200
+              "x": 135,
+              "y": 63
+            },
+            {
+              "x": 1615,
+              "y": 63
+            },
+            {
+              "x": 1655,
+              "y": -10
+            },
+            {
+              "x": 1785,
+              "y": -10
+            },
+            {
+              "x": 1825,
+              "y": 285
             },
             {
               "x": 0,
-              "y": 200
-            }
-          ]
-        },
-        {
-          "id": 8,
-          "name": "",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 60,
-          "y": 770,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 120,
-              "y": 0
-            },
-            {
-              "x": 120,
-              "y": 100
-            },
-            {
-              "x": 0,
-              "y": 100
-            }
-          ]
-        },
-        {
-          "id": 9,
-          "name": "",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 1700,
-          "y": 770,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 160,
-              "y": 0
-            },
-            {
-              "x": 160,
-              "y": 100
-            },
-            {
-              "x": 0,
-              "y": 100
+              "y": 285
             }
           ]
         }
@@ -152,7 +110,66 @@
       "visible": true,
       "x": 0,
       "y": 0,
-      "objects": []
+      "objects": [
+        {
+          "id": 8,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 25,
+          "y": 790,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 48,
+              "y": 0
+            },
+            {
+              "x": 48,
+              "y": 105
+            },
+            {
+              "x": 0,
+              "y": 105
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1850,
+          "y": 770,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 55,
+              "y": 0
+            },
+            {
+              "x": 55,
+              "y": 87
+            },
+            {
+              "x": 0,
+              "y": 87
+            }
+          ]
+        }
+      ]
     },
     {
       "id": 3,
@@ -508,13 +525,49 @@
         },
         {
           "id": 12,
-          "name": "from_dining",
+          "name": "spawn_from_dining",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
           "x": 1760,
+          "y": 865,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 13,
+          "name": "spitz_from_dining",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1740,
           "y": 930,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 14,
+          "name": "spawn_from_compartment",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 925,
+          "y": 891,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 15,
+          "name": "spitz_from_compartment",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 865,
+          "y": 938,
           "width": 0,
           "height": 0
         }
@@ -533,5 +586,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 13
+  "nextobjectid": 16
 }

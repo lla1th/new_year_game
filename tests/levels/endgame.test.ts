@@ -3,6 +3,7 @@ import { harness, checkLevelData, ru } from './harness';
 import { CHAPEL } from '../../src/game/levels/CHAPEL';
 import { SQUARE } from '../../src/game/levels/SQUARE';
 import { FOREST } from '../../src/game/levels/FOREST';
+import { HOME } from '../../src/game/levels/HOME';
 import { CAVE } from '../../src/game/levels/CAVE';
 
 const MAIN = ['CLUE_CAT_HAT', 'CLUE_FUR', 'CLUE_PAWS', 'CLUE_SVETA', 'CLUE_TWO_SPIRITS'] as const;
@@ -97,9 +98,7 @@ test('финал в башне: детали в механизм, полночь
   expect(h.state.hasFlag('MIDNIGHT_SQUARE')).toBe(true);
   expect(h.log).toContain('note:NOTE_M5');
   expect(h.log).toContain('puzzle:P-COURIER');
-  expect(h.log).toContain('goto:HOME:apartment');
-  expect(h.state.hasFlag('GAME_COMPLETED')).toBe(true);
-  expect(h.log).toContain('anim:finale_ending');
+  expect(h.log).toContain('goto:HOME:party');
   await h.enter();
   expect(h.log.filter(l => l === 'dialog:finale_midnight')).toHaveLength(1);
 });
@@ -138,4 +137,16 @@ test('тексты всех реплик эпизода за шпица есть
   for (const k of CAGE_TEXT_KEYS) expect(ru[k], k).toBeDefined();
   for (const n of [1, 2, 3]) expect(ru[`hint.CAGE_DONE.${n}`], `hint ${n}`).toBeDefined();
   expect(ru['hint.CAGE_DONE.3']).toMatch(/гавкни|Гав/i);
+});
+
+test('праздник дома завершает игру и при повторном входе открывает титры', async () => {
+  const h = harness(HOME);
+  await h.enter('party');
+  expect(h.log).toContain('dialog:finale_party');
+  expect(h.state.hasFlag('GAME_COMPLETED')).toBe(true);
+  expect(h.log).toContain('anim:finale_ending');
+
+  await h.enter('party');
+  expect(h.log.filter(line => line === 'dialog:finale_party')).toHaveLength(1);
+  expect(h.log.filter(line => line === 'anim:finale_ending')).toHaveLength(2);
 });

@@ -3859,6 +3859,46 @@
    }
   },
   {
+   "key": "sveta_sit_idle",
+   "path": "img/characters/sveta_sit_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "SQUARE"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 512,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "sveta_sit_talk",
+   "path": "img/characters/sveta_sit_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "SQUARE"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 512,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
    "key": "sveta_frozen",
    "path": "img/characters/sveta_frozen.png",
    "kind": "image",
@@ -3952,6 +3992,14 @@
    "kind": "image",
    "levels": [
     "common"
+   ]
+  },
+  {
+   "key": "bg_apartment_party",
+   "path": "img/backgrounds/bg_apartment_finale_t23.png",
+   "kind": "image",
+   "levels": [
+    "HOME"
    ]
   },
   {

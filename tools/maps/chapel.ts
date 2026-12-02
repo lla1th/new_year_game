@@ -7,11 +7,12 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  */
 const spec: MapSpec = {
   levelId: 'CHAPEL', background: 'bg_chapel', pixelArt: false, footsteps: 'floor', music: 'mus_town',
-  depthScale: { stops: [[0, 0.96]] },
-  walkable: [rect(40, 810, 1840, 250)],
+  depthScale: { stops: [[805, 0.81], [950, 0.96], [1060, 1.02]] },
+  walkable: [rect(40, 825, 1840, 235), rect(78, 802, 155, 40), rect(1725, 801, 135, 47)],
+  blockers: [rect(355, 797, 415, 45), rect(1030, 834, 200, 49)],
   hotspots: [
     { id: 'door', shape: rect(20, 350, 270, 450), approach: { x: 170, y: 870 }, facing: 'ul', cursor: 'exit' },
-    { id: 'clock', shape: rect(860, 100, 540, 530), approach: { x: 1130, y: 900 }, facing: 'ur', cursor: 'eye' },
+    { id: 'clock', shape: rect(860, 100, 540, 530), approach: { x: 1130, y: 921 }, facing: 'ur', cursor: 'eye' },
     { id: 'bench', shape: rect(560, 650, 200, 160), approach: { x: 660, y: 900 }, facing: 'ur', cursor: 'eye' },
     { id: 'snail', shape: rect(1020, 700, 220, 190), approach: { x: 960, y: 950 }, facing: 'ur', cursor: 'talk' },
     { id: 'tik', shape: rect(1400, 450, 120, 150), approach: { x: 1480, y: 900 }, facing: 'ur', cursor: 'talk' },

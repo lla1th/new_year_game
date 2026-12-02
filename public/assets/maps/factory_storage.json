@@ -39,7 +39,7 @@
     },
     {
       "name": "depthScale",
-      "value": "{\"stops\":[[0,0.96]]}",
+      "value": "{\"stops\":[[760,0.8],[930,0.96],[1060,1.02]]}",
       "type": "string"
     }
   ],
@@ -70,16 +70,74 @@
               "y": 0
             },
             {
-              "x": 1660,
+              "x": 1730,
               "y": 0
             },
             {
-              "x": 1660,
+              "x": 1730,
               "y": 260
             },
             {
               "x": 0,
               "y": 260
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 440,
+          "y": 766,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 290,
+              "y": 0
+            },
+            {
+              "x": 290,
+              "y": 65
+            },
+            {
+              "x": 0,
+              "y": 65
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 870,
+          "y": 770,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 340,
+              "y": 0
+            },
+            {
+              "x": 340,
+              "y": 60
+            },
+            {
+              "x": 0,
+              "y": 60
             }
           ]
         }
@@ -94,7 +152,66 @@
       "visible": true,
       "x": 0,
       "y": 0,
-      "objects": []
+      "objects": [
+        {
+          "id": 10,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 0,
+          "y": 760,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 172,
+              "y": 0
+            },
+            {
+              "x": 172,
+              "y": 125
+            },
+            {
+              "x": 0,
+              "y": 125
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1370,
+          "y": 750,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 520,
+              "y": 0
+            },
+            {
+              "x": 520,
+              "y": 66
+            },
+            {
+              "x": 0,
+              "y": 66
+            }
+          ]
+        }
+      ]
     },
     {
       "id": 3,
@@ -142,7 +259,7 @@
             },
             {
               "name": "approachY",
-              "value": 830,
+              "value": 790,
               "type": "int"
             },
             {
@@ -425,7 +542,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 8,
+          "id": 12,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -437,7 +554,7 @@
           "height": 0
         },
         {
-          "id": 9,
+          "id": 13,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -463,5 +580,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 10
+  "nextobjectid": 14
 }

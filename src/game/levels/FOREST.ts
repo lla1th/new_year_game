@@ -51,7 +51,7 @@ export const FOREST: LevelScript = {
 
                 { hotspot: 'to_cave', when: 'CAVE_FOUND', onUse: [{ goto: { level: 'CAVE' } }] },
                 { hotspot: 'to_cave', onUse: [{ say: 'ksyusha', key: 'forest.cave.locked' }] },
-                { hotspot: 'to_square', onUse: [{ goto: { level: 'SQUARE' } }] },
+                { hotspot: 'to_square', onUse: [{ goto: { level: 'SQUARE', screen: 'gate' } }] },
             ],
         },
     },

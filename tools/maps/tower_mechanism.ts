@@ -13,12 +13,13 @@ const CAGED = { showIf: 'CHAPEL_CAGED', hideIf: 'CAGE_DONE' } as const;
  * Фон `bg_tower_mechanism_t23.png`. Опоры (ART_BIBLE T23): нижняя ступень лестницы (196, 819), щель (782, 786), ручка шкафчика (1740, 594);
  * ось крюка и клетки X=648, пол Y≈932; клетка до падения: верх на подвесе Y=160, после — верхний левый угол (487, 453), 78%;
  * Ксюша внутри — подошвы (650, 875); Сова-бабушка на правой полке (1570, 624), 82%.
- * Всё в башне рисуется в масштабе 82% (`depthScale`).
+ * Масштаб Ксюши и шпица на основном проходе — около 82%.
  */
 const spec: MapSpec = {
   levelId: 'CHAPEL', background: 'bg_tower_mechanism', pixelArt: false, footsteps: 'floor', music: 'mus_town',
-  depthScale: { stops: [[0, 0.82]] },
-  walkable: [rect(100, 870, 1700, 190), rect(140, 800, 220, 80)],
+  depthScale: { stops: [[810, 0.72], [930, 0.82], [1060, 0.88]] },
+  walkable: [rect(100, 870, 1700, 190), rect(125, 800, 205, 88)],
+  blockers: [rect(1590, 830, 230, 56)],
   hotspots: [
     { id: 'mechanism', shape: rect(900, 70, 680, 520), approach: { x: 1200, y: 900 }, facing: 'ur', cursor: 'eye' },
     { id: 'cabinet', shape: rect(1620, 380, 260, 440), approach: { x: 1700, y: 930 }, facing: 'ur', cursor: 'gear' },
@@ -37,8 +38,8 @@ const spec: MapSpec = {
     { name: 'cage_back', texture: 'prop_tower_cage_back', pos: { x: 648, y: 938 }, depthY: 500, scale: 0.78, ...CAGED },
     { name: 'ksyusha_caged', anim: 'ksyusha_caged', texture: 'ksyusha_caged', pos: { x: 650, y: 875 }, depthY: 880, scale: 0.82, speaker: 'ksyusha', ...CAGED },
     { name: 'cage_front', texture: 'prop_tower_cage_front', pos: { x: 648, y: 938 }, depthY: 890, scale: 0.78, ...CAGED },
-    { name: 'tik_cage', anim: 'tik_shelf', ambient: 'ambient.tik_shelf', texture: 'tik', pos: { x: 585, y: 458 }, depthY: 940, speaker: 'tik', ...CAGED },
-    { name: 'tak_cage', anim: 'tak_shelf', ambient: 'ambient.tak_shelf', texture: 'tak', pos: { x: 705, y: 458 }, depthY: 940, speaker: 'tak', ...CAGED },
+    { name: 'tik_cage', anim: 'tik_shelf', ambient: 'ambient.tik_shelf', texture: 'tik', scale: 0.82, pos: { x: 585, y: 458 }, depthY: 940, speaker: 'tik', ...CAGED },
+    { name: 'tak_cage', anim: 'tak_shelf', ambient: 'ambient.tak_shelf', texture: 'tak', scale: 0.82, pos: { x: 705, y: 458 }, depthY: 940, speaker: 'tak', ...CAGED },
     { name: 'stopper', texture: 'prop_stopper', pos: { x: 648, y: 470 }, depthY: 941, ...CAGED },
     { name: 'box_l', texture: 'prop_box_l', pos: start(1, 1), depthY: start(1, 1).y, ...CAGED },
     { name: 'box_m', texture: 'prop_box_m', pos: start(1, 2), depthY: start(1, 2).y, ...CAGED },

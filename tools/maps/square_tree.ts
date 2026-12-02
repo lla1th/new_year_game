@@ -8,8 +8,13 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  */
 const spec: MapSpec = {
   levelId: 'SQUARE', background: 'bg_square_tree', pixelArt: false, footsteps: 'snow', music: 'mus_town',
-  depthScale: { stops: [[889, 0.94], [1020, 0.98]] },
-  walkable: [rect(500, 880, 1400, 180)],
+  depthScale: { stops: [[750, 0.78], [889, 0.94], [1020, 0.98], [1060, 1]] },
+  walkable: [[
+    { x: 30, y: 845 }, { x: 160, y: 845 }, { x: 310, y: 888 }, { x: 1150, y: 888 },
+    { x: 1340, y: 820 }, { x: 1395, y: 750 }, { x: 1810, y: 815 }, { x: 1880, y: 1060 },
+    { x: 30, y: 1060 },
+  ]],
+  blockers: [rect(1450, 935, 120, 55)],
   hotspots: [
     { id: 'tree', shape: rect(150, 0, 1100, 830), approach: { x: 1150, y: 920 }, facing: 'ul', cursor: 'eye' },
     { id: 'sveta', shape: rect(1400, 480, 220, 380), approach: { x: 1280, y: 889 }, facing: 'ur', cursor: 'eye' },
@@ -19,7 +24,11 @@ const spec: MapSpec = {
   sprites: [
     // Стремянка: верхняя ступень на (1510, 811) — низ спрайта на 170 px ниже; рисуется под Светой
     { name: 'stepladder', texture: 'prop_stepladder', pos: { x: 1510, y: 981 }, depthY: 800, scale: 0.42, flip: true },
-    { name: 'sveta', texture: 'sveta_body', pos: { x: 1510, y: 811 }, depthY: 811, frozenUntil: 'SVETA_THAWED', flip: true, ambient: 'ambient.sveta' },
+    // В замёрзшей позе подошвы на Y=504, у сидячей — на Y=389; обе опоры совпадают со ступенью.
+    { name: 'sveta', texture: 'sveta_frozen', pos: { x: 1510, y: 819 }, depthY: 811,
+      frozenUntil: 'SVETA_THAWED', hideIf: 'SVETA_THAWED', flip: true, ambient: 'ambient.sveta' },
+    { name: 'sveta_thawed', anim: 'sveta_sit', speaker: 'sveta', texture: 'sveta_body',
+      pos: { x: 1510, y: 926 }, depthY: 811, showIf: 'SVETA_THAWED', flip: true, ambient: 'ambient.sveta' },
   ],
 };
 export default { file: 'square_tree', spec };

@@ -9,7 +9,10 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  */
 const spec: MapSpec = {
   levelId: 'STATION', background: 'bg_train_dining', pixelArt: false, width: 2880, footsteps: 'floor', music: 'mus_mystery',
-  walkable: [rect(120, 880, 2640, 180), rect(120, 740, 200, 150)],
+  depthScale: { stops: [[750, 0.76], [940, 0.96], [1060, 1.02]] },
+  walkable: [rect(120, 860, 2640, 200), rect(120, 740, 200, 150)],
+  // Столик переднего плана у доски улик.
+  blockers: [[{ x: 2640, y: 952 }, { x: 2880, y: 905 }, { x: 2880, y: 1080 }, { x: 2530, y: 1080 }]],
   hotspots: [
     { id: 'to_corridor', shape: rect(60, 260, 260, 500), approach: { x: 220, y: 900 }, facing: 'ul', cursor: 'exit' },
     { id: 'board', shape: rect(2560, 240, 260, 280), approach: { x: 2692, y: 930 }, facing: 'ur', cursor: 'hand' },

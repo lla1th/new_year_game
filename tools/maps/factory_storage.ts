@@ -7,10 +7,11 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  */
 const spec: MapSpec = {
   levelId: 'FACTORY', background: 'bg_factory_storage', pixelArt: false, footsteps: 'floor', music: 'mus_town',
-  depthScale: { stops: [[0, 0.96]] },   // Ксюша и шпиц 96% (таблица T23)
-  walkable: [rect(150, 800, 1660, 260)],
+  depthScale: { stops: [[760, 0.8], [930, 0.96], [1060, 1.02]] },
+  walkable: [rect(150, 800, 1730, 260), rect(440, 766, 290, 65), rect(870, 770, 340, 60)],
+  blockers: [rect(0, 760, 172, 125), rect(1370, 750, 520, 66)],
   hotspots: [
-    { id: 'freezer', shape: rect(440, 220, 330, 520), approach: { x: 585, y: 830 }, facing: 'ul', cursor: 'eye' },
+    { id: 'freezer', shape: rect(440, 220, 330, 520), approach: { x: 585, y: 790 }, facing: 'ul', cursor: 'eye' },
     { id: 'window', shape: rect(1040, 470, 230, 190), approach: { x: 1153, y: 800 }, facing: 'ur', cursor: 'eye' },
     { id: 'paws', shape: rect(790, 640, 380, 320), approach: { x: 860, y: 930 }, facing: 'ur', cursor: 'eye' },
     { id: 'shelves', shape: rect(1300, 180, 580, 360), approach: { x: 1500, y: 830 }, facing: 'ur', cursor: 'eye' },

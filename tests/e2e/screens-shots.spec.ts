@@ -14,7 +14,8 @@ const SHOTS: { name: string; level: string; screen?: string; flags?: string[] }[
     { name: 'tower_episode', level: 'CHAPEL', screen: 'tower', flags: ['HOME_SPITZ_FREED', 'CHAPEL_BRIEFED', 'NOTEBOOK_GOT', 'CHAPEL_CAGED'] },
     { name: 'chapel', level: 'CHAPEL', screen: 'chapel', flags: ['CHAPEL_BRIEFED', 'NOTEBOOK_GOT'] },
     { name: 'station', level: 'STATION', flags: ['SQUARE_REACHED'] },
-    { name: 'home_street', level: 'HOME', screen: 'street', flags: ['HOME_SPITZ_FREED'] },
+    { name: 'home_street', level: 'HOME', screen: 'street', flags: ['HOME_SPITZ_FREED', 'NOTEBOOK_GOT'] },
+    { name: 'home_party', level: 'HOME', screen: 'party' },
 ];
 
 test('экраны T23: открываются без ошибок, скриншоты', async ({ page }) => {

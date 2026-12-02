@@ -7,7 +7,10 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  */
 const spec: MapSpec = {
   levelId: 'HOME', background: 'bg_apartment', pixelArt: false, footsteps: 'floor', music: 'mus_town',
-  walkable: [rect(40, 900, 1840, 160)],
+  depthScale: { stops: [[880, 0.89], [992, 1], [1060, 1.04]] },
+  walkable: [rect(40, 900, 1840, 160), rect(1630, 875, 250, 45)],
+  // Подлокотник и ножки дивана у края ковра; просвет для шпица справа свободен.
+  blockers: [[{ x: 0, y: 865 }, { x: 378, y: 867 }, { x: 378, y: 906 }, { x: 0, y: 940 }]],
   hotspots: [
     { id: 'wall_clock', shape: rect(165, 305, 165, 320), approach: { x: 330, y: 960 }, facing: 'ul', cursor: 'eye' },
     { id: 'tree', shape: rect(500, 470, 220, 410), approach: { x: 610, y: 950 }, facing: 'ur', cursor: 'eye' },
@@ -16,7 +19,7 @@ const spec: MapSpec = {
     { id: 'table', shape: rect(770, 640, 520, 240), approach: { x: 1030, y: 960 }, facing: 'ur', cursor: 'hand' },
     { id: 'terrarium', shape: rect(1053, 483, 194, 90), approach: { x: 1150, y: 950 }, facing: 'ur', cursor: 'eye' },
     { id: 'fridge', shape: rect(1337, 513, 210, 354), approach: { x: 1450, y: 950 }, facing: 'ur', cursor: 'hand' },
-    { id: 'door', shape: rect(1607, 433, 273, 434), approach: { x: 1740, y: 920 }, facing: 'ur', cursor: 'exit' },
+    { id: 'door', shape: rect(1607, 433, 273, 434), approach: { x: 1770, y: 899 }, facing: 'ur', cursor: 'exit' },
   ],
   points: { spawn: { x: 760, y: 992 }, spitz_spawn: { x: 410, y: 902 } },
 };

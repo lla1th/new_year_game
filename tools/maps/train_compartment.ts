@@ -7,15 +7,16 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  */
 const spec: MapSpec = {
   levelId: 'STATION', background: 'close_compartment', pixelArt: false, footsteps: 'floor', music: 'mus_mystery',
-  depthScale: { stops: [[0, 0.96]] },   // Ксюша и шпиц 96% (таблица T23)
-  walkable: [rect(250, 930, 1550, 130)],
+  depthScale: { stops: [[880, 0.84], [995, 0.96], [1060, 1]] },
+  walkable: [rect(250, 930, 1550, 130), rect(320, 885, 170, 65)],
+  blockers: [rect(495, 910, 230, 43), rect(1635, 900, 225, 75)],
   hotspots: [
     { id: 'tea', shape: rect(640, 480, 260, 230), approach: { x: 790, y: 960 }, facing: 'ul', cursor: 'eye' },
     { id: 'pillow', shape: rect(1460, 520, 220, 200), approach: { x: 1580, y: 970 }, facing: 'ur', cursor: 'hand' },
     { id: 'bryuzgin', shape: rect(900, 520, 240, 390), approach: { x: 1050, y: 980 }, facing: 'ur', cursor: 'talk' },
     { id: 'stain', shape: rect(1160, 700, 110, 100), approach: { x: 1050, y: 980 }, facing: 'ur', cursor: 'eye' },
     { id: 'boots', shape: rect(620, 840, 200, 90), approach: { x: 700, y: 985 }, facing: 'ul', cursor: 'eye' },
-    { id: 'to_corridor', shape: rect(250, 380, 240, 520), approach: { x: 426, y: 960 }, facing: 'ul', cursor: 'exit' },
+    { id: 'to_corridor', shape: rect(250, 380, 240, 520), approach: { x: 426, y: 915 }, facing: 'ul', cursor: 'exit' },
   ],
   points: { spawn: { x: 500, y: 995 }, spitz_spawn: { x: 400, y: 1020 } },
   sprites: [
