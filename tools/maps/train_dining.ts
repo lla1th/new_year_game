@@ -22,7 +22,7 @@ const spec: MapSpec = {
     { id: 'peacock', shape: rect(1660, 430, 200, 350), approach: { x: 1760, y: 930 }, facing: 'ur', cursor: 'talk' },
     { id: 'ledenchik', shape: rect(2230, 480, 200, 340), approach: { x: 2330, y: 930 }, facing: 'ul', cursor: 'talk' },
   ],
-  points: { spawn: { x: 300, y: 938 }, spitz_spawn: { x: 220, y: 960 }, samovarova_a: { x: 420, y: 936 }, samovarova_b: { x: 1232, y: 936 } },
+  points: { spawn: { x: 235, y: 920 }, spitz_spawn: { x: 160, y: 935 }, samovarova_a: { x: 420, y: 936 }, samovarova_b: { x: 1232, y: 936 } },
   sprites: [
     { name: 'samovarova', anim: 'samovarova_pour', ambient: 'ambient.samovarova_pour', route: ['samovarova_a', 'samovarova_b'], texture: 'samovarova_body', pos: { x: 420, y: 936 }, depthY: 936 },
     { name: 'fifa', anim: 'fifa_sit', ambient: 'ambient.fifa_sit', canTurn: true, texture: 'fifa_body', pos: { x: 669, y: 767 }, depthY: 767 },

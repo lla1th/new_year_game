@@ -320,7 +320,7 @@
             },
             {
               "name": "facing",
-              "value": "ur",
+              "value": "ul",
               "type": "string"
             },
             {

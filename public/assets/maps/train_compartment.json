@@ -55,7 +55,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 7,
+          "id": 8,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -84,7 +84,7 @@
           ]
         },
         {
-          "id": 8,
+          "id": 9,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -125,7 +125,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 9,
+          "id": 10,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -154,7 +154,7 @@
           ]
         },
         {
-          "id": 10,
+          "id": 11,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -200,7 +200,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 640,
+          "x": 600,
           "y": 480,
           "width": 0,
           "height": 0,
@@ -210,16 +210,16 @@
               "y": 0
             },
             {
-              "x": 260,
+              "x": 300,
               "y": 0
             },
             {
-              "x": 260,
-              "y": 230
+              "x": 300,
+              "y": 180
             },
             {
               "x": 0,
-              "y": 230
+              "y": 180
             }
           ],
           "properties": [
@@ -247,6 +247,62 @@
         },
         {
           "id": 2,
+          "name": "bryuzgin_thawed",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1360,
+          "y": 620,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 183,
+              "y": 0
+            },
+            {
+              "x": 183,
+              "y": 290
+            },
+            {
+              "x": 0,
+              "y": 290
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1410,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 970,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "EXPRESS_BRYUZGIN_THAWED",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 3,
           "name": "pillow",
           "type": "",
           "rotation": 0,
@@ -297,13 +353,13 @@
           ]
         },
         {
-          "id": 3,
+          "id": 4,
           "name": "bryuzgin",
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 900,
-          "y": 520,
+          "x": 950,
+          "y": 565,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -312,22 +368,22 @@
               "y": 0
             },
             {
-              "x": 240,
+              "x": 137,
               "y": 0
             },
             {
-              "x": 240,
-              "y": 390
+              "x": 137,
+              "y": 340
             },
             {
               "x": 0,
-              "y": 390
+              "y": 340
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 1050,
+              "value": 960,
               "type": "int"
             },
             {
@@ -344,17 +400,22 @@
               "name": "facing",
               "value": "ur",
               "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "EXPRESS_BRYUZGIN_THAWED",
+              "type": "string"
             }
           ]
         },
         {
-          "id": 4,
+          "id": 5,
           "name": "stain",
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1160,
-          "y": 700,
+          "x": 1031,
+          "y": 650,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -363,22 +424,22 @@
               "y": 0
             },
             {
-              "x": 110,
+              "x": 54,
               "y": 0
             },
             {
-              "x": 110,
-              "y": 100
+              "x": 54,
+              "y": 65
             },
             {
               "x": 0,
-              "y": 100
+              "y": 65
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 1050,
+              "value": 960,
               "type": "int"
             },
             {
@@ -395,17 +456,22 @@
               "name": "facing",
               "value": "ur",
               "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "EXPRESS_BRYUZGIN_THAWED",
+              "type": "string"
             }
           ]
         },
         {
-          "id": 5,
+          "id": 6,
           "name": "boots",
           "type": "",
           "rotation": 0,
           "visible": true,
           "x": 620,
-          "y": 840,
+          "y": 747,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -419,17 +485,17 @@
             },
             {
               "x": 200,
-              "y": 90
+              "y": 153
             },
             {
               "x": 0,
-              "y": 90
+              "y": 153
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 700,
+              "value": 740,
               "type": "int"
             },
             {
@@ -450,7 +516,7 @@
           ]
         },
         {
-          "id": 6,
+          "id": 7,
           "name": "to_corridor",
           "type": "",
           "rotation": 0,
@@ -513,7 +579,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 11,
+          "id": 12,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -525,7 +591,7 @@
           "height": 0
         },
         {
-          "id": 12,
+          "id": 13,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -549,7 +615,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 13,
+          "id": 14,
           "name": "bryuzgin",
           "type": "",
           "rotation": 0,
@@ -593,7 +659,7 @@
           ]
         },
         {
-          "id": 14,
+          "id": 15,
           "name": "bryuzgin_thawed",
           "type": "",
           "rotation": 0,
@@ -640,5 +706,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 15
+  "nextobjectid": 16
 }

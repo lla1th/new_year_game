@@ -113,7 +113,11 @@ export const STATION: LevelScript = {
                     hotspot: 'stain',
                     onUse: [{ ifClue: 'CLUE_HOTDOG', then: [{ giveClue: 'CLUE_KETCHUP' }, { say: 'spitz', key: 'express.stain.sniff' }], else: [{ say: 'ksyusha', key: 'express.stain.blood' }] }],
                 },
-                { hotspot: 'bryuzgin', when: 'EXPRESS_BRYUZGIN_THAWED', onUse: [{ say: 'bryuzgin', key: 'express.bryuzgin.thawed' }] },
+                {
+                    hotspot: 'bryuzgin_thawed',
+                    onUse: [{ say: 'bryuzgin', key: 'express.bryuzgin.thawed' }],
+                    onInspect: [{ say: 'ksyusha', key: 'station.bryuzgin_thawed.inspect' }],
+                },
                 {
                     hotspot: 'bryuzgin',
                     onUse: [{ say: 'ksyusha', key: 'express.bryuzgin.frozen' }],

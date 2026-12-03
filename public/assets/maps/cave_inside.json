@@ -150,8 +150,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 420,
-          "y": 560,
+          "x": 413,
+          "y": 530,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -160,16 +160,16 @@
               "y": 0
             },
             {
-              "x": 260,
+              "x": 258,
               "y": 0
             },
             {
-              "x": 260,
-              "y": 200
+              "x": 258,
+              "y": 224
             },
             {
               "x": 0,
-              "y": 200
+              "y": 224
             }
           ],
           "properties": [
@@ -201,8 +201,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1300,
-          "y": 180,
+          "x": 1380,
+          "y": 270,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -211,16 +211,16 @@
               "y": 0
             },
             {
-              "x": 460,
+              "x": 386,
               "y": 0
             },
             {
-              "x": 460,
-              "y": 330
+              "x": 386,
+              "y": 340
             },
             {
               "x": 0,
-              "y": 330
+              "y": 340
             }
           ],
           "properties": [
@@ -252,8 +252,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1400,
-          "y": 560,
+          "x": 1498,
+          "y": 610,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -262,16 +262,16 @@
               "y": 0
             },
             {
-              "x": 220,
+              "x": 245,
               "y": 0
             },
             {
-              "x": 220,
-              "y": 200
+              "x": 245,
+              "y": 110
             },
             {
               "x": 0,
-              "y": 200
+              "y": 110
             }
           ],
           "properties": [
@@ -449,6 +449,117 @@
       "objects": [
         {
           "id": 10,
+          "name": "sack",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 542,
+          "y": 754,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 754,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_clock_parts_sack",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "board",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1573,
+          "y": 610,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 610,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_plan_board",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.72
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "drawing",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1557,
+          "y": 720,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 720,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_drawing_keeper",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.36
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "kitten_drawing",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1678,
+          "y": 720,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 720,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "vasilisa_kitten_drawing",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.36
+            }
+          ]
+        },
+        {
+          "id": 14,
           "name": "vasilisa",
           "type": "",
           "rotation": 0,
@@ -466,7 +577,7 @@
             },
             {
               "name": "texture",
-              "value": "vasilisa_curled",
+              "value": "vasilisa_frozen",
               "type": "string"
             },
             {
@@ -485,5 +596,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 11
+  "nextobjectid": 15
 }

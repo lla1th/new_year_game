@@ -1349,7 +1349,7 @@
    ]
   },
   {
-   "key": "vasilisa_curled",
+   "key": "vasilisa_frozen",
    "path": "img/characters/vasilisa_curled.png",
    "kind": "image",
    "levels": [
@@ -3045,6 +3045,38 @@
   {
    "key": "bg_cave",
    "path": "img/backgrounds/bg_cave_t23.png",
+   "kind": "image",
+   "levels": [
+    "CAVE"
+   ]
+  },
+  {
+   "key": "prop_clock_parts_sack",
+   "path": "img/props/prop_clock_parts_sack.png",
+   "kind": "image",
+   "levels": [
+    "CAVE"
+   ]
+  },
+  {
+   "key": "prop_plan_board",
+   "path": "img/props/prop_plan_board.png",
+   "kind": "image",
+   "levels": [
+    "CAVE"
+   ]
+  },
+  {
+   "key": "prop_drawing_keeper",
+   "path": "img/props/prop_drawing_keeper.png",
+   "kind": "image",
+   "levels": [
+    "CAVE"
+   ]
+  },
+  {
+   "key": "vasilisa_kitten_drawing",
+   "path": "img/props/vasilisa_kitten_drawing.png",
    "kind": "image",
    "levels": [
     "CAVE"

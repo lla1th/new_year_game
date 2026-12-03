@@ -14,7 +14,7 @@ const spec: MapSpec = {
   blockers: [rect(800, 815, 300, 79), rect(1530, 810, 240, 91)],
   hotspots: [
     { id: 'gate', shape: rect(1065, 413, 502, 430), approach: { x: 1316, y: 871 }, facing: 'ur', cursor: 'exit' },
-    { id: 'owl', shape: rect(850, 300, 180, 240), approach: { x: 1150, y: 916 }, facing: 'ur', cursor: 'talk', enabledIf: 'DEDUCED' },
+    { id: 'owl', shape: rect(850, 300, 180, 240), approach: { x: 1150, y: 916 }, facing: 'ul', cursor: 'talk', enabledIf: 'DEDUCED' },
     { id: 'to_square', shape: rect(410, 550, 170, 270), approach: { x: 510, y: 825 }, facing: 'ul', cursor: 'exit' },
   ],
   points: { spawn: { x: 490, y: 907 }, spitz_spawn: { x: 440, y: 945 },

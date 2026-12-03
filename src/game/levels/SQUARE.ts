@@ -99,7 +99,11 @@ export const SQUARE: LevelScript = {
                 { hotspot: 'gate', when: 'GATES_OPEN', onUse: [{ goto: { level: 'FOREST' } }] },
                 { hotspot: 'gate', when: 'DEDUCED', onUse: [{ ifFlag: 'SQUARE_STAR_LIT', then: GATE_SCENE, else: [{ say: 'ksyusha', key: 'square.gate.need_star' }] }] },
                 { hotspot: 'gate', onUse: [{ say: 'ksyusha', key: 'square.gate.locked' }], onInspect: [{ say: 'ksyusha', key: 'square.gate.inspect' }] },
-                { hotspot: 'owl', when: 'GATES_OPEN', onUse: [{ goto: { level: 'FOREST' } }] },
+                {
+                    hotspot: 'owl', when: 'GATES_OPEN',
+                    onUse: [{ say: 'owl', key: 'square.owl.after' }],
+                    onInspect: [{ say: 'ksyusha', key: 'square.owl.awake.inspect' }],
+                },
                 { hotspot: 'owl', onUse: [{ ifFlag: 'SQUARE_STAR_LIT', then: GATE_SCENE, else: [{ say: 'ksyusha', key: 'square.gate.need_star' }] }] },
                 { hotspot: 'to_square', onUse: [BACK] },
             ],

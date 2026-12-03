@@ -14,15 +14,19 @@ const spec: MapSpec = {
   ]],
   blockers: [rect(790, 760, 430, 99)],
   hotspots: [
-    { id: 'sack', shape: rect(420, 560, 260, 200), approach: { x: 560, y: 900 }, facing: 'ul', cursor: 'eye' },
-    { id: 'board', shape: rect(1300, 180, 460, 330), approach: { x: 1400, y: 880 }, facing: 'ur', cursor: 'eye' },
-    { id: 'drawing', shape: rect(1400, 560, 220, 200), approach: { x: 1520, y: 920 }, facing: 'ur', cursor: 'eye' },
+    { id: 'sack', shape: rect(413, 530, 258, 224), approach: { x: 560, y: 900 }, facing: 'ul', cursor: 'eye' },
+    { id: 'board', shape: rect(1380, 270, 386, 340), approach: { x: 1400, y: 880 }, facing: 'ur', cursor: 'eye' },
+    { id: 'drawing', shape: rect(1498, 610, 245, 110), approach: { x: 1520, y: 920 }, facing: 'ur', cursor: 'eye' },
     { id: 'vasilisa', shape: rect(930, 620, 220, 170), approach: { x: 890, y: 930 }, facing: 'ur', cursor: 'talk' },
     { id: 'to_forest', shape: rect(0, 430, 260, 380), approach: { x: 220, y: 860 }, facing: 'dl', cursor: 'exit' },
   ],
   points: { spawn: { x: 320, y: 900 }, spitz_spawn: { x: 240, y: 930 } },
   sprites: [
-    { name: 'vasilisa', ambient: 'ambient.vasilisa', texture: 'vasilisa_curled', pos: { x: 1040, y: 777 }, depthY: 777, frozenUntil: 'CAVE_DONE' },
+    { name: 'sack', texture: 'prop_clock_parts_sack', pos: { x: 542, y: 754 }, depthY: 754 },
+    { name: 'board', texture: 'prop_plan_board', pos: { x: 1573, y: 610 }, depthY: 610, scale: 0.72 },
+    { name: 'drawing', texture: 'prop_drawing_keeper', pos: { x: 1557, y: 720 }, depthY: 720, scale: 0.36 },
+    { name: 'kitten_drawing', texture: 'vasilisa_kitten_drawing', pos: { x: 1678, y: 720 }, depthY: 720, scale: 0.36 },
+    { name: 'vasilisa', ambient: 'ambient.vasilisa', texture: 'vasilisa_frozen', pos: { x: 1040, y: 777 }, depthY: 777, frozenUntil: 'CAVE_DONE' },
   ],
 };
 export default { file: 'cave_inside', spec };
