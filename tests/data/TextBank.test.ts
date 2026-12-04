@@ -7,6 +7,10 @@ describe('TextBank', () => {
   test('substitutes names', () => {
     expect(tb.t('a')).toBe('Привет, Шпиц!');
   });
+  test('hides the editorial draft marker from the player', () => {
+    const bank = new TextBank({ line: 'Сюда, {name.spitz}! [ЧЕРНОВИК]' }, { spitz: 'Шпиц' });
+    expect(bank.t('line')).toBe('Сюда, Шпиц!');
+  });
   test('missing key → ⟨key⟩ and a console warning, game continues', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     expect(tb.t('nope')).toBe('⟨nope⟩');

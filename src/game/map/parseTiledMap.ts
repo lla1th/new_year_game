@@ -7,6 +7,8 @@ export interface HotspotDef {
     enabledIf?: FlagId; hiddenIf?: FlagId;
 }
 export interface SpriteDef { name: string; texture: string; pos: Vec2; depthY: number; frozenUntil?: FlagId; /** Смотрит влево (зеркало). */ flip?: boolean; /** Масштаб картинки (реквизит нарисован крупнее сцены). */ scale?: number; showIf?: FlagId; hideIf?: FlagId; hideIfItem?: ItemId;
+    /** Поза после разморозки с той же точкой опоры. */
+    thawedTexture?: string;
     /** Префикс кадровых анимаций (`<anim>_idle_loop` …), по умолчанию — `name`. */ anim?: string;
     /** Чьи реплики озвучивает спрайт, по умолчанию — `name`. */ speaker?: SpeakerId;
     /** На время реплики поворачивается лицом к Ксюше. */ canTurn?: boolean;
@@ -182,6 +184,7 @@ export function parseTiledMap(json: unknown): LevelMap {
         };
         const frozenUntil = optFlag(p, 'frozenUntil', where);
         if (frozenUntil) def.frozenUntil = frozenUntil;
+        if (p.has('thawedTexture')) def.thawedTexture = reqString(p, 'thawedTexture', where);
         if (p.get('flip') === true) def.flip = true;
         const showIf = optFlag(p, 'showIf', where);
         const hideIf = optFlag(p, 'hideIf', where);

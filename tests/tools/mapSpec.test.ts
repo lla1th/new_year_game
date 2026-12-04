@@ -34,11 +34,15 @@ test('blockers, sprites and hotspot flags are preserved', () => {
   expect(m.hotspots[0].hiddenIf).toBe('SLEIGH_MOVED');
 });
 
-test('sprite frozenUntil survives build → parse', async () => {
-  const { buildTiledMap } = await import('../../tools/mapSpec');
-  const { parseTiledMap } = await import('../../src/game/map/parseTiledMap');
-  const m = parseTiledMap(buildTiledMap({ ...spec, sprites: [{ name: 'sveta', texture: 't', pos: { x: 900, y: 800 }, depthY: 800, frozenUntil: 'SVETA_THAWED' }] }));
-  expect(m.sprites[0].frozenUntil).toBe('SVETA_THAWED');
+test('флаг разморозки и смена позы проходят сборку и чтение карты', () => {
+  const m = parseTiledMap(buildTiledMap({
+    ...spec,
+    sprites: [{
+      name: 'guest', texture: 'guest_sad', thawedTexture: 'guest_happy',
+      pos: { x: 900, y: 800 }, depthY: 800, frozenUntil: 'MIDNIGHT',
+    }],
+  }));
+  expect(m.sprites[0]).toMatchObject({ frozenUntil: 'MIDNIGHT', thawedTexture: 'guest_happy' });
 });
 
 test('«rig» в карте игнорируется — в SpriteDef нет такого ключа', async () => {

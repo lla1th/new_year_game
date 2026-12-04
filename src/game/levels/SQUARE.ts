@@ -96,7 +96,16 @@ export const SQUARE: LevelScript = {
                 },
                 { hotspot: 'sveta', onUse: SVETA_STORY, onInspect: SVETA_STORY },
                 { hotspot: 'sveta_tinsel', onUse: [{ say: 'ksyusha', key: 'square.sveta_tinsel.inspect' }] },
-                { hotspot: 'tree', when: 'SQUARE_STAR_LIT', onInspect: [{ say: 'ksyusha', key: 'square.tree.lit' }] },
+                ...(['woman', 'boy', 'man'] as const).map(guest => {
+                    const inspect: Step[] = [{
+                        ifFlag: 'MIDNIGHT',
+                        then: [{ say: 'ksyusha', key: `square.guests.${guest}.happy` }],
+                        else: [{ say: 'ksyusha', key: `square.guests.${guest}` }],
+                    }];
+                    return { hotspot: `square_guest_${guest}`, onInspect: inspect, onUse: inspect };
+                }),
+                { hotspot: 'tree', when: 'SQUARE_STAR_LIT', onInspect: [{ say: 'ksyusha', key: 'square.tree.lit' }],
+                    onUse: [{ say: 'ksyusha', key: 'square.tree.lit' }] },
                 { hotspot: 'tree', onInspect: [{ say: 'ksyusha', key: 'square.tree.inspect' }], onUse: [{ say: 'ksyusha', key: 'square.tree.inspect' }] },
                 { hotspot: 'to_square', onUse: [BACK] },
             ],

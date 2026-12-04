@@ -621,6 +621,42 @@
           "y": 932,
           "width": 0,
           "height": 0
+        },
+        {
+          "id": 17,
+          "name": "snow_left",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 300,
+          "y": 260,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 18,
+          "name": "snow_ahead",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 950,
+          "y": 257,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 19,
+          "name": "snow_right",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1660,
+          "y": 280,
+          "width": 0,
+          "height": 0
         }
       ]
     },
@@ -633,80 +669,7 @@
       "visible": true,
       "x": 0,
       "y": 0,
-      "objects": [
-        {
-          "id": 17,
-          "name": "snow_left",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 300,
-          "y": 340,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 340,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "forest_snow",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 18,
-          "name": "snow_ahead",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 950,
-          "y": 333,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 333,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "forest_snow",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 19,
-          "name": "snow_right",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 1660,
-          "y": 368,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 368,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "forest_snow",
-              "type": "string"
-            }
-          ]
-        }
-      ]
+      "objects": []
     }
   ],
   "nextlayerid": 6,

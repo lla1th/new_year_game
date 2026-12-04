@@ -18,7 +18,10 @@ export class TextBank {
             console.warn(`[TextBank] missing text key "${key}"`);
             return `⟨${key}⟩`;
         }
-        return raw.replace(/\{spitz\}/g, '{name.spitz}').replace(/\{name\.(\w+)\}/g, (m, id: string) => this.names[id] ?? m);
+        // Редакторская пометка остаётся в словаре, игрок видит только реплику.
+        return raw.replace(/\s*\[ЧЕРНОВИК\]\s*$/u, '')
+            .replace(/\{spitz\}/g, '{name.spitz}')
+            .replace(/\{name\.(\w+)\}/g, (m, id: string) => this.names[id] ?? m);
     }
 
     has(key: string): boolean {

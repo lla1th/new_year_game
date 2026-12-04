@@ -601,12 +601,16 @@ export class LevelScene extends Scene
                     showVisual(spr, idle);
                     spr.anims.pause(spr.anims.currentAnim?.frames[0]);
                 } else {
+                    if (def.thawedTexture) showVisual(spr, def.texture);
                     spr.anims.pause();
                 }
-            } else if (before === undefined) {
-                spr.setTint(this.lighting.tint);
             } else {
-                this.thaw(spr, () => { if (spr.texture.key === npcAnimKey(def, 'frozen')) showVisual(spr, npcAnimKey(def, 'idle')); });
+                const thawed = def.thawedTexture;
+                if (thawed && this.textures.exists(thawed) && !isPlaceholder(thawed)) showVisual(spr, thawed);
+                if (before === undefined) spr.setTint(this.lighting.tint);
+                else this.thaw(spr, () => {
+                    if (spr.texture.key === npcAnimKey(def, 'frozen')) showVisual(spr, npcAnimKey(def, 'idle'));
+                });
             }
         }
     }
@@ -835,7 +839,7 @@ export class LevelScene extends Scene
             if (framedNpc && s.name === 'snail') {
                 spr.on(`animationcomplete-${SNAIL_PUFF}`, () => showVisual(spr, SNAIL_IDLE));
             }
-            if (!framedNpc && s.name !== 'vasilisa' && !SUPPORTED_NPCS.has(s.name)) continue;
+            if (!framedNpc && !s.frozenUntil && s.name !== 'vasilisa' && !SUPPORTED_NPCS.has(s.name)) continue;
             spr.setTint(this.lighting.tint);
             // A different depth anchor often means the figure is placed on a prop, as on the tree ladder.
             if (SUPPORTED_NPCS.has(s.name) || s.depthY !== s.pos.y) continue;

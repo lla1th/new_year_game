@@ -16,7 +16,7 @@ const spec: MapSpec = {
     { id: 'cocoa_bar', shape: rect(210, 380, 620, 380), approach: { x: 420, y: 880 }, facing: 'ur', cursor: 'eye' },
     { id: 'nika', shape: rect(60, 560, 170, 260), approach: { x: 320, y: 880 }, facing: 'ul', cursor: 'talk' },
     { id: 'gallery', shape: rect(830, 420, 330, 340), approach: { x: 1100, y: 900 }, facing: 'ur', cursor: 'eye' },
-    { id: 'vendor', shape: rect(1000, 470, 190, 300), approach: { x: 1130, y: 900 }, facing: 'ur', cursor: 'talk' },
+    { id: 'vendor', shape: rect(1020, 490, 138, 184), approach: { x: 1130, y: 900 }, facing: 'ur', cursor: 'talk' },
     { id: 'blesk', shape: rect(1500, 650, 170, 180), approach: { x: 1540, y: 900 }, facing: 'ur', cursor: 'talk', hiddenIf: 'FAIR_BLESK_HUNG' },
     { id: 'blesk_hung', shape: rect(1520, 550, 142, 179), approach: { x: 1540, y: 900 }, facing: 'ur', cursor: 'talk', enabledIf: 'FAIR_BLESK_HUNG' },
     { id: 'carousel', shape: rect(1750, 200, 600, 560), approach: { x: 2050, y: 880 }, facing: 'ur', cursor: 'eye' },
@@ -27,7 +27,8 @@ const spec: MapSpec = {
     spawn_from_backyard: { x: 2698, y: 778 }, spitz_from_backyard: { x: 2635, y: 830 }, },
   sprites: [
     { name: 'nika', anim: 'nika_pour', ambient: 'ambient.nika_pour', texture: 'nika_body', pos: { x: 145, y: 803 }, depthY: 803, frozenUntil: 'FAIR_LIT' },
-    { name: 'vendor', anim: 'fair_barker_polish', ambient: 'ambient.fair_barker_polish', canTurn: true, texture: 'fair_barker_body', pos: { x: 1092, y: 760 }, depthY: 760, flip: true },
+    { name: 'vendor', anim: 'fair_barker_polish', ambient: 'ambient.fair_barker_polish', canTurn: true, texture: 'fair_barker_body',
+      pos: { x: 1092, y: 760 }, depthY: 759, scale: 0.75, flip: true },
     { name: 'blesk', speaker: 'ball', anim: 'blesk_sulk', ambient: 'ambient.blesk_sulk', canTurn: true, texture: 'blesk_body', pos: { x: 1588, y: 826 }, depthY: 826, hideIf: 'FAIR_BLESK_HUNG' },
     // подвес шара — (192, 52) в ячейке; при 80% подошвы ячейки на 261 px ниже крюка (1588, 551)
     { name: 'blesk_hung', speaker: 'ball', anim: 'blesk_hung', ambient: 'ambient.blesk_hung', texture: 'blesk_body', pos: { x: 1588, y: 812 }, depthY: 812, scale: 0.8, showIf: 'FAIR_BLESK_HUNG' },

@@ -945,6 +945,54 @@
    ]
   },
   {
+   "key": "square_guest_woman",
+   "path": "img/characters/square_guest_woman.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "square_guest_boy",
+   "path": "img/characters/square_guest_boy.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "square_guest_man",
+   "path": "img/characters/square_guest_man.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "square_guest_woman_happy",
+   "path": "img/characters/square_guest_woman_happy.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "square_guest_boy_happy",
+   "path": "img/characters/square_guest_boy_happy.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "square_guest_man_happy",
+   "path": "img/characters/square_guest_man_happy.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
    "key": "snail_idle",
    "path": "img/characters/snail_flower_idle_sheet.png",
    "kind": "spritesheet",
@@ -3383,6 +3431,26 @@
       "end": 7
      },
      "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "snowman_window_reflection_idle",
+   "path": "img/characters/snowman_window_reflection_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "SQUARE"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
      "repeat": -1
     }
    }

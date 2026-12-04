@@ -363,8 +363,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1000,
-          "y": 470,
+          "x": 1020,
+          "y": 490,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -373,16 +373,16 @@
               "y": 0
             },
             {
-              "x": 190,
+              "x": 138,
               "y": 0
             },
             {
-              "x": 190,
-              "y": 300
+              "x": 138,
+              "y": 184
             },
             {
               "x": 0,
-              "y": 300
+              "y": 184
             }
           ],
           "properties": [
@@ -798,7 +798,7 @@
           "properties": [
             {
               "name": "depthY",
-              "value": 760,
+              "value": 759,
               "type": "int"
             },
             {
@@ -810,6 +810,11 @@
               "name": "flip",
               "value": true,
               "type": "bool"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.75
             },
             {
               "name": "anim",
