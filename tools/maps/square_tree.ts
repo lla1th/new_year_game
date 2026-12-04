@@ -19,6 +19,7 @@ const spec: MapSpec = {
     { id: 'sveta', shape: rect(767, 290, 190, 506), approach: { x: 1028, y: 902 }, facing: 'ul', cursor: 'eye' },
     { id: 'sveta_tinsel', shape: rect(784, 647, 77, 62), approach: { x: 1028, y: 902 },
       facing: 'ul', cursor: 'eye', enabledIf: 'SVETA_THAWED' },
+    { id: 'star_hair', shape: rect(789, 785, 93, 61), approach: { x: 1028, y: 902 }, facing: 'ul', cursor: 'eye' },
     { id: 'square_guest_woman', shape: rect(372, 522, 112, 325), approach: { x: 500, y: 890 }, facing: 'ul', cursor: 'eye' },
     { id: 'square_guest_boy', shape: rect(586, 530, 148, 281), approach: { x: 681, y: 865 }, facing: 'ul', cursor: 'eye' },
     { id: 'square_guest_man', shape: rect(1033, 484, 166, 363), approach: { x: 1208, y: 880 }, facing: 'ul', cursor: 'eye' },
@@ -37,6 +38,7 @@ const spec: MapSpec = {
     { name: 'tree_star', texture: 'prop_tree_star_lit', pos: { x: 788, y: 289 }, depthY: 289, scale: 0.33, showIf: 'SQUARE_STAR_LIT' },
     // Глубина стремянки и обеих поз Светы отсчитывается по ножкам на мостовой.
     { name: 'stepladder', texture: 'prop_stepladder', pos: { x: 875, y: 865 }, depthY: 858, scale: 0.52, flip: true },
+    { name: 'star_hair', texture: 'clue_star_hair', pos: { x: 831, y: 820 }, depthY: 859, scale: 0.38 },
     { name: 'sveta_tinsel', texture: 'clue_tinsel', pos: { x: 818, y: 710 }, depthY: 859, scale: 0.49, flip: true, showIf: 'SVETA_THAWED' },
     // В замёрзшей позе подошвы на Y=504, у сидячей — на Y=389; обе опоры совпадают со ступенью.
     { name: 'sveta', texture: 'sveta_frozen', thawedTexture: 'sveta_frozen',

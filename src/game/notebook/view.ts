@@ -21,7 +21,7 @@ export interface NotebookView {
     diary: (typeof DIARY_ENTRIES)[number][];
     /** Последняя выполненная цель (зачёркнута), затем до трёх ближайших невыполненных. Текст — `goal.<flag>`. */
     goals: { key: string; done: boolean }[];
-    /** Ровно 7 ячеек У0–У6; ненайденная — `{ id: null }` (рисуется «?»). */
+    /** Семь ячеек У0–У6 и, если найден, волос со стремянки. */
     clues: ({ id: ClueId } | { id: null })[];
     /** Найденные карточки дела экспресса (в порядке нахождения). */
     express: ExpressClueId[];
@@ -40,7 +40,10 @@ export function notebookView(state: GameStateModel): NotebookView {
     return {
         diary: DIARY_ENTRIES.filter(entry => state.hasFlag(entry.flag)),
         goals,
-        clues: MAIN_CLUE_IDS.map(id => (state.hasClue(id) ? { id } : { id: null })),
+        clues: [
+            ...MAIN_CLUE_IDS.map(id => (state.hasClue(id) ? { id } : { id: null })),
+            ...(state.hasClue('CLUE_STAR_HAIR') ? [{ id: 'CLUE_STAR_HAIR' as const }] : []),
+        ],
         express: state.clues.filter((c): c is ExpressClueId => (EXPRESS_CLUE_IDS as readonly string[]).includes(c)),
         notes: ALL_NOTE_IDS.filter(n => state.notes.includes(n)),
     };

@@ -12,6 +12,13 @@ const SVETA_STORY: Step[] = [
     { say: 'ksyusha', key: 'square.sveta.tower' },
 ];
 
+const INSPECT_STAR_HAIR: Step[] = [
+    { ifFlag: 'EXPRESS_SOLVED',
+        then: [{ say: 'ksyusha', key: 'square.star_hair.solved' }],
+        else: [{ say: 'ksyusha', key: 'square.star_hair.inspect' }] },
+    { ifClue: 'CLUE_STAR_HAIR', then: [], else: [{ giveClue: 'CLUE_STAR_HAIR' }, { checkpoint: true }] },
+];
+
 /** Сова-бабушка спит: лай шпица будит её, «В лес идите и орите!» — ворота открыты (`docs/QUESTS.md` 5.6). */
 const GATE_SCENE: Step[] = [{ dialog: 'gate_owl_1' }, { anim: 'spitz_bark' }, { dialog: 'gate_owl_2' }, { setFlag: 'GATES_OPEN' }, { checkpoint: true }];
 
@@ -96,6 +103,8 @@ export const SQUARE: LevelScript = {
                 },
                 { hotspot: 'sveta', onUse: SVETA_STORY, onInspect: SVETA_STORY },
                 { hotspot: 'sveta_tinsel', onUse: [{ say: 'ksyusha', key: 'square.sveta_tinsel.inspect' }] },
+                { hotspot: 'star_hair', onUse: INSPECT_STAR_HAIR, onInspect: INSPECT_STAR_HAIR,
+                    onItem: { ITEM_LOUPE: INSPECT_STAR_HAIR } },
                 ...(['woman', 'boy', 'man'] as const).map(guest => {
                     const inspect: Step[] = [{
                         ifFlag: 'MIDNIGHT',

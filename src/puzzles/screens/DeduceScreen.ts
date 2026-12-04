@@ -1,7 +1,7 @@
 import type { GameObjects } from 'phaser';
 import { getGameData } from '../../game/data/gameData';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
-import { ALL_CLUE_IDS, type ClueId } from '../../game/data/types';
+import { EXPRESS_CLUE_IDS, MAIN_CLUE_IDS, type ClueId } from '../../game/data/types';
 import { PHRASES, checkPhrase } from '../logic/deduce';
 
 const t = (k: string) => getGameData()?.texts.t(k) ?? k;
@@ -31,7 +31,7 @@ export class DeduceScreen extends OverlayScreen {
             this.words.push(b); container.add(b);
         }
         // доказательства: все найденные карточки, включая отвлекающие карточки экспресса
-        const found = ALL_CLUE_IDS.filter(c => this.services.state.hasClue(c));
+        const found = [...MAIN_CLUE_IDS, ...EXPRESS_CLUE_IDS].filter(c => this.services.state.hasClue(c));
         found.forEach((c, i) => {
             const b = s.add.text(-300 + (i % 2) * 600, -170 + Math.floor(i / 2) * 64, t(`clue.${c}.title`), { ...BTN, fontSize: '24px', fixedWidth: 560, align: 'center' })
                 .setOrigin(0.5).setInteractive({ useHandCursor: true }).setName(`deduce-card-${c}`);

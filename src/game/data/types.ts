@@ -29,8 +29,8 @@ export const EXPRESS_CLUE_IDS: readonly ExpressClueId[] = ['CLUE_HOTDOG', 'CLUE_
   'CLUE_SALT', 'CLUE_WATCH_HAT', 'CLUE_PEACOCK_CRY', 'CLUE_WET_TRACKS', 'CLUE_WRAPPER', 'CLUE_EARPLUGS', 'CLUE_BOOTS', 'CLUE_CRACKER',
   ...EXPRESS_OBJECT_CLUES];
 
-export type ClueId = MainClueId | ExpressClueId;
-export const ALL_CLUE_IDS: readonly ClueId[] = [...MAIN_CLUE_IDS, ...EXPRESS_CLUE_IDS];
+export type ClueId = MainClueId | ExpressClueId | 'CLUE_STAR_HAIR';
+export const ALL_CLUE_IDS: readonly ClueId[] = [...MAIN_CLUE_IDS, ...EXPRESS_CLUE_IDS, 'CLUE_STAR_HAIR'];
 
 /** Записки «М.» (`docs/CASE_FILE.md` §8). */
 /** М2 — «Не он.», М2F — «Не она.» (записка падает после неверного обвинения в экспрессе). */

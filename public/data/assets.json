@@ -4882,6 +4882,12 @@
    ]
   },
   {
+   "key": "clue_star_hair",
+   "path": "img/items/clue_star_hair.png",
+   "kind": "image",
+   "levels": ["SQUARE"]
+  },
+  {
    "key": "ITEM_TANGERINE",
    "path": "img/items/ITEM_TANGERINE.png",
    "kind": "image",

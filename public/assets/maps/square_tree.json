@@ -55,7 +55,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 8,
+          "id": 9,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -96,7 +96,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 9,
+          "id": 10,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -125,7 +125,7 @@
           ]
         },
         {
-          "id": 10,
+          "id": 11,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -154,7 +154,7 @@
           ]
         },
         {
-          "id": 11,
+          "id": 12,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -183,7 +183,7 @@
           ]
         },
         {
-          "id": 12,
+          "id": 13,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -391,6 +391,57 @@
         },
         {
           "id": 4,
+          "name": "star_hair",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 789,
+          "y": 785,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 93,
+              "y": 0
+            },
+            {
+              "x": 93,
+              "y": 61
+            },
+            {
+              "x": 0,
+              "y": 61
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1028,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 902,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 5,
           "name": "square_guest_woman",
           "type": "",
           "rotation": 0,
@@ -441,7 +492,7 @@
           ]
         },
         {
-          "id": 5,
+          "id": 6,
           "name": "square_guest_boy",
           "type": "",
           "rotation": 0,
@@ -492,7 +543,7 @@
           ]
         },
         {
-          "id": 6,
+          "id": 7,
           "name": "square_guest_man",
           "type": "",
           "rotation": 0,
@@ -543,7 +594,7 @@
           ]
         },
         {
-          "id": 7,
+          "id": 8,
           "name": "to_square",
           "type": "",
           "rotation": 0,
@@ -606,7 +657,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 13,
+          "id": 14,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -618,7 +669,7 @@
           "height": 0
         },
         {
-          "id": 14,
+          "id": 15,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -630,7 +681,7 @@
           "height": 0
         },
         {
-          "id": 15,
+          "id": 16,
           "name": "sveta_step",
           "type": "",
           "rotation": 0,
@@ -654,7 +705,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 16,
+          "id": 17,
           "name": "square_guest_woman",
           "type": "",
           "rotation": 0,
@@ -693,7 +744,7 @@
           ]
         },
         {
-          "id": 17,
+          "id": 18,
           "name": "square_guest_boy",
           "type": "",
           "rotation": 0,
@@ -732,7 +783,7 @@
           ]
         },
         {
-          "id": 18,
+          "id": 19,
           "name": "square_guest_man",
           "type": "",
           "rotation": 0,
@@ -776,7 +827,7 @@
           ]
         },
         {
-          "id": 19,
+          "id": 20,
           "name": "tree_star",
           "type": "",
           "rotation": 0,
@@ -810,7 +861,7 @@
           ]
         },
         {
-          "id": 20,
+          "id": 21,
           "name": "stepladder",
           "type": "",
           "rotation": 0,
@@ -844,7 +895,36 @@
           ]
         },
         {
-          "id": 21,
+          "id": 22,
+          "name": "star_hair",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 831,
+          "y": 820,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 859,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "clue_star_hair",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.38
+            }
+          ]
+        },
+        {
+          "id": 23,
           "name": "sveta_tinsel",
           "type": "",
           "rotation": 0,
@@ -883,7 +963,7 @@
           ]
         },
         {
-          "id": 22,
+          "id": 24,
           "name": "sveta",
           "type": "",
           "rotation": 0,
@@ -937,7 +1017,7 @@
           ]
         },
         {
-          "id": 23,
+          "id": 25,
           "name": "sveta_thawed",
           "type": "",
           "rotation": 0,
@@ -994,5 +1074,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 24
+  "nextobjectid": 26
 }

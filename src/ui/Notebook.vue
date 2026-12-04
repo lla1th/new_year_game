@@ -4,6 +4,7 @@ import { getGameData } from '../game/data/gameData';
 import { noteText } from '../game/notebook/noteText';
 import { SHADOW_FLAGS, shadowCount } from '../game/systems/shadowSightings';
 import { notebookView } from '../game/notebook/view';
+import type { ClueId } from '../game/data/types';
 import { gameState } from '../state/gameState';
 import { uiState } from './uiState';
 import DiaryPage from './DiaryPage.vue';
@@ -11,7 +12,13 @@ import DiaryPage from './DiaryPage.vue';
 const t = (k: string) => getGameData()!.texts.t(k);
 const tabs = ['diary', 'goals', 'clues', 'notes'] as const;
 type Tab = typeof tabs[number];
-const tinselArt = `${import.meta.env.BASE_URL}assets/img/items/clue_tinsel.png`;
+const clueArt: Partial<Record<ClueId, string>> = {
+    CLUE_SVETA: `${import.meta.env.BASE_URL}assets/img/items/clue_tinsel.png`,
+    CLUE_STAR_HAIR: `${import.meta.env.BASE_URL}assets/img/items/clue_star_hair.png`,
+};
+const clueText = (id: ClueId) => t(id === 'CLUE_STAR_HAIR' && gameState.hasFlag('EXPRESS_SOLVED')
+    ? 'clue.CLUE_STAR_HAIR.solved'
+    : `clue.${id}.text`);
 const tab = ref<Tab>('diary');
 const sightings = computed(() => shadowCount(gameState));
 const book = ref<HTMLElement | null>(null);
@@ -81,9 +88,9 @@ function close () { uiState.notebookOpen = false; }
                 <div v-else-if="tab === 'clues'" class="clues">
                     <div v-for="(c, i) in view.clues" :key="i" class="clue" :data-test="`nb-clue-${i}`">
                         <template v-if="c.id">
-                            <img v-if="c.id === 'CLUE_SVETA'" class="clue-art" :src="tinselArt" alt="" />
+                            <img v-if="clueArt[c.id]" class="clue-art" :src="clueArt[c.id]" alt="" />
                             <b>{{ t(`clue.${c.id}.title`) }}</b>
-                            <p>{{ t(`clue.${c.id}.text`) }}</p>
+                            <p>{{ clueText(c.id) }}</p>
                         </template>
                         <span v-else class="unknown">{{ t('notebook.clue.unknown') }}</span>
                     </div>
@@ -134,7 +141,7 @@ function close () { uiState.notebookOpen = false; }
 .goals .done { text-decoration: line-through; opacity: .6; }
 .clues { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .clue { min-height: 220px; padding: 16px; background: #fff5dc; border: 3px dashed #b08d57; border-radius: 10px; font-size: 28px; }
-.clue-art { float: right; width: 76px; height: 76px; margin: -4px 0 2px 6px; }
+.clue-art { float: right; width: 76px; height: 76px; object-fit: contain; margin: -4px 0 2px 6px; }
 .clue p { margin: 8px 0 0; font-size: 28px; }
 .express-title { grid-column: 1 / -1; margin: 12px 0 0; font-size: 36px; }
 .unknown { display: flex; height: 100%; align-items: center; justify-content: center; font-size: 96px; opacity: .4; }

@@ -49,6 +49,21 @@ test('пробка берётся один раз', async () => {
   expect(h.state.itemCount('ITEM_CORK')).toBe(1);
 });
 
+test('рыжий волос можно записать до экспресса, а после признания осмотр меняется', async () => {
+  const h = harness(SQUARE);
+  await h.enter('tree');
+  await h.inspect('star_hair');
+  expect(h.state.hasClue('CLUE_STAR_HAIR')).toBe(true);
+  expect(h.state.hasClue('CLUE_SVETA')).toBe(false);
+  expect(h.log).toContain('say:ksyusha:square.star_hair.inspect');
+
+  h.state.setFlag('EXPRESS_SOLVED');
+  await h.click('star_hair');
+  expect(h.state.clues).toEqual(['CLUE_STAR_HAIR']);
+  expect(h.log.at(-1)).toBe('say:ksyusha:square.star_hair.solved');
+  expect(h.log.filter(line => line === 'checkpoint')).toHaveLength(1);
+});
+
 test('снеговик берёт пробку-нос: отдаёт лампочку и лопату один раз', async () => {
   const h = harness(SQUARE); await h.enter(); await h.click('bench');
   await h.use('snowman', 'ITEM_CORK');
