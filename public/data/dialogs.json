@@ -393,10 +393,6 @@
   {
    "speaker": "fifa",
    "key": "express_fifa_sorry.1"
-  },
-  {
-   "speaker": "ksyusha",
-   "key": "express_fifa_sorry.2"
   }
  ],
  "chapel_cage_intro": [
@@ -622,6 +618,50 @@
   {
    "speaker": "ksyusha",
    "key": "tower.cabinet.3"
+  }
+ ],
+ "express_lekha_briefing": [
+  {
+   "speaker": "peacock",
+   "key": "express.lekha.briefing.1"
+  },
+  {
+   "speaker": "lekha",
+   "key": "express.lekha.briefing.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "express.lekha.briefing.3"
+  },
+  {
+   "speaker": "lekha",
+   "key": "express.lekha.briefing.4"
+  },
+  {
+   "speaker": "lekha",
+   "key": "express.lead.peacock.hint"
+  },
+  {
+   "speaker": "lekha",
+   "key": "express.lead.plombir.hint"
+  },
+  {
+   "speaker": "lekha",
+   "key": "express.lead.salt.hint"
+  },
+  {
+   "speaker": "samovarova",
+   "key": "express.lekha.briefing.5"
+  }
+ ],
+ "express_lekha_correction": [
+  {
+   "speaker": "lekha",
+   "key": "express.lekha.correction.1"
+  },
+  {
+   "speaker": "peacock",
+   "key": "express.lekha.correction.2"
   }
  ]
 }

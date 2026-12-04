@@ -15,6 +15,7 @@ const spec: MapSpec = {
   blockers: [[{ x: 2640, y: 952 }, { x: 2880, y: 905 }, { x: 2880, y: 1080 }, { x: 2530, y: 1080 }]],
   hotspots: [
     { id: 'to_corridor', shape: rect(60, 260, 260, 500), approach: { x: 220, y: 900 }, facing: 'ul', cursor: 'exit' },
+    { id: 'lekha', shape: rect(2440, 575, 120, 335), approach: { x: 2492, y: 963 }, facing: 'ur', cursor: 'talk' },
     { id: 'board', shape: rect(2560, 240, 260, 280), approach: { x: 2692, y: 930 }, facing: 'ur', cursor: 'hand' },
     { id: 'samovarova', shape: rect(320, 640, 220, 300), approach: { x: 480, y: 990 }, facing: 'ur', cursor: 'talk', hiddenIf: 'EXPRESS_BODY_MOVED' },
     { id: 'fifa', shape: rect(570, 430, 210, 340), approach: { x: 690, y: 930 }, facing: 'ur', cursor: 'talk', hiddenIf: 'EXPRESS_BODY_MOVED' },
@@ -27,9 +28,11 @@ const spec: MapSpec = {
   ],
   points: {
     spawn: { x: 235, y: 920 }, spitz_spawn: { x: 160, y: 935 }, gifts_lookout: { x: 1850, y: 1005 },
+    award_lookout: { x: 2410, y: 969 },
     samovarova_a: { x: 420, y: 936 }, samovarova_b: { x: 1232, y: 936 },
   },
   sprites: [
+    { name: 'lekha', ambient: 'ambient.lekha', texture: 'lekha_body', pos: { x: 2495, y: 882 }, depthY: 882 },
     { name: 'samovarova', anim: 'samovarova_pour', ambient: 'ambient.samovarova_pour', route: ['samovarova_a', 'samovarova_b'], texture: 'samovarova_body', pos: { x: 420, y: 936 }, depthY: 936, hideIf: 'EXPRESS_BODY_MOVED' },
     { name: 'fifa', anim: 'fifa_sit', ambient: 'ambient.fifa_sit', canTurn: true, texture: 'fifa_body', pos: { x: 669, y: 767 }, depthY: 767, hideIf: 'EXPRESS_BODY_MOVED' },
     { name: 'plombir', anim: 'plombir_fan', ambient: 'ambient.plombir_fan', texture: 'plombir_body', pos: { x: 1407, y: 693 }, depthY: 693, flip: true },

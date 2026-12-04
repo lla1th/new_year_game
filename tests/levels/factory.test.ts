@@ -3,7 +3,6 @@ import { harness, checkLevelData, readJson } from './harness';
 import { FACTORY } from '../../src/game/levels/FACTORY';
 import { SQUARE } from '../../src/game/levels/SQUARE';
 import { parseTiledMap } from '../../src/game/map/parseTiledMap';
-import { isFrozen } from '../../src/game/systems/frozen';
 
 test('сани: ключ от саней открывает переулок и остаётся у Ксюши', async () => {
   const h = harness(SQUARE); await h.enter();
@@ -25,7 +24,7 @@ function inHall() {
   return h;
 }
 
-test('акт 3 целиком: Пряня, Кондитер, вентиль, склад, мешки, Лёха, ворота', async () => {
+test('акт 3 целиком: Пряня, Кондитер, вентиль, склад, мешки, билет и дорога на вокзал', async () => {
   const h = inHall(); await h.enter();
   await h.click('to_storage');                                   // склад заперт
   expect(h.log.some(l => l === 'goto:FACTORY:storage')).toBe(false);
@@ -58,7 +57,8 @@ test('акт 3 целиком: Пряня, Кондитер, вентиль, с�
   expect(h.log).toContain('puzzle:P-SACKS');
   expect(h.state.hasFlag('FACTORY_SACKS_DONE')).toBe(true);
   expect(h.state.hasFlag('FACTORY_DONE')).toBe(true);
-  expect(h.log).toContain('dialog:factory_lekha_thaw');
+  expect(h.log).toContain('say:konditer:factory.konditer.ticket');
+  expect(h.state.hasItem('ITEM_TRAIN_TICKET')).toBe(true);
 
   await h.click('to_square');
   expect(h.log).toContain('goto:SQUARE:sleigh');
@@ -68,7 +68,7 @@ test('акт 3 целиком: Пряня, Кондитер, вентиль, с�
   expect(h.log.some(l => l.startsWith('goto:STATION'))).toBe(false);
 });
 
-test('мешки до вентиля: Лёха ждёт глазурь, вентиль потом завершает акт', async () => {
+test('мешки до вентиля: Кондитер выдаёт билет только после запуска глазури', async () => {
   const h = inHall(); h.state.setFlag('FACTORY_STORAGE_OPEN'); h.state.addItem('ITEM_VALVE');
   await h.enter('storage');
   await h.click('sacks');
@@ -102,11 +102,11 @@ test('Мармеладыч успокаивается от какао, кака�
   expect(h.log).toContain('say:marmeladych:factory.marmeladych_chew.after');
 });
 
-test('Лёха замёрзла до FACTORY_DONE', () => {
-  const map = parseTiledMap(readJson('assets/maps/factory_hall.json'));
-  const lekha = map.sprites.find(s => s.name === 'lekha')!;
-  expect(isFrozen(lekha, f => f === 'SLEIGH_MOVED')).toBe(true);
-  expect(isFrozen(lekha, f => f === 'FACTORY_DONE')).toBe(false);
+test('Лёха находится в ресторане экспресса, а не в цеху', () => {
+  const factory = parseTiledMap(readJson('assets/maps/factory_hall.json'));
+  const dining = parseTiledMap(readJson('assets/maps/train_dining.json'));
+  expect(factory.sprites.map(s => s.name)).not.toContain('lekha');
+  expect(dining.sprites.map(s => s.name)).toContain('lekha');
 });
 
 test('тексты, хотспоты, точки фабрики согласованы', () => checkLevelData(FACTORY, expect));

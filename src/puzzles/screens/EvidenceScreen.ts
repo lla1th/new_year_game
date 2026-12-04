@@ -1,8 +1,8 @@
 import type { GameObjects } from 'phaser';
 import { getGameData } from '../../game/data/gameData';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
-import { EXPRESS_CLUE_IDS, type ExpressClueId } from '../../game/data/types';
-import { flagOf, presentCard, suspect, type SuspectId } from '../logic/case';
+import type { ExpressClueId } from '../../game/data/types';
+import { flagOf, presentCard, suspect, SUSPECTS, type SuspectId } from '../logic/case';
 
 const t = (k: string) => getGameData()?.texts.t(k) ?? k;
 
@@ -18,15 +18,15 @@ export class EvidenceScreen extends OverlayScreen {
         container.add(s.add.text(0, -340, `${t(`express.ask.title`)}: ${getGameData()?.characters.names[def.speaker] ?? def.speaker}`, {
             fontFamily: 'Georgia, serif', fontSize: '40px', color: '#ffffff', align: 'center',
         }).setOrigin(0.5));
-        const cards = this.services.state.clues.filter((c): c is ExpressClueId => (EXPRESS_CLUE_IDS as readonly string[]).includes(c));
+        const cards = this.services.state.clues.filter((c): c is ExpressClueId => SUSPECTS.some(({ against, alibi }) => c === against || c === alibi));
         if (!cards.length) {
             container.add(s.add.text(0, 0, t('express.ask.empty'), { fontFamily: 'Georgia, serif', fontSize: '34px', color: '#ffd75e', align: 'center', wordWrap: { width: 1000 } }).setOrigin(0.5));
             return;
         }
         cards.forEach((card, i) => {
-            const col = i % 2, row = Math.floor(i / 2);
-            const b = s.add.text(-282 + col * 564, -240 + row * 78, t(`clue.${card}.title`), {
-                fontFamily: 'Georgia, serif', fontSize: '30px', color: '#3e2723', backgroundColor: '#f3e9d2', padding: { x: 18, y: 11 }, fixedWidth: 532, align: 'center',
+            const col = i % 3, row = Math.floor(i / 3);
+            const b = s.add.text(-370 + col * 370, -240 + row * 78, t(`clue.${card}.title`), {
+                fontFamily: 'Georgia, serif', fontSize: '25px', color: '#3e2723', backgroundColor: '#f3e9d2', padding: { x: 18, y: 11 }, fixedWidth: 352, align: 'center',
             }).setOrigin(0.5).setInteractive({ useHandCursor: true }).setName(`ask-card-${card}`);
             b.on('pointerdown', () => { void this.onCard(card); });
             container.add(b);
