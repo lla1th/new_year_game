@@ -1,21 +1,19 @@
 import type { LevelScript, Step } from '../script/types';
 
-const LEKHA_TICKET: Step[] = [
-    { say: 'lekha', key: 'factory.lekha.ticket' },
-    { removeItem: 'ITEM_TURNSTILE_KEY' },
-    { giveItem: 'ITEM_TRAIN_TICKET' },
-    { checkpoint: true },
-];
+const FACTORY_TICKET: Step[] = [{
+    ifFlag: 'STATION_TURNSTILE_OPEN', then: [], else: [{
+        ifItem: 'ITEM_TRAIN_TICKET', then: [], else: [
+            { say: 'konditer', key: 'factory.konditer.ticket' },
+            { removeItem: 'ITEM_TURNSTILE_KEY' }, { giveItem: 'ITEM_TRAIN_TICKET' }, { checkpoint: true },
+        ],
+    }],
+}];
 
-/** Глазурь и сахар на месте: Лёха оттаивает и открывает дорогу с площади на вокзал (`docs/QUESTS.md` 3.8). */
-const LEKHA_THAW: Step[] = [
+/** После ремонта Кондитер открывает маршрут к вокзалу и выдаёт запасной билет. */
+const FINISH_FACTORY: Step[] = [
     { goto: { level: 'FACTORY', screen: 'hall' } },
-    { sfx: 'sfx_chime' },
-    { setFlag: 'FACTORY_DONE' },
-    { wait: 900 },
-    { dialog: 'factory_lekha_thaw' },
-    ...LEKHA_TICKET,
-    { checkpoint: true },
+    { sfx: 'sfx_chime' }, { setFlag: 'FACTORY_DONE' },
+    ...FACTORY_TICKET, { checkpoint: true },
 ];
 
 /** Записка М3 — после двух ошибок в мешках, один раз (флаг ставит экран P-SACKS). */
@@ -23,7 +21,7 @@ const SACKS_HINT: Step[] = [
     { ifFlag: 'FACTORY_SACKS_HELP', then: [{ ifFlag: 'FACTORY_HINT_NOTED', then: [], else: [{ setFlag: 'FACTORY_HINT_NOTED' }, { note: 'NOTE_M3' }] }] },
 ];
 
-/** Пряничная фабрика — акт 3 (`docs/QUESTS.md` 3.2–3.8): Пряня и Кондитер, вентиль, склад, P-SACKS, Лёха. */
+/** Пряничная фабрика — акт 3 (`docs/QUESTS.md` 3.2–3.8): Пряня и Кондитер, вентиль, склад, P-SACKS, билет на вокзал. */
 export const FACTORY: LevelScript = {
     levelId: 'FACTORY',
     firstScreen: 'hall',
@@ -31,12 +29,6 @@ export const FACTORY: LevelScript = {
         hall: {
             map: 'assets/maps/factory_hall.json',
             hotspots: [
-                { hotspot: 'lekha', unless: 'FACTORY_DONE', onInspect: [{ say: 'ksyusha', key: 'factory.lekha.frozen' }], onUse: [{ say: 'ksyusha', key: 'factory.lekha.frozen' }] },
-                { hotspot: 'lekha', onUse: [{
-                    ifFlag: 'STATION_TURNSTILE_OPEN', then: [{ openTalk: 'lekha' }],
-                    else: [{ ifItem: 'ITEM_TRAIN_TICKET', then: [{ openTalk: 'lekha' }], else: LEKHA_TICKET }],
-                }] },
-
                 // Пряня: забастовка → после мира счастлив. Руль напрямую не берёт — ему важно, чтобы заметил Кондитер.
                 {
                     hotspot: 'pryanya', unless: 'FACTORY_PRYANYA_HEARD',
@@ -81,7 +73,7 @@ export const FACTORY: LevelScript = {
                 {
                     hotspot: 'konditer_calm',
                     onInspect: [{ say: 'ksyusha', key: 'factory.konditer_calm.inspect' }],
-                    onUse: [{
+                    onUse: [{ ifFlag: 'FACTORY_DONE', then: FACTORY_TICKET }, {
                         ifFlag: 'FACTORY_PRYANYA_RODE',
                         then: [{ say: 'konditer', key: 'factory.konditer_calm.after_ride' }],
                         else: [{ say: 'konditer', key: 'factory.konditer.after' }],
@@ -105,7 +97,7 @@ export const FACTORY: LevelScript = {
                     onItem: {
                         ITEM_VALVE: [
                             { removeItem: 'ITEM_VALVE' }, { sfx: 'sfx_glaze_flow' }, { setFlag: 'FACTORY_VALVE_ON' }, { say: 'ksyusha', key: 'factory.vat.on' },
-                            { ifFlag: 'FACTORY_SACKS_DONE', then: LEKHA_THAW, else: [{ say: 'ksyusha', key: 'factory.need.sugar' }] },
+                            { ifFlag: 'FACTORY_SACKS_DONE', then: FINISH_FACTORY, else: [{ say: 'ksyusha', key: 'factory.need.sugar' }] },
                         ],
                     },
                 },
@@ -143,7 +135,7 @@ export const FACTORY: LevelScript = {
                             openPuzzle: 'P-SACKS',
                             onSolved: [
                                 { setFlag: 'FACTORY_SACKS_DONE' }, { giveClue: 'CLUE_PAWS' }, { say: 'ksyusha', key: 'factory.sacks.sugar' },
-                                { ifFlag: 'FACTORY_VALVE_ON', then: LEKHA_THAW, else: [{ say: 'ksyusha', key: 'factory.need.glaze' }] },
+                                { ifFlag: 'FACTORY_VALVE_ON', then: FINISH_FACTORY, else: [{ say: 'ksyusha', key: 'factory.need.glaze' }] },
                             ],
                         },
                         ...SACKS_HINT,

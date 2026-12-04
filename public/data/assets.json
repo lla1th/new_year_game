@@ -1771,7 +1771,9 @@
    "frameHeight": 192,
    "anims": {
     "once": {
-     "frames": [0],
+     "frames": [
+      0
+     ],
      "frameRate": 0.75,
      "repeat": 0
     }
@@ -2114,6 +2116,14 @@
    ]
   },
   {
+   "key": "item_star",
+   "path": "img/items/ITEM_STAR.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
    "key": "prop_lever_down",
    "path": "img/props/prop_lever_down.png",
    "kind": "image",
@@ -2324,6 +2334,102 @@
   {
    "key": "close_compartment_thawed",
    "path": "img/backgrounds/close_compartment_thawed.webp",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "bg_train_corridor_rear",
+   "path": "img/backgrounds/bg_train_corridor_rear.webp",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "train_samovarova",
+   "path": "img/backgrounds/train_samovarova.webp",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "train_fifa",
+   "path": "img/backgrounds/train_fifa.webp",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "train_peacock",
+   "path": "img/backgrounds/train_peacock.webp",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "train_plombir",
+   "path": "img/backgrounds/train_plombir.webp",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "train_ledenchik",
+   "path": "img/backgrounds/train_ledenchik.webp",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "train_napkin",
+   "path": "img/props/train_napkin.webp",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "train_watch_case",
+   "path": "img/props/train_watch_case.webp",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "train_earplug_packet",
+   "path": "img/props/train_earplug_packet.webp",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "train_slippers",
+   "path": "img/props/train_slippers.webp",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "train_dinner_ticket",
+   "path": "img/props/train_dinner_ticket.webp",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "train_tea_order",
+   "path": "img/props/train_tea_order.webp",
    "kind": "image",
    "levels": [
     "STATION"
@@ -3912,7 +4018,9 @@
    "frameHeight": 384,
    "anims": {
     "loop": {
-     "frames": [0],
+     "frames": [
+      0
+     ],
      "frameRate": 6,
      "repeat": -1
     }
@@ -4126,12 +4234,17 @@
    "key": "fifa_sorry",
    "path": "img/characters/fifa_sorry_sheet.png",
    "kind": "spritesheet",
-   "levels": ["STATION"],
+   "levels": [
+    "STATION"
+   ],
    "frameWidth": 384,
    "frameHeight": 384,
    "anims": {
     "once": {
-     "frames": { "start": 0, "end": 3 },
+     "frames": {
+      "start": 0,
+      "end": 3
+     },
      "frameRate": 5,
      "repeat": 0
     }
@@ -4655,37 +4768,50 @@
    "key": "prop_home_sweets",
    "path": "img/props/prop_home_sweets.png",
    "kind": "image",
-   "levels": ["HOME"]
+   "levels": [
+    "HOME"
+   ]
   },
   {
    "key": "prop_ksyusha_notebook",
    "path": "img/props/prop_ksyusha_notebook.png",
    "kind": "image",
-   "levels": ["HOME"]
+   "levels": [
+    "HOME"
+   ]
   },
   {
    "key": "prop_tower_cabinet_open",
    "path": "img/props/prop_tower_cabinet_open.png",
    "kind": "image",
-   "levels": ["CHAPEL"]
+   "levels": [
+    "CHAPEL"
+   ]
   },
   {
    "key": "ITEM_LOUPE",
    "path": "img/items/ITEM_LOUPE.png",
    "kind": "image",
-   "levels": ["CHAPEL"]
+   "levels": [
+    "CHAPEL"
+   ]
   },
   {
    "key": "clue_tinsel",
    "path": "img/items/clue_tinsel.png",
    "kind": "image",
-   "levels": ["CHAPEL", "SQUARE"]
+   "levels": [
+    "CHAPEL",
+    "SQUARE"
+   ]
   },
   {
    "key": "clue_fur",
    "path": "img/items/clue_fur.png",
    "kind": "image",
-   "levels": ["CHAPEL"]
+   "levels": [
+    "CHAPEL"
+   ]
   },
   {
    "key": "ITEM_TANGERINE",

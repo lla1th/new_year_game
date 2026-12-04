@@ -16,8 +16,8 @@ export interface SuspectDef {
 export const SUSPECTS: readonly SuspectDef[] = [
     { id: 'samovarova', speaker: 'samovarova', against: 'CLUE_SALT', alibi: 'CLUE_TEA', female: true },
     { id: 'fifa', speaker: 'fifa', against: 'CLUE_WATCH_HAT', alibi: 'CLUE_WATCH_STOPPED', female: true },
-    { id: 'peacock', speaker: 'peacock', against: 'CLUE_PEACOCK_CRY', alibi: 'CLUE_EARPLUGS', female: false },
-    { id: 'plombir', speaker: 'plombir', against: 'CLUE_WET_TRACKS', alibi: 'CLUE_BOOTS', female: false },
+    { id: 'peacock', speaker: 'peacock', against: 'CLUE_PEACOCK_PROGRAM', alibi: 'CLUE_EARPLUGS', female: false },
+    { id: 'plombir', speaker: 'plombir', against: 'CLUE_WET_TRACKS', alibi: 'CLUE_SLIPPERS', female: false },
     { id: 'ledenchik', speaker: 'ledenchik', against: 'CLUE_WRAPPER', alibi: 'CLUE_CRACKER', female: false },
 ];
 

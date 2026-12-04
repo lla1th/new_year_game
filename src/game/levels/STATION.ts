@@ -1,5 +1,5 @@
-import type { HotspotScript, LevelScript, Step } from '../script/types';
-import type { PuzzleId } from '../data/types';
+import type { HotspotScript, LevelScript, ScreenScript, Step } from '../script/types';
+import type { ExpressClueId, PuzzleId, SpeakerId } from '../data/types';
 import { flagOf, type SuspectId } from '../../puzzles/logic/case';
 
 const FLAG = (kind: 'ASKED', id: SuspectId) => flagOf(kind, id);
@@ -23,6 +23,7 @@ const FIND_HOTDOG: Step[] = [{
             ifFlag: 'EXPRESS_ENTERED', then: [
                 { anim: 'station_spitz_hotdog' },
                 { giveClue: 'CLUE_HOTDOG' },
+                { say: 'spitz', key: 'express.find.CLUE_HOTDOG' },
                 { checkpoint: true },
             ],
         }],
@@ -54,9 +55,15 @@ const FINISH_CASE: Step[] = [
     ] },
     { dialog: 'express_thaw' },
     { giveClue: 'CLUE_TWO_SPIRITS' },
+    { say: 'lekha', key: 'express.lekha.two_spirits' },
     { anim: 'express_fifa_apology' },
     { dialog: 'express_fifa_sorry' },
+    { walkTo: 'award_lookout' },
+    { say: 'lekha', key: 'express.lekha.award' },
+    { anim: 'express_lekha_award' },
     { giveItem: 'ITEM_STAR' },
+    { say: 'ksyusha', key: 'express.lekha.recognize_star' },
+    { say: 'lekha', key: 'express.lekha.return_star' },
     { setFlag: 'EXPRESS_SOLVED' },
     { checkpoint: true },
 ];
@@ -64,27 +71,35 @@ const FINISH_CASE: Step[] = [
 const VERDICT_SCENE: Step[] = [
     { setFlag: 'EXPRESS_VERDICT' },
     { dialog: 'express_verdict' },
+    { dialog: 'express_lekha_correction' },
     ...FINISH_CASE,
 ];
 
-const STAIN: Step[] = [{
-    ifClue: 'CLUE_HOTDOG',
-    then: [{ giveClue: 'CLUE_KETCHUP' }, { say: 'spitz', key: 'express.stain.sniff' }],
-    else: [{ say: 'ksyusha', key: 'express.stain.blood' }],
-}];
+function clueAt(hotspot: string, clue: ExpressClueId, speaker: SpeakerId = 'ksyusha', magnifiable = true): HotspotScript {
+    const inspect: Step[] = [{ ifClue: clue, then: [], else: [
+        { giveClue: clue }, { say: speaker, key: `express.find.${clue}` }, { checkpoint: true },
+    ] }];
+    return { hotspot, onUse: inspect, onInspect: inspect, onItem: magnifiable ? { ITEM_LOUPE: inspect } : undefined };
+}
 
-const EARPLUGS: Step[] = [
-    { giveClue: 'CLUE_EARPLUGS' }, { say: 'ksyusha', key: 'express.loupe.earplugs' },
-];
+const doorTo = (hotspot: string, screen: string): HotspotScript => ({
+    hotspot, onUse: [{ goto: { level: 'STATION', screen } }],
+});
 
-/** Подозреваемый в вагоне-ресторане: первый раз отнекивается, дальше — экран «предъявить улику»; лупа даёт улику против. */
-function suspectScripts(id: SuspectId, opts: { loupe?: Step[]; afterAsk?: Step[]; afterSolved?: Step[] } = {}): HotspotScript[] {
-    const ask: Step = { openPuzzle: PUZZLE(id), onSolved: [...(opts.afterSolved ?? []), { checkpoint: true }] };
-    const onItem = opts.loupe ? { ITEM_LOUPE: opts.loupe } : undefined;
+function cabin(name: SuspectId, hotspot: string, clue: ExpressClueId, returnTo: 'corridor' | 'corridor_rear', extra: HotspotScript[] = []): ScreenScript {
+    return {
+        map: `assets/maps/train_${name}.json`,
+        hotspots: [clueAt(hotspot, clue), ...extra, doorTo('to_corridor', returnTo)],
+    };
+}
+
+/** Разговор и предъявление находок пассажиру в вагоне-ресторане. */
+function suspectScripts(id: SuspectId): HotspotScript[] {
+    const ask: Step = { openPuzzle: PUZZLE(id), onSolved: [{ checkpoint: true }] };
     return [
         { hotspot: id, when: 'EXPRESS_SOLVED', onUse: [{ say: id, key: `express.${id}.after` }] },
-        { hotspot: id, unless: FLAG('ASKED', id), onUse: [{ dialog: `express_ask_${id}` }, ...(opts.afterAsk ?? []), { setFlag: FLAG('ASKED', id) }, ask], onItem },
-        { hotspot: id, onUse: [ask], onItem },
+        { hotspot: id, unless: FLAG('ASKED', id), onUse: [{ dialog: `express_ask_${id}` }, { setFlag: FLAG('ASKED', id) }, ask] },
+        { hotspot: id, onUse: [ask] },
     ];
 }
 
@@ -116,7 +131,7 @@ export const STATION: LevelScript = {
         },
         corridor: {
             map: 'assets/maps/train_corridor.json',
-            onEnter: [{
+            onEnter: [{ anim: 'express_front_labels' }, {
                 ifFlag: 'EXPRESS_ENTERED', then: [],
                 else: [
                     { anim: 'express_corridor_alarm' },
@@ -124,15 +139,30 @@ export const STATION: LevelScript = {
                 ],
             }],
             hotspots: [
-                { hotspot: 'door_bryuzgin', onUse: [{ goto: { level: 'STATION', screen: 'compartment' } }] },
-                { hotspot: 'wet_tracks', onUse: [{ giveClue: 'CLUE_WET_TRACKS' }, { say: 'ksyusha', key: 'station.wet_tracks.found' }] },
+                doorTo('door_left', 'samovarova'),
+                doorTo('door_bryuzgin', 'compartment'),
+                doorTo('door_third', 'fifa'),
+                clueAt('wet_tracks', 'CLUE_WET_TRACKS'),
                 { hotspot: 'to_platform', onUse: [
                     { goto: { level: 'STATION', screen: 'platform' } },
                     ...FIND_HOTDOG,
                 ] },
-                { hotspot: 'to_dining', onUse: [{ goto: { level: 'STATION', screen: 'dining' } }] },
+                doorTo('to_dining', 'corridor_rear'),
             ],
         },
+        corridor_rear: {
+            map: 'assets/maps/train_corridor_rear.json',
+            onEnter: [{ anim: 'express_rear_labels' }],
+            hotspots: [
+                doorTo('door_peacock', 'peacock'), doorTo('door_plombir', 'plombir'), doorTo('door_ledenchik', 'ledenchik'),
+                clueAt('station_time', 'CLUE_STATION_TIME'), doorTo('to_corridor', 'corridor'), doorTo('to_dining', 'dining'),
+            ],
+        },
+        samovarova: cabin('samovarova', 'order_drawer', 'CLUE_SALT', 'corridor'),
+        fifa: cabin('fifa', 'hat', 'CLUE_WATCH_HAT', 'corridor'),
+        peacock: cabin('peacock', 'music_stand', 'CLUE_PEACOCK_PROGRAM', 'corridor_rear'),
+        plombir: cabin('plombir', 'sandals', 'CLUE_SANDAL', 'corridor_rear', [clueAt('snapshot', 'CLUE_SNAPSHOT')]),
+        ledenchik: cabin('ledenchik', 'wrapper', 'CLUE_WRAPPER', 'corridor_rear'),
         compartment: {
             map: 'assets/maps/train_compartment.json',
             onEnter: [{
@@ -141,35 +171,24 @@ export const STATION: LevelScript = {
                 else: [{
                     ifFlag: 'EXPRESS_ENTERED', then: [],
                     else: [
-                        { anim: 'express_compartment_intro' }, { setFlag: 'EXPRESS_ENTERED' }, { checkpoint: true },
+                        { anim: 'express_compartment_intro' }, { setFlag: 'EXPRESS_ENTERED' }, { giveClue: 'CLUE_STAIN' },
+                        { say: 'ksyusha', key: 'express.find.CLUE_STAIN' }, { checkpoint: true },
                     ],
                 }],
             }],
             hotspots: [
                 { hotspot: 'tea', when: 'EXPRESS_BRYUZGIN_THAWED', onUse: [{ say: 'ksyusha', key: 'station.tea.thawed' }], onInspect: [{ say: 'ksyusha', key: 'station.tea.thawed' }] },
-                { hotspot: 'tea', onUse: [{ giveClue: 'CLUE_TEA' }, { say: 'ksyusha', key: 'station.tea.found' }] },
-                { hotspot: 'pillow', onUse: [{ giveClue: 'CLUE_CRACKER' }, { say: 'ksyusha', key: 'station.pillow.found' }] },
-                { hotspot: 'boots', onUse: [{ giveClue: 'CLUE_BOOTS' }, { say: 'ksyusha', key: 'express.boots.found' }] },
-                {
-                    hotspot: 'stain',
-                    onUse: STAIN,
-                    onItem: { ITEM_LOUPE: STAIN },
-                },
-                {
-                    hotspot: 'bryuzgin',
-                    onUse: [{ say: 'ksyusha', key: 'express.bryuzgin.frozen' }],
-                    onItem: {
-                        ITEM_LOUPE: [{
-                            ifClue: 'CLUE_SNOWFLAKE',
-                            then: [{ ifClue: 'CLUE_EARPLUGS', then: [{ say: 'ksyusha', key: 'express.loupe.nothing' }], else: EARPLUGS }],
-                            else: [
-                                { giveClue: 'CLUE_SNOWFLAKE' }, { say: 'ksyusha', key: 'express.loupe.snowflake' },
-                                { ifClue: 'CLUE_EARPLUGS', then: [], else: EARPLUGS },
-                            ],
-                        }],
-                    },
-                },
-                { hotspot: 'to_corridor', onUse: [{ goto: { level: 'STATION', screen: 'corridor' } }] },
+                clueAt('tea', 'CLUE_TEA'),
+                clueAt('saucer', 'CLUE_TEA_ORDER'),
+                clueAt('pillow', 'CLUE_CRACKER'),
+                clueAt('slippers', 'CLUE_SLIPPERS'),
+                clueAt('napkin', 'CLUE_NAPKIN'),
+                clueAt('watch_case', 'CLUE_WATCH_CASE'),
+                clueAt('earplug_packet', 'CLUE_EARPLUGS'),
+                clueAt('dinner_ticket', 'CLUE_DINNER_TICKET'),
+                clueAt('stain', 'CLUE_STAIN', 'ksyusha', false),
+                { hotspot: 'bryuzgin', onUse: [{ say: 'ksyusha', key: 'express.bryuzgin.frozen' }] },
+                doorTo('to_corridor', 'corridor'),
             ],
         },
         dining: {
@@ -182,15 +201,17 @@ export const STATION: LevelScript = {
                     ] },
                     { ifFlag: 'EXPRESS_SOLVED', then: [], else: FINISH_CASE },
                 ], else: [
-                    { ifFlag: 'EXPRESS_BOARD_BRIEFED', then: [], else: [
-                        { dialog: 'express_dining_briefing' },
-                        { setFlag: 'EXPRESS_BOARD_BRIEFED' },
+                    { ifFlag: 'EXPRESS_LEKHA_BRIEFED', then: [], else: [
+                        { dialog: 'express_lekha_briefing' },
+                        { giveClue: 'CLUE_CRY_STATEMENT' },
+                        { say: 'ksyusha', key: 'express.find.CLUE_CRY_STATEMENT' },
+                        { setFlag: 'EXPRESS_LEKHA_BRIEFED' },
                         { checkpoint: true },
                     ] },
                 ] },
             ],
             hotspots: [
-                { hotspot: 'board', when: 'EXPRESS_SOLVED', onUse: [{ say: 'ksyusha', key: 'express.board.done' }] },
+                { hotspot: 'board', when: 'EXPRESS_SOLVED', onUse: [{ openPuzzle: 'P-VERDICT' }] },
                 { hotspot: 'board', when: 'EXPRESS_VERDICT', onUse: FINISH_CASE },
                 { hotspot: 'board', onUse: [{ openPuzzle: 'P-VERDICT', onSolved: VERDICT_SCENE }] },
                 {
@@ -208,15 +229,12 @@ export const STATION: LevelScript = {
                     onUse: [{ say: 'fifa', key: 'express.fifa.after' }],
                     onInspect: [{ say: 'ksyusha', key: 'station.fifa.inspect' }],
                 },
-                ...suspectScripts('samovarova', { loupe: [{ giveClue: 'CLUE_SALT' }, { say: 'ksyusha', key: 'express.samovarova.salt' }] }),
-                ...suspectScripts('fifa', {
-                    loupe: [{ giveClue: 'CLUE_WATCH_HAT' }, { say: 'ksyusha', key: 'express.fifa.hat' }],
-                    afterSolved: [{ ifFlag: 'EXP_FIFA_CONFESSED', then: [{ giveClue: 'CLUE_WATCH_STOPPED' }] }],
-                }),
-                ...suspectScripts('peacock'),
-                ...suspectScripts('plombir', { afterAsk: [{ giveClue: 'CLUE_PEACOCK_CRY' }] }),
-                ...suspectScripts('ledenchik', { loupe: [{ giveClue: 'CLUE_WRAPPER' }, { say: 'ksyusha', key: 'express.ledenchik.wrapper' }] }),
-                { hotspot: 'to_corridor', onUse: [{ goto: { level: 'STATION', screen: 'corridor' } }] },
+                { hotspot: 'lekha', when: 'EXPRESS_SOLVED', onUse: [{ say: 'lekha', key: 'express.lekha.return_star' }] },
+                { hotspot: 'lekha', when: 'EXPRESS_VERDICT', onUse: FINISH_CASE },
+                { hotspot: 'lekha', onUse: [{ openPuzzle: 'P-VERDICT', onSolved: VERDICT_SCENE }] },
+                ...suspectScripts('samovarova'), ...suspectScripts('fifa'), ...suspectScripts('peacock'),
+                ...suspectScripts('plombir'), ...suspectScripts('ledenchik'),
+                doorTo('to_corridor', 'corridor_rear'),
             ],
         },
     },

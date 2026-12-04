@@ -55,7 +55,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 13,
+          "id": 12,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -84,7 +84,7 @@
           ]
         },
         {
-          "id": 14,
+          "id": 13,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -113,7 +113,7 @@
           ]
         },
         {
-          "id": 15,
+          "id": 14,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -390,57 +390,6 @@
         },
         {
           "id": 5,
-          "name": "lekha",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 1530,
-          "y": 560,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 170,
-              "y": 0
-            },
-            {
-              "x": 170,
-              "y": 300
-            },
-            {
-              "x": 0,
-              "y": 300
-            }
-          ],
-          "properties": [
-            {
-              "name": "approachX",
-              "value": 1520,
-              "type": "int"
-            },
-            {
-              "name": "approachY",
-              "value": 940,
-              "type": "int"
-            },
-            {
-              "name": "cursor",
-              "value": "talk",
-              "type": "string"
-            },
-            {
-              "name": "facing",
-              "value": "ur",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 6,
           "name": "pryanya",
           "type": "",
           "rotation": 0,
@@ -496,7 +445,7 @@
           ]
         },
         {
-          "id": 7,
+          "id": 6,
           "name": "pryanya_ready",
           "type": "",
           "rotation": 0,
@@ -557,7 +506,7 @@
           ]
         },
         {
-          "id": 8,
+          "id": 7,
           "name": "ovens",
           "type": "",
           "rotation": 0,
@@ -608,7 +557,7 @@
           ]
         },
         {
-          "id": 9,
+          "id": 8,
           "name": "vat",
           "type": "",
           "rotation": 0,
@@ -659,7 +608,7 @@
           ]
         },
         {
-          "id": 10,
+          "id": 9,
           "name": "conveyor",
           "type": "",
           "rotation": 0,
@@ -710,7 +659,7 @@
           ]
         },
         {
-          "id": 11,
+          "id": 10,
           "name": "to_storage",
           "type": "",
           "rotation": 0,
@@ -761,7 +710,7 @@
           ]
         },
         {
-          "id": 12,
+          "id": 11,
           "name": "to_square",
           "type": "",
           "rotation": 0,
@@ -824,7 +773,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 16,
+          "id": 15,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -836,7 +785,7 @@
           "height": 0
         },
         {
-          "id": 17,
+          "id": 16,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -848,7 +797,7 @@
           "height": 0
         },
         {
-          "id": 18,
+          "id": 17,
           "name": "spawn_from_storage",
           "type": "",
           "rotation": 0,
@@ -860,7 +809,7 @@
           "height": 0
         },
         {
-          "id": 19,
+          "id": 18,
           "name": "spitz_from_storage",
           "type": "",
           "rotation": 0,
@@ -872,7 +821,7 @@
           "height": 0
         },
         {
-          "id": 20,
+          "id": 19,
           "name": "konditer_oven",
           "type": "",
           "rotation": 0,
@@ -884,7 +833,7 @@
           "height": 0
         },
         {
-          "id": 21,
+          "id": 20,
           "name": "konditer_desk",
           "type": "",
           "rotation": 0,
@@ -908,7 +857,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 22,
+          "id": 21,
           "name": "marmeladych",
           "type": "",
           "rotation": 0,
@@ -947,7 +896,7 @@
           ]
         },
         {
-          "id": 23,
+          "id": 22,
           "name": "marmeladych_chew",
           "type": "",
           "rotation": 0,
@@ -991,7 +940,7 @@
           ]
         },
         {
-          "id": 24,
+          "id": 23,
           "name": "konditer",
           "type": "",
           "rotation": 0,
@@ -1035,7 +984,7 @@
           ]
         },
         {
-          "id": 25,
+          "id": 24,
           "name": "konditer_calm",
           "type": "",
           "rotation": 0,
@@ -1079,41 +1028,7 @@
           ]
         },
         {
-          "id": 26,
-          "name": "lekha",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 1611,
-          "y": 855,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 855,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "lekha_body",
-              "type": "string"
-            },
-            {
-              "name": "frozenUntil",
-              "value": "FACTORY_DONE",
-              "type": "string"
-            },
-            {
-              "name": "ambient",
-              "value": "ambient.lekha",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 27,
+          "id": 25,
           "name": "pryanya",
           "type": "",
           "rotation": 0,
@@ -1162,7 +1077,7 @@
           ]
         },
         {
-          "id": 28,
+          "id": 26,
           "name": "pryanya_ready",
           "type": "",
           "rotation": 0,
@@ -1219,5 +1134,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 29
+  "nextobjectid": 27
 }

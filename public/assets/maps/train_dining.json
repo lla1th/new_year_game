@@ -55,7 +55,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 11,
+          "id": 12,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -84,7 +84,7 @@
           ]
         },
         {
-          "id": 12,
+          "id": 13,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -125,7 +125,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 13,
+          "id": 14,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -218,6 +218,57 @@
         },
         {
           "id": 2,
+          "name": "lekha",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 2440,
+          "y": 575,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 120,
+              "y": 0
+            },
+            {
+              "x": 120,
+              "y": 335
+            },
+            {
+              "x": 0,
+              "y": 335
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 2492,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 963,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 3,
           "name": "board",
           "type": "",
           "rotation": 0,
@@ -268,7 +319,7 @@
           ]
         },
         {
-          "id": 3,
+          "id": 4,
           "name": "samovarova",
           "type": "",
           "rotation": 0,
@@ -324,7 +375,7 @@
           ]
         },
         {
-          "id": 4,
+          "id": 5,
           "name": "fifa",
           "type": "",
           "rotation": 0,
@@ -380,7 +431,7 @@
           ]
         },
         {
-          "id": 5,
+          "id": 6,
           "name": "plombir",
           "type": "",
           "rotation": 0,
@@ -431,7 +482,7 @@
           ]
         },
         {
-          "id": 6,
+          "id": 7,
           "name": "peacock",
           "type": "",
           "rotation": 0,
@@ -482,7 +533,7 @@
           ]
         },
         {
-          "id": 7,
+          "id": 8,
           "name": "ledenchik",
           "type": "",
           "rotation": 0,
@@ -533,7 +584,7 @@
           ]
         },
         {
-          "id": 8,
+          "id": 9,
           "name": "samovarova_finale",
           "type": "",
           "rotation": 0,
@@ -589,7 +640,7 @@
           ]
         },
         {
-          "id": 9,
+          "id": 10,
           "name": "fifa_finale",
           "type": "",
           "rotation": 0,
@@ -645,7 +696,7 @@
           ]
         },
         {
-          "id": 10,
+          "id": 11,
           "name": "bryuzgin_thawed",
           "type": "",
           "rotation": 0,
@@ -713,7 +764,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 14,
+          "id": 15,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -725,7 +776,7 @@
           "height": 0
         },
         {
-          "id": 15,
+          "id": 16,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -737,7 +788,7 @@
           "height": 0
         },
         {
-          "id": 16,
+          "id": 17,
           "name": "gifts_lookout",
           "type": "",
           "rotation": 0,
@@ -749,7 +800,19 @@
           "height": 0
         },
         {
-          "id": 17,
+          "id": 18,
+          "name": "award_lookout",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 2410,
+          "y": 969,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 19,
           "name": "samovarova_a",
           "type": "",
           "rotation": 0,
@@ -761,7 +824,7 @@
           "height": 0
         },
         {
-          "id": 18,
+          "id": 20,
           "name": "samovarova_b",
           "type": "",
           "rotation": 0,
@@ -785,7 +848,36 @@
       "y": 0,
       "objects": [
         {
-          "id": 19,
+          "id": 21,
+          "name": "lekha",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 2495,
+          "y": 882,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 882,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "lekha_body",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.lekha",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 22,
           "name": "samovarova",
           "type": "",
           "rotation": 0,
@@ -829,7 +921,7 @@
           ]
         },
         {
-          "id": 20,
+          "id": 23,
           "name": "fifa",
           "type": "",
           "rotation": 0,
@@ -873,7 +965,7 @@
           ]
         },
         {
-          "id": 21,
+          "id": 24,
           "name": "plombir",
           "type": "",
           "rotation": 0,
@@ -912,7 +1004,7 @@
           ]
         },
         {
-          "id": 22,
+          "id": 25,
           "name": "peacock",
           "type": "",
           "rotation": 0,
@@ -946,7 +1038,7 @@
           ]
         },
         {
-          "id": 23,
+          "id": 26,
           "name": "ledenchik",
           "type": "",
           "rotation": 0,
@@ -985,7 +1077,7 @@
           ]
         },
         {
-          "id": 24,
+          "id": 27,
           "name": "samovarova_finale",
           "type": "",
           "rotation": 0,
@@ -1029,7 +1121,7 @@
           ]
         },
         {
-          "id": 25,
+          "id": 28,
           "name": "fifa_finale",
           "type": "",
           "rotation": 0,
@@ -1073,7 +1165,7 @@
           ]
         },
         {
-          "id": 26,
+          "id": 29,
           "name": "bryuzgin_stretcher",
           "type": "",
           "rotation": 0,
@@ -1107,7 +1199,7 @@
           ]
         },
         {
-          "id": 27,
+          "id": 30,
           "name": "bryuzgin_carried",
           "type": "",
           "rotation": 0,
@@ -1151,7 +1243,7 @@
           ]
         },
         {
-          "id": 28,
+          "id": 31,
           "name": "bryuzgin_chair",
           "type": "",
           "rotation": 0,
@@ -1180,7 +1272,7 @@
           ]
         },
         {
-          "id": 29,
+          "id": 32,
           "name": "bryuzgin_thawed",
           "type": "",
           "rotation": 0,
@@ -1232,5 +1324,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 30
+  "nextobjectid": 33
 }

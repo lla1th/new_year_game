@@ -1,5 +1,28 @@
 import { playVisualOnce } from '../assets/anims';
+import { getGameData } from '../data/gameData';
 import { registerAnim } from '../scenes/registry';
+import type { LevelScene } from '../scenes/LevelScene';
+
+function labelDoors(scene: LevelScene, ids: string[]): void {
+    const texts = getGameData()?.texts;
+    for (const id of ids) {
+        const hotspot = scene.map.hotspots.find(h => h.id === id);
+        if (!hotspot) continue;
+        scene.add.text(hotspot.approach.x, 244, texts?.t(`station.${id}.name`) ?? '', {
+            fontFamily: 'Georgia, serif', fontSize: '24px', color: '#ffe6ad', backgroundColor: '#482a20', padding: { x: 9, y: 4 },
+        }).setOrigin(0.5).setDepth(1);
+    }
+}
+
+registerAnim('express_front_labels', async scene => {
+    labelDoors(scene, ['door_left', 'door_bryuzgin', 'door_third']);
+});
+
+registerAnim('express_rear_labels', async scene => {
+    labelDoors(scene, ['door_peacock', 'door_plombir', 'door_ledenchik']);
+    scene.add.text(296, 445, '23:59', { fontFamily: 'monospace', fontSize: '24px', color: '#ffd985' })
+        .setOrigin(0.5).setDepth(1);
+});
 
 registerAnim('express_corridor_alarm', async scene => {
     const door = scene.map.hotspots.find(hotspot => hotspot.id === 'door_bryuzgin');
@@ -98,6 +121,18 @@ registerAnim('express_fifa_apology', async scene => {
     const fifa = scene.getSprite('fifa_finale');
     if (!fifa?.visible) return;
     await playVisualOnce(fifa, 'fifa_sorry_once', 'fifa_sit_idle_loop');
+});
+
+registerAnim('express_lekha_award', async scene => {
+    const lekha = scene.getSprite('lekha');
+    if (!lekha?.visible || !scene.textures.exists('item_star')) return;
+    const star = scene.add.image(lekha.x - 39, lekha.y - 140, 'item_star').setDisplaySize(78, 78).setDepth(1100);
+    try {
+        await new Promise<void>(resolve => scene.tweens.add({
+            targets: star, x: scene.ksyusha.x + 41, y: scene.ksyusha.y - 112, angle: -22, duration: 720,
+            ease: 'Sine.easeInOut', onComplete: () => resolve(), onStop: () => resolve(),
+        }));
+    } finally { star.destroy(); }
 });
 
 registerAnim('station_spitz_hotdog', async scene => {
