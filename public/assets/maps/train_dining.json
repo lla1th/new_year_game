@@ -247,12 +247,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 2492,
+              "value": 2628,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 963,
+              "value": 916,
               "type": "int"
             },
             {
@@ -262,7 +262,7 @@
             },
             {
               "name": "facing",
-              "value": "ur",
+              "value": "ul",
               "type": "string"
             }
           ]
@@ -349,12 +349,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 480,
+              "value": 254,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 990,
+              "value": 999,
               "type": "int"
             },
             {
@@ -405,12 +405,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 690,
+              "value": 844,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 930,
+              "value": 925,
               "type": "int"
             },
             {
@@ -420,7 +420,7 @@
             },
             {
               "name": "facing",
-              "value": "ur",
+              "value": "ul",
               "type": "string"
             },
             {
@@ -461,12 +461,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1410,
+              "value": 1210,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 930,
+              "value": 927,
               "type": "int"
             },
             {
@@ -512,12 +512,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1760,
+              "value": 1910,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 930,
+              "value": 926,
               "type": "int"
             },
             {
@@ -527,7 +527,7 @@
             },
             {
               "name": "facing",
-              "value": "ur",
+              "value": "ul",
               "type": "string"
             }
           ]
@@ -563,12 +563,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 2330,
+              "value": 2190,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 930,
+              "value": 941,
               "type": "int"
             },
             {
@@ -578,7 +578,7 @@
             },
             {
               "name": "facing",
-              "value": "ul",
+              "value": "ur",
               "type": "string"
             }
           ]
@@ -614,12 +614,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1250,
+              "value": 1058,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 995,
+              "value": 977,
               "type": "int"
             },
             {
@@ -629,7 +629,7 @@
             },
             {
               "name": "facing",
-              "value": "ul",
+              "value": "ur",
               "type": "string"
             },
             {
@@ -670,12 +670,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1570,
+              "value": 1718,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 975,
+              "value": 979,
               "type": "int"
             },
             {
@@ -726,12 +726,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 2090,
+              "value": 1885,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 910,
+              "value": 962,
               "type": "int"
             },
             {

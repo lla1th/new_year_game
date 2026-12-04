@@ -1,4 +1,5 @@
 import type { FlagId, LevelId } from '../data/types';
+import type { Vec2 } from '../nav/geometry';
 
 export const SHADOW_FLAGS = ['SQUARE_SHADOW_SEEN', 'FAIR_SHADOW_SEEN', 'FACTORY_SHADOW_SEEN', 'STATION_SHADOW_SEEN', 'FOREST_SHADOW_SEEN'] as const;
 
@@ -8,16 +9,41 @@ export interface ShadowSighting {
     flag: FlagId;
     delay: number;
     duration: number;
-    fromRight: boolean;
-    y: number;
+    spots: readonly ShadowSpot[];
+}
+
+export interface ShadowSpot {
+    pose: 'peek' | 'watch' | 'walk';
+    feet: Vec2;
+    height: number;
+    fromX: number;
+    /** The part of the background visible past a corner, curtain or window frame. */
+    opening: { left: number; right: number; top?: number; bottom?: number };
 }
 
 const SIGHTINGS: readonly ShadowSighting[] = [
-    { level: 'SQUARE', screen: 'square', flag: 'SQUARE_SHADOW_SEEN', delay: 4700, duration: 2450, fromRight: true, y: 430 },
-    { level: 'FAIR', screen: 'backyard', flag: 'FAIR_SHADOW_SEEN', delay: 3400, duration: 2250, fromRight: false, y: 390 },
-    { level: 'FACTORY', screen: 'storage', flag: 'FACTORY_SHADOW_SEEN', delay: 5200, duration: 2000, fromRight: true, y: 475 },
-    { level: 'STATION', screen: 'platform', flag: 'STATION_SHADOW_SEEN', delay: 3850, duration: 1800, fromRight: false, y: 440 },
-    { level: 'FOREST', screen: 'path', flag: 'FOREST_SHADOW_SEEN', delay: 2900, duration: 1550, fromRight: true, y: 360 },
+    { level: 'SQUARE', screen: 'square', flag: 'SQUARE_SHADOW_SEEN', delay: 4700, duration: 3200, spots: [
+        // The mouths of the alleys on either half of the panorama.
+        { pose: 'peek', feet: { x: 822, y: 662 }, height: 153, fromX: 751, opening: { left: 816, right: 911 } },
+        { pose: 'peek', feet: { x: 2483, y: 670 }, height: 166, fromX: 2407, opening: { left: 2480, right: 2540 } },
+    ] },
+    { level: 'FAIR', screen: 'backyard', flag: 'FAIR_SHADOW_SEEN', delay: 3400, duration: 2800, spots: [
+        // The gap between the stall curtain and the puppet stage.
+        { pose: 'peek', feet: { x: 1295, y: 726 }, height: 186, fromX: 1371, opening: { left: 1250, right: 1301 } },
+    ] },
+    { level: 'FACTORY', screen: 'storage', flag: 'FACTORY_SHADOW_SEEN', delay: 5200, duration: 3300, spots: [
+        // The lower right pane of the frosted window.
+        { pose: 'watch', feet: { x: 1166, y: 545 }, height: 87, fromX: 1166, opening: { left: 1134, right: 1204, top: 457, bottom: 537 } },
+    ] },
+    { level: 'STATION', screen: 'platform', flag: 'STATION_SHADOW_SEEN', delay: 3850, duration: 2100, spots: [
+        // The gaps by the ticket booth and by the newspaper kiosk.
+        { pose: 'walk', feet: { x: 812, y: 812 }, height: 184, fromX: 594, opening: { left: 635, right: 770 } },
+        { pose: 'walk', feet: { x: 2055, y: 787 }, height: 173, fromX: 1830, opening: { left: 1900, right: 2070 } },
+    ] },
+    { level: 'FOREST', screen: 'path', flag: 'FOREST_SHADOW_SEEN', delay: 2900, duration: 3000, spots: [
+        // The spruce on the left side of the middle trail.
+        { pose: 'peek', feet: { x: 789, y: 659 }, height: 170, fromX: 721, opening: { left: 788, right: 862 } },
+    ] },
 ];
 
 export function shadowSighting(level: LevelId, screen: string): ShadowSighting | undefined {

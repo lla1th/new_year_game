@@ -41,10 +41,14 @@ describe('NavGrid', () => {
   });
 
   test('path around the blocker ends exactly at a walkable target', () => {
-    const path = g.findPath({ x: 300, y: 700 }, { x: 1500, y: 700 });
-    expect(path.at(-1)).toEqual({ x: 1500, y: 700 });
+    const from = { x: 300, y: 700 };
+    const target = { x: 1500, y: 700 };
+    expect(g.canWalkBetween(from, target)).toBe(false);
+    const path = g.findPath(from, target);
+    expect(path.at(-1)).toEqual(target);
     expect(path.every(p => g.isWalkable(p))).toBe(true);
     expect(segmentsAvoid(path, blocker)).toBe(true);
+    expect(path.every((p, i) => g.canWalkBetween(path[i - 1] ?? from, p))).toBe(true);
   });
 
   test('target outside the area → nearest walkable point', () => {

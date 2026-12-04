@@ -220,7 +220,7 @@ export class NavGrid {
     }
 
     /** Segment check: samples every cellSize/2 must fall on walkable cells. */
-    private clear(a: Vec2, b: Vec2): boolean {
+    canWalkBetween(a: Vec2, b: Vec2): boolean {
         const len = distance(a, b);
         const steps = Math.max(1, Math.ceil(len / (this.cellSize / 2)));
         for (let i = 0; i <= steps; i++) {
@@ -236,7 +236,7 @@ export class NavGrid {
         let i = 0;
         while (i < pts.length - 1) {
             let j = pts.length - 1;
-            while (j > i + 1 && !this.clear(pts[i], pts[j])) j--;
+            while (j > i + 1 && !this.canWalkBetween(pts[i], pts[j])) j--;
             out.push(pts[j]);
             i = j;
         }

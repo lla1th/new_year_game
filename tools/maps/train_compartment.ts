@@ -12,7 +12,7 @@ const spec: MapSpec = {
     { id: 'napkin', shape: rect(477, 574, 112, 108), approach: { x: 532, y: 911 }, facing: 'ur', cursor: 'eye' },
     { id: 'dinner_ticket', shape: rect(798, 601, 77, 66), approach: { x: 812, y: 911 }, facing: 'ul', cursor: 'eye' },
     { id: 'pillow', shape: rect(1744, 482, 101, 135), approach: { x: 1720, y: 911 }, facing: 'ur', cursor: 'hand' },
-    { id: 'bryuzgin', shape: rect(1114, 450, 628, 184), approach: { x: 1410, y: 911 }, facing: 'ur', cursor: 'talk', hiddenIf: 'EXPRESS_VERDICT' },
+    { id: 'bryuzgin', shape: rect(1114, 450, 628, 184), approach: { x: 1035, y: 920 }, facing: 'ur', cursor: 'talk', hiddenIf: 'EXPRESS_VERDICT' },
     { id: 'watch_case', shape: rect(1587, 561, 113, 111), approach: { x: 1640, y: 910 }, facing: 'ul', cursor: 'eye' },
     { id: 'earplug_packet', shape: rect(1735, 624, 95, 92), approach: { x: 1760, y: 910 }, facing: 'ur', cursor: 'eye' },
     { id: 'slippers', shape: rect(1086, 742, 199, 128), approach: { x: 1183, y: 935 }, facing: 'ul', cursor: 'eye' },

@@ -388,12 +388,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1130,
+              "value": 1250,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 900,
+              "value": 896,
               "type": "int"
             },
             {
@@ -403,7 +403,7 @@
             },
             {
               "name": "facing",
-              "value": "ur",
+              "value": "ul",
               "type": "string"
             }
           ]
@@ -439,7 +439,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1540,
+              "value": 1430,
               "type": "int"
             },
             {
@@ -495,7 +495,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1540,
+              "value": 1430,
               "type": "int"
             },
             {

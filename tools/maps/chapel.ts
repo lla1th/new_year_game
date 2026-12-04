@@ -18,7 +18,7 @@ const spec: MapSpec = {
     { id: 'tik', shape: rect(1400, 450, 120, 150), approach: { x: 1480, y: 900 }, facing: 'ur', cursor: 'talk' },
     { id: 'tak', shape: rect(1520, 450, 120, 150), approach: { x: 1620, y: 900 }, facing: 'ur', cursor: 'talk' },
     { id: 'stairs', shape: rect(1672, 180, 228, 630), approach: { x: 1783, y: 860 }, facing: 'ur', cursor: 'exit' },
-    { id: 'pendulum', shape: rect(740, 620, 150, 260), approach: { x: 800, y: 940 }, facing: 'ul', cursor: 'talk' },
+    { id: 'pendulum', shape: rect(740, 620, 150, 260), approach: { x: 950, y: 940 }, facing: 'ul', cursor: 'talk' },
   ],
   points: {
     spawn: { x: 300, y: 920 }, spitz_spawn: { x: 380, y: 960 },

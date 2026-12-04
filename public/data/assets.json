@@ -4488,11 +4488,23 @@
    ]
   },
   {
+   "key": "m_shadow",
+   "path": "img/characters/m_shadow.png",
+   "kind": "image",
+   "levels": ["FACTORY"]
+  },
+  {
+   "key": "m_shadow_peek",
+   "path": "img/characters/m_shadow_peek.png",
+   "kind": "image",
+   "levels": ["SQUARE", "FAIR", "FOREST"]
+  },
+  {
    "key": "m_shadow_walk",
    "path": "img/characters/m_shadow_walk_sheet.png",
    "kind": "spritesheet",
    "levels": [
-    "common"
+    "STATION"
    ],
    "frameWidth": 288,
    "frameHeight": 432,

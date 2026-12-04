@@ -431,12 +431,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1410,
+              "value": 1035,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 911,
+              "value": 920,
               "type": "int"
             },
             {

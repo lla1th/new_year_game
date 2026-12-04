@@ -23,6 +23,7 @@ import { uiState } from '../../ui/uiState';
 import { pickAmbient } from '../systems/ambient';
 import { routeStep } from '../systems/route';
 import { depthScaleAt } from '../systems/depthScale';
+import { foregroundParts } from '../systems/foreground';
 import { followScrollX, zoomScrollX } from '../systems/camera';
 import { npcAnimKey, spritesForSpeaker } from '../systems/npcAnim';
 import { backgroundFor, isSpriteShown } from '../systems/spriteRules';
@@ -134,7 +135,6 @@ const OUTLINE_DEPTH = 900_000;
 const ZOOM_MS = 500;
 const FADE_MS = 400;
 const THAW_MS = 600;
-const FOREGROUND_DEPTH = 100_000;
 const ZOOM_LEVEL = 1.6;
 const CAPTION_DEPTH = 950_000;
 const DEBUG_DEPTH = 1_000_000;
@@ -210,6 +210,7 @@ export class LevelScene extends Scene
     private idleElapsed = 0;
     private idleDetailKey: string | undefined;
     private trail: Vec2[] = [];
+    private spitzDetour: Vec2[] = [];
     private spitzMoving = false;
     private spitzSpeed = 0;
     private spitzPhase = SPITZ_STEP_PX / 2;
@@ -400,10 +401,10 @@ export class LevelScene extends Scene
             this.spitzShadow = createContactShadow(this, this.lighting.shadow);
             this.spitzMoving = false;
         }
-        const depth = gameState.hasFlag('HOME_SPITZ_FREED') ? this.companionDepth(p.y) : p.y;
-        this.spitz.setVisible(true).setPosition(p.x, p.y).setDepth(depth);
+        this.spitz.setVisible(true).setPosition(p.x, p.y).setDepth(p.y);
         this.spitzSpeed = 0;
         this.spitzPhase = SPITZ_STEP_PX / 2;
+        this.spitzDetour = [];
         this.trail = [{ x: p.x, y: p.y }, { ...this.pos }];
         return this.spitz;
     }
@@ -563,6 +564,7 @@ export class LevelScene extends Scene
         this.navigationGateClosed = closed;
         this.navigationBlockers = closed ? [...blockers, ...(closedBlockers ?? [])] : blockers;
         this.nav = new NavGrid(walkable, this.navigationBlockers, 16, widthPx, GAME_HEIGHT);
+        this.spitzDetour = [];
         if (refresh) this.drawDebug();
     }
 
@@ -810,13 +812,6 @@ export class LevelScene extends Scene
 
     // --- building -----------------------------------------------------------
 
-    private hasForeground = false;
-
-    private companionDepth (y: number): number
-    {
-        return this.hasForeground ? FOREGROUND_DEPTH + 1 + y : y;
-    }
-
     private buildScene (bgKey: string)
     {
         const bgMissing = !this.textures.exists(bgKey);
@@ -825,11 +820,18 @@ export class LevelScene extends Scene
         const startKey = this.textures.exists(shownBg) ? shownBg : bgKey;
         this.bgImage = this.add.image(0, 0, startKey).setOrigin(0, 0).setDepth(-1).setDisplaySize(this.map.widthPx, GAME_HEIGHT);
         if (bgMissing) this.drawPlaceholderObjects();
-        // Foreground layer (ART_BIBLE §4.1): `bg_x` → `fg_x`, drawn above the scene sprites, only when the picture exists.
+        // The scenery, residents and the two companions share world depth.
         const fgKey = bgKey.replace(/^bg_/, 'fg_');
-        this.hasForeground = fgKey !== bgKey && this.textures.exists(fgKey) && !isPlaceholder(fgKey);
-        if (this.hasForeground) {
-            this.add.image(0, 0, fgKey).setOrigin(0, 0).setDepth(FOREGROUND_DEPTH).setDisplaySize(this.map.widthPx, GAME_HEIGHT);
+        if (fgKey !== bgKey && this.textures.exists(fgKey) && !isPlaceholder(fgKey)) {
+            for (const part of foregroundParts(fgKey)) {
+                const image = this.add.image(0, 0, fgKey).setOrigin(0, 0).setDepth(part.depth)
+                    .setDisplaySize(this.map.widthPx, GAME_HEIGHT);
+                if (part.columns) {
+                    const [left, right] = part.columns;
+                    const scale = image.width / this.map.widthPx;
+                    image.setCrop(left * scale, 0, (right - left) * scale, image.height);
+                }
+            }
         }
         this.lighting = characterLighting(this.map);
         for (const s of this.map.sprites) {
@@ -951,7 +953,7 @@ export class LevelScene extends Scene
             this.touch = { pt, t0: this.time.now, dragged: false, timer };
             return;
         }
-        if (!this.catchShadow({ x: p.x, y: p.y })) this.primaryAt(pt);
+        if (!this.catchShadow(pt)) this.primaryAt(pt);
     }
 
     /** Finger movement in CSS pixels since it touched down. */
@@ -970,7 +972,7 @@ export class LevelScene extends Scene
         const action = releaseAction(this.time.now - t.t0, t.dragged ? Infinity : this.movedCss(p, t.pt), p.wasCanceled);
         if (action === 'inspect') { this.inspectAt(t.pt); return; }   // released before the long-press timer ticked
         if (action !== 'use') return;   // cancelled touch or drag (scroll gesture) never uses a hotspot
-        if (this.catchShadow({ x: p.x, y: p.y })) return;
+        if (this.catchShadow(t.pt)) return;
         const h = this.hotspotAt(t.pt);
         if (h) this.tapFlash = { id: h.id, until: this.time.now + 400 };   // phones: the first tap briefly outlines it
         this.primaryAt(t.pt);
@@ -1299,7 +1301,17 @@ export class LevelScene extends Scene
     /** Клик по шпице-напарнику открывает меню разговоров. */
     private spitzAt (pt: Vec2): boolean
     {
-        return this.talkableSpitz()?.getBounds().contains(pt.x, pt.y) ?? false;
+        const spitz = this.talkableSpitz();
+        if (!spitz?.getBounds().contains(pt.x, pt.y)) return false;
+        const key = this.map.background.replace(/^bg_/, 'fg_');
+        if (key === this.map.background || !this.textures.exists(key) || isPlaceholder(key)) return true;
+        const inFront = foregroundParts(key).some(part => part.depth > spitz.depth
+            && (!part.columns || (pt.x >= part.columns[0] && pt.x < part.columns[1])));
+        if (!inFront) return true;
+        const frame = this.textures.getFrame(key);
+        const x = Math.floor(pt.x * frame.width / this.map.widthPx);
+        const y = Math.floor(pt.y * frame.height / GAME_HEIGHT);
+        return (this.textures.getPixelAlpha(x, y, key) ?? 0) < 128;
     }
 
     private talkableSpitz (): GameObjects.Sprite | null
@@ -1701,7 +1713,7 @@ export class LevelScene extends Scene
         k.setPosition(this.pos.x, this.pos.y + this.bob.y);
         k.setScale(this.depthFactor(this.pos));
         k.setAngle(this.bob.angle);
-        k.setDepth(this.companionDepth(this.pos.y));
+        k.setDepth(this.pos.y);
         if (this.walk && this.pose === 'idle' && this.walkDirections.has(this.moveDir)) {
             this.syncWalkFrames(this.walk);
         } else if (this.hasWalkFrames) {
@@ -1799,7 +1811,7 @@ export class LevelScene extends Scene
     {
         const opacity = this.lighting.opacity;
         const k = this.ksyusha;
-        this.ksyushaShadow.setPosition(this.pos.x, this.pos.y).setDepth(this.companionDepth(this.pos.y) - 0.5)
+        this.ksyushaShadow.setPosition(this.pos.x, this.pos.y).setDepth(k.depth - 0.5)
             .setDisplaySize(92 * k.scaleX, 26 * k.scaleY).setVisible(k.visible).setAlpha(opacity * k.alpha);
 
         for (const [sprite, shadow] of this.npcShadows) {
@@ -1819,7 +1831,7 @@ export class LevelScene extends Scene
         const ground = freed ? sp : this.trail[0];
         const spread = 1 - Math.min(0.4, Math.max(0, ground.y - sp.y) / 200);
         const scale = this.depthFactor(ground) * spread;
-        this.spitzShadow.setPosition(ground.x, ground.y).setDepth((freed ? this.companionDepth(ground.y) : ground.y) - 0.5)
+        this.spitzShadow.setPosition(ground.x, ground.y).setDepth((freed ? sp.depth : ground.y) - 0.5)
             .setDisplaySize(102 * scale, 29 * scale).setVisible(sp.visible).setAlpha(opacity * spread * sp.alpha);
     }
 
@@ -1836,25 +1848,32 @@ export class LevelScene extends Scene
     }
 
     /** Walks the companion independently during a staged scene. */
-    walkSpitzTo (target: Vec2): Promise<void>
+    async walkSpitzTo (target: Vec2): Promise<void>
     {
         const sp = this.spitz;
-        if (!sp?.active) return Promise.resolve();
-        const length = distance(sp, target);
-        if (length < 1) return Promise.resolve();
-        const initialPhase = this.spitzPhase;
-        sp.setFlipX(target.x < sp.x);
-        this.spitzSpeed = SPITZ_SPEED;
-        return new Promise(resolve => this.tweens.add({
-            targets: sp, x: target.x, y: target.y, duration: length / SPITZ_SPEED * 1000,
-            onUpdate: tween => {
-                this.spitzPhase = initialPhase + length * tween.progress;
-                sp.setDepth(sp.y);
-                this.applySpitzVisual(true);
-            },
-            onComplete: () => { this.spitzSpeed = 0; this.applySpitzVisual(false); resolve(); },
-            onStop: () => resolve(),
-        }));
+        if (!sp?.active) return;
+        const path = this.nav.findPath(sp, target);
+        for (const point of path) {
+            const length = distance(sp, point);
+            if (length < 1) continue;
+            const initialPhase = this.spitzPhase;
+            if (point.x !== sp.x) sp.setFlipX(point.x < sp.x);
+            this.spitzSpeed = SPITZ_SPEED;
+            const arrived = await new Promise<boolean>(resolve => this.tweens.add({
+                targets: sp, x: point.x, y: point.y, duration: length / SPITZ_SPEED * 1000,
+                onUpdate: tween => {
+                    this.spitzPhase = initialPhase + length * tween.progress;
+                    sp.setDepth(sp.y).setScale(this.depthFactor(sp));
+                    this.applySpitzVisual(true);
+                },
+                onComplete: () => resolve(true),
+                onStop: () => resolve(false),
+            }));
+            if (!arrived || !sp.active) break;
+        }
+        if (sp !== this.spitz || !sp.active) return;
+        this.spitzSpeed = 0;
+        this.applySpitzVisual(false);
     }
 
     /** The spitz walks along Ksyusha's trail and stays SPITZ_FOLLOW_DIST behind her. */
@@ -1862,8 +1881,6 @@ export class LevelScene extends Scene
     {
         const sp = this.spitz;
         if (!this.spitzFollows || this.episode || !sp || !sp.visible || this.trail.length === 0 || this.tweens.isTweening(sp) || this.spitzActing(sp)) return;
-        const freed = gameState.hasFlag('HOME_SPITZ_FREED');
-        sp.setDepth(freed ? this.companionDepth(sp.y) : sp.y);
         let remaining = SPITZ_FOLLOW_DIST;
         let target = this.trail[0];
         for (let i = this.trail.length - 1; i > 0; i--) {
@@ -1878,8 +1895,17 @@ export class LevelScene extends Scene
             }
             remaining -= d;
         }
+        // The chord to the trail can cross a corner even when Ksyusha's trail goes around it.
+        if (this.nav.canWalkBetween(sp, target)) {
+            this.spitzDetour = [];
+        } else {
+            if (this.spitzDetour[0] && distance(sp, this.spitzDetour[0]) <= 0.5) this.spitzDetour.shift();
+            if (!this.spitzDetour.length) this.spitzDetour = this.nav.findPath(sp, target);
+            target = this.spitzDetour[0] ?? sp;
+        }
         // With a short trail, stop as soon as the companion is close enough.
-        const gap = remaining > 0 && distance(sp, this.pos) <= SPITZ_FOLLOW_DIST ? 0 : distance(sp, target);
+        const close = remaining > 0 && distance(sp, this.pos) <= SPITZ_FOLLOW_DIST && !this.spitzDetour.length;
+        const gap = close ? 0 : distance(sp, target);
         if (gap <= 0.5) {
             this.spitzSpeed = 0;
             this.spitzPhase = SPITZ_STEP_PX / 2;
@@ -1902,7 +1928,7 @@ export class LevelScene extends Scene
         const y = sp.y + (target.y - sp.y) * step;
         this.spitzSpeed = motion.speed;
         this.spitzPhase += motion.pixels;
-        sp.setPosition(x, y).setDepth(freed ? this.companionDepth(y) : y).setFlipX(flip).setScale(this.depthFactor({ x, y }));
+        sp.setPosition(x, y).setDepth(y).setFlipX(flip).setScale(this.depthFactor({ x, y }));
         this.applySpitzVisual(true);
     }
 

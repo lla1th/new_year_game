@@ -14,8 +14,8 @@ describe('data files', () => {
     expect(Object.keys(items).sort()).toEqual([...ALL_ITEM_IDS].sort());
   });
   test('inventory icon paths exist and have no case collisions', () => {
-    const files = readdirSync(new URL('../../public/assets/img/items/', import.meta.url), { recursive: true })
-      .map(path => `img/items/${path.replaceAll('\\', '/')}`);
+    const files = readdirSync(new URL('../../public/assets/img/items/', import.meta.url), { recursive: true, encoding: 'utf8' })
+      .map(path => `img/items/${path.replace(/\\/g, '/')}`);
     for (const { icon } of Object.values(items)) {
       expect(files.filter(path => path.toLowerCase() === icon.toLowerCase()), icon).toEqual([icon]);
     }
