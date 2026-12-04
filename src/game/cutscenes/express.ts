@@ -1,6 +1,5 @@
-import type { GameObjects } from 'phaser';
 import { playVisualOnce } from '../assets/anims';
-import { registerAnim, registerLevelVisual } from '../scenes/registry';
+import { registerAnim } from '../scenes/registry';
 
 registerAnim('express_corridor_alarm', async scene => {
     const door = scene.map.hotspots.find(hotspot => hotspot.id === 'door_bryuzgin');
@@ -19,8 +18,10 @@ registerAnim('express_corridor_alarm', async scene => {
 });
 
 registerAnim('express_compartment_intro', async scene => {
-    const guide = scene.add.sprite(1250, 906, 'samovarova_pour_idle', 0)
-        .setName('express_discovery_guide').setOrigin(0.5, 378 / 384).setFlipX(true).setScale(0.83).setDepth(906);
+    const { discovery_guide: mark } = scene.map.points;
+    const exit = scene.map.hotspots.find(hotspot => hotspot.id === 'to_corridor')!.approach;
+    const guide = scene.add.sprite(mark.x, mark.y, 'samovarova_pour_idle', 0)
+        .setName('express_discovery_guide').setOrigin(0.5, 378 / 384).setFlipX(true).setDepth(mark.y);
     try {
         scene.setFacing('ur', 'r');
         guide.play('samovarova_pour_idle_loop');
@@ -28,7 +29,7 @@ registerAnim('express_compartment_intro', async scene => {
         if (guide.active) {
             guide.play('samovarova_pour_walk_loop');
             await new Promise<void>(resolve => scene.tweens.add({
-                targets: guide, x: 420, y: 922, scale: 0.79, duration: 1250,
+                targets: guide, x: exit.x, y: exit.y, scale: 0.86, duration: 1450,
                 ease: 'Sine.easeInOut', onUpdate: () => guide.setDepth(guide.y),
                 onComplete: () => resolve(), onStop: () => resolve(),
             }));
@@ -38,30 +39,50 @@ registerAnim('express_compartment_intro', async scene => {
     }
 });
 
-registerLevelVisual('STATION', scene => {
-    if (scene.currentScreenId !== 'compartment') return;
-    const thawed = scene.getSprite('bryuzgin_thawed')?.visible === true;
-    const existing = scene.children.getByName('express_suspended_tea') as GameObjects.Graphics | null;
-    if (existing) { existing.setVisible(!thawed); return; }
-    if (thawed) return;
-    // The teapot and cup are part of the background. Three suspended drops span the gap between them.
-    const tea = scene.add.graphics().setName('express_suspended_tea').setDepth(590);
-    tea.fillStyle(0x9b4721);
-    tea.fillEllipse(734, 548, 9, 6);
-    tea.fillEllipse(745, 551, 10, 7);
-    tea.fillEllipse(755, 558, 8, 9);
-    tea.fillStyle(0xffc475);
-    tea.fillEllipse(733, 547, 4, 2);
-    tea.fillEllipse(744, 549, 4, 2);
-    tea.fillEllipse(754, 555, 3, 3);
+registerAnim('express_move_bryuzgin', async scene => {
+    const cart = scene.getSprite('bryuzgin_stretcher');
+    const body = scene.getSprite('bryuzgin_carried');
+    const guide = scene.getSprite('samovarova_finale');
+    if (!cart || !body || !guide) return;
+
+    const cartEnd = cart.x;
+    const guideEnd = guide.x;
+    const guideOffset = cart.displayWidth / 2 + 35;
+    const positionParty = (x: number) => {
+        cart.x = x;
+        body.x = x;
+        guide.x = x - guideOffset;
+    };
+
+    scene.setFacing('ur', 'r');
+    scene.getSprite('samovarova')?.setVisible(false);
+    const start = scene.cameras.main.scrollX - cart.displayWidth / 2;
+    positionParty(start);
+    cart.setVisible(true);
+    body.setVisible(true);
+    guide.setVisible(true).play('samovarova_pour_walk_loop');
+    try {
+        await new Promise<void>(resolve => scene.tweens.addCounter({
+            from: start, to: cartEnd, duration: 2600, ease: 'Sine.easeInOut',
+            onUpdate: tween => positionParty(tween.getValue() ?? start),
+            onComplete: () => resolve(), onStop: () => resolve(),
+        }));
+        guide.setFlipX(true);
+        await new Promise<void>(resolve => scene.tweens.add({
+            targets: guide, x: guideEnd, duration: 950, ease: 'Sine.easeInOut',
+            onComplete: () => resolve(), onStop: () => resolve(),
+        }));
+    } finally {
+        positionParty(cartEnd);
+        guide.setX(guideEnd).setFlipX(false).play('samovarova_pour_idle_loop');
+    }
 });
 
 registerAnim('express_thaw_staging', async scene => {
-    const bryuzgin = scene.getSprite('bryuzgin');
+    const bryuzgin = scene.getSprite('bryuzgin_carried');
     if (!bryuzgin?.visible) return;
-    await scene.walkTo(scene.map.points.gifts_lookout);
     scene.setFacing('ur', 'r');
-    const spark = scene.add.circle(bryuzgin.x + 21, bryuzgin.y - 232, 15, 0xffd68d, 0.72)
+    const spark = scene.add.circle(bryuzgin.x + 60, bryuzgin.y - 72, 18, 0xffd68d, 0.85)
         .setDepth(bryuzgin.depth + 1);
     try {
         await new Promise<void>(resolve => scene.tweens.add({
@@ -74,7 +95,7 @@ registerAnim('express_thaw_staging', async scene => {
 });
 
 registerAnim('express_fifa_apology', async scene => {
-    const fifa = scene.getSprite('fifa_guest');
+    const fifa = scene.getSprite('fifa_finale');
     if (!fifa?.visible) return;
     await playVisualOnce(fifa, 'fifa_sorry_once', 'fifa_sit_idle_loop');
 });

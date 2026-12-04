@@ -2322,6 +2322,38 @@
    ]
   },
   {
+   "key": "close_compartment_thawed",
+   "path": "img/backgrounds/close_compartment_thawed.webp",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "bryuzgin_lying",
+   "path": "img/characters/bryuzgin_lying.webp",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "express_dining_chair",
+   "path": "img/props/express_dining_chair.webp",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "express_stretcher",
+   "path": "img/props/express_stretcher.webp",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
    "key": "fg_factory_hall",
    "path": "img/backgrounds/fg_factory_hall_t23.png",
    "kind": "image",

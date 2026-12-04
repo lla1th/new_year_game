@@ -5,6 +5,7 @@ import { NavGrid } from '../../src/game/nav/NavGrid';
 import { parseTiledMap } from '../../src/game/map/parseTiledMap';
 import { STATION } from '../../src/game/levels/STATION';
 import { presentCard } from '../../src/puzzles/logic/case';
+import { isSpriteShown } from '../../src/game/systems/spriteRules';
 
 const ask = (who: string, flags: string[]) => (id: string, st: import('../../src/state/GameStateModel').GameStateModel) => {
   if (id === `P-ASK-${who.toUpperCase()}`) for (const f of flags) st.setFlag(f as never);
@@ -115,37 +116,70 @@ test('Пломбир при первом допросе даёт свидете�
   expect(h.state.hasClue('CLUE_PEACOCK_CRY')).toBe(true);
 });
 
-test('верный вердикт: подарки, оттаявший Брюзгин, У5 и звезда; доска закрывается', async () => {
+test('верный вердикт: перенос и оттаивание Брюзгина в ресторане, У5 и звезда', async () => {
   const h = harness(STATION); await h.enter('dining');
   h.state.addItem('ITEM_COCOA');
   await h.click('board');
-  expect(h.screen).toBe('compartment');
-  await h.enter();
+  expect(h.screen).toBe('dining');
   expect(h.log).toContain('puzzle:P-VERDICT');
   for (const d of ['express_verdict', 'express_gifts', 'express_thaw', 'express_fifa_sorry']) expect(h.log).toContain(`dialog:${d}`);
+  expect(h.log.indexOf('anim:express_move_bryuzgin')).toBeLessThan(h.log.indexOf('anim:express_thaw_staging'));
+  expect(h.state.hasFlag('EXPRESS_BODY_MOVED')).toBe(true);
   expect(h.state.hasFlag('EXPRESS_SOLVED')).toBe(true);
   expect(h.state.hasFlag('EXPRESS_BRYUZGIN_THAWED')).toBe(true);
   expect(h.state.hasClue('CLUE_TWO_SPIRITS')).toBe(true);
   expect(h.state.hasItem('ITEM_STAR')).toBe(true);
   expect(h.state.hasItem('ITEM_COCOA')).toBe(true);
-  h.setScreen('dining');
+  await h.click('bryuzgin_thawed');
+  expect(h.log).toContain('say:bryuzgin:express.bryuzgin.thawed');
   await h.click('board');
   expect(h.log.filter(l => l === 'puzzle:P-VERDICT')).toHaveLength(1);
 });
 
-test('сохранение после вердикта продолжает финал в купе и без термоса', async () => {
+test('старое сохранение после вердикта в купе продолжает финал в ресторане без термоса', async () => {
   const h = harness(STATION);
   h.state.setFlag('EXPRESS_VERDICT');
   await h.enter('compartment');
+  expect(h.screen).toBe('dining');
+  await h.enter();
   expect(h.log).toContain('say:ksyusha:express.gifts.tea');
   expect(h.log).toContain('anim:express_fifa_apology');
   expect(h.state.hasFlag('EXPRESS_SOLVED')).toBe(true);
   expect(h.state.itemCount('ITEM_STAR')).toBe(1);
   await h.enter();
   expect(h.state.itemCount('ITEM_STAR')).toBe(1);
-  expect(h.state.hasFlag('EXPRESS_GUESTS_LEFT')).toBe(false);
   await h.click('to_corridor');
-  expect(h.state.hasFlag('EXPRESS_GUESTS_LEFT')).toBe(true);
+  expect(h.screen).toBe('corridor');
+});
+
+test('Брюзгин лежит в купе до вердикта, затем на тележке и на стуле в ресторане', async () => {
+  const h = harness(STATION);
+  const compartment = parseTiledMap(readJson(STATION.screens.compartment.map));
+  const dining = parseTiledMap(readJson(STATION.screens.dining.map));
+  const visible = (map: typeof dining, name: string) => isSpriteShown(map.sprites.find(sprite => sprite.name === name)!, flag => h.state.hasFlag(flag));
+  expect(visible(compartment, 'bryuzgin')).toBe(true);
+  expect(visible(dining, 'bryuzgin_carried')).toBe(false);
+  expect(visible(dining, 'bryuzgin_thawed')).toBe(false);
+
+  h.state.setFlag('EXPRESS_VERDICT');
+  h.state.setFlag('EXPRESS_BODY_MOVED');
+  expect(visible(compartment, 'bryuzgin')).toBe(false);
+  expect(visible(dining, 'bryuzgin_carried')).toBe(true);
+  expect(visible(dining, 'bryuzgin_thawed')).toBe(false);
+  await h.enter('dining');
+  expect(h.log).not.toContain('anim:express_move_bryuzgin');
+  expect(visible(dining, 'bryuzgin_carried')).toBe(false);
+  expect(visible(dining, 'bryuzgin_thawed')).toBe(true);
+});
+
+test('завершённое старое сохранение рассаживает гостей в ресторане без повторной развязки', async () => {
+  const h = harness(STATION);
+  h.state.setFlag('EXPRESS_VERDICT');
+  h.state.setFlag('EXPRESS_BRYUZGIN_THAWED');
+  h.state.setFlag('EXPRESS_SOLVED');
+  await h.enter('dining');
+  expect(h.state.hasFlag('EXPRESS_BODY_MOVED')).toBe(true);
+  expect(h.log).toEqual(['checkpoint']);
 });
 
 test('неверный вердикт не продвигает сюжет', async () => {

@@ -13,6 +13,8 @@ const mapFiles = readdirSync(new URL('../../public/assets/maps/', import.meta.ur
 const maps = mapFiles.map(f => ({ f, map: parseTiledMap(read(`assets/maps/${f}`)) }));
 const residents = (m: ReturnType<typeof parseTiledMap>) =>
   m.sprites.filter(s => (s.speaker ?? s.name) in names && !['ksyusha', 'spitz'].includes(s.speaker ?? s.name));
+// Замерший Брюзгин на кровати — отдельная неподвижная поза; он говорит сидя в ресторане.
+const speakingResidents = (m: ReturnType<typeof parseTiledMap>) => residents(m).filter(s => !s.frozenUntil || s.anim);
 
 test('панорамы: ширина сцены по плану (площадь 3840, пять экранов по 2880, остальные 1920)', () => {
   const wide: Record<string, number> = { 'square.json': 3840, 'train_dining.json': 2880, 'fair_entrance.json': 2880, 'factory_hall.json': 2880, 'station_platform.json': 2880 };
@@ -30,7 +32,7 @@ test('нет «шеренги»: рядом по горизонтали не б�
 });
 
 test('у каждого жителя есть кадровые записи _idle и _talk в assets.json', () => {
-  for (const { f, map } of maps) for (const s of residents(map)) {
+  for (const { f, map } of maps) for (const s of speakingResidents(map)) {
     const base = s.anim ?? s.name;
     expect(assetKeys.has(`${base}_idle`), `${f}: ${base}_idle`).toBe(true);
     expect(assetKeys.has(`${base}_talk`), `${f}: ${base}_talk`).toBe(true);
@@ -48,7 +50,7 @@ test('маршрут ходячих: точки проходимы и лежат
 });
 
 test('у каждого жителя есть реплики мимоходом (≥ 2 варианта)', () => {
-  for (const { f, map } of maps) for (const s of residents(map)) {
+  for (const { f, map } of maps) for (const s of speakingResidents(map)) {
     expect(s.ambient, `${f}: ${s.name} ambient`).toBeDefined();
     const n = [1, 2, 3].filter(i => ru[`${s.ambient}.${i}`] !== undefined).length;
     expect(n, `${f}: ${s.name}`).toBeGreaterThanOrEqual(2);
