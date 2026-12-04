@@ -134,3 +134,19 @@ test('isRealFile: json', async () => {
   expect(isRealFile(res('application/json') as never, 'json')).toBe(true);
   expect(isRealFile(res('text/html') as never, 'json')).toBe(false);
 });
+
+test('evictOtherLevelBackdrops: выгружает только фоны чужих уровней, персонажи и общие остаются', async () => {
+  const { evictOtherLevelBackdrops } = await import('../../src/game/assets/loadLevelAssets');
+  const m: Manifest = { entries: [
+    { key: 'bg_square', path: 'a.png', kind: 'image', levels: ['SQUARE'] },
+    { key: 'fg_station', path: 'b.png', kind: 'image', levels: ['STATION'] },
+    { key: 'close_gears', path: 'c.png', kind: 'image', levels: ['CHAPEL'] },
+    { key: 'bg_menu', path: 'd.png', kind: 'image', levels: ['common'] },
+    { key: 'nika_idle', path: 'e.png', kind: 'image', levels: ['FAIR'] },
+    { key: 'bg_not_loaded', path: 'f.png', kind: 'image', levels: ['CAVE'] },
+  ] };
+  const have = new Set(['bg_square', 'fg_station', 'close_gears', 'bg_menu', 'nika_idle']);
+  const removed = evictOtherLevelBackdrops({ exists: k => have.has(k), remove: k => have.delete(k) }, 'SQUARE', m);
+  expect(removed.sort()).toEqual(['close_gears', 'fg_station']);
+  expect([...have].sort()).toEqual(['bg_menu', 'bg_square', 'nika_idle']);
+});

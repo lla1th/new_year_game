@@ -39,10 +39,11 @@ const spec: MapSpec = {
     { name: 'stepladder', texture: 'prop_stepladder', pos: { x: 875, y: 865 }, depthY: 858, scale: 0.52, flip: true },
     { name: 'sveta_tinsel', texture: 'clue_tinsel', pos: { x: 818, y: 710 }, depthY: 859, scale: 0.49, flip: true, showIf: 'SVETA_THAWED' },
     // В замёрзшей позе подошвы на Y=504, у сидячей — на Y=389; обе опоры совпадают со ступенью.
-    { name: 'sveta', texture: 'sveta_frozen', pos: { x: 875, y: 660 }, depthY: 860, scale: 1.16,
-      frozenUntil: 'SVETA_THAWED', hideIf: 'SVETA_THAWED', flip: true, ambient: 'ambient.sveta' },
+    { name: 'sveta', texture: 'sveta_frozen', thawedTexture: 'sveta_frozen',
+      pos: { x: 875, y: 651 }, depthY: 860, scale: 1.16, frozenUntil: 'SVETA_THAWED',
+      hideIf: 'SQUARE_STAR_LIT', flip: true, ambient: 'ambient.sveta' },
     { name: 'sveta_thawed', anim: 'sveta_sit', speaker: 'sveta', texture: 'sveta_body',
-      pos: { x: 875, y: 784 }, depthY: 860, scale: 1.16, showIf: 'SVETA_THAWED', flip: true, ambient: 'ambient.sveta' },
+      pos: { x: 875, y: 784 }, depthY: 860, scale: 1.16, showIf: 'SQUARE_STAR_LIT', flip: true, ambient: 'ambient.sveta' },
   ],
 };
 export default { file: 'square_tree', spec };

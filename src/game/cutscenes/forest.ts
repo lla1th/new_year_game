@@ -6,6 +6,12 @@ for (const side of ['left', 'ahead', 'right'] as const) {
         const branch = scene.map.points[`snow_${side}`];
         if (!branch) return;
         if (scene.spitz?.visible) void scene.playSpitzAction(scene.spitz, 'listen');
+        if (scene.anims.exists('forest_snow_fall')) {
+            const snow = scene.add.sprite(branch.x, branch.y, 'forest_snow', 0)
+                .setOrigin(0.5, 0).setDepth(branch.y + 1);
+            snow.once('animationcomplete-forest_snow_fall', () => snow.destroy());
+            snow.play('forest_snow_fall');
+        }
         for (let i = 0; i < 18; i++) {
             const x = branch.x + (Math.random() - 0.5) * 132;
             const y = branch.y + Math.random() * 26;

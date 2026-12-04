@@ -122,7 +122,9 @@ export const SQUARE: LevelScript = {
                     onUse: [{ say: 'owl', key: 'square.owl.after' }],
                     onInspect: [{ say: 'ksyusha', key: 'square.owl.awake.inspect' }],
                 },
-                { hotspot: 'owl', onUse: [{ ifFlag: 'SQUARE_STAR_LIT', then: GATE_SCENE, else: [{ say: 'ksyusha', key: 'square.gate.need_star' }] }] },
+                // Как и створки: без озарения Сову не будим, иначе лес открывается в обход клетки и P-DEDUCE.
+                { hotspot: 'owl', when: 'DEDUCED', onUse: [{ ifFlag: 'SQUARE_STAR_LIT', then: GATE_SCENE, else: [{ say: 'ksyusha', key: 'square.gate.need_star' }] }] },
+                { hotspot: 'owl', onUse: [{ say: 'ksyusha', key: 'square.gate.locked' }], onInspect: [{ say: 'ksyusha', key: 'square.owl.inspect' }] },
                 { hotspot: 'to_square', onUse: [BACK] },
             ],
         },

@@ -63,6 +63,16 @@ test('ворота: без озарения заперты, с ним — сов
   expect(h.log).toContain('goto:FOREST:');
 });
 
+test('ворота: Сова без озарения не будится — лес не открывается в обход клетки', async () => {
+  const h = harness(SQUARE); h.state.setFlag('SQUARE_REACHED'); h.state.setFlag('SQUARE_STAR_LIT'); await h.enter('gate');
+  await h.click('owl');
+  expect(h.state.hasFlag('GATES_OPEN')).toBe(false);
+  expect(h.log).not.toContain('anim:spitz_bark');
+  h.state.setFlag('DEDUCED');
+  await h.click('owl');
+  expect(h.state.hasFlag('GATES_OPEN')).toBe(true);
+});
+
 test('ворота: без звезды на ёлке не открываются даже после озарения', async () => {
   const h = harness(SQUARE); h.state.setFlag('SQUARE_REACHED'); h.state.setFlag('DEDUCED'); await h.enter();
   await h.click('gate');

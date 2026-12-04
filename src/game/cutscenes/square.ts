@@ -5,15 +5,15 @@ import { characterLighting, createContactShadow } from '../scenes/characterGroun
 import type { LevelScene } from '../scenes/LevelScene';
 import { registerAnim, registerCutscene } from '../scenes/registry';
 
-const IDLE = 'sveta_sit_idle_loop';
+const STANDING = 'sveta_frozen';
 const PLACE_STAR = 'sveta_star_once';
 const STAR_POSE_ORIGIN_Y = 506 / 512;
 const STAR_RELEASE_FRAME = 5;
 
 registerAnim('sveta_star', async scene => {
-    const sveta = scene.getSprite('sveta_thawed');
+    const sveta = scene.getSprite('sveta');
     const step = scene.map.points.sveta_step;
-    if (!sveta?.visible || !step || !scene.anims.exists(IDLE) || !scene.anims.exists(PLACE_STAR)) return;
+    if (!sveta?.visible || !step || !scene.anims.exists(PLACE_STAR)) return;
     const origin = sveta.originY;
     const seat = sveta.y;
     const star = scene.getSprite('tree_star');
@@ -23,7 +23,7 @@ registerAnim('sveta_star', async scene => {
     sveta.setY(step.y).setOrigin(0.5, STAR_POSE_ORIGIN_Y);
     sveta.on('animationupdate', revealStar);
     try {
-        await playVisualOnce(sveta, PLACE_STAR, IDLE);
+        await playVisualOnce(sveta, PLACE_STAR, STANDING);
     } finally {
         if (sveta.active) {
             sveta.off('animationupdate', revealStar);

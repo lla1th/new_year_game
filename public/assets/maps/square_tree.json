@@ -890,7 +890,7 @@
           "visible": true,
           "point": true,
           "x": 875,
-          "y": 660,
+          "y": 651,
           "width": 0,
           "height": 0,
           "properties": [
@@ -910,6 +910,11 @@
               "type": "string"
             },
             {
+              "name": "thawedTexture",
+              "value": "sveta_frozen",
+              "type": "string"
+            },
+            {
               "name": "flip",
               "value": true,
               "type": "bool"
@@ -921,7 +926,7 @@
             },
             {
               "name": "hideIf",
-              "value": "SVETA_THAWED",
+              "value": "SQUARE_STAR_LIT",
               "type": "string"
             },
             {
@@ -965,7 +970,7 @@
             },
             {
               "name": "showIf",
-              "value": "SVETA_THAWED",
+              "value": "SQUARE_STAR_LIT",
               "type": "string"
             },
             {

@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { expectNoErrors, hotspotCenter, startNewGame, type Game } from './helpers';
-import { fire, lines, playCage } from './episode';
+import { fire, lines, playCage, waitTowerEpisode } from './episode';
 
 /**
  * Финальная часть как игрок: клетка за шпица → озарение → (ворота — через debug, они покрыты юнит-тестами) → лес → пещера →
@@ -20,7 +20,7 @@ export async function playEndgame(game: Game) {
 
     // Клетка: Улитка → эпизод за шпица.
     await game.click(...hotspotCenter('chapel', 'snail'));
-    await game.waitLevel('CHAPEL', 'tower');   // клетка падает на втором этаже башни
+    await waitTowerEpisode(p);   // клетка падает на втором этаже башни
     for (let i = 0; i < 100 && !(await p.locator('[data-test=spitz-bar]').count()); i++) await lines(p, 300);
     await playCage(game);
     await p.waitForFunction(() => (window as unknown as { __levelScene: { registryState(): { flags: Record<string, boolean> } } }).__levelScene.registryState().flags.CAGE_DONE, null, { timeout: 60_000 });
@@ -60,7 +60,7 @@ export async function playEndgame(game: Game) {
 
     // Окно Курьера: «домой» и «в полночь» уже выбраны.
     for (let i = 0; i < 40 && (await game.settle(15_000)) !== 'overlay'; i++) { /* записка М5, диалоги */ }
-    await game.click(960, 720);
+    await game.click(960, 645);   // «Вызвать»: центр окна (y 500) + 145, см. CourierScreen
     for (let i = 0; i < 60 && !((await game.state())?.flags ?? []).includes('GAME_COMPLETED'); i++) await lines(p, 500);   // «Курьер спешит», финальная сцена
     expect((await game.state())?.flags).toContain('GAME_COMPLETED');
     expectNoErrors(game.errors);
