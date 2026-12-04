@@ -65,7 +65,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 13,
+          "id": 14,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -94,7 +94,7 @@
           ]
         },
         {
-          "id": 14,
+          "id": 15,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -123,7 +123,7 @@
           ]
         },
         {
-          "id": 15,
+          "id": 16,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -164,7 +164,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 16,
+          "id": 17,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -193,7 +193,7 @@
           ]
         },
         {
-          "id": 17,
+          "id": 18,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -222,7 +222,7 @@
           ]
         },
         {
-          "id": 18,
+          "id": 19,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -672,6 +672,67 @@
         },
         {
           "id": 9,
+          "name": "pryanya_after_ride",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1040,
+          "y": 603,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 156,
+              "y": 0
+            },
+            {
+              "x": 156,
+              "y": 251
+            },
+            {
+              "x": 0,
+              "y": 251
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1090,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 945,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "FACTORY_PRYANYA_RODE",
+              "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "MIDNIGHT",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 10,
           "name": "to_home",
           "type": "",
           "rotation": 0,
@@ -722,7 +783,7 @@
           ]
         },
         {
-          "id": 10,
+          "id": 11,
           "name": "to_station",
           "type": "",
           "rotation": 0,
@@ -773,7 +834,7 @@
           ]
         },
         {
-          "id": 11,
+          "id": 12,
           "name": "to_fair",
           "type": "",
           "rotation": 0,
@@ -824,7 +885,7 @@
           ]
         },
         {
-          "id": 12,
+          "id": 13,
           "name": "gate",
           "type": "",
           "rotation": 0,
@@ -887,7 +948,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 19,
+          "id": 20,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -899,7 +960,7 @@
           "height": 0
         },
         {
-          "id": 20,
+          "id": 21,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -911,7 +972,7 @@
           "height": 0
         },
         {
-          "id": 21,
+          "id": 22,
           "name": "spawn_from_platform",
           "type": "",
           "rotation": 0,
@@ -923,7 +984,7 @@
           "height": 0
         },
         {
-          "id": 22,
+          "id": 23,
           "name": "spitz_from_platform",
           "type": "",
           "rotation": 0,
@@ -935,7 +996,7 @@
           "height": 0
         },
         {
-          "id": 23,
+          "id": 24,
           "name": "spawn_from_tree",
           "type": "",
           "rotation": 0,
@@ -947,7 +1008,7 @@
           "height": 0
         },
         {
-          "id": 24,
+          "id": 25,
           "name": "spitz_from_tree",
           "type": "",
           "rotation": 0,
@@ -959,7 +1020,7 @@
           "height": 0
         },
         {
-          "id": 25,
+          "id": 26,
           "name": "spawn_from_gate",
           "type": "",
           "rotation": 0,
@@ -971,7 +1032,7 @@
           "height": 0
         },
         {
-          "id": 26,
+          "id": 27,
           "name": "spitz_from_gate",
           "type": "",
           "rotation": 0,
@@ -983,7 +1044,7 @@
           "height": 0
         },
         {
-          "id": 27,
+          "id": 28,
           "name": "spawn_from_sleigh",
           "type": "",
           "rotation": 0,
@@ -995,7 +1056,7 @@
           "height": 0
         },
         {
-          "id": 28,
+          "id": 29,
           "name": "spitz_from_sleigh",
           "type": "",
           "rotation": 0,
@@ -1019,7 +1080,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 29,
+          "id": 30,
           "name": "station_sign",
           "type": "",
           "rotation": 0,
@@ -1043,7 +1104,7 @@
           ]
         },
         {
-          "id": 30,
+          "id": 31,
           "name": "bench_cork",
           "type": "",
           "rotation": 0,
@@ -1082,7 +1143,7 @@
           ]
         },
         {
-          "id": 31,
+          "id": 32,
           "name": "sveta",
           "type": "",
           "rotation": 0,
@@ -1126,7 +1187,7 @@
           ]
         },
         {
-          "id": 32,
+          "id": 33,
           "name": "snowman",
           "type": "",
           "rotation": 0,
@@ -1175,7 +1236,7 @@
           ]
         },
         {
-          "id": 33,
+          "id": 34,
           "name": "snowman_cork",
           "type": "",
           "rotation": 0,
@@ -1229,7 +1290,61 @@
           ]
         },
         {
-          "id": 34,
+          "id": 35,
+          "name": "pryanya_after_ride",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1120,
+          "y": 854,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 854,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "pryanya_ready_idle",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.88
+            },
+            {
+              "name": "showIf",
+              "value": "FACTORY_PRYANYA_RODE",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "MIDNIGHT",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "pryanya_ready",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "pryanya",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.pryanya_after_ride",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 36,
           "name": "penguin",
           "type": "",
           "rotation": 0,
@@ -1278,7 +1393,7 @@
           ]
         },
         {
-          "id": 35,
+          "id": 37,
           "name": "crow",
           "type": "",
           "rotation": 0,
@@ -1327,7 +1442,7 @@
           ]
         },
         {
-          "id": 36,
+          "id": 38,
           "name": "gate_closed",
           "type": "",
           "rotation": 0,
@@ -1361,7 +1476,7 @@
           ]
         },
         {
-          "id": 37,
+          "id": 39,
           "name": "gate_open",
           "type": "",
           "rotation": 0,
@@ -1395,7 +1510,7 @@
           ]
         },
         {
-          "id": 38,
+          "id": 40,
           "name": "tree_star",
           "type": "",
           "rotation": 0,
@@ -1437,5 +1552,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 39
+  "nextobjectid": 41
 }

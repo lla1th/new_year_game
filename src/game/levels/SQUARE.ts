@@ -53,6 +53,11 @@ export const SQUARE: LevelScript = {
                     },
                 },
                 { hotspot: 'snowman', onUse: [{ say: 'snowman', key: 'square.snowman.proud' }] },
+                {
+                    hotspot: 'pryanya_after_ride',
+                    onInspect: [{ say: 'ksyusha', key: 'square.pryanya_after_ride.inspect' }],
+                    onUse: [{ say: 'pryanya', key: 'square.pryanya_after_ride.talk' }],
+                },
                 // Света у ёлки, ворота и сани — на отдельных экранах подхода (ART_BIBLE T23, «Площадь как развилка»)
                 { hotspot: 'sveta', onUse: [TO_TREE], onInspect: [TO_TREE], onItem: { ITEM_STAR: [TO_TREE] } },
                 { hotspot: 'tree', when: 'MIDNIGHT', unless: 'GAME_COMPLETED', onUse: COURIER, onInspect: [{ say: 'ksyusha', key: 'square.tree.lit' }] },
@@ -64,6 +69,10 @@ export const SQUARE: LevelScript = {
                 { hotspot: 'to_station', when: 'FACTORY_DONE', onUse: [{ goto: { level: 'STATION' } }] },
                 { hotspot: 'to_station', onUse: [{ say: 'ksyusha', key: 'square.to_station.locked' }] },
                 { hotspot: 'to_fair', onUse: [{ goto: { level: 'FAIR' } }] },
+                {
+                    hotspot: 'to_factory', when: 'FACTORY_RECONCILED',
+                    onUse: [TO_SLEIGH],
+                },
                 { hotspot: 'to_factory', when: 'SLEIGH_MOVED', onUse: [{ goto: { level: 'FACTORY' } }] },
                 { hotspot: 'to_factory', onUse: [TO_SLEIGH], onItem: { ITEM_SLEIGH_KEY: [TO_SLEIGH] } },
                 { hotspot: 'gate', onUse: [TO_GATE], onInspect: [TO_GATE] },
@@ -111,13 +120,23 @@ export const SQUARE: LevelScript = {
         // Переулок с санями: ключ Ники сдвигает сани в карман справа (ART_BIBLE T23, «Переулок с санями»).
         sleigh: {
             map: 'assets/maps/square_sleigh.json',
+            onEnter: [{
+                ifFlag: 'FACTORY_RECONCILED',
+                then: [{
+                    ifFlag: 'FACTORY_PRYANYA_RODE', then: [],
+                    else: [{
+                        ifFlag: 'MIDNIGHT', then: [],
+                        else: [{ cutscene: 'pryanya_sleigh_ride' }, { setFlag: 'FACTORY_PRYANYA_RODE' }, { checkpoint: true }],
+                    }],
+                }],
+            }],
             hotspots: [
-                { hotspot: 'sleigh', when: 'SLEIGH_MOVED', onUse: [{ say: 'ksyusha', key: 'square.sleigh.moved' }] },
                 {
                     hotspot: 'sleigh',
                     onUse: [{ say: 'ksyusha', key: 'square.to_factory.locked' }],
-                    onItem: { ITEM_SLEIGH_KEY: [{ sfx: 'sfx_ice_slide' }, { setFlag: 'SLEIGH_MOVED' }, { say: 'ksyusha', key: 'square.sleigh.moved' }, { checkpoint: true }] },
+                    onItem: { ITEM_SLEIGH_KEY: [{ cutscene: 'nika_sleigh_park' }, { setFlag: 'SLEIGH_MOVED' }, { say: 'ksyusha', key: 'square.sleigh.moved' }, { checkpoint: true }] },
                 },
+                { hotspot: 'sleigh_parked', onUse: [{ say: 'ksyusha', key: 'square.sleigh_parked.inspect' }] },
                 { hotspot: 'to_factory', when: 'SLEIGH_MOVED', onUse: [{ goto: { level: 'FACTORY' } }] },
                 { hotspot: 'to_factory', onUse: [{ say: 'ksyusha', key: 'square.to_factory.locked' }] },
                 { hotspot: 'to_square', onUse: [BACK] },

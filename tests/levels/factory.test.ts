@@ -61,6 +61,9 @@ test('акт 3 целиком: Пряня, Кондитер, вентиль, с�
   expect(h.log).toContain('dialog:factory_lekha_thaw');
 
   await h.click('to_square');
+  expect(h.log).toContain('goto:SQUARE:sleigh');
+  h.state.setFlag('FACTORY_PRYANYA_RODE');
+  await h.click('to_square');
   expect(h.log).toContain('goto:SQUARE:');
   expect(h.log.some(l => l.startsWith('goto:STATION'))).toBe(false);
 });
@@ -94,6 +97,9 @@ test('Мармеладыч успокаивается от какао, кака�
   await h.use('marmeladych', 'ITEM_COCOA');
   expect(h.state.hasItem('ITEM_COCOA')).toBe(true);
   expect(h.log).toContain('dialog:factory_marmeladych_cocoa');
+  expect(h.state.hasFlag('FACTORY_MARM_COCOA')).toBe(true);
+  await h.click('marmeladych_chew');
+  expect(h.log).toContain('say:marmeladych:factory.marmeladych_chew.after');
 });
 
 test('Лёха замёрзла до FACTORY_DONE', () => {

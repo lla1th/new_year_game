@@ -1,29 +1,82 @@
+import type { GameObjects } from 'phaser';
 import { playVisualOnce } from '../assets/anims';
-import { registerAnim } from '../scenes/registry';
+import { registerAnim, registerLevelVisual } from '../scenes/registry';
 
-registerAnim('express_run_to_dining', async scene => {
-    const exit = scene.map.hotspots.find(hotspot => hotspot.id === 'to_dining');
-    if (exit) await scene.walkTo(exit.approach, 620);
+registerAnim('express_corridor_alarm', async scene => {
+    const door = scene.map.hotspots.find(hotspot => hotspot.id === 'door_bryuzgin');
+    if (!door) return;
+    const guide = scene.add.sprite(door.approach.x + 82, 855, 'samovarova_pour_idle', 0)
+        .setName('express_corridor_guide').setOrigin(0.5, 378 / 384).setFlipX(true).setScale(0.8).setDepth(855);
+    try {
+        guide.play('samovarova_pour_talk_loop');
+        await scene.say('samovarova', 'express_intro.shout');
+        guide.play('samovarova_pour_idle_loop');
+        await scene.walkTo(door.approach, 470);
+        scene.setFacing('ur', 'u');
+    } finally {
+        guide.destroy();
+    }
 });
 
-registerAnim('express_dining_intro', async scene => {
-    scene.placeKsyusha({ x: 235, y: 920 });
-    scene.setFacing('dr', 'r');
-    if (scene.spitz) scene.showSpitz({ x: 160, y: 935 });
-
-    // Собираем Брюзгина из деталей его обычного спрайта и укладываем на ковёр.
-    const shadow = scene.add.ellipse(1120, 921, 340, 38, 0x21100d, 0.45).setDepth(1004);
-    const body = scene.add.image(0, 0, 'bryuzgin_body').setOrigin(0.5, 0.99);
-    const head = scene.add.image(0, -352, 'bryuzgin_head_blink').setOrigin(0.5, 0.9);
-    const bryuzgin = scene.add.container(965, 895, [body, head])
-        .setName('express_bryuzgin_on_floor').setAngle(88).setScale(0.8).setDepth(1005);
-
+registerAnim('express_compartment_intro', async scene => {
+    const guide = scene.add.sprite(1250, 906, 'samovarova_pour_idle', 0)
+        .setName('express_discovery_guide').setOrigin(0.5, 378 / 384).setFlipX(true).setScale(0.83).setDepth(906);
     try {
+        scene.setFacing('ur', 'r');
+        guide.play('samovarova_pour_idle_loop');
         await scene.dialog('express_intro');
+        if (guide.active) {
+            guide.play('samovarova_pour_walk_loop');
+            await new Promise<void>(resolve => scene.tweens.add({
+                targets: guide, x: 420, y: 922, scale: 0.79, duration: 1250,
+                ease: 'Sine.easeInOut', onUpdate: () => guide.setDepth(guide.y),
+                onComplete: () => resolve(), onStop: () => resolve(),
+            }));
+        }
     } finally {
-        bryuzgin.destroy();
-        shadow.destroy();
+        guide.destroy();
     }
+});
+
+registerLevelVisual('STATION', scene => {
+    if (scene.currentScreenId !== 'compartment') return;
+    const thawed = scene.getSprite('bryuzgin_thawed')?.visible === true;
+    const existing = scene.children.getByName('express_suspended_tea') as GameObjects.Graphics | null;
+    if (existing) { existing.setVisible(!thawed); return; }
+    if (thawed) return;
+    // The teapot and cup are part of the background. Three suspended drops span the gap between them.
+    const tea = scene.add.graphics().setName('express_suspended_tea').setDepth(590);
+    tea.fillStyle(0x9b4721);
+    tea.fillEllipse(734, 548, 9, 6);
+    tea.fillEllipse(745, 551, 10, 7);
+    tea.fillEllipse(755, 558, 8, 9);
+    tea.fillStyle(0xffc475);
+    tea.fillEllipse(733, 547, 4, 2);
+    tea.fillEllipse(744, 549, 4, 2);
+    tea.fillEllipse(754, 555, 3, 3);
+});
+
+registerAnim('express_thaw_staging', async scene => {
+    const bryuzgin = scene.getSprite('bryuzgin');
+    if (!bryuzgin?.visible) return;
+    await scene.walkTo(scene.map.points.gifts_lookout);
+    scene.setFacing('ur', 'r');
+    const spark = scene.add.circle(bryuzgin.x + 21, bryuzgin.y - 232, 15, 0xffd68d, 0.72)
+        .setDepth(bryuzgin.depth + 1);
+    try {
+        await new Promise<void>(resolve => scene.tweens.add({
+            targets: spark, y: spark.y - 38, scale: 2, alpha: 0, duration: 620,
+            onComplete: () => resolve(), onStop: () => resolve(),
+        }));
+    } finally {
+        spark.destroy();
+    }
+});
+
+registerAnim('express_fifa_apology', async scene => {
+    const fifa = scene.getSprite('fifa_guest');
+    if (!fifa?.visible) return;
+    await playVisualOnce(fifa, 'fifa_sorry_once', 'fifa_sit_idle_loop');
 });
 
 registerAnim('station_spitz_hotdog', async scene => {

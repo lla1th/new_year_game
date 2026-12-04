@@ -93,7 +93,6 @@ const PHONE_DURATION_MS = 4000;
 const PHONE_INTERVAL_MS = 20000;
 const HIGHLIGHT_MS = 2000;
 const OUTLINE_SPRITES: Record<string, readonly string[]> = {
-    blesk: ['blesk_hung', 'blesk'],
     bryuzgin: ['bryuzgin_thawed', 'bryuzgin'],
     cabinet: ['cabinet_open'],
     cage: ['cage_hung', 'cage_open', 'cage_back', 'cage_front'],
@@ -101,7 +100,6 @@ const OUTLINE_SPRITES: Record<string, readonly string[]> = {
     gate: ['gate_closed', 'gate_open'],
     lever: ['lever_up', 'lever'],
     owl: ['owl_awake', 'owl'],
-    pryanya: ['pryanya_happy', 'pryanya'],
     sleigh: ['sleigh_back', 'sleigh_front', 'sleigh_parked_back', 'sleigh_parked_front'],
     snowman: ['snowman_cork', 'snowman'],
     sveta: ['sveta_thawed', 'sveta'],

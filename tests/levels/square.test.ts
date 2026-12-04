@@ -69,6 +69,22 @@ test('переулок к фабрике закрыт до SLEIGH_MOVED', async 
   expect(h.log).toContain('goto:FACTORY:');
 });
 
+test('поездка Пряни случается в переулке после примирения и только один раз', async () => {
+  const h = harness(SQUARE);
+  await h.enter('sleigh');
+  expect(h.log).not.toContain('cutscene:pryanya_sleigh_ride');
+
+  h.state.setFlag('SLEIGH_MOVED');
+  h.state.setFlag('FACTORY_RECONCILED');
+  await h.enter('sleigh');
+  expect(h.state.hasFlag('FACTORY_PRYANYA_RODE')).toBe(true);
+  h.setScreen('square');
+  await h.click('to_factory');
+  expect(h.screen).toBe('sleigh');
+  await h.enter('sleigh');
+  expect(h.log.filter(line => line === 'cutscene:pryanya_sleigh_ride')).toHaveLength(1);
+});
+
 test('дорога с площади на вокзал открывается после восстановления фабрики', async () => {
   const h = harness(SQUARE);
   await h.enter();

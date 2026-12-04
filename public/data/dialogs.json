@@ -235,6 +235,16 @@
    "key": "express_intro.2"
   },
   {
+   "speaker": "ksyusha",
+   "key": "express_intro.7"
+  }
+ ],
+ "express_dining_briefing": [
+  {
+   "speaker": "samovarova",
+   "key": "express_intro.8"
+  },
+  {
    "speaker": "peacock",
    "key": "express_intro.3"
   },
@@ -249,14 +259,6 @@
   {
    "speaker": "ledenchik",
    "key": "express_intro.6"
-  },
-  {
-   "speaker": "ksyusha",
-   "key": "express_intro.7"
-  },
-  {
-   "speaker": "samovarova",
-   "key": "express_intro.8"
   }
  ],
  "express_ask_samovarova": [
@@ -355,10 +357,6 @@
   {
    "speaker": "ledenchik",
    "key": "express_gifts.5"
-  },
-  {
-   "speaker": "ksyusha",
-   "key": "express_gifts.6"
   }
  ],
  "express_thaw": [
@@ -379,7 +377,7 @@
    "key": "express_thaw.4"
   },
   {
-   "speaker": "peacock",
+   "speaker": "samovarova",
    "key": "express_thaw.5"
   },
   {

@@ -52,7 +52,15 @@ export const FACTORY: LevelScript = {
                     onUse: [{ say: 'pryanya', key: 'factory.pryanya.again' }],
                     onItem: { ITEM_SLEIGH_KEY: [{ say: 'pryanya', key: 'factory.pryanya.key' }] },
                 },
-                { hotspot: 'pryanya', onUse: [{ say: 'pryanya', key: 'factory.pryanya.happy' }] },
+                {
+                    hotspot: 'pryanya_ready',
+                    onInspect: [{ say: 'ksyusha', key: 'factory.pryanya_ready.inspect' }],
+                    onUse: [{
+                        ifFlag: 'MIDNIGHT',
+                        then: [{ say: 'pryanya', key: 'factory.pryanya_ready.midnight' }],
+                        else: [{ goto: { level: 'SQUARE', screen: 'sleigh' } }],
+                    }],
+                },
 
                 // Кондитер: занят → узнаёт про Пряню → подарок Пряне — поездка на санях, мир, вентиль и ключ от склада.
                 {
@@ -70,9 +78,26 @@ export const FACTORY: LevelScript = {
                         ],
                     },
                 },
-                { hotspot: 'konditer', onUse: [{ say: 'konditer', key: 'factory.konditer.after' }] },
+                {
+                    hotspot: 'konditer_calm',
+                    onInspect: [{ say: 'ksyusha', key: 'factory.konditer_calm.inspect' }],
+                    onUse: [{
+                        ifFlag: 'FACTORY_PRYANYA_RODE',
+                        then: [{ say: 'konditer', key: 'factory.konditer_calm.after_ride' }],
+                        else: [{ say: 'konditer', key: 'factory.konditer.after' }],
+                    }],
+                },
 
-                { hotspot: 'marmeladych', onUse: [{ say: 'marmeladych', key: 'factory.marmeladych.shake' }], onItem: { ITEM_COCOA: [{ dialog: 'factory_marmeladych_cocoa' }] } },
+                {
+                    hotspot: 'marmeladych',
+                    onUse: [{ say: 'marmeladych', key: 'factory.marmeladych.shake' }],
+                    onItem: { ITEM_COCOA: [{ dialog: 'factory_marmeladych_cocoa' }, { setFlag: 'FACTORY_MARM_COCOA' }, { checkpoint: true }] },
+                },
+                {
+                    hotspot: 'marmeladych_chew',
+                    onInspect: [{ say: 'ksyusha', key: 'factory.marmeladych_chew.inspect' }],
+                    onUse: [{ say: 'marmeladych', key: 'factory.marmeladych_chew.after' }],
+                },
 
                 {
                     hotspot: 'vat', unless: 'FACTORY_VALVE_ON',
@@ -95,6 +120,14 @@ export const FACTORY: LevelScript = {
                         else: [{ say: 'ksyusha', key: 'factory.to_storage.locked' }],
                     }],
                     onItem: { ITEM_STORAGE_KEY: [{ removeItem: 'ITEM_STORAGE_KEY' }, { setFlag: 'FACTORY_STORAGE_OPEN' }, { say: 'ksyusha', key: 'factory.storage.unlock' }, { goto: { level: 'FACTORY', screen: 'storage' } }] },
+                },
+                {
+                    hotspot: 'to_square', when: 'FACTORY_RECONCILED', unless: 'FACTORY_PRYANYA_RODE',
+                    onUse: [{
+                        ifFlag: 'MIDNIGHT',
+                        then: [{ goto: { level: 'SQUARE' } }],
+                        else: [{ goto: { level: 'SQUARE', screen: 'sleigh' } }],
+                    }],
                 },
                 { hotspot: 'to_square', onUse: [{ goto: { level: 'SQUARE' } }] },
             ],

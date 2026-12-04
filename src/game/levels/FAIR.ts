@@ -29,7 +29,7 @@ export const FAIR: LevelScript = {
                     onUse: [{ say: 'ball', key: 'fair.blesk.talk' }],
                     onItem: { ITEM_HOOK: [{ removeItem: 'ITEM_HOOK' }, { setFlag: 'FAIR_BLESK_HUNG' }, { say: 'ball', key: 'fair.blesk.hung' }, { giveItem: 'ITEM_BULB' }, { say: 'ksyusha', key: 'fair.bulb.got' }] },
                 },
-                { hotspot: 'blesk', onUse: [{ say: 'ball', key: 'fair.blesk.after' }] },
+                { hotspot: 'blesk_hung', onUse: [{ say: 'ball', key: 'fair.blesk.after' }], onInspect: [{ say: 'ksyusha', key: 'fair.blesk_hung.inspect' }] },
                 { hotspot: 'to_square', onUse: [{ goto: { level: 'SQUARE' } }] },
                 { hotspot: 'to_backyard', onUse: [{ goto: { level: 'FAIR', screen: 'backyard' } }] },
             ],
