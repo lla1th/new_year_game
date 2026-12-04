@@ -28,9 +28,9 @@ const spec: MapSpec = {
     { name: 'sveta_tinsel', texture: 'clue_tinsel', pos: { x: 1461, y: 862 }, depthY: 801, scale: 0.49, flip: true, showIf: 'SVETA_THAWED' },
     // В замёрзшей позе подошвы на Y=504, у сидячей — на Y=389; обе опоры совпадают со ступенью.
     { name: 'sveta', texture: 'sveta_frozen', pos: { x: 1510, y: 819 }, depthY: 811,
-      frozenUntil: 'SVETA_THAWED', hideIf: 'SVETA_THAWED', flip: true, ambient: 'ambient.sveta' },
+      frozenUntil: 'SVETA_THAWED', hideIf: 'SQUARE_STAR_LIT', flip: true, ambient: 'ambient.sveta' },
     { name: 'sveta_thawed', anim: 'sveta_sit', speaker: 'sveta', texture: 'sveta_body',
-      pos: { x: 1510, y: 926 }, depthY: 811, showIf: 'SVETA_THAWED', flip: true, ambient: 'ambient.sveta' },
+      pos: { x: 1510, y: 926 }, depthY: 811, showIf: 'SQUARE_STAR_LIT', flip: true, ambient: 'ambient.sveta' },
   ],
 };
 export default { file: 'square_tree', spec };

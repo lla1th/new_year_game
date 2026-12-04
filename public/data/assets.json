@@ -1886,7 +1886,7 @@
    "path": "img/backgrounds/fg_apartment_t23.png",
    "kind": "image",
    "levels": [
-    "common"
+    "HOME"
    ]
   },
   {
@@ -1894,7 +1894,7 @@
    "path": "img/backgrounds/fg_street_home_t23.png",
    "kind": "image",
    "levels": [
-    "common"
+    "HOME"
    ]
   },
   {
@@ -1902,7 +1902,7 @@
    "path": "img/backgrounds/fg_chapel_t23.png",
    "kind": "image",
    "levels": [
-    "common"
+    "CHAPEL"
    ]
   },
   {
@@ -1910,7 +1910,7 @@
    "path": "img/backgrounds/fg_square_t23.png",
    "kind": "image",
    "levels": [
-    "common"
+    "SQUARE"
    ]
   },
   {
@@ -2190,7 +2190,7 @@
    "path": "img/backgrounds/bg_factory_hall_t23.png",
    "kind": "image",
    "levels": [
-    "common"
+    "FACTORY"
    ]
   },
   {
@@ -2198,7 +2198,7 @@
    "path": "img/backgrounds/bg_factory_storage_t23.png",
    "kind": "image",
    "levels": [
-    "common"
+    "FACTORY"
    ]
   },
   {
@@ -2206,7 +2206,7 @@
    "path": "img/backgrounds/bg_fair_backyard_t23.png",
    "kind": "image",
    "levels": [
-    "common"
+    "FAIR"
    ]
   },
   {
@@ -2214,7 +2214,7 @@
    "path": "img/backgrounds/bg_fair_entrance_t23.png",
    "kind": "image",
    "levels": [
-    "common"
+    "FAIR"
    ]
   },
   {
@@ -2222,7 +2222,7 @@
    "path": "img/backgrounds/bg_fair_entrance_lit_t23.png",
    "kind": "image",
    "levels": [
-    "common"
+    "FAIR"
    ]
   },
   {
@@ -2286,7 +2286,7 @@
    "path": "img/backgrounds/bg_station_t23.png",
    "kind": "image",
    "levels": [
-    "common"
+    "STATION"
    ]
   },
   {
@@ -2294,7 +2294,7 @@
    "path": "img/backgrounds/bg_train_corridor_t23.png",
    "kind": "image",
    "levels": [
-    "common"
+    "STATION"
    ]
   },
   {
@@ -2302,7 +2302,7 @@
    "path": "img/backgrounds/bg_train_dining_t23.png",
    "kind": "image",
    "levels": [
-    "common"
+    "STATION"
    ]
   },
   {
@@ -2310,7 +2310,7 @@
    "path": "img/backgrounds/close_clue_board.png",
    "kind": "image",
    "levels": [
-    "common"
+    "STATION"
    ]
   },
   {
@@ -2318,7 +2318,7 @@
    "path": "img/backgrounds/close_compartment_t23.png",
    "kind": "image",
    "levels": [
-    "common"
+    "STATION"
    ]
   },
   {
@@ -2358,7 +2358,7 @@
    "path": "img/backgrounds/fg_factory_hall_t23.png",
    "kind": "image",
    "levels": [
-    "common"
+    "FACTORY"
    ]
   },
   {
@@ -2366,7 +2366,7 @@
    "path": "img/backgrounds/fg_factory_storage_t23.png",
    "kind": "image",
    "levels": [
-    "common"
+    "FACTORY"
    ]
   },
   {
@@ -2374,7 +2374,7 @@
    "path": "img/backgrounds/fg_fair_backyard_t23.png",
    "kind": "image",
    "levels": [
-    "common"
+    "FAIR"
    ]
   },
   {
@@ -2382,7 +2382,7 @@
    "path": "img/backgrounds/fg_fair_entrance_t23.png",
    "kind": "image",
    "levels": [
-    "common"
+    "FAIR"
    ]
   },
   {
@@ -4382,7 +4382,7 @@
    "path": "img/backgrounds/fg_station_t23.png",
    "kind": "image",
    "levels": [
-    "common"
+    "STATION"
    ]
   },
   {
@@ -4390,7 +4390,7 @@
    "path": "img/backgrounds/fg_train_dining_t23.png",
    "kind": "image",
    "levels": [
-    "common"
+    "STATION"
    ]
   },
   {
@@ -4726,6 +4726,29 @@
    "levels": [
     "STATION"
    ]
+  },
+  {
+   "key": "prop_shovel_in_drift",
+   "path": "img/props/prop_shovel_in_drift.png",
+   "kind": "image",
+   "levels": ["FAIR"]
+  },
+  {
+   "key": "forest_snow",
+   "path": "img/props/prop_branch_snowfall_sheet.png",
+   "kind": "spritesheet",
+   "levels": ["FOREST"],
+   "frameWidth": 256,
+   "frameHeight": 192,
+   "anims": {
+    "fall": { "frames": { "start": 0, "end": 3 }, "frameRate": 6, "repeat": 0 }
+   }
+  },
+  {
+   "key": "sfx_factory_door",
+   "path": "audio/sfx/sfx_factory_door",
+   "kind": "audio",
+   "levels": ["STATION"]
   }
  ]
 }

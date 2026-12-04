@@ -17,6 +17,22 @@ export async function lines(p: Page, quietMs = 900) {
     }
 }
 
+/**
+ * Башня с клеткой: эпизод за шпица держит сцену занятой, пока Ксюша в клетке, поэтому `game.waitLevel` (он ждёт
+ * свободную сцену) здесь не годится — ждём только смены экрана, дальше реплики прокликивает `lines`.
+ */
+export async function waitTowerEpisode(p: Page) {
+    const inTower = () => p.evaluate(() => {
+        const s = (window as unknown as { __levelScene?: { currentLevel?: { levelId: string }; currentScreenId: string; ksyusha?: unknown } }).__levelScene;
+        return s?.currentLevel?.levelId === 'CHAPEL' && s.currentScreenId === 'tower' && !!s.ksyusha;
+    });
+    const t0 = Date.now();
+    while (!(await inTower())) {   // реплики Улитки перед клеткой прокликиваем, как это делал settle()
+        if (Date.now() - t0 > 180_000) throw new Error('башня с клеткой не открылась');
+        await lines(p, 300);
+    }
+}
+
 /** Ждём, пока эпизод закончит ход (анимации и реплики): клики во время хода игнорируются. */
 export async function turnDone(p: Page) {
     const idle = () => p.evaluate(() => {
@@ -42,7 +58,7 @@ export async function toCage(game: Game) {
     ]);
     await game.waitLevel('CHAPEL', 'chapel');
     await game.click(...hotspotCenter('chapel', 'snail'));      // Улитка → клетка падает в башне
-    await game.waitLevel('CHAPEL', 'tower');
+    await waitTowerEpisode(game.p);
     for (let i = 0; i < 100 && !(await game.p.locator('[data-test=spitz-bar]').count()); i++) await lines(game.p, 300);
     await game.p.locator('[data-test=spitz-bar]').waitFor({ timeout: 30_000 });
 }

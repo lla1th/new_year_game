@@ -520,7 +520,7 @@
             },
             {
               "name": "hideIf",
-              "value": "SVETA_THAWED",
+              "value": "SQUARE_STAR_LIT",
               "type": "string"
             },
             {
@@ -559,7 +559,7 @@
             },
             {
               "name": "showIf",
-              "value": "SVETA_THAWED",
+              "value": "SQUARE_STAR_LIT",
               "type": "string"
             },
             {

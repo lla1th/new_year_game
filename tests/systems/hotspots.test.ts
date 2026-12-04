@@ -24,4 +24,11 @@ describe('hitTestHotspots', () => {
     expect(hitTestHotspots([pillow, sofa], { x: 800, y: 600 }, () => false)?.id).toBe('sofa');
     expect(hitTestHotspots([sofa, { ...pillow, hiddenIf: 'HOME_SPITZ_FREED' }], { x: 800, y: 600 }, () => true)?.id).toBe('sofa');
   });
+  test('житель важнее предмета и выхода под ним (Кондитер у печей, Ника у выхода)', () => {
+    const baker: HotspotDef = { ...pillow, id: 'konditer', cursor: 'talk' };
+    expect(hitTestHotspots([baker, sofa], { x: 800, y: 600 }, () => false)?.id).toBe('konditer');
+    expect(hitTestHotspots([baker, { ...sofa, cursor: 'exit' }], { x: 800, y: 600 }, () => false)?.id).toBe('konditer');
+    expect(hitTestHotspots([baker, sofa], { x: 1000, y: 600 }, () => false)?.id).toBe('sofa');   // вне жителя — предмет
+    expect(hitTestHotspots([{ ...baker, hiddenIf: 'HOME_SPITZ_FREED' }, sofa], { x: 800, y: 600 }, () => true)?.id).toBe('sofa');
+  });
 });

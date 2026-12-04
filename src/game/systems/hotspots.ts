@@ -9,11 +9,18 @@ export function isHotspotActive(h: HotspotDef, hasFlag: (f: FlagId) => boolean):
     return true;
 }
 
-/** Hotspot under point `p`; on overlap the last one in the list wins. Honours enabledIf / hiddenIf. */
+/**
+ * Hotspot under point `p`. Townsfolk (`cursor: 'talk'`) win over props and exits they stand on — a walking baker
+ * in front of the ovens must still take the key. Otherwise, on overlap the last one in the list wins.
+ * Honours enabledIf / hiddenIf.
+ */
 export function hitTestHotspots(list: HotspotDef[], p: Vec2, hasFlag: (f: FlagId) => boolean): HotspotDef | null {
+    let other: HotspotDef | null = null;
     for (let i = list.length - 1; i >= 0; i--) {
         const h = list[i];
-        if (isHotspotActive(h, hasFlag) && pointInPolygon(p, h.shape)) return h;
+        if (!isHotspotActive(h, hasFlag) || !pointInPolygon(p, h.shape)) continue;
+        if (h.cursor === 'talk') return h;
+        other ??= h;
     }
-    return null;
+    return other;
 }

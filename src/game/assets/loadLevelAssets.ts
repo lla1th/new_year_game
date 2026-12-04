@@ -129,6 +129,28 @@ async function filesPresent(e: AssetEntry, base: string, check: (url: string, ki
     return (await check(url(e.path), 'image')) ? [url(e.path)] : [];
 }
 
+/** Full-screen pictures: backgrounds, foregrounds and close-ups. Only a screen's map (or its level's puzzle) shows them. */
+const BACKDROP = /^(bg|fg|close)_/;
+
+/**
+ * Frees the GPU memory of backdrops that belong to other levels (8–17 MB each as RGBA; all of them together
+ * are several hundred MB, too much for a phone). Call only when nothing on screen uses them: after the old
+ * screen's objects are destroyed and before the new level loads. Coming back reloads them from the HTTP cache.
+ * Characters and props stay: cutscenes and puzzles may use them across levels.
+ */
+export function evictOtherLevelBackdrops(
+    textures: { exists(key: string): boolean; remove(key: string): unknown }, level: LevelId, manifest: Manifest,
+): string[] {
+    const removed: string[] = [];
+    for (const e of manifest.entries) {
+        if (!BACKDROP.test(e.key) || !isPicture(e.kind) || e.levels.includes(level) || e.levels.includes('common')) continue;
+        if (!textures.exists(e.key)) continue;
+        textures.remove(e.key);
+        removed.push(e.key);
+    }
+    return removed;
+}
+
 /** Test helper: forget what failed before. */
 export function resetAssetFailures(): void {
     failed.clear();

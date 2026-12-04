@@ -2,7 +2,7 @@ import { Scene, type GameObjects, type Input, type Tweens } from 'phaser';
 import { bus, type GameEvents } from '../../events';
 import { GAME_HEIGHT, GAME_WIDTH, type NoteId, type CursorKind, type Facing, type ItemId, type LevelId, type MoodId, type PuzzleId, type SpeakerId } from '../data/types';
 import { colorFromKey, ensureTexture, isPlaceholder } from '../assets/placeholder';
-import { loadLevelAssets } from '../assets/loadLevelAssets';
+import { evictOtherLevelBackdrops, loadLevelAssets } from '../assets/loadLevelAssets';
 import { animOwner, firstAnimated, playVisualOnce, showVisual, walkAnimChoices, type WalkChoice } from '../assets/anims';
 import { getGameData } from '../data/gameData';
 import { isDebug } from '../debug';
@@ -499,6 +499,10 @@ export class LevelScene extends Scene
             const bgKey = this.map.background;   // a key of public/data/assets.json
             const manifest = getGameData()?.manifest;
             bus.emit('loading', { progress: 0 });
+            // The old screen is destroyed above: other levels' backdrops can go before the new ones arrive (GPU memory).
+            if (manifest && this.script?.levelId !== script.levelId && !this.scene.isActive('OverlayScene')) {
+                evictOtherLevelBackdrops(this.textures, script.levelId, manifest);
+            }
             if (manifest) await loadLevelAssets(this, script.levelId, manifest, undefined, p => bus.emit('loading', { progress: p }));
 
             this.arrivedFrom = this.screenId;
