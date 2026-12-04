@@ -5,6 +5,7 @@ for (const side of ['left', 'ahead', 'right'] as const) {
     registerAnim(`snow_${side}`, async scene => {
         const sprite = scene.getSprite(`snow_${side}`);
         if (!sprite) return;
+        if (scene.spitz?.visible) void scene.playSpitzAction(scene.spitz, 'listen');
         const x0 = sprite.x;
         await new Promise<void>(resolve => scene.tweens.add({ targets: sprite, x: x0 + 10, duration: 60, yoyo: true, repeat: 5, onComplete: () => { sprite.x = x0; resolve(); } }));
         for (let i = 0; i < 16; i++) {

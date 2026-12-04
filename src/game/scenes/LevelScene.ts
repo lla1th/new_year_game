@@ -81,6 +81,7 @@ const BOB_HEIGHT = 6;          // px
 const BOB_PERIOD_MS = 350;
 const TILT_DEG = 3;
 const USE_POSE_MS = 300;
+const LOUPE_POSE_MS = 650;
 const IDLE_TURN_DELAY_MS = 600;
 const IDLE_TURN_FRAME_MS = 40;
 const IDLE_TURN_COUNT = 6;
@@ -113,7 +114,10 @@ const SPITZ_STEP_PX = 64;
 const SPITZ_IDLE = 'spitz_idle_wag';
 const SPITZ_ORIGIN_Y = 184 / 192;
 const SPITZ_WALK = { step: 'spitz_trot', inbetween: 'spitz_trot_inbetween', transition: 'spitz_trot_transition' };
-const SPITZ_ACTIONS = { sniff: 'spitz_sniff_once', bark: 'spitz_bark_once', sneeze: 'spitz_sneeze_once', crawlOut: 'spitz_crawl_out_once' };
+const SPITZ_ACTIONS = {
+    sniff: 'spitz_sniff_once', listen: 'spitz_listen_once', bark: 'spitz_bark_once',
+    sneeze: 'spitz_sneeze_once', crawlOut: 'spitz_crawl_out_once',
+};
 const SPITZ_ACTION_KEYS = new Set(Object.values(SPITZ_ACTIONS));
 const SNAIL_IDLE = 'snail_idle_loop';
 const SNAIL_PUFF = 'snail_puff_once';
@@ -137,12 +141,14 @@ const ZOOM_LEVEL = 1.6;
 const CAPTION_DEPTH = 950_000;
 const DEBUG_DEPTH = 1_000_000;
 
-type Pose = 'idle' | 'use' | 'talk' | 'hihik';
-const KSYUSHA_POSE_ANIMS: Record<Pose, string> = {
+type Pose = 'idle' | 'use' | 'talk' | 'hihik' | 'loupe';
+const LOUPE_POSE = 'ksyusha_full_loupe';
+const KSYUSHA_POSE_VISUALS: Record<Pose, string> = {
     idle: 'ksyusha_idle_loop',
     talk: 'ksyusha_talk_loop',
     use: 'ksyusha_use_once',
     hihik: 'ksyusha_hihik_once',
+    loupe: LOUPE_POSE,
 };
 type SpitzAction = keyof typeof SPITZ_ACTIONS;
 const POSES: readonly Pose[] = ['idle', 'use', 'talk', 'hihik'];
@@ -1162,7 +1168,10 @@ export class LevelScene extends Scene
                 }
                 if (gen !== this.levelGeneration) return;
                 this.setFacing(h.facing);
-                await this.showPose('use', USE_POSE_MS);
+                const lookWithLoupe = a.kind === 'item' && a.itemId === 'ITEM_LOUPE'
+                    && s?.onItem?.ITEM_LOUPE !== undefined && this.hasWalkFrames && this.textures.exists(LOUPE_POSE);
+                await (lookWithLoupe ? this.showPose('loupe', LOUPE_POSE_MS) : this.showPose('use', USE_POSE_MS));
+                if (gen !== this.levelGeneration) return;
             }
             const lvl = this.script?.levelId ?? 'HOME';
             const steps = a.kind === 'inspect' ? inspectSteps(lvl, h.id, s)
@@ -1341,7 +1350,7 @@ export class LevelScene extends Scene
             if (speakingNames.has(def.name)) sprite.setFlipX(this.pos.x < sprite.x);
             else sprite.setFlipX(def.flip === true);
         }
-        if (this.pose === 'use') return;
+        if (this.pose === 'use' || this.pose === 'loupe') return;
         const pose = line?.speaker === 'ksyusha' ? (isHihik(getGameData()?.texts.t(line.textKey) ?? '') ? 'hihik' : 'talk') : 'idle';
         if (this.pose === pose && pose !== 'hihik') return;
         if (this.pose === 'hihik' && pose === 'hihik') this.ksyusha.anims.stop();
@@ -1590,8 +1599,9 @@ export class LevelScene extends Scene
             return;
         }
         const left = this.facing === 'dl' || this.facing === 'ul';
-        const framedPose = KSYUSHA_POSE_ANIMS[this.pose];
-        if (this.hasWalkFrames && !this.walk && (this.pose !== 'idle' || this.restingThreeQuarter) && this.anims.exists(framedPose)) {
+        const framedPose = KSYUSHA_POSE_VISUALS[this.pose];
+        const hasFramedPose = this.pose === 'loupe' ? this.textures.exists(framedPose) : this.anims.exists(framedPose);
+        if (this.hasWalkFrames && !this.walk && (this.pose !== 'idle' || this.restingThreeQuarter) && hasFramedPose) {
             this.restingThreeQuarter = true;
             showVisual(this.ksyusha, framedPose);
             this.ksyusha.setScale(this.depthFactor(this.pos)).setOrigin(0.5, FULL_POSE_ORIGIN_Y).setFlipX(left);
@@ -1713,7 +1723,7 @@ export class LevelScene extends Scene
     private syncIdleTurn (delta: number): void
     {
         if (this.walk || this.pose !== 'idle' || this.moveDir !== 'd' || this.restingThreeQuarter
-            || this.isBusy || !this.anims.exists(KSYUSHA_POSE_ANIMS.idle)) return;
+            || this.isBusy || !this.anims.exists(KSYUSHA_POSE_VISUALS.idle)) return;
         this.idleElapsed += delta;
         const time = this.idleElapsed - IDLE_TURN_DELAY_MS;
         if (time < 0) return;

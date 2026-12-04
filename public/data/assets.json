@@ -709,6 +709,16 @@
    ]
   },
   {
+   "key": "ksyusha_full_loupe",
+   "path": "img/characters/ksyusha_full_loupe.png",
+   "kind": "image",
+   "levels": [
+    "CHAPEL",
+    "FAIR",
+    "STATION"
+   ]
+  },
+  {
    "key": "ksyusha_full_use",
    "path": "img/characters/ksyusha_full_use.png",
    "kind": "image",
@@ -1731,6 +1741,43 @@
    }
   },
   {
+   "key": "spitz_sniff",
+   "path": "img/characters/spitz_sniff_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "common"
+   ],
+   "frameWidth": 256,
+   "frameHeight": 192,
+   "anims": {
+    "once": {
+     "frames": {
+      "start": 0,
+      "end": 3
+     },
+     "frameRate": 8,
+     "repeat": 0
+    }
+   }
+  },
+  {
+   "key": "spitz_listen",
+   "path": "img/characters/spitz_listen.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FOREST"
+   ],
+   "frameWidth": 256,
+   "frameHeight": 192,
+   "anims": {
+    "once": {
+     "frames": [0],
+     "frameRate": 0.75,
+     "repeat": 0
+    }
+   }
+  },
+  {
    "key": "spitz_sneeze",
    "path": "img/characters/spitz_sneeze_sheet.png",
    "kind": "spritesheet",
@@ -2449,6 +2496,46 @@
    "levels": [
     "common"
    ]
+  },
+  {
+   "key": "fair_guest_1_cocoa_idle",
+   "path": "img/characters/fair_guest_1_cocoa_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FAIR"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "fair_guest_2_dance_idle",
+   "path": "img/characters/fair_guest_2_dance_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FAIR"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
   },
   {
    "key": "fair_guest_1_body",
