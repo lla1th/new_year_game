@@ -3531,6 +3531,46 @@
    }
   },
   {
+   "key": "marmeladych_chew_idle",
+   "path": "img/characters/marmeladych_chew_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FACTORY"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "marmeladych_chew_talk",
+   "path": "img/characters/marmeladych_chew_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FACTORY"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
    "key": "marmeladych_hide_idle",
    "path": "img/characters/marmeladych_hide_sheet.png",
    "kind": "spritesheet",
@@ -3553,6 +3593,47 @@
   {
    "key": "marmeladych_hide_talk",
    "path": "img/characters/marmeladych_hide_talk_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FACTORY"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "konditer_calm_idle",
+   "path": "img/characters/konditer_calm_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "FACTORY",
+    "SQUARE"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": {
+      "start": 0,
+      "end": 7
+     },
+     "frameRate": 6,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "konditer_calm_talk",
+   "path": "img/characters/konditer_calm_talk_sheet.png",
    "kind": "spritesheet",
    "levels": [
     "FACTORY"
@@ -3615,7 +3696,8 @@
    "path": "img/characters/konditer_walk_side_sheet.png",
    "kind": "spritesheet",
    "levels": [
-    "FACTORY"
+    "FACTORY",
+    "SQUARE"
    ],
    "frameWidth": 384,
    "frameHeight": 384,
@@ -3671,11 +3753,12 @@
    }
   },
   {
-   "key": "pryanya_sleigh_idle",
-   "path": "img/characters/pryanya_sleigh_sheet.png",
+   "key": "pryanya_ready_idle",
+   "path": "img/characters/pryanya_big_sleigh_poses.png",
    "kind": "spritesheet",
    "levels": [
-    "FACTORY"
+    "FACTORY",
+    "SQUARE"
    ],
    "frameWidth": 384,
    "frameHeight": 384,
@@ -3683,29 +3766,35 @@
     "loop": {
      "frames": {
       "start": 0,
-      "end": 7
+      "end": 0
      },
      "frameRate": 6,
+     "repeat": -1
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "frameRate": 7,
      "repeat": -1
     }
    }
   },
   {
-   "key": "pryanya_sleigh_talk",
-   "path": "img/characters/pryanya_sleigh_talk_sheet.png",
+   "key": "pryanya_ready_talk",
+   "path": "img/characters/pryanya_big_sleigh_poses.png",
    "kind": "spritesheet",
    "levels": [
-    "FACTORY"
+    "FACTORY",
+    "SQUARE"
    ],
    "frameWidth": 384,
    "frameHeight": 384,
    "anims": {
     "loop": {
-     "frames": {
-      "start": 0,
-      "end": 7
-     },
-     "frameRate": 9,
+     "frames": [0],
+     "frameRate": 6,
      "repeat": -1
     }
    }
@@ -3911,6 +4000,21 @@
      },
      "frameRate": 9,
      "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "fifa_sorry",
+   "path": "img/characters/fifa_sorry_sheet.png",
+   "kind": "spritesheet",
+   "levels": ["STATION"],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "once": {
+     "frames": { "start": 0, "end": 3 },
+     "frameRate": 5,
+     "repeat": 0
     }
    }
   },
@@ -4277,6 +4381,14 @@
   {
    "key": "prop_nika_sleigh_back",
    "path": "img/props/prop_nika_sleigh_back.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "ksyusha_sleigh_drive",
+   "path": "img/characters/ksyusha_sleigh_drive.png",
    "kind": "image",
    "levels": [
     "SQUARE"

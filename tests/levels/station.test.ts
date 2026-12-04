@@ -55,26 +55,27 @@ test('шпиц сам находит хот-дог при первом выхо�
   expect(h.log.filter(line => line === 'anim:station_spitz_hotdog')).toHaveLength(1);
 });
 
-test('первая посадка запускает переполох и ведёт в ресторан, повторная пропускает катсцену', async () => {
+test('первая посадка ведёт к Брюзгину в купе, доску представляют при первом визите в ресторан', async () => {
   const h = harness(STATION);
   await h.enter('corridor');
   expect(h.log).toEqual([
-    'say:samovarova:express_intro.shout',
-    'anim:express_run_to_dining',
-    'goto:STATION:dining',
+    'anim:express_corridor_alarm',
+    'goto:STATION:compartment',
   ]);
-  expect(h.screen).toBe('dining');
+  expect(h.screen).toBe('compartment');
   expect(h.state.hasFlag('EXPRESS_ENTERED')).toBe(false);
 
   await h.enter();
-  expect(h.log.slice(-2)).toEqual(['anim:express_dining_intro', 'checkpoint']);
+  expect(h.log.slice(-2)).toEqual(['anim:express_compartment_intro', 'checkpoint']);
   expect(h.state.hasFlag('EXPRESS_ENTERED')).toBe(true);
 
   h.log.length = 0;
   await h.enter('corridor');
   await h.click('to_dining');
   await h.enter();
-  expect(h.log).toEqual(['goto:STATION:dining']);
+  expect(h.log).toEqual(['goto:STATION:dining', 'dialog:express_dining_briefing', 'checkpoint']);
+  await h.enter();
+  expect(h.log.filter(line => line === 'dialog:express_dining_briefing')).toHaveLength(1);
 });
 
 test('кетчуп — только когда есть хот-дог', async () => {
@@ -86,12 +87,10 @@ test('кетчуп — только когда есть хот-дог', async ()
   expect(h.state.hasClue('CLUE_KETCHUP')).toBe(true);
 });
 
-test('лупа на Брюзгине: сначала снежинка, потом беруши, потом ничего', async () => {
+test('лупа на Брюзгине находит обе улики при одном внимательном осмотре', async () => {
   const h = harness(STATION); await h.enter('compartment');
   await h.use('bryuzgin', 'ITEM_LOUPE');
   expect(h.state.hasClue('CLUE_SNOWFLAKE')).toBe(true);
-  expect(h.state.hasClue('CLUE_EARPLUGS')).toBe(false);
-  await h.use('bryuzgin', 'ITEM_LOUPE');
   expect(h.state.hasClue('CLUE_EARPLUGS')).toBe(true);
   await h.use('bryuzgin', 'ITEM_LOUPE');
   expect(h.log).toContain('say:ksyusha:express.loupe.nothing');
@@ -120,6 +119,8 @@ test('верный вердикт: подарки, оттаявший Брюзг
   const h = harness(STATION); await h.enter('dining');
   h.state.addItem('ITEM_COCOA');
   await h.click('board');
+  expect(h.screen).toBe('compartment');
+  await h.enter();
   expect(h.log).toContain('puzzle:P-VERDICT');
   for (const d of ['express_verdict', 'express_gifts', 'express_thaw', 'express_fifa_sorry']) expect(h.log).toContain(`dialog:${d}`);
   expect(h.state.hasFlag('EXPRESS_SOLVED')).toBe(true);
@@ -130,6 +131,21 @@ test('верный вердикт: подарки, оттаявший Брюзг
   h.setScreen('dining');
   await h.click('board');
   expect(h.log.filter(l => l === 'puzzle:P-VERDICT')).toHaveLength(1);
+});
+
+test('сохранение после вердикта продолжает финал в купе и без термоса', async () => {
+  const h = harness(STATION);
+  h.state.setFlag('EXPRESS_VERDICT');
+  await h.enter('compartment');
+  expect(h.log).toContain('say:ksyusha:express.gifts.tea');
+  expect(h.log).toContain('anim:express_fifa_apology');
+  expect(h.state.hasFlag('EXPRESS_SOLVED')).toBe(true);
+  expect(h.state.itemCount('ITEM_STAR')).toBe(1);
+  await h.enter();
+  expect(h.state.itemCount('ITEM_STAR')).toBe(1);
+  expect(h.state.hasFlag('EXPRESS_GUESTS_LEFT')).toBe(false);
+  await h.click('to_corridor');
+  expect(h.state.hasFlag('EXPRESS_GUESTS_LEFT')).toBe(true);
 });
 
 test('неверный вердикт не продвигает сюжет', async () => {

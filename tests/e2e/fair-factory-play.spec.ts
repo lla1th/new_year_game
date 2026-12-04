@@ -17,8 +17,22 @@ function panorama(game: Game, k: number) {
     const reach = async (wx: number) => {
         for (let i = 0; i < 12; i++) {
             const sx = wx - (await scroll());
-            if (sx >= 70 && sx <= 1850) return sx;
-            await game.act(() => game.click(sx > 1850 ? 1840 : 80, 960));   // идём к краю экрана — камера уезжает
+            if (sx >= 12 && sx <= 1908) return sx;
+            const edge = sx > 1850 ? 1840 : 80;
+            const floorY = await game.p.evaluate(x => {
+                type Point = { x: number; y: number };
+                const scene = (window as unknown as { __levelScene: {
+                    cameras: { main: { scrollX: number } };
+                    spitzAt(p: Point): boolean;
+                    hotspotAt(p: Point): unknown;
+                    nav: { isWalkable(p: Point): boolean };
+                } }).__levelScene;
+                return [960, 925, 895, 995, 1030].find(y => {
+                    const p = { x: x + scene.cameras.main.scrollX, y };
+                    return scene.nav.isWalkable(p) && !scene.hotspotAt(p) && !scene.spitzAt(p);
+                }) ?? 960;
+            }, edge);
+            await game.act(() => game.click(edge, floorY));
         }
         throw new Error(`cannot bring world x=${wx} on screen`);
     };
@@ -116,6 +130,9 @@ test('ярмарка и фабрика руками: лампочки, пров�
     expect(st?.flags).toContain('FACTORY_DONE');
 
     await fh.click(...hc('factory_hall', 'to_square'));
+    await game.waitLevel('SQUARE', 'sleigh');
+    expect((await game.state())?.flags).toContain('FACTORY_PRYANYA_RODE');
+    await game.act(() => game.click(...hc('square_sleigh', 'to_square')));
     await game.waitLevel('SQUARE', 'square');
     await fh.click(...hc('square', 'to_station'));
     await game.waitLevel('STATION');

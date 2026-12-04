@@ -18,11 +18,15 @@ const spec: MapSpec = {
     { id: 'stain', shape: rect(1031, 650, 54, 65), approach: { x: 960, y: 980 }, facing: 'ur', cursor: 'eye', hiddenIf: 'EXPRESS_BRYUZGIN_THAWED' },
     { id: 'boots', shape: rect(620, 747, 200, 153), approach: { x: 740, y: 985 }, facing: 'ul', cursor: 'eye' },
     { id: 'to_corridor', shape: rect(250, 380, 240, 520), approach: { x: 426, y: 915 }, facing: 'ul', cursor: 'exit' },
+    { id: 'samovarova_guest', shape: rect(795, 670, 145, 242), approach: { x: 784, y: 984 }, facing: 'ur', cursor: 'talk', enabledIf: 'EXPRESS_SOLVED', hiddenIf: 'EXPRESS_GUESTS_LEFT' },
+    { id: 'fifa_guest', shape: rect(1105, 725, 155, 227), approach: { x: 1200, y: 993 }, facing: 'ul', cursor: 'talk', enabledIf: 'EXPRESS_SOLVED', hiddenIf: 'EXPRESS_GUESTS_LEFT' },
   ],
-  points: { spawn: { x: 500, y: 995 }, spitz_spawn: { x: 400, y: 1020 } },
+  points: { spawn: { x: 500, y: 995 }, spitz_spawn: { x: 400, y: 1020 }, gifts_lookout: { x: 740, y: 985 } },
   sprites: [
     { name: 'bryuzgin', anim: 'bryuzgin_gifts_sit', ambient: 'ambient.bryuzgin_gifts_sit', texture: 'bryuzgin_body', pos: { x: 1015, y: 899 }, depthY: 899, frozenUntil: 'EXPRESS_BRYUZGIN_THAWED', hideIf: 'EXPRESS_BRYUZGIN_THAWED' },
     { name: 'bryuzgin_thawed', anim: 'bryuzgin_gifts_sit', ambient: 'ambient.bryuzgin_gifts_sit', speaker: 'bryuzgin', texture: 'bryuzgin_body_gifts', pos: { x: 1482, y: 890 }, depthY: 890, showIf: 'EXPRESS_BRYUZGIN_THAWED' },
+    { name: 'samovarova_guest', anim: 'samovarova_pour', ambient: 'ambient.samovarova_guest', speaker: 'samovarova', texture: 'samovarova_body', pos: { x: 872, y: 919 }, depthY: 919, scale: 0.84, showIf: 'EXPRESS_VERDICT', hideIf: 'EXPRESS_GUESTS_LEFT' },
+    { name: 'fifa_guest', anim: 'fifa_sit', ambient: 'ambient.fifa_guest', speaker: 'fifa', texture: 'fifa_body', pos: { x: 1215, y: 948 }, depthY: 948, scale: 0.9, showIf: 'EXPRESS_VERDICT', hideIf: 'EXPRESS_GUESTS_LEFT' },
   ],
 };
 export default { file: 'train_compartment', spec };

@@ -55,7 +55,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 10,
+          "id": 13,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -84,7 +84,7 @@
           ]
         },
         {
-          "id": 11,
+          "id": 14,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -113,7 +113,7 @@
           ]
         },
         {
-          "id": 12,
+          "id": 15,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -212,11 +212,72 @@
               "name": "facing",
               "value": "ul",
               "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "FACTORY_MARM_COCOA",
+              "type": "string"
             }
           ]
         },
         {
           "id": 2,
+          "name": "marmeladych_chew",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1127,
+          "y": 450,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 151,
+              "y": 0
+            },
+            {
+              "x": 151,
+              "y": 287
+            },
+            {
+              "x": 0,
+              "y": 287
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1180,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 875,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "FACTORY_MARM_COCOA",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 3,
           "name": "konditer",
           "type": "",
           "rotation": 0,
@@ -263,11 +324,72 @@
               "name": "facing",
               "value": "ul",
               "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "FACTORY_RECONCILED",
+              "type": "string"
             }
           ]
         },
         {
-          "id": 3,
+          "id": 4,
+          "name": "konditer_calm",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 914,
+          "y": 530,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 168,
+              "y": 0
+            },
+            {
+              "x": 168,
+              "y": 327
+            },
+            {
+              "x": 0,
+              "y": 327
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1030,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 940,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "FACTORY_RECONCILED",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 5,
           "name": "lekha",
           "type": "",
           "rotation": 0,
@@ -318,7 +440,7 @@
           ]
         },
         {
-          "id": 4,
+          "id": 6,
           "name": "pryanya",
           "type": "",
           "rotation": 0,
@@ -365,11 +487,77 @@
               "name": "facing",
               "value": "ur",
               "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "FACTORY_RECONCILED",
+              "type": "string"
             }
           ]
         },
         {
-          "id": 5,
+          "id": 7,
+          "name": "pryanya_ready",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 2230,
+          "y": 510,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 170,
+              "y": 0
+            },
+            {
+              "x": 170,
+              "y": 303
+            },
+            {
+              "x": 0,
+              "y": 303
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 2240,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 900,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "FACTORY_RECONCILED",
+              "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "FACTORY_PRYANYA_RODE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 8,
           "name": "ovens",
           "type": "",
           "rotation": 0,
@@ -420,7 +608,7 @@
           ]
         },
         {
-          "id": 6,
+          "id": 9,
           "name": "vat",
           "type": "",
           "rotation": 0,
@@ -471,7 +659,7 @@
           ]
         },
         {
-          "id": 7,
+          "id": 10,
           "name": "conveyor",
           "type": "",
           "rotation": 0,
@@ -522,7 +710,7 @@
           ]
         },
         {
-          "id": 8,
+          "id": 11,
           "name": "to_storage",
           "type": "",
           "rotation": 0,
@@ -573,7 +761,7 @@
           ]
         },
         {
-          "id": 9,
+          "id": 12,
           "name": "to_square",
           "type": "",
           "rotation": 0,
@@ -636,7 +824,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 13,
+          "id": 16,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -648,7 +836,7 @@
           "height": 0
         },
         {
-          "id": 14,
+          "id": 17,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -660,7 +848,7 @@
           "height": 0
         },
         {
-          "id": 15,
+          "id": 18,
           "name": "spawn_from_storage",
           "type": "",
           "rotation": 0,
@@ -672,7 +860,7 @@
           "height": 0
         },
         {
-          "id": 16,
+          "id": 19,
           "name": "spitz_from_storage",
           "type": "",
           "rotation": 0,
@@ -684,7 +872,7 @@
           "height": 0
         },
         {
-          "id": 17,
+          "id": 20,
           "name": "konditer_oven",
           "type": "",
           "rotation": 0,
@@ -696,7 +884,7 @@
           "height": 0
         },
         {
-          "id": 18,
+          "id": 21,
           "name": "konditer_desk",
           "type": "",
           "rotation": 0,
@@ -720,7 +908,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 19,
+          "id": 22,
           "name": "marmeladych",
           "type": "",
           "rotation": 0,
@@ -742,6 +930,11 @@
               "type": "string"
             },
             {
+              "name": "hideIf",
+              "value": "FACTORY_MARM_COCOA",
+              "type": "string"
+            },
+            {
               "name": "anim",
               "value": "marmeladych_hide",
               "type": "string"
@@ -754,7 +947,51 @@
           ]
         },
         {
-          "id": 20,
+          "id": 23,
+          "name": "marmeladych_chew",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1214,
+          "y": 720,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 645,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "marmeladych_body",
+              "type": "string"
+            },
+            {
+              "name": "showIf",
+              "value": "FACTORY_MARM_COCOA",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "marmeladych_chew",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "marmeladych",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.marmeladych_chew",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 24,
           "name": "konditer",
           "type": "",
           "rotation": 0,
@@ -776,6 +1013,11 @@
               "type": "string"
             },
             {
+              "name": "hideIf",
+              "value": "FACTORY_RECONCILED",
+              "type": "string"
+            },
+            {
               "name": "anim",
               "value": "konditer_papers",
               "type": "string"
@@ -793,7 +1035,51 @@
           ]
         },
         {
-          "id": 21,
+          "id": 25,
+          "name": "konditer_calm",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 997,
+          "y": 853,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 853,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "konditer_body",
+              "type": "string"
+            },
+            {
+              "name": "showIf",
+              "value": "FACTORY_RECONCILED",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "konditer_calm",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "konditer",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.konditer_calm",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 26,
           "name": "lekha",
           "type": "",
           "rotation": 0,
@@ -827,7 +1113,7 @@
           ]
         },
         {
-          "id": 22,
+          "id": 27,
           "name": "pryanya",
           "type": "",
           "rotation": 0,
@@ -876,25 +1162,25 @@
           ]
         },
         {
-          "id": 23,
-          "name": "pryanya_happy",
+          "id": 28,
+          "name": "pryanya_ready",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 2332,
-          "y": 936,
+          "x": 2310,
+          "y": 800,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 936,
+              "value": 800,
               "type": "int"
             },
             {
               "name": "texture",
-              "value": "pryanya_body_happy",
+              "value": "pryanya_ready_idle",
               "type": "string"
             },
             {
@@ -908,8 +1194,13 @@
               "type": "string"
             },
             {
+              "name": "hideIf",
+              "value": "FACTORY_PRYANYA_RODE",
+              "type": "string"
+            },
+            {
               "name": "anim",
-              "value": "pryanya_sleigh",
+              "value": "pryanya_ready",
               "type": "string"
             },
             {
@@ -918,13 +1209,8 @@
               "type": "string"
             },
             {
-              "name": "canTurn",
-              "value": true,
-              "type": "bool"
-            },
-            {
               "name": "ambient",
-              "value": "ambient.pryanya_sleigh",
+              "value": "ambient.pryanya_ready",
               "type": "string"
             }
           ]
@@ -933,5 +1219,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 24
+  "nextobjectid": 29
 }

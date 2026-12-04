@@ -65,7 +65,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 9,
+          "id": 10,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -94,7 +94,7 @@
           ]
         },
         {
-          "id": 10,
+          "id": 11,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -135,7 +135,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 11,
+          "id": 12,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -164,7 +164,7 @@
           ]
         },
         {
-          "id": 12,
+          "id": 13,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -456,11 +456,72 @@
               "name": "facing",
               "value": "ur",
               "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "FAIR_BLESK_HUNG",
+              "type": "string"
             }
           ]
         },
         {
           "id": 6,
+          "name": "blesk_hung",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1520,
+          "y": 550,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 142,
+              "y": 0
+            },
+            {
+              "x": 142,
+              "y": 179
+            },
+            {
+              "x": 0,
+              "y": 179
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1540,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 900,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "FAIR_BLESK_HUNG",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 7,
           "name": "carousel",
           "type": "",
           "rotation": 0,
@@ -511,7 +572,7 @@
           ]
         },
         {
-          "id": 7,
+          "id": 8,
           "name": "to_square",
           "type": "",
           "rotation": 0,
@@ -562,7 +623,7 @@
           ]
         },
         {
-          "id": 8,
+          "id": 9,
           "name": "to_backyard",
           "type": "",
           "rotation": 0,
@@ -625,7 +686,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 13,
+          "id": 14,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -637,7 +698,7 @@
           "height": 0
         },
         {
-          "id": 14,
+          "id": 15,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -649,7 +710,7 @@
           "height": 0
         },
         {
-          "id": 15,
+          "id": 16,
           "name": "spawn_from_backyard",
           "type": "",
           "rotation": 0,
@@ -661,7 +722,7 @@
           "height": 0
         },
         {
-          "id": 16,
+          "id": 17,
           "name": "spitz_from_backyard",
           "type": "",
           "rotation": 0,
@@ -685,7 +746,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 17,
+          "id": 18,
           "name": "nika",
           "type": "",
           "rotation": 0,
@@ -724,7 +785,7 @@
           ]
         },
         {
-          "id": 18,
+          "id": 19,
           "name": "vendor",
           "type": "",
           "rotation": 0,
@@ -768,7 +829,7 @@
           ]
         },
         {
-          "id": 19,
+          "id": 20,
           "name": "blesk",
           "type": "",
           "rotation": 0,
@@ -817,7 +878,7 @@
           ]
         },
         {
-          "id": 20,
+          "id": 21,
           "name": "blesk_hung",
           "type": "",
           "rotation": 0,
@@ -866,7 +927,7 @@
           ]
         },
         {
-          "id": 21,
+          "id": 22,
           "name": "guest1",
           "type": "",
           "rotation": 0,
@@ -900,7 +961,7 @@
           ]
         },
         {
-          "id": 22,
+          "id": 23,
           "name": "guest2",
           "type": "",
           "rotation": 0,
@@ -942,5 +1003,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 23
+  "nextobjectid": 24
 }

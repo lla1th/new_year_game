@@ -25,8 +25,8 @@ export class EvidenceScreen extends OverlayScreen {
         }
         cards.forEach((card, i) => {
             const col = i % 2, row = Math.floor(i / 2);
-            const b = s.add.text(-290 + col * 580, -240 + row * 110, t(`clue.${card}.title`), {
-                fontFamily: 'Georgia, serif', fontSize: '34px', color: '#3e2723', backgroundColor: '#f3e9d2', padding: { x: 18, y: 14 }, fixedWidth: 540, align: 'center',
+            const b = s.add.text(-282 + col * 564, -240 + row * 78, t(`clue.${card}.title`), {
+                fontFamily: 'Georgia, serif', fontSize: '30px', color: '#3e2723', backgroundColor: '#f3e9d2', padding: { x: 18, y: 11 }, fixedWidth: 532, align: 'center',
             }).setOrigin(0.5).setInteractive({ useHandCursor: true }).setName(`ask-card-${card}`);
             b.on('pointerdown', () => { void this.onCard(card); });
             container.add(b);
