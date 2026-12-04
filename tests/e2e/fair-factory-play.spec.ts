@@ -1,6 +1,52 @@
 import { test, expect, type Page } from '@playwright/test';
 import { expectNoErrors, hotspotCenter as hc, openGame, startNewGame, type Game } from './helpers';
 import { WIRES_LEVEL, solveWires } from '../../src/puzzles/logic/wires';
+import type { LevelScene } from '../../src/game/scenes/LevelScene';
+import { GameStateModel } from '../../src/state/GameStateModel';
+import { SAVE_KEY } from '../../src/state/SaveService';
+
+const snowAtShed = (page: Page) => page.evaluate(() => {
+    const scene = (window as unknown as { __levelScene: LevelScene }).__levelScene;
+    const snow = scene.getSprite('shed_snowdrift');
+    return {
+        drift: snow?.visible && snow.texture.key === 'prop_shed_snowdrift' && snow.width > 500,
+        generator: scene.getSprite('generator')?.visible,
+        shovel: scene.getSprite('shovel_in_drift')?.visible,
+        bulbs: scene.registryState().itemCount('ITEM_BULB'),
+    };
+});
+
+test('сугроб закрывает генератор и остаётся раскопанным после загрузки', async ({ page }) => {
+    const state = new GameStateModel();
+    state.levelId = 'FAIR';
+    state.screenId = 'backyard';
+    state.addItem('ITEM_SHOVEL');
+    state.addItem('ITEM_BULB');
+    await page.addInitScript(({ key, save }) => {
+        if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(save));
+    }, { key: SAVE_KEY, save: state.toSaveData() });
+    const game = await openGame(page);
+    await page.locator('[data-test=menu-continue]').click();
+    await game.waitLevel('FAIR', 'backyard');
+    expect(await snowAtShed(page)).toEqual({ drift: true, generator: false, shovel: false, bulbs: 1 });
+
+    await game.drag(await game.slot('ITEM_SHOVEL'), ...hc('fair_backyard', 'shed'));
+    await page.waitForFunction(() => {
+        const scene = (window as unknown as { __levelScene: LevelScene }).__levelScene;
+        const snow = scene.getSprite('shed_snowdrift');
+        return snow?.visible && snow.scaleY < 0.9 && scene.getSprite('generator')?.visible;
+    }, null, { timeout: 20_000 });
+    await game.settle();
+    const cleared = { drift: false, generator: true, shovel: true, bulbs: 2 };
+    expect(await snowAtShed(page)).toEqual(cleared);
+    expect(await game.inv()).not.toContain('ITEM_SHOVEL');
+
+    await page.reload();
+    await page.locator('[data-test=menu-continue]').click();
+    await game.waitLevel('FAIR', 'backyard');
+    expect(await snowAtShed(page)).toEqual(cleared);
+    expectNoErrors(game.errors);
+});
 
 /** Игровые координаты (1920×1080) → экран. */
 async function toScreen(p: Page, x: number, y: number) {

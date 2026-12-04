@@ -45,10 +45,10 @@ const spec: MapSpec = {
   blockers: [[{ x: 130, y: 800 }, { x: 240, y: 800 }, { x: 250, y: 925 }, { x: 145, y: 970 }]],
   hotspots: [
     { id: 'shed', shape: [
-      { x: 170, y: 720 }, { x: 218, y: 649 }, { x: 286, y: 579 }, { x: 340, y: 531 }, { x: 535, y: 530 },
-      { x: 559, y: 569 }, { x: 638, y: 600 }, { x: 700, y: 694 }, { x: 720, y: 776 }, { x: 160, y: 776 },
-    ], approach: { x: 420, y: 880 }, facing: 'ul', cursor: 'hand', hiddenIf: 'FAIR_SHED_DUG' },
-    { id: 'generator', shape: rect(300, 540, 280, 190), approach: { x: 460, y: 890 }, facing: 'ul', cursor: 'gear', enabledIf: 'FAIR_SHED_DUG' },
+      { x: 140, y: 773 }, { x: 217, y: 694 }, { x: 299, y: 545 }, { x: 370, y: 504 },
+      { x: 470, y: 552 }, { x: 531, y: 629 }, { x: 643, y: 698 }, { x: 718, y: 775 }, { x: 450, y: 788 },
+    ], approach: { x: 500, y: 848 }, facing: 'ul', cursor: 'hand', hiddenIf: 'FAIR_SHED_DUG' },
+    { id: 'generator', shape: rect(300, 490, 280, 240), approach: { x: 460, y: 890 }, facing: 'ul', cursor: 'gear', enabledIf: 'FAIR_SHED_DUG' },
     { id: 'lever', shape: rect(570, 470, 100, 130), approach: { x: 660, y: 890 }, facing: 'ul', cursor: 'eye', enabledIf: 'FAIR_SHED_DUG' },
     { id: 'chest', shape: rect(890, 540, 260, 190), approach: { x: 1020, y: 890 }, facing: 'ur', cursor: 'hand' },
     { id: 'hook', shape: rect(970, 430, 100, 100), approach: { x: 1020, y: 890 }, facing: 'ur', cursor: 'hand' },
@@ -57,11 +57,11 @@ const spec: MapSpec = {
   ],
   points: { spawn: { x: 1600, y: 920 }, spitz_spawn: { x: 1660, y: 960 } },
   sprites: [
-    // Сугроб закрывает вход в сарай, пока его не раскопают лопатой (FAIR_SHED_DUG).
-    // depthY меньше, чем у лампочки (755), чтобы лампочка торчала поверх сугроба.
-    { name: 'shed_snowdrift', texture: 'prop_shed_snowdrift', pos: { x: 440, y: 780 }, depthY: 750, hideIf: 'FAIR_SHED_DUG' },
-    // Лампочка в сугробе
+    // Лампочка под снегом становится видна во время расчистки.
     { name: 'drift_bulb', texture: 'ITEM_BULB', pos: { x: 445, y: 755 }, scale: 0.45, hideIf: 'FAIR_DRIFT_BULB' },
+    { name: 'shed_snowdrift', texture: 'prop_shed_snowdrift', pos: { x: 427, y: 788 }, hideIf: 'FAIR_SHED_DUG' },
+    { name: 'shed_snow_left', texture: 'prop_shed_snowdrift', pos: { x: 253, y: 795 }, scale: 0.21, showIf: 'FAIR_SHED_DUG' },
+    { name: 'shed_snow_right', texture: 'prop_shed_snowdrift', pos: { x: 623, y: 783 }, scale: 0.19, flip: true, showIf: 'FAIR_SHED_DUG' },
     // Крюк на стене
     { name: 'wall_hook', texture: 'ITEM_HOOK', pos: { x: 1020, y: 530 }, scale: 0.78, hideIf: 'FAIR_HOOK_TAKEN', hideIfItem: 'ITEM_HOOK' },
     // Генератор
@@ -70,7 +70,7 @@ const spec: MapSpec = {
     // Рубильник (опущен)
     { name: 'lever', texture: 'prop_lever_down', pos: { x: 618, y: 568 }, scale: 0.49, showIf: 'FAIR_SHED_DUG', hideIf: 'FAIR_LIT' },
     // Лопата в сугробе
-    { name: 'shovel_in_drift', texture: 'prop_shovel_in_drift', pos: { x: 300, y: 900 }, showIf: 'FAIR_SHED_DUG' },
+    { name: 'shovel_in_drift', texture: 'prop_shovel_in_drift', pos: { x: 270, y: 792 }, depthY: 796, scale: 0.43, showIf: 'FAIR_SHED_DUG' },
     // Рубильник (поднят)
     { name: 'lever_up', texture: 'prop_lever_up', pos: { x: 618, y: 568 }, scale: 0.49, showIf: 'FAIR_LIT' },
   ],

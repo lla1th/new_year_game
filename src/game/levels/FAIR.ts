@@ -40,10 +40,14 @@ export const FAIR: LevelScript = {
                 {
                     hotspot: 'shed', unless: 'FAIR_SHED_DUG',
                     onUse: [{ say: 'ksyusha', key: 'fair.shed.blocked' }],
-                    onItem: { ITEM_SHOVEL: [{ removeItem: 'ITEM_SHOVEL' }, { sfx: 'sfx_step_snow' }, { setFlag: 'FAIR_SHED_DUG' }, { setFlag: 'FAIR_DRIFT_BULB' }, { giveItem: 'ITEM_BULB' }, { say: 'ksyusha', key: 'fair.shed.dug' }] },
+                    onItem: {
+                        ITEM_SHOVEL: [
+                            { anim: 'fair_dig_shed' }, { removeItem: 'ITEM_SHOVEL' }, { setFlag: 'FAIR_SHED_DUG' },
+                            { setFlag: 'FAIR_DRIFT_BULB' }, { giveItem: 'ITEM_BULB' }, { checkpoint: true },
+                            { say: 'ksyusha', key: 'fair.shed.dug' },
+                        ],
+                    },
                 },
-                { hotspot: 'shed', onInspect: [{ say: 'ksyusha', key: 'fair.shed.open' }] },
-                { hotspot: 'generator', unless: 'FAIR_SHED_DUG', onInspect: [{ say: 'ksyusha', key: 'fair.shed.blocked' }], onUse: [{ say: 'ksyusha', key: 'fair.shed.blocked' }] },
                 { hotspot: 'generator', when: 'FAIR_LIT', onUse: [{ say: 'ksyusha', key: 'fair.generator.done' }] },
                 {
                     hotspot: 'generator', when: 'FAIR_BULBS_IN',

@@ -200,8 +200,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 170,
-          "y": 720,
+          "x": 140,
+          "y": 773,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -210,51 +210,47 @@
               "y": 0
             },
             {
-              "x": 48,
-              "y": -71
+              "x": 77,
+              "y": -79
             },
             {
-              "x": 116,
-              "y": -141
+              "x": 159,
+              "y": -228
             },
             {
-              "x": 170,
-              "y": -189
+              "x": 230,
+              "y": -269
             },
             {
-              "x": 365,
-              "y": -190
+              "x": 330,
+              "y": -221
             },
             {
-              "x": 389,
-              "y": -151
+              "x": 391,
+              "y": -144
             },
             {
-              "x": 468,
-              "y": -120
+              "x": 503,
+              "y": -75
             },
             {
-              "x": 530,
-              "y": -26
+              "x": 578,
+              "y": 2
             },
             {
-              "x": 550,
-              "y": 56
-            },
-            {
-              "x": -10,
-              "y": 56
+              "x": 310,
+              "y": 15
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 420,
+              "value": 500,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 880,
+              "value": 848,
               "type": "int"
             },
             {
@@ -281,7 +277,7 @@
           "rotation": 0,
           "visible": true,
           "x": 300,
-          "y": 540,
+          "y": 490,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -295,11 +291,11 @@
             },
             {
               "x": 280,
-              "y": 190
+              "y": 240
             },
             {
               "x": 0,
-              "y": 190
+              "y": 240
             }
           ],
           "properties": [
@@ -640,35 +636,6 @@
       "objects": [
         {
           "id": 14,
-          "name": "shed_snowdrift",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 440,
-          "y": 780,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 750,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "prop_shed_snowdrift",
-              "type": "string"
-            },
-            {
-              "name": "hideIf",
-              "value": "FAIR_SHED_DUG",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 15,
           "name": "drift_bulb",
           "type": "",
           "rotation": 0,
@@ -702,7 +669,109 @@
           ]
         },
         {
+          "id": 15,
+          "name": "shed_snowdrift",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 427,
+          "y": 788,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 788,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_shed_snowdrift",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "FAIR_SHED_DUG",
+              "type": "string"
+            }
+          ]
+        },
+        {
           "id": 16,
+          "name": "shed_snow_left",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 253,
+          "y": 795,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 795,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_shed_snowdrift",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.21
+            },
+            {
+              "name": "showIf",
+              "value": "FAIR_SHED_DUG",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "shed_snow_right",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 623,
+          "y": 783,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 783,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_shed_snowdrift",
+              "type": "string"
+            },
+            {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.19
+            },
+            {
+              "name": "showIf",
+              "value": "FAIR_SHED_DUG",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 18,
           "name": "wall_hook",
           "type": "",
           "rotation": 0,
@@ -741,7 +810,7 @@
           ]
         },
         {
-          "id": 17,
+          "id": 19,
           "name": "generator",
           "type": "",
           "rotation": 0,
@@ -775,7 +844,7 @@
           ]
         },
         {
-          "id": 18,
+          "id": 20,
           "name": "lever",
           "type": "",
           "rotation": 0,
@@ -814,26 +883,31 @@
           ]
         },
         {
-          "id": 19,
+          "id": 21,
           "name": "shovel_in_drift",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 300,
-          "y": 900,
+          "x": 270,
+          "y": 792,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 900,
+              "value": 796,
               "type": "int"
             },
             {
               "name": "texture",
               "value": "prop_shovel_in_drift",
               "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.43
             },
             {
               "name": "showIf",
@@ -843,7 +917,7 @@
           ]
         },
         {
-          "id": 20,
+          "id": 22,
           "name": "lever_up",
           "type": "",
           "rotation": 0,
@@ -880,5 +954,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 21
+  "nextobjectid": 23
 }
