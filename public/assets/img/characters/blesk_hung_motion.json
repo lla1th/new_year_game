@@ -1,0 +1,28 @@
+{
+  "frames": {
+    "0": {"frame": {"x": 2, "y": 2, "w": 185, "h": 225}, "trimmed": true, "spriteSourceSize": {"x": 92, "y": 48, "w": 185, "h": 225}, "sourceSize": {"w": 384, "h": 384}},
+    "1": {"frame": {"x": 191, "y": 2, "w": 185, "h": 225}, "trimmed": true, "spriteSourceSize": {"x": 92, "y": 48, "w": 185, "h": 225}, "sourceSize": {"w": 384, "h": 384}},
+    "2": {"frame": {"x": 380, "y": 2, "w": 185, "h": 225}, "trimmed": true, "spriteSourceSize": {"x": 92, "y": 48, "w": 185, "h": 225}, "sourceSize": {"w": 384, "h": 384}},
+    "3": {"frame": {"x": 569, "y": 2, "w": 185, "h": 225}, "trimmed": true, "spriteSourceSize": {"x": 92, "y": 48, "w": 185, "h": 225}, "sourceSize": {"w": 384, "h": 384}},
+    "4": {"frame": {"x": 758, "y": 2, "w": 185, "h": 225}, "trimmed": true, "spriteSourceSize": {"x": 92, "y": 48, "w": 185, "h": 225}, "sourceSize": {"w": 384, "h": 384}},
+    "5": {"frame": {"x": 947, "y": 2, "w": 185, "h": 225}, "trimmed": true, "spriteSourceSize": {"x": 92, "y": 48, "w": 185, "h": 225}, "sourceSize": {"w": 384, "h": 384}},
+    "6": {"frame": {"x": 2, "y": 231, "w": 185, "h": 225}, "trimmed": true, "spriteSourceSize": {"x": 92, "y": 48, "w": 185, "h": 225}, "sourceSize": {"w": 384, "h": 384}},
+    "7": {"frame": {"x": 191, "y": 231, "w": 185, "h": 225}, "trimmed": true, "spriteSourceSize": {"x": 92, "y": 48, "w": 185, "h": 225}, "sourceSize": {"w": 384, "h": 384}},
+    "8": {"frame": {"x": 380, "y": 231, "w": 185, "h": 225}, "trimmed": true, "spriteSourceSize": {"x": 92, "y": 48, "w": 185, "h": 225}, "sourceSize": {"w": 384, "h": 384}},
+    "9": {"frame": {"x": 569, "y": 231, "w": 185, "h": 225}, "trimmed": true, "spriteSourceSize": {"x": 92, "y": 48, "w": 185, "h": 225}, "sourceSize": {"w": 384, "h": 384}},
+    "10": {"frame": {"x": 758, "y": 231, "w": 185, "h": 225}, "trimmed": true, "spriteSourceSize": {"x": 92, "y": 48, "w": 185, "h": 225}, "sourceSize": {"w": 384, "h": 384}},
+    "11": {"frame": {"x": 947, "y": 231, "w": 185, "h": 225}, "trimmed": true, "spriteSourceSize": {"x": 92, "y": 48, "w": 185, "h": 225}, "sourceSize": {"w": 384, "h": 384}},
+    "12": {"frame": {"x": 2, "y": 460, "w": 185, "h": 225}, "trimmed": true, "spriteSourceSize": {"x": 92, "y": 48, "w": 185, "h": 225}, "sourceSize": {"w": 384, "h": 384}},
+    "13": {"frame": {"x": 191, "y": 460, "w": 185, "h": 225}, "trimmed": true, "spriteSourceSize": {"x": 92, "y": 48, "w": 185, "h": 225}, "sourceSize": {"w": 384, "h": 384}},
+    "14": {"frame": {"x": 380, "y": 460, "w": 185, "h": 225}, "trimmed": true, "spriteSourceSize": {"x": 92, "y": 48, "w": 185, "h": 225}, "sourceSize": {"w": 384, "h": 384}},
+    "15": {"frame": {"x": 569, "y": 460, "w": 185, "h": 225}, "trimmed": true, "spriteSourceSize": {"x": 92, "y": 48, "w": 185, "h": 225}, "sourceSize": {"w": 384, "h": 384}},
+    "16": {"frame": {"x": 758, "y": 460, "w": 185, "h": 225}, "trimmed": true, "spriteSourceSize": {"x": 92, "y": 48, "w": 185, "h": 225}, "sourceSize": {"w": 384, "h": 384}},
+    "17": {"frame": {"x": 947, "y": 460, "w": 185, "h": 225}, "trimmed": true, "spriteSourceSize": {"x": 92, "y": 48, "w": 185, "h": 225}, "sourceSize": {"w": 384, "h": 384}},
+    "18": {"frame": {"x": 2, "y": 689, "w": 185, "h": 225}, "trimmed": true, "spriteSourceSize": {"x": 92, "y": 48, "w": 185, "h": 225}, "sourceSize": {"w": 384, "h": 384}},
+    "19": {"frame": {"x": 191, "y": 689, "w": 185, "h": 225}, "trimmed": true, "spriteSourceSize": {"x": 92, "y": 48, "w": 185, "h": 225}, "sourceSize": {"w": 384, "h": 384}},
+    "20": {"frame": {"x": 380, "y": 689, "w": 185, "h": 225}, "trimmed": true, "spriteSourceSize": {"x": 92, "y": 48, "w": 185, "h": 225}, "sourceSize": {"w": 384, "h": 384}},
+    "21": {"frame": {"x": 569, "y": 689, "w": 185, "h": 225}, "trimmed": true, "spriteSourceSize": {"x": 92, "y": 48, "w": 185, "h": 225}, "sourceSize": {"w": 384, "h": 384}},
+    "22": {"frame": {"x": 758, "y": 689, "w": 185, "h": 225}, "trimmed": true, "spriteSourceSize": {"x": 92, "y": 48, "w": 185, "h": 225}, "sourceSize": {"w": 384, "h": 384}},
+    "23": {"frame": {"x": 947, "y": 689, "w": 185, "h": 225}, "trimmed": true, "spriteSourceSize": {"x": 92, "y": 48, "w": 185, "h": 225}, "sourceSize": {"w": 384, "h": 384}}
+  }
+}

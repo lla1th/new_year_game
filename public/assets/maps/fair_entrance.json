@@ -807,11 +807,6 @@
               "type": "string"
             },
             {
-              "name": "flip",
-              "value": true,
-              "type": "bool"
-            },
-            {
               "name": "scale",
               "type": "float",
               "value": 0.66
@@ -820,11 +815,6 @@
               "name": "anim",
               "value": "fair_barker_polish",
               "type": "string"
-            },
-            {
-              "name": "canTurn",
-              "value": true,
-              "type": "bool"
             },
             {
               "name": "ambient",
@@ -869,11 +859,6 @@
               "name": "speaker",
               "value": "ball",
               "type": "string"
-            },
-            {
-              "name": "canTurn",
-              "value": true,
-              "type": "bool"
             },
             {
               "name": "ambient",

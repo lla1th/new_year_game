@@ -630,7 +630,7 @@ export class LevelScene extends Scene
                 if (hasThawedPose) showVisual(spr, thawed);
                 if (before === undefined) spr.setTint(this.lighting.tint);
                 else this.thaw(spr, () => {
-                    if (!hasThawedPose && spr.texture.key === npcAnimKey(def, 'frozen')) showVisual(spr, npcAnimKey(def, 'idle'));
+                    if (!hasThawedPose && spr.texture.key === npcAnimKey(def, 'frozen')) this.playNpcLoop(spr, npcAnimKey(def, 'idle'));
                 });
             }
         }
@@ -1371,6 +1371,25 @@ export class LevelScene extends Scene
         return this.talk(done => bus.on('say:done', done), () => bus.emit('say', { speaker, textKey: key, mood }));
     }
 
+    private playNpcLoop (sprite: GameObjects.Sprite, key: string): void
+    {
+        const current = sprite.anims.currentAnim;
+        const next = this.anims.get(key);
+        if (this.script?.levelId !== 'FAIR' || !next || (sprite.anims.isPlaying && current?.key === key)) {
+            showVisual(sprite, key);
+            return;
+        }
+
+        // Keep the outgoing drawing over the new pose while the fair character changes activity.
+        const previous = this.add.image(sprite.x, sprite.y, sprite.texture.key, sprite.frame.name)
+            .setOrigin(sprite.originX, sprite.originY).setScale(sprite.scaleX, sprite.scaleY)
+            .setFlip(sprite.flipX, sprite.flipY).setRotation(sprite.rotation)
+            .setTint(sprite.tintTopLeft).setDepth(sprite.depth);
+        const phase = sprite.anims.isPlaying ? sprite.anims.getProgress() : 0;
+        sprite.play({ key, startFrame: Math.round(phase * (next.frames.length - 1)) });
+        this.tweens.add({ targets: previous, alpha: 0, duration: 110, ease: 'Sine.easeOut', onComplete: () => previous.destroy() });
+    }
+
     private presentLine (line: GameEvents['dialog:line']): void
     {
         if (!this.ksyusha?.active || this.loading) return;
@@ -1386,8 +1405,8 @@ export class LevelScene extends Scene
             const idle = npcAnimKey(def, 'idle');
             if (!sprite?.visible || this.frozen.get(def.name) || !this.anims.exists(idle)) continue;
             const talk = npcAnimKey(def, 'talk');
-            if (speakingNames.has(def.name) && this.anims.exists(talk)) showVisual(sprite, talk);
-            else if (sprite.anims.currentAnim?.key === talk) showVisual(sprite, idle);
+            if (speakingNames.has(def.name) && this.anims.exists(talk)) this.playNpcLoop(sprite, talk);
+            else if (sprite.anims.currentAnim?.key === talk) this.playNpcLoop(sprite, idle);
         }
         for (const def of this.map.sprites) {
             const sprite = this.sprites.get(def.name);
