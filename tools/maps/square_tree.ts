@@ -1,8 +1,8 @@
 import { rect, type MapSpec } from '../mapSpec.ts';
 
 /**
- * Площадь: под ёлкой. Верхняя ступень стремянки (875, 651), верхушка ёлки (788, 260).
- * Света при установке звезды дотягивается с этой ступени до верхушки.
+ * Площадь: под ёлкой. Верхняя ступень стремянки (887, 651), верхушка ёлки (788, 260).
+ * Света замечает пропажу на нижней ступени. К верхушке поднимается Ксюша.
  */
 const spec: MapSpec = {
   levelId: 'SQUARE', background: 'bg_square_tree', pixelArt: false, footsteps: 'snow', music: 'mus_town',
@@ -16,7 +16,7 @@ const spec: MapSpec = {
     { id: 'tree', shape: [{ x: 773, y: 237 }, { x: 800, y: 237 }, { x: 1005, y: 698 },
       { x: 1055, y: 792 }, { x: 476, y: 792 }, { x: 520, y: 698 }],
       approach: { x: 723, y: 872 }, facing: 'ur', cursor: 'eye' },
-    { id: 'sveta', shape: rect(767, 290, 190, 506), approach: { x: 1028, y: 902 }, facing: 'ul', cursor: 'eye' },
+    { id: 'sveta', shape: rect(818, 400, 210, 387), approach: { x: 1028, y: 902 }, facing: 'ul', cursor: 'eye' },
     { id: 'sveta_tinsel', shape: rect(784, 647, 77, 62), approach: { x: 1028, y: 902 },
       facing: 'ul', cursor: 'eye', enabledIf: 'SVETA_THAWED' },
     { id: 'star_hair', shape: rect(789, 785, 93, 61), approach: { x: 1028, y: 902 }, facing: 'ul', cursor: 'eye' },
@@ -26,7 +26,12 @@ const spec: MapSpec = {
     // У нижнего края справа указатель выхода остаётся доступен при любом заполнении инвентаря.
     { id: 'to_square', shape: rect(1450, 1000, 430, 80), approach: { x: 1610, y: 1020 }, facing: 'dl', cursor: 'exit' },
   ],
-  points: { spawn: { x: 1350, y: 905 }, spitz_spawn: { x: 1430, y: 912 }, sveta_step: { x: 875, y: 651 } },
+  points: {
+    spawn: { x: 1350, y: 905 }, spitz_spawn: { x: 1430, y: 912 },
+    star_ladder_start: { x: 1008, y: 901 }, star_ladder_rung: { x: 913, y: 768 },
+    star_ladder_step: { x: 887, y: 651 }, star_crown: { x: 788, y: 260 },
+    star_ladder_clear: { x: 1255, y: 911 },
+  },
   sprites: [
     { name: 'square_guest_woman', texture: 'square_guest_woman', thawedTexture: 'square_guest_woman_happy',
       pos: { x: 430, y: 841 }, depthY: 841, scale: 0.94, frozenUntil: 'MIDNIGHT' },
@@ -40,12 +45,12 @@ const spec: MapSpec = {
     { name: 'stepladder', texture: 'prop_stepladder', pos: { x: 875, y: 865 }, depthY: 858, scale: 0.52, flip: true },
     { name: 'star_hair', texture: 'clue_star_hair', pos: { x: 831, y: 820 }, depthY: 859, scale: 0.38 },
     { name: 'sveta_tinsel', texture: 'clue_tinsel', pos: { x: 818, y: 710 }, depthY: 859, scale: 0.49, flip: true, showIf: 'SVETA_THAWED' },
-    // В замёрзшей позе подошвы на Y=504, у сидячей — на Y=389; обе опоры совпадают со ступенью.
+    // Нижняя перекладина под подошвами, край каменного бортика под сидячей позой.
     { name: 'sveta', texture: 'sveta_frozen', thawedTexture: 'sveta_frozen',
-      pos: { x: 875, y: 651 }, depthY: 860, scale: 1.16, frozenUntil: 'SVETA_THAWED',
-      hideIf: 'SQUARE_STAR_LIT', flip: true, ambient: 'ambient.sveta' },
+      pos: { x: 875, y: 785 }, depthY: 860, frozenUntil: 'SVETA_THAWED',
+      hideIf: 'SVETA_THAWED', flip: true },
     { name: 'sveta_thawed', anim: 'sveta_sit', speaker: 'sveta', texture: 'sveta_body',
-      pos: { x: 875, y: 784 }, depthY: 860, scale: 1.16, showIf: 'SQUARE_STAR_LIT', flip: true, ambient: 'ambient.sveta' },
+      pos: { x: 985, y: 810 }, depthY: 813, showIf: 'SVETA_THAWED', flip: true, ambient: 'ambient.sveta' },
   ],
 };
 export default { file: 'square_tree', spec };

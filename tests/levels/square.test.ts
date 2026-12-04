@@ -19,7 +19,7 @@ test('Света замёрзшая до SVETA_THAWED', () => {
   expect(isFrozen(sveta, f => f === 'SVETA_THAWED')).toBe(false);
 });
 
-test('звезда оттаивает Свету, зажигается на ёлке и открывает её рассказ', async () => {
+test('Ксюша вешает возвращённую звезду и узнаёт рассказ Светы', async () => {
   const map = parseTiledMap(readJson(SQUARE.screens.square.map));
   const star = map.sprites.find(s => s.name === 'tree_star')!;
   const h = harness(SQUARE);
@@ -35,12 +35,25 @@ test('звезда оттаивает Свету, зажигается на ёл
   expect(h.state.hasFlag('SVETA_THAWED')).toBe(true);
   expect(visible()).toBe(true);
   expect(h.state.clues).toContain('CLUE_SVETA');
-  expect(h.log.slice(-5)).toEqual([
-    'anim:sveta_star', 'say:sveta:square.sveta.story', 'say:sveta:square.sveta.ribbon',
-    'say:ksyusha:square.sveta.tower', 'checkpoint',
+  expect(h.log.slice(-9)).toEqual([
+    'say:ksyusha:square.star.returned', 'say:sveta:square.sveta.let_ksyusha',
+    'walkTo:star_ladder_start', 'cutscene:ksyusha_hang_star',
+    'walkTo:star_ladder_clear',
+    'say:sveta:square.sveta.story', 'say:sveta:square.sveta.ribbon', 'say:ksyusha:square.sveta.tower', 'checkpoint',
   ]);
   await h.click('sveta');
-  expect(h.log.filter(line => line === 'anim:sveta_star')).toHaveLength(1);
+  expect(h.log.filter(line => line === 'cutscene:ksyusha_hang_star')).toHaveLength(1);
+});
+
+test('Ксюша может применить звезду к ёлке после оттаивания Светы', async () => {
+  const h = harness(SQUARE);
+  await h.enter('tree');
+  h.state.setFlag('SVETA_THAWED');
+  h.state.addItem('ITEM_STAR');
+  await h.use('tree', 'ITEM_STAR');
+  expect(h.log).toContain('cutscene:ksyusha_hang_star');
+  expect(h.log).not.toContain('say:ksyusha:square.star.returned');
+  expect(h.state.hasFlag('SQUARE_STAR_LIT')).toBe(true);
 });
 
 test('пробка берётся один раз', async () => {

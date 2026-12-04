@@ -288,8 +288,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 767,
-          "y": 290,
+          "x": 818,
+          "y": 400,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -298,16 +298,16 @@
               "y": 0
             },
             {
-              "x": 190,
+              "x": 210,
               "y": 0
             },
             {
-              "x": 190,
-              "y": 506
+              "x": 210,
+              "y": 387
             },
             {
               "x": 0,
-              "y": 506
+              "y": 387
             }
           ],
           "properties": [
@@ -682,13 +682,61 @@
         },
         {
           "id": 16,
-          "name": "sveta_step",
+          "name": "star_ladder_start",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 875,
+          "x": 1008,
+          "y": 901,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 17,
+          "name": "star_ladder_rung",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 913,
+          "y": 768,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 18,
+          "name": "star_ladder_step",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 887,
           "y": 651,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 19,
+          "name": "star_crown",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 788,
+          "y": 260,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 20,
+          "name": "star_ladder_clear",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1255,
+          "y": 911,
           "width": 0,
           "height": 0
         }
@@ -705,7 +753,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 17,
+          "id": 21,
           "name": "square_guest_woman",
           "type": "",
           "rotation": 0,
@@ -744,7 +792,7 @@
           ]
         },
         {
-          "id": 18,
+          "id": 22,
           "name": "square_guest_boy",
           "type": "",
           "rotation": 0,
@@ -783,7 +831,7 @@
           ]
         },
         {
-          "id": 19,
+          "id": 23,
           "name": "square_guest_man",
           "type": "",
           "rotation": 0,
@@ -827,7 +875,7 @@
           ]
         },
         {
-          "id": 20,
+          "id": 24,
           "name": "tree_star",
           "type": "",
           "rotation": 0,
@@ -861,7 +909,7 @@
           ]
         },
         {
-          "id": 21,
+          "id": 25,
           "name": "stepladder",
           "type": "",
           "rotation": 0,
@@ -895,7 +943,7 @@
           ]
         },
         {
-          "id": 22,
+          "id": 26,
           "name": "star_hair",
           "type": "",
           "rotation": 0,
@@ -924,7 +972,7 @@
           ]
         },
         {
-          "id": 23,
+          "id": 27,
           "name": "sveta_tinsel",
           "type": "",
           "rotation": 0,
@@ -963,14 +1011,14 @@
           ]
         },
         {
-          "id": 24,
+          "id": 28,
           "name": "sveta",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
           "x": 875,
-          "y": 651,
+          "y": 785,
           "width": 0,
           "height": 0,
           "properties": [
@@ -1000,37 +1048,27 @@
               "type": "bool"
             },
             {
-              "name": "scale",
-              "type": "float",
-              "value": 1.16
-            },
-            {
               "name": "hideIf",
-              "value": "SQUARE_STAR_LIT",
-              "type": "string"
-            },
-            {
-              "name": "ambient",
-              "value": "ambient.sveta",
+              "value": "SVETA_THAWED",
               "type": "string"
             }
           ]
         },
         {
-          "id": 25,
+          "id": 29,
           "name": "sveta_thawed",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 875,
-          "y": 784,
+          "x": 985,
+          "y": 810,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 860,
+              "value": 813,
               "type": "int"
             },
             {
@@ -1044,13 +1082,8 @@
               "type": "bool"
             },
             {
-              "name": "scale",
-              "type": "float",
-              "value": 1.16
-            },
-            {
               "name": "showIf",
-              "value": "SQUARE_STAR_LIT",
+              "value": "SVETA_THAWED",
               "type": "string"
             },
             {
@@ -1074,5 +1107,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 26
+  "nextobjectid": 30
 }

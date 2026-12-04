@@ -1,36 +1,10 @@
 import type { Types } from 'phaser';
 import { getGameData } from '../data/gameData';
-import { playVisualOnce, showVisual } from '../assets/anims';
+import { showVisual } from '../assets/anims';
 import { characterLighting, createContactShadow } from '../scenes/characterGrounding';
 import type { LevelScene } from '../scenes/LevelScene';
-import { registerAnim, registerCutscene } from '../scenes/registry';
-
-const STANDING = 'sveta_frozen';
-const PLACE_STAR = 'sveta_star_once';
-const STAR_POSE_ORIGIN_Y = 506 / 512;
-const STAR_RELEASE_FRAME = 5;
-
-registerAnim('sveta_star', async scene => {
-    const sveta = scene.getSprite('sveta');
-    const step = scene.map.points.sveta_step;
-    if (!sveta?.visible || !step || !scene.anims.exists(PLACE_STAR)) return;
-    const origin = sveta.originY;
-    const seat = sveta.y;
-    const star = scene.getSprite('tree_star');
-    const revealStar = (_animation: unknown, frame: { index: number }) => {
-        if (frame.index === STAR_RELEASE_FRAME) star?.setVisible(true);
-    };
-    sveta.setY(step.y).setOrigin(0.5, STAR_POSE_ORIGIN_Y);
-    sveta.on('animationupdate', revealStar);
-    try {
-        await playVisualOnce(sveta, PLACE_STAR, STANDING);
-    } finally {
-        if (sveta.active) {
-            sveta.off('animationupdate', revealStar);
-            sveta.setY(seat).setOrigin(0.5, origin);
-        }
-    }
-});
+import { registerCutscene } from '../scenes/registry';
+import type { Vec2 } from '../nav/geometry';
 
 async function playUntilSkipped (
     scene: LevelScene, config: Types.Tweens.TweenBuilderConfig, skipped: Promise<void>,
@@ -47,6 +21,51 @@ async function playUntilSkipped (
     if (!finished) tween.stop();
     return finished;
 }
+
+registerCutscene('ksyusha_hang_star', async (scene, skipped) => {
+    const climb = 'ksyusha_ladder_climb';
+    const hang = 'ksyusha_ladder_hang';
+    const { star_ladder_start: ground, star_ladder_rung: rung, star_ladder_step: step, star_crown: crown } = scene.map.points;
+    const ladder = scene.getSprite('stepladder');
+    const star = scene.getSprite('tree_star');
+    if (!ground || !rung || !step || !crown || !ladder || !star
+        || ![climb, hang, 'item_star'].every(key => scene.textures.exists(key))) return;
+
+    const heroine = scene.ksyusha;
+    const wasVisible = heroine.visible;
+    const dogFollowed = scene.spitzFollows;
+    const actor = scene.add.image(ground.x, ground.y, climb).setName('ksyusha_on_ladder')
+        .setOrigin(0.5, 1).setDepth(ladder.depth + 1).setTint(characterLighting(scene.map).tint);
+    const held = scene.add.image(crown.x - 6, crown.y + 19, 'item_star').setName('star_in_hand')
+        .setDisplaySize(39, 39).setDepth(actor.depth + 1).setVisible(false);
+    const move = (point: Vec2, duration: number) => playUntilSkipped(scene, {
+        targets: actor, ...point, duration, ease: 'Sine.easeInOut',
+    }, skipped);
+
+    heroine.setVisible(false);
+    scene.spitzFollows = false;
+    try {
+        if (!await move(rung, 430) || !await move(step, 410)) return;
+        actor.setTexture(hang);
+        held.setVisible(true);
+        if (!await playUntilSkipped(scene, { targets: held, ...crown, duration: 450, ease: 'Sine.easeOut' }, skipped)) return;
+        held.setVisible(false);
+        star.setVisible(true);
+        scene.playSfx('sfx_solve');
+        if (!await playUntilSkipped(scene, { targets: actor, alpha: 1, duration: 360 }, skipped)) return;
+        actor.setTexture(climb);
+        if (await move(rung, 425)) await move(ground, 430);
+    } finally {
+        scene.tweens.killTweensOf([actor, held]);
+        actor.destroy();
+        held.destroy();
+        if (heroine.active && scene.ksyusha === heroine) {
+            heroine.setVisible(wasVisible);
+            scene.spitzFollows = dogFollowed;
+            scene.setFacing('ul', 'l');
+        }
+    }
+});
 
 registerCutscene('nika_sleigh_park', async (scene, skipped) => {
     const back = scene.getSprite('sleigh_back');

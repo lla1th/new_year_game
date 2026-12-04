@@ -12,6 +12,20 @@ const SVETA_STORY: Step[] = [
     { say: 'ksyusha', key: 'square.sveta.tower' },
 ];
 
+const HANG_STAR: Step[] = [
+    { ifFlag: 'SVETA_THAWED', then: [], else: [
+        { say: 'ksyusha', key: 'square.star.returned' },
+        { setFlag: 'SVETA_THAWED' }, { wait: 650 },
+    ] },
+    { say: 'sveta', key: 'square.sveta.let_ksyusha' },
+    { walkTo: 'star_ladder_start' },
+    { removeItem: 'ITEM_STAR' },
+    { cutscene: 'ksyusha_hang_star' },
+    { setFlag: 'SQUARE_STAR_LIT' },
+    { walkTo: 'star_ladder_clear' },
+    ...SVETA_STORY, { giveClue: 'CLUE_SVETA' }, { checkpoint: true },
+];
+
 const INSPECT_STAR_HAIR: Step[] = [
     { ifFlag: 'EXPRESS_SOLVED',
         then: [{ say: 'ksyusha', key: 'square.star_hair.solved' }],
@@ -68,7 +82,7 @@ export const SQUARE: LevelScript = {
                 // Света у ёлки, ворота и сани — на отдельных экранах подхода (ART_BIBLE T23, «Площадь как развилка»)
                 { hotspot: 'sveta', onUse: [TO_TREE], onInspect: [TO_TREE], onItem: { ITEM_STAR: [TO_TREE] } },
                 { hotspot: 'tree', when: 'MIDNIGHT', unless: 'GAME_COMPLETED', onUse: COURIER, onInspect: [{ say: 'ksyusha', key: 'square.tree.lit' }] },
-                { hotspot: 'tree', onUse: [TO_TREE], onInspect: [TO_TREE] },
+                { hotspot: 'tree', onUse: [TO_TREE], onInspect: [TO_TREE], onItem: { ITEM_STAR: [TO_TREE] } },
                 { hotspot: 'penguin', onUse: [{ openTalk: 'penguin' }] },
                 { hotspot: 'crow', onUse: [{ say: 'crow', key: 'square.crow.talk' }] },
                 { hotspot: 'to_home', onUse: [{ goto: { level: 'HOME', screen: 'street' } }] },
@@ -93,14 +107,10 @@ export const SQUARE: LevelScript = {
                     hotspot: 'sveta', unless: 'SVETA_THAWED',
                     onInspect: [{ say: 'ksyusha', key: 'square.sveta.frozen' }],
                     onUse: [{ say: 'ksyusha', key: 'square.sveta.frozen' }],
-                    onItem: {
-                        ITEM_STAR: [
-                            { removeItem: 'ITEM_STAR' }, { setFlag: 'SVETA_THAWED' }, { wait: 700 },
-                            { anim: 'sveta_star' }, { setFlag: 'SQUARE_STAR_LIT' },
-                            ...SVETA_STORY, { giveClue: 'CLUE_SVETA' }, { checkpoint: true },
-                        ],
-                    },
+                    onItem: { ITEM_STAR: HANG_STAR },
                 },
+                { hotspot: 'sveta', unless: 'SQUARE_STAR_LIT', onUse: SVETA_STORY, onInspect: SVETA_STORY,
+                    onItem: { ITEM_STAR: HANG_STAR } },
                 { hotspot: 'sveta', onUse: SVETA_STORY, onInspect: SVETA_STORY },
                 { hotspot: 'sveta_tinsel', onUse: [{ say: 'ksyusha', key: 'square.sveta_tinsel.inspect' }] },
                 { hotspot: 'star_hair', onUse: INSPECT_STAR_HAIR, onInspect: INSPECT_STAR_HAIR,
@@ -115,7 +125,8 @@ export const SQUARE: LevelScript = {
                 }),
                 { hotspot: 'tree', when: 'SQUARE_STAR_LIT', onInspect: [{ say: 'ksyusha', key: 'square.tree.lit' }],
                     onUse: [{ say: 'ksyusha', key: 'square.tree.lit' }] },
-                { hotspot: 'tree', onInspect: [{ say: 'ksyusha', key: 'square.tree.inspect' }], onUse: [{ say: 'ksyusha', key: 'square.tree.inspect' }] },
+                { hotspot: 'tree', onInspect: [{ say: 'ksyusha', key: 'square.tree.inspect' }],
+                    onUse: [{ say: 'ksyusha', key: 'square.tree.inspect' }], onItem: { ITEM_STAR: HANG_STAR } },
                 { hotspot: 'to_square', onUse: [BACK] },
             ],
         },

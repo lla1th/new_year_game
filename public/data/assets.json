@@ -1555,24 +1555,16 @@
    }
   },
   {
-   "key": "sveta_star",
-   "path": "img/characters/sveta_star_sheet.png",
-   "kind": "spritesheet",
-   "levels": [
-    "SQUARE"
-   ],
-   "frameWidth": 384,
-   "frameHeight": 512,
-   "anims": {
-    "once": {
-     "frames": {
-      "start": 0,
-      "end": 5
-     },
-     "frameRate": 8,
-     "repeat": 0
-    }
-   }
+   "key": "ksyusha_ladder_climb",
+   "path": "img/characters/ksyusha_ladder_climb.png",
+   "kind": "image",
+   "levels": ["SQUARE"]
+  },
+  {
+   "key": "ksyusha_ladder_hang",
+   "path": "img/characters/ksyusha_ladder_hang.png",
+   "kind": "image",
+   "levels": ["SQUARE"]
   },
   {
    "key": "sveta_body",
@@ -2168,7 +2160,8 @@
    "path": "img/items/ITEM_STAR.png",
    "kind": "image",
    "levels": [
-    "STATION"
+    "STATION",
+    "SQUARE"
    ]
   },
   {

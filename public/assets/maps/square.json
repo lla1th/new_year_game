@@ -1417,7 +1417,7 @@
           "visible": true,
           "point": true,
           "x": 2260,
-          "y": 822,
+          "y": 890,
           "width": 0,
           "height": 0,
           "properties": [
@@ -1450,11 +1450,6 @@
               "name": "hideIf",
               "value": "SVETA_THAWED",
               "type": "string"
-            },
-            {
-              "name": "ambient",
-              "value": "ambient.sveta",
-              "type": "string"
             }
           ]
         },
@@ -1465,14 +1460,14 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 2260,
-          "y": 899,
+          "x": 2233,
+          "y": 784,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 932,
+              "value": 785,
               "type": "int"
             },
             {

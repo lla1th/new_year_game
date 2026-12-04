@@ -56,10 +56,10 @@ const spec: MapSpec = {
       pos: { x: 2135, y: 831 }, depthY: 831, scale: 0.74, frozenUntil: 'MIDNIGHT', flip: true },
     // Как и на крупном плане, глубина соответствует ножкам стремянки на мостовой.
     { name: 'stepladder', texture: 'prop_stepladder', pos: { x: 2260, y: 937 }, depthY: 931, scale: 0.3, flip: true },
-    { name: 'sveta', texture: 'sveta_frozen', pos: { x: 2260, y: 822 }, depthY: 932,
-      scale: 0.72, frozenUntil: 'SVETA_THAWED', hideIf: 'SVETA_THAWED', flip: true, ambient: 'ambient.sveta' },
+    { name: 'sveta', texture: 'sveta_frozen', pos: { x: 2260, y: 890 }, depthY: 932,
+      scale: 0.72, frozenUntil: 'SVETA_THAWED', hideIf: 'SVETA_THAWED', flip: true },
     { name: 'sveta_thawed', anim: 'sveta_sit', speaker: 'sveta', texture: 'sveta_body',
-      pos: { x: 2260, y: 899 }, depthY: 932, scale: 0.72, showIf: 'SVETA_THAWED', flip: true, ambient: 'ambient.sveta' },
+      pos: { x: 2233, y: 784 }, depthY: 785, scale: 0.72, showIf: 'SVETA_THAWED', flip: true, ambient: 'ambient.sveta' },
     { name: 'snowman', anim: 'snowman_sweep', ambient: 'ambient.snowman_sweep', canTurn: true, texture: 'snowman_body', pos: { x: 716, y: 867 }, depthY: 867, scale: 1.02, hideIf: 'FAIR_SNOWMAN_NOSE' },
     { name: 'snowman_cork', anim: 'snowman_cork_admire', ambient: 'ambient.snowman_cork_admire', canTurn: true,
       speaker: 'snowman', texture: 'snowman_body', pos: { x: 724, y: 866 }, depthY: 866, scale: 1.02, showIf: 'FAIR_SNOWMAN_NOSE', flip: true },
