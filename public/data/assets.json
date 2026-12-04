@@ -4851,7 +4851,7 @@
   },
   {
    "key": "ITEM_LOUPE",
-   "path": "img/items/ITEM_LOUPE.png",
+   "path": "img/items/inventory/item_loupe.png",
    "kind": "image",
    "levels": [
     "CHAPEL"
@@ -4882,7 +4882,7 @@
   },
   {
    "key": "ITEM_TANGERINE",
-   "path": "img/items/ITEM_TANGERINE.png",
+   "path": "img/items/inventory/item_tangerine.png",
    "kind": "image",
    "levels": [
     "HOME"
@@ -4890,7 +4890,7 @@
   },
   {
    "key": "ITEM_CORK",
-   "path": "img/items/ITEM_CORK.png",
+   "path": "img/items/inventory/item_cork.png",
    "kind": "image",
    "levels": [
     "SQUARE"
@@ -4898,7 +4898,7 @@
   },
   {
    "key": "ITEM_BULB",
-   "path": "img/items/ITEM_BULB.png",
+   "path": "img/items/inventory/item_bulb.png",
    "kind": "image",
    "levels": [
     "FAIR"
@@ -4906,7 +4906,7 @@
   },
   {
    "key": "ITEM_HOOK",
-   "path": "img/items/ITEM_HOOK.png",
+   "path": "img/items/inventory/item_hook.png",
    "kind": "image",
    "levels": [
     "FAIR"
@@ -4914,7 +4914,7 @@
   },
   {
    "key": "ITEM_TURNSTILE_KEY",
-   "path": "img/items/ITEM_TURNSTILE_KEY.png",
+   "path": "img/items/inventory/item_turnstile_key.png",
    "kind": "image",
    "levels": [
     "STATION"

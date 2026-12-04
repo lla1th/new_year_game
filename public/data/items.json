@@ -1,61 +1,61 @@
 {
  "ITEM_TANGERINE": {
-  "icon": "img/items/ITEM_TANGERINE.png",
+  "icon": "img/items/inventory/item_tangerine.png",
   "nameKey": "item.ITEM_TANGERINE.name",
   "inspectKey": "item.ITEM_TANGERINE.inspect"
  },
  "ITEM_SAUSAGE": {
-  "icon": "img/items/ITEM_SAUSAGE.png",
+  "icon": "img/items/inventory/item_sausage.png",
   "nameKey": "item.ITEM_SAUSAGE.name",
   "inspectKey": "item.ITEM_SAUSAGE.inspect"
  },
  "ITEM_LOUPE": {
-  "icon": "img/items/ITEM_LOUPE.png",
+  "icon": "img/items/inventory/item_loupe.png",
   "nameKey": "item.ITEM_LOUPE.name",
   "inspectKey": "item.ITEM_LOUPE.inspect"
  },
  "ITEM_CORK": {
-  "icon": "img/items/ITEM_CORK.png",
+  "icon": "img/items/inventory/item_cork.png",
   "nameKey": "item.ITEM_CORK.name",
   "inspectKey": "item.ITEM_CORK.inspect"
  },
  "ITEM_BULB": {
-  "icon": "img/items/ITEM_BULB.png",
+  "icon": "img/items/inventory/item_bulb.png",
   "nameKey": "item.ITEM_BULB.name",
   "inspectKey": "item.ITEM_BULB.inspect"
  },
  "ITEM_SHOVEL": {
-  "icon": "img/items/ITEM_SHOVEL.png",
+  "icon": "img/items/inventory/item_shovel.png",
   "nameKey": "item.ITEM_SHOVEL.name",
   "inspectKey": "item.ITEM_SHOVEL.inspect"
  },
  "ITEM_HOOK": {
-  "icon": "img/items/ITEM_HOOK.png",
+  "icon": "img/items/inventory/item_hook.png",
   "nameKey": "item.ITEM_HOOK.name",
   "inspectKey": "item.ITEM_HOOK.inspect"
  },
  "ITEM_COCOA": {
-  "icon": "img/items/ITEM_COCOA.png",
+  "icon": "img/items/inventory/item_cocoa.png",
   "nameKey": "item.ITEM_COCOA.name",
   "inspectKey": "item.ITEM_COCOA.inspect"
  },
  "ITEM_SLEIGH_KEY": {
-  "icon": "img/items/ITEM_SLEIGH_KEY.png",
+  "icon": "img/items/inventory/item_sleigh_key.png",
   "nameKey": "item.ITEM_SLEIGH_KEY.name",
   "inspectKey": "item.ITEM_SLEIGH_KEY.inspect"
  },
  "ITEM_VALVE": {
-  "icon": "img/items/ITEM_VALVE.png",
+  "icon": "img/items/inventory/item_valve.png",
   "nameKey": "item.ITEM_VALVE.name",
   "inspectKey": "item.ITEM_VALVE.inspect"
  },
  "ITEM_STORAGE_KEY": {
-  "icon": "img/items/ITEM_STORAGE_KEY.png",
+  "icon": "img/items/inventory/item_storage_key.png",
   "nameKey": "item.ITEM_STORAGE_KEY.name",
   "inspectKey": "item.ITEM_STORAGE_KEY.inspect"
  },
  "ITEM_TURNSTILE_KEY": {
-  "icon": "img/items/ITEM_TURNSTILE_KEY.png",
+  "icon": "img/items/inventory/item_turnstile_key.png",
   "nameKey": "item.ITEM_TURNSTILE_KEY.name",
   "inspectKey": "item.ITEM_TURNSTILE_KEY.inspect"
  },
