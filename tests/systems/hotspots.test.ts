@@ -31,4 +31,9 @@ describe('hitTestHotspots', () => {
     expect(hitTestHotspots([baker, sofa], { x: 1000, y: 600 }, () => false)?.id).toBe('sofa');   // вне жителя — предмет
     expect(hitTestHotspots([{ ...baker, hiddenIf: 'HOME_SPITZ_FREED' }, sofa], { x: 800, y: 600 }, () => true)?.id).toBe('sofa');
   });
+  test('мелкая улика, лежащая на жителе, остаётся сверху (пятно на Брюзгине)', () => {
+    const body: HotspotDef = { ...sofa, id: 'bryuzgin', cursor: 'talk' };
+    const stain: HotspotDef = { ...pillow, id: 'stain', cursor: 'eye' };
+    expect(hitTestHotspots([body, stain], { x: 800, y: 600 }, () => false)?.id).toBe('stain');
+  });
 });
