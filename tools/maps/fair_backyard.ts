@@ -21,13 +21,19 @@ const spec: MapSpec = {
   ],
   points: { spawn: { x: 1600, y: 920 }, spitz_spawn: { x: 1660, y: 960 } },
   sprites: [
-    { name: 'drift_bulb', texture: 'ITEM_BULB', pos: { x: 445, y: 755 }, depthY: 755, scale: 0.45, hideIf: 'FAIR_DRIFT_BULB' },
-    { name: 'wall_hook', texture: 'ITEM_HOOK', pos: { x: 1020, y: 530 }, depthY: 530, scale: 0.78, hideIf: 'FAIR_HOOK_TAKEN', hideIfItem: 'ITEM_HOOK' },
-    { name: 'generator', texture: 'anim_generator', pos: { x: 438, y: 704 }, depthY: 704, scale: 0.79, showIf: 'FAIR_SHED_DUG' },
+    // Лампочка в сугробе
+    { name: 'drift_bulb', texture: 'ITEM_BULB', pos: { x: 445, y: 755 }, scale: 0.45, hideIf: 'FAIR_DRIFT_BULB' },
+    // Крюк на стене
+    { name: 'wall_hook', texture: 'ITEM_HOOK', pos: { x: 1020, y: 530 }, scale: 0.78, hideIf: 'FAIR_HOOK_TAKEN', hideIfItem: 'ITEM_HOOK' },
+    // Генератор
+    { name: 'generator', texture: 'anim_generator', pos: { x: 438, y: 704 }, scale: 0.79, showIf: 'FAIR_SHED_DUG' },
     // пластина (618, 535) — центр; спрайт рубильника 80×134 при 49% стоит низом на 33 px ниже центра
-    { name: 'lever', texture: 'prop_lever_down', pos: { x: 618, y: 568 }, depthY: 568, scale: 0.49, showIf: 'FAIR_SHED_DUG', hideIf: 'FAIR_LIT' },
-    { name: 'shovel_in_drift', texture: 'prop_shovel_in_drift', pos: { x: 300, y: 900 }, depthY: 900, showIf: 'FAIR_SHED_DUG' },
-    { name: 'lever_up', texture: 'prop_lever_up', pos: { x: 618, y: 568 }, depthY: 568, scale: 0.49, showIf: 'FAIR_LIT' },
+    // Рубильник (опущен)
+    { name: 'lever', texture: 'prop_lever_down', pos: { x: 618, y: 568 }, scale: 0.49, showIf: 'FAIR_SHED_DUG', hideIf: 'FAIR_LIT' },
+    // Лопата в сугробе
+    { name: 'shovel_in_drift', texture: 'prop_shovel_in_drift', pos: { x: 300, y: 900 }, showIf: 'FAIR_SHED_DUG' },
+    // Рубильник (поднят)
+    { name: 'lever_up', texture: 'prop_lever_up', pos: { x: 618, y: 568 }, scale: 0.49, showIf: 'FAIR_LIT' },
   ],
 };
 export default { file: 'fair_backyard', spec };

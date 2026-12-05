@@ -26,12 +26,18 @@ const spec: MapSpec = {
   points: { spawn: { x: 1440, y: 960 }, spitz_spawn: { x: 1360, y: 990 },
     spawn_from_storage: { x: 175, y: 822 }, spitz_from_storage: { x: 240, y: 878 }, konditer_oven: { x: 742, y: 870 }, konditer_desk: { x: 997, y: 853 } },
   sprites: [
-    { name: 'marmeladych', anim: 'marmeladych_hide', ambient: 'ambient.marmeladych_hide', texture: 'marmeladych_body', pos: { x: 1312, y: 728 }, depthY: 728, hideIf: 'FACTORY_MARM_COCOA' },
+    // Мармеладыч у конвейера
+    { name: 'marmeladych', anim: 'marmeladych_hide', ambient: 'ambient.marmeladych_hide', texture: 'marmeladych_body', pos: { x: 1312, y: 728 }, hideIf: 'FACTORY_MARM_COCOA' },
+    // Мармеладыч, вариант после события (говорящий)
     { name: 'marmeladych_chew', speaker: 'marmeladych', anim: 'marmeladych_chew', ambient: 'ambient.marmeladych_chew', texture: 'marmeladych_body', pos: { x: 1214, y: 720 }, depthY: 645, showIf: 'FACTORY_MARM_COCOA' },
-    { name: 'konditer', anim: 'konditer_papers', ambient: 'ambient.konditer_papers', route: ['konditer_oven', 'konditer_desk'], texture: 'konditer_body', pos: { x: 742, y: 870 }, depthY: 870, hideIf: 'FACTORY_RECONCILED' },
-    { name: 'konditer_calm', speaker: 'konditer', anim: 'konditer_calm', ambient: 'ambient.konditer_calm', texture: 'konditer_body', pos: { x: 997, y: 853 }, depthY: 853, showIf: 'FACTORY_RECONCILED' },
-    { name: 'pryanya', anim: 'pryanya_strike', ambient: 'ambient.pryanya_strike', canTurn: true, texture: 'pryanya_body_strike', pos: { x: 2292, y: 797 }, depthY: 797, flip: true, hideIf: 'FACTORY_RECONCILED' },
-    { name: 'pryanya_ready', speaker: 'pryanya', anim: 'pryanya_ready', ambient: 'ambient.pryanya_ready', texture: 'pryanya_ready_idle', pos: { x: 2310, y: 800 }, depthY: 800, flip: true, showIf: 'FACTORY_RECONCILED', hideIf: 'FACTORY_PRYANYA_RODE' },
+    // Кондитер (ходит по цеху)
+    { name: 'konditer', anim: 'konditer_papers', ambient: 'ambient.konditer_papers', route: ['konditer_oven', 'konditer_desk'], texture: 'konditer_body', pos: { x: 742, y: 870 }, hideIf: 'FACTORY_RECONCILED' },
+    // Кондитер, вариант после примирения
+    { name: 'konditer_calm', speaker: 'konditer', anim: 'konditer_calm', ambient: 'ambient.konditer_calm', texture: 'konditer_body', pos: { x: 997, y: 853 }, showIf: 'FACTORY_RECONCILED' },
+    // Пряня (бьёт по конвейеру)
+    { name: 'pryanya', anim: 'pryanya_strike', ambient: 'ambient.pryanya_strike', canTurn: true, texture: 'pryanya_body_strike', pos: { x: 2292, y: 797 }, flip: true, hideIf: 'FACTORY_RECONCILED' },
+    // Пряня, вариант после примирения
+    { name: 'pryanya_ready', speaker: 'pryanya', anim: 'pryanya_ready', ambient: 'ambient.pryanya_ready', texture: 'pryanya_ready_idle', pos: { x: 2310, y: 800 }, flip: true, showIf: 'FACTORY_RECONCILED', hideIf: 'FACTORY_PRYANYA_RODE' },
   ],
 };
 export default { file: 'factory_hall', spec };

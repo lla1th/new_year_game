@@ -20,11 +20,15 @@ const spec: MapSpec = {
   points: { spawn: { x: 490, y: 907 }, spitz_spawn: { x: 440, y: 945 },
     spawn_from_path: { x: 1316, y: 871 }, spitz_from_path: { x: 1255, y: 899 }, },
   sprites: [
-    { name: 'gate_closed', texture: 'prop_town_gate_closed', pos: { x: 1316, y: 842 }, depthY: 842, scale: 1.45, hideIf: 'GATES_OPEN' },
-    { name: 'gate_open', texture: 'prop_town_gate_open', pos: { x: 1316, y: 842 }, depthY: 842, scale: 1.45, showIf: 'GATES_OPEN' },
+    // Ворота закрыты
+    { name: 'gate_closed', texture: 'prop_town_gate_closed', pos: { x: 1316, y: 842 }, scale: 1.45, hideIf: 'GATES_OPEN' },
+    // Ворота открыты
+    { name: 'gate_open', texture: 'prop_town_gate_open', pos: { x: 1316, y: 842 }, scale: 1.45, showIf: 'GATES_OPEN' },
     // Сова появляется у ворот после озарения: спит, после лая шпица — вяжет
-    { name: 'owl', anim: 'owl_sleep', ambient: 'ambient.owl_sleep', texture: 'owl_body', pos: { x: 936, y: 456 }, depthY: 456, scale: 0.9, showIf: 'DEDUCED', hideIf: 'GATES_OPEN' },
-    { name: 'owl_awake', anim: 'owl_knit', ambient: 'ambient.owl_knit', speaker: 'owl', texture: 'owl_body', pos: { x: 936, y: 456 }, depthY: 456, scale: 0.9, showIf: 'GATES_OPEN' },
+    // Сова-бабушка (спит на столбе)
+    { name: 'owl', anim: 'owl_sleep', ambient: 'ambient.owl_sleep', texture: 'owl_body', pos: { x: 936, y: 456 }, scale: 0.9, showIf: 'DEDUCED', hideIf: 'GATES_OPEN' },
+    // Сова-бабушка, проснувшаяся (вяжет)
+    { name: 'owl_awake', anim: 'owl_knit', ambient: 'ambient.owl_knit', speaker: 'owl', texture: 'owl_body', pos: { x: 936, y: 456 }, scale: 0.9, showIf: 'GATES_OPEN' },
   ],
 };
 export default { file: 'square_gate', spec };

@@ -47,37 +47,59 @@ const spec: MapSpec = {
     spawn_from_sleigh: { x: 900, y: 790 }, spitz_from_sleigh: { x: 840, y: 830 },
   },
   sprites: [
-    { name: 'home_sign', texture: 'prop_square_sign_home', pos: { x: 202, y: 891 }, depthY: 891 },
-    { name: 'factory_sign', texture: 'prop_square_sign_factory', pos: { x: 1002, y: 759 }, depthY: 759 },
-    { name: 'station_sign', texture: 'prop_station_sign', pos: { x: 1425, y: 792 }, depthY: 792 },
-    { name: 'chapel_sign', texture: 'prop_square_sign_chapel', pos: { x: 3140, y: 755 }, depthY: 755 },
-    { name: 'gate_sign', texture: 'prop_square_sign_gate', pos: { x: 3429, y: 792 }, depthY: 792 },
-    { name: 'fair_sign', texture: 'prop_square_sign_fair', pos: { x: 3695, y: 877 }, depthY: 877 },
+    // Указатель «домой»
+    { name: 'home_sign', texture: 'prop_square_sign_home', pos: { x: 202, y: 891 } },
+    // Указатель «на фабрику»
+    { name: 'factory_sign', texture: 'prop_square_sign_factory', pos: { x: 1002, y: 759 } },
+    // Указатель «на вокзал»
+    { name: 'station_sign', texture: 'prop_station_sign', pos: { x: 1425, y: 792 } },
+    // Указатель «к часовне»
+    { name: 'chapel_sign', texture: 'prop_square_sign_chapel', pos: { x: 3140, y: 755 } },
+    // Указатель «к воротам»
+    { name: 'gate_sign', texture: 'prop_square_sign_gate', pos: { x: 3429, y: 792 } },
+    // Указатель «на ярмарку»
+    { name: 'fair_sign', texture: 'prop_square_sign_fair', pos: { x: 3695, y: 877 } },
+    // Пробка на скамейке
     { name: 'bench_cork', texture: 'ITEM_CORK', pos: { x: 220, y: 798 }, depthY: 799, scale: 0.42, hideIf: 'FAIR_SNOWMAN_NOSE', hideIfItem: 'ITEM_CORK' },
+    // Жительница на площади (замороженная до полуночи)
     { name: 'square_guest_woman', texture: 'square_guest_woman', thawedTexture: 'square_guest_woman_happy',
-      pos: { x: 1730, y: 818 }, depthY: 818, scale: 0.72, frozenUntil: 'MIDNIGHT' },
+      pos: { x: 1730, y: 818 }, scale: 0.72, frozenUntil: 'MIDNIGHT' },
+    // Мальчик на площади (замороженный до полуночи)
     { name: 'square_guest_boy', texture: 'square_guest_boy', thawedTexture: 'square_guest_boy_happy',
       pos: { x: 1952, y: 758 }, depthY: 783, scale: 0.76, frozenUntil: 'MIDNIGHT' },
+    // Житель на площади (замороженный до полуночи)
     { name: 'square_guest_man', texture: 'square_guest_man', thawedTexture: 'square_guest_man_happy',
-      pos: { x: 2135, y: 831 }, depthY: 831, scale: 0.74, frozenUntil: 'MIDNIGHT', flip: true },
+      pos: { x: 2135, y: 831 }, scale: 0.74, frozenUntil: 'MIDNIGHT', flip: true },
     // Как и на крупном плане, глубина соответствует ножкам стремянки на мостовой.
+    // Стремянка
     { name: 'stepladder', texture: 'prop_stepladder', pos: { x: 2260, y: 937 }, depthY: 931, scale: 0.3, flip: true },
+    // Света (замороженная, на стремянке)
     { name: 'sveta', texture: 'sveta_frozen', pos: { x: 2260, y: 890 }, depthY: 932,
       scale: 0.72, frozenUntil: 'SVETA_THAWED', hideIf: 'SVETA_THAWED', flip: true },
+    // Света, оттаявшая (сидит)
     { name: 'sveta_thawed', anim: 'sveta_sit', speaker: 'sveta', texture: 'sveta_body',
       pos: { x: 2233, y: 784 }, depthY: 785, scale: 0.72, showIf: 'SVETA_THAWED', flip: true, ambient: 'ambient.sveta' },
-    { name: 'snowman', anim: 'snowman_sweep', ambient: 'ambient.snowman_sweep', canTurn: true, texture: 'snowman_body', pos: { x: 716, y: 867 }, depthY: 867, scale: 1.02, hideIf: 'FAIR_SNOWMAN_NOSE' },
+    // Снеговик (подметает)
+    { name: 'snowman', anim: 'snowman_sweep', ambient: 'ambient.snowman_sweep', canTurn: true, texture: 'snowman_body', pos: { x: 716, y: 867 }, scale: 1.02, hideIf: 'FAIR_SNOWMAN_NOSE' },
+    // Снеговик с пробкой вместо носа
     { name: 'snowman_cork', anim: 'snowman_cork_admire', ambient: 'ambient.snowman_cork_admire', canTurn: true,
-      speaker: 'snowman', texture: 'snowman_body', pos: { x: 724, y: 866 }, depthY: 866, scale: 1.02, showIf: 'FAIR_SNOWMAN_NOSE', flip: true },
+      speaker: 'snowman', texture: 'snowman_body', pos: { x: 724, y: 866 }, scale: 1.02, showIf: 'FAIR_SNOWMAN_NOSE', flip: true },
+    // Отражение Снеговика в окне
     { name: 'snowman_window_reflection', texture: 'snowman_window_reflection_idle',
       pos: { x: 632, y: 694 }, depthY: 689, scale: 0.52, showIf: 'FAIR_SNOWMAN_NOSE' },
-    { name: 'pryanya_after_ride', speaker: 'pryanya', anim: 'pryanya_ready', ambient: 'ambient.pryanya_after_ride', texture: 'pryanya_ready_idle', pos: { x: 1120, y: 854 }, depthY: 854, scale: 0.88, showIf: 'FACTORY_PRYANYA_RODE', hideIf: 'MIDNIGHT' },
-    { name: 'penguin', anim: 'penguin_sort', ambient: 'ambient.penguin_sort', canTurn: true, texture: 'penguin_body', pos: { x: 2872, y: 698 }, depthY: 698, scale: 0.94, flip: true },
-    { name: 'crow', anim: 'crow_shout', ambient: 'ambient.crow_shout', canTurn: true, texture: 'crow_body', pos: { x: 3010, y: 467 }, depthY: 467, scale: 0.93, flip: true },
-    { name: 'gate_closed', texture: 'prop_town_gate_closed', pos: { x: 3549, y: 725 }, depthY: 725, scale: 0.46, hideIf: 'GATES_OPEN' },
-    { name: 'gate_open', texture: 'prop_town_gate_open', pos: { x: 3549, y: 725 }, depthY: 725, scale: 0.46, showIf: 'GATES_OPEN' },
+    // Пряня после поездки на санях
+    { name: 'pryanya_after_ride', speaker: 'pryanya', anim: 'pryanya_ready', ambient: 'ambient.pryanya_after_ride', texture: 'pryanya_ready_idle', pos: { x: 1120, y: 854 }, scale: 0.88, showIf: 'FACTORY_PRYANYA_RODE', hideIf: 'MIDNIGHT' },
+    // Пингвин на лавке
+    { name: 'penguin', anim: 'penguin_sort', ambient: 'ambient.penguin_sort', canTurn: true, texture: 'penguin_body', pos: { x: 2872, y: 698 }, scale: 0.94, flip: true },
+    // Ворона на фонаре
+    { name: 'crow', anim: 'crow_shout', ambient: 'ambient.crow_shout', canTurn: true, texture: 'crow_body', pos: { x: 3010, y: 467 }, scale: 0.93, flip: true },
+    // Ворота закрыты
+    { name: 'gate_closed', texture: 'prop_town_gate_closed', pos: { x: 3549, y: 725 }, scale: 0.46, hideIf: 'GATES_OPEN' },
+    // Ворота открыты
+    { name: 'gate_open', texture: 'prop_town_gate_open', pos: { x: 3549, y: 725 }, scale: 0.46, showIf: 'GATES_OPEN' },
     // центр звезды (2017, 76), 40% → низ спрайта (высота 174 px) на 35 px ниже центра; в полуночной панораме звезда уже нарисована
-    { name: 'tree_star', texture: 'prop_tree_star_lit', pos: { x: 2017, y: 111 }, depthY: 111, scale: 0.4, showIf: 'SQUARE_STAR_LIT', hideIf: 'MIDNIGHT' },
+    // Звезда на ёлке
+    { name: 'tree_star', texture: 'prop_tree_star_lit', pos: { x: 2017, y: 111 }, scale: 0.4, showIf: 'SQUARE_STAR_LIT', hideIf: 'MIDNIGHT' },
   ],
 };
 export default { file: 'square', spec };

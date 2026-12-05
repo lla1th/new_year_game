@@ -26,12 +26,17 @@ const spec: MapSpec = {
   points: { spawn: { x: 400, y: 930 }, spitz_spawn: { x: 320, y: 970 },
     spawn_from_corridor: { x: 2370, y: 832 }, spitz_from_corridor: { x: 2350, y: 912 }, },
   sprites: [
-    { name: 'crate_gate', texture: 'station_crate', pos: { x: 774, y: 963 }, depthY: 963, hideIf: 'STATION_TURNSTILE_OPEN' },
-    { name: 'crate_front', texture: 'station_crate', pos: { x: 770, y: 1050 }, depthY: 1050 },
+    // Ящик у прохода
+    { name: 'crate_gate', texture: 'station_crate', pos: { x: 774, y: 963 }, hideIf: 'STATION_TURNSTILE_OPEN' },
+    // Ящик впереди
+    { name: 'crate_front', texture: 'station_crate', pos: { x: 770, y: 1050 } },
     // Ворона на снежном краю крыши киоска: лапы (1637, 551), 80%, отражена влево
-    { name: 'crow', anim: 'crow', ambient: 'ambient.crow_station', texture: 'crow_body', pos: { x: 1637, y: 551 }, depthY: 551, scale: 0.8, flip: true },
-    { name: 'bin', texture: 'prop_trash_bin', pos: { x: 1244, y: 900 }, depthY: 900, scale: 0.53 },
-    { name: 'walrus', anim: 'walrus_tickets', ambient: 'ambient.walrus_tickets', texture: 'walrus_inspector_body', pos: { x: 960, y: 877 }, depthY: 877, flip: true },
+    // Ворона на крыше киоска
+    { name: 'crow', anim: 'crow', ambient: 'ambient.crow_station', texture: 'crow_body', pos: { x: 1637, y: 551 }, scale: 0.8, flip: true },
+    // Урна
+    { name: 'bin', texture: 'prop_trash_bin', pos: { x: 1244, y: 900 }, scale: 0.53 },
+    // Морж-контролёр
+    { name: 'walrus', anim: 'walrus_tickets', ambient: 'ambient.walrus_tickets', texture: 'walrus_inspector_body', pos: { x: 960, y: 877 }, flip: true },
   ],
 };
 export default { file: 'station_platform', spec };

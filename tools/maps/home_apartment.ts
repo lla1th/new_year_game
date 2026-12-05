@@ -23,9 +23,13 @@ const spec: MapSpec = {
   ],
   points: { spawn: { x: 760, y: 992 }, spitz_spawn: { x: 410, y: 902 } },
   sprites: [
-    { name: 'table_sweets', texture: 'prop_home_sweets', pos: { x: 942, y: 725 }, depthY: 725 },
-    { name: 'table_notebook', texture: 'prop_ksyusha_notebook', pos: { x: 1132, y: 722 }, depthY: 722, scale: 0.53, hideIf: 'HOME_NOTEBOOK_GOT' },
-    { name: 'table_tangerine', texture: 'ITEM_TANGERINE', pos: { x: 1040, y: 704 }, depthY: 704, scale: 0.46, hideIf: 'HOME_TANGERINE_EATEN', hideIfItem: 'ITEM_TANGERINE' },
+    // Сладости на столе
+    { name: 'table_sweets', texture: 'prop_home_sweets', pos: { x: 942, y: 725 } },
+    // Блокнот Ксюши на столе
+    { name: 'table_notebook', texture: 'prop_ksyusha_notebook', pos: { x: 1132, y: 722 }, scale: 0.53, hideIf: 'HOME_NOTEBOOK_GOT' },
+    // Мандарин на столе
+    { name: 'table_tangerine', texture: 'ITEM_TANGERINE', pos: { x: 1040, y: 704 }, scale: 0.46, hideIf: 'HOME_TANGERINE_EATEN', hideIfItem: 'ITEM_TANGERINE' },
+    // Открытый холодильник с колбасой
     { name: 'fridge_sausage', texture: 'prop_fridge_open', pos: { x: 1500, y: 892 }, depthY: 864, scale: 0.39, hideIf: 'HOME_SPITZ_FREED', hideIfItem: 'ITEM_SAUSAGE' },
   ],
 };

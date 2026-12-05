@@ -2,6 +2,15 @@ import type { HotspotDef, SpriteDef } from '../src/game/map/parseTiledMap';
 import type { Polygon, Vec2 } from '../src/game/nav/geometry';
 import { NavGrid } from '../src/game/nav/NavGrid';
 
+/**
+ * Житель или предмет на экране.
+ *  - `pos` — подошвы (куда он ногами касается земли), в пикселях всей картинки; сдвигать — менять x и y здесь.
+ *  - `depthY` — порядок слоёв (кто кого закрывает). Не пиши, если он равен `pos.y`: подставится сам.
+ *    Пиши, только когда нужно отличие (например, стоять «за» бортиком или на подвесе).
+ *  - `scale` — размер (1 = 100%), `flip` — отразить по горизонтали.
+ */
+export type SpriteSpec = Omit<SpriteDef, 'depthY'> & { depthY?: number };
+
 export type { Polygon, Vec2, HotspotDef, SpriteDef };
 
 export interface MapSpec {
@@ -11,7 +20,7 @@ export interface MapSpec {
   walkable: Polygon[]; blockers?: Polygon[]; closedBlockers?: Polygon[]; blockersUntil?: import('../src/game/data/types').FlagId;
   hotspots: HotspotDef[];
   points: Record<string, Vec2>;
-  sprites?: SpriteDef[];
+  sprites?: SpriteSpec[];
   backgroundIf?: { flag: string; key: string };
   /** Масштаб Ксюши и шпица по линии подошв: `stops` — [Y, масштаб]; `zone` — только внутри многоугольника. */
   depthScale?: { stops: [number, number][]; zone?: Polygon };
@@ -100,7 +109,7 @@ export function buildTiledMap(spec: MapSpec): Record<string, unknown> {
       layer(4, 'points', Object.entries(spec.points).map(([n, p]) => pointObject(n, p))),
       ...(spec.closedBlockers ? [layer(6, 'closedBlockers', spec.closedBlockers.map(p => polyObject('', p)))] : []),
       layer(5, 'sprites', (spec.sprites ?? []).map(s =>
-        pointObject(s.name, s.pos, [prop('depthY', s.depthY), prop('texture', s.texture),
+        pointObject(s.name, s.pos, [prop('depthY', s.depthY ?? s.pos.y), prop('texture', s.texture),
           ...(s.frozenUntil ? [prop('frozenUntil', s.frozenUntil)] : []),
           ...(s.thawedTexture ? [prop('thawedTexture', s.thawedTexture)] : []),
           ...(s.flip ? [prop('flip', true)] : []),

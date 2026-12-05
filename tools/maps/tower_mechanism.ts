@@ -33,24 +33,40 @@ const spec: MapSpec = {
   points: { spawn: { x: 320, y: 920 }, spitz_spawn: { x: 400, y: 960 }, cage_exit: { x: 880, y: 935 }, ...gridPoints },
   sprites: [
     // до падения клетка висит на крюке (верх Y=160, высота 485 при 78%), после освобождения — открытая на полу
-    { name: 'cage_hung', texture: 'prop_tower_cage_closed', pos: { x: 648, y: 645 }, depthY: 645, scale: 0.78, hideIf: 'CHAPEL_CAGED' },
+    // Клетка (подвешена)
+    { name: 'cage_hung', texture: 'prop_tower_cage_closed', pos: { x: 648, y: 645 }, scale: 0.78, hideIf: 'CHAPEL_CAGED' },
+    // Улика: мишура на клетке
     { name: 'cage_tinsel', texture: 'clue_tinsel', pos: { x: 725, y: 493 }, depthY: 646, scale: 0.48, hideIf: 'CHAPEL_CAGED' },
+    // Шкафчик (открыт)
     { name: 'cabinet_open', texture: 'prop_tower_cabinet_open', pos: { x: 1825, y: 785 }, depthY: 820, scale: 0.97, showIf: 'TOWER_CABINET_OPEN' },
+    // Лупа в шкафчике
     { name: 'cabinet_loupe', texture: 'ITEM_LOUPE', pos: { x: 1754, y: 633 }, depthY: 821, scale: 0.49, showIf: 'TOWER_CABINET_OPEN', hideIfItem: 'ITEM_LOUPE' },
+    // Улика: шерсть в щели
     { name: 'gap_fur', texture: 'clue_fur', pos: { x: 781, y: 800 }, depthY: 802, scale: 0.28, showIf: 'TOWER_GAP_SEEN' },
-    { name: 'cage_open', texture: 'prop_golden_cage_open', pos: { x: 648, y: 938 }, depthY: 938, scale: 0.55, showIf: 'CAGE_DONE' },
+    // Золотая клетка (открыта)
+    { name: 'cage_open', texture: 'prop_golden_cage_open', pos: { x: 648, y: 938 }, scale: 0.55, showIf: 'CAGE_DONE' },
     // эпизод за шпица: дальние прутья → Ксюша внутри → ближние прутья; Тик и Так на крыше, стопор в петле, три коробки
+    // Клетка — задний слой
     { name: 'cage_back', texture: 'prop_tower_cage_back', pos: { x: 648, y: 938 }, depthY: 500, scale: 0.78, ...CAGED },
+    // Ксюша в клетке
     { name: 'ksyusha_caged', anim: 'ksyusha_caged', texture: 'ksyusha_caged', pos: { x: 650, y: 875 }, depthY: 880, scale: 0.82, speaker: 'ksyusha', ...CAGED },
+    // Клетка — передний слой
     { name: 'cage_front', texture: 'prop_tower_cage_front', pos: { x: 648, y: 938 }, depthY: 890, scale: 0.78, ...CAGED },
+    // Тик (в сцене с клеткой)
     { name: 'tik_cage', anim: 'tik_shelf', ambient: 'ambient.tik_shelf', texture: 'tik', scale: 0.82, pos: { x: 585, y: 458 }, depthY: 940, speaker: 'tik', ...CAGED },
+    // Так (в сцене с клеткой)
     { name: 'tak_cage', anim: 'tak_shelf', ambient: 'ambient.tak_shelf', texture: 'tak', scale: 0.82, pos: { x: 705, y: 458 }, depthY: 940, speaker: 'tak', ...CAGED },
+    // Стопор
     { name: 'stopper', texture: 'prop_stopper', pos: { x: 648, y: 470 }, depthY: 941, ...CAGED },
+    // Большая коробка
     { name: 'box_l', texture: 'prop_box_l', pos: start(1, 1), depthY: start(1, 1).y, ...CAGED },
+    // Средняя коробка
     { name: 'box_m', texture: 'prop_box_m', pos: start(1, 2), depthY: start(1, 2).y, ...CAGED },
+    // Маленькая коробка
     { name: 'box_s', texture: 'prop_box_s', pos: start(1, 3), depthY: start(1, 3).y, ...CAGED },
     // Сова-бабушка вяжет на правой полке
-    { name: 'owl', anim: 'owl_knit', ambient: 'ambient.owl_knit', texture: 'owl_body', pos: { x: 1570, y: 624 }, depthY: 624, scale: 0.82 },
+    // Сова на полке
+    { name: 'owl', anim: 'owl_knit', ambient: 'ambient.owl_knit', texture: 'owl_body', pos: { x: 1570, y: 624 }, scale: 0.82 },
   ],
 };
 export default { file: 'tower_mechanism', spec };

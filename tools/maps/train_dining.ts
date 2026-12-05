@@ -32,18 +32,30 @@ const spec: MapSpec = {
     samovarova_a: { x: 420, y: 936 }, samovarova_b: { x: 1232, y: 936 },
   },
   sprites: [
-    { name: 'lekha', ambient: 'ambient.lekha', texture: 'lekha_body', pos: { x: 2495, y: 882 }, depthY: 882 },
-    { name: 'samovarova', anim: 'samovarova_pour', ambient: 'ambient.samovarova_pour', route: ['samovarova_a', 'samovarova_b'], texture: 'samovarova_body', pos: { x: 420, y: 936 }, depthY: 936, hideIf: 'EXPRESS_BODY_MOVED' },
-    { name: 'fifa', anim: 'fifa_sit', ambient: 'ambient.fifa_sit', canTurn: true, texture: 'fifa_body', pos: { x: 669, y: 767 }, depthY: 767, hideIf: 'EXPRESS_BODY_MOVED' },
-    { name: 'plombir', anim: 'plombir_fan', ambient: 'ambient.plombir_fan', texture: 'plombir_body', pos: { x: 1407, y: 693 }, depthY: 693, flip: true },
-    { name: 'peacock', anim: 'beloper_tea', ambient: 'ambient.beloper_tea', texture: 'beloper_body', pos: { x: 1759, y: 768 }, depthY: 768 },
-    { name: 'ledenchik', anim: 'ledenchik_sleep', ambient: 'ambient.ledenchik_sleep', texture: 'ledenchik_body', pos: { x: 2332, y: 814 }, depthY: 814, flip: true },
-    { name: 'samovarova_finale', anim: 'samovarova_pour', ambient: 'ambient.samovarova_guest', speaker: 'samovarova', texture: 'samovarova_body', pos: { x: 1235, y: 930 }, depthY: 930, showIf: 'EXPRESS_BODY_MOVED' },
-    { name: 'fifa_finale', anim: 'fifa_sit', ambient: 'ambient.fifa_guest', speaker: 'fifa', texture: 'fifa_body', pos: { x: 1550, y: 895 }, depthY: 895, showIf: 'EXPRESS_BODY_MOVED' },
-    { name: 'bryuzgin_stretcher', texture: 'express_stretcher', pos: { x: 2050, y: 937 }, depthY: 937, showIf: 'EXPRESS_BODY_MOVED', hideIf: 'EXPRESS_BRYUZGIN_THAWED' },
+    // Лёха
+    { name: 'lekha', ambient: 'ambient.lekha', texture: 'lekha_body', pos: { x: 2495, y: 882 } },
+    // Самоварова (ходит по вагону)
+    { name: 'samovarova', anim: 'samovarova_pour', ambient: 'ambient.samovarova_pour', route: ['samovarova_a', 'samovarova_b'], texture: 'samovarova_body', pos: { x: 420, y: 936 }, hideIf: 'EXPRESS_BODY_MOVED' },
+    // Фифа
+    { name: 'fifa', anim: 'fifa_sit', ambient: 'ambient.fifa_sit', canTurn: true, texture: 'fifa_body', pos: { x: 669, y: 767 }, hideIf: 'EXPRESS_BODY_MOVED' },
+    // Пломбир
+    { name: 'plombir', anim: 'plombir_fan', ambient: 'ambient.plombir_fan', texture: 'plombir_body', pos: { x: 1407, y: 693 }, flip: true },
+    // Белопер
+    { name: 'peacock', anim: 'beloper_tea', ambient: 'ambient.beloper_tea', texture: 'beloper_body', pos: { x: 1759, y: 768 } },
+    // Леденчик
+    { name: 'ledenchik', anim: 'ledenchik_sleep', ambient: 'ambient.ledenchik_sleep', texture: 'ledenchik_body', pos: { x: 2332, y: 814 }, flip: true },
+    // Самоварова, вариант для финала
+    { name: 'samovarova_finale', anim: 'samovarova_pour', ambient: 'ambient.samovarova_guest', speaker: 'samovarova', texture: 'samovarova_body', pos: { x: 1235, y: 930 }, showIf: 'EXPRESS_BODY_MOVED' },
+    // Фифа, вариант для финала
+    { name: 'fifa_finale', anim: 'fifa_sit', ambient: 'ambient.fifa_guest', speaker: 'fifa', texture: 'fifa_body', pos: { x: 1550, y: 895 }, showIf: 'EXPRESS_BODY_MOVED' },
+    // Брюзгин на носилках
+    { name: 'bryuzgin_stretcher', texture: 'express_stretcher', pos: { x: 2050, y: 937 }, showIf: 'EXPRESS_BODY_MOVED', hideIf: 'EXPRESS_BRYUZGIN_THAWED' },
+    // Брюзгин, которого несут
     { name: 'bryuzgin_carried', texture: 'bryuzgin_lying', pos: { x: 2050, y: 837 }, depthY: 938, scale: 0.62, frozenUntil: 'EXPRESS_BRYUZGIN_THAWED', showIf: 'EXPRESS_BODY_MOVED', hideIf: 'EXPRESS_BRYUZGIN_THAWED' },
+    // Стул Брюзгина
     { name: 'bryuzgin_chair', texture: 'express_dining_chair', pos: { x: 2116, y: 816 }, depthY: 815, showIf: 'EXPRESS_BRYUZGIN_THAWED' },
-    { name: 'bryuzgin_thawed', anim: 'bryuzgin_gifts_sit', ambient: 'ambient.bryuzgin_gifts_sit', speaker: 'bryuzgin', texture: 'bryuzgin_body_gifts', pos: { x: 2062, y: 818 }, depthY: 818, flip: true, showIf: 'EXPRESS_BRYUZGIN_THAWED' },
+    // Брюзгин оттаявший, с подарками
+    { name: 'bryuzgin_thawed', anim: 'bryuzgin_gifts_sit', ambient: 'ambient.bryuzgin_gifts_sit', speaker: 'bryuzgin', texture: 'bryuzgin_body_gifts', pos: { x: 2062, y: 818 }, flip: true, showIf: 'EXPRESS_BRYUZGIN_THAWED' },
   ],
 };
 export default { file: 'train_dining', spec };

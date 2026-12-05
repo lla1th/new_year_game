@@ -21,12 +21,19 @@ const spec: MapSpec = {
   ],
   points: { spawn: { x: 357, y: 980 }, spitz_spawn: { x: 253, y: 1014 }, discovery_guide: { x: 843, y: 899 } },
   sprites: [
+    // Брюзгин (лежит)
     { name: 'bryuzgin', texture: 'bryuzgin_lying', pos: { x: 1430, y: 635 }, depthY: 858, frozenUntil: 'EXPRESS_BRYUZGIN_THAWED', hideIf: 'EXPRESS_VERDICT' },
+    // Салфетка
     { name: 'napkin', texture: 'train_napkin', pos: { x: 532, y: 653 }, depthY: 796 },
+    // Блюдце с заказом чая
     { name: 'saucer', texture: 'train_tea_order', pos: { x: 758, y: 674 }, depthY: 802 },
+    // Футляр для часов
     { name: 'watch_case', texture: 'train_watch_case', pos: { x: 1643, y: 650 }, depthY: 860 },
+    // Упаковка берушей
     { name: 'earplug_packet', texture: 'train_earplug_packet', pos: { x: 1782, y: 700 }, depthY: 860 },
-    { name: 'slippers', texture: 'train_slippers', pos: { x: 1181, y: 858 }, depthY: 858 },
+    // Тапочки
+    { name: 'slippers', texture: 'train_slippers', pos: { x: 1181, y: 858 } },
+    // Талон на ужин
     { name: 'dinner_ticket', texture: 'train_dinner_ticket', pos: { x: 830, y: 650 }, depthY: 804 },
   ],
 };

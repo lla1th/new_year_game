@@ -32,9 +32,13 @@ const spec: MapSpec = {
     pryanya_sleigh_bump: { x: 1638, y: 842 },
   },
   sprites: [
+    // Сани Ники — задний слой
     { name: 'sleigh_back', texture: 'prop_nika_sleigh_back', pos: { x: 997, y: 913 }, depthY: 905, scale: 0.67, hideIf: 'SLEIGH_MOVED' },
+    // Сани Ники — передний слой
     { name: 'sleigh_front', texture: 'prop_nika_sleigh_front', pos: { x: 997, y: 913 }, depthY: 915, scale: 0.67, hideIf: 'SLEIGH_MOVED' },
+    // Припаркованные сани — задний слой
     { name: 'sleigh_parked_back', texture: 'prop_nika_sleigh_back', pos: { x: 1546, y: 767 }, depthY: 760, scale: 0.59, showIf: 'SLEIGH_MOVED' },
+    // Припаркованные сани — передний слой
     { name: 'sleigh_parked_front', texture: 'prop_nika_sleigh_front', pos: { x: 1546, y: 767 }, depthY: 770, scale: 0.59, showIf: 'SLEIGH_MOVED' },
   ],
 };

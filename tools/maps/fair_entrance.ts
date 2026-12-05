@@ -26,14 +26,20 @@ const spec: MapSpec = {
   points: { spawn: { x: 380, y: 930 }, spitz_spawn: { x: 290, y: 970 },
     spawn_from_backyard: { x: 2698, y: 778 }, spitz_from_backyard: { x: 2635, y: 830 }, },
   sprites: [
-    { name: 'nika', anim: 'nika_pour', ambient: 'ambient.nika_pour', texture: 'nika_body', pos: { x: 145, y: 803 }, depthY: 803, frozenUntil: 'FAIR_LIT' },
+    // Ника (заморожена, пока нет света)
+    { name: 'nika', anim: 'nika_pour', ambient: 'ambient.nika_pour', texture: 'nika_body', pos: { x: 145, y: 803 }, frozenUntil: 'FAIR_LIT' },
+    // Зазывала у тира
     { name: 'vendor', anim: 'fair_barker_polish', ambient: 'ambient.fair_barker_polish', canTurn: true, texture: 'fair_barker_body',
       pos: { x: 1092, y: 760 }, depthY: 759, scale: 0.75, flip: true },
-    { name: 'blesk', speaker: 'ball', anim: 'blesk_sulk', ambient: 'ambient.blesk_sulk', canTurn: true, texture: 'blesk_body', pos: { x: 1588, y: 826 }, depthY: 826, hideIf: 'FAIR_BLESK_HUNG' },
+    // Блеск в ящике
+    { name: 'blesk', speaker: 'ball', anim: 'blesk_sulk', ambient: 'ambient.blesk_sulk', canTurn: true, texture: 'blesk_body', pos: { x: 1588, y: 826 }, hideIf: 'FAIR_BLESK_HUNG' },
     // подвес шара — (192, 52) в ячейке; при 80% подошвы ячейки на 261 px ниже крюка (1588, 551)
-    { name: 'blesk_hung', speaker: 'ball', anim: 'blesk_hung', ambient: 'ambient.blesk_hung', texture: 'blesk_body', pos: { x: 1588, y: 812 }, depthY: 812, scale: 0.8, showIf: 'FAIR_BLESK_HUNG' },
-    { name: 'guest1', anim: 'fair_guest_1_cocoa', texture: 'fair_guest_1_body', pos: { x: 1922, y: 851 }, depthY: 851, showIf: 'FAIR_LIT' },
-    { name: 'guest2', anim: 'fair_guest_2_dance', texture: 'fair_guest_2_body', pos: { x: 2202, y: 932 }, depthY: 932, showIf: 'FAIR_LIT', flip: true },
+    // Блеск, повешенный на крюк
+    { name: 'blesk_hung', speaker: 'ball', anim: 'blesk_hung', ambient: 'ambient.blesk_hung', texture: 'blesk_body', pos: { x: 1588, y: 812 }, scale: 0.8, showIf: 'FAIR_BLESK_HUNG' },
+    // Гость с какао
+    { name: 'guest1', anim: 'fair_guest_1_cocoa', texture: 'fair_guest_1_body', pos: { x: 1922, y: 851 }, showIf: 'FAIR_LIT' },
+    // Танцующий гость
+    { name: 'guest2', anim: 'fair_guest_2_dance', texture: 'fair_guest_2_body', pos: { x: 2202, y: 932 }, showIf: 'FAIR_LIT', flip: true },
   ],
 };
 export default { file: 'fair_entrance', spec };

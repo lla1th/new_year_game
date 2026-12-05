@@ -25,11 +25,15 @@ const spec: MapSpec = {
     spawn_from_tower: { x: 1740, y: 860 }, spitz_from_tower: { x: 1660, y: 900 },   // вернулись по винтовой лестнице
   },
   sprites: [
-    { name: 'snail', ambient: 'ambient.snail', texture: 'snail_body', pos: { x: 1130, y: 875 }, depthY: 875, flip: true, scale: 0.86 },
-    { name: 'tik', anim: 'tik_shelf', ambient: 'ambient.tik_shelf', texture: 'tik', pos: { x: 1460, y: 600 }, depthY: 600 },
-    { name: 'tak', anim: 'tak_shelf', ambient: 'ambient.tak_shelf', texture: 'tak', pos: { x: 1576, y: 600 }, depthY: 600 },
+    // Мудрая улитка
+    { name: 'snail', ambient: 'ambient.snail', texture: 'snail_body', pos: { x: 1130, y: 875 }, flip: true, scale: 0.86 },
+    // Тик
+    { name: 'tik', anim: 'tik_shelf', ambient: 'ambient.tik_shelf', texture: 'tik', pos: { x: 1460, y: 600 } },
+    // Так
+    { name: 'tak', anim: 'tak_shelf', ambient: 'ambient.tak_shelf', texture: 'tak', pos: { x: 1576, y: 600 } },
     // подвес маятника — (192, 135) в ячейке 384×384, подошвы ячейки на 243 px ниже: y = 626 + 243
-    { name: 'pendulum', anim: 'pendulum_swing', ambient: 'ambient.pendulum_swing', texture: 'pendulum', pos: { x: 816, y: 869 }, depthY: 869 },
+    // Маятник
+    { name: 'pendulum', anim: 'pendulum_swing', ambient: 'ambient.pendulum_swing', texture: 'pendulum', pos: { x: 816, y: 869 } },
   ],
 };
 export default { file: 'chapel', spec };

@@ -33,22 +33,31 @@ const spec: MapSpec = {
     star_ladder_clear: { x: 1255, y: 911 },
   },
   sprites: [
+    // Жительница на площади (замороженная до полуночи)
     { name: 'square_guest_woman', texture: 'square_guest_woman', thawedTexture: 'square_guest_woman_happy',
-      pos: { x: 430, y: 841 }, depthY: 841, scale: 0.94, frozenUntil: 'MIDNIGHT' },
+      pos: { x: 430, y: 841 }, scale: 0.94, frozenUntil: 'MIDNIGHT' },
     // Ноги мальчика свисают с бортика, глубина соответствует переднему краю основания.
+    // Мальчик на площади (замороженный до полуночи)
     { name: 'square_guest_boy', texture: 'square_guest_boy', thawedTexture: 'square_guest_boy_happy',
       pos: { x: 660, y: 807 }, depthY: 811, scale: 1.1, frozenUntil: 'MIDNIGHT' },
+    // Житель на площади (замороженный до полуночи)
     { name: 'square_guest_man', texture: 'square_guest_man', thawedTexture: 'square_guest_man_happy',
-      pos: { x: 1120, y: 845 }, depthY: 845, scale: 0.96, frozenUntil: 'MIDNIGHT', flip: true },
-    { name: 'tree_star', texture: 'prop_tree_star_lit', pos: { x: 788, y: 289 }, depthY: 289, scale: 0.33, showIf: 'SQUARE_STAR_LIT' },
+      pos: { x: 1120, y: 845 }, scale: 0.96, frozenUntil: 'MIDNIGHT', flip: true },
+    // Звезда на ёлке
+    { name: 'tree_star', texture: 'prop_tree_star_lit', pos: { x: 788, y: 289 }, scale: 0.33, showIf: 'SQUARE_STAR_LIT' },
     // Глубина стремянки и обеих поз Светы отсчитывается по ножкам на мостовой.
+    // Стремянка
     { name: 'stepladder', texture: 'prop_stepladder', pos: { x: 875, y: 865 }, depthY: 858, scale: 0.52, flip: true },
+    // Улика: волос у звезды
     { name: 'star_hair', texture: 'clue_star_hair', pos: { x: 831, y: 820 }, depthY: 859, scale: 0.38 },
+    // Улика: мишура на Свете
     { name: 'sveta_tinsel', texture: 'clue_tinsel', pos: { x: 818, y: 710 }, depthY: 859, scale: 0.49, flip: true, showIf: 'SVETA_THAWED' },
     // Нижняя перекладина под подошвами, край каменного бортика под сидячей позой.
+    // Света (замороженная, на стремянке)
     { name: 'sveta', texture: 'sveta_frozen', thawedTexture: 'sveta_frozen',
       pos: { x: 875, y: 785 }, depthY: 860, frozenUntil: 'SVETA_THAWED',
       hideIf: 'SVETA_THAWED', flip: true },
+    // Света, оттаявшая (сидит)
     { name: 'sveta_thawed', anim: 'sveta_sit', speaker: 'sveta', texture: 'sveta_body',
       pos: { x: 985, y: 810 }, depthY: 813, showIf: 'SVETA_THAWED', flip: true, ambient: 'ambient.sveta' },
   ],

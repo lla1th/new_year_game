@@ -22,11 +22,16 @@ const spec: MapSpec = {
   ],
   points: { spawn: { x: 320, y: 900 }, spitz_spawn: { x: 240, y: 930 } },
   sprites: [
-    { name: 'sack', texture: 'prop_clock_parts_sack', pos: { x: 542, y: 754 }, depthY: 754 },
-    { name: 'board', texture: 'prop_plan_board', pos: { x: 1573, y: 610 }, depthY: 610, scale: 0.72 },
-    { name: 'drawing', texture: 'prop_drawing_keeper', pos: { x: 1557, y: 720 }, depthY: 720, scale: 0.36 },
-    { name: 'kitten_drawing', texture: 'vasilisa_kitten_drawing', pos: { x: 1678, y: 720 }, depthY: 720, scale: 0.36 },
-    { name: 'vasilisa', ambient: 'ambient.vasilisa', texture: 'vasilisa_frozen', pos: { x: 1040, y: 777 }, depthY: 777, frozenUntil: 'CAVE_DONE' },
+    // Мешок с деталями часов
+    { name: 'sack', texture: 'prop_clock_parts_sack', pos: { x: 542, y: 754 } },
+    // Доска с планом
+    { name: 'board', texture: 'prop_plan_board', pos: { x: 1573, y: 610 }, scale: 0.72 },
+    // Рисунок хранителя
+    { name: 'drawing', texture: 'prop_drawing_keeper', pos: { x: 1557, y: 720 }, scale: 0.36 },
+    // Рисунок котёнка Василисы
+    { name: 'kitten_drawing', texture: 'vasilisa_kitten_drawing', pos: { x: 1678, y: 720 }, scale: 0.36 },
+    // Василиса (замороженная)
+    { name: 'vasilisa', ambient: 'ambient.vasilisa', texture: 'vasilisa_frozen', pos: { x: 1040, y: 777 }, frozenUntil: 'CAVE_DONE' },
   ],
 };
 export default { file: 'cave_inside', spec };
