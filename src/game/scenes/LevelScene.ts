@@ -101,6 +101,7 @@ const OUTLINE_SPRITES: Record<string, readonly string[]> = {
     gate: ['gate_closed', 'gate_open'],
     lever: ['lever_up', 'lever'],
     owl: ['owl_awake', 'owl'],
+    shed: ['shed_snowdrift'],
     sleigh: ['sleigh_back', 'sleigh_front', 'sleigh_parked_back', 'sleigh_parked_front'],
     snowman: ['snowman_cork', 'snowman'],
     sveta: ['sveta_thawed', 'sveta'],

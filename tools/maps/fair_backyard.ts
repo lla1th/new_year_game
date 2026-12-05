@@ -54,6 +54,9 @@ const spec: MapSpec = {
   ],
   points: { spawn: { x: 1600, y: 920 }, spitz_spawn: { x: 1660, y: 960 } },
   sprites: [
+    // Сугроб у сарая: закрывает вход, пока не раскопали лопатой (FAIR_SHED_DUG). ВРЕМЕННАЯ картинка — заменить на prop_shed_snowdrift из T21.
+    // depthY меньше, чем у лампочки (755), чтобы лампочка торчала поверх сугроба.
+    { name: 'shed_snowdrift', texture: 'prop_shed_snowdrift', pos: { x: 440, y: 780 }, depthY: 750, hideIf: 'FAIR_SHED_DUG' },
     // Лампочка в сугробе
     { name: 'drift_bulb', texture: 'ITEM_BULB', pos: { x: 445, y: 755 }, scale: 0.45, hideIf: 'FAIR_DRIFT_BULB' },
     // Крюк на стене

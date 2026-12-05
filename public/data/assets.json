@@ -4982,6 +4982,12 @@
    "levels": ["FAIR"]
   },
   {
+   "key": "prop_shed_snowdrift",
+   "path": "img/props/prop_shed_snowdrift.png",
+   "kind": "image",
+   "levels": ["FAIR"]
+  },
+  {
    "key": "forest_snow",
    "path": "img/props/prop_branch_snowfall_sheet.png",
    "kind": "spritesheet",

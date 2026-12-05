@@ -601,6 +601,35 @@
       "objects": [
         {
           "id": 14,
+          "name": "shed_snowdrift",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 440,
+          "y": 780,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 750,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_shed_snowdrift",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "FAIR_SHED_DUG",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 15,
           "name": "drift_bulb",
           "type": "",
           "rotation": 0,
@@ -634,7 +663,7 @@
           ]
         },
         {
-          "id": 15,
+          "id": 16,
           "name": "wall_hook",
           "type": "",
           "rotation": 0,
@@ -673,7 +702,7 @@
           ]
         },
         {
-          "id": 16,
+          "id": 17,
           "name": "generator",
           "type": "",
           "rotation": 0,
@@ -707,7 +736,7 @@
           ]
         },
         {
-          "id": 17,
+          "id": 18,
           "name": "lever",
           "type": "",
           "rotation": 0,
@@ -746,7 +775,7 @@
           ]
         },
         {
-          "id": 18,
+          "id": 19,
           "name": "shovel_in_drift",
           "type": "",
           "rotation": 0,
@@ -775,7 +804,7 @@
           ]
         },
         {
-          "id": 19,
+          "id": 20,
           "name": "lever_up",
           "type": "",
           "rotation": 0,
@@ -812,5 +841,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 20
+  "nextobjectid": 21
 }
