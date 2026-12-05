@@ -73,12 +73,12 @@ const spec: MapSpec = {
     { name: 'nika', anim: 'nika_pour', ambient: 'ambient.nika_pour', texture: 'nika_body', pos: { x: 145, y: 803 }, frozenUntil: 'FAIR_LIT' },
     // Зазывала у тира
     { name: 'vendor', anim: 'fair_barker_polish', ambient: 'ambient.fair_barker_polish', canTurn: true, texture: 'fair_barker_body',
-      pos: { x: 1092, y: 760 }, depthY: 759, scale: 0.75, flip: true },
+      pos: { x: 1092, y: 761 }, depthY: 759, scale: 0.66, flip: true },
     // Блеск в ящике
     { name: 'blesk', speaker: 'ball', anim: 'blesk_sulk', ambient: 'ambient.blesk_sulk', canTurn: true, texture: 'blesk_body', pos: { x: 1588, y: 826 }, hideIf: 'FAIR_BLESK_HUNG' },
     // подвес шара — (192, 52) в ячейке; при 80% подошвы ячейки на 261 px ниже крюка (1588, 551)
     // Блеск, повешенный на крюк
-    { name: 'blesk_hung', speaker: 'ball', anim: 'blesk_hung', ambient: 'ambient.blesk_hung', texture: 'blesk_body', pos: { x: 1588, y: 812 }, scale: 0.8, showIf: 'FAIR_BLESK_HUNG' },
+    { name: 'blesk_hung', speaker: 'ball', anim: 'blesk_hung', ambient: 'ambient.blesk_hung', texture: 'blesk_body', pos: { x: 1588, y: 800 }, scale: 0.8, showIf: 'FAIR_BLESK_HUNG' },
     // Гость с какао
     { name: 'guest1', anim: 'fair_guest_1_cocoa', texture: 'fair_guest_1_body', pos: { x: 1922, y: 851 }, showIf: 'FAIR_LIT' },
     // Танцующий гость
