@@ -60,6 +60,7 @@ export class SpitzEpisode {
             this.offs.push(
                 bus.on('spitz:bark', () => { void this.act({ t: 'bark' }); }),
                 bus.on('spitz:reset', () => { void this.reset(); }),
+                bus.on('spitz:skip', () => { void this.skip(); }),
             );
             this.emitMode();
         });
@@ -119,6 +120,21 @@ export class SpitzEpisode {
     {
         if (this.busy || !this.done) return;
         await this.act({ t: 'reset' });
+    }
+
+    /** Пропуск эпизода: Ксюша сразу свободна (на случай, если лесенку не собрать). */
+    private async skip (): Promise<void>
+    {
+        if (this.busy || !this.done || this.state.free) return;
+        this.busy = true;
+        try {
+            this.state = { ...this.state, ticTacGone: true, stopperOut: true, free: true };
+            const stopper = this.scene.getSprite('stopper');
+            if (stopper) stopper.setVisible(false);
+            await this.finish();
+        } finally {
+            this.busy = false;
+        }
     }
 
     /** Применяет ход к логике, показывает анимацию и реплики. */
