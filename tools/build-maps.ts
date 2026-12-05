@@ -1,9 +1,11 @@
 // Запуск: node --experimental-strip-types tools/build-maps.ts
 // Модули грузятся через Vite (ssrLoadModule): исходники игры импортируют друг друга без расширений.
 import { readdirSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 
-const root = new URL('..', import.meta.url).pathname;
+// fileURLToPath, а не .pathname: на Windows .pathname даёт «/C:/…» и оставляет кириллицу в %-кодировке.
+const root = fileURLToPath(new URL('..', import.meta.url));
 const mapsDir = new URL('./maps/', import.meta.url);
 const outDir = new URL('../public/assets/maps/', import.meta.url);
 
