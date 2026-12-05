@@ -37,7 +37,6 @@ import { createScreen, type OverlayScreen, type OverlaySceneData } from './Overl
 import { openShortcut } from './overlayClose';
 import { backgroundContour } from './interactionContours';
 import { characterLighting, createContactShadow } from './characterGrounding';
-import { foregroundLayout } from './foregroundDepth';
 import { applyNameChoice, applySpitzName } from '../data/names';
 import { getAudio } from '../audio/AudioManager';
 import { ambientForLevel, musicForLevel } from '../audio/volume';
@@ -136,7 +135,6 @@ const OUTLINE_DEPTH = 900_000;
 const ZOOM_MS = 500;
 const FADE_MS = 400;
 const THAW_MS = 600;
-const FOREGROUND_DEPTH = 100_000;
 const ZOOM_LEVEL = 1.6;
 const CAPTION_DEPTH = 950_000;
 const DEBUG_DEPTH = 1_000_000;
@@ -822,17 +820,16 @@ export class LevelScene extends Scene
         const startKey = this.textures.exists(shownBg) ? shownBg : bgKey;
         this.bgImage = this.add.image(0, 0, startKey).setOrigin(0, 0).setDepth(-1).setDisplaySize(this.map.widthPx, GAME_HEIGHT);
         if (bgMissing) this.drawPlaceholderObjects();
-        // Foreground layers with ground anchors participate in the same depth sort as actors.
+        // The scenery, residents and the two companions share world depth.
         const fgKey = bgKey.replace(/^bg_/, 'fg_');
-        const hasForeground = fgKey !== bgKey && this.textures.exists(fgKey) && !isPlaceholder(fgKey);
-        const layout = foregroundLayout(fgKey);
-        if (hasForeground) {
-            for (const { depth, range } of layout ?? [{ depth: FOREGROUND_DEPTH, range: undefined }]) {
-                const image = this.add.image(0, 0, fgKey).setOrigin(0, 0).setDepth(depth).setDisplaySize(this.map.widthPx, GAME_HEIGHT);
-                if (range) {
-                    const start = Math.round(range[0] * image.width);
-                    const end = Math.round(range[1] * image.width);
-                    image.setCrop(start, 0, end - start, image.height);
+        if (fgKey !== bgKey && this.textures.exists(fgKey) && !isPlaceholder(fgKey)) {
+            for (const part of foregroundParts(fgKey)) {
+                const image = this.add.image(0, 0, fgKey).setOrigin(0, 0).setDepth(part.depth)
+                    .setDisplaySize(this.map.widthPx, GAME_HEIGHT);
+                if (part.columns) {
+                    const [left, right] = part.columns;
+                    const scale = image.width / this.map.widthPx;
+                    image.setCrop(left * scale, 0, (right - left) * scale, image.height);
                 }
             }
         }
