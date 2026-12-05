@@ -36,6 +36,7 @@ import { createScreen, type OverlayScreen, type OverlaySceneData } from './Overl
 import { openShortcut } from './overlayClose';
 import { backgroundContour } from './interactionContours';
 import { characterLighting, createContactShadow } from './characterGrounding';
+import { foregroundLayout } from './foregroundDepth';
 import { applyNameChoice, applySpitzName } from '../data/names';
 import { getAudio } from '../audio/AudioManager';
 import { ambientForLevel, musicForLevel } from '../audio/volume';
@@ -810,11 +811,11 @@ export class LevelScene extends Scene
 
     // --- building -----------------------------------------------------------
 
-    private hasForeground = false;
+    private companionsAboveForeground = false;
 
     private companionDepth (y: number): number
     {
-        return this.hasForeground ? FOREGROUND_DEPTH + 1 + y : y;
+        return this.companionsAboveForeground ? FOREGROUND_DEPTH + 1 + y : y;
     }
 
     private buildScene (bgKey: string)
@@ -825,11 +826,20 @@ export class LevelScene extends Scene
         const startKey = this.textures.exists(shownBg) ? shownBg : bgKey;
         this.bgImage = this.add.image(0, 0, startKey).setOrigin(0, 0).setDepth(-1).setDisplaySize(this.map.widthPx, GAME_HEIGHT);
         if (bgMissing) this.drawPlaceholderObjects();
-        // Foreground layer (ART_BIBLE §4.1): `bg_x` → `fg_x`, drawn above the scene sprites, only when the picture exists.
+        // Foreground layers with ground anchors participate in the same depth sort as actors.
         const fgKey = bgKey.replace(/^bg_/, 'fg_');
-        this.hasForeground = fgKey !== bgKey && this.textures.exists(fgKey) && !isPlaceholder(fgKey);
-        if (this.hasForeground) {
-            this.add.image(0, 0, fgKey).setOrigin(0, 0).setDepth(FOREGROUND_DEPTH).setDisplaySize(this.map.widthPx, GAME_HEIGHT);
+        const hasForeground = fgKey !== bgKey && this.textures.exists(fgKey) && !isPlaceholder(fgKey);
+        const layout = foregroundLayout(fgKey);
+        this.companionsAboveForeground = hasForeground && !layout;
+        if (hasForeground) {
+            for (const { depth, range } of layout ?? [{ depth: FOREGROUND_DEPTH, range: undefined }]) {
+                const image = this.add.image(0, 0, fgKey).setOrigin(0, 0).setDepth(depth).setDisplaySize(this.map.widthPx, GAME_HEIGHT);
+                if (range) {
+                    const start = Math.round(range[0] * image.width);
+                    const end = Math.round(range[1] * image.width);
+                    image.setCrop(start, 0, end - start, image.height);
+                }
+            }
         }
         this.lighting = characterLighting(this.map);
         for (const s of this.map.sprites) {
