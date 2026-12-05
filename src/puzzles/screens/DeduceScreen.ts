@@ -1,82 +1,145 @@
 import type { GameObjects } from 'phaser';
 import { getGameData } from '../../game/data/gameData';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
-import { EXPRESS_CLUE_IDS, MAIN_CLUE_IDS, type ClueId } from '../../game/data/types';
-import { PHRASES, checkPhrase } from '../logic/deduce';
+import type { ClueId } from '../../game/data/types';
+import { assignWitness, checkCatEvidence, checkTimeline, DEDUCTION_CLUES, MOMENTS, WITNESSES, type Timeline } from '../logic/deduce';
 
-const t = (k: string) => getGameData()?.texts.t(k) ?? k;
-const BTN = { fontFamily: 'Georgia, serif', fontSize: '26px', color: '#3e2723', backgroundColor: '#f3e9d2', padding: { x: 12, y: 10 } };
+const t = (key: string) => getGameData()?.texts.t(key) ?? key;
+const CARD_X = [-360, 0, 360];
 
-/** P-DEDUCE: «Дух — это ___» → слово из трёх → улики-доказательства → «Ответить». Ошибка — сомнение вслух, без штрафа. */
+interface Card {
+    paper: GameObjects.Rectangle;
+    label: GameObjects.Text;
+}
+
+function showSelection(card: Card, selected: boolean): void {
+    card.paper.setFillStyle(selected ? 0xf6d69a : 0xf6e9ce);
+    card.paper.setStrokeStyle(selected ? 5 : 2, selected ? 0x963c3b : 0xb18a61);
+}
+
+/** P-DEDUCE: place timed witness accounts, then connect a cat trace with an identification clue. */
 export class DeduceScreen extends OverlayScreen {
-    private q = 0;
-    private choice = -1;
-    private picked = new Set<ClueId>();
-    private wrongInRow = 0;
-    private busy = false;
-    private title: GameObjects.Text;
-    private hint: GameObjects.Text;
-    private words: GameObjects.Text[] = [];
-    private cards = new Map<ClueId, GameObjects.Text>();
+    private timeline: Timeline = {};
+    private activeMoment: typeof MOMENTS[number] = 'earlier';
+    private stage: 'timeline' | 'evidence' | 'solved' = 'timeline';
+    private picked: ClueId[] = [];
+    private board: GameObjects.Container;
+    private feedback: GameObjects.Text;
 
-    isSolved(): boolean { return this.q >= PHRASES.length; }
+    isSolved(): boolean { return this.stage === 'solved'; }
 
     create(container: GameObjects.Container): void {
+        this.board = this.scene.add.container();
+        container.add(this.board);
+        this.redraw();
+    }
+
+    private text(x: number, y: number, value: string, size: number, color: string, width: number): GameObjects.Text {
+        const label = this.scene.add.text(x, y, value, {
+            fontFamily: 'Georgia, serif', fontSize: `${size}px`, color, align: 'center', wordWrap: { width },
+        }).setOrigin(0.5);
+        this.board.add(label);
+        return label;
+    }
+
+    private card(name: string, x: number, y: number, width: number, height: number, value: string, select: () => void): Card {
+        const paper = this.scene.add.rectangle(x, y, width, height, 0xf6e9ce)
+            .setStrokeStyle(2, 0xb18a61).setInteractive({ useHandCursor: true }).setName(name);
+        paper.on('pointerdown', select);
+        this.board.add(paper);
+        const label = this.text(x, y, value, 26, '#39231a', width - 28);
+        return { paper, label };
+    }
+
+    private redraw(): void {
+        this.board.removeAll(true);
         const s = this.scene;
-        this.title = s.add.text(0, -330, '', { fontFamily: 'Georgia, serif', fontSize: '40px', color: '#ffffff', align: 'center', wordWrap: { width: 1100 } }).setOrigin(0.5);
-        container.add(this.title);
-        for (let i = 0; i < 3; i++) {
-            const b = s.add.text(-340 + i * 340, -250, '', { ...BTN, fixedWidth: 320, align: 'center' }).setOrigin(0.5).setInteractive({ useHandCursor: true }).setName(`deduce-word-${i}`);
-            b.on('pointerdown', () => { this.choice = i; this.refresh(); });
-            this.words.push(b); container.add(b);
-        }
-        // доказательства: все найденные карточки, включая отвлекающие карточки экспресса
-        const found = [...MAIN_CLUE_IDS, ...EXPRESS_CLUE_IDS].filter(c => this.services.state.hasClue(c));
-        // до 31 карточки: три колонки по 36 px, чтобы сетка не заезжала на подсказку и «Ответить» (y ≥ 260)
-        found.forEach((c, i) => {
-            const b = s.add.text(-390 + (i % 3) * 390, -180 + Math.floor(i / 3) * 36, t(`clue.${c}.title`), { ...BTN, fontSize: '20px', padding: { x: 8, y: 4 }, fixedWidth: 370, align: 'center' })
-                .setOrigin(0.5).setInteractive({ useHandCursor: true }).setName(`deduce-card-${c}`);
-            b.on('pointerdown', () => this.toggle(c));
-            this.cards.set(c, b); container.add(b);
+        this.board.add(s.add.rectangle(0, -315, 960, 102, 0x492921).setStrokeStyle(2, 0xb18a61));
+        this.text(0, -336, t('deduce.title'), 39, '#fff3d4', 920);
+        this.text(0, -294, t(`deduce.${this.stage}.instruction`), 24, '#ffe4b2', 920);
+
+        if (this.stage === 'timeline') this.drawTimeline();
+        else this.drawEvidence();
+
+        this.board.add(s.add.rectangle(0, 232, 1040, 94, 0x492921).setStrokeStyle(2, 0xb18a61));
+        this.feedback = this.text(0, 232, t(`deduce.${this.stage}.ready`), 25, '#fff3d4', 990);
+        this.card('deduce-go', 0, 335, 372, 110, t(`deduce.${this.stage}.submit`), () => this.check());
+    }
+
+    private drawTimeline(): void {
+        const s = this.scene;
+        this.board.add(s.add.rectangle(0, -157, 580, 7, 0x963c3b));
+        const slots: { moment: typeof MOMENTS[number]; slot: Card }[] = [];
+        MOMENTS.forEach((moment, index) => {
+            const x = index === 0 ? -280 : 280;
+            const slot = this.card(`deduce-slot-${moment}`, x, -157, 450, 138, '', () => {
+                this.activeMoment = moment;
+                refresh();
+            });
+            slots.push({ moment, slot });
         });
-        const go = s.add.text(0, 340, t('deduce.go'), { fontFamily: 'sans-serif', fontSize: '36px', color: '#3e2723', backgroundColor: '#8bc34a', padding: { x: 28, y: 12 } })
-            .setOrigin(0.5).setInteractive({ useHandCursor: true }).setName('deduce-go');
-        go.on('pointerdown', () => { void this.onGo(); });
-        container.add(go);
-        this.hint = s.add.text(0, 285, '', { fontFamily: 'Georgia, serif', fontSize: '26px', color: '#ffd75e', align: 'center', wordWrap: { width: 1000 } }).setOrigin(0.5);
-        container.add(this.hint);
-        this.refresh();
-    }
 
-    private toggle(c: ClueId): void {
-        if (this.picked.has(c)) this.picked.delete(c); else this.picked.add(c);
-        this.refresh();
-    }
+        const cards = WITNESSES.map((witness, index) => {
+            const card = this.card(`deduce-witness-${witness}`, CARD_X[index], 47, 336, 188, t(`deduce.witness.${witness}`), () => {
+                this.timeline = assignWitness(this.timeline, this.activeMoment, witness);
+                const other = this.activeMoment === 'earlier' ? 'later' : 'earlier';
+                if (!this.timeline[other]) this.activeMoment = other;
+                this.feedback.setText(t('deduce.timeline.ready'));
+                refresh();
+            });
+            return { witness, card };
+        });
 
-    private refresh(): void {
-        const p = PHRASES[Math.min(this.q, PHRASES.length - 1)];
-        const word = this.choice >= 0 ? t(p.options[this.choice]) : '…';
-        this.title.setText(t(`deduce.${p.id}.q`).replace('___', word));
-        this.words.forEach((b, i) => { b.setText(t(p.options[i])).setBackgroundColor(i === this.choice ? '#ffd75e' : '#f3e9d2'); });
-        for (const [c, b] of this.cards) b.setBackgroundColor(this.picked.has(c) ? '#ffd75e' : '#f3e9d2');
-    }
-
-    private async onGo(): Promise<void> {
-        if (this.busy || this.isSolved()) return;
-        this.busy = true;
-        try {
-            const p = PHRASES[this.q];
-            const r = checkPhrase(p, this.choice, [...this.picked]);
-            if (r === 'ok') {
-                await this.services.say('ksyusha', `deduce.${p.id}.ok`);
-                this.q++; this.choice = -1; this.picked.clear(); this.wrongInRow = 0; this.hint.setText('');
-                if (this.isSolved()) { this.services.sfx('sfx_solve'); this.solve(); return; }
-                this.refresh();
-            } else {
-                this.wrongInRow++;
-                await this.services.say('ksyusha', r === 'word' ? 'deduce.wrong' : 'deduce.wrong_proof');
-                if (this.wrongInRow >= 2) this.hint.setText(t(`deduce.${p.id}.hint`));
+        function marker(moment: typeof MOMENTS[number]): string { return moment === 'earlier' ? '23:50' : '23:59'; }
+        const refresh = () => {
+            for (const { moment, slot } of slots) {
+                const witness = this.timeline[moment];
+                const heading = moment === this.activeMoment ? `▶ ${marker(moment)}` : marker(moment);
+                slot.label.setText([heading, t(witness ? `deduce.witness.${witness}.name` : 'deduce.timeline.empty')]);
+                showSelection(slot, moment === this.activeMoment);
             }
-        } finally { this.busy = false; }
+            for (const { witness, card } of cards) showSelection(card, Object.values(this.timeline).includes(witness));
+        };
+        refresh();
+    }
+
+    private drawEvidence(): void {
+        this.board.add(this.scene.add.rectangle(0, -180, 1040, 91, 0x492921).setStrokeStyle(2, 0xb18a61));
+        this.text(0, -180, t('deduce.evidence.timeline'), 25, '#fff3d4', 980);
+        const clues = DEDUCTION_CLUES.filter(clue => this.services.state.hasClue(clue));
+        const cards = clues.map((clue, index) => ({
+            clue,
+            card: this.card(`deduce-card-${clue}`, CARD_X[index % 3], -59 + Math.floor(index / 3) * 112, 336, 94,
+                t(`clue.${clue}.title`), () => {
+                    if (this.picked.includes(clue)) this.picked = this.picked.filter(selected => selected !== clue);
+                    else this.picked = [...this.picked.slice(-1), clue];
+                    this.feedback.setText(this.picked.includes(clue) ? t(`deduce.evidence.${clue}`) : t('deduce.evidence.ready'));
+                    refresh();
+                }),
+        }));
+
+        const refresh = () => {
+            for (const { clue, card } of cards) {
+                const selected = this.picked.includes(clue);
+                showSelection(card, selected);
+                card.label.setText(`${selected ? '✓ ' : ''}${t(`clue.${clue}.title`)}`);
+            }
+        };
+        refresh();
+    }
+
+    private check(): void {
+        if (this.stage === 'timeline') {
+            const result = checkTimeline(this.timeline);
+            if (result !== 'ok') { this.feedback.setText(t(`deduce.timeline.${result}`)); return; }
+            this.stage = 'evidence';
+            this.redraw();
+            return;
+        }
+        const result = checkCatEvidence(this.picked);
+        if (result !== 'ok') { this.feedback.setText(t(`deduce.evidence.${result}`)); return; }
+        this.stage = 'solved';
+        this.services.sfx('sfx_solve');
+        this.solve();
     }
 }

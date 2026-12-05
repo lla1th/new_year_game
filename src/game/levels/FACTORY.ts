@@ -9,12 +9,19 @@ const FACTORY_TICKET: Step[] = [{
     }],
 }];
 
-/** После ремонта Кондитер открывает маршрут к вокзалу и выдаёт запасной билет. */
+/** Кондитер открывает маршрут к вокзалу после проверки пробной партии. */
 const FINISH_FACTORY: Step[] = [
-    { goto: { level: 'FACTORY', screen: 'hall' } },
     { sfx: 'sfx_chime' }, { setFlag: 'FACTORY_DONE' },
     ...FACTORY_TICKET, { checkpoint: true },
 ];
+
+const TEST_BATCH: Step = {
+    ifFlag: 'FACTORY_SACKS_DONE', then: [{ ifFlag: 'FACTORY_VALVE_ON', then: [
+        { say: 'konditer', key: 'factory.bake.request' },
+        { openPuzzle: 'P-BAKE', onSolved: FINISH_FACTORY },
+    ], else: [{ say: 'konditer', key: 'factory.need.glaze' }] }],
+    else: [{ say: 'konditer', key: 'factory.need.sugar' }],
+};
 
 /** Записка М3 — после двух ошибок в мешках, один раз (флаг ставит экран P-SACKS). */
 const SACKS_HINT: Step[] = [
@@ -65,10 +72,15 @@ export const FACTORY: LevelScript = {
                     onUse: [{ dialog: 'factory_konditer_notice' }],
                     onItem: {
                         ITEM_SLEIGH_KEY: [
-                            { removeItem: 'ITEM_SLEIGH_KEY' }, { dialog: 'factory_reconcile' }, { setFlag: 'FACTORY_RECONCILED' },
+                            { dialog: 'factory_reconcile' }, { removeItem: 'ITEM_SLEIGH_KEY' }, { setFlag: 'FACTORY_RECONCILED' },
                             { giveItem: 'ITEM_VALVE' }, { giveItem: 'ITEM_STORAGE_KEY' }, { checkpoint: true },
                         ],
                     },
+                },
+                {
+                    hotspot: 'konditer_calm', unless: 'FACTORY_DONE',
+                    onInspect: [{ say: 'ksyusha', key: 'factory.konditer_calm.inspect' }],
+                    onUse: [TEST_BATCH],
                 },
                 {
                     hotspot: 'konditer_calm',
@@ -97,7 +109,8 @@ export const FACTORY: LevelScript = {
                     onItem: {
                         ITEM_VALVE: [
                             { removeItem: 'ITEM_VALVE' }, { sfx: 'sfx_glaze_flow' }, { setFlag: 'FACTORY_VALVE_ON' }, { say: 'ksyusha', key: 'factory.vat.on' },
-                            { ifFlag: 'FACTORY_SACKS_DONE', then: FINISH_FACTORY, else: [{ say: 'ksyusha', key: 'factory.need.sugar' }] },
+                            { ifFlag: 'FACTORY_SACKS_DONE', then: [{ say: 'ksyusha', key: 'factory.bake.ready' }], else: [{ say: 'ksyusha', key: 'factory.need.sugar' }] },
+                            { checkpoint: true },
                         ],
                     },
                 },
@@ -135,7 +148,8 @@ export const FACTORY: LevelScript = {
                             openPuzzle: 'P-SACKS',
                             onSolved: [
                                 { setFlag: 'FACTORY_SACKS_DONE' }, { giveClue: 'CLUE_PAWS' }, { say: 'ksyusha', key: 'factory.sacks.sugar' },
-                                { ifFlag: 'FACTORY_VALVE_ON', then: FINISH_FACTORY, else: [{ say: 'ksyusha', key: 'factory.need.glaze' }] },
+                                { ifFlag: 'FACTORY_VALVE_ON', then: [{ say: 'ksyusha', key: 'factory.bake.ready' }], else: [{ say: 'ksyusha', key: 'factory.need.glaze' }] },
+                                { checkpoint: true },
                             ],
                         },
                         ...SACKS_HINT,

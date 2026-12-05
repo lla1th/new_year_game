@@ -226,7 +226,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1127,
+          "x": 1109,
           "y": 450,
           "width": 0,
           "height": 0,
@@ -236,11 +236,11 @@
               "y": 0
             },
             {
-              "x": 151,
+              "x": 158,
               "y": 0
             },
             {
-              "x": 151,
+              "x": 158,
               "y": 287
             },
             {
@@ -902,14 +902,14 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1214,
+          "x": 1188,
           "y": 720,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 645,
+              "value": 747,
               "type": "int"
             },
             {
@@ -931,6 +931,11 @@
               "name": "speaker",
               "value": "marmeladych",
               "type": "string"
+            },
+            {
+              "name": "canTurn",
+              "value": true,
+              "type": "bool"
             },
             {
               "name": "ambient",
@@ -1019,6 +1024,11 @@
               "name": "speaker",
               "value": "konditer",
               "type": "string"
+            },
+            {
+              "name": "canTurn",
+              "value": true,
+              "type": "bool"
             },
             {
               "name": "ambient",

@@ -46,7 +46,7 @@ const spec: MapSpec = {
   hotspots: [
     { id: 'door', shape: rect(20, 350, 270, 450), approach: { x: 170, y: 870 }, facing: 'ul', cursor: 'exit' },
     { id: 'clock', shape: rect(860, 100, 540, 530), approach: { x: 1130, y: 921 }, facing: 'ur', cursor: 'eye' },
-    { id: 'bench', shape: rect(560, 650, 200, 160), approach: { x: 660, y: 900 }, facing: 'ur', cursor: 'eye' },
+    { id: 'bench', shape: rect(321, 650, 435, 150), approach: { x: 540, y: 900 }, facing: 'ul', cursor: 'eye' },
     { id: 'snail', shape: rect(1020, 700, 220, 190), approach: { x: 960, y: 950 }, facing: 'ur', cursor: 'talk' },
     { id: 'tik', shape: rect(1400, 450, 120, 150), approach: { x: 1480, y: 900 }, facing: 'ur', cursor: 'talk' },
     { id: 'tak', shape: rect(1520, 450, 120, 150), approach: { x: 1620, y: 900 }, facing: 'ur', cursor: 'talk' },

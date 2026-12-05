@@ -3,6 +3,10 @@ import { test, expect } from 'vitest';
 import { parseTiledMap } from '../../src/game/map/parseTiledMap';
 import { depthScaleAt } from '../../src/game/systems/depthScale';
 import { NavGrid } from '../../src/game/nav/NavGrid';
+import { hitTestHotspots } from '../../src/game/systems/hotspots';
+import { pointInPolygon } from '../../src/game/nav/geometry';
+import { backgroundContour } from '../../src/game/scenes/interactionContours';
+import { shadowSighting } from '../../src/game/systems/shadowSightings';
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(`../../public/${p}`, import.meta.url), 'utf8'));
 const ru: Record<string, string> = read('data/texts/ru.json');
@@ -69,6 +73,71 @@ test('объекты не за пределами сцены', () => {
     for (const s of map.sprites) expect(s.pos.x, `${f}:${s.name}`).toBeLessThanOrEqual(map.widthPx);
     for (const h of map.hotspots) for (const p of h.shape) expect(p.x, `${f}:${h.id}`).toBeLessThanOrEqual(map.widthPx);
   }
+});
+
+test('клик по сугробу у сарая не перехватывают скрытые генератор и рубильник', () => {
+  const { hotspots } = maps.find(m => m.f === 'fair_backyard.json')!.map;
+  const generator = { x: 430, y: 610 };
+  const lever = { x: 618, y: 555 };
+  const dug = (flag: string) => flag === 'FAIR_SHED_DUG';
+  expect(hitTestHotspots(hotspots, generator, () => false)?.id).toBe('shed');
+  expect(hitTestHotspots(hotspots, { x: 440, y: 760 }, () => false)?.id).toBe('shed');
+  expect(hitTestHotspots(hotspots, lever, () => false)).toBeNull();
+  expect(hitTestHotspots(hotspots, generator, dug)?.id).toBe('generator');
+  expect(hitTestHotspots(hotspots, lever, dug)?.id).toBe('lever');
+  expect(hitTestHotspots(hotspots, { x: 440, y: 760 }, dug)).toBeNull();
+});
+
+test('левая половина верстака в Часовне кликабельна и входит в контур подсветки', () => {
+  const map = maps.find(m => m.f === 'chapel.json')!.map;
+  const vise = { x: 405, y: 679 };
+  expect(hitTestHotspots(map.hotspots, vise, () => false)?.id).toBe('bench');
+  expect(pointInPolygon(vise, backgroundContour(map.background, 'bench', map.widthPx)!)).toBe(true);
+});
+
+test('указатель «Дом Ксюши» стоит в стороне от пробки', () => {
+  const { hotspots, sprites } = maps.find(m => m.f === 'square.json')!.map;
+  const sign = sprites.find(s => s.name === 'home_sign')!;
+  const cork = sprites.find(s => s.name === 'bench_cork')!;
+  expect(cork.texture).toBe('prop_champagne_cork');
+  expect(Math.abs(sign.pos.x - cork.pos.x)).toBeGreaterThan(115);
+  expect(hitTestHotspots(hotspots, cork.pos, () => false)?.id).toBe('bench');
+});
+
+test('тень на площади проходит между укрытиями с обеих сторон переулка', () => {
+  const encounter = shadowSighting('SQUARE', 'square')!;
+  for (const spot of encounter.spots) {
+    expect(spot.pose).toBe('walk');
+    expect(Math.min(spot.fromX, spot.feet.x)).toBeLessThan(spot.opening.left);
+    expect(Math.max(spot.fromX, spot.feet.x)).toBeGreaterThan(spot.opening.right);
+  }
+});
+
+test('при возврате с ярмарки, из Часовни и из цеха Ксюша выходит к нужному проходу площади', () => {
+  const { hotspots, points } = maps.find(m => m.f === 'square.json')!.map;
+  for (const [screen, id] of [['entrance', 'to_fair'], ['chapel', 'to_chapel'], ['hall', 'to_factory']]) {
+    const spawn = points[`spawn_from_${screen}`];
+    const gate = hotspots.find(h => h.id === id)!.approach;
+    expect(spawn, screen).toBeDefined();
+    expect(Math.hypot(spawn.x - gate.x, spawn.y - gate.y), screen).toBeLessThan(140);
+    expect(points[`spitz_from_${screen}`], screen).toBeDefined();
+  }
+});
+
+test('после выхода с площади на домашнюю улицу игрок появляется у городской арки', () => {
+  const { hotspots, points } = maps.find(m => m.f === 'home_street.json')!.map;
+  const exit = hotspots.find(h => h.id === 'to_square')!.approach;
+  expect(points.spawn_from_square).toBeDefined();
+  expect(Math.abs(points.spawn_from_square.x - exit.x)).toBeLessThan(100);
+  expect(points.spitz_from_square).toBeDefined();
+});
+
+test('Мармеладыч на ящике виден перед конвейером и поворачивается к Ксюше', () => {
+  const { sprites } = maps.find(m => m.f === 'factory_hall.json')!.map;
+  const hiding = sprites.find(s => s.name === 'marmeladych')!;
+  const chewing = sprites.find(s => s.name === 'marmeladych_chew')!;
+  expect(chewing.depthY).toBeGreaterThan(hiding.depthY);
+  expect(chewing.canTurn).toBe(true);
 });
 
 test('на проходимых экранах масштаб уменьшается с глубиной по всей ширине', () => {

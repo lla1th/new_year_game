@@ -17,15 +17,16 @@ export interface ShadowSpot {
     feet: Vec2;
     height: number;
     fromX: number;
+    opacity?: number;
     /** The part of the background visible past a corner, curtain or window frame. */
     opening: { left: number; right: number; top?: number; bottom?: number };
 }
 
 const SIGHTINGS: readonly ShadowSighting[] = [
-    { level: 'SQUARE', screen: 'square', flag: 'SQUARE_SHADOW_SEEN', delay: 4700, duration: 3200, spots: [
-        // The mouths of the alleys on either half of the panorama.
-        { pose: 'peek', feet: { x: 822, y: 662 }, height: 153, fromX: 751, opening: { left: 816, right: 911 } },
-        { pose: 'peek', feet: { x: 2483, y: 670 }, height: 166, fromX: 2407, opening: { left: 2480, right: 2540 } },
+    { level: 'SQUARE', screen: 'square', flag: 'SQUARE_SHADOW_SEEN', delay: 4700, duration: 2450, spots: [
+        // The figure crosses the alleys behind the buildings on either half of the panorama.
+        { pose: 'walk', feet: { x: 952, y: 668 }, height: 106, fromX: 742, opacity: 0.78, opening: { left: 792, right: 907 } },
+        { pose: 'walk', feet: { x: 2431, y: 668 }, height: 106, fromX: 2588, opacity: 0.78, opening: { left: 2479, right: 2547 } },
     ] },
     { level: 'FAIR', screen: 'backyard', flag: 'FAIR_SHADOW_SEEN', delay: 3400, duration: 2800, spots: [
         // The gap between the stall curtain and the puppet stage.

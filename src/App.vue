@@ -42,6 +42,9 @@ const CURSORS: Record<CursorKind, string> = {
     gear: cursorAsset('gear', '16 16', 'pointer'),
     talk: cursorAsset('talk', '5 27', 'pointer'),
     exit: cursorAsset('exit', '28 16', 'e-resize'),
+    walk: 'crosshair',
+    sniff: `url(${import.meta.env.BASE_URL}assets/img/ui/cursor_sniff.svg) 8 7, zoom-in`,
+    bark: `url(${import.meta.env.BASE_URL}assets/img/ui/cursor_bark.svg) 5 15, pointer`,
 };
 const CHECKPOINT_ICON_MS = 1500;
 

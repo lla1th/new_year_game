@@ -150,6 +150,10 @@
  ],
  "factory_reconcile": [
   {
+   "speaker": "ksyusha",
+   "key": "factory.reconcile.0"
+  },
+  {
    "speaker": "konditer",
    "key": "factory.reconcile.1",
    "mood": "happy"
@@ -411,7 +415,9 @@
   {
    "speaker": "ksyusha",
    "key": "chapel_cage_intro.2"
-  },
+  }
+ ],
+ "chapel_cage_trap": [
   {
    "speaker": "tik",
    "key": "chapel_cage_intro.3"
@@ -423,10 +429,6 @@
   {
    "speaker": "ksyusha",
    "key": "chapel_cage_intro.5"
-  },
-  {
-   "speaker": "snail",
-   "key": "chapel_cage_intro.6"
   },
   {
    "speaker": "spitz",

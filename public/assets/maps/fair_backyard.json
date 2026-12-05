@@ -200,8 +200,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 60,
-          "y": 180,
+          "x": 170,
+          "y": 720,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -210,16 +210,40 @@
               "y": 0
             },
             {
-              "x": 700,
-              "y": 0
+              "x": 48,
+              "y": -71
             },
             {
-              "x": 700,
-              "y": 520
+              "x": 116,
+              "y": -141
             },
             {
-              "x": 0,
-              "y": 520
+              "x": 170,
+              "y": -189
+            },
+            {
+              "x": 365,
+              "y": -190
+            },
+            {
+              "x": 389,
+              "y": -151
+            },
+            {
+              "x": 468,
+              "y": -120
+            },
+            {
+              "x": 530,
+              "y": -26
+            },
+            {
+              "x": 550,
+              "y": 56
+            },
+            {
+              "x": -10,
+              "y": 56
             }
           ],
           "properties": [
@@ -241,6 +265,11 @@
             {
               "name": "facing",
               "value": "ul",
+              "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "FAIR_SHED_DUG",
               "type": "string"
             }
           ]
@@ -286,12 +315,17 @@
             },
             {
               "name": "cursor",
-              "value": "hand",
+              "value": "gear",
               "type": "string"
             },
             {
               "name": "facing",
               "value": "ul",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "FAIR_SHED_DUG",
               "type": "string"
             }
           ]
@@ -343,6 +377,11 @@
             {
               "name": "facing",
               "value": "ul",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "FAIR_SHED_DUG",
               "type": "string"
             }
           ]

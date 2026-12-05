@@ -14,7 +14,7 @@ const spitzVisible = computed(() => gameState.hasFlag('HOME_SPITZ_FREED'));
 const notebookVisible = computed(() => gameState.hasFlag('HOME_NOTEBOOK_GOT'));
 const mapVisible = computed(() => gameState.hasFlag('SQUARE_REACHED'));
 const offClue = bus.on('clue:new', () => { uiState.notebookNew = true; });
-const offMode = bus.on('spitz:mode', ({ on, canReset }) => { uiState.playAs = on ? 'spitz' : 'ksyusha'; uiState.spitzCanReset = on && canReset; });
+const offMode = bus.on('spitz:mode', ({ on }) => { uiState.playAs = on ? 'spitz' : 'ksyusha'; });
 
 function notebook () {
     if (uiState.dialogActive || uiState.paused || uiState.puzzleOpen || !notebookVisible.value) return;
@@ -66,8 +66,6 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); offClue(); off
             </button>
         </div>
         <div v-if="uiState.playAs === 'spitz'" class="spitz-bar" data-test="spitz-bar">
-            <button class="btn brass-button wide" data-test="spitz-bark" @click="bus.emit('spitz:bark')">{{ t('ui.spitz.bark') }}</button>
-            <button v-if="uiState.spitzCanReset" class="btn brass-button wide" data-test="spitz-reset" @click="bus.emit('spitz:reset')">{{ t('ui.spitz.reset') }}</button>
             <button class="btn brass-button wide" data-test="spitz-skip" @click="bus.emit('spitz:skip')">{{ t('ui.spitz.skip') }}</button>
         </div>
         <div v-if="uiState.checkpointVisible" class="checkpoint" data-test="checkpoint">❄</div>

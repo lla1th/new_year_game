@@ -34,7 +34,7 @@ test('клетка закрыта недорешённой: можно верн�
   await h.click('snail');
   expect(h.state.hasFlag('CHAPEL_CAGED')).toBe(true);
   await h.enter('tower');          // эпизод за шпица идёт в башне
-  await h.click('cage');
+  await h.click('cage_latch');
   h.setScreen('chapel');
   await h.click('snail');          // Улитка отправляет обратно в башню, без повторной сцены
   await h.enter('tower');

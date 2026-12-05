@@ -44,9 +44,12 @@ const spec: MapSpec = {
   walkable: [rect(145, 840, 1695, 220), rect(260, 780, 465, 80), rect(735, 780, 555, 80)],
   blockers: [[{ x: 130, y: 800 }, { x: 240, y: 800 }, { x: 250, y: 925 }, { x: 145, y: 970 }]],
   hotspots: [
-    { id: 'shed', shape: rect(60, 180, 700, 520), approach: { x: 420, y: 880 }, facing: 'ul', cursor: 'hand' },
-    { id: 'generator', shape: rect(300, 540, 280, 190), approach: { x: 460, y: 890 }, facing: 'ul', cursor: 'hand' },
-    { id: 'lever', shape: rect(570, 470, 100, 130), approach: { x: 660, y: 890 }, facing: 'ul', cursor: 'eye' },
+    { id: 'shed', shape: [
+      { x: 170, y: 720 }, { x: 218, y: 649 }, { x: 286, y: 579 }, { x: 340, y: 531 }, { x: 535, y: 530 },
+      { x: 559, y: 569 }, { x: 638, y: 600 }, { x: 700, y: 694 }, { x: 720, y: 776 }, { x: 160, y: 776 },
+    ], approach: { x: 420, y: 880 }, facing: 'ul', cursor: 'hand', hiddenIf: 'FAIR_SHED_DUG' },
+    { id: 'generator', shape: rect(300, 540, 280, 190), approach: { x: 460, y: 890 }, facing: 'ul', cursor: 'gear', enabledIf: 'FAIR_SHED_DUG' },
+    { id: 'lever', shape: rect(570, 470, 100, 130), approach: { x: 660, y: 890 }, facing: 'ul', cursor: 'eye', enabledIf: 'FAIR_SHED_DUG' },
     { id: 'chest', shape: rect(890, 540, 260, 190), approach: { x: 1020, y: 890 }, facing: 'ur', cursor: 'hand' },
     { id: 'hook', shape: rect(970, 430, 100, 100), approach: { x: 1020, y: 890 }, facing: 'ur', cursor: 'hand' },
     { id: 'stage', shape: rect(1310, 260, 520, 480), approach: { x: 1560, y: 890 }, facing: 'ur', cursor: 'eye' },
@@ -54,7 +57,7 @@ const spec: MapSpec = {
   ],
   points: { spawn: { x: 1600, y: 920 }, spitz_spawn: { x: 1660, y: 960 } },
   sprites: [
-    // Сугроб у сарая: закрывает вход, пока не раскопали лопатой (FAIR_SHED_DUG). ВРЕМЕННАЯ картинка — заменить на prop_shed_snowdrift из T21.
+    // Сугроб закрывает вход в сарай, пока его не раскопают лопатой (FAIR_SHED_DUG).
     // depthY меньше, чем у лампочки (755), чтобы лампочка торчала поверх сугроба.
     { name: 'shed_snowdrift', texture: 'prop_shed_snowdrift', pos: { x: 440, y: 780 }, depthY: 750, hideIf: 'FAIR_SHED_DUG' },
     // Лампочка в сугробе

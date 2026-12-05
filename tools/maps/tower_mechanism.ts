@@ -39,13 +39,11 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  *   hideIfItem     — скрыть, когда этот предмет уже в инвентаре
  */
 
-/** Клетка пола башни для эпизода за шпица: 4 ряда × 6 колонок; колонка 5 — под клеткой (X=648), колонка 0 — у шкафчика. */
-const cell = (row: number, col: number) => ({ x: 648 + 115 * (5 - col), y: 850 + 65 * row });
-const gridPoints = Object.fromEntries(
-  [0, 1, 2, 3].flatMap(r => [0, 1, 2, 3, 4, 5].map(c => [`box_r${r}_c${c}`, cell(r, c)])),
-);
-const start = (row: number, col: number) => cell(row, col);
 const CAGED = { showIf: 'CHAPEL_CAGED', hideIf: 'CAGE_DONE' } as const;
+const CAGE_ONLY = { enabledIf: 'CHAPEL_CAGED', hiddenIf: 'CAGE_DONE' } as const;
+const boxStart = { x: 1015, y: 979 };
+const boxBesideCage = { x: 805, y: 946 };
+const nearCage = { x: 863, y: 966 };
 
 /**
  * Второй этаж Часовой башни (`docs/superpowers/specs/2026-11-30-v2-mechanics-staging-design.md` §4.1) и эпизод за шпица.
@@ -64,12 +62,22 @@ const spec: MapSpec = {
     { id: 'cabinet', shape: rect(1620, 380, 260, 440), approach: { x: 1700, y: 930 }, facing: 'ur', cursor: 'gear' },
     { id: 'gap', shape: rect(720, 730, 130, 110), approach: { x: 790, y: 900 }, facing: 'ur', cursor: 'eye' },
     { id: 'to_chapel', shape: rect(40, 380, 300, 440), approach: { x: 240, y: 880 }, facing: 'ul', cursor: 'exit' },
-    // клетка и стопор — для эпизода за шпица (центр стопора выше области клетки, чтобы они не перекрывались)
-    { id: 'cage', shape: rect(487, 500, 230, 438), approach: { x: 900, y: 935 }, facing: 'ul', cursor: 'eye' },
+    { id: 'cage', shape: rect(487, 166, 322, 480), approach: { x: 900, y: 935 }, facing: 'ul', cursor: 'eye', hiddenIf: 'CHAPEL_CAGED' },
+    { id: 'cage_open', shape: rect(526, 597, 224, 341), approach: nearCage, facing: 'ul', cursor: 'eye', enabledIf: 'CAGE_DONE' },
     { id: 'cage_tinsel', shape: rect(702, 442, 70, 60), approach: { x: 900, y: 935 }, facing: 'ul', cursor: 'eye', hiddenIf: 'CHAPEL_CAGED' },
-    { id: 'stopper', shape: rect(600, 425, 100, 70), approach: { x: 900, y: 935 }, facing: 'ul', cursor: 'hand', enabledIf: 'CHAPEL_CAGED' },
+    { id: 'cage_latch', shape: rect(490, 643, 267, 290), approach: nearCage, facing: 'ul', cursor: 'sniff', ...CAGE_ONLY },
+    { id: 'stopper', shape: rect(675, 691, 78, 71), approach: nearCage, facing: 'ul', cursor: 'hand', ...CAGE_ONLY },
+    { id: 'twins', shape: rect(550, 546, 201, 111), approach: nearCage, facing: 'ul', cursor: 'bark', ...CAGE_ONLY },
+    { id: 'box_step', shape: rect(958, 774, 114, 204), approach: { x: 1110, y: 998 }, facing: 'ul', cursor: 'hand', ...CAGE_ONLY },
+    { id: 'box_climb', shape: rect(749, 745, 112, 201), approach: nearCage, facing: 'ul', cursor: 'hand', ...CAGE_ONLY },
   ],
-  points: { spawn: { x: 320, y: 920 }, spitz_spawn: { x: 400, y: 960 }, cage_exit: { x: 880, y: 935 }, ...gridPoints },
+  points: {
+    spawn: { x: 320, y: 920 }, spitz_spawn: { x: 400, y: 960 }, cage_exit: { x: 976, y: 935 },
+    cage_box_target: boxBesideCage,
+    cage_box_top: { x: 811, y: 754 },
+    cage_box_foot: nearCage,
+    cage_twins_run: { x: 895, y: 606 },
+  },
   sprites: [
     // до падения клетка висит на крюке (верх Y=160, высота 485 при 78%), после освобождения — открытая на полу
     // Клетка (подвешена)
@@ -81,10 +89,10 @@ const spec: MapSpec = {
     // Лупа в шкафчике
     { name: 'cabinet_loupe', texture: 'ITEM_LOUPE', pos: { x: 1754, y: 633 }, depthY: 821, scale: 0.49, showIf: 'TOWER_CABINET_OPEN', hideIfItem: 'ITEM_LOUPE' },
     // Улика: шерсть в щели
-    { name: 'gap_fur', texture: 'clue_fur', pos: { x: 781, y: 800 }, depthY: 802, scale: 0.28, showIf: 'TOWER_GAP_SEEN' },
+    { name: 'gap_fur', texture: 'clue_fur', pos: { x: 798, y: 780 }, scale: 0.19, showIf: 'TOWER_GAP_SEEN' },
     // Золотая клетка (открыта)
     { name: 'cage_open', texture: 'prop_golden_cage_open', pos: { x: 648, y: 938 }, scale: 0.55, showIf: 'CAGE_DONE' },
-    // эпизод за шпица: дальние прутья → Ксюша внутри → ближние прутья; Тик и Так на крыше, стопор в петле, три коробки
+    // Задние прутья → Ксюша внутри → передние прутья; близнецы цепляются за золотой обод у дверцы.
     // Клетка — задний слой
     { name: 'cage_back', texture: 'prop_tower_cage_back', pos: { x: 648, y: 938 }, depthY: 500, scale: 0.78, ...CAGED },
     // Ксюша в клетке
@@ -92,17 +100,12 @@ const spec: MapSpec = {
     // Клетка — передний слой
     { name: 'cage_front', texture: 'prop_tower_cage_front', pos: { x: 648, y: 938 }, depthY: 890, scale: 0.78, ...CAGED },
     // Тик (в сцене с клеткой)
-    { name: 'tik_cage', anim: 'tik_shelf', ambient: 'ambient.tik_shelf', texture: 'tik', scale: 0.82, pos: { x: 585, y: 458 }, depthY: 940, speaker: 'tik', ...CAGED },
+    { name: 'tik_cage', anim: 'tik_shelf', ambient: 'ambient.tik_shelf', texture: 'tik', scale: 0.72, pos: { x: 597, y: 635 }, depthY: 940, speaker: 'tik', ...CAGED },
     // Так (в сцене с клеткой)
-    { name: 'tak_cage', anim: 'tak_shelf', ambient: 'ambient.tak_shelf', texture: 'tak', scale: 0.82, pos: { x: 705, y: 458 }, depthY: 940, speaker: 'tak', ...CAGED },
+    { name: 'tak_cage', anim: 'tak_shelf', ambient: 'ambient.tak_shelf', texture: 'tak', scale: 0.76, pos: { x: 703, y: 647 }, depthY: 941, speaker: 'tak', ...CAGED },
     // Стопор
-    { name: 'stopper', texture: 'prop_stopper', pos: { x: 648, y: 470 }, depthY: 941, ...CAGED },
-    // Большая коробка
-    { name: 'box_l', texture: 'prop_box_l', pos: start(1, 1), depthY: start(1, 1).y, ...CAGED },
-    // Средняя коробка
-    { name: 'box_m', texture: 'prop_box_m', pos: start(1, 2), depthY: start(1, 2).y, ...CAGED },
-    // Маленькая коробка
-    { name: 'box_s', texture: 'prop_box_s', pos: start(1, 3), depthY: start(1, 3).y, ...CAGED },
+    { name: 'stopper', texture: 'prop_stopper', pos: { x: 718, y: 758 }, depthY: 942, scale: 0.72, ...CAGED },
+    { name: 'box_l', texture: 'prop_box_l', pos: boxStart, ...CAGED },
     // Сова-бабушка вяжет на правой полке
     // Сова на полке
     { name: 'owl', anim: 'owl_knit', ambient: 'ambient.owl_knit', texture: 'owl_body', pos: { x: 1570, y: 624 }, scale: 0.82 },

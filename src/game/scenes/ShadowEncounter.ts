@@ -54,7 +54,7 @@ export class ShadowEncounter {
             return;
         }
 
-        const { pose, feet, fromX, opening } = this.spot;
+        const { pose, feet, fromX, opening, opacity = 0.92 } = this.spot;
         const sprite = this.sprite!;
         if (sprite.anims.isPaused) sprite.anims.resume();
 
@@ -62,7 +62,7 @@ export class ShadowEncounter {
         const lean = Math.min(1, progress / 0.26, (1 - progress) / 0.22);
         const travel = pose === 'walk' ? progress : lean * lean * (3 - 2 * lean);
         sprite.setX(fromX + (feet.x - fromX) * travel)
-            .setAlpha(Math.min(0.92, progress * 9, (1 - progress) * 9));
+            .setAlpha(opacity * Math.min(1, progress * 9, (1 - progress) * 9));
 
         const left = sprite.x - sprite.displayWidth * sprite.originX;
         const top = sprite.y - sprite.displayHeight * sprite.originY;

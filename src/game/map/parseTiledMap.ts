@@ -37,7 +37,7 @@ interface TiledObject {
 interface TiledLayer { name: string; type: string; objects?: TiledObject[] }
 
 const FACINGS: readonly Facing[] = ['dr', 'dl', 'ur', 'ul'];
-const CURSORS: readonly CursorKind[] = ['default', 'hand', 'eye', 'gear', 'talk', 'exit'];
+const CURSORS: readonly CursorKind[] = ['default', 'hand', 'eye', 'gear', 'talk', 'exit', 'walk', 'sniff', 'bark'];
 const FOOTSTEPS: readonly LevelMap['footsteps'][] = ['snow', 'floor', 'metal'];
 
 function fail(msg: string): never {

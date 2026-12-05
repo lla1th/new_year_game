@@ -1,38 +1,30 @@
 import { test, expect } from 'vitest';
-import { PHRASES, canDeduce, checkPhrase } from '../../src/puzzles/logic/deduce';
+import { assignWitness, checkTimeline, checkCatEvidence } from '../../src/puzzles/logic/deduce';
 import { isDeliverable } from '../../src/puzzles/logic/courier';
 
-const [who, where, hide] = PHRASES;
+test('наблюдения встают на свои отметки времени', () => {
+  expect(checkTimeline({ earlier: 'platform', later: 'window' })).toBe('ok');
+  expect(checkTimeline({ earlier: 'window', later: 'platform' })).toBe('swapped');
+  expect(checkTimeline({ earlier: 'tree', later: 'window' })).toBe('untimed');
+  expect(checkTimeline({ later: 'window' })).toBe('incomplete');
+});
 
-test('неверное слово → word', () => {
-  expect(checkPhrase(who, 0, ['CLUE_CAT_HAT', 'CLUE_FUR'])).toBe('word');
-  expect(checkPhrase(where, 0, ['CLUE_SVETA', 'CLUE_TWO_SPIRITS'])).toBe('word');
-  expect(checkPhrase(hide, 0, ['CLUE_CAGE'])).toBe('word');
+test('перенос показания освобождает его прежнюю отметку', () => {
+  const timeline = { earlier: 'window', later: 'tree' } as const;
+  expect(assignWitness(timeline, 'later', 'window')).toEqual({ later: 'window' });
+  expect(timeline).toEqual({ earlier: 'window', later: 'tree' });
 });
-test('верное слово, но улики не те или не столько → proof', () => {
-  expect(checkPhrase(who, who.answer, ['CLUE_CAT_HAT'])).toBe('proof');                       // мало
-  expect(checkPhrase(who, who.answer, ['CLUE_CAT_HAT', 'CLUE_FUR', 'CLUE_PAWS'])).toBe('proof');   // много
-  expect(checkPhrase(who, who.answer, ['CLUE_CAT_HAT', 'CLUE_HOTDOG'])).toBe('proof');         // карточка экспресса
-  expect(checkPhrase(where, who.answer === 1 ? where.answer : 0, ['CLUE_SVETA', 'CLUE_CAGE'])).toBe('proof');
-  expect(checkPhrase(hide, hide.answer, [])).toBe('proof');
+
+test('дело решается без необязательной шерсти ярмарки или башни', () => {
+  expect(checkCatEvidence(['CLUE_CAT_HAT', 'CLUE_PAWS'])).toBe('ok');
+  expect(checkCatEvidence(['CLUE_PAWS', 'CLUE_FUR'])).toBe('ok');
+  expect(checkCatEvidence(['CLUE_GAP_FUR', 'CLUE_PAWS'])).toBe('ok');
 });
-test('верно → ok', () => {
-  expect(checkPhrase(who, who.answer, ['CLUE_FUR', 'CLUE_PAWS'])).toBe('ok');
-  expect(checkPhrase(who, who.answer, ['CLUE_CAT_HAT', 'CLUE_PAWS'])).toBe('ok');
-  expect(checkPhrase(where, where.answer, ['CLUE_SVETA', 'CLUE_TWO_SPIRITS'])).toBe('ok');
-  expect(checkPhrase(hide, hide.answer, ['CLUE_CAGE'])).toBe('ok');
-});
-test('ответы: кошка, лес, нет дверей', () => {
-  expect(who.options[who.answer]).toBe('deduce.who.cat');
-  expect(where.options[where.answer]).toBe('deduce.where.forest');
-  expect(hide.options[hide.answer]).toBe('deduce.hide.no_doors');
-});
-test('canDeduce требует минимума улик по каждой фразе', () => {
-  const all = new Set(PHRASES.flatMap(p => p.accepts));
-  expect(canDeduce(c => all.has(c))).toBe(true);
-  expect(canDeduce(c => c !== 'CLUE_CAGE' && all.has(c))).toBe(false);
-  expect(canDeduce(c => ['CLUE_CAT_HAT', 'CLUE_SVETA', 'CLUE_TWO_SPIRITS', 'CLUE_CAGE'].includes(c))).toBe(false);   // для «кто» нужны 2
-  expect(canDeduce(c => ['CLUE_CAT_HAT', 'CLUE_PAWS', 'CLUE_SVETA', 'CLUE_TWO_SPIRITS', 'CLUE_CAGE'].includes(c))).toBe(true);
+
+test('для разных несостыковок есть отдельная обратная связь', () => {
+  expect(checkCatEvidence(['CLUE_PAWS', 'CLUE_PAWS'])).toBe('incomplete');
+  expect(checkCatEvidence(['CLUE_CAT_HAT', 'CLUE_FUR'])).toBe('missing-tracks');
+  expect(checkCatEvidence(['CLUE_PAWS', 'CLUE_SVETA'])).toBe('missing-identity');
 });
 
 test('курьер на Луну не едет', () => {

@@ -56,6 +56,11 @@ test('акт 3 целиком: Пряня, Кондитер, вентиль, с�
   await h.click('sacks');
   expect(h.log).toContain('puzzle:P-SACKS');
   expect(h.state.hasFlag('FACTORY_SACKS_DONE')).toBe(true);
+  expect(h.state.hasFlag('FACTORY_DONE')).toBe(false);
+  expect(h.state.hasItem('ITEM_TRAIN_TICKET')).toBe(false);
+  await h.click('to_hall');
+  await h.click('konditer_calm');
+  expect(h.log).toContain('puzzle:P-BAKE');
   expect(h.state.hasFlag('FACTORY_DONE')).toBe(true);
   expect(h.log).toContain('say:konditer:factory.konditer.ticket');
   expect(h.state.hasItem('ITEM_TRAIN_TICKET')).toBe(true);
@@ -68,14 +73,19 @@ test('акт 3 целиком: Пряня, Кондитер, вентиль, с�
   expect(h.log.some(l => l.startsWith('goto:STATION'))).toBe(false);
 });
 
-test('мешки до вентиля: Кондитер выдаёт билет только после запуска глазури', async () => {
-  const h = inHall(); h.state.setFlag('FACTORY_STORAGE_OPEN'); h.state.addItem('ITEM_VALVE');
+test('мешки до вентиля: Кондитер ждёт глазурь и пробную партию', async () => {
+  const h = inHall(); h.state.setFlag('FACTORY_STORAGE_OPEN'); h.state.setFlag('FACTORY_RECONCILED'); h.state.addItem('ITEM_VALVE');
   await h.enter('storage');
   await h.click('sacks');
   expect(h.state.hasFlag('FACTORY_SACKS_DONE')).toBe(true);
   expect(h.state.hasFlag('FACTORY_DONE')).toBe(false);
   h.setScreen('hall');
+  await h.click('konditer_calm');
+  expect(h.log).not.toContain('puzzle:P-BAKE');
   await h.use('vat', 'ITEM_VALVE');
+  expect(h.state.hasFlag('FACTORY_DONE')).toBe(false);
+  await h.click('konditer_calm');
+  expect(h.log).toContain('puzzle:P-BAKE');
   expect(h.state.hasFlag('FACTORY_DONE')).toBe(true);
 });
 
@@ -90,6 +100,30 @@ test('после двух ошибок в мешках записка М3 — р
   await h.click('sacks');
   expect(h.log.filter(l => l === 'note:NOTE_M3')).toHaveLength(1);
   expect(h.state.hasFlag('FACTORY_SACKS_DONE')).toBe(false);
+});
+
+test('закрытую пробную партию можно открыть снова без расхода материалов', async () => {
+  const puzzles = { 'P-BAKE': false };
+  const h = harness(FACTORY, { puzzles });
+  for (const flag of ['FACTORY_RECONCILED', 'FACTORY_SACKS_DONE', 'FACTORY_VALVE_ON'] as const) h.state.setFlag(flag);
+  await h.enter();
+  await h.click('konditer_calm');
+  expect(h.state.hasItem('ITEM_TRAIN_TICKET')).toBe(false);
+  puzzles['P-BAKE'] = true;
+  await h.click('konditer_calm');
+  expect(h.state.hasItem('ITEM_TRAIN_TICKET')).toBe(true);
+  await h.click('konditer_calm');
+  expect(h.log.filter(entry => entry === 'puzzle:P-BAKE')).toHaveLength(2);
+});
+
+test('в сохранении с готовым цехом Кондитер выдаёт билет без пробной партии', async () => {
+  const h = harness(FACTORY);
+  h.state.setFlag('FACTORY_RECONCILED');
+  h.state.setFlag('FACTORY_DONE');
+  await h.enter();
+  await h.click('konditer_calm');
+  expect(h.state.hasItem('ITEM_TRAIN_TICKET')).toBe(true);
+  expect(h.log).not.toContain('puzzle:P-BAKE');
 });
 
 test('Мармеладыч успокаивается от какао, какао не кончается', async () => {

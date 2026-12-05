@@ -331,7 +331,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 560,
+          "x": 321,
           "y": 650,
           "width": 0,
           "height": 0,
@@ -341,22 +341,22 @@
               "y": 0
             },
             {
-              "x": 200,
+              "x": 435,
               "y": 0
             },
             {
-              "x": 200,
-              "y": 160
+              "x": 435,
+              "y": 150
             },
             {
               "x": 0,
-              "y": 160
+              "y": 150
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 660,
+              "value": 540,
               "type": "int"
             },
             {
@@ -371,7 +371,7 @@
             },
             {
               "name": "facing",
-              "value": "ur",
+              "value": "ul",
               "type": "string"
             }
           ]

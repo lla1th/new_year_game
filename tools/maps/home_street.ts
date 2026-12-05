@@ -41,6 +41,9 @@ const spec: MapSpec = {
     { id: 'to_apartment', shape: rect(320, 400, 190, 400), approach: { x: 414, y: 918 }, facing: 'ul', cursor: 'exit' },
     { id: 'to_square', shape: rect(1480, 500, 190, 170), approach: { x: 1556, y: 700 }, facing: 'ur', cursor: 'exit' },
   ],
-  points: { spawn: { x: 430, y: 940 }, spitz_spawn: { x: 520, y: 970 } },
+  points: {
+    spawn: { x: 430, y: 940 }, spitz_spawn: { x: 520, y: 970 },
+    spawn_from_square: { x: 1538, y: 735 }, spitz_from_square: { x: 1595, y: 710 },
+  },
 };
 export default { file: 'home_street', spec };

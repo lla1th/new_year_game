@@ -1,7 +1,5 @@
 import type { Page } from '@playwright/test';
-import { hotspotCenter, mapPoint, startNewGame, type Game } from './helpers';
-import { BOXES_START, push, solvePushes, type BoxesState } from '../../src/puzzles/logic/cage';
-import { clickOffsetFor } from '../../src/game/scenes/SpitzEpisode';
+import { hotspotCenter, startNewGame, type Game } from './helpers';
 
 export const fire = (p: Page, steps: unknown[]) => p.evaluate(s => { void (window as unknown as { __levelScene: { runScript(s: unknown[]): Promise<void> } }).__levelScene.runScript(s); }, steps);
 
@@ -64,28 +62,10 @@ export async function toCage(game: Game) {
 }
 
 
-/** Проходит эпизод за шпица мышью до освобождения Ксюши. */
-/** Клетка пола башни, где идёт эпизод (точки `box_r<ряд>_c<колонка>` карты tower_mechanism). */
-export const towerCell = (row: number, col: number) => mapPoint('tower_mechanism', `box_r${row}_c${col}`);
-
+/** Проходит эпизод кликами по предметам башни. */
 export async function playCage(game: Game) {
-    const { p } = game;
-    await game.click(...hotspotCenter('tower_mechanism', 'cage'));   // клетка → нюх
-    await turnDone(p);
-    let state: BoxesState = BOXES_START;
-    for (const m of solvePushes(BOXES_START)) {
-        const c = towerCell(state.boxes[m.box].row, state.boxes[m.box].col);
-        const off = clickOffsetFor(m.dir);
-        await game.click(c.x + off.x, c.y + off.y);
-        await p.waitForTimeout(100);
-        await turnDone(p);
-        state = push(state, m.box, m.dir);
+    for (const hotspot of ['cage_latch', 'box_step', 'box_climb', 'twins', 'stopper']) {
+        await game.click(...hotspotCenter('tower_mechanism', hotspot));
+        await turnDone(game.p);
     }
-    const top = towerCell(0, 5);
-    await game.click(top.x, top.y);                    // клик по лесенке — залезть
-    await turnDone(p);
-    await p.locator('[data-test=spitz-bark]').click();   // «Гав!» наверху, в глаза
-    await turnDone(p);
-    await game.click(...hotspotCenter('tower_mechanism', 'stopper'));   // стопор
-    await turnDone(p);
 }

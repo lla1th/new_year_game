@@ -199,8 +199,8 @@ registerCutscene('pryanya_sleigh_ride', async (scene, skipped) => {
         pryanya.setVisible(true);
         if (!await playUntilSkipped(scene, { targets: pryanya, ...step, duration: 300, ease: 'Sine.easeIn', onUpdate: depth }, skipped)) return;
         line('square.sleigh.pryanya.depart');
-        await walkTogether({ x: entrance.x + 44, y: entrance.y - 40 },
-            { x: entrance.x + 126, y: entrance.y - 38 }, 0.53, 1300);
+        await walkTogether({ x: -72, y: lookout.y + 110 },
+            { x: -142, y: lookout.y + 119 }, 0.92, 2500);
     } finally {
         scene.tweens.killTweensOf([powder, konditer, pryanya, rig]);
         if (ksyusha.active && scene.ksyusha === ksyusha) {

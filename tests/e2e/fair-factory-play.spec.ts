@@ -125,7 +125,17 @@ test('ярмарка и фабрика руками: лампочки, пров�
     for (const x of [-360, 0, 360]) await btn(x, 240);                   // каждая табличка → следующая
     await btn(0, 340);                                                                 // «Готово»
     await game.overlayClosed();
+    expect((await game.state())?.flags).not.toContain('FACTORY_DONE');
+    await game.act(() => game.click(...hc('factory_storage', 'to_hall')));
     await game.waitLevel('FACTORY', 'hall');
+    expect(await fh.click(...hc('factory_hall', 'konditer_calm'))).toBe('overlay');
+    await game.overlay();
+    await btn(260, 119);  // ошибочная форма оставляет противень пустым
+    await btn(0, 119);    // звезда
+    await btn(260, 119);  // ёлка
+    await btn(-260, 119); // колокольчик
+    await btn(230, 270);  // глазурь
+    await game.overlayClosed();
     st = await game.state();
     expect(st?.flags).toContain('FACTORY_DONE');
 

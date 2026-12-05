@@ -1,25 +1,30 @@
 import type { ClueId } from '../../game/data/types';
 
-/**
- * P-DEDUCE: три фразы с пропусками (`docs/QUESTS.md` §3). Игрок выбирает слово и прикладывает `proofs` улик из
- * `accepts`; карточки экспресса и лишние улики — отвлекающие.
- */
-export interface DeducePhrase { id: 'who' | 'where' | 'hide'; options: readonly string[]; answer: number; proofs: number; accepts: readonly ClueId[] }
+export const MOMENTS = ['earlier', 'later'] as const;
+export const WITNESSES = ['window', 'tree', 'platform'] as const;
+type Moment = typeof MOMENTS[number];
+type Witness = typeof WITNESSES[number];
+export type Timeline = Partial<Record<Moment, Witness>>;
 
-export const PHRASES: readonly DeducePhrase[] = [
-    { id: 'who', options: ['deduce.who.child', 'deduce.who.cat', 'deduce.who.peacock'], answer: 1, proofs: 2, accepts: ['CLUE_CAT_HAT', 'CLUE_FUR', 'CLUE_PAWS'] },
-    { id: 'where', options: ['deduce.where.station', 'deduce.where.forest', 'deduce.where.home'], answer: 1, proofs: 2, accepts: ['CLUE_SVETA', 'CLUE_TWO_SPIRITS'] },
-    // у этой фразы одна главная улика — У6 (клетка без дверей)
-    { id: 'hide', options: ['deduce.hide.warm', 'deduce.hide.no_doors', 'deduce.hide.crowd'], answer: 1, proofs: 1, accepts: ['CLUE_CAGE'] },
-];
-
-/** `word` — не то слово; `proof` — слово верное, но улики не те или не столько; `ok` — верно. */
-export function checkPhrase(p: DeducePhrase, choice: number, picked: readonly ClueId[]): 'ok' | 'word' | 'proof' {
-    if (choice !== p.answer) return 'word';
-    const uniq = new Set(picked);
-    if (uniq.size !== p.proofs || [...uniq].some(c => !p.accepts.includes(c))) return 'proof';
-    return 'ok';
+export function assignWitness(timeline: Timeline, moment: Moment, witness: Witness): Timeline {
+    const next = { ...timeline, [moment]: witness };
+    const other = moment === 'earlier' ? 'later' : 'earlier';
+    if (next[other] === witness) delete next[other];
+    return next;
 }
 
-/** Хватает ли улик, чтобы вообще начать озарение: по каждой фразе нужно не меньше `proofs` подходящих. */
-export const canDeduce = (has: (c: ClueId) => boolean): boolean => PHRASES.every(p => p.accepts.filter(has).length >= p.proofs);
+export function checkTimeline({ earlier, later }: Timeline): 'ok' | 'incomplete' | 'untimed' | 'swapped' {
+    if (!earlier || !later) return 'incomplete';
+    if (earlier === 'tree' || later === 'tree') return 'untimed';
+    return earlier === 'platform' && later === 'window' ? 'ok' : 'swapped';
+}
+
+const CAT_MARKERS: readonly ClueId[] = ['CLUE_CAT_HAT', 'CLUE_FUR', 'CLUE_GAP_FUR'];
+export const DEDUCTION_CLUES: readonly ClueId[] = ['CLUE_CAGE', ...CAT_MARKERS, 'CLUE_SVETA', 'CLUE_PAWS'];
+
+export function checkCatEvidence(picked: readonly ClueId[]): 'ok' | 'incomplete' | 'missing-tracks' | 'missing-identity' {
+    const clues = new Set(picked);
+    if (clues.size !== 2) return 'incomplete';
+    if (!clues.has('CLUE_PAWS')) return 'missing-tracks';
+    return CAT_MARKERS.some(clue => clues.has(clue)) ? 'ok' : 'missing-identity';
+}

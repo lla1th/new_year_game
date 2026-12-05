@@ -85,6 +85,9 @@ const spec: MapSpec = {
   ],
   points: {
     spawn: { x: 300, y: 900 }, spitz_spawn: { x: 380, y: 940 },
+    spawn_from_chapel: { x: 3265, y: 761 }, spitz_from_chapel: { x: 3215, y: 806 },
+    spawn_from_entrance: { x: 3720, y: 860 }, spitz_from_entrance: { x: 3758, y: 896 },
+    spawn_from_hall: { x: 915, y: 760 }, spitz_from_hall: { x: 845, y: 802 },
     spawn_from_platform: { x: 1330, y: 845 }, spitz_from_platform: { x: 1390, y: 880 },
     spawn_from_tree: { x: 2040, y: 861 }, spitz_from_tree: { x: 1950, y: 840 },
     spawn_from_tower: { x: 2365, y: 891 }, spitz_from_tower: { x: 2435, y: 914 },
@@ -93,7 +96,7 @@ const spec: MapSpec = {
   },
   sprites: [
     // Указатель «домой»
-    { name: 'home_sign', texture: 'prop_square_sign_home', pos: { x: 202, y: 891 } },
+    { name: 'home_sign', texture: 'prop_square_sign_home', pos: { x: 329, y: 873 } },
     // Указатель «на фабрику»
     { name: 'factory_sign', texture: 'prop_square_sign_factory', pos: { x: 1002, y: 759 } },
     // Указатель «на вокзал»
@@ -105,7 +108,7 @@ const spec: MapSpec = {
     // Указатель «на ярмарку»
     { name: 'fair_sign', texture: 'prop_square_sign_fair', pos: { x: 3695, y: 877 } },
     // Пробка на скамейке
-    { name: 'bench_cork', texture: 'ITEM_CORK', pos: { x: 220, y: 798 }, depthY: 799, scale: 0.42, hideIf: 'FAIR_SNOWMAN_NOSE', hideIfItem: 'ITEM_CORK' },
+    { name: 'bench_cork', texture: 'prop_champagne_cork', pos: { x: 197, y: 744 }, scale: 0.3, hideIf: 'FAIR_SNOWMAN_NOSE', hideIfItem: 'ITEM_CORK' },
     // Жительница на площади (замороженная до полуночи)
     { name: 'square_guest_woman', texture: 'square_guest_woman', thawedTexture: 'square_guest_woman_happy',
       pos: { x: 1730, y: 818 }, scale: 0.72, frozenUntil: 'MIDNIGHT' },

@@ -4,14 +4,14 @@ import { FINALE_CLOCK } from './finale';
 const talker = (hotspot: 'tik' | 'tak' | 'pendulum'): HotspotScript =>
     ({ hotspot, onUse: [{ say: hotspot, key: `chapel.${hotspot}.talk` }] });
 
-/** Озарение: три вопроса на доске улик, итог — «Василиса в лесу, где нет дверей» (`docs/QUESTS.md` 5.5). */
+/** Озарение: сверить показания и собрать улики, ведущие к Василисе и городским воротам. */
 const DEDUCE: Step = { openPuzzle: 'P-DEDUCE', onSolved: [{ dialog: 'deduce_done' }, { setFlag: 'DEDUCED' }, { checkpoint: true }] };
 
 /** Освобождение из клетки: У6, затем озарение (`docs/QUESTS.md` 5.3–5.5). */
-const CAGE_FREE: Step[] = [{ dialog: 'chapel_cage_free' }, { giveClue: 'CLUE_CAGE' }, { setFlag: 'CAGE_DONE' }, { checkpoint: true }, DEDUCE];
+const CAGE_FREE: Step[] = [{ giveClue: 'CLUE_CAGE' }, { setFlag: 'CAGE_DONE' }, { checkpoint: true }, { dialog: 'chapel_cage_free' }, DEDUCE];
 
-/** Второй визит: «Посиди на её месте» → Ксюша в золотой клетке → игра за шпица (`docs/QUESTS.md` 5.2). */
-const CAGE_SCENE: Step[] = [{ setFlag: 'CHAPEL_CAGED' }, { dialog: 'chapel_cage_intro' }, { checkpoint: true }, { goto: { level: 'CHAPEL', screen: 'tower' } }];
+/** Улитка отправляет проверить щеколду. Захлопывают её уже на втором этаже. */
+const CAGE_SCENE: Step[] = [{ dialog: 'chapel_cage_intro' }, { setFlag: 'CHAPEL_CAGED' }, { goto: { level: 'CHAPEL', screen: 'tower' } }];
 
 /** Эпизод за шпица идёт на втором этаже башни (клетка падает с крюка); отсюда его и возобновляют. */
 const CAGE_EPISODE: Step = { openPuzzle: 'P-CAGE', onSolved: CAGE_FREE };
@@ -68,8 +68,8 @@ export const CHAPEL: LevelScript = {
                 { ifFlag: 'CAVE_DONE', then: [{ ifFlag: 'MIDNIGHT', then: [], else: FINALE_CLOCK }], else: [] },
             ],
             hotspots: [
-                { hotspot: 'cage', when: 'CAGE_DONE', onUse: [{ say: 'ksyusha', key: 'chapel.cage.after' }] },
-                { hotspot: 'cage', when: 'CHAPEL_CAGED', onUse: [CAGE_EPISODE] },
+                { hotspot: 'cage_open', onUse: [{ say: 'ksyusha', key: 'chapel.cage.after' }] },
+                { hotspot: 'cage_latch', when: 'CHAPEL_CAGED', onUse: [CAGE_EPISODE] },
                 { hotspot: 'cage', onUse: [{ say: 'ksyusha', key: 'chapel.cage.inspect' }] },
                 { hotspot: 'cage_tinsel', onUse: [{ ifClue: 'CLUE_CAGE_TINSEL', then: [], else: [{ giveClue: 'CLUE_CAGE_TINSEL' }, { checkpoint: true }] }, { say: 'ksyusha', key: 'chapel.cage_tinsel.inspect' }] },
                 { hotspot: 'mechanism', onUse: [{ say: 'ksyusha', key: 'tower.mechanism.empty' }] },

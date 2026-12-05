@@ -60,14 +60,14 @@ export const FLAG_IDS = [
   'EXPRESS_LEKHA_BRIEFED', 'EXPRESS_LINK_STAIN', 'EXPRESS_LINK_TIME', 'EXPRESS_LINK_TEA', 'EXPRESS_LINK_SALT',
   'EXPRESS_LINK_FIFA', 'EXPRESS_LINK_PEACOCK', 'EXPRESS_LINK_PLOMBIR', 'EXPRESS_LINK_LEDENCHIK',
   // планы 4–5: клетка, озарение, лес, пещера, финал
-  'CHAPEL_CAGED', 'FOREST_FORK_1', 'FOREST_FORK_2', 'FOREST_HEARD',
+  'CHAPEL_CAGED', 'CHAPEL_CAGE_INTRO_SEEN', 'FOREST_FORK_1', 'FOREST_FORK_2', 'FOREST_HEARD',
   'GAME_COMPLETED',
   'SQUARE_SHADOW_SEEN', 'FAIR_SHADOW_SEEN', 'FACTORY_SHADOW_SEEN', 'STATION_SHADOW_SEEN', 'FOREST_SHADOW_SEEN',
 ] as const;
 export type FlagId = typeof FLAG_IDS[number];
 
 /** Приближённые экраны (головоломки и крупные планы). Регистрируются планами 2–4. */
-export type PuzzleId = 'fridge' | 'P-GEN' | 'X1-GALLERY' | 'P-SACKS' | 'P-VERDICT' | 'P-CAGE' | 'P-DEDUCE' | 'P-COURIER' | 'P-GEARS'
+export type PuzzleId = 'fridge' | 'P-GEN' | 'X1-GALLERY' | 'P-SACKS' | 'P-BAKE' | 'P-VERDICT' | 'P-CAGE' | 'P-DEDUCE' | 'P-COURIER' | 'P-GEARS'
   | 'P-ASK-SAMOVAROVA' | 'P-ASK-FIFA' | 'P-ASK-PEACOCK' | 'P-ASK-PLOMBIR' | 'P-ASK-LEDENCHIK';
 
 export type SpeakerId = 'ksyusha' | 'spitz' | 'snail' | 'vasilisa' | 'nika' | 'lekha' | 'sveta' | 'snowman' | 'owl'
@@ -77,7 +77,7 @@ export type SpeakerId = 'ksyusha' | 'spitz' | 'snail' | 'vasilisa' | 'nika' | 'l
 export const MOOD_IDS = ['happy', 'sad', 'angry', 'surprised', 'scared', 'thinking', 'smug', 'embarrassed'] as const;
 export type MoodId = typeof MOOD_IDS[number];
 export type Facing = 'dr' | 'dl' | 'ur' | 'ul';
-export type CursorKind = 'default' | 'hand' | 'eye' | 'gear' | 'talk' | 'exit';
+export type CursorKind = 'default' | 'hand' | 'eye' | 'gear' | 'talk' | 'exit' | 'walk' | 'sniff' | 'bark';
 
 export const GAME_WIDTH = 1920;
 export const GAME_HEIGHT = 1080;

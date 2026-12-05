@@ -297,6 +297,30 @@
           "y": 970,
           "width": 0,
           "height": 0
+        },
+        {
+          "id": 7,
+          "name": "spawn_from_square",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1538,
+          "y": 735,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 8,
+          "name": "spitz_from_square",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1595,
+          "y": 710,
+          "width": 0,
+          "height": 0
         }
       ]
     },
@@ -313,5 +337,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 7
+  "nextobjectid": 9
 }

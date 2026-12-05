@@ -109,8 +109,9 @@ export class OverlayScene extends Scene {
         if (bg && this.textures.exists(bg) && !isPlaceholder(bg)) this.add.image(cx, cy, bg).setDisplaySize(PANEL_W - 12, PANEL_H - 12);
         const container = this.add.container(cx, cy);
 
-        const close = this.add.text(cx + PANEL_W / 2 - 20, cy - PANEL_H / 2 + 20, '✕', {
-            fontFamily: 'sans-serif', fontSize: '56px', color: '#ffffff', backgroundColor: '#3a2d5a', padding: { x: 14, y: 2 }, ...screen.closeStyle,
+        // Keep the close button below the HUD in landscape, including on phones.
+        const close = this.add.text(cx + PANEL_W / 2 - 20, cy - PANEL_H / 2 + 60, '✕', {
+            fontFamily: 'sans-serif', fontSize: '56px', color: '#ffffff', backgroundColor: '#3a2d5a', padding: { x: 22, y: 12 }, ...screen.closeStyle,
         }).setOrigin(1, 0).setInteractive({ useHandCursor: true });
         close.on('pointerdown', () => this.finish(false));
         close.setName('overlay-close').setDepth(1);

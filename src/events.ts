@@ -30,8 +30,6 @@ export type GameEvents = {
     'note:show': { noteId: NoteId };          // записка «М.» падает (Phaser → Vue)
     'note:closed': void;                      // игрок закрыл записку (Vue → Phaser)
     'spitz:mode': { on: boolean; canReset: boolean };   // эпизод за шпица включён/выключен (Phaser → Vue)
-    'spitz:bark': void;                       // кнопка «Гав!» (Vue → Phaser)
-    'spitz:reset': void;                      // кнопка «Сначала» (Vue → Phaser)
     'spitz:skip': void;                       // кнопка «Пропустить» (Vue → Phaser)
     'notebook:arrive': void;                  // журнал летит на кнопку 📓 (Phaser → Vue)
     'notebook:arrived': void;                 // анимация закончилась (Vue → Phaser)

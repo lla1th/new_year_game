@@ -2401,8 +2401,33 @@
    "path": "img/backgrounds/close_clue_board.png",
    "kind": "image",
    "levels": [
-    "STATION"
+    "STATION",
+    "CHAPEL"
    ]
+  },
+  {
+   "key": "close_gears",
+   "path": "img/backgrounds/close_gears.png",
+   "kind": "image",
+   "levels": ["CHAPEL"]
+  },
+  {
+   "key": "close_bake",
+   "path": "img/backgrounds/close_bake.png",
+   "kind": "image",
+   "levels": ["FACTORY"]
+  },
+  {
+   "key": "close_generator",
+   "path": "img/backgrounds/close_generator.png",
+   "kind": "image",
+   "levels": ["FAIR"]
+  },
+  {
+   "key": "close_sacks",
+   "path": "img/backgrounds/close_sacks.png",
+   "kind": "image",
+   "levels": ["FACTORY"]
   },
   {
    "key": "close_compartment",
@@ -4547,6 +4572,7 @@
    "path": "img/characters/m_shadow_walk_sheet.png",
    "kind": "spritesheet",
    "levels": [
+    "SQUARE",
     "STATION"
    ],
    "frameWidth": 288,
@@ -4685,6 +4711,106 @@
    "levels": [
     "CHAPEL"
    ]
+  },
+  {
+   "key": "spitz_push",
+   "path": "img/characters/spitz_push_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "CHAPEL"
+   ],
+   "frameWidth": 256,
+   "frameHeight": 192,
+   "anims": {
+    "once": {
+     "frames": {
+      "start": 0,
+      "end": 3
+     },
+     "frameRate": 9,
+     "repeat": 0
+    }
+   }
+  },
+  {
+   "key": "spitz_climb",
+   "path": "img/characters/spitz_climb_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "CHAPEL"
+   ],
+   "frameWidth": 256,
+   "frameHeight": 192,
+   "anims": {
+    "once": {
+     "frames": {
+      "start": 0,
+      "end": 3
+     },
+     "frameRate": 9,
+     "repeat": 0
+    }
+   }
+  },
+  {
+   "key": "spitz_pull",
+   "path": "img/characters/spitz_pull_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "CHAPEL"
+   ],
+   "frameWidth": 256,
+   "frameHeight": 192,
+   "anims": {
+    "once": {
+     "frames": {
+      "start": 0,
+      "end": 3
+     },
+     "frameRate": 9,
+     "repeat": 0
+    }
+   }
+  },
+  {
+   "key": "tik_panic",
+   "path": "img/characters/tik_panic_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "CHAPEL"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "once": {
+     "frames": {
+      "start": 0,
+      "end": 3
+     },
+     "frameRate": 13,
+     "repeat": 0
+    }
+   }
+  },
+  {
+   "key": "tak_panic",
+   "path": "img/characters/tak_panic_sheet.png",
+   "kind": "spritesheet",
+   "levels": [
+    "CHAPEL"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "once": {
+     "frames": {
+      "start": 0,
+      "end": 3
+     },
+     "frameRate": 13,
+     "repeat": 0
+    }
+   }
   },
   {
    "key": "prop_box_l",
