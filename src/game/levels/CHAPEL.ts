@@ -71,7 +71,7 @@ export const CHAPEL: LevelScript = {
                 { hotspot: 'cage', when: 'CAGE_DONE', onUse: [{ say: 'ksyusha', key: 'chapel.cage.after' }] },
                 { hotspot: 'cage', when: 'CHAPEL_CAGED', onUse: [CAGE_EPISODE] },
                 { hotspot: 'cage', onUse: [{ say: 'ksyusha', key: 'chapel.cage.inspect' }] },
-                { hotspot: 'cage_tinsel', onUse: [{ say: 'ksyusha', key: 'chapel.cage_tinsel.inspect' }] },
+                { hotspot: 'cage_tinsel', onUse: [{ ifClue: 'CLUE_CAGE_TINSEL', then: [], else: [{ giveClue: 'CLUE_CAGE_TINSEL' }, { checkpoint: true }] }, { say: 'ksyusha', key: 'chapel.cage_tinsel.inspect' }] },
                 { hotspot: 'mechanism', onUse: [{ say: 'ksyusha', key: 'tower.mechanism.empty' }] },
                 {
                     hotspot: 'cabinet', unless: 'TOWER_CABINET_OPEN',
@@ -89,7 +89,7 @@ export const CHAPEL: LevelScript = {
                 {
                     hotspot: 'gap',
                     onUse: [{ say: 'ksyusha', key: 'tower.gap.use' }],
-                    onItem: { ITEM_LOUPE: [{ setFlag: 'TOWER_GAP_SEEN' }, { say: 'ksyusha', key: 'tower.gap.hair' }] },
+                    onItem: { ITEM_LOUPE: [{ setFlag: 'TOWER_GAP_SEEN' }, { ifClue: 'CLUE_GAP_FUR', then: [], else: [{ giveClue: 'CLUE_GAP_FUR' }, { checkpoint: true }] }, { say: 'ksyusha', key: 'tower.gap.hair' }] },
                 },
                 { hotspot: 'to_chapel', onUse: [{ goto: { level: 'CHAPEL', screen: 'chapel' } }] },
             ],

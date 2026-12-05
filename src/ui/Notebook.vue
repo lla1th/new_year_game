@@ -15,6 +15,8 @@ type Tab = typeof tabs[number];
 const clueArt: Partial<Record<ClueId, string>> = {
     CLUE_SVETA: `${import.meta.env.BASE_URL}assets/img/items/clue_tinsel.png`,
     CLUE_STAR_HAIR: `${import.meta.env.BASE_URL}assets/img/items/clue_star_hair.png`,
+    CLUE_CAGE_TINSEL: `${import.meta.env.BASE_URL}assets/img/items/clue_tinsel.png`,
+    CLUE_GAP_FUR: `${import.meta.env.BASE_URL}assets/img/items/clue_fur.png`,
 };
 const clueText = (id: ClueId) => t(id === 'CLUE_STAR_HAIR' && gameState.hasFlag('EXPRESS_SOLVED')
     ? 'clue.CLUE_STAR_HAIR.solved'

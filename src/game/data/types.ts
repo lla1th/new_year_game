@@ -29,8 +29,10 @@ export const EXPRESS_CLUE_IDS: readonly ExpressClueId[] = ['CLUE_HOTDOG', 'CLUE_
   'CLUE_SALT', 'CLUE_WATCH_HAT', 'CLUE_PEACOCK_CRY', 'CLUE_WET_TRACKS', 'CLUE_WRAPPER', 'CLUE_EARPLUGS', 'CLUE_BOOTS', 'CLUE_CRACKER',
   ...EXPRESS_OBJECT_CLUES];
 
-export type ClueId = MainClueId | ExpressClueId | 'CLUE_STAR_HAIR';
-export const ALL_CLUE_IDS: readonly ClueId[] = [...MAIN_CLUE_IDS, ...EXPRESS_CLUE_IDS, 'CLUE_STAR_HAIR'];
+/** Дополнительные улики (не входят в 7 слотов сетки): волос у звезды и две находки в башне. */
+export const EXTRA_CLUE_IDS = ['CLUE_STAR_HAIR', 'CLUE_CAGE_TINSEL', 'CLUE_GAP_FUR'] as const;
+export type ClueId = MainClueId | ExpressClueId | typeof EXTRA_CLUE_IDS[number];
+export const ALL_CLUE_IDS: readonly ClueId[] = [...MAIN_CLUE_IDS, ...EXPRESS_CLUE_IDS, ...EXTRA_CLUE_IDS];
 
 /** Записки «М.» (`docs/CASE_FILE.md` §8). */
 /** М2 — «Не он.», М2F — «Не она.» (записка падает после неверного обвинения в экспрессе). */

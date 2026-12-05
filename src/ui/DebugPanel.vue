@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { ALL_ITEM_IDS, DISTRICT_ORDER, FLAG_IDS, type FlagId, type ItemId, type LevelId, type PartId } from '../game/data/types';
-import { debugGivePart, debugGiveItem, debugGotoLevel, debugSetFlag } from '../game/debug';
+import { ALL_CLUE_IDS, ALL_ITEM_IDS, DISTRICT_ORDER, FLAG_IDS, type ClueId, type FlagId, type ItemId, type LevelId, type PartId } from '../game/data/types';
+import { debugGiveClue, debugGivePart, debugGiveItem, debugGotoLevel, debugSetFlag } from '../game/debug';
 
 // Developer tool: English labels on purpose (not player-visible in normal mode).
 const LEVEL_IDS = DISTRICT_ORDER;
@@ -11,6 +11,7 @@ const level = ref<LevelId>('HOME');
 const item = ref<ItemId>(ALL_ITEM_IDS[0]);
 const flag = ref<FlagId>(FLAG_IDS[0]);
 const part = ref<PartId>(PARTS[0]);
+const clue = ref<ClueId>(ALL_CLUE_IDS[0]);
 </script>
 
 <template>
@@ -23,6 +24,8 @@ const part = ref<PartId>(PARTS[0]);
                 <button data-test="dbg-give" @click="debugGiveItem(item)">give</button></div>
             <div><select v-model="flag" data-test="dbg-flag"><option v-for="f in FLAG_IDS" :key="f">{{ f }}</option></select>
                 <button data-test="dbg-set" @click="debugSetFlag(flag)">set</button></div>
+            <div><select v-model="clue" data-test="dbg-clue"><option v-for="c in ALL_CLUE_IDS" :key="c">{{ c }}</option></select>
+                <button data-test="dbg-clue-give" @click="debugGiveClue(clue)">clue</button></div>
             <div><select v-model="part"><option v-for="p in PARTS" :key="p">{{ p }}</option></select>
                 <button @click="debugGivePart(part)">part</button></div>
         </div>

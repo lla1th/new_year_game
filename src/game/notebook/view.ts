@@ -1,4 +1,4 @@
-import { ALL_NOTE_IDS, EXPRESS_CLUE_IDS, MAIN_CLUE_IDS, type ClueId, type ExpressClueId, type FlagId, type NoteId } from '../data/types';
+import { ALL_NOTE_IDS, EXPRESS_CLUE_IDS, EXTRA_CLUE_IDS, MAIN_CLUE_IDS, type ClueId, type ExpressClueId, type FlagId, type NoteId } from '../data/types';
 import { GOALS } from '../levels/goals';
 import type { GameStateModel } from '../../state/GameStateModel';
 
@@ -42,7 +42,7 @@ export function notebookView(state: GameStateModel): NotebookView {
         goals,
         clues: [
             ...MAIN_CLUE_IDS.map(id => (state.hasClue(id) ? { id } : { id: null })),
-            ...(state.hasClue('CLUE_STAR_HAIR') ? [{ id: 'CLUE_STAR_HAIR' as const }] : []),
+            ...EXTRA_CLUE_IDS.filter(id => state.hasClue(id)).map(id => ({ id })),
         ],
         express: state.clues.filter((c): c is ExpressClueId => (EXPRESS_CLUE_IDS as readonly string[]).includes(c)),
         notes: ALL_NOTE_IDS.filter(n => state.notes.includes(n)),

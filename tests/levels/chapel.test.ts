@@ -44,12 +44,22 @@ test('нерешённый P-GEARS ничего не выдаёт', async () => 
   expect(h.state.hasFlag('TOWER_CABINET_OPEN')).toBe(false);
 });
 
-test('щель в башне: лупа показывает волосок, это не улика', async () => {
+test('щель в башне: лупа показывает волосок, он попадает в блокнот как улика', async () => {
   const h = harness(CHAPEL); h.state.setFlag('CHAPEL_BRIEFED'); h.state.setFlag('TOWER_CABINET_OPEN'); h.state.addItem('ITEM_LOUPE');
   await h.enter('tower');
   await h.use('gap', 'ITEM_LOUPE');
   expect(h.state.hasFlag('TOWER_GAP_SEEN')).toBe(true);
-  expect(h.state.clues).toEqual([]);
+  expect(h.state.clues).toEqual(['CLUE_GAP_FUR']);
+  await h.use('gap', 'ITEM_LOUPE');
+  expect(h.state.clues).toEqual(['CLUE_GAP_FUR']);   // повторно не дублируется
+});
+
+test('мишура на защёлке клетки попадает в блокнот один раз', async () => {
+  const h = harness(CHAPEL); h.state.setFlag('CHAPEL_BRIEFED'); h.state.setFlag('TOWER_CABINET_OPEN');
+  await h.enter('tower');
+  await h.click('cage_tinsel');
+  await h.click('cage_tinsel');
+  expect(h.state.clues).toEqual(['CLUE_CAGE_TINSEL']);
 });
 
 test('старое сохранение: CHAPEL_BRIEFED + SQUARE_REACHED без TOWER_CABINET_OPEN мигрирует (блокнот и лупа выданы)', () => {

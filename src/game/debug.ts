@@ -1,4 +1,4 @@
-import type { FlagId, ItemId, LevelId, PartId } from './data/types';
+import type { ClueId, FlagId, ItemId, LevelId, PartId } from './data/types';
 import { gameState } from '../state/gameState';
 import { refreshLevel, startLevel } from './controller';
 
@@ -19,6 +19,11 @@ export function debugGiveItem(item: ItemId): void {
 
 export function debugSetFlag(flag: FlagId): void {
     gameState.setFlag(flag);
+    refreshLevel();
+}
+
+export function debugGiveClue(clue: ClueId): void {
+    gameState.addClue(clue);
     refreshLevel();
 }
 
