@@ -518,7 +518,7 @@ export class LevelScene extends Scene
             if (sighting && !gameState.hasFlag(sighting.flag) && !gameState.hasFlag('MIDNIGHT')) {
                 this.shadowEncounter = new ShadowEncounter(this, sighting);
             }
-            this.hints ??= new HintSystem(GOALS, f => gameState.hasFlag(f), () => this.time.now);   // one goal list for the whole town
+            this.hints ??= new HintSystem(GOALS, f => gameState.hasFlag(f));   // one goal list for the whole town
         } finally {
             this.loading = false;
             bus.emit('loading', { progress: null });
@@ -723,7 +723,6 @@ export class LevelScene extends Scene
             bus.on('clue:new', () => this.onNewClue()),
             bus.on('item:dragging', ({ on }) => { this.itemDragging = on; }),
         );
-        this.time.addEvent({ delay: 1000, loop: true, callback: () => this.onHintTick() });
         this.events.once('shutdown', () => {
             // Drop everything that belongs to the stopped game: running scripts end at their next step,
             // pending say/dialog listeners are removed so a later "say:done" cannot resume them.
@@ -1538,13 +1537,6 @@ export class LevelScene extends Scene
         const keys = (lvl && getHintResolver(lvl)?.(key, this)) || [key];
         const speaker = this.hintSpeaker();
         void this.runScript(keys.map(k => ({ say: speaker, key: k })));
-    }
-
-    private onHintTick ()
-    {
-        if (this.isBusy || this.isWalking || !this.hints) return;
-        const key = this.hints.tick();
-        if (key) this.sayHint(key);
     }
 
     // --- walking internals --------------------------------------------------
