@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { ALL_ITEM_IDS } from '../../src/game/data/types';
 import type { CharactersFile, DialogsFile, ItemsFile } from '../../src/game/data/schemas';
 
@@ -12,6 +12,13 @@ const characters = read<CharactersFile>('characters.json');
 describe('data files', () => {
   test('all items are described', () => {
     expect(Object.keys(items).sort()).toEqual([...ALL_ITEM_IDS].sort());
+  });
+  test('inventory icon paths exist and have no case collisions', () => {
+    const files = readdirSync(new URL('../../public/assets/img/items/', import.meta.url), { recursive: true, encoding: 'utf8' })
+      .map(path => `img/items/${path.replace(/\\/g, '/')}`);
+    for (const { icon } of Object.values(items)) {
+      expect(files.filter(path => path.toLowerCase() === icon.toLowerCase()), icon).toEqual([icon]);
+    }
   });
   test('every dialog line and choice has a text', () => {
     for (const line of Object.values(dialogs).flat()) {

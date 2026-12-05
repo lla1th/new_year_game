@@ -13,6 +13,7 @@ const spec: MapSpec = {
     { x: 40, y: 1060 }, { x: 40, y: 900 }, { x: 500, y: 880 }, { x: 900, y: 800 }, { x: 1250, y: 730 },
     { x: 1500, y: 680 }, { x: 1640, y: 680 }, { x: 1700, y: 740 }, { x: 1880, y: 820 }, { x: 1880, y: 1060 },
   ]],
+  blockers: [rect(0, 907, 86, 46)],
   hotspots: [
     { id: 'to_apartment', shape: rect(320, 400, 190, 400), approach: { x: 414, y: 918 }, facing: 'ul', cursor: 'exit' },
     { id: 'to_square', shape: rect(1480, 500, 190, 170), approach: { x: 1556, y: 700 }, facing: 'ur', cursor: 'exit' },

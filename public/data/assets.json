@@ -2205,6 +2205,46 @@
    ]
   },
   {
+   "key": "prop_square_sign_home",
+   "path": "img/props/prop_square_sign_home.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "prop_square_sign_factory",
+   "path": "img/props/prop_square_sign_factory.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "prop_square_sign_chapel",
+   "path": "img/props/prop_square_sign_chapel.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "prop_square_sign_gate",
+   "path": "img/props/prop_square_sign_gate.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "prop_square_sign_fair",
+   "path": "img/props/prop_square_sign_fair.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
    "key": "prop_town_gate_closed",
    "path": "img/props/prop_town_gate_closed.png",
    "kind": "image",
@@ -2865,17 +2905,19 @@
    "path": "img/characters/lekha_idle_sheet.png",
    "kind": "spritesheet",
    "levels": [
-    "FACTORY"
+    "FACTORY",
+    "STATION"
    ],
    "frameWidth": 384,
    "frameHeight": 384,
    "anims": {
     "loop": {
-     "frames": {
-      "start": 0,
-      "end": 7
-     },
-     "frameRate": 6,
+     "frames": [
+      0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6,
+      7, 7, 7, 7, 8, 9, 10, 11, 11, 11, 12, 13, 14, 15, 16,
+      17, 18, 19, 19, 19, 20, 21, 22, 23
+     ],
+     "frameRate": 12,
      "repeat": -1
     }
    }
@@ -2885,7 +2927,8 @@
    "path": "img/characters/lekha_talk_sheet.png",
    "kind": "spritesheet",
    "levels": [
-    "FACTORY"
+    "FACTORY",
+    "STATION"
    ],
    "frameWidth": 384,
    "frameHeight": 384,
@@ -2893,9 +2936,9 @@
     "loop": {
      "frames": {
       "start": 0,
-      "end": 7
+      "end": 23
      },
-     "frameRate": 9,
+     "frameRate": 18,
      "repeat": -1
     }
    }
@@ -4488,11 +4531,23 @@
    ]
   },
   {
+   "key": "m_shadow",
+   "path": "img/characters/m_shadow.png",
+   "kind": "image",
+   "levels": ["FACTORY"]
+  },
+  {
+   "key": "m_shadow_peek",
+   "path": "img/characters/m_shadow_peek.png",
+   "kind": "image",
+   "levels": ["SQUARE", "FAIR", "FOREST"]
+  },
+  {
    "key": "m_shadow_walk",
    "path": "img/characters/m_shadow_walk_sheet.png",
    "kind": "spritesheet",
    "levels": [
-    "common"
+    "STATION"
    ],
    "frameWidth": 288,
    "frameHeight": 432,
@@ -4851,7 +4906,7 @@
   },
   {
    "key": "ITEM_LOUPE",
-   "path": "img/items/ITEM_LOUPE.png",
+   "path": "img/items/inventory/item_loupe.png",
    "kind": "image",
    "levels": [
     "CHAPEL"
@@ -4882,7 +4937,7 @@
   },
   {
    "key": "ITEM_TANGERINE",
-   "path": "img/items/ITEM_TANGERINE.png",
+   "path": "img/items/inventory/item_tangerine.png",
    "kind": "image",
    "levels": [
     "HOME"
@@ -4890,7 +4945,7 @@
   },
   {
    "key": "ITEM_CORK",
-   "path": "img/items/ITEM_CORK.png",
+   "path": "img/items/inventory/item_cork.png",
    "kind": "image",
    "levels": [
     "SQUARE"
@@ -4898,7 +4953,7 @@
   },
   {
    "key": "ITEM_BULB",
-   "path": "img/items/ITEM_BULB.png",
+   "path": "img/items/inventory/item_bulb.png",
    "kind": "image",
    "levels": [
     "FAIR"
@@ -4906,7 +4961,7 @@
   },
   {
    "key": "ITEM_HOOK",
-   "path": "img/items/ITEM_HOOK.png",
+   "path": "img/items/inventory/item_hook.png",
    "kind": "image",
    "levels": [
     "FAIR"
@@ -4914,7 +4969,7 @@
   },
   {
    "key": "ITEM_TURNSTILE_KEY",
-   "path": "img/items/ITEM_TURNSTILE_KEY.png",
+   "path": "img/items/inventory/item_turnstile_key.png",
    "kind": "image",
    "levels": [
     "STATION"
