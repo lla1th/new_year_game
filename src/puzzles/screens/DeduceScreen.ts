@@ -32,8 +32,9 @@ export class DeduceScreen extends OverlayScreen {
         }
         // доказательства: все найденные карточки, включая отвлекающие карточки экспресса
         const found = [...MAIN_CLUE_IDS, ...EXPRESS_CLUE_IDS].filter(c => this.services.state.hasClue(c));
+        // до 31 карточки: три колонки по 36 px, чтобы сетка не заезжала на подсказку и «Ответить» (y ≥ 260)
         found.forEach((c, i) => {
-            const b = s.add.text(-300 + (i % 2) * 600, -170 + Math.floor(i / 2) * 64, t(`clue.${c}.title`), { ...BTN, fontSize: '24px', fixedWidth: 560, align: 'center' })
+            const b = s.add.text(-390 + (i % 3) * 390, -180 + Math.floor(i / 3) * 36, t(`clue.${c}.title`), { ...BTN, fontSize: '20px', padding: { x: 8, y: 4 }, fixedWidth: 370, align: 'center' })
                 .setOrigin(0.5).setInteractive({ useHandCursor: true }).setName(`deduce-card-${c}`);
             b.on('pointerdown', () => this.toggle(c));
             this.cards.set(c, b); container.add(b);
