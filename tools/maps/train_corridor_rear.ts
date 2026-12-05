@@ -1,6 +1,22 @@
 import front from './train_corridor.ts';
 import { rect, type HotspotDef, type MapSpec } from '../mapSpec.ts';
 
+/*
+ * СПРАВКА ПО АТРИБУТАМ ЭТОЙ КАРТЫ (после правок: npm run maps:build).
+ * Координаты — в пикселях всей картинки, начало слева сверху.
+ *
+ * background     — ключ фона из public/data/assets.json (bg_*). Передний план берётся сам: bg_x → fg_x
+ * hotspots       — кликабельные зоны (поля — ниже)
+ * points         — именованные точки: spawn / spitz_spawn — где появляются Ксюша и шпиц; spawn_from_<экран> / spitz_from_<экран> — если пришли с этого экрана; остальные — точки маршрутов
+ *
+ * Поля кликабельной зоны (hotspots):
+ *   id             — имя зоны; по нему src/game/levels/<УРОВЕНЬ>.ts находит, что делать по клику
+ *   shape          — область клика: rect(x, y, ширина, высота) или список точек многоугольника
+ *   approach       — куда подойдёт Ксюша перед действием (точка внутри walkable)
+ *   facing         — куда она смотрит: ul / ur / dl / dr (вверх-влево, вверх-вправо, вниз-влево, вниз-вправо)
+ *   cursor         — значок при наведении: eye (осмотреть), talk (говорить), hand (взять), exit (переход)
+ */
+
 const door = (id: string, x: number): HotspotDef => ({
     id, shape: rect(x - 100, 260, 200, 500), approach: { x, y: 900 }, facing: 'ul', cursor: 'exit',
 });
