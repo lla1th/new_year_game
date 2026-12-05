@@ -2205,6 +2205,46 @@
    ]
   },
   {
+   "key": "prop_square_sign_home",
+   "path": "img/props/prop_square_sign_home.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "prop_square_sign_factory",
+   "path": "img/props/prop_square_sign_factory.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "prop_square_sign_chapel",
+   "path": "img/props/prop_square_sign_chapel.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "prop_square_sign_gate",
+   "path": "img/props/prop_square_sign_gate.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "prop_square_sign_fair",
+   "path": "img/props/prop_square_sign_fair.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
    "key": "prop_town_gate_closed",
    "path": "img/props/prop_town_gate_closed.png",
    "kind": "image",

@@ -47,7 +47,12 @@ const spec: MapSpec = {
     spawn_from_sleigh: { x: 900, y: 790 }, spitz_from_sleigh: { x: 840, y: 830 },
   },
   sprites: [
-    { name: 'station_sign', texture: 'prop_station_sign', pos: { x: 1330, y: 790 }, depthY: 790 },
+    { name: 'home_sign', texture: 'prop_square_sign_home', pos: { x: 202, y: 891 }, depthY: 891 },
+    { name: 'factory_sign', texture: 'prop_square_sign_factory', pos: { x: 1002, y: 759 }, depthY: 759 },
+    { name: 'station_sign', texture: 'prop_station_sign', pos: { x: 1425, y: 792 }, depthY: 792 },
+    { name: 'chapel_sign', texture: 'prop_square_sign_chapel', pos: { x: 3140, y: 755 }, depthY: 755 },
+    { name: 'gate_sign', texture: 'prop_square_sign_gate', pos: { x: 3429, y: 792 }, depthY: 792 },
+    { name: 'fair_sign', texture: 'prop_square_sign_fair', pos: { x: 3695, y: 877 }, depthY: 877 },
     { name: 'bench_cork', texture: 'ITEM_CORK', pos: { x: 220, y: 798 }, depthY: 799, scale: 0.42, hideIf: 'FAIR_SNOWMAN_NOSE', hideIfItem: 'ITEM_CORK' },
     { name: 'square_guest_woman', texture: 'square_guest_woman', thawedTexture: 'square_guest_woman_happy',
       pos: { x: 1730, y: 818 }, depthY: 818, scale: 0.72, frozenUntil: 'MIDNIGHT' },
