@@ -136,6 +136,7 @@ const OUTLINE_DEPTH = 900_000;
 const ZOOM_MS = 500;
 const FADE_MS = 400;
 const THAW_MS = 600;
+const FOREGROUND_DEPTH = 100_000;
 const ZOOM_LEVEL = 1.6;
 const CAPTION_DEPTH = 950_000;
 const DEBUG_DEPTH = 1_000_000;
@@ -813,13 +814,6 @@ export class LevelScene extends Scene
 
     // --- building -----------------------------------------------------------
 
-    private companionsAboveForeground = false;
-
-    private companionDepth (y: number): number
-    {
-        return this.companionsAboveForeground ? FOREGROUND_DEPTH + 1 + y : y;
-    }
-
     private buildScene (bgKey: string)
     {
         const bgMissing = !this.textures.exists(bgKey);
@@ -832,7 +826,6 @@ export class LevelScene extends Scene
         const fgKey = bgKey.replace(/^bg_/, 'fg_');
         const hasForeground = fgKey !== bgKey && this.textures.exists(fgKey) && !isPlaceholder(fgKey);
         const layout = foregroundLayout(fgKey);
-        this.companionsAboveForeground = hasForeground && !layout;
         if (hasForeground) {
             for (const { depth, range } of layout ?? [{ depth: FOREGROUND_DEPTH, range: undefined }]) {
                 const image = this.add.image(0, 0, fgKey).setOrigin(0, 0).setDepth(depth).setDisplaySize(this.map.widthPx, GAME_HEIGHT);
