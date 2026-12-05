@@ -792,7 +792,7 @@
           "visible": true,
           "point": true,
           "x": 1092,
-          "y": 760,
+          "y": 761,
           "width": 0,
           "height": 0,
           "properties": [
@@ -814,7 +814,7 @@
             {
               "name": "scale",
               "type": "float",
-              "value": 0.75
+              "value": 0.66
             },
             {
               "name": "anim",
@@ -890,13 +890,13 @@
           "visible": true,
           "point": true,
           "x": 1588,
-          "y": 812,
+          "y": 800,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 812,
+              "value": 800,
               "type": "int"
             },
             {

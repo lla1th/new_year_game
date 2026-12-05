@@ -59,7 +59,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); offClue(); off
             </button>
             <button v-if="mapVisible" class="btn brass-button label" data-test="map-btn" :aria-pressed="uiState.mapOpen" @click="cityMap">{{ t('ui.map') }}</button>
             <button class="btn brass-button" data-test="highlight" :title="t('ui.highlight')" :aria-label="t('ui.highlight')" @click="highlight">
-                <img :src="`${art}/items/item_loupe.png`" alt="" />
+                <img :src="`${art}/ui/hud_highlight.png`" alt="" />
             </button>
             <button class="btn brass-button" data-test="pause" :title="t('ui.pause')" :aria-label="t('ui.pause')" @click="emit('pause')">
                 <img :src="`${art}/ui/cursor_gear.png`" alt="" />
