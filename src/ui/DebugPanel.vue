@@ -34,7 +34,7 @@ const clue = ref<ClueId>(ALL_CLUE_IDS[0]);
 
 <style scoped>
 .debug { position: absolute; left: 24px; top: 120px; pointer-events: auto; font: 22px monospace; color: #fff; z-index: 20; }
-.toggle { font: 20px monospace; background: #a00; color: #fff; border: 0; padding: 6px 12px; cursor: pointer; }
+.toggle { font: 20px monospace; background: #a00; color: #fff; border: 0; padding: 6px 12px; cursor: var(--cursor-action); }
 .body { margin-top: 8px; padding: 12px; background: rgba(0, 0, 0, .8); display: flex; flex-direction: column; gap: 8px; }
 select, .body button { font: 20px monospace; }
 </style>

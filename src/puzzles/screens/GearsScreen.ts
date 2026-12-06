@@ -32,10 +32,10 @@ export class GearsScreen extends OverlayScreen {
         this.message = s.add.text(0, -360, '', { fontFamily: 'sans-serif', fontSize: '34px', color: '#fff3c4', align: 'center', wordWrap: { width: 1000 } }).setOrigin(0.5);
         container.add(this.message);
         const crank = s.add.text(-340, 380, '⟳ ' + this.t('chapel.gears.crank'), { fontFamily: 'sans-serif', fontSize: '40px', color: '#ffffff', backgroundColor: '#2d6a4f', padding: { x: 28, y: 14 } })
-            .setOrigin(0.5).setInteractive({ useHandCursor: true }).setName('gears-crank');
+            .setOrigin(0.5).setInteractive({ cursor: 'var(--cursor-action)' }).setName('gears-crank');
         crank.on('pointerdown', () => { void this.crank(); });
         const reset = s.add.text(340, 380, '↺ ' + this.t('chapel.gears.reset'), { fontFamily: 'sans-serif', fontSize: '40px', color: '#ffffff', backgroundColor: '#2d3a7a', padding: { x: 28, y: 14 } })
-            .setOrigin(0.5).setInteractive({ useHandCursor: true }).setName('gears-reset');
+            .setOrigin(0.5).setInteractive({ cursor: 'var(--cursor-action)' }).setName('gears-reset');
         reset.on('pointerdown', () => { if (!this.solvedOnce && !this.spinning) { this.placement = {}; this.say(''); this.redraw(); } });
         container.add([crank, reset]);
         s.input.on('pointermove', this.onMove, this);
@@ -108,14 +108,14 @@ export class GearsScreen extends OverlayScreen {
             const c = this.gearShape(size, size * U, COLORS[size], 0.92).setPosition(x, y);
             this.gears.set(peg, c);
             this.layer.add(c);
-            const hit = s.add.circle(x, y, size * U * 0.7, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+            const hit = s.add.circle(x, y, size * U * 0.7, 0xffffff, 0.001).setInteractive({ cursor: 'var(--cursor-grab)' });
             hit.on('pointerdown', (p: Input.Pointer) => this.pickPlaced(peg, p));
             this.layer.add(hit);
         }
         const tray = this.trayList();
         tray.forEach((size, i) => {
             const c = this.gearShape(size, TRAY_R + size * 8, COLORS[size]).setPosition(this.trayX(i, tray.length), TRAY_Y);
-            const hit = s.add.circle(c.x, c.y, TRAY_R + size * 8 + 10, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
+            const hit = s.add.circle(c.x, c.y, TRAY_R + size * 8 + 10, 0xffffff, 0.001).setInteractive({ cursor: 'var(--cursor-grab)' });
             hit.on('pointerdown', (p: Input.Pointer) => this.pickTray(size, p));
             this.layer.add([c, hit]);
         });

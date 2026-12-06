@@ -4,7 +4,7 @@ import type { FlagId } from '../data/types';
 import type { Vec2 } from '../nav/geometry';
 import type { ShadowSighting, ShadowSpot } from '../systems/shadowSightings';
 
-const TEXTURES = { walk: 'm_shadow_walk', peek: 'm_shadow_peek', watch: 'm_shadow' } as const;
+const PEEK_TEXTURE = 'm_shadow_peek';
 const FEET_ORIGIN = 426 / 432;
 const HIT_PADDING = 12;
 
@@ -22,7 +22,7 @@ export class ShadowEncounter {
     update(delta: number, canShow: boolean): void {
         if (this.ended) return;
         if (!canShow) {
-            this.sprite?.setVisible(false).anims.pause();
+            this.sprite?.setVisible(false);
             return;
         }
 
@@ -34,16 +34,17 @@ export class ShadowEncounter {
             this.elapsed += delta;
             if (this.elapsed < this.sighting.delay) return;
 
-            const texture = TEXTURES[spot.pose];
-            if (!this.scene.textures.exists(texture) || isPlaceholder(texture)) {
+            if (!this.scene.textures.exists(PEEK_TEXTURE) || isPlaceholder(PEEK_TEXTURE)) {
                 this.end();
                 return;
             }
             this.spot = spot;
-            this.sprite = this.scene.add.sprite(spot.fromX, spot.feet.y, texture, spot.pose === 'walk' ? 0 : undefined)
-                .setOrigin(0.5, FEET_ORIGIN).setDepth(spot.feet.y).setName('shadow-sighting');
-            this.sprite.setScale(spot.height / this.sprite.height).setFlipX(spot.fromX > spot.feet.x);
-            if (spot.pose === 'walk') this.sprite.play('m_shadow_walk_loop');
+            this.sprite = this.scene.add.sprite(spot.fromX, spot.feet.y, PEEK_TEXTURE)
+                .setOrigin(0.5, FEET_ORIGIN).setDepth(spot.feet.y).setName('shadow-sighting')
+                .setAlpha(spot.opacity ?? 0.92);
+            const scale = spot.height / this.sprite.height;
+            // Mirror the transform so both renderers crop in the original texture's coordinates.
+            this.sprite.setScale(spot.fromX > spot.feet.x ? -scale : scale, scale);
         } else {
             this.elapsed += delta;
         }
@@ -54,22 +55,20 @@ export class ShadowEncounter {
             return;
         }
 
-        const { pose, feet, fromX, opening, opacity = 0.92 } = this.spot;
+        const { feet, fromX, opening } = this.spot;
         const sprite = this.sprite!;
-        if (sprite.anims.isPaused) sprite.anims.resume();
 
         // Peeking: lean out, hold the pose, then duck back into cover.
         const lean = Math.min(1, progress / 0.26, (1 - progress) / 0.22);
-        const travel = pose === 'walk' ? progress : lean * lean * (3 - 2 * lean);
-        sprite.setX(fromX + (feet.x - fromX) * travel)
-            .setAlpha(opacity * Math.min(1, progress * 9, (1 - progress) * 9));
+        const travel = lean * lean * (3 - 2 * lean);
+        sprite.setX(fromX + (feet.x - fromX) * travel);
 
         const left = sprite.x - sprite.displayWidth * sprite.originX;
         const top = sprite.y - sprite.displayHeight * sprite.originY;
         const visible = {
             left: Math.max(left, opening.left),
             right: Math.min(left + sprite.displayWidth, opening.right),
-            top: Math.max(top, opening.top ?? top),
+            top,
             bottom: Math.min(top + sprite.displayHeight, opening.bottom ?? Infinity),
         };
         const width = visible.right - visible.left;
@@ -77,8 +76,9 @@ export class ShadowEncounter {
         this.visibleBounds = width > 0 && height > 0 ? visible : null;
         sprite.setVisible(!!this.visibleBounds);
         if (this.visibleBounds) {
-            const scale = sprite.scaleX;
-            sprite.setCrop((visible.left - left) / scale, (visible.top - top) / scale, width / scale, height / scale);
+            const scale = Math.abs(sprite.scaleX);
+            const offsetX = sprite.scaleX < 0 ? left + sprite.displayWidth - visible.right : visible.left - left;
+            sprite.setCrop(offsetX / scale, 0, width / scale, height / scale);
         }
     }
 
@@ -92,9 +92,9 @@ export class ShadowEncounter {
         const top = sprite.y - sprite.displayHeight * sprite.originY;
         const hit = [point.x, point.x - HIT_PADDING, point.x + HIT_PADDING].some(x => {
             if (x < bounds.left || x >= bounds.right) return false;
-            const column = Math.floor((x - left) / sprite.scaleX);
+            const column = Math.floor((x - left) / Math.abs(sprite.scaleX));
             const row = Math.floor((point.y - top) / sprite.scaleY);
-            const textureX = sprite.flipX ? sprite.width - 1 - column : column;
+            const textureX = sprite.scaleX < 0 ? sprite.width - 1 - column : column;
             return (sprite.texture.manager.getPixelAlpha(textureX, row, sprite.texture.key, sprite.frame.name) ?? 0) > 24;
         });
         if (!hit) return;

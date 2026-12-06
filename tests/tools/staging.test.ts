@@ -10,7 +10,7 @@ import { shadowSighting } from '../../src/game/systems/shadowSightings';
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(`../../public/${p}`, import.meta.url), 'utf8'));
 const ru: Record<string, string> = read('data/texts/ru.json');
-const assets: { entries: { key: string }[] } = read('data/assets.json');
+const assets: { entries: { key: string; levels: string[] }[] } = read('data/assets.json');
 const names: Record<string, string> = read('data/characters.json').names;
 const assetKeys = new Set(assets.entries.map(e => e.key));
 const mapFiles = readdirSync(new URL('../../public/assets/maps/', import.meta.url)).filter(f => f.endsWith('.json') && f !== 'stub.json');
@@ -20,14 +20,15 @@ const residents = (m: ReturnType<typeof parseTiledMap>) =>
 // Замерший Брюзгин на кровати — отдельная неподвижная поза; он говорит сидя в ресторане.
 const speakingResidents = (m: ReturnType<typeof parseTiledMap>) => residents(m).filter(s => !s.frozenUntil || s.anim);
 
-test('панорамы: ширина сцены по плану (площадь 3840, пять экранов по 2880, остальные 1920)', () => {
-  const wide: Record<string, number> = { 'square.json': 3840, 'train_dining.json': 2880, 'fair_entrance.json': 2880, 'factory_hall.json': 2880, 'station_platform.json': 2880 };
+test('панорамы: площадь 4320, четыре экрана по 2880, остальные 1920', () => {
+  const wide: Record<string, number> = { 'square.json': 4320, 'train_dining.json': 2880, 'fair_entrance.json': 2880, 'factory_hall.json': 2880, 'station_platform.json': 2880 };
   for (const { f, map } of maps) expect(map.widthPx, f).toBe(wide[f] ?? 1920);
 });
 
 test('нет «шеренги»: рядом по горизонтали не больше двух жителей', () => {
   for (const { f, map } of maps) {
-    const rs = residents(map);
+    // В ресторане глубина сидящих пассажиров привязана к подушкам вдоль стены вагона.
+    const rs = residents(map).filter(s => f !== 'train_dining.json' || s.depthY >= s.pos.y);
     for (const a of rs) {
       const near = rs.filter(b => b !== a && !(b.pos.x === a.pos.x && b.pos.y === a.pos.y) && Math.abs(b.pos.y - a.pos.y) < 40 && Math.abs(b.pos.x - a.pos.x) < 300);
       expect(near.length, `${f}: ${a.name}`).toBeLessThanOrEqual(1);
@@ -35,8 +36,13 @@ test('нет «шеренги»: рядом по горизонтали не б�
   }
 });
 
-test('у каждого жителя есть кадровые записи _idle и _talk в assets.json', () => {
+test('у жителей есть кадровые записи _idle и _talk или отдельная статичная поза', () => {
+  const stillPoses = new Set(['fifa_stand', 'ledenchik_seated']);
   for (const { f, map } of maps) for (const s of speakingResidents(map)) {
+    if (stillPoses.has(s.texture)) {
+      expect(assetKeys.has(s.texture), `${f}: ${s.texture}`).toBe(true);
+      continue;
+    }
     const base = s.anim ?? s.name;
     expect(assetKeys.has(`${base}_idle`), `${f}: ${base}_idle`).toBe(true);
     expect(assetKeys.has(`${base}_talk`), `${f}: ${base}_talk`).toBe(true);
@@ -68,6 +74,16 @@ test('Кондитер и Самоварова ходят по маршруту'
   expect(factory.sprites.find(s => s.name === 'konditer')!.route).toEqual(['konditer_oven', 'konditer_desk']);
 });
 
+test('выход из цеха находится на правых воротах', () => {
+  const { hotspots, walkable, blockers, widthPx, points } = maps.find(m => m.f === 'factory_hall.json')!.map;
+  const gate = { x: 2690, y: 550 };
+  const exit = hitTestHotspots(hotspots, gate, () => false);
+  expect(exit?.id).toBe('to_square');
+  expect(hitTestHotspots(hotspots, { x: 1440, y: 1040 }, () => false)).toBeNull();
+  const nav = new NavGrid(walkable, blockers, 16, widthPx);
+  expect(nav.findPath(points.spawn, exit!.approach).at(-1)).toEqual(exit!.approach);
+});
+
 test('объекты не за пределами сцены', () => {
   for (const { f, map } of maps) {
     for (const s of map.sprites) expect(s.pos.x, `${f}:${s.name}`).toBeLessThanOrEqual(map.widthPx);
@@ -88,6 +104,58 @@ test('клик по сугробу у сарая не перехватывают
   expect(hitTestHotspots(hotspots, { x: 440, y: 760 }, dug)).toBeNull();
 });
 
+test('сани стоят в глубине колеи и освобождают её после парковки', () => {
+  const { sprites, hotspots, points, closedBlockers, walkable, blockers, blockersUntil } =
+    maps.find(m => m.f === 'square_sleigh.json')!.map;
+  const back = sprites.find(s => s.name === 'sleigh_back')!;
+  const front = sprites.find(s => s.name === 'sleigh_front')!;
+  const parked = sprites.find(s => s.name === 'sleigh_parked_back')!;
+  const runners = { x: 1125, y: 649 };
+  const body = { x: 1125, y: 590 };
+  const moved = (flag: string) => flag === 'SLEIGH_MOVED';
+  const closed = new NavGrid(walkable, [...blockers, ...closedBlockers!]);
+  const open = new NavGrid(walkable, blockers);
+  expect(front.pos).toEqual(back.pos);
+  expect(front.scale).toBe(back.scale);
+  expect(back.pos).toEqual({ x: 1125, y: 660 });
+  expect(back.scale).toBeLessThan(parked.scale!);
+  expect(blockersUntil).toBe('SLEIGH_MOVED');
+  expect(closed.isWalkable(runners)).toBe(false);
+  expect(open.isWalkable(runners)).toBe(true);
+  expect(closed.isWalkable(hotspots.find(h => h.id === 'sleigh')!.approach)).toBe(true);
+  expect(open.isWalkable(points.sleigh_disembark)).toBe(true);
+  expect(hitTestHotspots(hotspots, body, () => false)?.id).toBe('sleigh');
+  expect(hitTestHotspots(hotspots, body, moved)).toBeNull();
+  expect(hitTestHotspots(hotspots, { x: 1300, y: 445 }, moved)?.id).toBe('to_factory');
+  expect(hitTestHotspots(hotspots, { x: parked.pos.x, y: parked.pos.y - 60 }, moved)?.id).toBe('sleigh_parked');
+});
+
+test('фонарь стоит у ёлки с начала игры, разбитые сани и Пряня появляются после удара', () => {
+  const { sprites, hotspots, points, walkable, blockers } =
+    maps.find(m => m.f === 'square_tree.json')!.map;
+  const alley = maps.find(m => m.f === 'square_sleigh.json')!.map;
+  const lamp = sprites.find(s => s.name === 'sleigh_lamp');
+  const wreck = sprites.find(s => s.name === 'sleigh_wreck');
+  const pryanya = sprites.find(s => s.name === 'pryanya_after_ride');
+  const parked = alley.sprites.find(s => s.name === 'sleigh_parked_back');
+  const departed = (flag: string) => ['SLEIGH_MOVED', 'FACTORY_SLEIGH_DEPARTED'].includes(flag);
+  const nav = new NavGrid(walkable, blockers, 16, 1920, 1080);
+
+  expect(lamp).toBeDefined();
+  expect(lamp!.showIf).toBeUndefined();
+  expect(lamp!.hideIf).toBeUndefined();
+  expect(alley.sprites.some(s => s.name === 'sleigh_lamp' || s.name === 'sleigh_wreck')).toBe(false);
+  expect(points.pryanya_sleigh_impact.x - lamp!.pos.x).toBeLessThan(240);
+  expect(wreck?.showIf).toBe('FACTORY_PRYANYA_RODE');
+  expect(pryanya?.showIf).toBe('FACTORY_PRYANYA_RODE');
+  expect(Math.abs(pryanya!.pos.x - wreck!.pos.x)).toBeLessThan(280);
+  expect(parked?.hideIf).toBe('FACTORY_SLEIGH_DEPARTED');
+  expect(hitTestHotspots(alley.hotspots, { x: parked!.pos.x, y: parked!.pos.y - 60 }, departed)).toBeNull();
+  for (const id of ['sleigh_wreck', 'pryanya_after_ride', 'to_fair', 'to_square']) {
+    expect(nav.isWalkable(hotspots.find(h => h.id === id)!.approach), id).toBe(true);
+  }
+});
+
 test('левая половина верстака в Часовне кликабельна и входит в контур подсветки', () => {
   const map = maps.find(m => m.f === 'chapel.json')!.map;
   const vise = { x: 405, y: 679 };
@@ -104,23 +172,59 @@ test('указатель «Дом Ксюши» стоит в стороне от
   expect(hitTestHotspots(hotspots, cork.pos, () => false)?.id).toBe('bench');
 });
 
-test('тень на площади проходит между укрытиями с обеих сторон переулка', () => {
-  const encounter = shadowSighting('SQUARE', 'square')!;
-  for (const spot of encounter.spots) {
-    expect(spot.pose).toBe('walk');
-    expect(Math.min(spot.fromX, spot.feet.x)).toBeLessThan(spot.opening.left);
-    expect(Math.max(spot.fromX, spot.feet.x)).toBeGreaterThan(spot.opening.right);
+test.each([
+  ['SQUARE', 'square'], ['STATION', 'platform'], ['FAIR', 'backyard'], ['FACTORY', 'storage'], ['FOREST', 'path'],
+] as const)('на экране %s/%s М. выглядывает из-за края укрытия', (level, screen) => {
+  const encounter = shadowSighting(level, screen)!;
+  expect(encounter.spots.length).toBeGreaterThan(0);
+  for (const { feet, fromX, height, opening } of encounter.spots) {
+    const halfWidth = height * (288 / 432) / 2;
+    if (fromX < feet.x) {
+      expect(fromX + halfWidth).toBeLessThanOrEqual(opening.left);
+      expect(feet.x + halfWidth).toBeGreaterThan(opening.left);
+      expect(feet.x).toBeLessThan(opening.left);
+    } else {
+      expect(fromX - halfWidth).toBeGreaterThanOrEqual(opening.right);
+      expect(feet.x - halfWidth).toBeLessThan(opening.right);
+      expect(feet.x).toBeGreaterThan(opening.right);
+    }
   }
+  const peek = assets.entries.find(asset => asset.key === 'm_shadow_peek');
+  expect(peek?.levels).toContain(level);
 });
 
-test('при возврате с ярмарки, из Часовни и из цеха Ксюша выходит к нужному проходу площади', () => {
+test('при возврате на площадь Ксюша выходит к проходу, которым пришла', () => {
   const { hotspots, points } = maps.find(m => m.f === 'square.json')!.map;
-  for (const [screen, id] of [['entrance', 'to_fair'], ['chapel', 'to_chapel'], ['hall', 'to_factory']]) {
+  for (const [screen, id] of [['entrance', 'to_fair'], ['chapel', 'to_chapel'], ['hall', 'to_factory'],
+    ['street', 'to_home'], ['platform', 'to_station'], ['gate', 'gate']]) {
     const spawn = points[`spawn_from_${screen}`];
     const gate = hotspots.find(h => h.id === id)!.approach;
     expect(spawn, screen).toBeDefined();
     expect(Math.hypot(spawn.x - gate.x, spawn.y - gate.y), screen).toBeLessThan(140);
     expect(points[`spitz_from_${screen}`], screen).toBeDefined();
+  }
+});
+
+test('Ксюша и шпиц появляются у соответствующих входов после переходов', () => {
+  const entries = [
+    ['chapel', 'square', 'door'],
+    ['square_tree', 'square', 'to_square'],
+    ['fair_entrance', 'square', 'to_square'],
+    ['fair_entrance', 'tree', 'to_square'],
+    ['fair_backyard', 'entrance', 'to_entrance'],
+    ['station_platform', 'square', 'to_square'],
+    ['train_corridor', 'platform', 'to_platform'],
+    ['train_dining', 'corridor', 'to_corridor'],
+    ['train_dining', 'corridor_rear', 'to_corridor_rear'],
+  ];
+  for (const [target, origin, exit] of entries) {
+    const map = maps.find(entry => entry.f === `${target}.json`)!.map;
+    const approach = map.hotspots.find(hotspot => hotspot.id === exit)!.approach;
+    for (const name of [`spawn_from_${origin}`, `spitz_from_${origin}`]) {
+      const point = map.points[name];
+      expect(point, `${target}:${name}`).toBeDefined();
+      expect(Math.hypot(point.x - approach.x, point.y - approach.y), `${target}:${name}`).toBeLessThan(140);
+    }
   }
 });
 

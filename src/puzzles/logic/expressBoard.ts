@@ -20,13 +20,15 @@ type Connection = {
 export const CONNECTIONS: readonly Connection[] = [
     { flag: 'EXPRESS_LINK_STAIN', pair: ['CLUE_STAIN', 'CLUE_HOTDOG'], conclusion: 'stain', requires: ['CLUE_NAPKIN'], witness: 'spitz' },
     { flag: 'EXPRESS_LINK_TIME', pair: ['CLUE_WATCH_HAT', 'CLUE_STATION_TIME'], conclusion: 'time' },
-    { flag: 'EXPRESS_LINK_TEA', pair: ['CLUE_TEA', 'TIME_STOPPED'], conclusion: 'tea' },
+    { flag: 'EXPRESS_LINK_TEA', pair: ['CLUE_TEA', 'TIME_STOPPED'], conclusion: 'tea', witness: 'samovarova' },
     { flag: 'EXPRESS_LINK_SALT', pair: ['CLUE_SALT', 'CLUE_TEA_ORDER'], conclusion: 'salt', witness: 'samovarova' },
     { flag: 'EXPRESS_LINK_FIFA', pair: ['CLUE_WATCH_HAT', 'CLUE_WATCH_CASE'], conclusion: 'fifa', witness: 'fifa' },
     { flag: 'EXPRESS_LINK_PEACOCK', pair: ['CLUE_PEACOCK_PROGRAM', 'TIME_STOPPED'], conclusion: 'peacock', requires: ['CLUE_CRY_STATEMENT'] },
     { flag: 'EXPRESS_LINK_PLOMBIR', pair: ['CLUE_SANDAL', 'CLUE_SLIPPERS'], conclusion: 'plombir' },
     { flag: 'EXPRESS_LINK_LEDENCHIK', pair: ['CLUE_WRAPPER', 'CLUE_CRACKER'], conclusion: 'ledenchik' },
 ];
+
+export const VERDICT_LINKS: readonly FlagId[] = ['EXPRESS_LINK_STAIN', 'EXPRESS_LINK_TIME', 'EXPRESS_LINK_TEA'];
 
 type BoardState = { hasFlag(flag: FlagId): boolean; hasClue(clue: ExpressClueId): boolean };
 
@@ -43,5 +45,5 @@ export function findConnection(state: BoardState, from: BoardNode, to: BoardNode
 }
 
 export function isCaseProven(state: BoardState): boolean {
-    return CONNECTIONS.every(({ flag }) => state.hasFlag(flag));
+    return VERDICT_LINKS.every(flag => state.hasFlag(flag));
 }

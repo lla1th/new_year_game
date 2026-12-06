@@ -83,8 +83,16 @@ function migrate(v: unknown): unknown {
     if (isRecord(v.flags)) {
         out.flags = Object.fromEntries(Object.entries(v.flags).filter(([k]) => (FLAG_IDS as readonly string[]).includes(k)));
         const flags = out.flags as Record<string, boolean>;
-        // Старый финал целиком проходил на площади: праздник уже был, повторять его не нужно.
-        if (flags.MIDNIGHT && !flags.MIDNIGHT_SQUARE) flags.MIDNIGHT_SQUARE = true;
+        if (flags.FACTORY_PRYANYA_RODE) flags.FACTORY_SLEIGH_DEPARTED = true;
+        const hasMidnightNote = Array.isArray(out.notes) && out.notes.includes('NOTE_M5');
+        if (flags.MIDNIGHT) {
+            // В старом финале первое сохранение с М5 было уже после сцены с коробкой.
+            if (v.completed === true || flags.GAME_COMPLETED || (hasMidnightNote && !flags.MIDNIGHT_SQUARE_INTRO_SEEN)) {
+                flags.MIDNIGHT_SQUARE = true;
+            } else if (!hasMidnightNote) {
+                delete flags.MIDNIGHT_SQUARE;
+            }
+        }
         if (flags.HOME_LEFT || flags.CHAPEL_BRIEFED || flags.SQUARE_REACHED || v.flags.NOTEBOOK_GOT === true) {
             flags.HOME_NOTEBOOK_GOT = true;
         }

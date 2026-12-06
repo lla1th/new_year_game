@@ -42,14 +42,17 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  * Вокзал: перрон (`docs/WORLD_MAP.md` §3 (6a)). Панорама 2880×1080: `bg_station_t23.png` + `fg_station_t23.png`
  * (турникет на переднем плане перекрывает персонажа при подходе с дальней стороны).
  * Опоры (ART_BIBLE T23): контролёр (960, 877) справа от турникета; урна — низ (1244, 900) при 53%;
- * дорога к фабрике слева (230, 776); нижняя ступень входа в поезд (2395, 741); Ксюша идёт по Y≈952.
+ * дорога к площади слева (230, 776); нижняя ступень входа в поезд (2395, 741); Ксюша идёт по Y≈952.
  */
 const spec: MapSpec = {
   levelId: 'STATION', background: 'bg_station', pixelArt: false, width: 2880, footsteps: 'floor', music: 'mus_mystery',
   depthScale: { stops: [[745, 0.74], [950, 0.96], [1060, 1.02]] },
   walkable: [rect(100, 860, 2680, 200), rect(120, 770, 130, 110), rect(2300, 735, 150, 145)],
-  // Основания киоска с Вороной, турникета и урны.
-  blockers: [rect(1450, 815, 490, 44), rect(700, 815, 100, 100), rect(1205, 867, 78, 42), rect(725, 1015, 90, 45)],
+  // Между основанием турникета и ограждением у ближнего края остаётся проход.
+  blockers: [
+    rect(1450, 815, 490, 44), rect(700, 815, 100, 100), rect(1205, 867, 78, 42),
+    [{ x: 783, y: 1008 }, { x: 824, y: 1008 }, { x: 789, y: 1080 }, { x: 733, y: 1080 }],
+  ],
   closedBlockers: [rect(720, 855, 115, 210)],
   blockersUntil: 'STATION_TURNSTILE_OPEN',
   hotspots: [
@@ -66,8 +69,6 @@ const spec: MapSpec = {
   sprites: [
     // Ящик у прохода
     { name: 'crate_gate', texture: 'station_crate', pos: { x: 774, y: 963 }, hideIf: 'STATION_TURNSTILE_OPEN' },
-    // Ящик впереди
-    { name: 'crate_front', texture: 'station_crate', pos: { x: 770, y: 1050 } },
     // Ворона на снежном краю крыши киоска: лапы (1637, 551), 80%, отражена влево
     // Ворона на крыше киоска
     { name: 'crow', anim: 'crow', ambient: 'ambient.crow_station', texture: 'crow_body', pos: { x: 1637, y: 551 }, scale: 0.8, flip: true },

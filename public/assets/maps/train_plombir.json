@@ -55,7 +55,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 4,
+          "id": 5,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -84,7 +84,7 @@
           ]
         },
         {
-          "id": 5,
+          "id": 6,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -239,6 +239,57 @@
         },
         {
           "id": 3,
+          "name": "slippers",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 955,
+          "y": 765,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 149,
+              "y": 0
+            },
+            {
+              "x": 149,
+              "y": 109
+            },
+            {
+              "x": 0,
+              "y": 109
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1028,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 934,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 4,
           "name": "to_corridor",
           "type": "",
           "rotation": 0,
@@ -301,7 +352,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 6,
+          "id": 7,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -313,7 +364,7 @@
           "height": 0
         },
         {
-          "id": 7,
+          "id": 8,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -335,9 +386,39 @@
       "visible": true,
       "x": 0,
       "y": 0,
-      "objects": []
+      "objects": [
+        {
+          "id": 9,
+          "name": "slippers",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1030,
+          "y": 867,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 867,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "train_slippers",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.78
+            }
+          ]
+        }
+      ]
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 8
+  "nextobjectid": 10
 }

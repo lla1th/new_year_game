@@ -20,12 +20,19 @@ const TEST_BATCH: Step = {
         { say: 'konditer', key: 'factory.bake.request' },
         { openPuzzle: 'P-BAKE', onSolved: FINISH_FACTORY },
     ], else: [{ say: 'konditer', key: 'factory.need.glaze' }] }],
-    else: [{ say: 'konditer', key: 'factory.need.sugar' }],
+    else: [{
+        ifFlag: 'FACTORY_VALVE_ON',
+        then: [{ say: 'konditer', key: 'factory.need.sugar' }],
+        else: [{ say: 'konditer', key: 'factory.need.both' }],
+    }],
 };
 
-/** Записка М3 — после двух ошибок в мешках, один раз (флаг ставит экран P-SACKS). */
+/** Старые сохранения могли записать ошибки, пока игрок ещё не увидел М3. */
 const SACKS_HINT: Step[] = [
-    { ifFlag: 'FACTORY_SACKS_HELP', then: [{ ifFlag: 'FACTORY_HINT_NOTED', then: [], else: [{ setFlag: 'FACTORY_HINT_NOTED' }, { note: 'NOTE_M3' }] }] },
+    { ifFlag: 'FACTORY_SACKS_HELP', then: [{
+        ifFlag: 'FACTORY_HINT_NOTED', then: [],
+        else: [{ setFlag: 'FACTORY_HINT_NOTED' }, { note: 'NOTE_M3' }, { checkpoint: true }],
+    }] },
 ];
 
 /** Пряничная фабрика — акт 3 (`docs/QUESTS.md` 3.2–3.8): Пряня и Кондитер, вентиль, склад, P-SACKS, билет на вокзал. */

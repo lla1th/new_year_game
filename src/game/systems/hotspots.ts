@@ -2,6 +2,12 @@ import type { FlagId } from '../data/types';
 import type { HotspotDef } from '../map/parseTiledMap';
 import { pointInPolygon, type Vec2 } from '../nav/geometry';
 
+export function exitSide(hotspot: HotspotDef, playerX: number): 'left' | 'right' {
+    const dx = hotspot.approach.x - playerX;
+    if (Math.abs(dx) < 1) return hotspot.facing.endsWith('l') ? 'left' : 'right';
+    return dx < 0 ? 'left' : 'right';
+}
+
 /** True if the hotspot is shown and clickable for the current flags. */
 export function isHotspotActive(h: HotspotDef, hasFlag: (f: FlagId) => boolean): boolean {
     if (h.hiddenIf && hasFlag(h.hiddenIf)) return false;

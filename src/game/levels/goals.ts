@@ -12,4 +12,16 @@ const ORDER: FlagId[] = [
 export const GOALS: Goal[] = ORDER.map(flag => ({
     flag,
     hintKeys: [`hint.${flag}.1`, `hint.${flag}.2`, `hint.${flag}.3`],
+    contextualHint: flag === 'CAVE_FOUND' ? forestHint : flag === 'EXPRESS_SOLVED' ? expressHint : undefined,
 }));
+
+function expressHint(hasFlag: (flag: FlagId) => boolean): string | undefined {
+    if (hasFlag('EXPRESS_BRYUZGIN_THAWED')) return 'hint.EXPRESS_SOLVED.star';
+}
+
+function forestHint(hasFlag: (flag: FlagId) => boolean): string | undefined {
+    if (!hasFlag('FOREST_HEARD')) return undefined;
+    if (hasFlag('FOREST_FORK_2')) return 'hint.CAVE_FOUND.ahead';
+    if (hasFlag('FOREST_FORK_1')) return 'hint.CAVE_FOUND.left';
+    return 'hint.CAVE_FOUND.right';
+}

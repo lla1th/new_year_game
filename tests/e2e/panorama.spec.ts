@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { expectNoErrors, openGame, startNewGame } from './helpers';
 
-/** Панорама площади (3840): камера следует за Ксюшей, клик у правого края попадает в хотспот с учётом прокрутки. */
+/** Камера следует за Ксюшей, клик у правого края попадает в хотспот с учётом прокрутки. */
 test('панорама: камера прокручивается, клик у края работает', async ({ page }) => {
     test.setTimeout(240_000);
     const game = await openGame(page);
@@ -19,7 +19,8 @@ test('панорама: камера прокручивается, клик у �
     }
     expect(await scroll()).toBeGreaterThan(0);
     if (process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/square_right.png` });
-    await game.act(() => game.click(1860, 800));                  // выход на ярмарку у правого края мира
+    const fairX = 3990 - await scroll();
+    await game.act(() => game.click(fairX, 650));
     await game.waitLevel('FAIR');
     expectNoErrors(game.errors);
 });

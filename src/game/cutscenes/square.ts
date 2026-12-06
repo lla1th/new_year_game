@@ -5,6 +5,7 @@ import { characterLighting, createContactShadow } from '../scenes/characterGroun
 import type { LevelScene } from '../scenes/LevelScene';
 import { registerCutscene } from '../scenes/registry';
 import type { Vec2 } from '../nav/geometry';
+import { depthScaleAt } from '../systems/depthScale';
 
 async function playUntilSkipped (
     scene: LevelScene, config: Types.Tweens.TweenBuilderConfig, skipped: Promise<void>,
@@ -72,32 +73,74 @@ registerCutscene('nika_sleigh_park', async (scene, skipped) => {
     const front = scene.getSprite('sleigh_front');
     const parked = scene.getSprite('sleigh_parked_back');
     const disembark = scene.map.points.sleigh_disembark;
-    if (!back || !front || !parked || !disembark || !scene.textures.exists('ksyusha_sleigh_drive')) return;
+    const seatedPose = 'ksyusha_sleigh_drive';
+    const climbPose = 'ksyusha_ladder_climb';
+    if (!back || !front || !parked || !disembark
+        || ![seatedPose, climbPose].every(key => scene.textures.exists(key))) return;
 
-    const driver = scene.add.image(52, -21, 'ksyusha_sleigh_drive').setOrigin(0.5, 1)
-        .setScale(0.96 / back.scale).setTint(characterLighting(scene.map).tint);
+    const heroine = scene.ksyusha;
+    const wasVisible = heroine.visible;
+    const dogFollowed = scene.spitzFollows;
+    const { tint } = characterLighting(scene.map);
+    // Both poses use the sleigh's runner-level origin. The front panel covers the seated driver's feet.
+    const driver = scene.add.image(2, -64, seatedPose).setOrigin(0.5, 1)
+        .setScale(1.34).setTint(tint).setVisible(false);
+    const climb = scene.add.image((heroine.x - back.x) / back.scale, (heroine.y - back.y) / back.scale, climbPose)
+        .setOrigin(0.5, 1).setScale(heroine.scale / back.scale).setTint(tint).setFlipX(true);
     const rig = scene.add.container(back.x, back.y, [
-        scene.add.image(0, 0, back.texture.key).setOrigin(0.5, 1), driver,
+        scene.add.image(0, 0, back.texture.key).setOrigin(0.5, 1), driver, climb,
         scene.add.image(0, 0, front.texture.key).setOrigin(0.5, 1),
     ]).setName('nika_sleigh_driving').setScale(back.scale).setDepth(back.y);
 
     back.setVisible(false);
     front.setVisible(false);
-    scene.ksyusha.setVisible(false);
+    heroine.setVisible(false);
     scene.spitzFollows = false;
-    scene.playSfx('sfx_ice_slide');
     try {
-        await playUntilSkipped(scene, {
+        if (!await playUntilSkipped(scene, {
+            targets: climb, x: -30, y: -90, scale: driver.scale, duration: 380, ease: 'Sine.easeOut',
+        }, skipped)) return;
+        climb.setVisible(false);
+        driver.setVisible(true);
+        scene.playSfx('sfx_ice_slide');
+        if (!await playUntilSkipped(scene, {
             targets: rig, x: parked.x, y: parked.y, scale: parked.scale, duration: 1550, ease: 'Sine.easeInOut',
+            onUpdate: () => { rig.setDepth(rig.y); },
+        }, skipped)) return;
+        driver.setVisible(false);
+        climb.setFlipX(false).setVisible(true);
+        await playUntilSkipped(scene, {
+            targets: climb, x: (disembark.x - rig.x) / rig.scale, y: (disembark.y - rig.y) / rig.scale,
+            scale: depthScaleAt(scene.map.depthScale, disembark) / rig.scale, duration: 460, ease: 'Sine.easeIn',
         }, skipped);
     } finally {
         rig.destroy();
-        scene.placeKsyusha(disembark);
-        scene.setFacing('ur', 'r');
-        scene.ksyusha.setVisible(true);
-        scene.spitzFollows = true;
+        if (heroine.active && scene.ksyusha === heroine) {
+            scene.placeKsyusha(disembark);
+            scene.setFacing('ur', 'r');
+            heroine.setVisible(wasVisible);
+            scene.spitzFollows = dogFollowed;
+        }
     }
 });
+
+const PRYANYA_POSES = 'pryanya_ready_idle';
+const SLEIGH_BACK = 'prop_nika_sleigh_back';
+const SLEIGH_FRONT = 'prop_nika_sleigh_front';
+
+function createPryanyaSleigh (scene: LevelScene, start: Vec2, scale: number)
+{
+    const lighting = characterLighting(scene.map);
+    // The sleigh floor conceals the driver's feet above the gap between the runners.
+    const rider = scene.add.image(64, -33, PRYANYA_POSES, 2).setOrigin(0.5, 1)
+        .setCrop(0, 0, 384, 345).setScale(1.16).setTint(lighting.tint);
+    const shadow = createContactShadow(scene, lighting.shadow, 450, 42).setAlpha(lighting.opacity).setVisible(true);
+    const rig = scene.add.container(start.x, start.y, [
+        shadow, scene.add.image(0, 0, SLEIGH_BACK).setOrigin(0.5, 1),
+        rider, scene.add.image(0, 0, SLEIGH_FRONT).setOrigin(0.5, 1),
+    ]).setName('pryanya_big_sleigh').setScale(scale).setDepth(start.y);
+    return { rig, rider };
+}
 
 registerCutscene('pryanya_sleigh_ride', async (scene, skipped) => {
     const back = scene.getSprite('sleigh_parked_back');
@@ -105,32 +148,22 @@ registerCutscene('pryanya_sleigh_ride', async (scene, skipped) => {
     const {
         spawn_from_hall: entrance, sleigh_lookout: lookout, spitz_lookout: dogMark,
         konditer_sleigh_wait: waitMark, pryanya_sleigh_step: step,
-        pryanya_sleigh_board: board, pryanya_sleigh_bump: bump,
+        pryanya_sleigh_board: board, pryanya_sleigh_turn: turn,
+        pryanya_sleigh_exit: exit,
     } = scene.map.points;
-    const poses = 'pryanya_ready_idle';
-    if (!back || !front || !entrance || !lookout || !dogMark || !waitMark || !step || !board || !bump
-        || !scene.textures.exists(poses)) return;
+    if (!back || !front || !entrance || !lookout || !dogMark || !waitMark || !step || !board || !turn || !exit
+        || !scene.textures.exists(PRYANYA_POSES)) return;
 
-    const parked = { x: back.x, y: back.y, scale: back.scale };
     const ksyusha = scene.ksyusha;
     const lighting = characterLighting(scene.map);
     const konditer = scene.add.sprite(entrance.x + 44, entrance.y - 40, 'konditer_papers_walk', 0)
         .setName('konditer_sleigh_walk').setOrigin(0.5, 378 / 384).setScale(0.58).setTint(lighting.tint);
-    const pryanya = scene.add.sprite(entrance.x + 126, entrance.y - 38, poses, 0)
+    const pryanya = scene.add.sprite(entrance.x + 126, entrance.y - 38, PRYANYA_POSES, 0)
         .setName('pryanya_sleigh_walk').setOrigin(0.5, 378 / 384).setScale(0.58).setTint(lighting.tint);
-    // The sleigh floor conceals the driver's feet above the gap between the runners.
-    const rider = scene.add.image(64, -33, poses, 2).setOrigin(0.5, 1)
-        .setCrop(0, 0, 384, 345).setScale(1.16).setTint(lighting.tint);
-    const shadow = createContactShadow(scene, lighting.shadow, 450, 42).setAlpha(lighting.opacity).setVisible(true);
-    const rig = scene.add.container(parked.x, parked.y, [
-        shadow, scene.add.image(0, 0, back.texture.key).setOrigin(0.5, 1),
-        rider, scene.add.image(0, 0, front.texture.key).setOrigin(0.5, 1),
-    ]).setName('pryanya_big_sleigh').setScale(parked.scale).setVisible(false);
-    const powder = scene.add.container(bump.x + 221, bump.y - 36, [
-        scene.add.circle(-23, 4, 15, 0xe7f4ff, 0.85),
-        scene.add.circle(0, -11, 19, 0xe7f4ff, 0.85),
-        scene.add.circle(24, -4, 12, 0xe7f4ff, 0.85),
-    ]).setDepth(bump.y + 1).setAlpha(0);
+    const { rig } = createPryanyaSleigh(scene, back, back.scale);
+    rig.setVisible(false);
+    back.setVisible(true);
+    front.setVisible(true);
     const caption = scene.caption('square.sleigh.pryanya.walk').setY(124);
     const line = (key: string) => caption.setText(getGameData()?.texts.t(key) ?? '');
     const depth = () => {
@@ -181,43 +214,99 @@ registerCutscene('pryanya_sleigh_ride', async (scene, skipped) => {
         rig.setVisible(true);
         scene.playSfx('sfx_ice_slide');
         if (!await playUntilSkipped(scene, {
-            ...slide, x: bump.x - 12, y: bump.y - 18, scale: 0.63, duration: 850, ease: 'Quad.easeIn',
+            ...slide, x: turn.x, y: turn.y, scaleY: 0.63, angle: -3, duration: 560, ease: 'Sine.easeOut',
         }, skipped)) return;
-        rider.setFrame(3);
-        if (!await playUntilSkipped(scene, { ...slide, ...bump, duration: 220, ease: 'Quad.easeOut' }, skipped)) return;
-        line('square.sleigh.pryanya.bump');
-        scene.playSfx('sfx_crate_hit', 0.5);
-        powder.setAlpha(1).setScale(0.7);
-        scene.tweens.add({ targets: powder, y: powder.y - 34, scale: 1.65, alpha: 0, duration: 480 });
-        if (!await playUntilSkipped(scene, { ...slide, x: bump.x - 21, angle: -3, duration: 230, ease: 'Quad.easeOut' }, skipped)) return;
-        rider.setFrame(2);
-        if (!await playUntilSkipped(scene, { ...slide, ...parked, angle: 0, duration: 1020, ease: 'Sine.easeInOut' }, skipped)) return;
-
-        rig.setVisible(false);
-        back.setVisible(true);
-        front.setVisible(true);
-        pryanya.setVisible(true);
-        if (!await playUntilSkipped(scene, { targets: pryanya, ...step, duration: 300, ease: 'Sine.easeIn', onUpdate: depth }, skipped)) return;
-        line('square.sleigh.pryanya.depart');
-        await walkTogether({ x: -72, y: lookout.y + 110 },
-            { x: -142, y: lookout.y + 119 }, 0.92, 2500);
+        if (!await playUntilSkipped(scene, {
+            ...slide, x: turn.x - 48, scaleX: -0.63, angle: 4, duration: 360, ease: 'Sine.easeInOut',
+        }, skipped)) return;
+        await playUntilSkipped(scene, {
+            ...slide, ...exit, angle: 0, scaleX: -0.74, scaleY: 0.74, duration: 1820, ease: 'Quad.easeIn',
+        }, skipped);
     } finally {
-        scene.tweens.killTweensOf([powder, konditer, pryanya, rig]);
+        scene.tweens.killTweensOf([konditer, pryanya, rig]);
         if (ksyusha.active && scene.ksyusha === ksyusha) {
-            if (scene.spitz?.active) {
-                scene.tweens.killTweensOf(scene.spitz);
-                scene.showSpitz(dogMark);
-            }
-            scene.placeKsyusha(lookout);
-            scene.setFacing('ur', 'r');
+            back.setVisible(false);
+            front.setVisible(false);
             scene.spitzFollows = true;
         }
-        back.setVisible(true);
-        front.setVisible(true);
-        powder.destroy();
         caption.destroy();
         rig.destroy();
         pryanya.destroy();
         konditer.destroy();
+    }
+});
+
+registerCutscene('pryanya_sleigh_crash', async (scene, skipped) => {
+    const lamp = scene.getSprite('sleigh_lamp');
+    const wreck = scene.getSprite('sleigh_wreck');
+    const resident = scene.getSprite('pryanya_after_ride');
+    const {
+        spawn_from_sleigh: lookout, spitz_from_sleigh: dogMark, pryanya_sleigh_arrival: arrival,
+        pryanya_sleigh_impact: impact, pryanya_sleigh_landing: landing,
+    } = scene.map.points;
+    if (!lamp || !wreck || !resident || !lookout || !dogMark || !arrival || !impact || !landing
+        || ![PRYANYA_POSES, SLEIGH_BACK, SLEIGH_FRONT].every(key => scene.textures.exists(key))) return;
+
+    scene.placeKsyusha(lookout);
+    scene.showSpitz(dogMark);
+    scene.setFacing('ur', 'r');
+    const ksyusha = scene.ksyusha;
+    const { rig, rider } = createPryanyaSleigh(scene, arrival, 0.74);
+    rig.scaleX = -rig.scaleX;
+    const slide = { targets: rig, onUpdate: () => { rig.setDepth(rig.y); } };
+    const pryanya = scene.add.sprite(impact.x - 34, impact.y - 17, PRYANYA_POSES, 3)
+        .setOrigin(0.5, 378 / 384).setTint(resident.tint).setScale(0.67).setDepth(landing.y)
+        .setFlipX(true).setVisible(false);
+    const powder = scene.add.container(lamp.x + 28, impact.y - 24, [
+        scene.add.circle(-23, 4, 15, 0xe7f4ff, 0.85),
+        scene.add.circle(0, -11, 19, 0xe7f4ff, 0.85),
+        scene.add.circle(24, -4, 12, 0xe7f4ff, 0.85),
+    ]).setDepth(impact.y + 1).setAlpha(0);
+    const caption = scene.caption('square.sleigh.pryanya.bump').setY(124).setVisible(false);
+    scene.spitzFollows = false;
+    try {
+        scene.playSfx('sfx_ice_slide');
+        if (!await playUntilSkipped(scene, {
+            ...slide, x: impact.x + 120, y: impact.y + 23,
+            scaleX: -0.58, scaleY: 0.58, duration: 1060, ease: 'Linear',
+        }, skipped)) return;
+        rider.setFrame(3);
+        if (!await playUntilSkipped(scene, {
+            ...slide, ...impact, scaleX: -0.54, scaleY: 0.54, duration: 250,
+        }, skipped)) return;
+        caption.setVisible(true);
+        scene.playSfx('sfx_crate_hit');
+        scene.tweens.add({ targets: lamp, angle: -3, duration: 95, yoyo: true, repeat: 1 });
+        powder.setAlpha(0.85).setScale(0.8);
+        scene.tweens.add({ targets: powder, y: powder.y - 48, scale: 2.4, alpha: 0, duration: 480 });
+        if (!await playUntilSkipped(scene, {
+            ...slide, x: impact.x + 12, angle: 6, duration: 105, ease: 'Quad.easeOut',
+        }, skipped)) return;
+
+        rig.setVisible(false);
+        wreck.setVisible(true);
+        pryanya.setVisible(true);
+        if (!await playUntilSkipped(scene, {
+            targets: pryanya, x: landing.x - 82, y: impact.y - 80, angle: 12, duration: 275, ease: 'Quad.easeOut',
+        }, skipped)) return;
+        if (!await playUntilSkipped(scene, {
+            targets: pryanya, ...landing, scale: resident.scale, angle: 0, duration: 300, ease: 'Quad.easeIn',
+        }, skipped)) return;
+        pryanya.setVisible(false);
+        resident.setVisible(true);
+        caption.setText(getGameData()?.texts.t('square.sleigh.pryanya.landed') ?? '');
+        await playUntilSkipped(scene, { targets: caption, alpha: 1, duration: 1450 }, skipped);
+    } finally {
+        scene.tweens.killTweensOf([powder, pryanya, rig, lamp, caption]);
+        if (ksyusha.active && scene.ksyusha === ksyusha) {
+            lamp.setAngle(0);
+            wreck.setVisible(true);
+            resident.setVisible(true);
+            scene.spitzFollows = true;
+        }
+        powder.destroy();
+        caption.destroy();
+        rig.destroy();
+        pryanya.destroy();
     }
 });

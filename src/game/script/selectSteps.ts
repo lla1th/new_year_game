@@ -35,12 +35,19 @@ export function itemSteps(
     return [{ say: 'ksyusha', key: pickWrongKey() }];
 }
 
-/** True if using the hotspot takes Ksyusha to another level/screen (exit cursor). Puzzle rewards do not count. */
-export function leadsAway(steps: Step[]): boolean {
+export function conditionalSteps(step: Extract<Step, { then: Step[] }>, state: GameStateModel): Step[] {
+    let matches: boolean;
+    if ('ifFlag' in step) matches = state.hasFlag(step.ifFlag);
+    else if ('ifClue' in step) matches = state.hasClue(step.ifClue);
+    else if ('ifNote' in step) matches = state.notes.includes(step.ifNote);
+    else if ('ifItem' in step) matches = state.hasItem(step.ifItem);
+    else if ('ifCount' in step) matches = state.itemCount(step.ifCount) >= step.atLeast;
+    else matches = state.spitzName === step.ifSpitzName;
+    return matches ? step.then : step.else ?? [];
+}
+
+/** Whether the current use leads to another screen. Puzzle rewards do not count. */
+export function leadsAway(steps: Step[], state: GameStateModel): boolean {
     return steps.some(st => 'goto' in st
-        || ('ifFlag' in st && (leadsAway(st.then) || leadsAway(st.else ?? [])))
-        || ('ifClue' in st && (leadsAway(st.then) || leadsAway(st.else ?? [])))
-        || ('ifItem' in st && (leadsAway(st.then) || leadsAway(st.else ?? [])))
-        || ('ifCount' in st && (leadsAway(st.then) || leadsAway(st.else ?? [])))
-        || ('ifSpitzName' in st && (leadsAway(st.then) || leadsAway(st.else ?? []))));
+        || ('then' in st && leadsAway(conditionalSteps(st, state), state)));
 }

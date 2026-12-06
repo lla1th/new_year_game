@@ -1,11 +1,36 @@
 import { expect, test } from 'vitest';
-import { ORDER, addShape, glazeBatch } from '../../src/puzzles/logic/bake';
+import { createBatch, placeShape, sendTray, toggleNozzle, type Batch } from '../../src/puzzles/logic/bake';
 
-test('противень принимает формы по карточке и требует глазурь', () => {
-    expect(addShape(0, 'bell')).toBe(0);
-    expect(glazeBatch(0)).toBe(false);
-    const filled = ORDER.reduce(addShape, 0);
-    expect(filled).toBe(ORDER.length);
-    expect(addShape(filled, 'tree')).toBe(filled);
-    expect(glazeBatch(filled)).toBe(true);
+function filledBatch(): Batch {
+    let batch = createBatch();
+    batch = placeShape(batch, 0, 'star');
+    batch = placeShape(batch, 1, 'tree');
+    return placeShape(batch, 2, 'bell');
+}
+
+test('противень можно переделать до печи, а после печи формы зафиксированы', () => {
+    const empty = createBatch();
+    expect(sendTray(empty, 'oven').feedback).toBe('missing_shapes');
+    const wrong = placeShape(filledBatch(), 0, 'bell');
+    expect(sendTray(wrong, 'oven')).toEqual({ batch: wrong, feedback: 'wrong_order' });
+    const corrected = placeShape(wrong, 0, 'star');
+    const baked = sendTray(corrected, 'oven').batch;
+    expect(baked.phase).toBe('baked');
+    expect(placeShape(baked, 1, 'bell')).toBe(baked);
+});
+
+test('нельзя пропустить печь или глазировку, неправильная настройка обратима', () => {
+    const raw = filledBatch();
+    expect(sendTray(raw, 'glazer')).toEqual({ batch: raw, feedback: 'raw_dough' });
+    expect(sendTray(raw, 'dispatch')).toEqual({ batch: raw, feedback: 'raw_dough' });
+    const baked = sendTray(raw, 'oven').batch;
+    expect(sendTray(baked, 'dispatch')).toEqual({ batch: baked, feedback: 'no_glaze' });
+    const wrong = toggleNozzle(toggleNozzle(baked, 0), 1);
+    expect(sendTray(wrong, 'glazer')).toEqual({ batch: wrong, feedback: 'wrong_glaze' });
+    const corrected = toggleNozzle(toggleNozzle(wrong, 1), 2);
+    const glazed = sendTray(corrected, 'glazer').batch;
+    expect(glazed.phase).toBe('glazed');
+    const delivered = sendTray(glazed, 'dispatch').batch;
+    expect(delivered.phase).toBe('delivered');
+    expect(sendTray(delivered, 'dispatch').batch).toBe(delivered);
 });

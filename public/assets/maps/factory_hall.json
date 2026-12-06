@@ -715,8 +715,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1190,
-          "y": 1010,
+          "x": 2556,
+          "y": 332,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -725,27 +725,27 @@
               "y": 0
             },
             {
-              "x": 500,
+              "x": 300,
               "y": 0
             },
             {
-              "x": 500,
-              "y": 70
+              "x": 300,
+              "y": 404
             },
             {
               "x": 0,
-              "y": 70
+              "y": 404
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 1440,
+              "value": 2696,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 1040,
+              "value": 780,
               "type": "int"
             },
             {
@@ -755,7 +755,7 @@
             },
             {
               "name": "facing",
-              "value": "dl",
+              "value": "ur",
               "type": "string"
             }
           ]

@@ -12,11 +12,35 @@ test('первый вход: SQUARE_REACHED и записка М1 один ра�
   expect(h.state.hasFlag('SQUARE_REACHED')).toBe(true);
 });
 
-test('Света замёрзшая до SVETA_THAWED', () => {
-  const map = parseTiledMap(readJson(SQUARE.screens.square.map));
-  const sveta = map.sprites.find(s => s.name === 'sveta')!;
+test('Света есть только у ёлки и остаётся замёрзшей до SVETA_THAWED', () => {
+  const square = parseTiledMap(readJson(SQUARE.screens.square.map));
+  const tree = parseTiledMap(readJson(SQUARE.screens.tree.map));
+  expect(square.hotspots.some(hotspot => hotspot.id === 'sveta')).toBe(false);
+  for (const name of ['sveta', 'sveta_thawed']) {
+    expect(square.sprites.some(sprite => sprite.name === name)).toBe(false);
+    expect(tree.sprites.some(sprite => sprite.name === name)).toBe(true);
+  }
+  const sveta = tree.sprites.find(s => s.name === 'sveta')!;
   expect(isFrozen(sveta, () => false)).toBe(true);
   expect(isFrozen(sveta, f => f === 'SVETA_THAWED')).toBe(false);
+});
+
+test('прохожие видны и доступны для осмотра только у ёлки', async () => {
+  const square = parseTiledMap(readJson(SQUARE.screens.square.map));
+  const tree = parseTiledMap(readJson(SQUARE.screens.tree.map));
+  const h = harness(SQUARE);
+  await h.enter();
+  await h.click('tree');
+  expect(h.screen).toBe('tree');
+
+  for (const guest of ['woman', 'boy', 'man']) {
+    const name = `square_guest_${guest}`;
+    expect(square.sprites.some(sprite => sprite.name === name)).toBe(false);
+    expect(tree.sprites.some(sprite => sprite.name === name)).toBe(true);
+    expect(tree.hotspots.some(hotspot => hotspot.id === name)).toBe(true);
+    await h.inspect(name);
+    expect(h.log.at(-1)).toBe(`say:ksyusha:square.guests.${guest}`);
+  }
 });
 
 test('Ксюша вешает возвращённую звезду и узнаёт рассказ Светы', async () => {
@@ -28,7 +52,7 @@ test('Ксюша вешает возвращённую звезду и узна�
   expect(visible()).toBe(false);
 
   h.state.addItem('ITEM_STAR');
-  await h.click('sveta');                      // на площади Света ведёт на экран под ёлкой
+  await h.click('tree');
   expect(h.screen).toBe('tree');
   await h.use('sveta', 'ITEM_STAR');
   expect(h.state.hasItem('ITEM_STAR')).toBe(false);
@@ -54,6 +78,16 @@ test('Ксюша может применить звезду к ёлке посл
   expect(h.log).toContain('cutscene:ksyusha_hang_star');
   expect(h.log).not.toContain('say:ksyusha:square.star.returned');
   expect(h.state.hasFlag('SQUARE_STAR_LIT')).toBe(true);
+});
+
+test('звезда с общего плана сразу вешается на ёлку после перехода', async () => {
+  const h = harness(SQUARE);
+  await h.enter();
+  h.state.addItem('ITEM_STAR');
+  await h.use('tree', 'ITEM_STAR');
+  expect(h.screen).toBe('tree');
+  expect(h.state.hasFlag('SQUARE_STAR_LIT')).toBe(true);
+  expect(h.state.hasItem('ITEM_STAR')).toBe(false);
 });
 
 test('пробка берётся один раз', async () => {
@@ -97,20 +131,29 @@ test('переулок к фабрике закрыт до SLEIGH_MOVED', async 
   expect(h.log).toContain('goto:FACTORY:');
 });
 
-test('поездка Пряни случается в переулке после примирения и только один раз', async () => {
+test('Пряня уезжает из переулка после примирения и один раз врезается на площади у ёлки', async () => {
   const h = harness(SQUARE);
   await h.enter('sleigh');
   expect(h.log).not.toContain('cutscene:pryanya_sleigh_ride');
 
   h.state.setFlag('SLEIGH_MOVED');
   h.state.setFlag('FACTORY_RECONCILED');
+  await h.enter('tree');
+  expect(h.log).not.toContain('cutscene:pryanya_sleigh_crash');
   await h.enter('sleigh');
+  expect(h.log).toContain('cutscene:pryanya_sleigh_ride');
+  expect(h.state.hasFlag('FACTORY_PRYANYA_RODE')).toBe(false);
+  expect(h.screen).toBe('tree');
+  await h.enter();
+  expect(h.log).toContain('cutscene:pryanya_sleigh_crash');
   expect(h.state.hasFlag('FACTORY_PRYANYA_RODE')).toBe(true);
   h.setScreen('square');
   await h.click('to_factory');
   expect(h.screen).toBe('sleigh');
   await h.enter('sleigh');
+  await h.enter('tree');
   expect(h.log.filter(line => line === 'cutscene:pryanya_sleigh_ride')).toHaveLength(1);
+  expect(h.log.filter(line => line === 'cutscene:pryanya_sleigh_crash')).toHaveLength(1);
 });
 
 test('дорога с площади на вокзал открывается после восстановления фабрики', async () => {
@@ -130,6 +173,13 @@ test('выходы: ярмарка, Часовня, дом; ворота зак�
   await h.click('to_fair'); await h.click('to_chapel'); await h.click('to_home'); await h.click('gate');
   expect(h.log).toEqual(expect.arrayContaining(['goto:FAIR:', 'goto:CHAPEL:', 'goto:HOME:street']));
   expect(h.log.some(l => l.startsWith('goto:FOREST'))).toBe(false);
+});
+
+test('из-под ёлки можно пройти прямо на вход ярмарки', async () => {
+  const h = harness(SQUARE);
+  h.setScreen('tree');
+  await h.click('to_fair');
+  expect(h.log).toContain('goto:FAIR:');
 });
 
 test('тексты, хотспоты и точки площади согласованы', () => checkLevelData(SQUARE, expect));

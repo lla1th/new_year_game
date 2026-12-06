@@ -65,7 +65,7 @@ export class GalleryScreen extends OverlayScreen {
         const height = 66;
         const hasArt = this.hasArt(BUTTON);
         const plate = this.scene.add.rectangle(x, y, width, height, 0x642836, hasArt ? 0 : 1)
-            .setInteractive({ useHandCursor: true }).setName(name);
+            .setInteractive({ cursor: 'var(--cursor-action)' }).setName(name);
         this.content.add(plate);
         if (!hasArt) plate.setStrokeStyle(3, 0xc89852);
         const art = hasArt ? this.scene.add.image(x, y, BUTTON).setDisplaySize(width, height) : null;
@@ -122,7 +122,7 @@ export class GalleryScreen extends OverlayScreen {
         this.frame();
 
         const stage = this.scene.add.rectangle(0, TOP + HEIGHT / 2, WIDTH, HEIGHT, 0x132334)
-            .setStrokeStyle(5, 0xa47449).setInteractive({ cursor: 'crosshair' }).setName('gallery-stage');
+            .setStrokeStyle(5, 0xa47449).setInteractive({ cursor: 'var(--cursor-aim)' }).setName('gallery-stage');
         stage.on('pointerdown', (pointer: Input.Pointer, x: number, y: number) => {
             if (!pointer.rightButtonDown()) this.shoot(x, y);
         });

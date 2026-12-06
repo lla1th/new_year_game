@@ -2,6 +2,7 @@ import { test, expect } from 'vitest';
 import { HintSystem } from '../../src/game/systems/HintSystem';
 import type { Goal } from '../../src/game/script/types';
 import type { FlagId } from '../../src/game/data/types';
+import { GOALS } from '../../src/game/levels/goals';
 
 test('hint steps and goal switching', () => {
   const goals: Goal[] = [{ flag: 'HOME_SPITZ_FREED', hintKeys: ['h1', 'h2', 'h3'] }, { flag: 'HOME_LEFT', hintKeys: ['p1', 'p2', 'p3'] }];
@@ -19,4 +20,21 @@ test('goal completed without notifyProgress is still skipped', () => {
   const flags = new Set<FlagId>(['HOME_SPITZ_FREED']);
   const h = new HintSystem(goals, f => flags.has(f));
   expect(h.nextHint()).toBe('p1');
+});
+
+test('лесная подсказка учитывает зов и текущую развилку', () => {
+  const flags = new Set<FlagId>();
+  const hints = new HintSystem(GOALS.filter(goal => goal.flag === 'CAVE_FOUND'), flag => flags.has(flag));
+  expect([hints.nextHint(), hints.nextHint(), hints.nextHint()]).toEqual([
+    'hint.CAVE_FOUND.1', 'hint.CAVE_FOUND.2', 'hint.CAVE_FOUND.3',
+  ]);
+  flags.add('FOREST_HEARD');
+  expect(hints.nextHint()).toBe('hint.CAVE_FOUND.right');
+  flags.delete('FOREST_HEARD');
+  flags.add('FOREST_FORK_1');
+  expect(hints.nextHint()).toBe('hint.CAVE_FOUND.3');
+  flags.add('FOREST_HEARD');
+  expect(hints.nextHint()).toBe('hint.CAVE_FOUND.left');
+  flags.add('FOREST_FORK_2');
+  expect(hints.nextHint()).toBe('hint.CAVE_FOUND.ahead');
 });

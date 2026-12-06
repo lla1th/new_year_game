@@ -77,7 +77,7 @@ function onKey (e: KeyboardEvent) {
 const offs: (() => void)[] = [];
 onMounted(() => {
     offs.push(
-        bus.on('say', ({ speaker, textKey, mood }) => q.enqueue({ lines: [{ speaker, key: textKey, mood }], onDone: () => bus.emit('say:done') })),
+        bus.on('say', ({ speaker, textKey, mood, onDone }) => q.enqueue({ lines: [{ speaker, key: textKey, mood }], onDone })),
         bus.on('dialog:start', ({ dialogId }) => {
             const lines = (data.dialogs[dialogId] ?? []).map(l => ({ ...l, choices: l.choices ? [...l.choices] : undefined }));
             if (lines.length === 0) console.warn(`[DialogBox] unknown or empty dialog "${dialogId}"`);
@@ -118,7 +118,7 @@ defineExpose({ sayLocal });
 </template>
 
 <style scoped>
-.catcher { position: absolute; inset: 0; pointer-events: auto; cursor: pointer; }
+.catcher { position: absolute; inset: 0; pointer-events: auto; cursor: var(--cursor-action); }
 .box { position: absolute; left: 50%; top: 76px; transform: translateX(-50%); width: 1600px; height: 470px; box-sizing: border-box; display: flex; align-items: center; gap: 24px; padding: 150px 124px 123px 116px; background: url('/assets/img/ui/ui_dialog_frame.png') center / 100% 100% no-repeat; filter: drop-shadow(0 7px 12px #1c102078); color: var(--ui-ink); }
 .portrait { width: 164px; height: 164px; flex: none; border: 2px solid #a87a49; border-radius: 12px; overflow: hidden; background: #b3804e26; }
 .body { flex: 1; align-self: stretch; display: flex; flex-direction: column; min-width: 0; }

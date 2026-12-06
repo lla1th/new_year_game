@@ -133,8 +133,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 735,
-          "y": 560,
+          "x": 921,
+          "y": 449,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -143,27 +143,27 @@
               "y": 0
             },
             {
-              "x": 530,
+              "x": 408,
               "y": 0
             },
             {
-              "x": 530,
-              "y": 360
+              "x": 408,
+              "y": 211
             },
             {
               "x": 0,
-              "y": 360
+              "y": 211
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 640,
+              "value": 1015,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 917,
+              "value": 694,
               "type": "int"
             },
             {
@@ -214,12 +214,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1300,
+              "value": 1385,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 840,
+              "value": 802,
               "type": "int"
             },
             {
@@ -235,6 +235,11 @@
             {
               "name": "enabledIf",
               "value": "SLEIGH_MOVED",
+              "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "FACTORY_SLEIGH_DEPARTED",
               "type": "string"
             }
           ]
@@ -260,11 +265,11 @@
             },
             {
               "x": 250,
-              "y": 220
+              "y": 170
             },
             {
               "x": 0,
-              "y": 220
+              "y": 170
             }
           ],
           "properties": [
@@ -408,8 +413,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1300,
-          "y": 840,
+          "x": 1385,
+          "y": 802,
           "width": 0,
           "height": 0
         },
@@ -420,8 +425,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1100,
-          "y": 876,
+          "x": 787,
+          "y": 851,
           "width": 0,
           "height": 0
         },
@@ -432,8 +437,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1015,
-          "y": 909,
+          "x": 690,
+          "y": 879,
           "width": 0,
           "height": 0
         },
@@ -444,8 +449,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1242,
-          "y": 813,
+          "x": 1550,
+          "y": 896,
           "width": 0,
           "height": 0
         },
@@ -475,13 +480,25 @@
         },
         {
           "id": 16,
-          "name": "pryanya_sleigh_bump",
+          "name": "pryanya_sleigh_turn",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1638,
-          "y": 842,
+          "x": 1678,
+          "y": 827,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 17,
+          "name": "pryanya_sleigh_exit",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": -240,
+          "y": 983,
           "width": 0,
           "height": 0
         }
@@ -498,13 +515,13 @@
       "y": 0,
       "objects": [
         {
-          "id": 17,
+          "id": 18,
           "name": "",
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 820,
-          "y": 858,
+          "x": 960,
+          "y": 627,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -513,16 +530,16 @@
               "y": 0
             },
             {
-              "x": 360,
+              "x": 325,
               "y": 0
             },
             {
-              "x": 360,
-              "y": 57
+              "x": 325,
+              "y": 36
             },
             {
               "x": 0,
-              "y": 57
+              "y": 36
             }
           ]
         }
@@ -539,20 +556,20 @@
       "y": 0,
       "objects": [
         {
-          "id": 18,
+          "id": 19,
           "name": "sleigh_back",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 997,
-          "y": 913,
+          "x": 1125,
+          "y": 660,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 905,
+              "value": 652,
               "type": "int"
             },
             {
@@ -563,41 +580,7 @@
             {
               "name": "scale",
               "type": "float",
-              "value": 0.67
-            },
-            {
-              "name": "hideIf",
-              "value": "SLEIGH_MOVED",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 19,
-          "name": "sleigh_front",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 997,
-          "y": 913,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 915,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "prop_nika_sleigh_front",
-              "type": "string"
-            },
-            {
-              "name": "scale",
-              "type": "float",
-              "value": 0.67
+              "value": 0.52
             },
             {
               "name": "hideIf",
@@ -608,6 +591,40 @@
         },
         {
           "id": 20,
+          "name": "sleigh_front",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1125,
+          "y": 660,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 662,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_nika_sleigh_front",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.52
+            },
+            {
+              "name": "hideIf",
+              "value": "SLEIGH_MOVED",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 21,
           "name": "sleigh_parked_back",
           "type": "",
           "rotation": 0,
@@ -637,11 +654,16 @@
               "name": "showIf",
               "value": "SLEIGH_MOVED",
               "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "FACTORY_SLEIGH_DEPARTED",
+              "type": "string"
             }
           ]
         },
         {
-          "id": 21,
+          "id": 22,
           "name": "sleigh_parked_front",
           "type": "",
           "rotation": 0,
@@ -671,6 +693,11 @@
               "name": "showIf",
               "value": "SLEIGH_MOVED",
               "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "FACTORY_SLEIGH_DEPARTED",
+              "type": "string"
             }
           ]
         }
@@ -678,5 +705,5 @@
     }
   ],
   "nextlayerid": 7,
-  "nextobjectid": 22
+  "nextobjectid": 23
 }

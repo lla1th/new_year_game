@@ -16,6 +16,7 @@ export type Step =
     | { chooseName: true }                   // экран выбора имени шпица (L01)
     | { ifFlag: FlagId; then: Step[]; else?: Step[] }
     | { ifClue: ClueId; then: Step[]; else?: Step[] }
+    | { ifNote: NoteId; then: Step[]; else?: Step[] }
     | { ifItem: ItemId; then: Step[]; else?: Step[] }
     | { ifCount: ItemId; atLeast: number; then: Step[]; else?: Step[] }   // по числу одинаковых предметов (лампочки)
     | { ifSpitzName: 1 | 2; then: Step[]; else?: Step[] };   // по выбранному имени шпица
@@ -27,6 +28,10 @@ export interface HotspotScript {
     onItem?: Partial<Record<ItemId, Step[]>>; // no entry → say ksyusha common.wrongItem.* (random)
     when?: FlagId; unless?: FlagId;           // variants of one hotspot by flags; first match wins
 }
-export interface Goal { flag: FlagId; hintKeys: [string, string, string] }
+export interface Goal {
+    flag: FlagId;
+    hintKeys: [string, string, string];
+    contextualHint?: (hasFlag: (flag: FlagId) => boolean) => string | undefined;
+}
 export interface ScreenScript { map: string /* path to the Tiled JSON */; hotspots: HotspotScript[]; onEnter?: Step[]; illustration?: boolean }
 export interface LevelScript { levelId: LevelId; screens: Record<string, ScreenScript>; firstScreen: string }

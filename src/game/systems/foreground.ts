@@ -14,7 +14,7 @@ const PARTS: Readonly<Record<string, readonly ForegroundPart[]>> = {
     fg_chapel: [{ depth: 795 }],             // кромка верстака
     fg_square: [
         { depth: 1005, columns: [0, 1920] },    // фонарь слева
-        { depth: 1035, columns: [1920, 3840] }, // скамейка справа
+        { depth: 1035, columns: [1920, 4320] }, // скамейка справа
     ],
     fg_fair_entrance: [{ depth: 775 }],      // бортик тира перед зазывалой
     fg_fair_backyard: [{ depth: 1060 }],     // нижняя левая ель

@@ -39,6 +39,12 @@ describe('SaveService', () => {
     expect(loadGame(fake)).toBeNull();
   });
 
+  test('сохранение после старой поездки не возвращает целые сани в переулок', () => {
+    const fake = fakeStorage();
+    saveGame({ ...d, flags: { ...d.flags, FACTORY_PRYANYA_RODE: true } }, fake);
+    expect(loadGame(fake)?.flags.FACTORY_SLEIGH_DEPARTED).toBe(true);
+  });
+
   test('invalid spitzName / talksSeen → null', () => {
     const fake = fakeStorage();
     fake.setItem(SAVE_KEY, JSON.stringify({ ...d, spitzName: 3 }));

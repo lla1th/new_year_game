@@ -1,9 +1,4 @@
-import type { LevelScript, Step } from '../script/types';
-
-const TAKE_TANGERINE: Step[] = [
-    { giveItem: 'ITEM_TANGERINE' },
-    { say: 'ksyusha', key: 'home.table.take' },
-];
+import type { LevelScript } from '../script/types';
 
 /**
  * Пролог: квартира Ксюши и улица у дома (`docs/QUESTS.md` §2, пролог). Улица в первый раз — катсцена
@@ -22,6 +17,7 @@ export const HOME: LevelScript = {
                     unless: 'HOME_SPITZ_FREED',
                     onUse: [{ say: 'ksyusha', key: 'home.sofa.use' }],
                     onItem: {
+                        // Мандарин мог остаться в инвентаре старого сохранения.
                         ITEM_TANGERINE: [
                             { anim: 'spitz_sneeze' },
                             { say: 'spitz', key: 'home.sofa.tangerine.spitz' },
@@ -52,14 +48,8 @@ export const HOME: LevelScript = {
                         { setFlag: 'HOME_NOTEBOOK_GOT' },
                         { notebookArrive: true },
                         { say: 'ksyusha', key: 'home.table.notebook' },
-                        {
-                            ifFlag: 'HOME_TANGERINE_EATEN',
-                            then: [],
-                            else: [{ ifItem: 'ITEM_TANGERINE', then: [], else: TAKE_TANGERINE }],
-                        },
                     ],
                 },
-                { hotspot: 'table', unless: 'HOME_TANGERINE_EATEN', onUse: TAKE_TANGERINE },
                 { hotspot: 'fridge', unless: 'HOME_SPITZ_FREED', onUse: [{ sfx: 'sfx_fridge' }, { giveItem: 'ITEM_SAUSAGE' }, { say: 'ksyusha', key: 'home.fridge.take' }] },
                 {
                     hotspot: 'door',

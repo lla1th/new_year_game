@@ -19,6 +19,7 @@ export const CAVE: LevelScript = {
         cave: {
             map: 'assets/maps/cave_inside.json',
             hotspots: [
+                { hotspot: 'sack', when: 'CAVE_DONE', onInspect: [{ say: 'ksyusha', key: 'cave.sack.empty' }] },
                 { hotspot: 'vasilisa', unless: 'CAVE_DONE', onUse: HUG, onInspect: [{ say: 'ksyusha', key: 'cave.vasilisa.inspect' }] },
                 { hotspot: 'vasilisa', onUse: [{ say: 'vasilisa', key: 'cave.vasilisa.after' }] },
                 { hotspot: 'to_forest', onUse: [{ goto: { level: 'FOREST' } }] },

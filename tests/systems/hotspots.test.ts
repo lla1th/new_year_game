@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { hitTestHotspots } from '../../src/game/systems/hotspots';
+import { exitSide, hitTestHotspots } from '../../src/game/systems/hotspots';
 import type { HotspotDef } from '../../src/game/map/parseTiledMap';
 
 const sofa: HotspotDef = {
@@ -7,6 +7,16 @@ const sofa: HotspotDef = {
   approach: { x: 700, y: 700 }, facing: 'dr', cursor: 'hand',
 };
 const pillow: HotspotDef = { ...sofa, id: 'pillow', shape: [{ x: 780, y: 580 }, { x: 840, y: 580 }, { x: 840, y: 640 }, { x: 780, y: 640 }] };
+
+test('the same exit points toward the approach from either side', () => {
+  expect(exitSide(sofa, 500)).toBe('right');
+  expect(exitSide(sofa, 900)).toBe('left');
+});
+
+test('when aligned with the approach, the exit points in the authored facing direction', () => {
+  expect(exitSide(sofa, sofa.approach.x)).toBe('right');
+  expect(exitSide({ ...sofa, facing: 'ul' }, sofa.approach.x)).toBe('left');
+});
 
 describe('hitTestHotspots', () => {
   test('hit / miss / enabledIf', () => {

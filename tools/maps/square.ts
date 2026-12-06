@@ -46,87 +46,72 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  */
 
 /**
- * Центральная площадь — хаб (`docs/WORLD_MAP.md` §3 (3)). Панорама 3840×1080: `bg_square_t23.png`,
+ * Центральная площадь — хаб (`docs/WORLD_MAP.md` §3 (3)). Панорама 4320×1080: `bg_square_t23.png`,
  * после полуночи — `bg_square_midnight_t23.png`, передний план `fg_square_t23.png`.
  * Ёлка (со Светой), ворота и сани открываются отдельными экранами: `square_tree`, `square_gate`, `square_sleigh`.
  * Возвращение с них — в точку `spawn_from_<экран>` (ту, откуда Ксюша ушла).
- * Опоры (ART_BIBLE T23, таблица «Площадь»): Снеговик (716, 867), Света у ёлки (2260, 816), Пингвин на лавке (2872, 698),
- * Ворона на фонаре (3010, 467), створки ворот (3549, 725), звезда (2017, 76). Все координаты — на всей панораме.
+ * Опоры: Снеговик (716, 867), Пингвин на лавке (2785, 691), Ворона на фонаре (2945, 505),
+ * створки ворот (3682, 673), звезда (2017, 76). Все координаты — на всей панораме.
  */
 const spec: MapSpec = {
-  levelId: 'SQUARE', background: 'bg_square', pixelArt: false, width: 3840, footsteps: 'snow', music: 'mus_town',
+  levelId: 'SQUARE', background: 'bg_square', pixelArt: false, width: 4320, footsteps: 'snow', music: 'mus_town',
   backgroundIf: { flag: 'MIDNIGHT', key: 'bg_square_midnight' },
   depthScale: { stops: [[600, 0.44], [690, 0.64], [850, 0.93], [1060, 1.03]] },
   walkable: [
-    rect(40, 760, 3760, 300),
+    rect(40, 760, 4240, 300),
+    [{ x: 30, y: 680 }, { x: 95, y: 680 }, { x: 132, y: 780 }, { x: 30, y: 780 }],
     // переулок к фабрике (вглубь у витрины слева)
     [{ x: 780, y: 600 }, { x: 940, y: 600 }, { x: 1100, y: 776 }, { x: 640, y: 776 }],
-    // проход под аркой башни (к Часовне)
-    [{ x: 3190, y: 640 }, { x: 3350, y: 640 }, { x: 3440, y: 776 }, { x: 3120, y: 776 }],
+    [{ x: 1240, y: 660 }, { x: 1350, y: 660 }, { x: 1460, y: 780 }, { x: 1200, y: 780 }],
+    [{ x: 3180, y: 680 }, { x: 3280, y: 680 }, { x: 3380, y: 785 }, { x: 3080, y: 785 }],
+    [{ x: 3620, y: 675 }, { x: 3725, y: 675 }, { x: 3820, y: 780 }, { x: 3560, y: 780 }],
+    [{ x: 3920, y: 650 }, { x: 4040, y: 650 }, { x: 4110, y: 785 }, { x: 3850, y: 785 }],
   ],
   // Основания реквизита и опоры стоящих жителей на мостовой.
-  blockers: [rect(1850, 745, 360, 42), rect(175, 742, 160, 51), rect(2890, 735, 180, 39),
-    rect(2220, 920, 80, 26), rect(1700, 801, 60, 34), rect(2105, 815, 60, 34),
-    rect(48, 952, 90, 51), rect(3578, 976, 262, 65)],
+  blockers: [rect(1850, 745, 360, 42), rect(153, 750, 173, 53), rect(2940, 725, 115, 42),
+    rect(2220, 920, 80, 26),
+    rect(48, 952, 90, 51), rect(4058, 976, 262, 65)],
   hotspots: [
     { id: 'tree', shape: rect(1750, 100, 510, 675), approach: { x: 2040, y: 861 }, facing: 'ur', cursor: 'eye' },
-    { id: 'sveta', shape: rect(2190, 545, 150, 395), approach: { x: 2340, y: 926 }, facing: 'ul', cursor: 'eye' },
     { id: 'snowman', shape: rect(620, 640, 220, 240), approach: { x: 535, y: 950 }, facing: 'ur', cursor: 'talk' },
-    { id: 'penguin', shape: rect(2790, 520, 200, 190), approach: { x: 2670, y: 801 }, facing: 'ur', cursor: 'talk' },
-    { id: 'crow', shape: rect(2960, 380, 100, 120), approach: { x: 3060, y: 790 }, facing: 'ur', cursor: 'talk' },
-    { id: 'bench', shape: rect(110, 690, 200, 130), approach: { x: 220, y: 880 }, facing: 'ur', cursor: 'hand' },
-    { id: 'to_chapel', shape: rect(3180, 520, 170, 200), approach: { x: 3265, y: 760 }, facing: 'ur', cursor: 'exit' },
+    { id: 'penguin', shape: rect(2695, 515, 175, 190), approach: { x: 2680, y: 801 }, facing: 'ur', cursor: 'talk' },
+    { id: 'crow', shape: rect(2895, 410, 100, 125), approach: { x: 3010, y: 790 }, facing: 'ul', cursor: 'talk' },
+    { id: 'bench', shape: rect(149, 665, 194, 147), approach: { x: 238, y: 880 }, facing: 'ur', cursor: 'hand' },
+    { id: 'to_chapel', shape: rect(3145, 505, 175, 198), approach: { x: 3235, y: 740 }, facing: 'ur', cursor: 'exit' },
     { id: 'to_factory', shape: rect(790, 560, 160, 120), approach: { x: 900, y: 700 }, facing: 'ul', cursor: 'exit' },
-    { id: 'pryanya_after_ride', shape: rect(1040, 603, 156, 251), approach: { x: 1300, y: 945 }, facing: 'ul', cursor: 'talk', enabledIf: 'FACTORY_PRYANYA_RODE', hiddenIf: 'MIDNIGHT' },
-    { id: 'to_home', shape: rect(0, 700, 90, 330), approach: { x: 110, y: 860 }, facing: 'ul', cursor: 'exit' },
-    { id: 'to_station', shape: rect(1230, 615, 200, 190), approach: { x: 1330, y: 845 }, facing: 'ul', cursor: 'exit' },
-    { id: 'to_fair', shape: rect(3760, 700, 80, 300), approach: { x: 3720, y: 860 }, facing: 'ur', cursor: 'exit' },
-    { id: 'gate', shape: rect(3390, 480, 260, 260), approach: { x: 3500, y: 790 }, facing: 'ur', cursor: 'exit' },
+    { id: 'to_home', shape: rect(0, 565, 105, 388), approach: { x: 109, y: 865 }, facing: 'ul', cursor: 'exit' },
+    { id: 'to_station', shape: rect(1200, 495, 165, 230), approach: { x: 1300, y: 735 }, facing: 'ul', cursor: 'exit' },
+    { id: 'to_fair', shape: rect(3860, 490, 260, 245), approach: { x: 3975, y: 760 }, facing: 'ur', cursor: 'exit' },
+    { id: 'gate', shape: rect(3555, 440, 255, 235), approach: { x: 3680, y: 755 }, facing: 'ur', cursor: 'exit' },
   ],
   points: {
     spawn: { x: 300, y: 900 }, spitz_spawn: { x: 380, y: 940 },
-    spawn_from_chapel: { x: 3265, y: 761 }, spitz_from_chapel: { x: 3215, y: 806 },
-    spawn_from_entrance: { x: 3720, y: 860 }, spitz_from_entrance: { x: 3758, y: 896 },
+    spawn_from_chapel: { x: 3235, y: 740 }, spitz_from_chapel: { x: 3190, y: 779 },
+    spawn_from_entrance: { x: 3975, y: 760 }, spitz_from_entrance: { x: 4030, y: 815 },
     spawn_from_hall: { x: 915, y: 760 }, spitz_from_hall: { x: 845, y: 802 },
-    spawn_from_platform: { x: 1330, y: 845 }, spitz_from_platform: { x: 1390, y: 880 },
+    spawn_from_platform: { x: 1300, y: 735 }, spitz_from_platform: { x: 1360, y: 795 },
     spawn_from_tree: { x: 2040, y: 861 }, spitz_from_tree: { x: 1950, y: 840 },
     spawn_from_tower: { x: 2365, y: 891 }, spitz_from_tower: { x: 2435, y: 914 },
-    spawn_from_gate: { x: 3500, y: 790 }, spitz_from_gate: { x: 3430, y: 830 },
+    spawn_from_gate: { x: 3680, y: 755 }, spitz_from_gate: { x: 3610, y: 805 },
     spawn_from_sleigh: { x: 900, y: 790 }, spitz_from_sleigh: { x: 840, y: 830 },
   },
   sprites: [
     // Указатель «домой»
-    { name: 'home_sign', texture: 'prop_square_sign_home', pos: { x: 329, y: 873 } },
+    { name: 'home_sign', texture: 'prop_square_sign_home', pos: { x: 111, y: 847 } },
     // Указатель «на фабрику»
     { name: 'factory_sign', texture: 'prop_square_sign_factory', pos: { x: 1002, y: 759 } },
     // Указатель «на вокзал»
-    { name: 'station_sign', texture: 'prop_station_sign', pos: { x: 1425, y: 792 } },
+    { name: 'station_sign', texture: 'prop_station_sign', pos: { x: 1375, y: 750 } },
     // Указатель «к часовне»
-    { name: 'chapel_sign', texture: 'prop_square_sign_chapel', pos: { x: 3140, y: 755 } },
+    { name: 'chapel_sign', texture: 'prop_square_sign_chapel', pos: { x: 3100, y: 735 } },
     // Указатель «к воротам»
-    { name: 'gate_sign', texture: 'prop_square_sign_gate', pos: { x: 3429, y: 792 } },
+    { name: 'gate_sign', texture: 'prop_square_sign_gate', pos: { x: 3570, y: 755 } },
     // Указатель «на ярмарку»
-    { name: 'fair_sign', texture: 'prop_square_sign_fair', pos: { x: 3695, y: 877 } },
+    { name: 'fair_sign', texture: 'prop_square_sign_fair', pos: { x: 3880, y: 765 } },
     // Пробка на скамейке
-    { name: 'bench_cork', texture: 'prop_champagne_cork', pos: { x: 197, y: 744 }, scale: 0.3, hideIf: 'FAIR_SNOWMAN_NOSE', hideIfItem: 'ITEM_CORK' },
-    // Жительница на площади (замороженная до полуночи)
-    { name: 'square_guest_woman', texture: 'square_guest_woman', thawedTexture: 'square_guest_woman_happy',
-      pos: { x: 1730, y: 818 }, scale: 0.72, frozenUntil: 'MIDNIGHT' },
-    // Мальчик на площади (замороженный до полуночи)
-    { name: 'square_guest_boy', texture: 'square_guest_boy', thawedTexture: 'square_guest_boy_happy',
-      pos: { x: 1952, y: 758 }, depthY: 783, scale: 0.76, frozenUntil: 'MIDNIGHT' },
-    // Житель на площади (замороженный до полуночи)
-    { name: 'square_guest_man', texture: 'square_guest_man', thawedTexture: 'square_guest_man_happy',
-      pos: { x: 2135, y: 831 }, scale: 0.74, frozenUntil: 'MIDNIGHT', flip: true },
-    // Как и на крупном плане, глубина соответствует ножкам стремянки на мостовой.
-    // Стремянка
+    { name: 'bench_cork', texture: 'prop_champagne_cork', pos: { x: 233, y: 746 }, scale: 0.3, hideIf: 'FAIR_SNOWMAN_NOSE', hideIfItem: 'ITEM_CORK' },
+    // Стремянка под ёлкой
     { name: 'stepladder', texture: 'prop_stepladder', pos: { x: 2260, y: 937 }, depthY: 931, scale: 0.3, flip: true },
-    // Света (замороженная, на стремянке)
-    { name: 'sveta', texture: 'sveta_frozen', pos: { x: 2260, y: 890 }, depthY: 932,
-      scale: 0.72, frozenUntil: 'SVETA_THAWED', hideIf: 'SVETA_THAWED', flip: true },
-    // Света, оттаявшая (сидит)
-    { name: 'sveta_thawed', anim: 'sveta_sit', speaker: 'sveta', texture: 'sveta_body',
-      pos: { x: 2233, y: 784 }, depthY: 785, scale: 0.72, showIf: 'SVETA_THAWED', flip: true, ambient: 'ambient.sveta' },
     // Снеговик (подметает)
     { name: 'snowman', anim: 'snowman_sweep', ambient: 'ambient.snowman_sweep', canTurn: true, texture: 'snowman_body', pos: { x: 716, y: 867 }, scale: 1.02, hideIf: 'FAIR_SNOWMAN_NOSE' },
     // Снеговик с пробкой вместо носа
@@ -136,15 +121,14 @@ const spec: MapSpec = {
     { name: 'snowman_window_reflection', texture: 'snowman_window_reflection_idle',
       pos: { x: 632, y: 694 }, depthY: 689, scale: 0.52, showIf: 'FAIR_SNOWMAN_NOSE' },
     // Пряня после поездки на санях
-    { name: 'pryanya_after_ride', speaker: 'pryanya', anim: 'pryanya_ready', ambient: 'ambient.pryanya_after_ride', texture: 'pryanya_ready_idle', pos: { x: 1120, y: 854 }, scale: 0.88, showIf: 'FACTORY_PRYANYA_RODE', hideIf: 'MIDNIGHT' },
     // Пингвин на лавке
-    { name: 'penguin', anim: 'penguin_sort', ambient: 'ambient.penguin_sort', canTurn: true, texture: 'penguin_body', pos: { x: 2872, y: 698 }, scale: 0.94, flip: true },
+    { name: 'penguin', anim: 'penguin_sort', ambient: 'ambient.penguin_sort', canTurn: true, texture: 'penguin_body', pos: { x: 2785, y: 691 }, scale: 0.94, flip: true },
     // Ворона на фонаре
-    { name: 'crow', anim: 'crow_shout', ambient: 'ambient.crow_shout', canTurn: true, texture: 'crow_body', pos: { x: 3010, y: 467 }, scale: 0.93, flip: true },
+    { name: 'crow', anim: 'crow_shout', ambient: 'ambient.crow_shout', canTurn: true, texture: 'crow_body', pos: { x: 2945, y: 505 }, scale: 0.93, flip: true },
     // Ворота закрыты
-    { name: 'gate_closed', texture: 'prop_town_gate_closed', pos: { x: 3549, y: 725 }, scale: 0.46, hideIf: 'GATES_OPEN' },
+    { name: 'gate_closed', texture: 'prop_town_gate_closed', pos: { x: 3682, y: 673 }, scale: 0.72, hideIf: 'GATES_OPEN' },
     // Ворота открыты
-    { name: 'gate_open', texture: 'prop_town_gate_open', pos: { x: 3549, y: 725 }, scale: 0.46, showIf: 'GATES_OPEN' },
+    { name: 'gate_open', texture: 'prop_town_gate_open', pos: { x: 3682, y: 673 }, scale: 0.72, showIf: 'GATES_OPEN' },
     // центр звезды (2017, 76), 40% → низ спрайта (высота 174 px) на 35 px ниже центра; в полуночной панораме звезда уже нарисована
     // Звезда на ёлке
     { name: 'tree_star', texture: 'prop_tree_star_lit', pos: { x: 2017, y: 111 }, scale: 0.4, showIf: 'SQUARE_STAR_LIT', hideIf: 'MIDNIGHT' },

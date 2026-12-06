@@ -1,5 +1,6 @@
 import { describe, test, expect } from 'vitest';
 import { ScriptRunner, type ScriptContext } from '../../src/game/script/ScriptRunner';
+import { FACTORY } from '../../src/game/levels/FACTORY';
 import type { HotspotScript } from '../../src/game/script/types';
 import { GameStateModel } from '../../src/state/GameStateModel';
 
@@ -161,9 +162,26 @@ describe('ScriptRunner M2 steps', () => {
 describe('leadsAway', () => {
   test('a use that ends in goto (even nested) shows the exit cursor', async () => {
     const { leadsAway } = await import('../../src/game/script/selectSteps');
-    expect(leadsAway([{ say: 'ksyusha', key: 'a' }])).toBe(false);
-    expect(leadsAway([{ setFlag: 'HOME_LEFT' }, { goto: { level: 'FAIR' } }])).toBe(true);
-    expect(leadsAway([{ ifFlag: 'SQUARE_REACHED', then: [{ goto: { level: 'CAVE' } }] }])).toBe(true);
-    expect(leadsAway([{ openPuzzle: 'fridge', onSolved: [{ goto: { level: 'FACTORY' } }] }])).toBe(false);
+    const state = new GameStateModel();
+    expect(leadsAway([{ say: 'ksyusha', key: 'a' }], state)).toBe(false);
+    expect(leadsAway([{ setFlag: 'HOME_LEFT' }, { goto: { level: 'FAIR' } }], state)).toBe(true);
+    state.setFlag('SQUARE_REACHED');
+    expect(leadsAway([{ ifFlag: 'SQUARE_REACHED', then: [{ goto: { level: 'CAVE' } }] }], state)).toBe(true);
+    expect(leadsAway([{ openPuzzle: 'fridge', onSolved: [{ goto: { level: 'FACTORY' } }] }], state)).toBe(false);
+  });
+
+  test('the factory storage shows a transition only when the current action can enter it', async () => {
+    const { leadsAway, useSteps } = await import('../../src/game/script/selectSteps');
+    const { ctx } = fakeCtx();
+    const runner = new ScriptRunner(ctx);
+    const storage = () => useSteps('FACTORY', 'to_storage',
+      runner.pickScript(FACTORY.screens.hall.hotspots, 'to_storage'), ctx.state);
+
+    expect(leadsAway(storage(), ctx.state)).toBe(false);
+    ctx.state.addItem('ITEM_STORAGE_KEY');
+    expect(leadsAway(storage(), ctx.state)).toBe(true);
+    ctx.state.removeItem('ITEM_STORAGE_KEY');
+    ctx.state.setFlag('FACTORY_STORAGE_OPEN');
+    expect(leadsAway(storage(), ctx.state)).toBe(true);
   });
 });

@@ -28,7 +28,7 @@ export class CourierScreen extends OverlayScreen {
             container.add(s.add.text(-437, y - 46, label, { fontFamily: 'Georgia, serif', fontSize: '30px', color: '#3e2723' }));
             ids.forEach((id, i) => {
                 const b = s.add.text(-222 + i * 444, y + 18, t(`finale.courier.${kind}.${id}`), BTN).setOrigin(0.5)
-                    .setInteractive({ useHandCursor: true }).setName(`courier-${kind}-${id}`);
+                    .setInteractive({ cursor: 'var(--cursor-action)' }).setName(`courier-${kind}-${id}`);
                 b.on('pointerdown', () => { if (this.done) return; if (kind === 'where') this.where = id as Where; else this.when = id as When; this.refresh(); });
                 this.btns.set(`${kind}-${id}`, b); container.add(b);
             });
@@ -36,12 +36,12 @@ export class CourierScreen extends OverlayScreen {
         row(t('finale.courier.where'), -130, WHERE, 'where');
         row(t('finale.courier.when'), 4, WHEN, 'when');
         const go = s.add.text(0, 145, t('finale.courier.go'), { fontFamily: 'Georgia, serif', fontSize: '36px', color: '#fff0cf', backgroundColor: '#642836', padding: { x: 30, y: 14 } })
-            .setOrigin(0.5).setInteractive({ useHandCursor: true }).setName('courier-go');
+            .setOrigin(0.5).setInteractive({ cursor: 'var(--cursor-action)' }).setName('courier-go');
         go.on('pointerdown', () => { void this.onGo(); });
         container.add(go);
         const back = s.add.text(-390, 145, t('ui.back'), {
             fontFamily: 'Georgia, serif', fontSize: '30px', color: '#fff0cf', backgroundColor: '#642836', padding: { x: 18, y: 12 },
-        }).setOrigin(0, 0.5).setInteractive({ useHandCursor: true }).setName('courier-back');
+        }).setOrigin(0, 0.5).setInteractive({ cursor: 'var(--cursor-action)' }).setName('courier-back');
         back.on('pointerdown', () => this.close());
         container.add(back);
         this.info = s.add.text(0, 228, '', { fontFamily: 'Georgia, serif', fontSize: '27px', color: '#792b2b', align: 'center', wordWrap: { width: 860 } }).setOrigin(0.5);

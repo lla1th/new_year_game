@@ -222,7 +222,7 @@ h2 {
     background: #1b2c3d;
     color: #fff0d4;
     font: 50px/1 Georgia, serif;
-    cursor: pointer;
+    cursor: var(--cursor-action);
 }
 
 .close:hover { background: #334559; }
@@ -273,7 +273,7 @@ h2 {
     background: transparent;
     color: #fff3da;
     font: 25px/1.1 Georgia, serif;
-    cursor: pointer;
+    cursor: var(--cursor-action);
 }
 
 .waypoint {

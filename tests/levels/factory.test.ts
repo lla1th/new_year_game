@@ -89,6 +89,15 @@ test('мешки до вентиля: Кондитер ждёт глазурь �
   expect(h.state.hasFlag('FACTORY_DONE')).toBe(true);
 });
 
+test('до обоих ремонтов Кондитер называет и сахар, и глазурь', async () => {
+  const h = inHall();
+  h.state.setFlag('FACTORY_RECONCILED');
+  await h.enter();
+  await h.click('konditer_calm');
+  expect(h.log).toContain('say:konditer:factory.need.both');
+  expect(h.log).not.toContain('puzzle:P-BAKE');
+});
+
 test('после двух ошибок в мешках записка М3 — ровно один раз', async () => {
   const h = harness(FACTORY, { puzzles: { 'P-SACKS': false } });
   h.state.setFlag('FACTORY_STORAGE_OPEN');

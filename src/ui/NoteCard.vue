@@ -38,7 +38,7 @@ onUnmounted(() => { offShow(); clearTimeout(timer); });
 </template>
 
 <style scoped>
-.note-layer { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 40, .45); pointer-events: auto; cursor: pointer; }
+.note-layer { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 40, .45); pointer-events: auto; cursor: var(--cursor-action); }
 .paper { width: 720px; min-height: 320px; box-sizing: border-box; padding: 48px 64px; background: url('/assets/img/ui/ui_note.png') center / contain no-repeat; filter: drop-shadow(0 9px 16px #21101d80); color: var(--ui-ink); transform: translateY(-900px) rotate(-12deg); animation: fall 1s ease-out forwards; }
 .paper.landed { background: linear-gradient(135deg, #fff1cb, #edd098); border: 3px solid #b18048; border-radius: 8px; box-shadow: inset 0 0 0 7px #f4dfb6; transform: rotate(-2deg); animation: none; }
 .text { font: 40px/1.4 Georgia, serif; margin: 0 0 32px; white-space: pre-wrap; }

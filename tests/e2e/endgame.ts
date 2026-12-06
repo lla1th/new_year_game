@@ -78,6 +78,9 @@ export async function playEndgame(game: Game) {
     await game.act(() => game.click(...hotspotCenter('forest_path', 'to_cave')));
     await game.waitLevel('CAVE');
     await game.act(() => game.click(...hotspotCenter('cave_inside', 'vasilisa')));
+    await game.waitLevel('CHAPEL', 'tower');
+    expect((await game.state())?.flags).not.toContain('MIDNIGHT');
+    await game.act(() => game.click(...hotspotCenter('tower_mechanism', 'mechanism')));
     await game.waitLevel('SQUARE');
     expect((await game.state())?.flags).toEqual(expect.arrayContaining(['CAVE_DONE', 'MIDNIGHT', 'MIDNIGHT_SQUARE']));
 

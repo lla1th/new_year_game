@@ -13,37 +13,36 @@ export interface ShadowSighting {
 }
 
 export interface ShadowSpot {
-    pose: 'peek' | 'watch' | 'walk';
     feet: Vec2;
     height: number;
     fromX: number;
     opacity?: number;
-    /** The part of the background visible past a corner, curtain or window frame. */
-    opening: { left: number; right: number; top?: number; bottom?: number };
+    /** The part of the background visible past the edge of the cover. */
+    opening: { left: number; right: number; bottom?: number };
 }
 
 const SIGHTINGS: readonly ShadowSighting[] = [
     { level: 'SQUARE', screen: 'square', flag: 'SQUARE_SHADOW_SEEN', delay: 4700, duration: 2450, spots: [
-        // The figure crosses the alleys behind the buildings on either half of the panorama.
-        { pose: 'walk', feet: { x: 952, y: 668 }, height: 106, fromX: 742, opacity: 0.78, opening: { left: 792, right: 907 } },
-        { pose: 'walk', feet: { x: 2431, y: 668 }, height: 106, fromX: 2588, opacity: 0.78, opening: { left: 2479, right: 2547 } },
+        // The house at the bend in the alley and the red post box.
+        { feet: { x: 924, y: 658 }, height: 98, fromX: 949, opacity: 0.82, opening: { left: 862, right: 914 } },
+        { feet: { x: 2585, y: 715 }, height: 94, fromX: 2610, opacity: 0.82, opening: { left: 2524, right: 2575 } },
     ] },
     { level: 'FAIR', screen: 'backyard', flag: 'FAIR_SHADOW_SEEN', delay: 3400, duration: 2800, spots: [
         // The gap between the stall curtain and the puppet stage.
-        { pose: 'peek', feet: { x: 1295, y: 726 }, height: 186, fromX: 1371, opening: { left: 1250, right: 1301 } },
+        { feet: { x: 1319, y: 724 }, height: 164, fromX: 1359, opening: { left: 1247, right: 1301 } },
     ] },
     { level: 'FACTORY', screen: 'storage', flag: 'FACTORY_SHADOW_SEEN', delay: 5200, duration: 3300, spots: [
-        // The lower right pane of the frosted window.
-        { pose: 'watch', feet: { x: 1166, y: 545 }, height: 87, fromX: 1166, opening: { left: 1134, right: 1204, top: 457, bottom: 537 } },
+        // The left edge of the timber post between the corridor and the cold-room door.
+        { feet: { x: 236, y: 735 }, height: 160, fromX: 278, opening: { left: 149, right: 222 } },
     ] },
     { level: 'STATION', screen: 'platform', flag: 'STATION_SHADOW_SEEN', delay: 3850, duration: 2100, spots: [
-        // The gaps by the ticket booth and by the newspaper kiosk.
-        { pose: 'walk', feet: { x: 812, y: 812 }, height: 184, fromX: 594, opening: { left: 635, right: 770 } },
-        { pose: 'walk', feet: { x: 2055, y: 787 }, height: 173, fromX: 1830, opening: { left: 1900, right: 2070 } },
+        // Left edge of the ticket booth, right edge of the newspaper kiosk.
+        { feet: { x: 350, y: 817 }, height: 166, fromX: 396, opening: { left: 275, right: 336 } },
+        { feet: { x: 1890, y: 788 }, height: 172, fromX: 1840, opening: { left: 1901, right: 1970, bottom: 777 } },
     ] },
     { level: 'FOREST', screen: 'path', flag: 'FOREST_SHADOW_SEEN', delay: 2900, duration: 3000, spots: [
-        // The spruce on the left side of the middle trail.
-        { pose: 'peek', feet: { x: 789, y: 659 }, height: 170, fromX: 721, opening: { left: 788, right: 862 } },
+        // The left edge of the trunk against the distant lights.
+        { feet: { x: 91, y: 620 }, height: 148, fromX: 135, opening: { left: 23, right: 82 } },
     ] },
 ];
 

@@ -26,7 +26,8 @@ export class WiresScreen extends OverlayScreen {
         const s = this.scene;
         const n = WIRES_LEVEL.size;
         const half = (n * CELL) / 2;
-        container.add(s.add.rectangle(0, 0, n * CELL + 40, n * CELL + 40, 0x1b2333, 0.95).setStrokeStyle(6, 0xd4a537));
+        container.add(s.add.rectangle(0, 0, n * CELL + 40, n * CELL + 40, 0x1b2333, 0.95)
+            .setStrokeStyle(6, 0xd4a537).setInteractive({ cursor: 'var(--cursor-aim)' }));
         for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
             container.add(s.add.rectangle(-half + c * CELL + CELL / 2, -half + r * CELL + CELL / 2, CELL - 6, CELL - 6, 0x2b3550, 1));
         }
@@ -47,7 +48,7 @@ export class WiresScreen extends OverlayScreen {
             container.add(s.add.text(x, y, MARKS[p.color], { fontFamily: 'sans-serif', fontSize: '40px', color: '#111111' }).setOrigin(0.5));
         }
         const reset = s.add.text(0, half + 70, '↺', { fontFamily: 'sans-serif', fontSize: '56px', color: '#ffffff', backgroundColor: '#2d3a7a', padding: { x: 24, y: 4 } })
-            .setOrigin(0.5).setInteractive({ useHandCursor: true }).setName('wires-reset');
+            .setOrigin(0.5).setInteractive({ cursor: 'var(--cursor-action)' }).setName('wires-reset');
         reset.on('pointerdown', () => { if (!this.isSolved()) { this.state = createWires(WIRES_LEVEL); this.flash?.clear(); this.redraw(); } });
         container.add(reset);
         s.input.on('pointerdown', this.onDown, this);
@@ -128,7 +129,10 @@ export class WiresScreen extends OverlayScreen {
     private redraw(blocked = false): void {
         if (!this.state) return;
         const g = this.gfx.clear();
-        const paths = { ...this.state.paths, ...(this.drag ? { [this.drag.color]: this.drag.cells } : {}) };
+        const drag = this.drag;
+        const paths = drag && drag.cells.length > 1
+            ? { ...this.state.paths, [drag.color]: drag.cells }
+            : this.state.paths;
         for (const [color, cells] of Object.entries(paths) as [WireColor, Cell[]][]) {
             if (!cells || cells.length < 2) continue;
             g.lineStyle(28, blocked && this.drag?.color === color ? 0xff1744 : COLORS[color], 1);

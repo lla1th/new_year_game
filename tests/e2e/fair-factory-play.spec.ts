@@ -54,6 +54,30 @@ async function toScreen(p: Page, x: number, y: number) {
     return { x: r.x + (x * r.width) / 1920, y: r.y + (y * r.height) / 1080 };
 }
 
+async function overlayControl(page: Page, name: string) {
+    return page.evaluate(target => {
+        interface Control {
+            name: string;
+            text?: string;
+            list?: Control[];
+            getBounds?: () => { centerX: number; centerY: number };
+        }
+        const { __levelScene } = window as unknown as {
+            __levelScene: { scene: { get(key: string): { children: { list: Control[] } } } };
+        };
+        const find = (objects: Control[]): Control | undefined => {
+            for (const object of objects) {
+                if (object.name === target) return object;
+                const child = object.list && find(object.list);
+                if (child) return child;
+            }
+        };
+        const control = find(__levelScene.scene.get('OverlayScene').children.list);
+        const bounds = control?.getBounds?.();
+        return bounds ? { x: bounds.centerX, y: bounds.centerY, text: control?.text } : null;
+    }, name);
+}
+
 /**
  * Панорамы: координаты — мировые (в px всей панорамы), k — множитель (1). Хелпер сам подводит Ксюшу к краю,
  * пока цель не окажется на экране (камера идёт за ней), и кликает/перетаскивает уже в экранных координатах.
@@ -165,30 +189,48 @@ test('ярмарка и фабрика руками: лампочки, пров�
     await game.act(() => game.click(...hc('factory_storage', 'paws')));                                       // следы → У3
     expect(await game.act(() => game.click(...hc('factory_storage', 'sacks')))).toBe('overlay');              // мешки → P-SACKS
     await page.waitForTimeout(800);
-    const btn = async (x: number, y: number) => { const q = await toScreen(page, 960 + x, 500 + y); await page.mouse.click(q.x, q.y); await page.waitForTimeout(250); };
-    await btn(360, 150);                                                            // шпиц пробует «САХАР+СОЛЬ»
-    await game.settle().catch(() => {});
-    for (const x of [-360, 0, 360]) await btn(x, 240);                   // каждая табличка → следующая
-    await btn(0, 340);                                                                 // «Готово»
+    const press = async (name: string) => {
+        const control = await overlayControl(page, name);
+        if (!control) throw new Error(`Missing factory control ${name}`);
+        await game.click(control.x, control.y);
+    };
+    await press('sacks-taste-mix');
+    await game.settle();
+    for (const [card, sack] of [['salt', 'sugar'], ['mix', 'salt'], ['sugar', 'mix']]) {
+        await press(`sacks-card-${card}`);
+        await press(`sacks-slot-${sack}`);
+    }
+    await press('sacks-done');
     await game.overlayClosed();
     expect((await game.state())?.flags).not.toContain('FACTORY_DONE');
     await game.act(() => game.click(...hc('factory_storage', 'to_hall')));
     await game.waitLevel('FACTORY', 'hall');
     expect(await fh.click(...hc('factory_hall', 'konditer_calm'))).toBe('overlay');
     await game.overlay();
-    await btn(260, 119);  // ошибочная форма оставляет противень пустым
-    await btn(0, 119);    // звезда
-    await btn(260, 119);  // ёлка
-    await btn(-260, 119); // колокольчик
-    await btn(230, 270);  // глазурь
+    await press('bake-dispatch');
+    expect((await overlayControl(page, 'bake-feedback'))?.text).toContain('Тесто сырое');
+    for (const [index, shape] of ['star', 'tree', 'bell'].entries()) {
+        await press(`bake-shape-${shape}`);
+        await press(`bake-slot-${index}`);
+    }
+    await press('bake-oven');
+    await expect.poll(async () => (await overlayControl(page, 'bake-tray'))?.x).toBe(830);
+    await press('bake-slot-0');
+    await press('bake-glazer');
+    expect((await overlayControl(page, 'bake-feedback'))?.text).toContain('Заслонки выставлены не по заказу');
+    await press('bake-slot-2');
+    await press('bake-glazer');
+    await expect.poll(async () => (await overlayControl(page, 'bake-tray'))?.x).toBe(1090);
+    await press('bake-dispatch');
     await game.overlayClosed();
     st = await game.state();
     expect(st?.flags).toContain('FACTORY_DONE');
+    expect(await game.inv()).toContain('ITEM_TRAIN_TICKET');
 
     await fh.click(...hc('factory_hall', 'to_square'));
-    await game.waitLevel('SQUARE', 'sleigh');
+    await game.waitLevel('SQUARE', 'tree');
     expect((await game.state())?.flags).toContain('FACTORY_PRYANYA_RODE');
-    await game.act(() => game.click(...hc('square_sleigh', 'to_square')));
+    await game.act(() => game.click(...hc('square_tree', 'to_square')));
     await game.waitLevel('SQUARE', 'square');
     await fh.click(...hc('square', 'to_station'));
     await game.waitLevel('STATION');

@@ -2,7 +2,7 @@ import type { GameObjects, Input } from 'phaser';
 import { getGameData } from '../../game/data/gameData';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
 import type { FlagId } from '../../game/data/types';
-import { CASE_CLUES, CONNECTIONS, findConnection, isCaseProven, nodeAvailable, type BoardNode } from '../logic/expressBoard';
+import { CASE_CLUES, CONNECTIONS, VERDICT_LINKS, findConnection, isCaseProven, nodeAvailable, type BoardNode } from '../logic/expressBoard';
 import { flagOf, noteFor, SUSPECTS, suspect, type SuspectId } from '../logic/case';
 
 const t = (key: string) => getGameData()?.texts.t(key) ?? key;
@@ -30,7 +30,7 @@ const REVIEWED_BY: Partial<Record<typeof CASE_CLUES[number], string>> = {
 };
 
 type Point = { x: number; y: number };
-type Page = 'board' | 'leads' | 'review' | 'accuse' | 'connections';
+type Page = 'board' | 'leads' | 'review' | 'accuse' | 'connections' | 'conclude';
 type Card = { text: GameObjects.Text; pin: GameObjects.Arc };
 
 /** A connection records a conclusion. Flags keep the board intact after leaving the restaurant. */
@@ -74,7 +74,7 @@ export class VerdictScreen extends OverlayScreen {
     private button(x: number, y: number, value: string, width: number, name: string, action: () => void, enabled = true): GameObjects.Text {
         const button = this.text(x, y, value, 23, width - 18, INK).setFixedSize(width, 46)
             .setPadding(6, 9, 6, 0).setBackgroundColor(PAPER).setName(name);
-        if (enabled) button.setInteractive({ useHandCursor: true }).on('pointerup', () => { if (!this.busy) action(); });
+        if (enabled) button.setInteractive({ cursor: 'var(--cursor-action)' }).on('pointerup', () => { if (!this.busy) action(); });
         else button.setAlpha(0.5);
         this.content.add(button);
         return button;
@@ -116,7 +116,7 @@ export class VerdictScreen extends OverlayScreen {
                 this.content.add(circles);
             }
             if (available) {
-                card.setInteractive({ useHandCursor: true });
+                card.setInteractive({ cursor: 'var(--cursor-grab)' });
                 card.on('pointerdown', (pointer: Input.Pointer) => {
                     if (this.busy) return;
                     const point = this.local(pointer);
@@ -132,7 +132,7 @@ export class VerdictScreen extends OverlayScreen {
         const closed = state.hasFlag('EXPRESS_VERDICT');
         this.button(116, 321, t('express.board.link.accuse'), 228, 'verdict-accuse', () => this.show('accuse'), !closed);
         this.button(400, 321, t(closed ? 'express.board.link.closed' : 'express.board.link.explain'), 310,
-            'verdict-go', () => this.finishCase(), !closed && isCaseProven(state));
+            'verdict-go', () => this.show('conclude'), !closed && isCaseProven(state));
         this.refresh();
     }
 
@@ -166,13 +166,24 @@ export class VerdictScreen extends OverlayScreen {
                 this.button(-375 + (i % 3) * 375, -185 + Math.floor(i / 3) * 64, t(`clue.${clue}.title`), 344,
                     `verdict-review-${clue}`, () => void this.review(clue));
             });
+        } else if (page === 'conclude') {
+            this.message = this.text(0, 170, t('express.board.link.conclude_prompt'), 23, 1000);
+            this.content.add(this.message);
+            this.button(-260, -65, t('express.board.link.conclude_attack'), 465, 'verdict-conclude-attack',
+                () => this.message?.setText(t('express.board.link.conclude_retry')));
+            this.button(240, -65, t('express.board.link.conclude_freeze'), 465, 'verdict-conclude-freeze',
+                () => this.finishCase());
         } else {
             this.content.add(this.text(0, -180, t('express.board.link.accuse_prompt'), 25, 830));
-            SUSPECTS.forEach(({ id }, i) => {
+            SUSPECTS.forEach(({ id, against }, i) => {
                 const tried = state.hasFlag(flagOf('ACCUSED', id));
+                const hasEvidence = state.hasClue(against);
                 const name = getGameData()?.characters.names[id] ?? id;
-                this.button(-351 + (i % 3) * 351, -72 + Math.floor(i / 3) * 82, `${tried ? '✓ ' : ''}${name}`,
-                    324, `verdict-accuse-${id}`, () => void this.accuse(id), !tried);
+                const x = -351 + (i % 3) * 351;
+                const y = -72 + Math.floor(i / 3) * 112;
+                this.button(x, y, `${tried ? '✓ ' : ''}${name}`,
+                    324, `verdict-accuse-${id}`, () => void this.accuse(id), hasEvidence && !tried);
+                this.content.add(this.text(x, y + 34, hasEvidence ? t(`clue.${against}.title`) : t('express.board.link.accuse_no_evidence'), 17, 324));
             });
         }
         this.button(0, 321, t('express.board.link.back'), 250, 'verdict-back', () => this.show('board'));
@@ -215,15 +226,14 @@ export class VerdictScreen extends OverlayScreen {
     private refresh(): void {
         const { state } = this.services;
         this.strings?.clear();
-        let count = 0;
         for (const { flag, conclusion, pair: [from, to] } of CONNECTIONS) {
             if (!state.hasFlag(flag)) continue;
             this.drawString(this.pinPoint(from), this.pinPoint(to), LEADS.some(([key]) => key === conclusion) ? 0xf09584 : 0xf0bb71, 0.9);
-            count++;
         }
         const active = this.drag?.moved ? this.drag.from : this.selected;
         if (this.drag?.moved) this.drawString(this.pinPoint(this.drag.from), this.drag.point, 0xf4dfa3, 0.85);
-        this.counter?.setText(`${t('express.board.link.count')} ${count} / ${CONNECTIONS.length}`);
+        const verified = VERDICT_LINKS.filter(flag => state.hasFlag(flag)).length;
+        this.counter?.setText(`${t('express.board.link.count')} ${verified} / ${VERDICT_LINKS.length}`);
         for (const [id, card] of this.cards) {
             card.text.setBackgroundColor(active === id ? '#ffe59d' : PAPER);
             card.pin.setFillStyle(active === id ? 0xf9bd57 : 0xab7844);
@@ -279,7 +289,7 @@ export class VerdictScreen extends OverlayScreen {
     private async accuse(id: SuspectId): Promise<void> {
         const { state, progress, say, note, checkpoint } = this.services;
         const flag = flagOf('ACCUSED', id);
-        if (state.hasFlag(flag)) return;
+        if (state.hasFlag('EXPRESS_VERDICT') || state.hasFlag(flag) || !state.hasClue(suspect(id).against)) return;
         this.busy = true;
         try {
             state.setFlag(flag); progress(); checkpoint();

@@ -187,8 +187,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 430,
-          "y": 260,
+          "x": 440,
+          "y": 310,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -197,16 +197,16 @@
               "y": 0
             },
             {
-              "x": 200,
+              "x": 183,
               "y": 0
             },
             {
-              "x": 200,
-              "y": 500
+              "x": 183,
+              "y": 450
             },
             {
               "x": 0,
-              "y": 500
+              "y": 450
             }
           ],
           "properties": [
@@ -238,8 +238,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 830,
-          "y": 260,
+          "x": 833,
+          "y": 310,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -248,16 +248,16 @@
               "y": 0
             },
             {
-              "x": 200,
+              "x": 205,
               "y": 0
             },
             {
-              "x": 200,
-              "y": 500
+              "x": 205,
+              "y": 450
             },
             {
               "x": 0,
-              "y": 500
+              "y": 450
             }
           ],
           "properties": [
@@ -290,7 +290,7 @@
           "rotation": 0,
           "visible": true,
           "x": 1250,
-          "y": 260,
+          "y": 310,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -299,16 +299,16 @@
               "y": 0
             },
             {
-              "x": 200,
+              "x": 190,
               "y": 0
             },
             {
-              "x": 200,
-              "y": 500
+              "x": 190,
+              "y": 450
             },
             {
               "x": 0,
-              "y": 500
+              "y": 450
             }
           ],
           "properties": [
@@ -597,30 +597,6 @@
         },
         {
           "id": 18,
-          "name": "spawn_from_corridor_rear",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 1760,
-          "y": 865,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 19,
-          "name": "spitz_from_corridor_rear",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 1740,
-          "y": 930,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 20,
           "name": "spawn_from_compartment",
           "type": "",
           "rotation": 0,
@@ -632,7 +608,7 @@
           "height": 0
         },
         {
-          "id": 21,
+          "id": 19,
           "name": "spitz_from_compartment",
           "type": "",
           "rotation": 0,
@@ -658,5 +634,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 22
+  "nextobjectid": 20
 }

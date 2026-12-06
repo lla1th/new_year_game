@@ -5,23 +5,23 @@ import { CHAPEL } from '../../src/game/levels/CHAPEL';
 import { parseTiledMap } from '../../src/game/map/parseTiledMap';
 import { hitTestHotspots } from '../../src/game/systems/hotspots';
 
-test('тарелка вне зоны подбора блокнота и мандарина', () => {
+test('тарелка и мандарин вне зоны подбора блокнота', () => {
   const { hotspots } = parseTiledMap(readJson(HOME.screens.apartment.map));
   const hit = (x: number, y: number) => hitTestHotspots(hotspots, { x, y }, () => false)?.id;
   expect(hit(942, 686)).toBeUndefined();
   expect(hit(1009, 702)).toBeUndefined();
-  expect(hit(1040, 675)).toBe('table');
+  expect(hit(1040, 675)).toBeUndefined();
   expect(hit(1132, 694)).toBe('table');
 });
 
-test('пролог: мандарин съеден, колбаса выманивает, имя, выход', async () => {
+test('пролог: со стола берётся только блокнот, колбаса выманивает шпица', async () => {
   const h = harness(HOME); await h.enter();
   expect(h.log).toContain('cutscene:prologue_clock');
   expect(h.state.hasFlag('HOME_NOTEBOOK_GOT')).toBe(false);
   await h.click('table');
   expect(h.state.hasFlag('HOME_NOTEBOOK_GOT')).toBe(true);
-  expect(h.state.hasItem('ITEM_TANGERINE')).toBe(true);
-  await h.use('sofa', 'ITEM_TANGERINE');
+  expect(h.state.hasItem('ITEM_TANGERINE')).toBe(false);
+  await h.click('table');
   expect(h.state.hasItem('ITEM_TANGERINE')).toBe(false);
   expect(h.state.hasFlag('HOME_SPITZ_FREED')).toBe(false);
   await h.click('door');

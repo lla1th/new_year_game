@@ -44,7 +44,7 @@ export class DeduceScreen extends OverlayScreen {
 
     private card(name: string, x: number, y: number, width: number, height: number, value: string, select: () => void): Card {
         const paper = this.scene.add.rectangle(x, y, width, height, 0xf6e9ce)
-            .setStrokeStyle(2, 0xb18a61).setInteractive({ useHandCursor: true }).setName(name);
+            .setStrokeStyle(2, 0xb18a61).setInteractive({ cursor: 'var(--cursor-action)' }).setName(name);
         paper.on('pointerdown', select);
         this.board.add(paper);
         const label = this.text(x, y, value, 26, '#39231a', width - 28);

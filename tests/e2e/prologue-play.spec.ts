@@ -2,15 +2,14 @@ import { test, expect } from '@playwright/test';
 import { expectNoErrors, hotspotCenter, openGame, startNewGame } from './helpers';
 
 /** Пролог как игрок: клики и перетаскивание предметов, без debug-флагов. Координаты — по картам tools/maps. */
-test('пролог руками: мандарин, колбаса, имя, Часовня, площадь', async ({ page }) => {
+test('пролог руками: блокнот, колбаса, имя, Часовня, площадь', async ({ page }) => {
     test.setTimeout(300_000);
     const game = await openGame(page);
     await startNewGame(game);
 
     await expect(page.locator('[data-test=notebook-btn]')).toHaveCount(0);
-    await game.act(() => game.click(...hotspotCenter('home_apartment', 'table')));   // стол → блокнот и мандарин
+    await game.act(() => game.click(...hotspotCenter('home_apartment', 'table')));   // стол → блокнот
     await expect(page.locator('[data-test=notebook-btn]')).toBeVisible();
-    await game.act(async () => game.drag(await game.slot('ITEM_TANGERINE'), 410, 850));   // шпиц чихает, мандарин съеден
     expect(await game.inv()).not.toContain('ITEM_TANGERINE');
     await game.act(() => game.click(...hotspotCenter('home_apartment', 'fridge')));   // холодильник → колбаса
     await game.act(async () => game.drag(await game.slot('ITEM_SAUSAGE'), 410, 850));     // шпиц вылез, имя
@@ -18,7 +17,17 @@ test('пролог руками: мандарин, колбаса, имя, Ча�
 
     await game.act(() => game.click(...hotspotCenter('home_apartment', 'door')));   // дверь → улица → Часовня
     await game.waitLevel('CHAPEL');
-    await game.act(() => game.click(...hotspotCenter('chapel', 'snail')));   // Улитка: брифинг
+    await game.click(...hotspotCenter('chapel', 'snail'));
+    const smokeAppears = (key: string) => page.waitForFunction(texture => {
+        const scene = (window as unknown as { __levelScene?: {
+            children: { list: { name: string; texture?: { key: string }; alpha: number }[] };
+        } }).__levelScene;
+        return scene?.children.list.some(child => child.name === 'snail-smoke'
+            && child.texture?.key === texture && child.alpha > 0.6);
+    }, key);
+    await smokeAppears('anim_smoke_cat');
+    await expect(page.locator('[data-test=dialog]')).toBeVisible();
+    await Promise.all([smokeAppears('anim_smoke_key'), game.settle()]);
     const st = await game.state();
     expect(st?.flags).toContain('CHAPEL_BRIEFED');
     expect(await game.inv()).not.toContain('ITEM_LOUPE');         // лупа — в шкафчике наверху

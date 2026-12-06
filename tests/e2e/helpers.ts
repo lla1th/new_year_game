@@ -47,7 +47,11 @@ export async function openGame(p: Page, query = '?debug=1'): Promise<Game> {
         const st = s.registryState();
         return { busy: s.isBusy, walking: s.isWalking, level: s.currentLevel?.levelId ?? null, screen: s.currentScreenId, flags: Object.keys(st.flags), parts: [...st.parts] };
     });
-    const overlayActive = () => p.evaluate(() => !!(window as unknown as { __levelScene?: { scene: { isActive(k: string): boolean } } }).__levelScene?.scene.isActive('OverlayScene'));
+    const overlayIsActive = () => {
+        const plugin = (window as unknown as { __levelScene?: { scene?: { manager: unknown; isActive(k: string): boolean } } }).__levelScene?.scene;
+        return !!plugin?.manager && plugin.isActive('OverlayScene');
+    };
+    const overlayActive = () => p.evaluate(overlayIsActive);
     let maratTried = false;
     /** Clicks through every line that appears until the scene is idle (or an overlay screen is open). */
     const settle = async (max = 120_000): Promise<'idle' | 'overlay'> => {
@@ -97,7 +101,7 @@ export async function openGame(p: Page, query = '?debug=1'): Promise<Game> {
         await fn();
         await p.waitForFunction(() => {
             const s = (window as unknown as { __levelScene?: any }).__levelScene;   // eslint-disable-line @typescript-eslint/no-explicit-any
-            return !!document.querySelector('[data-test=dialog]') || (s && (s.isBusy || s.isWalking || s.scene.isActive('OverlayScene')));
+            return !!document.querySelector('[data-test=dialog]') || (s && (s.isBusy || s.isWalking || (s.scene?.manager && s.scene.isActive('OverlayScene'))));
         }, null, { timeout: 4000 }).catch(() => {});
         return settle();
     };
@@ -109,11 +113,11 @@ export async function openGame(p: Page, query = '?debug=1'): Promise<Game> {
         await settle();
     };
     const overlay = async () => {
-        await p.waitForFunction(() => (window as unknown as { __levelScene?: any }).__levelScene?.scene.isActive('OverlayScene'), null, { timeout: 120_000 });   // eslint-disable-line @typescript-eslint/no-explicit-any
+        await p.waitForFunction(overlayIsActive, null, { timeout: 120_000 });
         await p.waitForTimeout(800);
     };
     const overlayClosed = async () => {
-        await p.waitForFunction(() => !(window as unknown as { __levelScene?: any }).__levelScene?.scene.isActive('OverlayScene'), null, { timeout: 30_000 });   // eslint-disable-line @typescript-eslint/no-explicit-any
+        await expect.poll(overlayActive, { timeout: 30_000 }).toBe(false);
         await act(async () => {});
     };
     return { p, errors, click, drag, inv, slot, state, settle, act, waitLevel, overlay, overlayClosed };

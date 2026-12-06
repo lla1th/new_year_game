@@ -2325,6 +2325,22 @@
    ]
   },
   {
+   "key": "prop_fair_string_lights",
+   "path": "img/props/prop_fair_string_lights.png",
+   "kind": "image",
+   "levels": [
+    "FAIR"
+   ]
+  },
+  {
+   "key": "prop_fair_string_lights_lit",
+   "path": "img/props/prop_fair_string_lights_lit.png",
+   "kind": "image",
+   "levels": [
+    "FAIR"
+   ]
+  },
+  {
    "key": "bg_gallery_stage",
    "path": "img/gallery/bg_gallery_stage.webp",
    "kind": "image",
@@ -2431,15 +2447,7 @@
   },
   {
    "key": "close_compartment",
-   "path": "img/backgrounds/close_compartment_t23.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
-   "key": "close_compartment_thawed",
-   "path": "img/backgrounds/close_compartment_thawed.webp",
+   "path": "img/backgrounds/close_compartment_platform.webp",
    "kind": "image",
    "levels": [
     "STATION"
@@ -4394,6 +4402,14 @@
    }
   },
   {
+   "key": "fifa_stand",
+   "path": "img/characters/fifa_stand.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
    "key": "beloper_tea_idle",
    "path": "img/characters/beloper_tea_sheet.png",
    "kind": "spritesheet",
@@ -4514,6 +4530,14 @@
    }
   },
   {
+   "key": "ledenchik_seated",
+   "path": "img/characters/ledenchik_seated.png",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
    "key": "sveta_sit_idle",
    "path": "img/characters/sveta_sit_sheet.png",
    "kind": "spritesheet",
@@ -4579,7 +4603,7 @@
    "key": "m_shadow_peek",
    "path": "img/characters/m_shadow_peek.png",
    "kind": "image",
-   "levels": ["SQUARE", "FAIR", "FOREST"]
+   "levels": ["SQUARE", "FAIR", "FACTORY", "STATION", "FOREST"]
   },
   {
    "key": "m_shadow_walk",
@@ -4885,6 +4909,22 @@
   {
    "key": "prop_nika_sleigh_front",
    "path": "img/props/prop_nika_sleigh_front.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "prop_sleigh_streetlamp",
+   "path": "img/props/prop_sleigh_streetlamp.png",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "prop_nika_sleigh_wreck",
+   "path": "img/props/prop_nika_sleigh_wreck.png",
    "kind": "image",
    "levels": [
     "SQUARE"

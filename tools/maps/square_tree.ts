@@ -40,29 +40,44 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  *   thawedTexture  — картинка после разморозки
  */
 
+const lamp = { x: 1332, y: 808 };
+const impact = { x: lamp.x + 201, y: lamp.y + 13 };
+const wreck = { x: impact.x - 12, y: impact.y + 13 };
+const pryanyaLanding = { x: 1765, y: 928 };
+
 /**
  * Площадь: под ёлкой. Верхняя ступень стремянки (887, 651), верхушка ёлки (788, 260).
- * Света замечает пропажу на нижней ступени. К верхушке поднимается Ксюша.
+ * Света замерла слева от ёлки. К верхушке поднимается Ксюша.
  */
 const spec: MapSpec = {
   levelId: 'SQUARE', background: 'bg_square_tree', pixelArt: false, footsteps: 'snow', music: 'mus_town',
   depthScale: { stops: [[760, 0.82], [900, 0.94], [1060, 1]] },
-  walkable: [rect(35, 760, 1850, 300)],
+  walkable: [
+    rect(35, 760, 1850, 300),
+    [{ x: 1130, y: 565 }, { x: 1235, y: 565 }, { x: 1385, y: 780 }, { x: 1080, y: 780 }],
+  ],
   blockers: [
     rect(490, 748, 545, 65), rect(794, 826, 162, 47),
-    rect(392, 816, 76, 49), rect(1082, 819, 78, 50),
+    rect(453, 811, 62, 42), rect(1120, 765, 68, 42),
+    rect(lamp.x - 28, lamp.y - 13, 56, 23),
   ],
   hotspots: [
     { id: 'tree', shape: [{ x: 773, y: 237 }, { x: 800, y: 237 }, { x: 1005, y: 698 },
       { x: 1055, y: 792 }, { x: 476, y: 792 }, { x: 520, y: 698 }],
       approach: { x: 723, y: 872 }, facing: 'ur', cursor: 'eye' },
-    { id: 'sveta', shape: rect(818, 400, 210, 387), approach: { x: 1028, y: 902 }, facing: 'ul', cursor: 'eye' },
+    // Зона осмотра покрывает стоячую и сидячую позы Светы.
+    { id: 'sveta', shape: [{ x: 426, y: 494 }, { x: 550, y: 494 }, { x: 632, y: 545 },
+      { x: 632, y: 745 }, { x: 567, y: 846 }, { x: 426, y: 846 }],
+      approach: { x: 428, y: 894 }, facing: 'ur', cursor: 'eye' },
     { id: 'sveta_tinsel', shape: rect(784, 647, 77, 62), approach: { x: 1028, y: 902 },
       facing: 'ul', cursor: 'eye', enabledIf: 'SVETA_THAWED' },
     { id: 'star_hair', shape: rect(789, 785, 93, 61), approach: { x: 1028, y: 902 }, facing: 'ul', cursor: 'eye' },
-    { id: 'square_guest_woman', shape: rect(372, 522, 112, 325), approach: { x: 500, y: 890 }, facing: 'ul', cursor: 'eye' },
-    { id: 'square_guest_boy', shape: rect(586, 530, 148, 281), approach: { x: 681, y: 865 }, facing: 'ul', cursor: 'eye' },
-    { id: 'square_guest_man', shape: rect(1033, 484, 166, 363), approach: { x: 1208, y: 880 }, facing: 'ul', cursor: 'eye' },
+    { id: 'to_fair', shape: rect(1125, 455, 178, 179), approach: { x: 1240, y: 728 }, facing: 'ul', cursor: 'exit' },
+    { id: 'square_guest_woman', shape: rect(92, 343, 80, 247), approach: { x: 245, y: 791 }, facing: 'ul', cursor: 'eye' },
+    { id: 'square_guest_boy', shape: rect(1648, 519, 103, 183), approach: { x: 1700, y: 784 }, facing: 'ur', cursor: 'eye' },
+    { id: 'square_guest_man', shape: rect(1054, 451, 154, 336), approach: { x: 1208, y: 867 }, facing: 'ul', cursor: 'eye' },
+    { id: 'sleigh_wreck', shape: rect(1315, 644, 405, 190), approach: { x: 1490, y: 900 }, facing: 'ur', cursor: 'eye', enabledIf: 'FACTORY_PRYANYA_RODE' },
+    { id: 'pryanya_after_ride', shape: rect(1705, 705, 125, 223), approach: { x: 1658, y: 954 }, facing: 'ur', cursor: 'talk', enabledIf: 'FACTORY_PRYANYA_RODE', hiddenIf: 'MIDNIGHT' },
     // У нижнего края справа указатель выхода остаётся доступен при любом заполнении инвентаря.
     { id: 'to_square', shape: rect(1450, 1000, 430, 80), approach: { x: 1610, y: 1020 }, facing: 'dl', cursor: 'exit' },
   ],
@@ -71,35 +86,40 @@ const spec: MapSpec = {
     star_ladder_start: { x: 1008, y: 901 }, star_ladder_rung: { x: 913, y: 768 },
     star_ladder_step: { x: 887, y: 651 }, star_crown: { x: 788, y: 260 },
     star_ladder_clear: { x: 1255, y: 911 },
+    spawn_from_sleigh: { x: 1110, y: 954 },
+    spitz_from_sleigh: { x: 1020, y: 987 },
+    pryanya_sleigh_arrival: { x: 2150, y: 940 },
+    pryanya_sleigh_impact: impact,
+    pryanya_sleigh_landing: pryanyaLanding,
   },
   sprites: [
-    // Жительница на площади (замороженная до полуночи)
+    { name: 'sleigh_lamp', texture: 'prop_sleigh_streetlamp', pos: lamp, scale: 0.48 },
+    { name: 'sleigh_wreck', texture: 'prop_nika_sleigh_wreck', pos: wreck, depthY: lamp.y - 1, scale: 0.54, showIf: 'FACTORY_PRYANYA_RODE' },
+    { name: 'pryanya_after_ride', speaker: 'pryanya', anim: 'pryanya_ready', ambient: 'ambient.pryanya_after_ride',
+      texture: 'pryanya_ready_idle', pos: pryanyaLanding, scale: 0.81, flip: true,
+      showIf: 'FACTORY_PRYANYA_RODE', hideIf: 'MIDNIGHT' },
+    // Женщина на ступени у левой аркады.
     { name: 'square_guest_woman', texture: 'square_guest_woman', thawedTexture: 'square_guest_woman_happy',
-      pos: { x: 430, y: 841 }, scale: 0.94, frozenUntil: 'MIDNIGHT' },
-    // Ноги мальчика свисают с бортика, глубина соответствует переднему краю основания.
-    // Мальчик на площади (замороженный до полуночи)
+      pos: { x: 132, y: 588 }, scale: 0.70, frozenUntil: 'MIDNIGHT' },
+    // Мальчик сидит на правой скамейке, лицом к площади.
     { name: 'square_guest_boy', texture: 'square_guest_boy', thawedTexture: 'square_guest_boy_happy',
-      pos: { x: 660, y: 807 }, depthY: 811, scale: 1.1, frozenUntil: 'MIDNIGHT' },
-    // Житель на площади (замороженный до полуночи)
+      pos: { x: 1700, y: 700 }, depthY: 674, scale: 0.72, frozenUntil: 'MIDNIGHT', flip: true },
     { name: 'square_guest_man', texture: 'square_guest_man', thawedTexture: 'square_guest_man_happy',
-      pos: { x: 1120, y: 845 }, scale: 0.96, frozenUntil: 'MIDNIGHT', flip: true },
+      pos: { x: 1154, y: 785 }, scale: 0.88, frozenUntil: 'MIDNIGHT', flip: true },
     // Звезда на ёлке
     { name: 'tree_star', texture: 'prop_tree_star_lit', pos: { x: 788, y: 289 }, scale: 0.33, showIf: 'SQUARE_STAR_LIT' },
-    // Глубина стремянки и обеих поз Светы отсчитывается по ножкам на мостовой.
     // Стремянка
     { name: 'stepladder', texture: 'prop_stepladder', pos: { x: 875, y: 865 }, depthY: 858, scale: 0.52, flip: true },
     // Улика: волос у звезды
     { name: 'star_hair', texture: 'clue_star_hair', pos: { x: 831, y: 820 }, depthY: 859, scale: 0.38 },
-    // Улика: мишура на Свете
+    // Улика: мишура на стремянке
     { name: 'sveta_tinsel', texture: 'clue_tinsel', pos: { x: 818, y: 710 }, depthY: 859, scale: 0.49, flip: true, showIf: 'SVETA_THAWED' },
-    // Нижняя перекладина под подошвами, край каменного бортика под сидячей позой.
-    // Света (замороженная, на стремянке)
+    // Света стоит на мостовой слева от бортика, лицом к ёлке.
     { name: 'sveta', texture: 'sveta_frozen', thawedTexture: 'sveta_frozen',
-      pos: { x: 875, y: 785 }, depthY: 860, frozenUntil: 'SVETA_THAWED',
-      hideIf: 'SVETA_THAWED', flip: true },
-    // Света, оттаявшая (сидит)
+      pos: { x: 484, y: 834 }, frozenUntil: 'SVETA_THAWED', hideIf: 'SVETA_THAWED' },
+    // После оттаивания Света садится на ближний левый край бортика.
     { name: 'sveta_thawed', anim: 'sveta_sit', speaker: 'sveta', texture: 'sveta_body',
-      pos: { x: 985, y: 810 }, depthY: 813, showIf: 'SVETA_THAWED', flip: true, ambient: 'ambient.sveta' },
+      pos: { x: 560, y: 845 }, depthY: 813, scale: 0.94, showIf: 'SVETA_THAWED', flip: true, ambient: 'ambient.sveta' },
   ],
 };
 export default { file: 'square_tree', spec };

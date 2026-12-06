@@ -20,9 +20,7 @@ let offDialog: (() => void) | null = null;
 function pick (topic: TalkTopic) {
     if (playing.value) return;
     if (topic.hint) {
-        // Same as the spitz button: close the menu first (the scene is busy while it is open), then ask for the hint.
-        bus.emit('talk:close');
-        setTimeout(() => bus.emit('hint:request'), 0);
+        bus.emit('talk:close', { hint: true });
         return;
     }
     if (!topic.dialog) return;
@@ -37,7 +35,7 @@ function pick (topic: TalkTopic) {
     });
     bus.emit('dialog:start', { dialogId });
 }
-const bye = () => bus.emit('talk:close');
+const bye = () => bus.emit('talk:close', {});
 onUnmounted(() => offDialog?.());
 </script>
 

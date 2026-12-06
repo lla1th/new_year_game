@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { CONNECTIONS } from '../../src/puzzles/logic/expressBoard';
+import { CONNECTIONS, VERDICT_LINKS } from '../../src/puzzles/logic/expressBoard';
 import { expectNoErrors, hotspotCenter, openGame, startNewGame } from './helpers';
 
 type Point = { x: number; y: number };
@@ -42,27 +42,38 @@ test('экспресс: шесть купе, проверка нитей, сох
     await spot('station_platform', 'walrus');
     await spot('station_platform', 'train_door');
     await expectScreen('compartment');
-    for (const id of ['tea', 'saucer', 'napkin', 'watch_case', 'slippers', 'pillow']) await spot('train_compartment', id);
+    for (const id of ['tea', 'pillow']) await spot('train_compartment', id);
     await spot('train_compartment', 'to_corridor');
     await spot('train_corridor', 'to_platform');
+    await expectScreen('platform');
+    await spot('station_platform', 'bin');
     expect(await clues()).toContain('CLUE_HOTDOG');
     await spot('station_platform', 'train_door');
 
     for (const [corridor, door, cabin, evidence] of [
-        ['train_corridor', 'door_left', 'samovarova', 'order_drawer'], ['train_corridor', 'door_third', 'fifa', 'hat'],
-        ['train_corridor_rear', 'door_peacock', 'peacock', 'music_stand'], ['train_corridor_rear', 'door_plombir', 'plombir', 'sandals'],
-        ['train_corridor_rear', 'door_ledenchik', 'ledenchik', 'wrapper'],
+        ['train_corridor', 'door_left', 'samovarova', ['order_drawer', 'saucer']],
+        ['train_corridor', 'door_third', 'fifa', ['hat', 'watch_case']],
+        ['train_corridor_rear', 'door_peacock', 'peacock', ['music_stand', 'earplug_packet']],
+        ['train_corridor_rear', 'door_plombir', 'plombir', ['sandals', 'slippers']],
+        ['train_corridor_rear', 'door_ledenchik', 'ledenchik', ['wrapper']],
     ] as const) {
-        if ((await game.state())?.screen === 'corridor' && corridor === 'train_corridor_rear') await spot('train_corridor', 'to_dining');
+        if ((await game.state())?.screen === 'corridor' && corridor === 'train_corridor_rear') {
+            await spot('train_corridor', 'to_dining');
+            for (const id of ['napkin', 'dinner_ticket']) await spot('train_dining', id);
+            await spot('train_dining', 'to_corridor_rear');
+        }
         await spot(corridor, door);
         await expectScreen(cabin);
-        await spot(`train_${cabin}`, evidence);
+        for (const id of evidence) await spot(`train_${cabin}`, id);
         await spot(`train_${cabin}`, 'to_corridor');
     }
     await spot('train_corridor_rear', 'station_time');
     await spot('train_corridor_rear', 'to_dining');
     await expectScreen('dining');
     expect((await game.state())?.flags).toContain('EXPRESS_LEKHA_BRIEFED');
+    expect(await clues()).toEqual(expect.arrayContaining([
+        'CLUE_TEA_ORDER', 'CLUE_WATCH_CASE', 'CLUE_EARPLUGS', 'CLUE_SLIPPERS', 'CLUE_DINNER_TICKET', 'CLUE_NAPKIN',
+    ]));
     await spot('train_dining', 'lekha');
     await game.overlay();
 
@@ -98,9 +109,10 @@ test('экспресс: шесть купе, проверка нитей, сох
     await hit('verdict-back');
     await hit('verdict-node-CLUE_SALT');
     await hit('verdict-node-CLUE_STAIN');
-    expect((await control('verdict-connections')).text).toContain('0 / 8');
+    expect((await control('verdict-connections')).text).toContain('0 / 3');
 
-    for (const [index, { flag, pair: [from, to] }] of CONNECTIONS.entries()) {
+    const required = CONNECTIONS.filter(({ flag }) => VERDICT_LINKS.includes(flag));
+    for (const [index, { flag, pair: [from, to] }] of required.entries()) {
         if (index === 0) {
             const start = await pointer(await control(`verdict-node-${from}`));
             const end = await pointer(await control(`verdict-node-${to}`));
@@ -121,13 +133,19 @@ test('экспресс: шесть купе, проверка нитей, сох
             await game.overlayClosed();
             await spot('train_dining', 'lekha');
             await game.overlay();
-            expect((await control('verdict-connections')).text).toContain('1 / 8');
+            expect((await control('verdict-connections')).text).toContain('1 / 3');
         }
     }
     await hit('verdict-go');
+    await hit('verdict-conclude-attack');
+    expect((await game.state())?.flags).not.toContain('EXPRESS_VERDICT');
+    await hit('verdict-conclude-freeze');
     await game.overlayClosed();
-    expect((await game.state())?.flags).toContain('EXPRESS_SOLVED');
+    await game.settle();
     expect(await clues()).toContain('CLUE_TWO_SPIRITS');
+    expect(await game.inv()).not.toContain('ITEM_STAR');
+    await spot('train_dining', 'fifa_finale');
+    expect((await game.state())?.flags).toContain('EXPRESS_SOLVED');
     expect(await game.inv()).toContain('ITEM_STAR');
     expectNoErrors(game.errors);
 });

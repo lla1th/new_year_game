@@ -24,7 +24,7 @@ const names = computed(() => CAST.map(id => data.characters.names[id]));
 </template>
 
 <style scoped>
-.credits { position: absolute; inset: 0; overflow: hidden; background: #0b1030; color: #fff; pointer-events: auto; cursor: pointer; }
+.credits { position: absolute; inset: 0; overflow: hidden; background: #0b1030; color: #fff; pointer-events: auto; cursor: var(--cursor-action); }
 .roll { position: absolute; left: 0; right: 0; top: 100%; text-align: center; animation: roll 30s linear forwards; }
 @keyframes roll { to { transform: translateY(calc(-100% - 1100px)); } }
 h1 { font: bold 84px sans-serif; color: #ffd75e; margin: 0 0 120px; }

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="denim" x1="0" x2="1" y2="0">
+      <stop stop-color="#a79aa4"/>
+      <stop offset="1" stop-color="#625769"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#301e29" stroke-width="1.8" stroke-linejoin="round">
+    <path d="M13 4l7 3-6 7-4 8-5-3 3-8z" fill="#645766"/>
+    <path d="M5 18l5.5 3-1.2 2.4 3 1.7q2 1.3.8 3.7l-.7 1L3 24z" fill="#bc9881"/>
+    <path d="M13 4c2.5-2 6-2 7 1l4 8q.8 1.5.4 3l-.2 7-6.5-.2.8-7.5-5.4-7q-1.6-2.1-.1-4.3z" fill="url(#denim)"/>
+    <path d="M18 22h5.5q.6 2.4 2.5 2.4h.7q3.5 0 3.5 3.8l-.4 1.3H17.5z" fill="#ead1aa"/>
+  </g>
+  <path d="m14.7 6.5 4.8 6m-1 8.8h5.2M5.5 18.9l3.9 2" fill="none" stroke="#bcaab5" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="m4.2 23.8 8.2 4.5m6.3-.1h10.2" fill="none" stroke="#fff1d2" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M21 25h2" stroke="#815d58" stroke-width="1.2" stroke-linecap="round"/>
+</svg>

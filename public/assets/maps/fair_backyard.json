@@ -439,8 +439,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 970,
-          "y": 430,
+          "x": 1101,
+          "y": 490,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -449,16 +449,16 @@
               "y": 0
             },
             {
-              "x": 100,
+              "x": 31,
               "y": 0
             },
             {
-              "x": 100,
-              "y": 100
+              "x": 31,
+              "y": 102
             },
             {
               "x": 0,
-              "y": 100
+              "y": 102
             }
           ],
           "properties": [
@@ -774,17 +774,17 @@
           "id": 18,
           "name": "wall_hook",
           "type": "",
-          "rotation": 0,
+          "rotation": -41,
           "visible": true,
           "point": true,
-          "x": 1020,
-          "y": 530,
+          "x": 1144,
+          "y": 592,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 530,
+              "value": 592,
               "type": "int"
             },
             {

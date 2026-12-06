@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { getAudio } from './game/audio/AudioManager';
-import { bus } from './events';
+import { bus, type SceneCursor } from './events';
 import { loadData } from './game/data/loadData';
 import { getGameData, setGameData } from './game/data/gameData';
 import { GAME_HEIGHT, GAME_WIDTH, type CursorKind, type ItemId, type LevelId } from './game/data/types';
@@ -35,14 +35,15 @@ import { closeGameOverlays, uiState } from './ui/uiState';
 
 const cursorAsset = (name: Exclude<CursorKind, 'default'>, hotspot: string, fallback: string) =>
     `url(${import.meta.env.BASE_URL}assets/img/ui/cursor_${name}.png) ${hotspot}, ${fallback}`;
-const CURSORS: Record<CursorKind, string> = {
-    default: 'default',
+const CURSORS: Record<SceneCursor, string> = {
+    default: 'var(--cursor-default)',
     hand: cursorAsset('hand', '4 4', 'pointer'),
     eye: cursorAsset('eye', '11 11', 'zoom-in'),
     gear: cursorAsset('gear', '16 16', 'pointer'),
     talk: cursorAsset('talk', '5 27', 'pointer'),
-    exit: cursorAsset('exit', '28 16', 'e-resize'),
-    walk: 'crosshair',
+    exit: `url(${import.meta.env.BASE_URL}assets/img/ui/cursor_exit.svg) 27 9, pointer`,
+    'exit-left': `url(${import.meta.env.BASE_URL}assets/img/ui/cursor_exit_left.svg) 5 9, pointer`,
+    walk: 'var(--cursor-walk)',
     sniff: `url(${import.meta.env.BASE_URL}assets/img/ui/cursor_sniff.svg) 8 7, zoom-in`,
     bark: `url(${import.meta.env.BASE_URL}assets/img/ui/cursor_bark.svg) 5 15, pointer`,
 };
@@ -53,6 +54,8 @@ const debug = isDebug();
 const dialogBox = ref<InstanceType<typeof DialogBox> | null>(null);
 const menuKey = ref(0);
 const introActive = ref(false);
+const itemDragging = ref(false);
+const sceneCursor = computed(() => uiState.screen === 'game' && !uiState.puzzleOpen ? CURSORS[uiState.cursor] : undefined);
 const stageStyle = computed(() => ({
     left: `${stage.left}px`, top: `${stage.top}px`, width: `${GAME_WIDTH}px`, height: `${GAME_HEIGHT}px`,
     transform: `scale(${stage.scale})`,
@@ -169,12 +172,13 @@ const onFsChange = () => { uiState.settings.fullscreen = isFullscreen(); };
 
 onMounted(async () => {
     offs.push(
-        bus.on('cursor', ({ kind }) => { uiState.cursor = CURSORS[kind] ?? 'default'; }),
+        bus.on('cursor', ({ kind }) => { uiState.cursor = kind; }),
+        bus.on('scene:ready', () => { uiState.cursor = 'default'; }),
+        bus.on('item:dragging', ({ on }) => { itemDragging.value = on; }),
         bus.on('l01:intro', ({ active }) => { introActive.value = active; }),
         bus.on('puzzle:open', ({ puzzleId }) => {
             uiState.puzzleOpen = true;
             uiState.puzzleTakesItems = PUZZLES_WITH_ITEMS.includes(puzzleId);
-            uiState.cursor = 'default';
         }),
         bus.on('puzzle:close', () => { uiState.puzzleOpen = false; uiState.puzzleTakesItems = false; }),
         bus.on('name:open', () => { uiState.nameOpen = true; }),
@@ -194,7 +198,12 @@ onMounted(async () => {
     window.addEventListener('keydown', unlockAudio, { capture: true });
     document.addEventListener('fullscreenchange', onFsChange);
     try {
-        setGameData(await loadData());
+        // Phaser draws text into a texture, so the font must be ready before the first scene.
+        const [data] = await Promise.all([
+            loadData(),
+            document.fonts.load('36px Pangolin', 'Реплика').catch(() => []),
+        ]);
+        setGameData(data);
         uiState.screen = 'menu';
     } catch (e) {
         console.error(e);
@@ -211,9 +220,9 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <div class="root" :style="{ cursor: uiState.screen === 'game' ? uiState.cursor : 'default' }">
+    <div class="root" :class="{ 'cursor-grabbing': itemDragging && uiState.screen === 'game' }">
         <RotateOverlay @change="onRotate" />
-        <PhaserGame v-if="uiState.screen === 'menu' || uiState.screen === 'game'" @ready="menuAudio" />
+        <PhaserGame v-if="uiState.screen === 'menu' || uiState.screen === 'game'" :style="{ cursor: sceneCursor }" @ready="menuAudio" />
         <div v-if="uiState.screen === 'loading'" class="msg" data-test="app-loading"><span class="flake">❄</span></div>
         <div v-if="uiState.screen === 'error'" class="msg">Load error. Please reload the page.</div>
         <!--
@@ -247,7 +256,7 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.root { position: relative; width: 100%; height: 100%; }
+.root { position: relative; width: 100%; height: 100%; cursor: var(--cursor-default); }
 .stage { position: absolute; transform-origin: 0 0; pointer-events: none; overflow: hidden; font-family: sans-serif; user-select: none; }
 .layer { position: absolute; inset: 0; pointer-events: none; }
 .flake { display: inline-block; font-size: 72px; color: #cfefff; animation: spin 3s linear infinite; }

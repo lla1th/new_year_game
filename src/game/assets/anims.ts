@@ -1,4 +1,4 @@
-import type { GameObjects } from 'phaser';
+import type { Animations, GameObjects } from 'phaser';
 import type { AnimDef, AnimFrames, AssetEntry } from './manifest';
 
 /**
@@ -155,20 +155,28 @@ export function showVisual(sprite: VisualLike, key: string): boolean {
     return false;
 }
 
-/** Plays a one-shot action and restores its idle loop, or releases the script when the sprite is destroyed. */
+/** Restores idle after a complete action and releases the script if the action is interrupted. */
 export function playVisualOnce(sprite: GameObjects.Sprite, key: string, idle: string): Promise<void> {
     if (!sprite.active || !sprite.scene.anims.exists(key)) return Promise.resolve();
     return new Promise(resolve => {
         const event = `animationcomplete-${key}`;
-        const destroyed = () => { sprite.off(event, complete); resolve(); };
-        const complete = () => {
-            sprite.off('destroy', destroyed);
-            showVisual(sprite, idle);
+        const finish = () => {
+            sprite.off(event, complete);
+            sprite.off('animationstop', stopped);
+            sprite.off('destroy', finish);
             resolve();
         };
+        const stopped = (animation: Animations.Animation) => {
+            if (animation.key === key) finish();
+        };
+        const complete = () => {
+            finish();
+            showVisual(sprite, idle);
+        };
         sprite.once(event, complete);
-        sprite.once('destroy', destroyed);
-        sprite.play(key);
+        sprite.on('animationstop', stopped);
+        sprite.once('destroy', finish);
+        sprite.play({ key, repeat: 0 });
     });
 }
 

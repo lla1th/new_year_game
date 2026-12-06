@@ -1,8 +1,9 @@
 import type { ClueId, CursorKind, ItemId, LevelId, MoodId, NoteId, PartId, PuzzleId, SpeakerId } from './game/data/types';
 
+export type SceneCursor = CursorKind | 'exit-left';
+
 export type GameEvents = {
-    'say': { speaker: SpeakerId; textKey: string; mood?: MoodId };
-    'say:done': void;
+    'say': { speaker: SpeakerId; textKey: string; mood?: MoodId; onDone: () => void };
     'dialog:start': { dialogId: string };
     'dialog:end': { dialogId: string };
     'dialog:line': { speaker: SpeakerId; textKey: string } | null;
@@ -10,7 +11,7 @@ export type GameEvents = {
     'item:combine': { a: ItemId; b: ItemId };
     'hint:request': void;
     'highlight:all': void;
-    'cursor': { kind: CursorKind };
+    'cursor': { kind: SceneCursor };
     'scene:ready': { levelId: LevelId; screenId: string | null };
     'l01:intro': { active: boolean };
     'puzzle:open': { puzzleId: PuzzleId };
@@ -25,7 +26,7 @@ export type GameEvents = {
     'name:pick': { option: 1 | 2 | 3 };       // игрок нажал кнопку имени (Vue → Phaser)
     'name:done': { option: 1 | 2 };           // имя выбрано, экран закрыть
     'talk:open': { talkId: string };          // показать меню разговоров (Phaser → Vue)
-    'talk:close': void;                       // меню закрыто («Ладно, пока»)
+    'talk:close': { hint?: boolean };         // меню закрыто, игрок может попросить подсказку
     'part:drop': { partId: PartId; x: number; y: number };   // a Clock part dropped from the indicator (game coordinates)
     'note:show': { noteId: NoteId };          // записка «М.» падает (Phaser → Vue)
     'note:closed': void;                      // игрок закрыл записку (Vue → Phaser)

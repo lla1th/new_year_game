@@ -1,6 +1,6 @@
-import { Scene, type GameObjects, type Input, type Tweens } from 'phaser';
-import { bus, type GameEvents } from '../../events';
-import { GAME_HEIGHT, GAME_WIDTH, type NoteId, type CursorKind, type Facing, type ItemId, type LevelId, type MoodId, type PuzzleId, type SpeakerId } from '../data/types';
+import { Scene, type GameObjects, type Input, type Tweens, type Types } from 'phaser';
+import { bus, type GameEvents, type SceneCursor } from '../../events';
+import { GAME_HEIGHT, GAME_WIDTH, type NoteId, type Facing, type ItemId, type LevelId, type MoodId, type PuzzleId, type SpeakerId } from '../data/types';
 import { colorFromKey, ensureTexture, isPlaceholder } from '../assets/placeholder';
 import { evictOtherLevelBackdrops, loadLevelAssets } from '../assets/loadLevelAssets';
 import { animOwner, firstAnimated, playVisualOnce, showVisual, walkAnimChoices, type WalkChoice } from '../assets/anims';
@@ -19,6 +19,7 @@ import { FROST_TINT, isFrozen } from '../systems/frozen';
 import { SpitzEpisode } from './SpitzEpisode';
 import { ShadowEncounter } from './ShadowEncounter';
 import { shadowSighting } from '../systems/shadowSightings';
+import { smokeForSnailLine } from '../systems/snailSmoke';
 import { uiState } from '../../ui/uiState';
 import { pickAmbient } from '../systems/ambient';
 import { routeStep } from '../systems/route';
@@ -29,10 +30,10 @@ import { npcAnimKey, spritesForSpeaker } from '../systems/npcAnim';
 import { backgroundFor, isSpriteShown } from '../systems/spriteRules';
 import { GOALS } from '../levels/goals';
 import { canOpenMap, districtAccess } from '../map/cityAccess';
-import { hitTestHotspots, isHotspotActive } from '../systems/hotspots';
+import { exitSide, hitTestHotspots, isHotspotActive } from '../systems/hotspots';
 import { gameState } from '../../state/gameState';
 import { saveGame } from '../../state/SaveService';
-import { getAnim, getCutscene, getHintResolver, getLevelVisual } from './registry';
+import { getAnim, getCutscene, getLevelVisual } from './registry';
 import { createScreen, type OverlayScreen, type OverlaySceneData } from './OverlayScene';
 import { openShortcut } from './overlayClose';
 import { backgroundContour } from './interactionContours';
@@ -95,6 +96,8 @@ const PHONE_INTERVAL_MS = 20000;
 const HIGHLIGHT_MS = 2000;
 const OUTLINE_SPRITES: Record<string, readonly string[]> = {
     bryuzgin: ['bryuzgin_thawed', 'bryuzgin'],
+    fifa_finale: ['fifa_finale', 'fifa_standing'],
+    ledenchik: ['ledenchik', 'ledenchik_standing'],
     cabinet: ['cabinet_open'],
     cage: ['cage_hung', 'cage_open', 'cage_back', 'cage_front'],
     cage_latch: ['cage_front'],
@@ -126,6 +129,7 @@ const SPITZ_ACTION_KEYS = new Set(Object.values(SPITZ_ACTIONS));
 const SNAIL_IDLE = 'snail_idle_loop';
 const SNAIL_TALK = 'snail_talk_loop';
 const SNAIL_PUFF = 'snail_puff_once';
+const SNAIL_EXHALE_FRAME = 3;
 const SNAIL_PUFF_DELAY_MS = 8000;
 const SNAIL_DIALOG_PUFF_MS = 950;
 const KSYUSHA_W = 90;
@@ -216,6 +220,8 @@ export class LevelScene extends Scene
     private snailIdleElapsed = 0;
     private snailSpeaking = false;
     private snailPuffedThisLine = false;
+    private readonly snailSmokeCues: string[] = [];
+    private snailHasExhaled = false;
     private idleElapsed = 0;
     private idleDetailKey: string | undefined;
     private trail: Vec2[] = [];
@@ -229,7 +235,7 @@ export class LevelScene extends Scene
     private lighting: ReturnType<typeof characterLighting>;
     private ksyushaShadow: GameObjects.Image;
     private spitzShadow: GameObjects.Image | null = null;
-    private readonly npcShadows = new Map<GameObjects.Sprite, GameObjects.Image>();
+    private readonly npcShadows = new Map<GameObjects.Sprite, { image: GameObjects.Image; contact?: Vec2 }>();
 
     // walking
     private path: Vec2[] = [];
@@ -244,7 +250,7 @@ export class LevelScene extends Scene
     private readonly scriptLives: { gen: number }[] = [];
     private talking = 0;                // say/dialog in progress
     private hoverId: string | null = null;
-    private cursorKind: CursorKind = 'default';
+    private cursorKind: SceneCursor = 'default';
     private highlightUntil = 0;
     private lastWrongKey: string | undefined;
     /** Реплики мимоходом: кто уже говорил в этот визит, и таймер проверки. */
@@ -486,6 +492,8 @@ export class LevelScene extends Scene
             this.snailIdleElapsed = 0;
             this.snailSpeaking = false;
             this.snailPuffedThisLine = false;
+            this.snailSmokeCues.length = 0;
+            this.snailHasExhaled = false;
             this.bgImage = null;
             this.movingHotspots.clear();
             this.walkers.clear();
@@ -538,6 +546,7 @@ export class LevelScene extends Scene
         }
         this.checkpoint();
         this.updateMusic();
+        this.cursorKind = 'default';
         bus.emit('scene:ready', { levelId: script.levelId, screenId: screen ?? null });
         if (!deferOnEnter && screenScript.onEnter?.length) void this.runScript(screenScript.onEnter);
     }
@@ -738,7 +747,7 @@ export class LevelScene extends Scene
         );
         this.events.once('shutdown', () => {
             // Drop everything that belongs to the stopped game: running scripts end at their next step,
-            // pending say/dialog listeners are removed so a later "say:done" cannot resume them.
+            // pending speech and dialogue are released so they cannot resume the stopped script.
             this.levelGeneration++;
             if (this.episode) this.episode.abort();
             else this.stopSpitzWalk();
@@ -777,9 +786,8 @@ export class LevelScene extends Scene
         if (this.movingHotspots.size) {
             const patrolDelta = this.isBusy || this.touch || this.itemDragging ? 0 : delta;
             for (const advance of this.movingHotspots.values()) advance(patrolDelta);
-            const pointer = this.input.activePointer;
-            if (!pointer.wasTouch) this.updateHover({ x: pointer.worldX, y: pointer.worldY });
         }
+        const wasWalking = this.path.length > 0;
         const turn = this.walk?.turn;
         if (this.walk && turn) {
             turn.speed = Math.max(0, turn.speed - WALK_SPEED * delta / TURN_SETTLE_MS);
@@ -818,6 +826,10 @@ export class LevelScene extends Scene
             }
             if (this.path.length === 0) this.finishWalk();
             this.drawDebug();
+        }
+        if (this.movingHotspots.size || (wasWalking && this.hoverId)) {
+            const pointer = this.input.activePointer;
+            if (!pointer.wasTouch) this.updateHover(this.cameras.main.getWorldPoint(pointer.x, pointer.y));
         }
         this.syncSprite(delta);
         this.updateSpitz(delta);
@@ -858,16 +870,22 @@ export class LevelScene extends Scene
             const spr = this.add.sprite(s.pos.x, s.pos.y, key).setOrigin(0.5, framedNpc ? FULL_POSE_ORIGIN_Y : 1).setDepth(s.depthY);
             showVisual(spr, framedNpc ? idle : s.texture);
             this.sprites.set(s.name, spr.setScale(s.scale ?? 1));
+            if (s.rotation !== undefined) spr.setAngle(s.rotation);
             if (s.flip) spr.setFlipX(true);
             if (framedNpc && s.name === 'snail') {
-                spr.on(`animationcomplete-${SNAIL_PUFF}`, () => showVisual(spr, this.snailSpeaking ? SNAIL_TALK : SNAIL_IDLE));
+                spr.on(`animationcomplete-${SNAIL_PUFF}`, () => {
+                    if (this.snailSmokeCues.length) this.startSnailPuff(spr);
+                    else showVisual(spr, this.snailSpeaking ? SNAIL_TALK : SNAIL_IDLE);
+                });
             }
             if (!framedNpc && !s.frozenUntil && s.name !== 'vasilisa' && !SUPPORTED_NPCS.has(s.name)) continue;
             spr.setTint(this.lighting.tint);
             // A different depth anchor often means the figure is placed on a prop, as on the tree ladder.
-            if (SUPPORTED_NPCS.has(s.name) || s.depthY !== s.pos.y) continue;
-            const width = Math.min(140, Math.max(50, spr.displayHeight * 0.42));
-            this.npcShadows.set(spr, createContactShadow(this, this.lighting.shadow, width, width * 0.28));
+            const contact = this.map.points[`contact_${s.name}`];
+            if (SUPPORTED_NPCS.has(s.name) || (!contact && s.depthY !== s.pos.y)) continue;
+            const width = contact ? 104 : Math.min(140, Math.max(50, spr.displayHeight * 0.42));
+            const image = createContactShadow(this, this.lighting.shadow, width, width * 0.28);
+            this.npcShadows.set(spr, { image, contact });
         }
         for (const s of this.map.sprites) if (s.route && s.route.length > 1) this.startRoute(s);
         this.walkDirections.clear();
@@ -989,7 +1007,7 @@ export class LevelScene extends Scene
         if (action === 'inspect') { this.inspectAt(t.pt); return; }   // released before the long-press timer ticked
         if (action !== 'use') return;   // cancelled touch or drag (scroll gesture) never uses a hotspot
         if (this.catchShadow(t.pt)) return;
-        const h = this.episode ? this.episode.hotspotAt(t.pt) : this.hotspotAt(t.pt);
+        const h = this.episode ? this.episode.hotspotAt(t.pt) : this.spitzAt(t.pt) ? null : this.hotspotAt(t.pt);
         if (h) this.tapFlash = { id: h.id, until: this.time.now + 400 };   // phones: the first tap briefly outlines it
         this.primaryAt(t.pt);
     }
@@ -1028,8 +1046,9 @@ export class LevelScene extends Scene
     private updateHover (pt: Vec2)
     {
         const episodeInput = this.episodeAcceptsInput;
-        const h = this.episode ? (episodeInput ? this.episode.hotspotAt(pt) : null) : this.isBusy ? null : this.hotspotAt(pt);
-        this.spitzHovered = !h && !this.episode && !this.isBusy && this.spitzAt(pt);
+        this.spitzHovered = !this.episode && !this.isBusy && this.spitzAt(pt);
+        const h = this.episode ? (episodeInput ? this.episode.hotspotAt(pt) : null)
+            : this.isBusy || this.spitzHovered ? null : this.hotspotAt(pt);
         const id = h?.id ?? null;
         if (id !== this.hoverId) this.hoverId = id;
         this.showNameTag(h, pt);
@@ -1056,12 +1075,12 @@ export class LevelScene extends Scene
     }
 
     /** Облачко над точкой на `ms` миллисекунд: не блокирует ввод. */
-    private bubble (x: number, y: number, text: string, ms: number): void
+    private bubble (x: number, y: number, text: string, ms: number, style: Types.GameObjects.Text.TextStyle = {
+        fontFamily: 'sans-serif', fontSize: '32px', color: '#222222', backgroundColor: '#fffbe8e6', padding: { x: 14, y: 8 },
+        wordWrap: { width: 480 },
+    }): void
     {
-        const t = this.add.text(x, y, text, {
-            fontFamily: 'sans-serif', fontSize: '32px', color: '#222222', backgroundColor: '#fffbe8e6', padding: { x: 14, y: 8 },
-            align: 'center', wordWrap: { width: 480 },
-        }).setOrigin(0.5, 1).setDepth(CAPTION_DEPTH);
+        const t = this.add.text(x, y, text, { ...style, align: 'center' }).setOrigin(0.5, 1).setDepth(CAPTION_DEPTH);
         this.time.delayedCall(ms, () => t.destroy());
     }
 
@@ -1085,7 +1104,11 @@ export class LevelScene extends Scene
         if (!pick) return;
         this.ambientSaid.add(pick.name);
         const spr = this.sprites.get(pick.name)!;
-        this.bubble(spr.x, spr.y - spr.displayHeight - 10, tb.t(pick.key), 2500);
+        this.bubble(spr.x, spr.y - spr.displayHeight - 10, tb.t(pick.key), 2500, {
+            fontFamily: "Pangolin, 'Comic Sans MS', sans-serif", fontSize: '36px', color: '#ffe08a',
+            stroke: '#211421', strokeThickness: 6, padding: { x: 8, y: 6 },
+            lineSpacing: 4, wordWrap: { width: 540 },
+        });
     }
 
     /** Новая улика: шпиц принюхивается и вскидывается «!». */
@@ -1097,10 +1120,18 @@ export class LevelScene extends Scene
     }
 
     /** Hotspots whose current use leads to another screen show the exit cursor. */
-    private cursorFor (h: HotspotDef): CursorKind
+    private cursorFor (h: HotspotDef): SceneCursor
     {
+        const direction = this.exitDirection(h);
+        if (direction) return direction === 'left' ? 'exit-left' : 'exit';
+        return h.cursor === 'exit' ? 'eye' : h.cursor;
+    }
+
+    private exitDirection (h: HotspotDef): 'left' | 'right' | null
+    {
+        if (this.episode) return null;
         const steps = useSteps(this.script?.levelId ?? 'HOME', h.id, this.scriptFor(h), gameState);
-        return leadsAway(steps) ? 'exit' : h.cursor;
+        return leadsAway(steps, gameState) ? exitSide(h, this.pos.x) : null;
     }
 
     private hotspotAt (pt: Vec2): HotspotDef | null
@@ -1118,14 +1149,14 @@ export class LevelScene extends Scene
         // Эпизод за шпица идёт внутри скрипта (scriptPhase), поэтому перехватываем клик раньше общих блокировок.
         if (this.episode) { if (this.episodeAcceptsInput) void this.episode.onClick(pt); return; }
         if (this.scriptPhase || this.talking > 0 || this.loading || this.transitioning) return;
+        if (!this.busy && this.spitzAt(pt)) {
+            void this.runScript([{ openTalk: 'spitz' }]);
+            return;
+        }
         const h = this.hotspotAt(pt);
         if (h) {
             if (this.busy) return;   // already acting on a hotspot: ignore repeated clicks
             void this.interact(h, { kind: 'use' });
-            return;
-        }
-        if (!this.busy && this.spitzAt(pt)) {
-            void this.runScript([{ openTalk: 'spitz' }]);
             return;
         }
         // Floor: walk there (interrupts walking to a hotspot).
@@ -1311,21 +1342,29 @@ export class LevelScene extends Scene
      * имя только восстанавливается в текстах. «Марат» не выбирается: шпиц говорит реплику, экран остаётся.
      */
     /** Меню разговоров: ждёт, пока игрок нажмёт «Ладно, пока». Сцена остановилась — меню закрывается само. */
-    openTalk (talkId: string): Promise<void>
+    async openTalk (talkId: string): Promise<void>
     {
-        return new Promise(resolve => {
-            const finish = () => { this.talkCancel = null; off(); resolve(); };
-            const off = bus.on('talk:close', finish);
-            this.talkCancel = () => { finish(); bus.emit('talk:close'); };
+        const generation = this.levelGeneration;
+        const hint = await new Promise<boolean>(resolve => {
+            const finish = (hint: boolean) => { this.talkCancel = null; off(); resolve(hint); };
+            const off = bus.on('talk:close', result => finish(result.hint === true));
+            this.talkCancel = () => { finish(false); bus.emit('talk:close', {}); };
             bus.emit('talk:open', { talkId });
         });
+        if (hint && generation === this.levelGeneration) await this.sayNextHint();
     }
 
     /** Клик по шпице-напарнику открывает меню разговоров. */
     private spitzAt (pt: Vec2): boolean
     {
         const spitz = this.talkableSpitz();
-        if (!spitz?.getBounds().contains(pt.x, pt.y)) return false;
+        if (!spitz || spitz.alpha === 0) return false;
+        const bounds = spitz.getBounds();
+        if (!bounds.contains(pt.x, pt.y)) return false;
+        const column = Math.floor((pt.x - bounds.left) / spitz.scaleX);
+        const row = Math.floor((pt.y - bounds.top) / spitz.scaleY);
+        const xInFrame = spitz.flipX ? spitz.width - 1 - column : column;
+        if ((this.textures.getPixelAlpha(xInFrame, row, spitz.texture.key, spitz.frame.name) ?? 0) <= 24) return false;
         const key = this.map.background.replace(/^bg_/, 'fg_');
         if (key === this.map.background || !this.textures.exists(key) || isPlaceholder(key)) return true;
         const inFront = foregroundParts(key).some(part => part.depth > spitz.depth
@@ -1368,7 +1407,7 @@ export class LevelScene extends Scene
 
     say (speaker: SpeakerId, key: string, mood?: MoodId): Promise<void>
     {
-        return this.talk(done => bus.on('say:done', done), () => bus.emit('say', { speaker, textKey: key, mood }));
+        return this.talk(null, onDone => bus.emit('say', { speaker, textKey: key, mood, onDone }));
     }
 
     private playNpcLoop (sprite: GameObjects.Sprite, key: string): void
@@ -1399,11 +1438,25 @@ export class LevelScene extends Scene
         this.snailSpeaking = speakingNames.has('snail');
         this.snailPuffedThisLine = false;
         this.snailIdleElapsed = 0;
+        if (line) this.nameTag?.setVisible(false);
+        const snailCue = this.snailSpeaking && line ? smokeForSnailLine(line.textKey) : undefined;
         if (line?.speaker === 'spitz' && this.spitz?.visible) void this.playSpitzAction(this.spitz, 'bark');
         for (const def of this.map.sprites) {
             const sprite = this.sprites.get(def.name);
             const idle = npcAnimKey(def, 'idle');
             if (!sprite?.visible || this.frozen.get(def.name) || !this.anims.exists(idle)) continue;
+            if (def.name === 'snail') {
+                const puffing = sprite.anims.isPlaying && sprite.anims.currentAnim?.key === SNAIL_PUFF;
+                if (snailCue && this.anims.exists(SNAIL_PUFF)) {
+                    // Queue cues so quick dialogue advances cannot replace a puff that is already underway.
+                    this.snailSmokeCues.push(snailCue);
+                    this.snailPuffedThisLine = true;
+                    if (!puffing) this.startSnailPuff(sprite);
+                    continue;
+                }
+                // Let the exhale finish even when the player advances the text.
+                if (puffing) continue;
+            }
             const talk = npcAnimKey(def, 'talk');
             if (speakingNames.has(def.name) && this.anims.exists(talk)) this.playNpcLoop(sprite, talk);
             else if (sprite.anims.currentAnim?.key === talk) this.playNpcLoop(sprite, idle);
@@ -1437,7 +1490,7 @@ export class LevelScene extends Scene
     }
 
     /** Waits for the UI to finish a line/dialog; released early (resolved) when the scene stops. */
-    private talk (listen: (done: () => void) => () => void, start: () => void): Promise<void>
+    private talk (listen: ((done: () => void) => () => void) | null, start: (done: () => void) => void): Promise<void>
     {
         this.talking++;
         return new Promise(resolve => {
@@ -1449,8 +1502,8 @@ export class LevelScene extends Scene
                 resolve();
             };
             this.pendingTalk.add(release);
-            off = listen(release);
-            start();
+            if (listen) off = listen(release);
+            start(release);
         });
     }
 
@@ -1571,23 +1624,14 @@ export class LevelScene extends Scene
 
     private onHintRequest ()
     {
-        if (this.episode) {
-            if (!this.episodeAcceptsInput) return;
-            const key = this.hints?.nextHint();
-            if (key) void this.say('ksyusha', key);
-            return;
-        }
-        if (this.isBusy || !this.hints) return;
-        const key = this.hints.nextHint();
-        if (key) this.sayHint(key);
+        if (this.episode ? !this.episodeAcceptsInput : this.isBusy) return;
+        void this.sayNextHint();
     }
 
-    private sayHint (key: string)
+    private async sayNextHint (): Promise<void>
     {
-        const lvl = this.script?.levelId;
-        const keys = (lvl && getHintResolver(lvl)?.(key, this)) || [key];
-        const speaker = this.hintSpeaker();
-        void this.runScript(keys.map(k => ({ say: speaker, key: k })));
+        const key = this.hints?.nextHint();
+        if (key) await this.say(this.hintSpeaker(), key);
     }
 
     // --- walking internals --------------------------------------------------
@@ -1809,7 +1853,14 @@ export class LevelScene extends Scene
         const snail = this.sprites.get('snail');
         if (!snail?.visible || !this.anims.exists(SNAIL_PUFF)) return;
         const animation = snail.anims.currentAnim?.key;
-        if (animation === SNAIL_PUFF) return;
+        if (animation === SNAIL_PUFF) {
+            if (!this.snailHasExhaled && Number(snail.frame.name) >= SNAIL_EXHALE_FRAME) {
+                this.snailHasExhaled = true;
+                const texture = this.snailSmokeCues.shift();
+                if (texture) this.releaseSnailSmoke(snail, texture);
+            }
+            return;
+        }
         const duringLine = this.snailSpeaking && animation === SNAIL_TALK && !this.snailPuffedThisLine;
         if (!duringLine && (this.isBusy || animation !== SNAIL_IDLE)) {
             this.snailIdleElapsed = 0;
@@ -1819,8 +1870,30 @@ export class LevelScene extends Scene
         if (this.snailIdleElapsed >= (duringLine ? SNAIL_DIALOG_PUFF_MS : SNAIL_PUFF_DELAY_MS)) {
             this.snailIdleElapsed = 0;
             this.snailPuffedThisLine = duringLine;
-            showVisual(snail, SNAIL_PUFF);
+            this.startSnailPuff(snail);
         }
+    }
+
+    private startSnailPuff (snail: GameObjects.Sprite): void
+    {
+        this.snailHasExhaled = false;
+        snail.play(SNAIL_PUFF);
+    }
+
+    private releaseSnailSmoke (snail: GameObjects.Sprite, texture: string): void
+    {
+        if (!this.textures.exists(texture) || isPlaceholder(texture)) return;
+        const direction = snail.flipX ? -1 : 1;
+        const curl = this.add.image(snail.x + direction * snail.scaleX * 131, snail.y - snail.scaleY * 144, texture)
+            .setScale(0.13).setAlpha(0.3).setDepth(Math.max(snail.depth, this.ksyusha.depth) + 1).setName('snail-smoke');
+        this.tweens.add({
+            targets: curl, x: curl.x + direction * 13, y: curl.y - 112, scale: 0.53, alpha: 0.91,
+            duration: 640, ease: 'Sine.easeOut',
+            onComplete: () => this.tweens.add({
+                targets: curl, y: curl.y - 30, scale: 0.59, alpha: 0,
+                delay: 650, duration: 730, ease: 'Sine.easeIn', onComplete: () => curl.destroy(),
+            }),
+        });
     }
 
     private resetIdle ()
@@ -1859,13 +1932,14 @@ export class LevelScene extends Scene
         this.ksyushaShadow.setPosition(this.pos.x, this.pos.y).setDepth(k.depth - 0.5)
             .setDisplaySize(92 * k.scaleX, 26 * k.scaleY).setVisible(k.visible).setAlpha(opacity * k.alpha);
 
-        for (const [sprite, shadow] of this.npcShadows) {
+        for (const [sprite, { image: shadow, contact }] of this.npcShadows) {
             if (!sprite.active) {
                 shadow.destroy();
                 this.npcShadows.delete(sprite);
                 continue;
             }
-            shadow.setPosition(sprite.x, sprite.y).setDepth(sprite.depth - 0.5)
+            const { x, y } = contact ?? sprite;
+            shadow.setPosition(x, y).setDepth(sprite.depth - 0.5)
                 .setVisible(sprite.visible).setAlpha(opacity * sprite.alpha);
         }
 
@@ -2003,18 +2077,25 @@ export class LevelScene extends Scene
         const canOutline = this.episode ? this.episodeAcceptsInput : !this.isBusy;
         const all = this.time.now < this.highlightUntil && canOutline;
         const flash = this.tapFlash && this.time.now < this.tapFlash.until ? this.tapFlash.id : null;
+        const hoveringExit = this.cursorKind === 'exit' || this.cursorKind === 'exit-left';
         const next = new Set<GameObjects.Sprite>();
-        const paths: { points: Vec2[]; closed: boolean }[] = [];
+        const contours: Vec2[][] = [];
+        const hands: { point: Vec2; direction: 'left' | 'right' | 'down' }[] = [];
         const spitz = this.episode ? null : this.talkableSpitz();
         if (spitz && (all || (this.spitzHovered && !this.isBusy))) {
             if (!this.addSpriteOutline(spitz, next)) {
-                paths.push({ points: this.locationChevron({ x: spitz.x, y: spitz.getTopCenter().y - 12 }), closed: false });
+                hands.push({ point: { x: spitz.x, y: spitz.getTopCenter().y - 12 }, direction: 'down' });
             }
         }
         for (const h of this.map.hotspots) {
-            if (!all && h.id !== flash && (!canOutline || h.id !== this.hoverId)) continue;
+            if (!all && h.id !== flash && (!canOutline || hoveringExit || h.id !== this.hoverId)) continue;
             if (this.episode && !this.episode.supportsHotspot(h.id)) continue;
             if (!isHotspotActive(h, f => gameState.hasFlag(f))) continue;
+            const direction = this.exitDirection(h);
+            if (direction) {
+                hands.push({ point: this.map.points[`marker_${h.id}`] ?? centroid(h.shape), direction });
+                continue;
+            }
             let outlined = false;
             for (const name of OUTLINE_SPRITES[h.id] ?? [h.id]) {
                 if (this.addSpriteOutline(this.sprites.get(name), next)) outlined = true;
@@ -2023,22 +2104,31 @@ export class LevelScene extends Scene
             const contour = this.bgImage && !isPlaceholder(this.bgImage.texture.key)
                 && backgroundContour(this.bgImage.texture.key, h.id, this.map.widthPx);
             if (contour) {
-                paths.push({ points: contour, closed: true });
+                contours.push(contour);
             } else {
                 // Some hotspots are locations (an edge of the screen, for example).
-                const point = this.map.points[`marker_${h.id}`] ?? centroid(h.shape);
-                paths.push({ points: this.locationChevron(point), closed: false });
+                hands.push({ point: this.map.points[`marker_${h.id}`] ?? centroid(h.shape), direction: 'down' });
             }
         }
         for (const object of this.outlinedSprites) {
             if (!next.has(object) && object.active) object.renderFilters = false;
         }
         this.outlinedSprites = next;
-        if (paths.length === 0) return;
-        for (const [width, color] of [[9, 0x39263a], [4, 0xffe6a3]]) {
-            g.lineStyle(width, color, 0.95);
-            for (const { points, closed } of paths) {
-                tracePath(g, points, closed);
+        if (contours.length > 0) {
+            for (const [width, color] of [[9, 0x39263a], [4, 0xffe6a3]]) {
+                g.lineStyle(width, color, 0.95);
+                for (const contour of contours) {
+                    tracePath(g, contour, true);
+                    g.strokePath();
+                }
+            }
+        }
+        if (hands.length > 0) {
+            g.lineStyle(4, 0x39201a);
+            g.fillStyle(0xffe6a3);
+            for (const { point, direction } of hands) {
+                tracePath(g, pointingHand(point, direction), true);
+                g.fillPath();
                 g.strokePath();
             }
         }
@@ -2057,11 +2147,6 @@ export class LevelScene extends Scene
         sprite.renderFilters = true;
         outlines.add(sprite);
         return true;
-    }
-
-    private locationChevron ({ x, y }: Vec2): Vec2[]
-    {
-        return [{ x: x - 13, y: y - 10 }, { x, y }, { x: x + 13, y: y - 10 }];
     }
 
     private drawDebug ()
@@ -2120,6 +2205,21 @@ function centroid (poly: readonly Vec2[]): Vec2
 {
     const n = poly.length || 1;
     return { x: poly.reduce((a, p) => a + p.x, 0) / n, y: poly.reduce((a, p) => a + p.y, 0) / n };
+}
+
+// Downward-pointing hand silhouette, with the fingertip at the marker origin.
+const POINTING_HAND = [
+    [0, 0], [5, -2], [6, -6], [6, -29], [13, -23], [18, -23],
+    [21, -28], [20, -32], [10, -48], [10, -60], [-17, -60],
+    [-17, -48], [-23, -35], [-23, -27], [-19, -23], [-14, -24],
+    [-10, -22], [-5, -24], [-5, -5], [-4, -2],
+] as const;
+
+function pointingHand (tip: Vec2, direction: 'left' | 'right' | 'down'): Vec2[]
+{
+    const angle = direction === 'left' ? Math.PI / 3 : direction === 'right' ? -Math.PI / 3 : 0;
+    const sin = Math.sin(angle), cos = Math.cos(angle);
+    return POINTING_HAND.map(([x, y]) => ({ x: tip.x + x * cos - y * sin, y: tip.y + x * sin + y * cos }));
 }
 
 function ignoreInterrupt (e: unknown): void

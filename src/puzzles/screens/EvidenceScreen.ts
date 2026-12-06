@@ -27,7 +27,7 @@ export class EvidenceScreen extends OverlayScreen {
             const col = i % 3, row = Math.floor(i / 3);
             const b = s.add.text(-370 + col * 370, -240 + row * 78, t(`clue.${card}.title`), {
                 fontFamily: 'Georgia, serif', fontSize: '25px', color: '#3e2723', backgroundColor: '#f3e9d2', padding: { x: 18, y: 11 }, fixedWidth: 352, align: 'center',
-            }).setOrigin(0.5).setInteractive({ useHandCursor: true }).setName(`ask-card-${card}`);
+            }).setOrigin(0.5).setInteractive({ cursor: 'var(--cursor-action)' }).setName(`ask-card-${card}`);
             b.on('pointerdown', () => { void this.onCard(card); });
             container.add(b);
         });

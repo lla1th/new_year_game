@@ -1,5 +1,5 @@
 import type { LevelScript, Step } from '../script/types';
-import { COURIER, FINALE_SQUARE } from './finale';
+import { AUTO_COURIER, COURIER, FINALE_SQUARE } from './finale';
 
 const TO_TREE: Step = { goto: { level: 'SQUARE', screen: 'tree' } };
 const TO_SLEIGH: Step = { goto: { level: 'SQUARE', screen: 'sleigh' } };
@@ -25,6 +25,7 @@ const HANG_STAR: Step[] = [
     { walkTo: 'star_ladder_clear' },
     ...SVETA_STORY, { giveClue: 'CLUE_SVETA' }, { checkpoint: true },
 ];
+const HANG_STAR_FROM_SQUARE: Step[] = [TO_TREE, ...HANG_STAR];
 
 const INSPECT_STAR_HAIR: Step[] = [
     { ifFlag: 'EXPRESS_SOLVED',
@@ -35,6 +36,11 @@ const INSPECT_STAR_HAIR: Step[] = [
 
 /** Сова-бабушка спит: лай шпица будит её, «В лес идите и орите!» — ворота открыты (`docs/QUESTS.md` 5.6). */
 const GATE_SCENE: Step[] = [{ dialog: 'gate_owl_1' }, { anim: 'spitz_bark' }, { dialog: 'gate_owl_2' }, { setFlag: 'GATES_OPEN' }, { checkpoint: true }];
+const GATE_LOCKED: Step[] = [{
+    ifFlag: 'SQUARE_STAR_LIT',
+    then: [{ say: 'ksyusha', key: 'square.gate.need_deduction' }],
+    else: [{ say: 'ksyusha', key: 'square.gate.need_star' }],
+}];
 
 const FIRST_VISIT: Step[] = [
     { setFlag: 'SQUARE_REACHED' },
@@ -57,7 +63,11 @@ export const SQUARE: LevelScript = {
             // иначе первый приход (M1).
             onEnter: [{
                 ifFlag: 'MIDNIGHT',
-                then: [{ ifFlag: 'MIDNIGHT_SQUARE', then: [], else: FINALE_SQUARE }],
+                then: [{ ifFlag: 'GAME_COMPLETED', then: [], else: [{
+                    ifFlag: 'MIDNIGHT_SQUARE',
+                    then: [{ ifFlag: 'MIDNIGHT_SQUARE_INTRO_SEEN', then: AUTO_COURIER }],
+                    else: FINALE_SQUARE,
+                }] }],
                 else: [{ ifFlag: 'CAVE_DONE', then: [], else: [{ ifFlag: 'SQUARE_REACHED', then: [], else: FIRST_VISIT }] }],
             }],
             hotspots: [
@@ -74,15 +84,9 @@ export const SQUARE: LevelScript = {
                     },
                 },
                 { hotspot: 'snowman', onUse: [{ say: 'snowman', key: 'square.snowman.proud' }] },
-                {
-                    hotspot: 'pryanya_after_ride',
-                    onInspect: [{ say: 'ksyusha', key: 'square.pryanya_after_ride.inspect' }],
-                    onUse: [{ say: 'pryanya', key: 'square.pryanya_after_ride.talk' }],
-                },
                 // Света у ёлки, ворота и сани — на отдельных экранах подхода (ART_BIBLE T23, «Площадь как развилка»)
-                { hotspot: 'sveta', onUse: [TO_TREE], onInspect: [TO_TREE], onItem: { ITEM_STAR: [TO_TREE] } },
                 { hotspot: 'tree', when: 'MIDNIGHT', unless: 'GAME_COMPLETED', onUse: COURIER, onInspect: [{ say: 'ksyusha', key: 'square.tree.lit' }] },
-                { hotspot: 'tree', onUse: [TO_TREE], onInspect: [TO_TREE], onItem: { ITEM_STAR: [TO_TREE] } },
+                { hotspot: 'tree', onUse: [TO_TREE], onInspect: [TO_TREE], onItem: { ITEM_STAR: HANG_STAR_FROM_SQUARE } },
                 { hotspot: 'penguin', onUse: [{ openTalk: 'penguin' }] },
                 { hotspot: 'crow', onUse: [{ say: 'crow', key: 'square.crow.talk' }] },
                 { hotspot: 'to_home', onUse: [{ goto: { level: 'HOME', screen: 'street' } }] },
@@ -99,9 +103,19 @@ export const SQUARE: LevelScript = {
                 { hotspot: 'gate', onUse: [TO_GATE], onInspect: [TO_GATE] },
             ],
         },
-        // Под ёлкой: замёрзшая Света на стремянке (ART_BIBLE T23, «Под ёлкой»).
+        // Под ёлкой: Света замерла у левого края бортика (ART_BIBLE T23, «Под ёлкой»).
         tree: {
             map: 'assets/maps/square_tree.json',
+            onEnter: [{
+                ifFlag: 'FACTORY_SLEIGH_DEPARTED',
+                then: [{
+                    ifFlag: 'FACTORY_PRYANYA_RODE', then: [],
+                    else: [{
+                        ifFlag: 'MIDNIGHT', then: [],
+                        else: [{ cutscene: 'pryanya_sleigh_crash' }, { setFlag: 'FACTORY_PRYANYA_RODE' }, { checkpoint: true }],
+                    }],
+                }],
+            }],
             hotspots: [
                 {
                     hotspot: 'sveta', unless: 'SVETA_THAWED',
@@ -127,6 +141,17 @@ export const SQUARE: LevelScript = {
                     onUse: [{ say: 'ksyusha', key: 'square.tree.lit' }] },
                 { hotspot: 'tree', onInspect: [{ say: 'ksyusha', key: 'square.tree.inspect' }],
                     onUse: [{ say: 'ksyusha', key: 'square.tree.inspect' }], onItem: { ITEM_STAR: HANG_STAR } },
+                {
+                    hotspot: 'sleigh_wreck',
+                    onInspect: [{ say: 'ksyusha', key: 'square.sleigh_wreck.inspect' }],
+                    onUse: [{ say: 'ksyusha', key: 'square.sleigh_wreck.inspect' }],
+                },
+                {
+                    hotspot: 'pryanya_after_ride',
+                    onInspect: [{ say: 'ksyusha', key: 'square.pryanya_after_ride.inspect' }],
+                    onUse: [{ say: 'pryanya', key: 'square.pryanya_after_ride.talk' }],
+                },
+                { hotspot: 'to_fair', onUse: [{ goto: { level: 'FAIR' } }] },
                 { hotspot: 'to_square', onUse: [BACK] },
             ],
         },
@@ -136,7 +161,7 @@ export const SQUARE: LevelScript = {
             hotspots: [
                 { hotspot: 'gate', when: 'GATES_OPEN', onUse: [{ goto: { level: 'FOREST' } }] },
                 { hotspot: 'gate', when: 'DEDUCED', onUse: [{ ifFlag: 'SQUARE_STAR_LIT', then: GATE_SCENE, else: [{ say: 'ksyusha', key: 'square.gate.need_star' }] }] },
-                { hotspot: 'gate', onUse: [{ say: 'ksyusha', key: 'square.gate.locked' }], onInspect: [{ say: 'ksyusha', key: 'square.gate.inspect' }] },
+                { hotspot: 'gate', onUse: GATE_LOCKED, onInspect: [{ say: 'ksyusha', key: 'square.gate.inspect' }] },
                 {
                     hotspot: 'owl', when: 'GATES_OPEN',
                     onUse: [{ say: 'owl', key: 'square.owl.after' }],
@@ -144,7 +169,7 @@ export const SQUARE: LevelScript = {
                 },
                 // Как и створки: без озарения Сову не будим, иначе лес открывается в обход клетки и P-DEDUCE.
                 { hotspot: 'owl', when: 'DEDUCED', onUse: [{ ifFlag: 'SQUARE_STAR_LIT', then: GATE_SCENE, else: [{ say: 'ksyusha', key: 'square.gate.need_star' }] }] },
-                { hotspot: 'owl', onUse: [{ say: 'ksyusha', key: 'square.gate.locked' }], onInspect: [{ say: 'ksyusha', key: 'square.owl.inspect' }] },
+                { hotspot: 'owl', onUse: GATE_LOCKED, onInspect: [{ say: 'ksyusha', key: 'square.owl.inspect' }] },
                 { hotspot: 'to_square', onUse: [BACK] },
             ],
         },
@@ -157,7 +182,7 @@ export const SQUARE: LevelScript = {
                     ifFlag: 'FACTORY_PRYANYA_RODE', then: [],
                     else: [{
                         ifFlag: 'MIDNIGHT', then: [],
-                        else: [{ cutscene: 'pryanya_sleigh_ride' }, { setFlag: 'FACTORY_PRYANYA_RODE' }, { checkpoint: true }],
+                        else: [{ setFlag: 'FACTORY_SLEIGH_DEPARTED' }, { cutscene: 'pryanya_sleigh_ride' }, TO_TREE],
                     }],
                 }],
             }],

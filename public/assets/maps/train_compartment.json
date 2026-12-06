@@ -41,16 +41,6 @@
       "name": "depthScale",
       "value": "{\"stops\":[[850,0.96],[930,1.14],[1050,1.27]]}",
       "type": "string"
-    },
-    {
-      "name": "backgroundAlt",
-      "value": "close_compartment_thawed",
-      "type": "string"
-    },
-    {
-      "name": "backgroundAltIf",
-      "value": "EXPRESS_BRYUZGIN_THAWED",
-      "type": "string"
     }
   ],
   "layers": [
@@ -65,7 +55,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 12,
+          "id": 6,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -94,7 +84,7 @@
           ]
         },
         {
-          "id": 13,
+          "id": 7,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -151,8 +141,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 470,
-          "y": 340,
+          "x": 472,
+          "y": 651,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -161,16 +151,52 @@
               "y": 0
             },
             {
-              "x": 285,
-              "y": 0
-            },
-            {
-              "x": 285,
-              "y": 226
-            },
-            {
               "x": 0,
-              "y": 226
+              "y": -105
+            },
+            {
+              "x": 59,
+              "y": -105
+            },
+            {
+              "x": 76,
+              "y": -133
+            },
+            {
+              "x": 110,
+              "y": -133
+            },
+            {
+              "x": 137,
+              "y": -103
+            },
+            {
+              "x": 177,
+              "y": -103
+            },
+            {
+              "x": 181,
+              "y": -77
+            },
+            {
+              "x": 287,
+              "y": -77
+            },
+            {
+              "x": 306,
+              "y": -61
+            },
+            {
+              "x": 306,
+              "y": -10
+            },
+            {
+              "x": 280,
+              "y": 6
+            },
+            {
+              "x": 59,
+              "y": 6
             }
           ],
           "properties": [
@@ -198,159 +224,6 @@
         },
         {
           "id": 2,
-          "name": "saucer",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 625,
-          "y": 567,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 164,
-              "y": 0
-            },
-            {
-              "x": 164,
-              "y": 111
-            },
-            {
-              "x": 0,
-              "y": 111
-            }
-          ],
-          "properties": [
-            {
-              "name": "approachX",
-              "value": 697,
-              "type": "int"
-            },
-            {
-              "name": "approachY",
-              "value": 911,
-              "type": "int"
-            },
-            {
-              "name": "cursor",
-              "value": "eye",
-              "type": "string"
-            },
-            {
-              "name": "facing",
-              "value": "ur",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 3,
-          "name": "napkin",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 477,
-          "y": 574,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 112,
-              "y": 0
-            },
-            {
-              "x": 112,
-              "y": 108
-            },
-            {
-              "x": 0,
-              "y": 108
-            }
-          ],
-          "properties": [
-            {
-              "name": "approachX",
-              "value": 532,
-              "type": "int"
-            },
-            {
-              "name": "approachY",
-              "value": 911,
-              "type": "int"
-            },
-            {
-              "name": "cursor",
-              "value": "eye",
-              "type": "string"
-            },
-            {
-              "name": "facing",
-              "value": "ur",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 4,
-          "name": "dinner_ticket",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 798,
-          "y": 601,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 77,
-              "y": 0
-            },
-            {
-              "x": 77,
-              "y": 66
-            },
-            {
-              "x": 0,
-              "y": 66
-            }
-          ],
-          "properties": [
-            {
-              "name": "approachX",
-              "value": 812,
-              "type": "int"
-            },
-            {
-              "name": "approachY",
-              "value": 911,
-              "type": "int"
-            },
-            {
-              "name": "cursor",
-              "value": "eye",
-              "type": "string"
-            },
-            {
-              "name": "facing",
-              "value": "ul",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 5,
           "name": "pillow",
           "type": "",
           "rotation": 0,
@@ -401,7 +274,7 @@
           ]
         },
         {
-          "id": 6,
+          "id": 3,
           "name": "bryuzgin",
           "type": "",
           "rotation": 0,
@@ -457,160 +330,7 @@
           ]
         },
         {
-          "id": 7,
-          "name": "watch_case",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 1587,
-          "y": 561,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 113,
-              "y": 0
-            },
-            {
-              "x": 113,
-              "y": 111
-            },
-            {
-              "x": 0,
-              "y": 111
-            }
-          ],
-          "properties": [
-            {
-              "name": "approachX",
-              "value": 1640,
-              "type": "int"
-            },
-            {
-              "name": "approachY",
-              "value": 910,
-              "type": "int"
-            },
-            {
-              "name": "cursor",
-              "value": "eye",
-              "type": "string"
-            },
-            {
-              "name": "facing",
-              "value": "ul",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 8,
-          "name": "earplug_packet",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 1735,
-          "y": 624,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 95,
-              "y": 0
-            },
-            {
-              "x": 95,
-              "y": 92
-            },
-            {
-              "x": 0,
-              "y": 92
-            }
-          ],
-          "properties": [
-            {
-              "name": "approachX",
-              "value": 1760,
-              "type": "int"
-            },
-            {
-              "name": "approachY",
-              "value": 910,
-              "type": "int"
-            },
-            {
-              "name": "cursor",
-              "value": "eye",
-              "type": "string"
-            },
-            {
-              "name": "facing",
-              "value": "ur",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 9,
-          "name": "slippers",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 1086,
-          "y": 742,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 199,
-              "y": 0
-            },
-            {
-              "x": 199,
-              "y": 128
-            },
-            {
-              "x": 0,
-              "y": 128
-            }
-          ],
-          "properties": [
-            {
-              "name": "approachX",
-              "value": 1183,
-              "type": "int"
-            },
-            {
-              "name": "approachY",
-              "value": 935,
-              "type": "int"
-            },
-            {
-              "name": "cursor",
-              "value": "eye",
-              "type": "string"
-            },
-            {
-              "name": "facing",
-              "value": "ul",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 10,
+          "id": 4,
           "name": "stain",
           "type": "",
           "rotation": 0,
@@ -666,7 +386,7 @@
           ]
         },
         {
-          "id": 11,
+          "id": 5,
           "name": "to_corridor",
           "type": "",
           "rotation": 0,
@@ -729,7 +449,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 14,
+          "id": 8,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -741,7 +461,7 @@
           "height": 0
         },
         {
-          "id": 15,
+          "id": 9,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -753,7 +473,7 @@
           "height": 0
         },
         {
-          "id": 16,
+          "id": 10,
           "name": "discovery_guide",
           "type": "",
           "rotation": 0,
@@ -777,7 +497,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 17,
+          "id": 11,
           "name": "bryuzgin",
           "type": "",
           "rotation": 0,
@@ -809,154 +529,10 @@
               "type": "string"
             }
           ]
-        },
-        {
-          "id": 18,
-          "name": "napkin",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 532,
-          "y": 653,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 796,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "train_napkin",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 19,
-          "name": "saucer",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 758,
-          "y": 674,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 802,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "train_tea_order",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 20,
-          "name": "watch_case",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 1643,
-          "y": 650,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 860,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "train_watch_case",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 21,
-          "name": "earplug_packet",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 1782,
-          "y": 700,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 860,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "train_earplug_packet",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 22,
-          "name": "slippers",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 1181,
-          "y": 858,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 858,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "train_slippers",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 23,
-          "name": "dinner_ticket",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 830,
-          "y": 650,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 804,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "train_dinner_ticket",
-              "type": "string"
-            }
-          ]
         }
       ]
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 24
+  "nextobjectid": 12
 }

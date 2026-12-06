@@ -25,6 +25,8 @@ export class HintSystem {
         this.syncGoal();
         const g = this.currentGoal();
         if (!g) return null;
+        const contextualHint = g.contextualHint?.(this.hasFlag);
+        if (contextualHint) return contextualHint;
         const key = g.hintKeys[Math.min(this.step, 2)];
         this.step = Math.min(this.step + 1, 3);
         return key;

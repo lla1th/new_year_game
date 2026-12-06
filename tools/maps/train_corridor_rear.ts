@@ -18,24 +18,24 @@ import { rect, type HotspotDef, type MapSpec } from '../mapSpec.ts';
  */
 
 const door = (id: string, x: number): HotspotDef => ({
-    id, shape: rect(x - 100, 260, 200, 500), approach: { x, y: 900 }, facing: 'ul', cursor: 'exit',
+    id, shape: rect(x - 95, 320, 190, 460), approach: { x, y: 900 }, facing: 'ul', cursor: 'exit',
 });
 
 const spec: MapSpec = {
     ...front.spec,
     background: 'bg_train_corridor_rear',
+    blockers: [...(front.spec.blockers ?? []), rect(1690, 750, 210, 82)],
     hotspots: [
-        door('door_peacock', 528), door('door_plombir', 925), door('door_ledenchik', 1346),
-        { id: 'station_time', shape: rect(234, 386, 131, 109), approach: { x: 302, y: 898 }, facing: 'ul', cursor: 'eye' },
-        { ...front.spec.hotspots.find(h => h.id === 'to_platform')!, id: 'to_corridor' },
-        front.spec.hotspots.find(h => h.id === 'to_dining')!,
+        door('door_peacock', 530), door('door_plombir', 938), door('door_ledenchik', 1346),
+        { id: 'station_time', shape: rect(242, 427, 108, 72), approach: { x: 302, y: 898 }, facing: 'ul', cursor: 'eye' },
+        { id: 'to_dining', shape: rect(12, 234, 221, 544), approach: { x: 190, y: 880 }, facing: 'ul', cursor: 'exit' },
     ],
     points: {
         spawn: { x: 260, y: 930 }, spitz_spawn: { x: 185, y: 950 },
-        spawn_from_peacock: { x: 528, y: 900 }, spitz_from_peacock: { x: 468, y: 945 },
-        spawn_from_plombir: { x: 925, y: 900 }, spitz_from_plombir: { x: 865, y: 945 },
+        spawn_from_peacock: { x: 530, y: 900 }, spitz_from_peacock: { x: 470, y: 945 },
+        spawn_from_plombir: { x: 938, y: 900 }, spitz_from_plombir: { x: 878, y: 945 },
         spawn_from_ledenchik: { x: 1346, y: 900 }, spitz_from_ledenchik: { x: 1286, y: 945 },
-        ...Object.fromEntries(Object.entries(front.spec.points).filter(([id]) => id.endsWith('_from_dining'))),
+        spawn_from_dining: { x: 190, y: 880 }, spitz_from_dining: { x: 242, y: 935 },
     },
 };
 export default { file: 'train_corridor_rear', spec };

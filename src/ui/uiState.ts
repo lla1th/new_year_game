@@ -1,4 +1,5 @@
 import { reactive } from 'vue';
+import type { SceneCursor } from '../events';
 import { loadSettings, type Settings } from '../state/SaveService';
 
 export type Screen = 'loading' | 'error' | 'menu' | 'game';
@@ -9,7 +10,7 @@ export const uiState = reactive({
     dialogActive: false,      // a line or dialog is shown: inventory dimmed, hint button ignored
     paused: false,
     settings: loadSettings() as Settings,
-    cursor: 'default' as string,
+    cursor: 'default' as SceneCursor,
     checkpointVisible: false,
     puzzleOpen: false,
     talkId: null as string | null,   // открыто меню разговоров с этим персонажем

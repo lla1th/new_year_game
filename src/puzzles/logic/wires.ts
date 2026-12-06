@@ -35,11 +35,11 @@ export function createWires(level: WiresLevel): WiresState {
 /**
  * Проводит провод цвета `color` по клеткам. Путь начинается у конца своего цвета, идёт по соседним клеткам,
  * не повторяется, не заходит в чужие концы и чужие провода. Неверный путь не меняет состояние.
- * Новый путь цвета заменяет прежний.
+ * Новый путь цвета заменяет прежний после движения от клеммы.
  */
 export function drawPath(state: WiresState, color: WireColor, cells: Cell[]): WiresState {
     const pair = state.level.pairs.find(p => p.color === color);
-    if (!pair || cells.length === 0) return state;
+    if (!pair || cells.length < 2) return state;
     const n = state.level.size;
     const start = cells[0];
     if (!same(start, pair.a) && !same(start, pair.b)) return state;

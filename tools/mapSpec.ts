@@ -64,9 +64,9 @@ function polyObject(name: string, poly: Polygon, properties?: Prop[]) {
     ...(properties ? { properties } : {}),
   };
 }
-function pointObject(name: string, p: Vec2, properties?: Prop[]) {
+function pointObject(name: string, p: Vec2, properties?: Prop[], rotation = 0) {
   return {
-    id: nextId++, name, type: '', rotation: 0, visible: true, point: true,
+    id: nextId++, name, type: '', rotation, visible: true, point: true,
     x: p.x, y: p.y, width: 0, height: 0,
     ...(properties ? { properties } : {}),
   };
@@ -121,7 +121,7 @@ export function buildTiledMap(spec: MapSpec): Record<string, unknown> {
           ...(s.speaker ? [prop('speaker', s.speaker)] : []),
           ...(s.canTurn ? [prop('canTurn', true)] : []),
           ...(s.route?.length ? [prop('route', s.route.join(','))] : []),
-          ...(s.ambient ? [prop('ambient', s.ambient)] : [])]))),
+          ...(s.ambient ? [prop('ambient', s.ambient)] : [])], s.rotation))),
     ],
     nextlayerid: spec.closedBlockers ? 7 : 6, nextobjectid: nextId,
   };

@@ -46,51 +46,62 @@ import { rect, type MapSpec } from '../mapSpec.ts';
 /**
  * Экспресс: вагон-ресторан (`docs/WORLD_MAP.md` §3 (6c)). Панорама 2880×1080: `bg_train_dining_t23.png` + `fg_train_dining_t23.png`
  * (нижняя правая столешница на переднем плане, проход по ковру свободен).
- * Опоры (ART_BIBLE T23; в ячейке 384×384 центр = левый верх + 192): Фифа (669, 767), Пломбир (1407, 693) отражён,
- * Белопер (1759, 768), Леденчик (2332, 814) отражён к залу, Самоварова ходит по Y=936, доска улик (2692, 380),
- * дверь в коридор — порог (205, 753).
+ * Опоры: Фифа справа за первым столом, Пломбир и Белопер за вторым.
+ * Леденчик слева за третьим, в финале встаёт у своего места. Самоварова проходит у первого стола. Лёха стоит у доски.
  */
+const fifaSeat = { x: 900, y: 729 };
+const fifaSeatContact = { x: 928, y: 677 };
+
 const spec: MapSpec = {
   levelId: 'STATION', background: 'bg_train_dining', pixelArt: false, width: 2880, footsteps: 'floor', music: 'mus_mystery',
   depthScale: { stops: [[750, 0.76], [940, 0.96], [1060, 1.02]] },
-  walkable: [rect(120, 860, 2640, 200), rect(120, 740, 200, 150)],
+  walkable: [rect(120, 860, 2640, 200), rect(120, 740, 200, 150), rect(2220, 745, 210, 145)],
   // Столик переднего плана у доски улик.
   blockers: [[{ x: 2640, y: 952 }, { x: 2880, y: 905 }, { x: 2880, y: 1080 }, { x: 2530, y: 1080 }]],
   hotspots: [
+    { id: 'napkin', shape: rect(728, 570, 86, 74), approach: { x: 773, y: 911 }, facing: 'ur', cursor: 'eye' },
+    { id: 'dinner_ticket', shape: rect(1261, 586, 75, 52), approach: { x: 1301, y: 916 }, facing: 'ul', cursor: 'eye' },
     { id: 'to_corridor', shape: rect(60, 260, 260, 500), approach: { x: 220, y: 900 }, facing: 'ul', cursor: 'exit' },
+    { id: 'to_corridor_rear', shape: rect(2200, 310, 245, 444), approach: { x: 2320, y: 880 }, facing: 'ur', cursor: 'exit' },
     { id: 'lekha', shape: rect(2440, 575, 120, 335), approach: { x: 2628, y: 916 }, facing: 'ul', cursor: 'talk' },
     { id: 'board', shape: rect(2560, 240, 260, 280), approach: { x: 2692, y: 930 }, facing: 'ur', cursor: 'hand' },
-    { id: 'samovarova', shape: rect(320, 640, 220, 300), approach: { x: 254, y: 999 }, facing: 'ur', cursor: 'talk', hiddenIf: 'EXPRESS_BODY_MOVED' },
-    { id: 'fifa', shape: rect(570, 430, 210, 340), approach: { x: 844, y: 925 }, facing: 'ul', cursor: 'talk', hiddenIf: 'EXPRESS_BODY_MOVED' },
-    { id: 'plombir', shape: rect(1290, 330, 230, 370), approach: { x: 1210, y: 927 }, facing: 'ur', cursor: 'talk' },
-    { id: 'peacock', shape: rect(1660, 430, 200, 350), approach: { x: 1910, y: 926 }, facing: 'ul', cursor: 'talk' },
-    { id: 'ledenchik', shape: rect(2230, 480, 200, 340), approach: { x: 2190, y: 941 }, facing: 'ur', cursor: 'talk' },
+    { id: 'samovarova', shape: rect(475, 640, 220, 300), approach: { x: 450, y: 999 }, facing: 'ur', cursor: 'talk', hiddenIf: 'EXPRESS_BODY_MOVED' },
+    { id: 'fifa', shape: rect(849, 491, 165, 240), approach: { x: 958, y: 895 }, facing: 'ul', cursor: 'talk', hiddenIf: 'EXPRESS_BODY_MOVED' },
+    { id: 'plombir', shape: rect(1066, 468, 195, 234), approach: { x: 1120, y: 927 }, facing: 'ur', cursor: 'talk' },
+    { id: 'peacock', shape: rect(1373, 487, 188, 245), approach: { x: 1480, y: 926 }, facing: 'ul', cursor: 'talk' },
+    { id: 'ledenchik', shape: rect(1653, 518, 174, 312), approach: { x: 1690, y: 930 }, facing: 'ur', cursor: 'talk' },
     { id: 'samovarova_finale', shape: rect(1140, 625, 190, 308), approach: { x: 1058, y: 977 }, facing: 'ur', cursor: 'talk', enabledIf: 'EXPRESS_BODY_MOVED' },
-    { id: 'fifa_finale', shape: rect(1447, 641, 170, 265), approach: { x: 1718, y: 979 }, facing: 'ul', cursor: 'talk', enabledIf: 'EXPRESS_BODY_MOVED' },
+    { id: 'fifa_finale', shape: rect(837, 491, 206, 346), approach: { x: 958, y: 895 }, facing: 'ul', cursor: 'talk', enabledIf: 'EXPRESS_BODY_MOVED' },
     { id: 'bryuzgin_thawed', shape: rect(2005, 561, 172, 261), approach: { x: 1885, y: 962 }, facing: 'ur', cursor: 'talk', enabledIf: 'EXPRESS_BRYUZGIN_THAWED' },
   ],
   points: {
     spawn: { x: 235, y: 920 }, spitz_spawn: { x: 160, y: 935 }, gifts_lookout: { x: 1850, y: 1005 },
+    spawn_from_corridor_rear: { x: 2320, y: 880 }, spitz_from_corridor_rear: { x: 2275, y: 930 },
     award_lookout: { x: 2410, y: 969 },
-    samovarova_a: { x: 420, y: 936 }, samovarova_b: { x: 1232, y: 936 },
+    contact_fifa: fifaSeatContact, contact_fifa_finale: fifaSeatContact, contact_peacock: { x: 1456, y: 680 },
+    samovarova_a: { x: 580, y: 936 }, samovarova_b: { x: 1070, y: 936 },
   },
   sprites: [
+    { name: 'napkin', texture: 'train_napkin', pos: { x: 770, y: 642 }, scale: 0.75 },
+    { name: 'dinner_ticket', texture: 'train_dinner_ticket', pos: { x: 1298, y: 636 }, scale: 0.85 },
     // Лёха
     { name: 'lekha', ambient: 'ambient.lekha', texture: 'lekha_body', pos: { x: 2495, y: 882 } },
     // Самоварова (ходит по вагону)
-    { name: 'samovarova', anim: 'samovarova_pour', ambient: 'ambient.samovarova_pour', route: ['samovarova_a', 'samovarova_b'], texture: 'samovarova_body', pos: { x: 420, y: 936 }, hideIf: 'EXPRESS_BODY_MOVED' },
+    { name: 'samovarova', anim: 'samovarova_pour', ambient: 'ambient.samovarova_pour', route: ['samovarova_a', 'samovarova_b'], texture: 'samovarova_body', pos: { x: 580, y: 936 }, hideIf: 'EXPRESS_BODY_MOVED' },
     // Фифа
-    { name: 'fifa', anim: 'fifa_sit', ambient: 'ambient.fifa_sit', canTurn: true, texture: 'fifa_body', pos: { x: 669, y: 767 }, hideIf: 'EXPRESS_BODY_MOVED' },
+    { name: 'fifa', anim: 'fifa_sit', ambient: 'ambient.fifa_sit', texture: 'fifa_body', pos: fifaSeat, depthY: 708, flip: true, hideIf: 'EXPRESS_BODY_MOVED' },
     // Пломбир
-    { name: 'plombir', anim: 'plombir_fan', ambient: 'ambient.plombir_fan', texture: 'plombir_body', pos: { x: 1407, y: 693 }, flip: true },
+    { name: 'plombir', anim: 'plombir_fan', ambient: 'ambient.plombir_fan', texture: 'plombir_body', pos: { x: 1155, y: 700 }, depthY: 699 },
     // Белопер
-    { name: 'peacock', anim: 'beloper_tea', ambient: 'ambient.beloper_tea', texture: 'beloper_body', pos: { x: 1759, y: 768 } },
+    { name: 'peacock', anim: 'beloper_tea', ambient: 'ambient.beloper_tea', texture: 'beloper_body', pos: { x: 1415, y: 729 }, depthY: 709, scale: 0.9, flip: true },
     // Леденчик
-    { name: 'ledenchik', anim: 'ledenchik_sleep', ambient: 'ambient.ledenchik_sleep', texture: 'ledenchik_body', pos: { x: 2332, y: 814 }, flip: true },
+    { name: 'ledenchik', ambient: 'ambient.ledenchik_sleep', texture: 'ledenchik_seated', pos: { x: 1733, y: 757 }, depthY: 711, hideIf: 'EXPRESS_BODY_MOVED' },
+    { name: 'ledenchik_standing', anim: 'ledenchik_sleep', ambient: 'ambient.ledenchik_sleep', speaker: 'ledenchik', texture: 'ledenchik_body', pos: { x: 1770, y: 823 }, showIf: 'EXPRESS_BODY_MOVED' },
     // Самоварова, вариант для финала
     { name: 'samovarova_finale', anim: 'samovarova_pour', ambient: 'ambient.samovarova_guest', speaker: 'samovarova', texture: 'samovarova_body', pos: { x: 1235, y: 930 }, showIf: 'EXPRESS_BODY_MOVED' },
     // Фифа, вариант для финала
-    { name: 'fifa_finale', anim: 'fifa_sit', ambient: 'ambient.fifa_guest', speaker: 'fifa', texture: 'fifa_body', pos: { x: 1550, y: 895 }, showIf: 'EXPRESS_BODY_MOVED' },
+    { name: 'fifa_finale', anim: 'fifa_sit', ambient: 'ambient.fifa_guest', speaker: 'fifa', texture: 'fifa_body', pos: fifaSeat, depthY: 708, flip: true, showIf: 'EXPRESS_BODY_MOVED', hideIf: 'EXPRESS_FIFA_STOOD' },
+    { name: 'fifa_standing', ambient: 'ambient.fifa_guest', speaker: 'fifa', texture: 'fifa_stand', pos: { x: 961, y: 832 }, canTurn: true, showIf: 'EXPRESS_FIFA_STOOD' },
     // Брюзгин на носилках
     { name: 'bryuzgin_stretcher', texture: 'express_stretcher', pos: { x: 2050, y: 937 }, showIf: 'EXPRESS_BODY_MOVED', hideIf: 'EXPRESS_BRYUZGIN_THAWED' },
     // Брюзгин, которого несут

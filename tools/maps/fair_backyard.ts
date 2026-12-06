@@ -36,7 +36,7 @@ import { rect, type MapSpec } from '../mapSpec.ts';
 /**
  * Ярмарка: задворки (`docs/WORLD_MAP.md` §3 (4b)). Фон `bg_fair_backyard_t23.png` + `fg_fair_backyard_t23.png`.
  * Опоры (ART_BIBLE T23): генератор — низ (438, 704) при 79%; рубильник — центр пластины (618, 535) при 49%;
- * сундук (1020, 658), средний крючок (1020, 505); Ксюша идёт по Y≈895.
+ * сундук (1020, 658), правый крючок (1112, 511); Ксюша идёт по Y≈895.
  */
 const spec: MapSpec = {
   levelId: 'FAIR', background: 'bg_fair_backyard', pixelArt: false, footsteps: 'snow', music: 'mus_town',
@@ -51,7 +51,7 @@ const spec: MapSpec = {
     { id: 'generator', shape: rect(300, 490, 280, 240), approach: { x: 460, y: 890 }, facing: 'ul', cursor: 'gear', enabledIf: 'FAIR_SHED_DUG' },
     { id: 'lever', shape: rect(570, 470, 100, 130), approach: { x: 660, y: 890 }, facing: 'ul', cursor: 'eye', enabledIf: 'FAIR_SHED_DUG' },
     { id: 'chest', shape: rect(890, 540, 260, 190), approach: { x: 1020, y: 890 }, facing: 'ur', cursor: 'hand' },
-    { id: 'hook', shape: rect(970, 430, 100, 100), approach: { x: 1020, y: 890 }, facing: 'ur', cursor: 'hand' },
+    { id: 'hook', shape: rect(1101, 490, 31, 102), approach: { x: 1020, y: 890 }, facing: 'ur', cursor: 'hand' },
     { id: 'stage', shape: rect(1310, 260, 520, 480), approach: { x: 1560, y: 890 }, facing: 'ur', cursor: 'eye' },
     { id: 'to_entrance', shape: rect(1760, 700, 160, 320), approach: { x: 1700, y: 900 }, facing: 'ur', cursor: 'exit' },
   ],
@@ -62,8 +62,8 @@ const spec: MapSpec = {
     { name: 'shed_snowdrift', texture: 'prop_shed_snowdrift', pos: { x: 427, y: 788 }, hideIf: 'FAIR_SHED_DUG' },
     { name: 'shed_snow_left', texture: 'prop_shed_snowdrift', pos: { x: 253, y: 795 }, scale: 0.21, showIf: 'FAIR_SHED_DUG' },
     { name: 'shed_snow_right', texture: 'prop_shed_snowdrift', pos: { x: 623, y: 783 }, scale: 0.19, flip: true, showIf: 'FAIR_SHED_DUG' },
-    // Крюк на стене
-    { name: 'wall_hook', texture: 'ITEM_HOOK', pos: { x: 1020, y: 530 }, scale: 0.78, hideIf: 'FAIR_HOOK_TAKEN', hideIfItem: 'ITEM_HOOK' },
+    // Изгиб предмета цепляется за правый зубец настенного крючка.
+    { name: 'wall_hook', texture: 'ITEM_HOOK', pos: { x: 1144, y: 592 }, rotation: -41, scale: 0.78, hideIf: 'FAIR_HOOK_TAKEN', hideIfItem: 'ITEM_HOOK' },
     // Генератор
     { name: 'generator', texture: 'anim_generator', pos: { x: 438, y: 704 }, scale: 0.79, showIf: 'FAIR_SHED_DUG' },
     // пластина (618, 535) — центр; спрайт рубильника 80×134 при 49% стоит низом на 33 px ниже центра

@@ -5,6 +5,7 @@ import { SQUARE } from '../../src/game/levels/SQUARE';
 import { FOREST } from '../../src/game/levels/FOREST';
 import { HOME } from '../../src/game/levels/HOME';
 import { CAVE } from '../../src/game/levels/CAVE';
+import { loadGame } from '../../src/state/SaveService';
 
 const MAIN = ['CLUE_CAT_HAT', 'CLUE_FUR', 'CLUE_PAWS', 'CLUE_SVETA', 'CLUE_TWO_SPIRITS'] as const;
 
@@ -67,6 +68,7 @@ test('ворота: Сова без озарения не будится — л�
   const h = harness(SQUARE); h.state.setFlag('SQUARE_REACHED'); h.state.setFlag('SQUARE_STAR_LIT'); await h.enter('gate');
   await h.click('owl');
   expect(h.state.hasFlag('GATES_OPEN')).toBe(false);
+  expect(h.log).toContain('say:ksyusha:square.gate.need_deduction');
   expect(h.log).not.toContain('anim:spitz_bark');
   h.state.setFlag('DEDUCED');
   await h.click('owl');
@@ -85,6 +87,8 @@ test('пещера: Василиса оттаивает, отдаёт три д�
   expect(h.state.hasFlag('CAVE_DONE')).toBe(true);
   expect(h.state.parts.sort()).toEqual(['PART_GEAR', 'PART_HANDS', 'PART_SPRING']);
   expect(h.log).toContain('goto:CHAPEL:tower');
+  await h.inspect('sack');
+  expect(h.log).toContain('say:ksyusha:cave.sack.empty');
 });
 
 test('финал в башне: детали в механизм, полночь, затем праздник на площади один раз', async () => {
@@ -92,6 +96,8 @@ test('финал в башне: детали в механизм, полночь
   t.state.setFlag('CAVE_DONE');
   t.state.addPart('PART_SPRING'); t.state.addPart('PART_GEAR'); t.state.addPart('PART_HANDS');
   await t.enter('tower');
+  expect(t.state.hasFlag('MIDNIGHT')).toBe(false);
+  await t.click('mechanism');
   expect(t.log).toContain('dialog:finale_clock');
   expect(t.state.parts).toHaveLength(0);
   expect(t.state.hasFlag('MIDNIGHT')).toBe(true);
@@ -99,10 +105,13 @@ test('финал в башне: детали в механизм, полночь
   expect(t.log).toContain('goto:SQUARE:');
   expect(t.log).not.toContain('note:NOTE_M5');          // праздник — уже на площади
   await t.enter('tower');                                 // повторный вход в башню сцену не повторяет
+  await t.inspect('mechanism');
+  expect(t.log).toContain('say:ksyusha:tower.mechanism.running');
   expect(t.log.filter(l => l === 'dialog:finale_clock')).toHaveLength(1);
 
   const h = harness(SQUARE);
-  h.state.loadFrom(t.state.toSaveData());
+  const arrival = { ...t.state.toSaveData(), levelId: 'SQUARE', screenId: 'square' };
+  h.state.loadFrom(loadGame({ getItem: () => JSON.stringify(arrival) } as unknown as Storage)!);
   h.state.setFlag('SQUARE_REACHED');
   await h.enter();
   expect(h.state.hasFlag('MIDNIGHT_SQUARE')).toBe(true);
@@ -111,6 +120,34 @@ test('финал в башне: детали в механизм, полночь
   expect(h.log).toContain('goto:HOME:party');
   await h.enter();
   expect(h.log.filter(l => l === 'dialog:finale_midnight')).toHaveLength(1);
+});
+
+test('загрузка после М5 продолжает с коробки и Курьера', async () => {
+  const h = harness(SQUARE);
+  const saved = {
+    ...h.state.toSaveData(), levelId: 'SQUARE', screenId: 'square', notes: ['NOTE_M5'],
+    flags: { MIDNIGHT: true, MIDNIGHT_SQUARE_INTRO_SEEN: true },
+  };
+  h.state.loadFrom(loadGame({ getItem: () => JSON.stringify(saved) } as unknown as Storage)!);
+  await h.enter();
+  expect(h.log).not.toContain('dialog:finale_midnight');
+  expect(h.log).not.toContain('note:NOTE_M5');
+  expect(h.log).toContain('dialog:finale_box');
+  expect(h.log).toContain('puzzle:P-COURIER');
+});
+
+test('загрузка с открытым Курьером повторно открывает окно, но не диалоги праздника', async () => {
+  const h = harness(SQUARE, { puzzles: { 'P-COURIER': false } });
+  const saved = {
+    ...h.state.toSaveData(), levelId: 'SQUARE', screenId: 'square', notes: ['NOTE_M5'],
+    flags: { MIDNIGHT: true, MIDNIGHT_SQUARE_INTRO_SEEN: true, MIDNIGHT_SQUARE: true },
+  };
+  h.state.loadFrom(loadGame({ getItem: () => JSON.stringify(saved) } as unknown as Storage)!);
+  await h.enter();
+  expect(h.log).toEqual(['puzzle:P-COURIER', 'checkpoint']);
+  expect(h.state.hasFlag('MIDNIGHT_COURIER_CLOSED')).toBe(true);
+  await h.enter();
+  expect(h.log).toEqual(['puzzle:P-COURIER', 'checkpoint']);
 });
 
 test('пещера пройдена, а в башню не зашли: площадь праздник не начинает', async () => {

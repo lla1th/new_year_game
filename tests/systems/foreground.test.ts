@@ -12,7 +12,7 @@ describe('foreground depth', () => {
   test('the square lamp and bench use separate ground anchors', () => {
     const [lamp, bench] = foregroundParts('fg_square');
     expect(lamp.columns).toEqual([0, 1920]);
-    expect(bench.columns).toEqual([1920, 3840]);
+    expect(bench.columns).toEqual([1920, 4320]);
     expect(lamp.depth).not.toBe(bench.depth);
   });
 

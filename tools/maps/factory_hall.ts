@@ -44,7 +44,7 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  * Пряничная фабрика: цех (`docs/WORLD_MAP.md` §3 (5a)). Панорама 2880×1080: `bg_factory_hall_t23.png` + `fg_factory_hall_t23.png`
  * (передняя часть конвейера закрывает Мармеладыча в позе пряток).
  * Опоры (ART_BIBLE T23): Кондитер ходит от (742, 870) до (997, 853); Мармеладыч (1312, 728); Лёха (1611, 855) у бака;
- * Пряня (2292, 797) отражён влево; склад (165, 737), ворота к вокзалу (2696, 733), выход на площадь (1440, 1040).
+ * Пряня (2292, 797) отражён влево; склад (165, 737), выход из цеха — правые ворота (2696, 733).
  */
 const spec: MapSpec = {
   levelId: 'FACTORY', background: 'bg_factory_hall', pixelArt: false, width: 2880, footsteps: 'floor', music: 'mus_town',
@@ -61,7 +61,7 @@ const spec: MapSpec = {
     { id: 'vat', shape: rect(1600, 200, 420, 380), approach: { x: 1800, y: 900 }, facing: 'ur', cursor: 'hand' },
     { id: 'conveyor', shape: rect(1700, 610, 420, 140), approach: { x: 1900, y: 900 }, facing: 'ur', cursor: 'eye' },
     { id: 'to_storage', shape: rect(60, 520, 220, 280), approach: { x: 175, y: 786 }, facing: 'ul', cursor: 'exit' },
-    { id: 'to_square', shape: rect(1190, 1010, 500, 70), approach: { x: 1440, y: 1040 }, facing: 'dl', cursor: 'exit' },
+    { id: 'to_square', shape: rect(2556, 332, 300, 404), approach: { x: 2696, y: 780 }, facing: 'ur', cursor: 'exit' },
   ],
   points: { spawn: { x: 1440, y: 960 }, spitz_spawn: { x: 1360, y: 990 },
     spawn_from_storage: { x: 175, y: 822 }, spitz_from_storage: { x: 240, y: 878 }, konditer_oven: { x: 742, y: 870 }, konditer_desk: { x: 997, y: 853 } },

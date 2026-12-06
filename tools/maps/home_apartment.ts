@@ -49,7 +49,7 @@ const spec: MapSpec = {
     { id: 'tree', shape: rect(500, 470, 220, 410), approach: { x: 610, y: 950 }, facing: 'ur', cursor: 'eye' },
     { id: 'window', shape: rect(700, 330, 270, 330), approach: { x: 830, y: 950 }, facing: 'ur', cursor: 'eye' },
     { id: 'sofa', shape: rect(27, 640, 470, 300), approach: { x: 420, y: 960 }, facing: 'ul', cursor: 'hand' },
-    { id: 'table', shape: rect(1016, 645, 168, 83), approach: { x: 1030, y: 960 }, facing: 'ur', cursor: 'hand' },
+    { id: 'table', shape: rect(1080, 645, 104, 83), approach: { x: 1030, y: 960 }, facing: 'ur', cursor: 'hand' },
     { id: 'terrarium', shape: rect(1053, 483, 194, 90), approach: { x: 1150, y: 950 }, facing: 'ur', cursor: 'eye' },
     { id: 'fridge', shape: rect(1337, 513, 210, 354), approach: { x: 1450, y: 950 }, facing: 'ur', cursor: 'hand' },
     { id: 'door', shape: rect(1607, 433, 273, 434), approach: { x: 1770, y: 899 }, facing: 'ur', cursor: 'exit' },

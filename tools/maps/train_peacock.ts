@@ -7,4 +7,6 @@ import { rect } from '../mapSpec.ts';
 
 export default expressCabin('peacock', {
     id: 'music_stand', shape: rect(544, 483, 252, 205), approach: { x: 660, y: 911 }, facing: 'ul', cursor: 'hand',
-});
+}, [{ id: 'earplug_packet', shape: rect(1212, 627, 75, 79), approach: { x: 1240, y: 915 }, facing: 'ur', cursor: 'eye' }], [
+    { name: 'earplug_packet', texture: 'train_earplug_packet', pos: { x: 1249, y: 700 }, scale: 0.8 },
+]);

@@ -1,6 +1,7 @@
 import { describe, test, expect, vi } from 'vitest';
-import { animConfigs, asepriteAnimConfigs, createAnims, firstAnimated, showVisual, walkAnimChoices, type AnimConfig } from '../../src/game/assets/anims';
 import { parseManifest, dataPath, type AssetEntry } from '../../src/game/assets/manifest';
+import { animConfigs, asepriteAnimConfigs, createAnims, firstAnimated, playVisualOnce, showVisual, walkAnimChoices, type AnimConfig } from '../../src/game/assets/anims';
+import type { GameObjects } from 'phaser';
 
 const sheet = (anims: AssetEntry['anims']): AssetEntry =>
   ({ key: 'hero', path: 'img/hero.png', kind: 'spritesheet', frameWidth: 32, frameHeight: 32, levels: ['HOME'], anims });
@@ -69,6 +70,28 @@ describe('animation configs', () => {
 });
 
 describe('runtime', () => {
+  test('an interrupted action releases its scene and cannot reset a later pose', async () => {
+    const listeners = new Map<string, (...args: never[]) => void>();
+    const { s, log } = fakeSprite(['spitz_bark_once', 'spitz_idle_wag', 'spitz_trot']);
+    const sprite = Object.assign(s, {
+      active: true,
+      on: (event: string, callback: (...args: never[]) => void) => listeners.set(event, callback),
+      once: (event: string, callback: (...args: never[]) => void) => listeners.set(event, callback),
+      off: (event: string) => listeners.delete(event),
+    });
+
+    let finished = false;
+    void playVisualOnce(sprite as unknown as GameObjects.Sprite, 'spitz_bark_once', 'spitz_idle_wag')
+      .then(() => { finished = true; });
+    (listeners.get('animationstop') as ((anim: { key: string }) => void) | undefined)?.({ key: 'spitz_bark_once' });
+    showVisual(sprite, 'spitz_trot');
+    await Promise.resolve();
+
+    expect(finished).toBe(true);
+    expect(listeners.size).toBe(0);
+    expect(log.at(-1)).toBe('play spitz_trot true');
+  });
+
   test('createAnims drops frames the texture does not have and skips empty animations', () => {
     const made = new Map<string, AnimConfig>();
     const scene = { anims: { exists: (k: string) => made.has(k), create: (c: AnimConfig) => made.set(c.key, c) },

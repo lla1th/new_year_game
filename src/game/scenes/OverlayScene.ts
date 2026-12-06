@@ -98,7 +98,8 @@ export class OverlayScene extends Scene {
 
     create() {
         const { screen, services } = this.data_;
-        const dim = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.65).setOrigin(0, 0).setInteractive();
+        const dim = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.65)
+            .setOrigin(0, 0).setInteractive({ cursor: 'var(--cursor-action)' });
         dim.on('pointerdown', () => this.finish(false));   // click on the dimmed background closes
 
         const cx = GAME_WIDTH / 2;
@@ -112,7 +113,7 @@ export class OverlayScene extends Scene {
         // Keep the close button below the HUD in landscape, including on phones.
         const close = this.add.text(cx + PANEL_W / 2 - 20, cy - PANEL_H / 2 + 60, '✕', {
             fontFamily: 'sans-serif', fontSize: '56px', color: '#ffffff', backgroundColor: '#3a2d5a', padding: { x: 22, y: 12 }, ...screen.closeStyle,
-        }).setOrigin(1, 0).setInteractive({ useHandCursor: true });
+        }).setOrigin(1, 0).setInteractive({ cursor: 'var(--cursor-action)' });
         close.on('pointerdown', () => this.finish(false));
         close.setName('overlay-close').setDepth(1);
 
@@ -121,7 +122,11 @@ export class OverlayScene extends Scene {
         const offItem = bus.on('item:drop', ({ itemId, x, y }) => screen.dropItem?.(itemId, { x, y }));
         const offPart = bus.on('part:drop', ({ partId, x, y }) => screen.dropPart?.(partId, { x, y }));
         this.offDrop = () => { offItem(); offPart(); };
-        this.events.once('shutdown', () => { this.offDrop?.(); this.offDrop = null; });
+        this.events.once('shutdown', () => {
+            this.input.resetCursor();
+            this.offDrop?.();
+            this.offDrop = null;
+        });
     }
 
     private finish(solved: boolean) {

@@ -1,6 +1,12 @@
 import { test, expect } from 'vitest';
 import { WIRES_LEVEL, countSolutions, createWires, drawPath, emptyCells, isSolved, solveWires, type Cell, type WireColor } from '../../src/puzzles/logic/wires';
 
+test('короткое нажатие на клемму сохраняет уже проведённый провод', () => {
+  const path = solution().red;
+  const connected = drawPath(createWires(WIRES_LEVEL), 'red', path);
+  expect(drawPath(connected, 'red', [path[0]])).toBe(connected);
+});
+
 const c = (r: number, k: number): Cell => ({ r, c: k });
 const solution = () => solveWires(WIRES_LEVEL)!;
 const solved = () => {
