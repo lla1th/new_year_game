@@ -1,0 +1,248 @@
+import { bus } from '../../events';
+import { gameState } from '../../state/gameState';
+import { CAGE_START, cageAct, type CageAction, type CageLine } from '../../puzzles/logic/cage';
+import { playVisualOnce } from '../assets/anims';
+import { depthScaleAt } from '../systems/depthScale';
+import { hitTestHotspots } from '../systems/hotspots';
+import type { HotspotDef } from '../map/parseTiledMap';
+import type { Vec2 } from '../nav/geometry';
+import type { LevelScene } from './LevelScene';
+
+const ACTIONS: Readonly<Partial<Record<string, CageAction>>> = {
+    cage_latch: 'sniff',
+    box_step: 'moveBox',
+    box_climb: 'climb',
+    twins: 'bark',
+    stopper: 'pull',
+};
+
+const SPEAKERS: Partial<Record<CageLine, 'spitz' | 'tik'>> = {
+    'chapel.cage.too_high': 'spitz',
+    'chapel.cage.pull_floor': 'spitz',
+    'chapel.cage.bark_floor': 'tik',
+    'chapel.cage.pull_denied': 'tik',
+};
+
+/** У шпица те же подходы, клики и ходьба, что у Ксюши. Меняются доступные действия. */
+export class SpitzEpisode {
+    private state = CAGE_START;
+    private busy = false;
+    private done: ((solved: boolean) => void) | null = null;
+    private offSkip?: () => void;
+
+    constructor (private readonly scene: LevelScene) {}
+
+    get isInputBusy (): boolean { return this.busy || !this.done; }
+    private get active (): boolean { return this.done !== null; }
+
+    async run (): Promise<boolean>
+    {
+        const completion = new Promise<boolean>(resolve => { this.done = resolve; });
+        this.scene.setKsyushaHidden(true);
+        this.scene.showSpitz(this.scene.map.points.spitz_spawn);
+        this.busy = true;
+        try {
+            if (!gameState.hasFlag('CHAPEL_CAGE_INTRO_SEEN')) {
+                await Promise.all(['cage_back', 'ksyusha_caged', 'cage_front', 'tik_cage', 'tak_cage', 'stopper'].map(async name => {
+                    const sprite = this.scene.getSprite(name);
+                    if (!sprite) return;
+                    const rest = { x: sprite.x, y: sprite.y };
+                    sprite.y -= 32;
+                    await this.tween(sprite, rest, 260);
+                }));
+                if (!this.active) return completion;
+                this.scene.playSfx('sfx_crate_hit', 0.6);
+                await this.scene.dialog('chapel_cage_trap');
+                if (!this.active) return completion;
+                gameState.setFlag('CHAPEL_CAGE_INTRO_SEEN');
+                this.scene.checkpoint();
+            }
+        } finally {
+            this.busy = false;
+        }
+        this.offSkip = bus.on('spitz:skip', () => {
+            if (!this.isInputBusy) this.finish();
+        });
+        bus.emit('spitz:mode', { on: true, canReset: false });
+        return completion;
+    }
+
+    supportsHotspot (id: string): boolean
+    {
+        switch (id) {
+            case 'box_step': return !this.state.boxMoved;
+            case 'box_climb': return this.state.boxMoved;
+            case 'twins': return !this.state.twinsGone;
+            default: return id === 'cage_latch' || id === 'stopper';
+        }
+    }
+
+    hotspotAt (point: Vec2): HotspotDef | null
+    {
+        const hotspots = this.scene.map.hotspots.filter(h => this.supportsHotspot(h.id));
+        return hitTestHotspots(hotspots, point, flag => gameState.hasFlag(flag));
+    }
+
+    async onClick (point: Vec2): Promise<void>
+    {
+        if (this.isInputBusy) return;
+        const hotspot = this.hotspotAt(point);
+        const action = hotspot && ACTIONS[hotspot.id];
+        if (hotspot && action) {
+            await this.act(action, hotspot.approach);
+            return;
+        }
+        if (this.state.onTop) await this.act('descend', this.scene.map.points.cage_box_foot);
+        if (this.done) await this.scene.walkSpitzTo(point);
+    }
+
+    async onInspect (point: Vec2): Promise<void>
+    {
+        if (this.isInputBusy) return;
+        const hotspot = this.hotspotAt(point);
+        if (!hotspot) return;
+        if (hotspot.id === 'cage_latch') {
+            await this.act('sniff', hotspot.approach);
+            return;
+        }
+        this.busy = true;
+        try {
+            if (!this.state.onTop) await this.scene.walkSpitzTo(hotspot.approach);
+            if (this.active) await this.scene.say('ksyusha', `chapel.${hotspot.id}.inspect`);
+        } finally {
+            this.busy = false;
+        }
+    }
+
+    private async act (action: CageAction, approach: Vec2): Promise<void>
+    {
+        this.busy = true;
+        try {
+            const before = this.state;
+            if (!before.onTop) await this.scene.walkSpitzTo(approach);
+            if (!this.active) return;
+            const result = cageAct(before, action);
+            await this.animate(before, result.state, action, result.line);
+            if (!this.active) return;
+            this.state = result.state;
+            if (result.line && result.line !== 'chapel.cage.tictac_flee') {
+                await this.scene.say(SPEAKERS[result.line] ?? 'ksyusha', result.line);
+            }
+            if (this.active && this.state.free) this.finish();
+        } finally {
+            this.busy = false;
+        }
+    }
+
+    private tween (target: object, props: Vec2 | (Vec2 & { alpha: number }), duration: number): Promise<void>
+    {
+        return new Promise(resolve => this.scene.tweens.add({
+            targets: target,
+            ...props,
+            duration,
+            ease: 'Sine.easeInOut',
+            onComplete: () => resolve(),
+            onStop: () => resolve(),
+        }));
+    }
+
+    private async animate (before: typeof CAGE_START, after: typeof CAGE_START, action: CageAction, line?: CageLine): Promise<void>
+    {
+        const scene = this.scene;
+        const spitz = scene.spitz;
+        if (!spitz) return;
+        const points = scene.map.points;
+        switch (action) {
+            case 'sniff':
+                await scene.playSpitzAction(spitz, 'sniff');
+                break;
+            case 'moveBox': {
+                const box = scene.getSprite('box_l');
+                if (!after.boxMoved || before.boxMoved || !box) break;
+                const start = { x: box.x, y: box.y };
+                const to = points.cage_box_target;
+                spitz.setFlipX(true);
+                scene.playSfx('sfx_crate_hit');
+                await Promise.all([
+                    playVisualOnce(spitz, 'spitz_push_once', 'spitz_idle_wag'),
+                    this.tween(box, to, 480),
+                    this.tween(spitz, { x: spitz.x + to.x - start.x, y: spitz.y + to.y - start.y }, 480),
+                ]);
+                if (this.active) {
+                    box.setDepth(to.y);
+                    spitz.setDepth(spitz.y).setScale(depthScaleAt(scene.map.depthScale, spitz));
+                }
+                break;
+            }
+            case 'climb':
+            case 'descend': {
+                if (before.onTop === after.onTop) break;
+                const destination = points[after.onTop ? 'cage_box_top' : 'cage_box_foot'];
+                spitz.setFlipX(after.onTop);
+                if (after.onTop) spitz.setDepth(points.cage_box_foot.y + 1);
+                await Promise.all([
+                    playVisualOnce(spitz, 'spitz_climb_once', 'spitz_idle_wag'),
+                    this.tween(spitz, destination, 460),
+                ]);
+                if (!after.onTop && this.active) spitz.setDepth(destination.y);
+                break;
+            }
+            case 'bark': {
+                scene.playSfx('sfx_spitz_bark');
+                await scene.playSpitzAction(spitz, 'bark');
+                if (!after.twinsGone || before.twinsGone || !this.active) break;
+                if (line) await scene.say('tak', line);
+                if (!this.active) break;
+                const run = points.cage_twins_run;
+                await Promise.all(['tik', 'tak'].map(async name => {
+                    const twin = scene.getSprite(`${name}_cage`);
+                    if (!twin) return;
+                    await playVisualOnce(twin, `${name}_panic_once`, `${name}_shelf_idle_loop`);
+                    if (!this.active) return;
+                    await this.tween(twin, { x: run.x, y: run.y, alpha: 0 }, 390);
+                    if (this.active) twin.setVisible(false);
+                }));
+                break;
+            }
+            case 'pull': {
+                const stopper = scene.getSprite('stopper');
+                if (!after.free || !stopper) break;
+                spitz.setFlipX(true);
+                await Promise.all([
+                    playVisualOnce(spitz, 'spitz_pull_once', 'spitz_idle_wag'),
+                    this.tween(stopper, { x: stopper.x + 98, y: stopper.y + 177, alpha: 0 }, 470),
+                ]);
+                break;
+            }
+        }
+    }
+
+    private finish (): void
+    {
+        const scene = this.scene;
+        scene.getSprite('ksyusha_caged')?.setVisible(false);
+        scene.getSprite('cage_front')?.setVisible(false);
+        scene.getSprite('cage_back')?.setVisible(false);
+        scene.getSprite('stopper')?.setVisible(false);
+        scene.getSprite('tik_cage')?.setVisible(false);
+        scene.getSprite('tak_cage')?.setVisible(false);
+        scene.getSprite('box_l')?.setVisible(false);
+        scene.placeKsyusha(scene.map.points.cage_exit);
+        scene.setKsyushaHidden(false);
+        scene.showSpitz(scene.map.points.cage_box_foot);
+        this.cleanup(true);
+    }
+
+    abort (): void { this.cleanup(false); }
+
+    private cleanup (solved: boolean): void
+    {
+        this.scene.stopSpitzWalk();
+        this.offSkip?.();
+        this.offSkip = undefined;
+        const done = this.done;
+        this.done = null;
+        bus.emit('spitz:mode', { on: false, canReset: false });
+        done?.(solved);
+    }
+}

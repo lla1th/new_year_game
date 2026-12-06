@@ -1,0 +1,52 @@
+{
+ "spitz": {
+  "speaker": "spitz",
+  "topics": [
+   {
+    "id": "next",
+    "menuKey": "talk.spitz.next.menu",
+    "hint": true
+   }
+  ]
+ },
+ "penguin": {
+  "speaker": "penguin",
+  "topics": [
+   {
+    "id": "spirit",
+    "menuKey": "talk.penguin.spirit.menu",
+    "dialog": "talk_penguin_spirit"
+   }
+  ]
+ },
+ "nika": {
+  "speaker": "nika",
+  "topics": [
+   {
+    "id": "worry",
+    "menuKey": "talk.nika.worry.menu",
+    "dialog": "talk_nika_worry"
+   },
+   {
+    "id": "next",
+    "menuKey": "talk.spitz.next.menu",
+    "hint": true
+   }
+  ]
+ },
+ "lekha": {
+  "speaker": "lekha",
+  "topics": [
+   {
+    "id": "spirit",
+    "menuKey": "talk.lekha.spirit.menu",
+    "dialog": "talk_lekha_spirit"
+   },
+   {
+    "id": "next",
+    "menuKey": "talk.spitz.next.menu",
+    "hint": true
+   }
+  ]
+ }
+}

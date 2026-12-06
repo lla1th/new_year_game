@@ -1,0 +1,1148 @@
+{
+  "compressionlevel": -1,
+  "height": 135,
+  "width": 360,
+  "tilewidth": 8,
+  "tileheight": 8,
+  "infinite": false,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.11.2",
+  "tilesets": [],
+  "properties": [
+    {
+      "name": "background",
+      "value": "bg_factory_hall",
+      "type": "string"
+    },
+    {
+      "name": "footsteps",
+      "value": "floor",
+      "type": "string"
+    },
+    {
+      "name": "levelId",
+      "value": "FACTORY",
+      "type": "string"
+    },
+    {
+      "name": "music",
+      "value": "mus_town",
+      "type": "string"
+    },
+    {
+      "name": "pixelArt",
+      "value": false,
+      "type": "bool"
+    },
+    {
+      "name": "depthScale",
+      "value": "{\"stops\":[[735,0.76],[950,0.96],[1060,1.02]]}",
+      "type": "string"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "walkable",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 12,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 100,
+          "y": 800,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 2680,
+              "y": 0
+            },
+            {
+              "x": 2680,
+              "y": 260
+            },
+            {
+              "x": 0,
+              "y": 260
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 100,
+          "y": 725,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 140,
+              "y": 0
+            },
+            {
+              "x": 140,
+              "y": 110
+            },
+            {
+              "x": 0,
+              "y": 110
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 2610,
+          "y": 725,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 170,
+              "y": 0
+            },
+            {
+              "x": 170,
+              "y": 110
+            },
+            {
+              "x": 0,
+              "y": 110
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "blockers",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": []
+    },
+    {
+      "id": 3,
+      "name": "hotspots",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 1,
+          "name": "marmeladych",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1210,
+          "y": 480,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 220,
+              "y": 0
+            },
+            {
+              "x": 220,
+              "y": 270
+            },
+            {
+              "x": 0,
+              "y": 270
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1490,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 877,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "FACTORY_MARM_COCOA",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "marmeladych_chew",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1109,
+          "y": 450,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 158,
+              "y": 0
+            },
+            {
+              "x": 158,
+              "y": 287
+            },
+            {
+              "x": 0,
+              "y": 287
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1060,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 894,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "FACTORY_MARM_COCOA",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "konditer",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 700,
+          "y": 560,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 210,
+              "y": 0
+            },
+            {
+              "x": 210,
+              "y": 320
+            },
+            {
+              "x": 0,
+              "y": 320
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 902,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 940,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "FACTORY_RECONCILED",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "konditer_calm",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 914,
+          "y": 530,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 168,
+              "y": 0
+            },
+            {
+              "x": 168,
+              "y": 327
+            },
+            {
+              "x": 0,
+              "y": 327
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 823,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 928,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "FACTORY_RECONCILED",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "pryanya",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 2190,
+          "y": 520,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 190,
+              "y": 0
+            },
+            {
+              "x": 190,
+              "y": 290
+            },
+            {
+              "x": 0,
+              "y": 290
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 2080,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 901,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "FACTORY_RECONCILED",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "pryanya_ready",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 2230,
+          "y": 510,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 170,
+              "y": 0
+            },
+            {
+              "x": 170,
+              "y": 303
+            },
+            {
+              "x": 0,
+              "y": 303
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 2112,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 897,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "FACTORY_RECONCILED",
+              "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "FACTORY_PRYANYA_RODE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "ovens",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 420,
+          "y": 300,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 480,
+              "y": 0
+            },
+            {
+              "x": 480,
+              "y": 380
+            },
+            {
+              "x": 0,
+              "y": 380
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 740,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 900,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "vat",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1600,
+          "y": 200,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 420,
+              "y": 0
+            },
+            {
+              "x": 420,
+              "y": 380
+            },
+            {
+              "x": 0,
+              "y": 380
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1800,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 900,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "hand",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "conveyor",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1700,
+          "y": 610,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 420,
+              "y": 0
+            },
+            {
+              "x": 420,
+              "y": 140
+            },
+            {
+              "x": 0,
+              "y": 140
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1900,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 900,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "to_storage",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 60,
+          "y": 520,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 220,
+              "y": 0
+            },
+            {
+              "x": 220,
+              "y": 280
+            },
+            {
+              "x": 0,
+              "y": 280
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 175,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 786,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "exit",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "to_square",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 2556,
+          "y": 332,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 300,
+              "y": 0
+            },
+            {
+              "x": 300,
+              "y": 404
+            },
+            {
+              "x": 0,
+              "y": 404
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 2696,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 780,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "exit",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "points",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 15,
+          "name": "spawn",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1440,
+          "y": 960,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 16,
+          "name": "spitz_spawn",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1360,
+          "y": 990,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 17,
+          "name": "spawn_from_storage",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 175,
+          "y": 822,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 18,
+          "name": "spitz_from_storage",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 240,
+          "y": 878,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 19,
+          "name": "konditer_oven",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 742,
+          "y": 870,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 20,
+          "name": "konditer_desk",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 997,
+          "y": 853,
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "sprites",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 21,
+          "name": "marmeladych",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1312,
+          "y": 728,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 728,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "marmeladych_body",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "FACTORY_MARM_COCOA",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "marmeladych_hide",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.marmeladych_hide",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "name": "marmeladych_chew",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1188,
+          "y": 720,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 747,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "marmeladych_body",
+              "type": "string"
+            },
+            {
+              "name": "showIf",
+              "value": "FACTORY_MARM_COCOA",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "marmeladych_chew",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "marmeladych",
+              "type": "string"
+            },
+            {
+              "name": "canTurn",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.marmeladych_chew",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 23,
+          "name": "konditer",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 742,
+          "y": 870,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 870,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "konditer_body",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "FACTORY_RECONCILED",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "konditer_papers",
+              "type": "string"
+            },
+            {
+              "name": "route",
+              "value": "konditer_oven,konditer_desk",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.konditer_papers",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "name": "konditer_calm",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 997,
+          "y": 853,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 853,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "konditer_body",
+              "type": "string"
+            },
+            {
+              "name": "showIf",
+              "value": "FACTORY_RECONCILED",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "konditer_calm",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "konditer",
+              "type": "string"
+            },
+            {
+              "name": "canTurn",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.konditer_calm",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "name": "pryanya",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 2292,
+          "y": 797,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 797,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "pryanya_body_strike",
+              "type": "string"
+            },
+            {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "hideIf",
+              "value": "FACTORY_RECONCILED",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "pryanya_strike",
+              "type": "string"
+            },
+            {
+              "name": "canTurn",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.pryanya_strike",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "name": "pryanya_ready",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 2310,
+          "y": 800,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 800,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "pryanya_ready_idle",
+              "type": "string"
+            },
+            {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "showIf",
+              "value": "FACTORY_RECONCILED",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "FACTORY_PRYANYA_RODE",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "pryanya_ready",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "pryanya",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.pryanya_ready",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "nextlayerid": 6,
+  "nextobjectid": 27
+}

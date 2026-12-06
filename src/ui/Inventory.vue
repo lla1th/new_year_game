@@ -1,0 +1,159 @@
+<script setup lang="ts">
+import { computed, onUnmounted, reactive } from 'vue';
+import { bus } from '../events';
+import { getGameData } from '../game/data/gameData';
+import { INVENTORY_SIZE, type ItemId } from '../game/data/types';
+import { gameState } from '../state/gameState';
+import { clientToGame } from './coords';
+import { canvasRect } from './stage';
+import { uiState } from './uiState';
+import Placeholder from './Placeholder.vue';
+import { LONG_PRESS_MS, classifyPress } from './input/press';
+
+const emit = defineEmits<{ inspect: [itemId: ItemId] }>();
+
+const TOUCH_LIFT = 60;   // game px the dragged icon is lifted above a finger
+
+const data = getGameData()!;
+const slots = computed(() => {
+    const items = [...new Set(gameState.inventory)];
+    return Array.from({ length: INVENTORY_SIZE }, (_, i) => items[i] ?? null);
+});
+const bulbCount = computed(() => gameState.itemCount('ITEM_BULB'));
+const disabled = computed(() => uiState.dialogActive || uiState.paused);
+const icon = (id: ItemId) => `${import.meta.env.BASE_URL}assets/${data.items[id]?.icon ?? ''}`;
+
+const drag = reactive({
+    itemId: null as ItemId | null,
+    slot: -1,
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
+    dragging: false,
+    touch: false,
+    gx: 0,
+    gy: 0,
+});
+let pressTimer: ReturnType<typeof setTimeout> | null = null;
+
+function clearPress () {
+    if (pressTimer) clearTimeout(pressTimer);
+    pressTimer = null;
+}
+
+function toGame (e: PointerEvent) {
+    const r = canvasRect();
+    return r ? clientToGame(e.clientX, e.clientY, r) : { x: 0, y: 0 };
+}
+
+function onDown (e: PointerEvent, i: number) {
+    const id = slots.value[i];
+    if (!id || disabled.value || e.button === 2) return;
+    e.preventDefault();
+    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    Object.assign(drag, { itemId: id, slot: i, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, dragging: false, touch: e.pointerType === 'touch' });
+    const g = toGame(e);
+    drag.gx = g.x;
+    drag.gy = g.y;
+    clearPress();
+    pressTimer = setTimeout(() => {
+        pressTimer = null;
+        if (drag.itemId && !drag.dragging) {
+            const it = drag.itemId;
+            reset();
+            emit('inspect', it);
+        }
+    }, LONG_PRESS_MS);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
+}
+
+function onMove (e: PointerEvent) {
+    if (e.pointerId !== drag.pointerId || !drag.itemId) return;
+    if (!drag.dragging && classifyPress(0, Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY)) === 'drag') {
+        drag.dragging = true;
+        bus.emit('item:dragging', { on: true });
+        clearPress();
+    }
+    const g = toGame(e);
+    drag.gx = g.x;
+    drag.gy = g.y;
+}
+
+function onUp (e: PointerEvent) {
+    if (e.pointerId !== drag.pointerId) return;
+    const id = drag.itemId;
+    const wasDragging = drag.dragging;
+    const lift = drag.touch ? TOUCH_LIFT : 0;
+    const from = drag.slot;
+    reset();
+    if (!id || !wasDragging) return;
+    // Over another slot → combine; over the canvas → drop on the scene; otherwise it just returns to its slot.
+    const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-slot]') as HTMLElement | null;
+    if (el) {
+        const other = slots.value[Number(el.dataset.slot)];
+        if (other && Number(el.dataset.slot) !== from) bus.emit('item:combine', { a: id, b: other });
+        return;
+    }
+    const r = canvasRect();
+    if (!r || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    const g = clientToGame(e.clientX, e.clientY, r);
+    bus.emit('item:drop', { itemId: id, x: g.x, y: g.y - lift });
+}
+
+function onCancel (e: PointerEvent) {
+    if (e.pointerId === drag.pointerId) reset();
+}
+
+function reset () {
+    if (drag.dragging) bus.emit('item:dragging', { on: false });
+    clearPress();
+    drag.itemId = null;
+    drag.slot = -1;
+    drag.pointerId = -1;
+    drag.dragging = false;
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onCancel);
+}
+
+function onContext (i: number) {
+    const id = slots.value[i];
+    if (id && !disabled.value) emit('inspect', id);
+}
+
+onUnmounted(reset);
+</script>
+
+<template>
+    <div class="inventory" :class="{ disabled }" data-test="inventory">
+        <div
+            v-for="(id, i) in slots" :key="i" class="slot" :data-slot="i" :data-item="id ?? ''"
+            :class="{ lifted: drag.dragging && drag.slot === i }"
+            @pointerdown="onDown($event, i)" @contextmenu.prevent="onContext(i)"
+        >
+            <Placeholder v-if="id" :src="icon(id)" :color-key="id" :label="data.texts.t(data.items[id].nameKey)" />
+            <span v-if="id === 'ITEM_BULB'" class="item-count">{{ bulbCount }}/3</span>
+        </div>
+    </div>
+    <div
+        v-if="drag.dragging && drag.itemId" class="ghost"
+        :style="{ left: `${drag.gx - 60}px`, top: `${drag.gy - 60 - (drag.touch ? TOUCH_LIFT : 0)}px` }"
+    >
+        <Placeholder :src="icon(drag.itemId)" :color-key="drag.itemId" :label="data.texts.t(data.items[drag.itemId].nameKey)" />
+    </div>
+</template>
+
+<style scoped>
+/* The illustrated border leaves 6–94% of the width available for the slots. */
+.inventory { --slot: max(106px, var(--min-touch, 0px)); position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); width: calc(6 * var(--slot) + 188px); height: calc(var(--slot) + 48px); display: flex; align-items: center; justify-content: center; gap: 12px; background: url('/assets/img/ui/ui_inventory_bar.png') center / 100% 100% no-repeat; filter: drop-shadow(0 6px 9px #1a0c1a70); pointer-events: none; transition: opacity .2s; }
+.inventory.disabled { opacity: .55; }
+.slot { position: relative; width: var(--slot); height: var(--slot); box-sizing: border-box; border: 1px solid #e6b5705c; border-radius: 10px; background: #20090f73; box-shadow: inset 0 3px 8px #1706088c; padding: 7px; touch-action: none; pointer-events: auto; }
+.slot[data-item]:not([data-item='']) { cursor: var(--cursor-grab); background: #7d354060; }
+.slot[data-item]:not([data-item='']):hover { border-color: #efc880; }
+.inventory.disabled .slot { pointer-events: none; }
+.item-count { position: absolute; right: 4px; bottom: 4px; padding: 2px 6px; border: 1px solid #efc880; border-radius: 6px; background: #351722; color: #fff3d4; font: bold 20px/1.1 sans-serif; pointer-events: none; }
+.slot.lifted { opacity: .35; }
+.ghost { position: absolute; width: 120px; height: 120px; pointer-events: none; opacity: .9; z-index: 10; }
+</style>

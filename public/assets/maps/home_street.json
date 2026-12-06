@@ -1,0 +1,341 @@
+{
+  "compressionlevel": -1,
+  "height": 135,
+  "width": 240,
+  "tilewidth": 8,
+  "tileheight": 8,
+  "infinite": false,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.11.2",
+  "tilesets": [],
+  "properties": [
+    {
+      "name": "background",
+      "value": "bg_street_home",
+      "type": "string"
+    },
+    {
+      "name": "footsteps",
+      "value": "snow",
+      "type": "string"
+    },
+    {
+      "name": "levelId",
+      "value": "HOME",
+      "type": "string"
+    },
+    {
+      "name": "music",
+      "value": "mus_town",
+      "type": "string"
+    },
+    {
+      "name": "pixelArt",
+      "value": false,
+      "type": "bool"
+    },
+    {
+      "name": "depthScale",
+      "value": "{\"stops\":[[667,0.32],[841,0.8],[918,0.96],[1060,1]]}",
+      "type": "string"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "walkable",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 3,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 40,
+          "y": 1060,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": -160
+            },
+            {
+              "x": 460,
+              "y": -180
+            },
+            {
+              "x": 860,
+              "y": -260
+            },
+            {
+              "x": 1210,
+              "y": -330
+            },
+            {
+              "x": 1460,
+              "y": -380
+            },
+            {
+              "x": 1600,
+              "y": -380
+            },
+            {
+              "x": 1660,
+              "y": -320
+            },
+            {
+              "x": 1840,
+              "y": -240
+            },
+            {
+              "x": 1840,
+              "y": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "blockers",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 4,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 0,
+          "y": 907,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 86,
+              "y": 0
+            },
+            {
+              "x": 86,
+              "y": 46
+            },
+            {
+              "x": 0,
+              "y": 46
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "hotspots",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 1,
+          "name": "to_apartment",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 320,
+          "y": 400,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 190,
+              "y": 0
+            },
+            {
+              "x": 190,
+              "y": 400
+            },
+            {
+              "x": 0,
+              "y": 400
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 414,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 918,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "exit",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "to_square",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1480,
+          "y": 500,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 190,
+              "y": 0
+            },
+            {
+              "x": 190,
+              "y": 170
+            },
+            {
+              "x": 0,
+              "y": 170
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1556,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 700,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "exit",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "points",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 5,
+          "name": "spawn",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 430,
+          "y": 940,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 6,
+          "name": "spitz_spawn",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 520,
+          "y": 970,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 7,
+          "name": "spawn_from_square",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1538,
+          "y": 735,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 8,
+          "name": "spitz_from_square",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1595,
+          "y": 710,
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "sprites",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": []
+    }
+  ],
+  "nextlayerid": 6,
+  "nextobjectid": 9
+}

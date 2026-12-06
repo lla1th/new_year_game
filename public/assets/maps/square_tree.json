@@ -1,0 +1,1532 @@
+{
+  "compressionlevel": -1,
+  "height": 135,
+  "width": 240,
+  "tilewidth": 8,
+  "tileheight": 8,
+  "infinite": false,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.11.2",
+  "tilesets": [],
+  "properties": [
+    {
+      "name": "background",
+      "value": "bg_square_tree",
+      "type": "string"
+    },
+    {
+      "name": "footsteps",
+      "value": "snow",
+      "type": "string"
+    },
+    {
+      "name": "levelId",
+      "value": "SQUARE",
+      "type": "string"
+    },
+    {
+      "name": "music",
+      "value": "mus_town",
+      "type": "string"
+    },
+    {
+      "name": "pixelArt",
+      "value": false,
+      "type": "bool"
+    },
+    {
+      "name": "depthScale",
+      "value": "{\"stops\":[[760,0.82],[900,0.94],[1060,1]]}",
+      "type": "string"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "walkable",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 12,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 35,
+          "y": 760,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 1850,
+              "y": 0
+            },
+            {
+              "x": 1850,
+              "y": 300
+            },
+            {
+              "x": 0,
+              "y": 300
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1130,
+          "y": 565,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 105,
+              "y": 0
+            },
+            {
+              "x": 255,
+              "y": 215
+            },
+            {
+              "x": -50,
+              "y": 215
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "blockers",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 14,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 490,
+          "y": 748,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 545,
+              "y": 0
+            },
+            {
+              "x": 545,
+              "y": 65
+            },
+            {
+              "x": 0,
+              "y": 65
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 794,
+          "y": 826,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 162,
+              "y": 0
+            },
+            {
+              "x": 162,
+              "y": 47
+            },
+            {
+              "x": 0,
+              "y": 47
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 453,
+          "y": 811,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 62,
+              "y": 0
+            },
+            {
+              "x": 62,
+              "y": 42
+            },
+            {
+              "x": 0,
+              "y": 42
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1120,
+          "y": 765,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 68,
+              "y": 0
+            },
+            {
+              "x": 68,
+              "y": 42
+            },
+            {
+              "x": 0,
+              "y": 42
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1304,
+          "y": 795,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 56,
+              "y": 0
+            },
+            {
+              "x": 56,
+              "y": 23
+            },
+            {
+              "x": 0,
+              "y": 23
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "hotspots",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 1,
+          "name": "tree",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 773,
+          "y": 237,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 27,
+              "y": 0
+            },
+            {
+              "x": 232,
+              "y": 461
+            },
+            {
+              "x": 282,
+              "y": 555
+            },
+            {
+              "x": -297,
+              "y": 555
+            },
+            {
+              "x": -253,
+              "y": 461
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 723,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 872,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "sveta",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 426,
+          "y": 494,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 124,
+              "y": 0
+            },
+            {
+              "x": 206,
+              "y": 51
+            },
+            {
+              "x": 206,
+              "y": 251
+            },
+            {
+              "x": 141,
+              "y": 352
+            },
+            {
+              "x": 0,
+              "y": 352
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 428,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 894,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "sveta_tinsel",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 784,
+          "y": 647,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 77,
+              "y": 0
+            },
+            {
+              "x": 77,
+              "y": 62
+            },
+            {
+              "x": 0,
+              "y": 62
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1028,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 902,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "SVETA_THAWED",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "star_hair",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 789,
+          "y": 785,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 93,
+              "y": 0
+            },
+            {
+              "x": 93,
+              "y": 61
+            },
+            {
+              "x": 0,
+              "y": 61
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1028,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 902,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "to_fair",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1125,
+          "y": 455,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 178,
+              "y": 0
+            },
+            {
+              "x": 178,
+              "y": 179
+            },
+            {
+              "x": 0,
+              "y": 179
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1240,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 728,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "exit",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "square_guest_woman",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 92,
+          "y": 343,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 80,
+              "y": 0
+            },
+            {
+              "x": 80,
+              "y": 247
+            },
+            {
+              "x": 0,
+              "y": 247
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 245,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 791,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "square_guest_boy",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1648,
+          "y": 519,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 103,
+              "y": 0
+            },
+            {
+              "x": 103,
+              "y": 183
+            },
+            {
+              "x": 0,
+              "y": 183
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1700,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 784,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "square_guest_man",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1054,
+          "y": 451,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 154,
+              "y": 0
+            },
+            {
+              "x": 154,
+              "y": 336
+            },
+            {
+              "x": 0,
+              "y": 336
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1208,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 867,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "sleigh_wreck",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1315,
+          "y": 644,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 405,
+              "y": 0
+            },
+            {
+              "x": 405,
+              "y": 190
+            },
+            {
+              "x": 0,
+              "y": 190
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1490,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 900,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "FACTORY_PRYANYA_RODE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "pryanya_after_ride",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1705,
+          "y": 705,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 125,
+              "y": 0
+            },
+            {
+              "x": 125,
+              "y": 223
+            },
+            {
+              "x": 0,
+              "y": 223
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1658,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 954,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "FACTORY_PRYANYA_RODE",
+              "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "MIDNIGHT",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "to_square",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1450,
+          "y": 1000,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 430,
+              "y": 0
+            },
+            {
+              "x": 430,
+              "y": 80
+            },
+            {
+              "x": 0,
+              "y": 80
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1610,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 1020,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "exit",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "dl",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "points",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 19,
+          "name": "spawn",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1350,
+          "y": 905,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 20,
+          "name": "spitz_spawn",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1430,
+          "y": 912,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 21,
+          "name": "star_ladder_start",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1008,
+          "y": 901,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 22,
+          "name": "star_ladder_rung",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 913,
+          "y": 768,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 23,
+          "name": "star_ladder_step",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 887,
+          "y": 651,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 24,
+          "name": "star_crown",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 788,
+          "y": 260,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 25,
+          "name": "star_ladder_clear",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1255,
+          "y": 911,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 26,
+          "name": "spawn_from_sleigh",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1110,
+          "y": 954,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 27,
+          "name": "spitz_from_sleigh",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1020,
+          "y": 987,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 28,
+          "name": "pryanya_sleigh_arrival",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 2150,
+          "y": 940,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 29,
+          "name": "pryanya_sleigh_impact",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1533,
+          "y": 821,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 30,
+          "name": "pryanya_sleigh_landing",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1765,
+          "y": 928,
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "sprites",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 31,
+          "name": "sleigh_lamp",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1332,
+          "y": 808,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 808,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_sleigh_streetlamp",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.48
+            }
+          ]
+        },
+        {
+          "id": 32,
+          "name": "sleigh_wreck",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1521,
+          "y": 834,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 807,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_nika_sleigh_wreck",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.54
+            },
+            {
+              "name": "showIf",
+              "value": "FACTORY_PRYANYA_RODE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 33,
+          "name": "pryanya_after_ride",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1765,
+          "y": 928,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 928,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "pryanya_ready_idle",
+              "type": "string"
+            },
+            {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.81
+            },
+            {
+              "name": "showIf",
+              "value": "FACTORY_PRYANYA_RODE",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "MIDNIGHT",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "pryanya_ready",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "pryanya",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.pryanya_after_ride",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 34,
+          "name": "square_guest_woman",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 132,
+          "y": 588,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 588,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "square_guest_woman",
+              "type": "string"
+            },
+            {
+              "name": "frozenUntil",
+              "value": "MIDNIGHT",
+              "type": "string"
+            },
+            {
+              "name": "thawedTexture",
+              "value": "square_guest_woman_happy",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.7
+            }
+          ]
+        },
+        {
+          "id": 35,
+          "name": "square_guest_boy",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1700,
+          "y": 700,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 674,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "square_guest_boy",
+              "type": "string"
+            },
+            {
+              "name": "frozenUntil",
+              "value": "MIDNIGHT",
+              "type": "string"
+            },
+            {
+              "name": "thawedTexture",
+              "value": "square_guest_boy_happy",
+              "type": "string"
+            },
+            {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.72
+            }
+          ]
+        },
+        {
+          "id": 36,
+          "name": "square_guest_man",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1154,
+          "y": 785,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 785,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "square_guest_man",
+              "type": "string"
+            },
+            {
+              "name": "frozenUntil",
+              "value": "MIDNIGHT",
+              "type": "string"
+            },
+            {
+              "name": "thawedTexture",
+              "value": "square_guest_man_happy",
+              "type": "string"
+            },
+            {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.88
+            }
+          ]
+        },
+        {
+          "id": 37,
+          "name": "tree_star",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 788,
+          "y": 289,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 289,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_tree_star_lit",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.33
+            },
+            {
+              "name": "showIf",
+              "value": "SQUARE_STAR_LIT",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 38,
+          "name": "stepladder",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 875,
+          "y": 865,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 858,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_stepladder",
+              "type": "string"
+            },
+            {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.52
+            }
+          ]
+        },
+        {
+          "id": 39,
+          "name": "star_hair",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 831,
+          "y": 820,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 859,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "clue_star_hair",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.38
+            }
+          ]
+        },
+        {
+          "id": 40,
+          "name": "sveta_tinsel",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 818,
+          "y": 710,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 859,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "clue_tinsel",
+              "type": "string"
+            },
+            {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.49
+            },
+            {
+              "name": "showIf",
+              "value": "SVETA_THAWED",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 41,
+          "name": "sveta",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 484,
+          "y": 834,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 834,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "sveta_frozen",
+              "type": "string"
+            },
+            {
+              "name": "frozenUntil",
+              "value": "SVETA_THAWED",
+              "type": "string"
+            },
+            {
+              "name": "thawedTexture",
+              "value": "sveta_frozen",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "SVETA_THAWED",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 42,
+          "name": "sveta_thawed",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 560,
+          "y": 845,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 813,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "sveta_body",
+              "type": "string"
+            },
+            {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.94
+            },
+            {
+              "name": "showIf",
+              "value": "SVETA_THAWED",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "sveta_sit",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "sveta",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.sveta",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "nextlayerid": 6,
+  "nextobjectid": 43
+}

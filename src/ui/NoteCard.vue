@@ -1,0 +1,48 @@
+<script setup lang="ts">
+import { onUnmounted, ref } from 'vue';
+import { bus } from '../events';
+import { getGameData } from '../game/data/gameData';
+import { gameState } from '../state/gameState';
+import { noteText } from '../game/notebook/noteText';
+import type { NoteId } from '../game/data/types';
+
+/** Записка «М.»: листок падает сверху (~1 с), затем текст и подпись; клик закрывает. */
+const t = (k: string) => getGameData()!.texts.t(k);
+const noteId = ref<NoteId | null>(null);
+const landed = ref(false);
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+const offShow = bus.on('note:show', ({ noteId: id }) => {
+    noteId.value = id;
+    landed.value = false;
+    clearTimeout(timer);
+    timer = setTimeout(() => { landed.value = true; }, 1000);
+});
+function close () {
+    if (!noteId.value || !landed.value) return;
+    noteId.value = null;
+    bus.emit('note:closed');
+}
+onUnmounted(() => { offShow(); clearTimeout(timer); });
+</script>
+
+<template>
+    <div v-if="noteId" class="note-layer" data-test="note" @click="close">
+        <div class="paper" :class="{ landed }">
+            <template v-if="landed">
+                <p class="text" data-test="note-text">{{ noteText(noteId, gameState, t) }}</p>
+                <p class="sign">— М.</p>
+            </template>
+        </div>
+    </div>
+</template>
+
+<style scoped>
+.note-layer { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 40, .45); pointer-events: auto; cursor: var(--cursor-action); }
+.paper { width: 720px; min-height: 320px; box-sizing: border-box; padding: 48px 64px; background: url('/assets/img/ui/ui_note.png') center / contain no-repeat; filter: drop-shadow(0 9px 16px #21101d80); color: var(--ui-ink); transform: translateY(-900px) rotate(-12deg); animation: fall 1s ease-out forwards; }
+.paper.landed { background: linear-gradient(135deg, #fff1cb, #edd098); border: 3px solid #b18048; border-radius: 8px; box-shadow: inset 0 0 0 7px #f4dfb6; transform: rotate(-2deg); animation: none; }
+.text { font: 40px/1.4 Georgia, serif; margin: 0 0 32px; white-space: pre-wrap; }
+.sign { font: italic 36px Georgia, serif; text-align: right; margin: 0; }
+@media (prefers-reduced-motion: reduce) { .paper { animation: none; transform: rotate(-2deg); } }
+@keyframes fall { 0% { transform: translateY(-900px) rotate(-12deg); } 60% { transform: translateY(20px) rotate(4deg); } 100% { transform: rotate(-2deg); } }
+</style>

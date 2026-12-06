@@ -1,0 +1,51 @@
+@font-face {
+    font-family: Pangolin;
+    src: url('/assets/fonts/Pangolin-Regular.ttf') format('truetype');
+    font-display: swap;
+}
+
+:root {
+    --ui-ink: #3e271d;
+    --ui-cream: #fff0cf;
+    --ui-brass: #c89852;
+    --ui-panel: #30191d;
+    --ui-serif: Georgia, 'Times New Roman', serif;
+    --cursor-default: url('/assets/img/ui/cursor_default.svg') 4 3, default;
+    --cursor-walk: url('/assets/img/ui/cursor_walk.svg') 15 16, crosshair;
+    --cursor-action: url('/assets/img/ui/cursor_action.svg') 15 4, pointer;
+    --cursor-grab: url('/assets/img/ui/cursor_grab.svg') 17 15, grab;
+    --cursor-grabbing: url('/assets/img/ui/cursor_grabbing.svg') 17 15, grabbing;
+    --cursor-aim: url('/assets/img/ui/cursor_aim.svg') 16 16, crosshair;
+}
+
+.root button, .root input[type='range'] { cursor: var(--cursor-action); }
+.root button:disabled { cursor: var(--cursor-default); }
+
+/* Preserve the held cursor when crossing UI controls or Phaser's inline canvas cursors. */
+.root.cursor-grabbing, .root.cursor-grabbing * { cursor: var(--cursor-grabbing) !important; }
+
+.brass-button {
+    color: var(--ui-cream);
+    background: linear-gradient(180deg, #642836, #39151e);
+    border: 2px solid var(--ui-brass);
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 3px #381a19, 0 4px 10px #170f1b85;
+    cursor: var(--cursor-action);
+}
+
+.brass-button:hover, .brass-button[aria-pressed='true'] {
+    background: linear-gradient(180deg, #89454a, #552730);
+}
+
+.brass-button:focus-visible {
+    outline: 4px solid var(--ui-cream);
+    outline-offset: 4px;
+}
+
+.brass-panel {
+    color: var(--ui-cream);
+    background: var(--ui-panel);
+    border: 3px solid var(--ui-brass);
+    border-radius: 20px;
+    box-shadow: inset 0 0 0 6px #4e2829, 0 12px 40px #110c18aa;
+}

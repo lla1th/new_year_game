@@ -1,0 +1,43 @@
+import { test, expect } from '@playwright/test';
+import { expectNoErrors, openGame, startNewGame } from './helpers';
+
+/** Сквозная проверка плана 1: старт → (debug) пролог пройден → площадь: записка М1, карта, закрытая фабрика. */
+test('пролог → площадь: записка М1, Блокнот и карта города', async ({ page }) => {
+    const game = await openGame(page);
+    await expect(page.locator('[data-test=main-menu]')).toBeVisible();
+    await startNewGame(game);
+    expect((await game.state())?.level).toBe('HOME');
+
+    for (const f of ['HOME_SPITZ_FREED', 'HOME_NAME_CHOSEN', 'HOME_NOTEBOOK_GOT', 'HOME_LEFT', 'CHAPEL_BRIEFED', 'TOWER_CABINET_OPEN']) {
+        await page.locator('[data-test=debug-panel] .toggle').click();
+        await page.locator('[data-test=dbg-flag]').selectOption(f);
+        await page.locator('[data-test=dbg-set]').click();
+        await page.locator('[data-test=debug-panel] .toggle').click();
+    }
+    await page.locator('[data-test=debug-panel] .toggle').click();
+    await page.locator('[data-test=dbg-level]').selectOption('SQUARE');
+    await page.locator('[data-test=dbg-goto]').click();
+    await page.locator('[data-test=debug-panel] .toggle').click();
+
+    // the first visit holds the scene on the spitz line and then on the note, so wait for them directly
+    await page.waitForFunction(() => (window as unknown as { __levelScene?: { currentLevel?: { levelId: string } } }).__levelScene?.currentLevel?.levelId === 'SQUARE', null, { timeout: 30_000 });
+    const note = page.locator('[data-test=note]');
+    for (let i = 0; i < 20 && !(await note.count()); i++) {
+        if (await page.locator('[data-test=dialog]').count()) await page.locator('[data-test=dialog]').click();
+        await page.waitForTimeout(400);
+    }
+    await expect(note).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(1200);   // листок долетел
+    await expect(page.locator('[data-test=note-text]')).toHaveText('Не бойся. Духов не бывает.');
+    await page.locator('[data-test=note]').click();
+    await game.settle();
+
+    await expect(page.locator('[data-test=notebook-btn]')).toBeVisible();
+    await page.locator('[data-test=map-btn]').click();
+    await expect(page.locator('[data-test=city-map]')).toBeVisible();
+    await page.locator('[data-test=map-FACTORY]').click();
+    await expect(page.locator('[data-test=map-reason]')).toContainText('Переулок перегорожен санями');
+    await page.locator('[data-test=map-close]').click();
+
+    expectNoErrors(game.errors);
+});

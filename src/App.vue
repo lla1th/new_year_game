@@ -1,0 +1,267 @@
+<script setup lang="ts">
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { getAudio } from './game/audio/AudioManager';
+import { bus, type SceneCursor } from './events';
+import { loadData } from './game/data/loadData';
+import { getGameData, setGameData } from './game/data/gameData';
+import { GAME_HEIGHT, GAME_WIDTH, type CursorKind, type ItemId, type LevelId } from './game/data/types';
+import { isTransitioning, setPaused, startLevel, stopLevel } from './game/controller';
+import { isDebug } from './game/debug';
+import { gameState } from './state/gameState';
+import { loadGame } from './state/SaveService';
+import { startScreen } from './game/levels';
+import { applySpitzName } from './game/data/names';
+import { PUZZLES_WITH_ITEMS } from './game/data/puzzles';
+import PhaserGame from './PhaserGame.vue';
+import Credits from './ui/Credits.vue';
+import DebugPanel from './ui/DebugPanel.vue';
+import EndingCard from './ui/EndingCard.vue';
+import DialogBox from './ui/DialogBox.vue';
+import Hud from './ui/Hud.vue';
+import Inventory from './ui/Inventory.vue';
+import MainMenu from './ui/MainMenu.vue';
+import NameChoice from './ui/NameChoice.vue';
+import NoteCard from './ui/NoteCard.vue';
+import NotebookArrive from './ui/NotebookArrive.vue';
+import Notebook from './ui/Notebook.vue';
+import CityMap from './ui/CityMap.vue';
+import TalkMenu from './ui/TalkMenu.vue';
+import PauseMenu from './ui/PauseMenu.vue';
+import LoadingOverlay from './ui/LoadingOverlay.vue';
+import RotateOverlay from './ui/RotateOverlay.vue';
+import { isFullscreen } from './ui/fullscreen';
+import { useStageRect } from './ui/stage';
+import { closeGameOverlays, uiState } from './ui/uiState';
+
+const cursorAsset = (name: Exclude<CursorKind, 'default'>, hotspot: string, fallback: string) =>
+    `url(${import.meta.env.BASE_URL}assets/img/ui/cursor_${name}.png) ${hotspot}, ${fallback}`;
+const CURSORS: Record<SceneCursor, string> = {
+    default: 'var(--cursor-default)',
+    hand: cursorAsset('hand', '4 4', 'pointer'),
+    eye: cursorAsset('eye', '11 11', 'zoom-in'),
+    gear: cursorAsset('gear', '16 16', 'pointer'),
+    talk: cursorAsset('talk', '5 27', 'pointer'),
+    exit: `url(${import.meta.env.BASE_URL}assets/img/ui/cursor_exit.svg) 27 9, pointer`,
+    'exit-left': `url(${import.meta.env.BASE_URL}assets/img/ui/cursor_exit_left.svg) 5 9, pointer`,
+    walk: 'var(--cursor-walk)',
+    sniff: `url(${import.meta.env.BASE_URL}assets/img/ui/cursor_sniff.svg) 8 7, zoom-in`,
+    bark: `url(${import.meta.env.BASE_URL}assets/img/ui/cursor_bark.svg) 5 15, pointer`,
+};
+const CHECKPOINT_ICON_MS = 1500;
+
+const stage = useStageRect();
+const debug = isDebug();
+const dialogBox = ref<InstanceType<typeof DialogBox> | null>(null);
+const menuKey = ref(0);
+const introActive = ref(false);
+const itemDragging = ref(false);
+const sceneCursor = computed(() => uiState.screen === 'game' && !uiState.puzzleOpen ? CURSORS[uiState.cursor] : undefined);
+const stageStyle = computed(() => ({
+    left: `${stage.left}px`, top: `${stage.top}px`, width: `${GAME_WIDTH}px`, height: `${GAME_HEIGHT}px`,
+    transform: `scale(${stage.scale})`,
+    // touch targets at least 44×44 CSS px (UI_UX §6), whatever the scale of the 1920×1080 layer
+    '--min-touch': `${Math.ceil(44 / Math.max(stage.scale, 0.01))}px`,
+}));
+
+function inspectItem (id: ItemId) {
+    const def = getGameData()?.items[id];
+    if (def) dialogBox.value?.sayLocal('ksyusha', def.inspectKey);
+}
+
+function play (level: LevelId, screen?: string | null) {
+    introActive.value = false;
+    closeGameOverlays();
+    uiState.paused = false;
+    uiState.dialogActive = false;
+    uiState.puzzleOpen = false;
+    uiState.nameOpen = false;
+    uiState.talkId = null;
+    uiState.screen = 'game';
+    const texts = getGameData()?.texts;
+    if (texts) applySpitzName(gameState, texts);   // the chosen name (or «Шпиц») in every line from the first one
+    startLevel(level, screen);
+}
+
+function newGame () {
+    const completed = loadGame()?.completed ?? false;   // the level select stays open after the game was completed once
+    gameState.reset();
+    gameState.completed = completed;
+    play('HOME');
+}
+
+function continueGame () {
+    const save = loadGame();
+    if (!save) { menuKey.value++; return; }
+    gameState.loadFrom(save);   // an unfinished puzzle starts over: puzzle state is not saved
+    play(save.levelId, startScreen(save.levelId, save.screenId));
+}
+
+function endingNext () {
+    uiState.ending = 'credits';
+    bus.emit('ending:credits');
+}
+
+function creditsDone () {
+    if (uiState.ending !== 'credits') return;
+    uiState.ending = null;
+    bus.emit('ending:post');
+}
+
+/** Portrait phone: the game is paused under the rotate screen and resumes as it was (unless paused by the player). */
+let pausedByRotation = false;
+function onRotate (portrait: boolean) {
+    if (uiState.screen !== 'game') return;
+    if (portrait && !uiState.paused) {
+        pausedByRotation = true;
+        setPaused(true);
+        getAudio()?.setPaused(true);
+    } else if (!portrait && pausedByRotation) {
+        pausedByRotation = false;
+        setPaused(uiState.paused);
+        getAudio()?.setPaused(uiState.paused);
+    }
+}
+
+function pause (on: boolean) {
+    if (uiState.screen !== 'game' || uiState.ending || (on && isTransitioning())) return;   // no pause over the card / credits / a transition
+    uiState.paused = on;
+    setPaused(on);
+    getAudio()?.setPaused(on);   // music at 30 %
+}
+
+// --- audio: unlock on the first interaction, settings, menu music, UI sounds ---------------------------
+function unlockAudio () {
+    getAudio()?.unlock();
+}
+watch(() => ({ ...uiState.settings }), s => getAudio()?.applySettings(s), { deep: true });
+function menuAudio () {
+    const a = getAudio();
+    if (!a) return;
+    a.applySettings(uiState.settings);
+    if (uiState.screen === 'menu') { a.playMusic('mus_menu'); a.playAmbient(null); a.setPaused(false); }
+}
+watch(() => uiState.screen, menuAudio);
+watch(() => gameState.inventory.length, (n, o) => { if (n > o) getAudio()?.playSfx('sfx_pickup'); });
+watch(() => gameState.parts.length, (n, o) => { if (n > o) getAudio()?.playSfx('sfx_part'); });
+function onUiClick (e: MouseEvent) {
+    if ((e.target as HTMLElement | null)?.closest('button')) getAudio()?.playSfx('sfx_click');
+}
+
+function toMenu () {
+    stopLevel();
+    getAudio()?.setPaused(false);
+    closeGameOverlays();
+    uiState.ending = null;
+    uiState.puzzleTakesItems = false;
+    uiState.paused = false;
+    uiState.dialogActive = false;
+    uiState.puzzleOpen = false;
+    uiState.nameOpen = false;
+    uiState.talkId = null;
+    uiState.screen = 'menu';
+    menuKey.value++;   // re-read the save for "Continue"
+}
+
+function onKey (e: KeyboardEvent) {
+    if (e.code === 'Escape' && uiState.screen === 'game') pause(!uiState.paused);
+}
+
+let checkpointTimer: ReturnType<typeof setTimeout> | null = null;
+const offs: (() => void)[] = [];
+const onFsChange = () => { uiState.settings.fullscreen = isFullscreen(); };
+
+onMounted(async () => {
+    offs.push(
+        bus.on('cursor', ({ kind }) => { uiState.cursor = kind; }),
+        bus.on('scene:ready', () => { uiState.cursor = 'default'; }),
+        bus.on('item:dragging', ({ on }) => { itemDragging.value = on; }),
+        bus.on('l01:intro', ({ active }) => { introActive.value = active; }),
+        bus.on('puzzle:open', ({ puzzleId }) => {
+            uiState.puzzleOpen = true;
+            uiState.puzzleTakesItems = PUZZLES_WITH_ITEMS.includes(puzzleId);
+        }),
+        bus.on('puzzle:close', () => { uiState.puzzleOpen = false; uiState.puzzleTakesItems = false; }),
+        bus.on('name:open', () => { uiState.nameOpen = true; }),
+        bus.on('name:done', () => { uiState.nameOpen = false; }),
+        bus.on('talk:open', ({ talkId }) => { uiState.talkId = talkId; }),
+        bus.on('talk:close', () => { uiState.talkId = null; }),
+        bus.on('ending:card', () => { uiState.ending = 'card'; }),
+        bus.on('ending:done', () => toMenu()),
+        bus.on('checkpoint', () => {
+            uiState.checkpointVisible = true;
+            if (checkpointTimer) clearTimeout(checkpointTimer);
+            checkpointTimer = setTimeout(() => { uiState.checkpointVisible = false; }, CHECKPOINT_ICON_MS);
+        }),
+    );
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', unlockAudio, { capture: true });
+    window.addEventListener('keydown', unlockAudio, { capture: true });
+    document.addEventListener('fullscreenchange', onFsChange);
+    try {
+        // Phaser draws text into a texture, so the font must be ready before the first scene.
+        const [data] = await Promise.all([
+            loadData(),
+            document.fonts.load('36px Pangolin', 'Реплика').catch(() => []),
+        ]);
+        setGameData(data);
+        uiState.screen = 'menu';
+    } catch (e) {
+        console.error(e);
+        uiState.screen = 'error';
+    }
+});
+onUnmounted(() => {
+    offs.forEach(off => off());
+    window.removeEventListener('keydown', onKey);
+    window.removeEventListener('pointerdown', unlockAudio, { capture: true });
+    window.removeEventListener('keydown', unlockAudio, { capture: true });
+    document.removeEventListener('fullscreenchange', onFsChange);
+});
+</script>
+
+<template>
+    <div class="root" :class="{ 'cursor-grabbing': itemDragging && uiState.screen === 'game' }">
+        <RotateOverlay @change="onRotate" />
+        <PhaserGame v-if="uiState.screen === 'menu' || uiState.screen === 'game'" :style="{ cursor: sceneCursor }" @ready="menuAudio" />
+        <div v-if="uiState.screen === 'loading'" class="msg" data-test="app-loading"><span class="flake">❄</span></div>
+        <div v-if="uiState.screen === 'error'" class="msg">Load error. Please reload the page.</div>
+        <!--
+            Phaser listens to mousedown/touchstart on window and treats clicks on DOM UI as clicks on the game.
+            Stopping propagation here keeps clicks on Vue UI (dialog, HUD, inventory, menus) away from the scene.
+        -->
+        <div
+            v-if="uiState.screen === 'menu' || uiState.screen === 'game'" class="stage" :style="stageStyle"
+            @mousedown.stop @touchstart.stop @click="onUiClick"
+        >
+            <template v-if="uiState.screen === 'game'">
+                <Hud v-show="!introActive && !uiState.ending" @pause="pause(true)" />
+                <!-- Hidden on overlay screens that take no items. -->
+                <div v-show="!introActive && !uiState.ending && uiState.playAs !== 'spitz' && (!uiState.puzzleOpen || uiState.puzzleTakesItems)" class="layer"><Inventory @inspect="inspectItem" /></div>
+                <NameChoice v-if="uiState.nameOpen" />
+                <TalkMenu v-if="uiState.talkId" :key="uiState.talkId" :talk-id="uiState.talkId" />
+                <DialogBox ref="dialogBox" />
+                <Notebook v-if="uiState.notebookOpen" />
+                <CityMap v-if="uiState.mapOpen" />
+                <NoteCard />
+                <NotebookArrive />
+                <DebugPanel v-if="debug && !introActive" />
+                <EndingCard v-if="uiState.ending === 'card'" @next="endingNext" />
+                <Credits v-if="uiState.ending === 'credits'" @done="creditsDone" />
+                <LoadingOverlay />
+                <PauseMenu v-if="uiState.paused" @resume="pause(false)" @to-menu="toMenu" />
+            </template>
+            <MainMenu v-else :key="menuKey" @start="newGame" @continue="continueGame" />
+        </div>
+    </div>
+</template>
+
+<style scoped>
+.root { position: relative; width: 100%; height: 100%; cursor: var(--cursor-default); }
+.stage { position: absolute; transform-origin: 0 0; pointer-events: none; overflow: hidden; font-family: sans-serif; user-select: none; }
+.layer { position: absolute; inset: 0; pointer-events: none; }
+.flake { display: inline-block; font-size: 72px; color: #cfefff; animation: spin 3s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.msg { color: #fff; font: 24px sans-serif; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+</style>
+
+<style src="./ui/theme.css"></style>

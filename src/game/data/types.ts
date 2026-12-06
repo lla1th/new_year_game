@@ -1,0 +1,86 @@
+/** Район города Полночье (в коде исторически «уровень»). Порядок — порядок открытия (`docs/WORLD_MAP.md` §2). */
+export type LevelId = 'HOME' | 'CHAPEL' | 'SQUARE' | 'FAIR' | 'FACTORY' | 'STATION' | 'FOREST' | 'CAVE';
+export const DISTRICT_ORDER: readonly LevelId[] = ['HOME', 'CHAPEL', 'SQUARE', 'FAIR', 'FACTORY', 'STATION', 'FOREST', 'CAVE'];
+
+export type ItemId =
+  | 'ITEM_TANGERINE' | 'ITEM_SAUSAGE' | 'ITEM_LOUPE' | 'ITEM_CORK' | 'ITEM_BULB' | 'ITEM_SHOVEL' | 'ITEM_HOOK'
+  | 'ITEM_COCOA' | 'ITEM_SLEIGH_KEY' | 'ITEM_VALVE' | 'ITEM_STORAGE_KEY' | 'ITEM_TURNSTILE_KEY' | 'ITEM_TRAIN_TICKET' | 'ITEM_STAR';
+
+export const ALL_ITEM_IDS: readonly ItemId[] = [
+  'ITEM_TANGERINE', 'ITEM_SAUSAGE', 'ITEM_LOUPE', 'ITEM_CORK', 'ITEM_BULB', 'ITEM_SHOVEL', 'ITEM_HOOK',
+  'ITEM_COCOA', 'ITEM_SLEIGH_KEY', 'ITEM_VALVE', 'ITEM_STORAGE_KEY', 'ITEM_TURNSTILE_KEY', 'ITEM_TRAIN_TICKET', 'ITEM_STAR',
+];
+/** Предметы, которые лежат в одной ячейке со счётчиком («Лампочка 2/3»). */
+export const STACKABLE_ITEMS: readonly ItemId[] = ['ITEM_BULB'];
+
+/** Главные улики У0–У6 (`docs/CASE_FILE.md` §6) — семь ячеек Блокнота. */
+export type MainClueId = 'CLUE_CAT_HAT' | 'CLUE_FUR' | 'CLUE_COSTUME_TAG' | 'CLUE_PAWS' | 'CLUE_SVETA' | 'CLUE_TWO_SPIRITS' | 'CLUE_CAGE';
+export const MAIN_CLUE_IDS: readonly MainClueId[] = ['CLUE_CAT_HAT', 'CLUE_FUR', 'CLUE_COSTUME_TAG', 'CLUE_PAWS', 'CLUE_SVETA', 'CLUE_TWO_SPIRITS', 'CLUE_CAGE'];
+
+/** Карточки дела экспресса (`docs/CASE_FILE.md` §5): доказательства, улики против и оправдания. Лежат в Блокноте отдельным разделом. */
+export type ExpressClueId = 'CLUE_HOTDOG' | 'CLUE_KETCHUP' | 'CLUE_TEA' | 'CLUE_SNOWFLAKE' | 'CLUE_WATCH_STOPPED'
+  | 'CLUE_SALT' | 'CLUE_WATCH_HAT' | 'CLUE_PEACOCK_CRY' | 'CLUE_WET_TRACKS' | 'CLUE_WRAPPER'
+  | 'CLUE_EARPLUGS' | 'CLUE_BOOTS' | 'CLUE_CRACKER' | typeof EXPRESS_OBJECT_CLUES[number];
+export const EXPRESS_OBJECT_CLUES = [
+  'CLUE_STAIN', 'CLUE_NAPKIN', 'CLUE_TEA_ORDER', 'CLUE_WATCH_CASE', 'CLUE_STATION_TIME',
+  'CLUE_CRY_STATEMENT', 'CLUE_PEACOCK_PROGRAM', 'CLUE_SANDAL', 'CLUE_SLIPPERS', 'CLUE_SNAPSHOT', 'CLUE_DINNER_TICKET',
+] as const;
+export const EXPRESS_CLUE_IDS: readonly ExpressClueId[] = ['CLUE_HOTDOG', 'CLUE_KETCHUP', 'CLUE_TEA', 'CLUE_SNOWFLAKE', 'CLUE_WATCH_STOPPED',
+  'CLUE_SALT', 'CLUE_WATCH_HAT', 'CLUE_PEACOCK_CRY', 'CLUE_WET_TRACKS', 'CLUE_WRAPPER', 'CLUE_EARPLUGS', 'CLUE_BOOTS', 'CLUE_CRACKER',
+  ...EXPRESS_OBJECT_CLUES];
+
+/** Дополнительные улики (не входят в 7 слотов сетки): волос у звезды и две находки в башне. */
+export const EXTRA_CLUE_IDS = ['CLUE_STAR_HAIR', 'CLUE_CAGE_TINSEL', 'CLUE_GAP_FUR'] as const;
+export type ClueId = MainClueId | ExpressClueId | typeof EXTRA_CLUE_IDS[number];
+export const ALL_CLUE_IDS: readonly ClueId[] = [...MAIN_CLUE_IDS, ...EXPRESS_CLUE_IDS, ...EXTRA_CLUE_IDS];
+
+/** Записки «М.» (`docs/CASE_FILE.md` §8). */
+/** М2 — «Не он.», М2F — «Не она.» (записка падает после неверного обвинения в экспрессе). */
+export type NoteId = 'NOTE_M1' | 'NOTE_M2' | 'NOTE_M2F' | 'NOTE_M3' | 'NOTE_M4' | 'NOTE_M5';
+export const ALL_NOTE_IDS: readonly NoteId[] = ['NOTE_M1', 'NOTE_M2', 'NOTE_M2F', 'NOTE_M3', 'NOTE_M4', 'NOTE_M5'];
+
+export type PartId = 'PART_SPRING' | 'PART_GEAR' | 'PART_HANDS';
+
+export const FLAG_IDS = [
+  'HOME_SPITZ_FREED', 'HOME_TANGERINE_EATEN', 'HOME_NAME_CHOSEN', 'HOME_LEFT', 'CHAPEL_BRIEFED', 'SQUARE_REACHED',
+  'HOME_NOTEBOOK_GOT', 'TOWER_CABINET_OPEN', 'NOTEBOOK_TUTORIAL_SEEN', 'TOWER_GAP_SEEN',
+  'FAIR_LIT', 'FAIR_GALLERY_RECORD', 'SLEIGH_MOVED', 'FACTORY_DONE', 'EXPRESS_SOLVED', 'SVETA_THAWED', 'SQUARE_STAR_LIT', 'CAGE_DONE', 'DEDUCED',
+  'GATES_OPEN', 'CAVE_FOUND', 'CAVE_DONE', 'MIDNIGHT', 'MIDNIGHT_SQUARE',
+  'MIDNIGHT_SQUARE_INTRO_SEEN', 'MIDNIGHT_COURIER_CLOSED',
+  // план 2: ярмарка и фабрика
+  'FAIR_SNOWMAN_NOSE', 'FAIR_SHED_DUG', 'FAIR_HOOK_TAKEN', 'FAIR_DRIFT_BULB', 'FAIR_BLESK_HUNG', 'FAIR_BULBS_IN',
+  'FACTORY_PRYANYA_HEARD', 'FACTORY_RECONCILED', 'FACTORY_SLEIGH_DEPARTED', 'FACTORY_PRYANYA_RODE', 'FACTORY_MARM_COCOA',
+  'FACTORY_VALVE_ON', 'FACTORY_SACKS_DONE', 'FACTORY_SACKS_HELP', 'FACTORY_HINT_NOTED', 'FACTORY_STORAGE_OPEN',
+  // план 3: вокзал и экспресс
+  'STATION_BIN_SEARCHED', 'STATION_TURNSTILE_OPEN', 'EXPRESS_ENTERED', 'EXPRESS_BOARD_BRIEFED',
+  'EXP_SAMOVAROVA_ASKED', 'EXP_FIFA_ASKED', 'EXP_PEACOCK_ASKED', 'EXP_PLOMBIR_ASKED', 'EXP_LEDENCHIK_ASKED',
+  'EXP_SAMOVAROVA_CONFESSED', 'EXP_FIFA_CONFESSED', 'EXP_PEACOCK_CONFESSED', 'EXP_PLOMBIR_CONFESSED', 'EXP_LEDENCHIK_CONFESSED',
+  'EXP_SAMOVAROVA_CLEARED', 'EXP_FIFA_CLEARED', 'EXP_PEACOCK_CLEARED', 'EXP_PLOMBIR_CLEARED', 'EXP_LEDENCHIK_CLEARED',
+  'EXP_ACCUSED_SAMOVAROVA', 'EXP_ACCUSED_FIFA', 'EXP_ACCUSED_PEACOCK', 'EXP_ACCUSED_PLOMBIR', 'EXP_ACCUSED_LEDENCHIK',
+  'EXPRESS_VERDICT', 'EXPRESS_BODY_MOVED', 'EXPRESS_BRYUZGIN_THAWED', 'EXPRESS_GUESTS_LEFT',
+  'EXPRESS_VERDICT_EXPLAINED', 'EXPRESS_FIFA_STOOD',
+  'EXPRESS_LEKHA_BRIEFED', 'EXPRESS_LINK_STAIN', 'EXPRESS_LINK_TIME', 'EXPRESS_LINK_TEA', 'EXPRESS_LINK_SALT',
+  'EXPRESS_LINK_FIFA', 'EXPRESS_LINK_PEACOCK', 'EXPRESS_LINK_PLOMBIR', 'EXPRESS_LINK_LEDENCHIK',
+  // планы 4–5: клетка, озарение, лес, пещера, финал
+  'CHAPEL_CAGED', 'CHAPEL_CAGE_INTRO_SEEN', 'FOREST_FORK_1', 'FOREST_FORK_2', 'FOREST_HEARD',
+  'GAME_COMPLETED',
+  'SQUARE_SHADOW_SEEN', 'FAIR_SHADOW_SEEN', 'FACTORY_SHADOW_SEEN', 'STATION_SHADOW_SEEN', 'FOREST_SHADOW_SEEN',
+] as const;
+export type FlagId = typeof FLAG_IDS[number];
+
+/** Приближённые экраны (головоломки и крупные планы). Регистрируются планами 2–4. */
+export type PuzzleId = 'fridge' | 'P-GEN' | 'X1-GALLERY' | 'P-SACKS' | 'P-BAKE' | 'P-VERDICT' | 'P-CAGE' | 'P-DEDUCE' | 'P-COURIER' | 'P-GEARS'
+  | 'P-ASK-SAMOVAROVA' | 'P-ASK-FIFA' | 'P-ASK-PEACOCK' | 'P-ASK-PLOMBIR' | 'P-ASK-LEDENCHIK';
+
+export type SpeakerId = 'ksyusha' | 'spitz' | 'snail' | 'vasilisa' | 'nika' | 'lekha' | 'sveta' | 'snowman' | 'owl'
+  | 'tik' | 'tak' | 'pendulum' | 'vendor' | 'ball' | 'penguin' | 'crow' | 'konditer' | 'pryanya' | 'marmeladych'
+  | 'bryuzgin' | 'samovarova' | 'fifa' | 'peacock' | 'plombir' | 'ledenchik' | 'walrus';
+/** Реакция говорящего: определяет, какой портрет показать (characters.json → moods). Нет реакции = обычный портрет. */
+export const MOOD_IDS = ['happy', 'sad', 'angry', 'surprised', 'scared', 'thinking', 'smug', 'embarrassed'] as const;
+export type MoodId = typeof MOOD_IDS[number];
+export type Facing = 'dr' | 'dl' | 'ur' | 'ul';
+export type CursorKind = 'default' | 'hand' | 'eye' | 'gear' | 'talk' | 'exit' | 'walk' | 'sniff' | 'bark';
+
+export const GAME_WIDTH = 1920;
+export const GAME_HEIGHT = 1080;
+export const INVENTORY_SIZE = 6;

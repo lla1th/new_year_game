@@ -1,0 +1,1514 @@
+{
+  "compressionlevel": -1,
+  "height": 135,
+  "width": 240,
+  "tilewidth": 8,
+  "tileheight": 8,
+  "infinite": false,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.11.2",
+  "tilesets": [],
+  "properties": [
+    {
+      "name": "background",
+      "value": "bg_tower_mechanism",
+      "type": "string"
+    },
+    {
+      "name": "footsteps",
+      "value": "floor",
+      "type": "string"
+    },
+    {
+      "name": "levelId",
+      "value": "CHAPEL",
+      "type": "string"
+    },
+    {
+      "name": "music",
+      "value": "mus_town",
+      "type": "string"
+    },
+    {
+      "name": "pixelArt",
+      "value": false,
+      "type": "bool"
+    },
+    {
+      "name": "depthScale",
+      "value": "{\"stops\":[[810,0.72],[930,0.82],[1060,0.88]]}",
+      "type": "string"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "walkable",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 13,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 100,
+          "y": 870,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 1700,
+              "y": 0
+            },
+            {
+              "x": 1700,
+              "y": 190
+            },
+            {
+              "x": 0,
+              "y": 190
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 125,
+          "y": 800,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 205,
+              "y": 0
+            },
+            {
+              "x": 205,
+              "y": 88
+            },
+            {
+              "x": 0,
+              "y": 88
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "blockers",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 15,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1590,
+          "y": 830,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 230,
+              "y": 0
+            },
+            {
+              "x": 230,
+              "y": 56
+            },
+            {
+              "x": 0,
+              "y": 56
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "hotspots",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 1,
+          "name": "mechanism",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 900,
+          "y": 70,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 680,
+              "y": 0
+            },
+            {
+              "x": 680,
+              "y": 520
+            },
+            {
+              "x": 0,
+              "y": 520
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1200,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 900,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "cabinet",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1620,
+          "y": 380,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 260,
+              "y": 0
+            },
+            {
+              "x": 260,
+              "y": 440
+            },
+            {
+              "x": 0,
+              "y": 440
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1700,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 930,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "gear",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "gap",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 720,
+          "y": 730,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 130,
+              "y": 0
+            },
+            {
+              "x": 130,
+              "y": 110
+            },
+            {
+              "x": 0,
+              "y": 110
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 790,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 900,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "to_chapel",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 40,
+          "y": 380,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 300,
+              "y": 0
+            },
+            {
+              "x": 300,
+              "y": 440
+            },
+            {
+              "x": 0,
+              "y": 440
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 240,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 880,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "exit",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "cage",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 487,
+          "y": 166,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 322,
+              "y": 0
+            },
+            {
+              "x": 322,
+              "y": 480
+            },
+            {
+              "x": 0,
+              "y": 480
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 900,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 935,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "CHAPEL_CAGED",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "cage_open",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 526,
+          "y": 597,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 224,
+              "y": 0
+            },
+            {
+              "x": 224,
+              "y": 341
+            },
+            {
+              "x": 0,
+              "y": 341
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 863,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 966,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "CAGE_DONE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "cage_tinsel",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 702,
+          "y": 442,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 70,
+              "y": 0
+            },
+            {
+              "x": 70,
+              "y": 60
+            },
+            {
+              "x": 0,
+              "y": 60
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 900,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 935,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "CHAPEL_CAGED",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "cage_latch",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 490,
+          "y": 643,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 267,
+              "y": 0
+            },
+            {
+              "x": 267,
+              "y": 290
+            },
+            {
+              "x": 0,
+              "y": 290
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 863,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 966,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "sniff",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "CHAPEL_CAGED",
+              "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "CAGE_DONE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "stopper",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 675,
+          "y": 691,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 78,
+              "y": 0
+            },
+            {
+              "x": 78,
+              "y": 71
+            },
+            {
+              "x": 0,
+              "y": 71
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 863,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 966,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "hand",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "CHAPEL_CAGED",
+              "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "CAGE_DONE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "twins",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 550,
+          "y": 546,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 201,
+              "y": 0
+            },
+            {
+              "x": 201,
+              "y": 111
+            },
+            {
+              "x": 0,
+              "y": 111
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 863,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 966,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "bark",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "CHAPEL_CAGED",
+              "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "CAGE_DONE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "box_step",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 958,
+          "y": 774,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 114,
+              "y": 0
+            },
+            {
+              "x": 114,
+              "y": 204
+            },
+            {
+              "x": 0,
+              "y": 204
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1110,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 998,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "hand",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "CHAPEL_CAGED",
+              "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "CAGE_DONE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "box_climb",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 749,
+          "y": 745,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 112,
+              "y": 0
+            },
+            {
+              "x": 112,
+              "y": 201
+            },
+            {
+              "x": 0,
+              "y": 201
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 863,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 966,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "hand",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "CHAPEL_CAGED",
+              "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "CAGE_DONE",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "points",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 16,
+          "name": "spawn",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 320,
+          "y": 920,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 17,
+          "name": "spitz_spawn",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 400,
+          "y": 960,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 18,
+          "name": "cage_exit",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 976,
+          "y": 935,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 19,
+          "name": "cage_box_target",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 805,
+          "y": 946,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 20,
+          "name": "cage_box_top",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 811,
+          "y": 754,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 21,
+          "name": "cage_box_foot",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 863,
+          "y": 966,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 22,
+          "name": "cage_twins_run",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 895,
+          "y": 606,
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "sprites",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 23,
+          "name": "cage_hung",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 648,
+          "y": 645,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 645,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_tower_cage_closed",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.78
+            },
+            {
+              "name": "hideIf",
+              "value": "CHAPEL_CAGED",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "name": "cage_tinsel",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 725,
+          "y": 493,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 646,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "clue_tinsel",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.48
+            },
+            {
+              "name": "hideIf",
+              "value": "CHAPEL_CAGED",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "name": "cabinet_open",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1825,
+          "y": 785,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 820,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_tower_cabinet_open",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.97
+            },
+            {
+              "name": "showIf",
+              "value": "TOWER_CABINET_OPEN",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "name": "cabinet_loupe",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1754,
+          "y": 633,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 821,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "ITEM_LOUPE",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.49
+            },
+            {
+              "name": "showIf",
+              "value": "TOWER_CABINET_OPEN",
+              "type": "string"
+            },
+            {
+              "name": "hideIfItem",
+              "value": "ITEM_LOUPE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 27,
+          "name": "gap_fur",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 798,
+          "y": 780,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 780,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "clue_fur",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.19
+            },
+            {
+              "name": "showIf",
+              "value": "TOWER_GAP_SEEN",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 28,
+          "name": "cage_open",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 648,
+          "y": 938,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 938,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_golden_cage_open",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.55
+            },
+            {
+              "name": "showIf",
+              "value": "CAGE_DONE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 29,
+          "name": "cage_back",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 648,
+          "y": 938,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 500,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_tower_cage_back",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.78
+            },
+            {
+              "name": "showIf",
+              "value": "CHAPEL_CAGED",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "CAGE_DONE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 30,
+          "name": "ksyusha_caged",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 650,
+          "y": 875,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 880,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "ksyusha_caged",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.82
+            },
+            {
+              "name": "showIf",
+              "value": "CHAPEL_CAGED",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "CAGE_DONE",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "ksyusha_caged",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "ksyusha",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 31,
+          "name": "cage_front",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 648,
+          "y": 938,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 890,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_tower_cage_front",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.78
+            },
+            {
+              "name": "showIf",
+              "value": "CHAPEL_CAGED",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "CAGE_DONE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 32,
+          "name": "tik_cage",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 597,
+          "y": 635,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 940,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "tik",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.72
+            },
+            {
+              "name": "showIf",
+              "value": "CHAPEL_CAGED",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "CAGE_DONE",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "tik_shelf",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "tik",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.tik_shelf",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 33,
+          "name": "tak_cage",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 703,
+          "y": 647,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 941,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "tak",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.76
+            },
+            {
+              "name": "showIf",
+              "value": "CHAPEL_CAGED",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "CAGE_DONE",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "tak_shelf",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "tak",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.tak_shelf",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 34,
+          "name": "stopper",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 718,
+          "y": 758,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 942,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_stopper",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.72
+            },
+            {
+              "name": "showIf",
+              "value": "CHAPEL_CAGED",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "CAGE_DONE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 35,
+          "name": "box_l",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1015,
+          "y": 979,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 979,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_box_l",
+              "type": "string"
+            },
+            {
+              "name": "showIf",
+              "value": "CHAPEL_CAGED",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "CAGE_DONE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 36,
+          "name": "owl",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1570,
+          "y": 624,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 624,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "owl_body",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.82
+            },
+            {
+              "name": "anim",
+              "value": "owl_knit",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.owl_knit",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "nextlayerid": 6,
+  "nextobjectid": 37
+}
