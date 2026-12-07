@@ -60,7 +60,7 @@ test('ворота: без озарения заперты, с ним — сов
   await h.click('gate');
   expect(h.log).toContain('anim:spitz_bark');
   expect(h.state.hasFlag('GATES_OPEN')).toBe(true);
-  await h.click('gate');
+  await h.click('to_forest');
   expect(h.log).toContain('goto:FOREST:');
 });
 
@@ -76,17 +76,24 @@ test('ворота: Сова без озарения не будится — л�
 });
 
 test('ворота: без звезды на ёлке не открываются даже после озарения', async () => {
-  const h = harness(SQUARE); h.state.setFlag('SQUARE_REACHED'); h.state.setFlag('DEDUCED'); await h.enter();
+  const h = harness(SQUARE); h.state.setFlag('DEDUCED'); await h.enter('gate');
   await h.click('gate');
+  expect(h.log.at(-1)).toBe('say:ksyusha:square.gate.need_star');
+  await h.click('owl');
+  expect(h.log.at(-1)).toBe('say:ksyusha:square.gate.need_star');
+  expect(h.log).not.toContain('cutscene:open_town_gate');
   expect(h.state.hasFlag('GATES_OPEN')).toBe(false);
 });
 
-test('пещера: Василиса оттаивает, отдаёт три детали, возвращение на площадь', async () => {
+test('пещера: Василиса оттаивает перед разговором, отдаёт три детали, переход в башню', async () => {
   const h = harness(CAVE); await h.enter();
   await h.click('vasilisa');
   expect(h.state.hasFlag('CAVE_DONE')).toBe(true);
   expect(h.state.parts.sort()).toEqual(['PART_GEAR', 'PART_HANDS', 'PART_SPRING']);
-  expect(h.log).toContain('goto:CHAPEL:tower');
+  expect(h.log).toEqual([
+    'say:ksyusha:cave_hug.1', 'cutscene:vasilisa_thaw', 'say:ksyusha:cave_hug.2',
+    'dialog:cave_talk', 'checkpoint', 'goto:CHAPEL:tower',
+  ]);
   await h.inspect('sack');
   expect(h.log).toContain('say:ksyusha:cave.sack.empty');
 });

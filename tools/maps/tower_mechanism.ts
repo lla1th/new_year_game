@@ -63,7 +63,7 @@ const spec: MapSpec = {
     { id: 'gap', shape: rect(720, 730, 130, 110), approach: { x: 790, y: 900 }, facing: 'ur', cursor: 'eye' },
     { id: 'to_chapel', shape: rect(40, 380, 300, 440), approach: { x: 240, y: 880 }, facing: 'ul', cursor: 'exit' },
     { id: 'cage', shape: rect(487, 166, 322, 480), approach: { x: 900, y: 935 }, facing: 'ul', cursor: 'eye', hiddenIf: 'CHAPEL_CAGED' },
-    { id: 'cage_open', shape: rect(526, 597, 224, 341), approach: nearCage, facing: 'ul', cursor: 'eye', enabledIf: 'CAGE_DONE' },
+    { id: 'cage_open', shape: rect(510, 631, 210, 302), approach: nearCage, facing: 'ul', cursor: 'eye', enabledIf: 'CAGE_DONE' },
     { id: 'cage_tinsel', shape: rect(702, 442, 70, 60), approach: { x: 900, y: 935 }, facing: 'ul', cursor: 'eye', hiddenIf: 'CHAPEL_CAGED' },
     { id: 'cage_latch', shape: rect(490, 643, 267, 290), approach: nearCage, facing: 'ul', cursor: 'sniff', ...CAGE_ONLY },
     { id: 'stopper', shape: rect(675, 691, 78, 71), approach: nearCage, facing: 'ul', cursor: 'hand', ...CAGE_ONLY },
@@ -73,6 +73,9 @@ const spec: MapSpec = {
   ],
   points: {
     spawn: { x: 320, y: 920 }, spitz_spawn: { x: 400, y: 960 }, cage_exit: { x: 976, y: 935 },
+    cage_release_stand: { x: 641, y: 910 },
+    cage_bolt: { x: 705, y: 751 },
+    cage_threshold: { x: 746, y: 920 },
     cage_box_target: boxBesideCage,
     cage_box_top: { x: 811, y: 754 },
     cage_box_foot: nearCage,
@@ -90,8 +93,8 @@ const spec: MapSpec = {
     { name: 'cabinet_loupe', texture: 'ITEM_LOUPE', pos: { x: 1754, y: 633 }, depthY: 821, scale: 0.49, showIf: 'TOWER_CABINET_OPEN', hideIfItem: 'ITEM_LOUPE' },
     // Улика: шерсть в щели
     { name: 'gap_fur', texture: 'clue_fur', pos: { x: 798, y: 780 }, scale: 0.19, showIf: 'TOWER_GAP_SEEN' },
-    // Золотая клетка (открыта)
-    { name: 'cage_open', texture: 'prop_golden_cage_open', pos: { x: 648, y: 938 }, scale: 0.55, showIf: 'CAGE_DONE' },
+    // У открытой версии полотно шире из-за дверцы. Купол и основание совмещены с закрытыми слоями.
+    { name: 'cage_open', texture: 'prop_golden_cage_open', pos: { x: 689, y: 959 }, depthY: 920, scale: 0.78, showIf: 'CAGE_DONE' },
     // Задние прутья → Ксюша внутри → передние прутья; близнецы цепляются за золотой обод у дверцы.
     // Клетка — задний слой
     { name: 'cage_back', texture: 'prop_tower_cage_back', pos: { x: 648, y: 938 }, depthY: 500, scale: 0.78, ...CAGED },

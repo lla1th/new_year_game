@@ -156,7 +156,7 @@ export function showVisual(sprite: VisualLike, key: string): boolean {
 }
 
 /** Restores idle after a complete action and releases the script if the action is interrupted. */
-export function playVisualOnce(sprite: GameObjects.Sprite, key: string, idle: string): Promise<void> {
+export function playVisualOnce(sprite: GameObjects.Sprite, key: string, idle?: string): Promise<void> {
     if (!sprite.active || !sprite.scene.anims.exists(key)) return Promise.resolve();
     return new Promise(resolve => {
         const event = `animationcomplete-${key}`;
@@ -171,7 +171,7 @@ export function playVisualOnce(sprite: GameObjects.Sprite, key: string, idle: st
         };
         const complete = () => {
             finish();
-            showVisual(sprite, idle);
+            if (idle) showVisual(sprite, idle);
         };
         sprite.once(event, complete);
         sprite.on('animationstop', stopped);

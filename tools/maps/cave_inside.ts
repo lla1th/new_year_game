@@ -34,9 +34,10 @@ import { rect, type MapSpec } from '../mapSpec.ts';
 
 /**
  * Пещера Василисы (`docs/WORLD_MAP.md` §3 (9)). Фон `bg_cave_t23.png` + `fg_cave_t23.png` (правый край скалы).
- * Опоры (ART_BIBLE T23): Василиса в гнезде — низ (1040, 777); Ксюша берёт её, стоя в (890, 930); мешок с деталями — низ (540, 748);
+ * Опоры (ART_BIBLE T23): Василиса в гнезде — низ (1040, 777); объятие на полу у пледа; мешок с деталями — низ (540, 748);
  * рисунок на уступе (1510, 691), доска над правым уступом; проём из леса — низ (144, 740).
  */
+const hugFloor = { x: 960, y: 875 };
 const spec: MapSpec = {
   levelId: 'CAVE', background: 'bg_cave', pixelArt: false, footsteps: 'floor', music: 'mus_mystery',
   depthScale: { stops: [[740, 0.7], [930, 0.96], [1060, 1.02]] },
@@ -49,10 +50,13 @@ const spec: MapSpec = {
     { id: 'sack', shape: rect(413, 530, 258, 224), approach: { x: 560, y: 900 }, facing: 'ul', cursor: 'eye' },
     { id: 'board', shape: rect(1380, 270, 386, 340), approach: { x: 1400, y: 880 }, facing: 'ur', cursor: 'eye' },
     { id: 'drawing', shape: rect(1498, 610, 245, 110), approach: { x: 1520, y: 920 }, facing: 'ur', cursor: 'eye' },
-    { id: 'vasilisa', shape: rect(930, 620, 220, 170), approach: { x: 890, y: 930 }, facing: 'ur', cursor: 'talk' },
+    { id: 'vasilisa', shape: rect(930, 620, 220, 170), approach: hugFloor, facing: 'ur', cursor: 'talk' },
     { id: 'to_forest', shape: rect(0, 430, 260, 380), approach: { x: 220, y: 860 }, facing: 'dl', cursor: 'exit' },
   ],
-  points: { spawn: { x: 320, y: 900 }, spitz_spawn: { x: 240, y: 930 } },
+  points: {
+    spawn: { x: 320, y: 900 }, spitz_spawn: { x: 240, y: 930 },
+    hug_floor: hugFloor, vasilisa_after_hug: { x: 1040, y: 875 },
+  },
   sprites: [
     // Мешок с деталями часов
     { name: 'sack', texture: 'prop_clock_parts_sack', pos: { x: 542, y: 754 } },

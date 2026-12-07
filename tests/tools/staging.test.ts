@@ -7,6 +7,7 @@ import { hitTestHotspots } from '../../src/game/systems/hotspots';
 import { pointInPolygon } from '../../src/game/nav/geometry';
 import { backgroundContour } from '../../src/game/scenes/interactionContours';
 import { shadowSighting } from '../../src/game/systems/shadowSightings';
+import { isSpriteShown } from '../../src/game/systems/spriteRules';
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(`../../public/${p}`, import.meta.url), 'utf8'));
 const ru: Record<string, string> = read('data/texts/ru.json');
@@ -128,6 +129,31 @@ test('сани стоят в глубине колеи и освобождают
   expect(hitTestHotspots(hotspots, body, moved)).toBeNull();
   expect(hitTestHotspots(hotspots, { x: 1300, y: 445 }, moved)?.id).toBe('to_factory');
   expect(hitTestHotspots(hotspots, { x: parked.pos.x, y: parked.pos.y - 60 }, moved)?.id).toBe('sleigh_parked');
+});
+
+test('городские ворота сменяют вид и открывают проход, у Совы своя область', () => {
+  const { sprites, hotspots, points, closedBlockers, walkable, blockers, blockersUntil } =
+    maps.find(m => m.f === 'square_gate.json')!.map;
+  const deduced = (flag: string) => flag === 'DEDUCED';
+  const opened = (flag: string) => deduced(flag) || flag === 'GATES_OPEN';
+  const gate = { x: 1316, y: 628 };
+  const owl = { x: 936, y: 456 };
+  const closed = new NavGrid(walkable, [...blockers, ...closedBlockers!]);
+  const open = new NavGrid(walkable, blockers);
+  const approach = hotspots.find(h => h.id === 'to_forest')!.approach;
+  const gateSprites = sprites.filter(s => s.name === 'gate_closed' || s.name === 'gate_open');
+
+  expect(gateSprites.filter(s => isSpriteShown(s, deduced)).map(s => s.name)).toEqual(['gate_closed']);
+  expect(gateSprites.filter(s => isSpriteShown(s, opened)).map(s => s.name)).toEqual(['gate_open']);
+  expect(hitTestHotspots(hotspots, gate, deduced)?.id).toBe('gate');
+  expect(hitTestHotspots(hotspots, gate, opened)?.id).toBe('to_forest');
+  expect(hitTestHotspots(hotspots, owl, opened)?.id).toBe('owl');
+  expect(blockersUntil).toBe('GATES_OPEN');
+  expect(closed.isWalkable(approach)).toBe(false);
+  expect(closed.isWalkable(hotspots.find(h => h.id === 'gate')!.approach)).toBe(true);
+  expect(open.findPath(points.spawn, approach).at(-1)).toEqual(approach);
+  expect(points.spawn_from_path).toEqual(approach);
+  expect(open.isWalkable(points.spitz_from_path)).toBe(true);
 });
 
 test('фонарь стоит у ёлки с начала игры, разбитые сани и Пряня появляются после удара', () => {

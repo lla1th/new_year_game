@@ -1,6 +1,32 @@
-import { test, expect } from '@playwright/test';
-import { expectNoErrors, hotspotCenter, openGame } from './helpers';
+import { test, expect, type Page } from '@playwright/test';
+import { expectNoErrors, hotspotCenter, mapPoint, openGame } from './helpers';
 import { playCage, toCage, turnDone } from './episode';
+import { SAVE_KEY } from '../../src/state/SaveService';
+import type { SaveData } from '../../src/state/GameStateModel';
+import type { LevelScene } from '../../src/game/scenes/LevelScene';
+
+type DebugWindow = { __levelScene: LevelScene };
+
+const cageCheckpoint = (page: Page) => page.evaluate(key => {
+    const saved = JSON.parse(localStorage.getItem(key)!) as SaveData;
+    return {
+        done: saved.flags.CAGE_DONE === true,
+        clues: saved.clues.filter(clue => clue === 'CLUE_CAGE'),
+    };
+}, SAVE_KEY);
+
+const cageVisuals = (page: Page) => page.evaluate(() => {
+    const scene = (window as unknown as DebugWindow).__levelScene;
+    const { visible, x, y } = scene.ksyusha;
+    const open = scene.getSprite('cage_open')!;
+    return { visible, x, y, open: open.visible && open.alpha === 1, closed: scene.getSprite('cage_front')!.visible };
+});
+
+async function reloadTower(page: Page) {
+    await page.reload();
+    await page.click('[data-test=menu-continue]');
+    await page.waitForFunction(() => (window as unknown as DebugWindow).__levelScene?.currentScreenId === 'tower', null, { timeout: 60_000 });
+}
 
 test('шпиц ходит по башне и освобождает Ксюшу кликами по предметам', async ({ page }) => {
     test.setTimeout(420_000);
@@ -14,17 +40,33 @@ test('шпиц ходит по башне и освобождает Ксюшу �
         return Math.hypot(scene.spitz.x - x, scene.spitz.y - y) < 3;
     }, target);
     await playCage(game);
-    await page.waitForFunction(() => (window as unknown as { __levelScene: { registryState(): { flags: Record<string, boolean> } } }).__levelScene.registryState().flags.CAGE_DONE, null, { timeout: 60_000 });
-    expect((await game.state())?.flags).toContain('CAGE_DONE');
+    expect(await game.settle()).toBe('overlay'); // P-DEDUCE после завершения и реплик
+    await expect(page.locator('[data-test=spitz-bar]')).toHaveCount(0);
+    expect(await cageCheckpoint(page)).toEqual({ done: true, clues: ['CLUE_CAGE'] });
+    expect(await cageVisuals(page)).toMatchObject({
+        ...mapPoint('tower_mechanism', 'cage_exit'), visible: true, open: true, closed: false,
+    });
+
+    await reloadTower(page);
+    await game.waitLevel('CHAPEL', 'tower');
+    await expect(page.locator('[data-test=spitz-bar]')).toHaveCount(0);
+    expect(await cageVisuals(page)).toMatchObject({ visible: true, open: true, closed: false });
+    await game.click(...hotspotCenter('tower_mechanism', 'cage_open'));
+    await expect(page.locator('[data-test=dialog]')).toContainText('Золотая клетка', { timeout: 30_000 });
+    await game.settle();
+    await game.click(...hotspotCenter('tower_mechanism', 'to_chapel'));
+    await game.waitLevel('CHAPEL', 'chapel');
+    expect(await game.act(() => game.click(...hotspotCenter('chapel', 'snail')))).toBe('overlay');
+    expect(await cageCheckpoint(page)).toEqual({ done: true, clues: ['CLUE_CAGE'] });
     expectNoErrors(game.errors);
 });
 
-test('перезагрузка посреди эпизода возвращает управление шпицу и ящик на место', async ({ page }) => {
+test('перезагрузка до контрольной точки возвращает клетку и ящик, пропуск завершает освобождение', async ({ page }) => {
     test.setTimeout(300_000);
     const game = await openGame(page);
     await toCage(game);
     const boxPosition = () => page.evaluate(() => {
-        const box = (window as unknown as { __levelScene: { getSprite(n: string): { x: number; y: number } } }).__levelScene.getSprite('box_l');
+        const box = (window as unknown as DebugWindow).__levelScene.getSprite('box_l')!;
         return { x: box.x, y: box.y };
     });
     const start = await boxPosition();
@@ -33,9 +75,21 @@ test('перезагрузка посреди эпизода возвращае�
     await game.click(...hotspotCenter('tower_mechanism', 'box_step'));
     await turnDone(page);
     expect(await boxPosition()).not.toEqual(start);
-    await page.reload();
-    await page.click('[data-test=menu-continue]');
+    await page.click('[data-test=spitz-skip]');
+    await expect.poll(() => page.evaluate(() =>
+        (window as unknown as DebugWindow).__levelScene.getSprite('ksyusha_caged')!.texture.key,
+    )).toBe('ksyusha_use');
+    expect(await cageCheckpoint(page)).toEqual({ done: false, clues: [] });
+    await reloadTower(page);
     await page.locator('[data-test=spitz-bar]').waitFor({ timeout: 60_000 });
     expect(await boxPosition()).toEqual(start);
-    expect((await game.state())?.flags).not.toContain('CAGE_DONE');
+    expect(await cageVisuals(page)).toMatchObject({ visible: false, open: false, closed: true });
+    expect(await cageCheckpoint(page)).toEqual({ done: false, clues: [] });
+
+    await page.click('[data-test=spitz-skip]');
+    expect(await game.settle()).toBe('overlay');
+    await expect(page.locator('[data-test=spitz-bar]')).toHaveCount(0);
+    expect(await cageVisuals(page)).toMatchObject({ visible: true, open: true, closed: false });
+    expect(await cageCheckpoint(page)).toEqual({ done: true, clues: ['CLUE_CAGE'] });
+    expectNoErrors(game.errors);
 });

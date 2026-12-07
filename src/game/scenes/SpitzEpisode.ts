@@ -61,7 +61,7 @@ export class SpitzEpisode {
             this.busy = false;
         }
         this.offSkip = bus.on('spitz:skip', () => {
-            if (!this.isInputBusy) this.finish();
+            if (!this.isInputBusy) void this.release();
         });
         bus.emit('spitz:mode', { on: true, canReset: false });
         return completion;
@@ -128,13 +128,13 @@ export class SpitzEpisode {
             if (result.line && result.line !== 'chapel.cage.tictac_flee') {
                 await this.scene.say(SPEAKERS[result.line] ?? 'ksyusha', result.line);
             }
-            if (this.active && this.state.free) this.finish();
+            if (this.active && this.state.free) await this.release();
         } finally {
             this.busy = false;
         }
     }
 
-    private tween (target: object, props: Vec2 | (Vec2 & { alpha: number }), duration: number): Promise<void>
+    private tween (target: object, props: Partial<Vec2 & { alpha: number; scaleX: number }>, duration: number): Promise<void>
     {
         return new Promise(resolve => this.scene.tweens.add({
             targets: target,
@@ -217,19 +217,72 @@ export class SpitzEpisode {
         }
     }
 
-    private finish (): void
+    private async release (): Promise<void>
     {
         const scene = this.scene;
-        scene.getSprite('ksyusha_caged')?.setVisible(false);
-        scene.getSprite('cage_front')?.setVisible(false);
-        scene.getSprite('cage_back')?.setVisible(false);
-        scene.getSprite('stopper')?.setVisible(false);
-        scene.getSprite('tik_cage')?.setVisible(false);
-        scene.getSprite('tak_cage')?.setVisible(false);
+        const points = scene.map.points;
+        this.busy = true;
+        for (const name of ['stopper', 'tik_cage', 'tak_cage']) scene.getSprite(name)?.setVisible(false);
+        scene.showSpitz(points.cage_box_foot);
+
+        const caged = scene.getSprite('ksyusha_caged');
+        const front = scene.getSprite('cage_front');
+        const back = scene.getSprite('cage_back');
+        const open = scene.getSprite('cage_open');
+        if (caged && front && back && open) {
+            const stand = points.cage_release_stand;
+            const bolt = scene.add.graphics({ x: points.cage_bolt.x, y: points.cage_bolt.y }).setDepth(front.depth + 1);
+            bolt.fillStyle(0x704217).fillRoundedRect(0, -4, 17, 8, 3);
+            bolt.fillStyle(0xefbd58).fillRoundedRect(0, -3, 16, 5, 2);
+
+            caged.anims.stop();
+            caged.setTexture('ksyusha_use', 0).setOrigin(0.5, 1)
+                .setPosition(stand.x - 12, stand.y).setScale(depthScaleAt(scene.map.depthScale, stand));
+            await this.tween(caged, { x: stand.x }, 180);
+            if (!this.active) return;
+
+            // На ключе вытянутой руки только кисть проходит перед прутьями.
+            caged.setFrame(1);
+            const hand = scene.add.image(caged.x, caged.y, 'ksyusha_use', 1)
+                .setOrigin(caged.originX, caged.originY).setScale(caged.scaleX).setTint(caged.tintTopLeft)
+                .setCrop(268, 157, 36, 37).setDepth(front.depth + 2);
+            await this.tween(bolt, { scaleX: 0.1 }, 220);
+            if (!this.active) return;
+            hand.destroy();
+            bolt.destroy();
+            scene.playSfx('sfx_click');
+            caged.setFrame(2);
+
+            // Дверца запечена в обе версии клетки. Совмещаем основания и раскрываем проём сменой слоёв.
+            open.setAlpha(0).setVisible(true);
+            scene.playSfx('sfx_door_creak', 0.6);
+            await Promise.all([
+                this.tween(front, { alpha: 0 }, 300),
+                this.tween(back, { alpha: 0 }, 300),
+                this.tween(open, { alpha: 1 }, 300),
+            ]);
+            if (!this.active) return;
+
+            front.setVisible(false);
+            back.setVisible(false);
+            caged.setVisible(false);
+            scene.placeKsyusha(stand);
+            scene.setFacing('dr', 'r');
+            scene.setKsyushaHidden(false);
+            try {
+                await scene.walkTo(points.cage_threshold);
+                if (!this.active) return;
+                await scene.walkTo(points.cage_exit);
+            } catch (error) {
+                if (this.active) throw error;
+            }
+        } else {
+            scene.placeKsyusha(points.cage_exit);
+            scene.setKsyushaHidden(false);
+        }
+        if (!this.active) return;
         scene.getSprite('box_l')?.setVisible(false);
-        scene.placeKsyusha(scene.map.points.cage_exit);
-        scene.setKsyushaHidden(false);
-        scene.showSpitz(scene.map.points.cage_box_foot);
+        scene.setFacing('ul', 'l');
         this.cleanup(true);
     }
 

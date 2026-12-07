@@ -47,6 +47,7 @@ const spec: MapSpec = {
     { id: 'to_dining', shape: rect(1700, 380, 220, 400), approach: { x: 1800, y: 880 }, facing: 'ur', cursor: 'exit' },
   ],
   points: { spawn: { x: 300, y: 930 }, spitz_spawn: { x: 220, y: 960 }, spawn_from_dining: { x: 1760, y: 865 }, spitz_from_dining: { x: 1740, y: 930 },
+    spawn_from_platform: { x: 205, y: 895 }, spitz_from_platform: { x: 270, y: 935 },
     spawn_from_samovarova: { x: 528, y: 900 }, spitz_from_samovarova: { x: 468, y: 945 },
     spawn_from_fifa: { x: 1346, y: 900 }, spitz_from_fifa: { x: 1286, y: 945 },
     spawn_from_compartment: { x: 925, y: 891 }, spitz_from_compartment: { x: 865, y: 938 } },

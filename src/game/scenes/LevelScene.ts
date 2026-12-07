@@ -1946,13 +1946,9 @@ export class LevelScene extends Scene
 
         const sp = this.spitz;
         if (!sp || !this.spitzShadow) return;
-        // While he jumps out from under the sofa, his shadow stays on the floor.
-        const freed = gameState.hasFlag('HOME_SPITZ_FREED');
-        const ground = freed ? sp : this.trail[0];
-        const spread = 1 - Math.min(0.4, Math.max(0, ground.y - sp.y) / 200);
-        const scale = this.depthFactor(ground) * spread;
-        this.spitzShadow.setPosition(ground.x, ground.y).setDepth((freed ? sp.depth : ground.y) - 0.5)
-            .setDisplaySize(102 * scale, 29 * scale).setVisible(sp.visible).setAlpha(opacity * spread * sp.alpha);
+        const scale = this.depthFactor(sp);
+        this.spitzShadow.setPosition(sp.x, sp.y).setDepth(sp.depth - 0.5)
+            .setDisplaySize(102 * scale, 29 * scale).setVisible(sp.visible).setAlpha(opacity * sp.alpha);
     }
 
     private pushTrail ()

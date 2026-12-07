@@ -349,12 +349,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 420,
+              "value": 610,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 960,
+              "value": 968,
               "type": "int"
             },
             {
@@ -599,13 +599,49 @@
         },
         {
           "id": 13,
-          "name": "spitz_spawn",
+          "name": "sofa_spitz_hidden",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
           "x": 410,
-          "y": 902,
+          "y": 885,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 14,
+          "name": "sofa_spitz_edge",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 422,
+          "y": 898,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 15,
+          "name": "sofa_spitz_rug",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 478,
+          "y": 935,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 16,
+          "name": "spitz_spawn",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 491,
+          "y": 950,
           "width": 0,
           "height": 0
         }
@@ -622,7 +658,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 14,
+          "id": 17,
           "name": "table_sweets",
           "type": "",
           "rotation": 0,
@@ -646,7 +682,7 @@
           ]
         },
         {
-          "id": 15,
+          "id": 18,
           "name": "table_notebook",
           "type": "",
           "rotation": 0,
@@ -680,7 +716,7 @@
           ]
         },
         {
-          "id": 16,
+          "id": 19,
           "name": "table_tangerine",
           "type": "",
           "rotation": 0,
@@ -719,7 +755,7 @@
           ]
         },
         {
-          "id": 17,
+          "id": 20,
           "name": "fridge_sausage",
           "type": "",
           "rotation": 0,
@@ -761,5 +797,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 18
+  "nextobjectid": 21
 }

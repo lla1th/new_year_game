@@ -489,16 +489,6 @@
    "key": "forest_enter.2"
   }
  ],
- "cave_hug": [
-  {
-   "speaker": "ksyusha",
-   "key": "cave_hug.1"
-  },
-  {
-   "speaker": "ksyusha",
-   "key": "cave_hug.2"
-  }
- ],
  "cave_talk": [
   {
    "speaker": "vasilisa",

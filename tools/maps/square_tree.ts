@@ -83,6 +83,7 @@ const spec: MapSpec = {
   ],
   points: {
     spawn: { x: 1350, y: 905 }, spitz_spawn: { x: 1430, y: 912 },
+    spawn_from_square: { x: 1600, y: 980 }, spitz_from_square: { x: 1525, y: 970 },
     star_ladder_start: { x: 1008, y: 901 }, star_ladder_rung: { x: 913, y: 768 },
     star_ladder_step: { x: 887, y: 651 }, star_crown: { x: 788, y: 260 },
     star_ladder_clear: { x: 1255, y: 911 },

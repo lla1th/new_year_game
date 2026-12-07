@@ -769,6 +769,54 @@
         },
         {
           "id": 18,
+          "name": "spawn_from_square",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 220,
+          "y": 875,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 19,
+          "name": "spitz_from_square",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 280,
+          "y": 910,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 20,
+          "name": "spawn_from_tree",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 220,
+          "y": 875,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 21,
+          "name": "spitz_from_tree",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 280,
+          "y": 910,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 22,
           "name": "spawn_from_backyard",
           "type": "",
           "rotation": 0,
@@ -780,7 +828,7 @@
           "height": 0
         },
         {
-          "id": 19,
+          "id": 23,
           "name": "spitz_from_backyard",
           "type": "",
           "rotation": 0,
@@ -804,7 +852,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 20,
+          "id": 24,
           "name": "fair_string_lights",
           "type": "",
           "rotation": 0,
@@ -833,7 +881,7 @@
           ]
         },
         {
-          "id": 21,
+          "id": 25,
           "name": "fair_string_lights_lit",
           "type": "",
           "rotation": 0,
@@ -862,7 +910,7 @@
           ]
         },
         {
-          "id": 22,
+          "id": 26,
           "name": "nika",
           "type": "",
           "rotation": 0,
@@ -901,7 +949,7 @@
           ]
         },
         {
-          "id": 23,
+          "id": 27,
           "name": "vendor",
           "type": "",
           "rotation": 0,
@@ -940,7 +988,7 @@
           ]
         },
         {
-          "id": 24,
+          "id": 28,
           "name": "blesk",
           "type": "",
           "rotation": 0,
@@ -984,7 +1032,7 @@
           ]
         },
         {
-          "id": 25,
+          "id": 29,
           "name": "blesk_hung",
           "type": "",
           "rotation": 0,
@@ -1033,7 +1081,7 @@
           ]
         },
         {
-          "id": 26,
+          "id": 30,
           "name": "guest1",
           "type": "",
           "rotation": 0,
@@ -1067,7 +1115,7 @@
           ]
         },
         {
-          "id": 27,
+          "id": 31,
           "name": "guest2",
           "type": "",
           "rotation": 0,
@@ -1109,5 +1157,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 28
+  "nextobjectid": 32
 }

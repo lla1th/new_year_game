@@ -621,6 +621,30 @@
           "y": 960,
           "width": 0,
           "height": 0
+        },
+        {
+          "id": 14,
+          "name": "spawn_from_entrance",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1600,
+          "y": 920,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 15,
+          "name": "spitz_from_entrance",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1660,
+          "y": 960,
+          "width": 0,
+          "height": 0
         }
       ]
     },
@@ -635,7 +659,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 14,
+          "id": 16,
           "name": "drift_bulb",
           "type": "",
           "rotation": 0,
@@ -669,7 +693,7 @@
           ]
         },
         {
-          "id": 15,
+          "id": 17,
           "name": "shed_snowdrift",
           "type": "",
           "rotation": 0,
@@ -698,7 +722,7 @@
           ]
         },
         {
-          "id": 16,
+          "id": 18,
           "name": "shed_snow_left",
           "type": "",
           "rotation": 0,
@@ -732,7 +756,7 @@
           ]
         },
         {
-          "id": 17,
+          "id": 19,
           "name": "shed_snow_right",
           "type": "",
           "rotation": 0,
@@ -771,7 +795,7 @@
           ]
         },
         {
-          "id": 18,
+          "id": 20,
           "name": "wall_hook",
           "type": "",
           "rotation": -41,
@@ -810,7 +834,7 @@
           ]
         },
         {
-          "id": 19,
+          "id": 21,
           "name": "generator",
           "type": "",
           "rotation": 0,
@@ -844,7 +868,7 @@
           ]
         },
         {
-          "id": 20,
+          "id": 22,
           "name": "lever",
           "type": "",
           "rotation": 0,
@@ -883,7 +907,7 @@
           ]
         },
         {
-          "id": 21,
+          "id": 23,
           "name": "shovel_in_drift",
           "type": "",
           "rotation": 0,
@@ -917,7 +941,7 @@
           ]
         },
         {
-          "id": 22,
+          "id": 24,
           "name": "lever_up",
           "type": "",
           "rotation": 0,
@@ -954,5 +978,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 23
+  "nextobjectid": 25
 }

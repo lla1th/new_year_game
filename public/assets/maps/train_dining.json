@@ -983,6 +983,30 @@
         },
         {
           "id": 22,
+          "name": "spawn_from_corridor",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 235,
+          "y": 920,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 23,
+          "name": "spitz_from_corridor",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 160,
+          "y": 935,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 24,
           "name": "spawn_from_corridor_rear",
           "type": "",
           "rotation": 0,
@@ -994,7 +1018,7 @@
           "height": 0
         },
         {
-          "id": 23,
+          "id": 25,
           "name": "spitz_from_corridor_rear",
           "type": "",
           "rotation": 0,
@@ -1006,7 +1030,7 @@
           "height": 0
         },
         {
-          "id": 24,
+          "id": 26,
           "name": "award_lookout",
           "type": "",
           "rotation": 0,
@@ -1018,7 +1042,7 @@
           "height": 0
         },
         {
-          "id": 25,
+          "id": 27,
           "name": "contact_fifa",
           "type": "",
           "rotation": 0,
@@ -1030,7 +1054,7 @@
           "height": 0
         },
         {
-          "id": 26,
+          "id": 28,
           "name": "contact_fifa_finale",
           "type": "",
           "rotation": 0,
@@ -1042,7 +1066,7 @@
           "height": 0
         },
         {
-          "id": 27,
+          "id": 29,
           "name": "contact_peacock",
           "type": "",
           "rotation": 0,
@@ -1054,7 +1078,7 @@
           "height": 0
         },
         {
-          "id": 28,
+          "id": 30,
           "name": "samovarova_a",
           "type": "",
           "rotation": 0,
@@ -1066,7 +1090,7 @@
           "height": 0
         },
         {
-          "id": 29,
+          "id": 31,
           "name": "samovarova_b",
           "type": "",
           "rotation": 0,
@@ -1090,7 +1114,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 30,
+          "id": 32,
           "name": "napkin",
           "type": "",
           "rotation": 0,
@@ -1119,7 +1143,7 @@
           ]
         },
         {
-          "id": 31,
+          "id": 33,
           "name": "dinner_ticket",
           "type": "",
           "rotation": 0,
@@ -1148,7 +1172,7 @@
           ]
         },
         {
-          "id": 32,
+          "id": 34,
           "name": "lekha",
           "type": "",
           "rotation": 0,
@@ -1177,7 +1201,7 @@
           ]
         },
         {
-          "id": 33,
+          "id": 35,
           "name": "samovarova",
           "type": "",
           "rotation": 0,
@@ -1221,7 +1245,7 @@
           ]
         },
         {
-          "id": 34,
+          "id": 36,
           "name": "fifa",
           "type": "",
           "rotation": 0,
@@ -1265,7 +1289,7 @@
           ]
         },
         {
-          "id": 35,
+          "id": 37,
           "name": "plombir",
           "type": "",
           "rotation": 0,
@@ -1299,7 +1323,7 @@
           ]
         },
         {
-          "id": 36,
+          "id": 38,
           "name": "peacock",
           "type": "",
           "rotation": 0,
@@ -1343,7 +1367,7 @@
           ]
         },
         {
-          "id": 37,
+          "id": 39,
           "name": "ledenchik",
           "type": "",
           "rotation": 0,
@@ -1377,7 +1401,7 @@
           ]
         },
         {
-          "id": 38,
+          "id": 40,
           "name": "ledenchik_standing",
           "type": "",
           "rotation": 0,
@@ -1421,7 +1445,7 @@
           ]
         },
         {
-          "id": 39,
+          "id": 41,
           "name": "samovarova_finale",
           "type": "",
           "rotation": 0,
@@ -1465,7 +1489,7 @@
           ]
         },
         {
-          "id": 40,
+          "id": 42,
           "name": "fifa_finale",
           "type": "",
           "rotation": 0,
@@ -1519,7 +1543,7 @@
           ]
         },
         {
-          "id": 41,
+          "id": 43,
           "name": "fifa_standing",
           "type": "",
           "rotation": 0,
@@ -1563,7 +1587,7 @@
           ]
         },
         {
-          "id": 42,
+          "id": 44,
           "name": "bryuzgin_stretcher",
           "type": "",
           "rotation": 0,
@@ -1597,7 +1621,7 @@
           ]
         },
         {
-          "id": 43,
+          "id": 45,
           "name": "bryuzgin_carried",
           "type": "",
           "rotation": 0,
@@ -1641,7 +1665,7 @@
           ]
         },
         {
-          "id": 44,
+          "id": 46,
           "name": "bryuzgin_chair",
           "type": "",
           "rotation": 0,
@@ -1670,7 +1694,7 @@
           ]
         },
         {
-          "id": 45,
+          "id": 47,
           "name": "bryuzgin_thawed",
           "type": "",
           "rotation": 0,
@@ -1722,5 +1746,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 46
+  "nextobjectid": 48
 }

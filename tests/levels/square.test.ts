@@ -175,6 +175,31 @@ test('выходы: ярмарка, Часовня, дом; ворота зак�
   expect(h.log.some(l => l.startsWith('goto:FOREST'))).toBe(false);
 });
 
+test('звезда и озарение запускают переход ворот и сохраняют открытый проход', async () => {
+  const h = harness(SQUARE);
+  h.state.addItem('ITEM_STAR');
+  await h.use('tree', 'ITEM_STAR');
+  await h.click('to_square');
+  await h.click('gate');
+  expect(h.screen).toBe('gate');
+  await h.click('gate');
+  expect(h.log.at(-1)).toBe('say:ksyusha:square.gate.need_deduction');
+  expect(h.state.hasFlag('GATES_OPEN')).toBe(false);
+
+  h.state.setFlag('DEDUCED');
+  await h.click('gate');
+  expect(h.log.slice(-5)).toEqual([
+    'dialog:gate_owl_1', 'anim:spitz_bark', 'dialog:gate_owl_2',
+    'cutscene:open_town_gate', 'checkpoint',
+  ]);
+  expect(h.state.hasFlag('GATES_OPEN')).toBe(true);
+  expect(h.log).not.toContain('goto:FOREST:');
+  await h.click('owl');
+  expect(h.log.at(-1)).toBe('say:owl:square.owl.after');
+  await h.click('to_forest');
+  expect(h.log.at(-1)).toBe('goto:FOREST:');
+});
+
 test('из-под ёлки можно пройти прямо на вход ярмарки', async () => {
   const h = harness(SQUARE);
   h.setScreen('tree');

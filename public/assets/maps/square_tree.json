@@ -916,6 +916,30 @@
         },
         {
           "id": 21,
+          "name": "spawn_from_square",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1600,
+          "y": 980,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 22,
+          "name": "spitz_from_square",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1525,
+          "y": 970,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 23,
           "name": "star_ladder_start",
           "type": "",
           "rotation": 0,
@@ -927,7 +951,7 @@
           "height": 0
         },
         {
-          "id": 22,
+          "id": 24,
           "name": "star_ladder_rung",
           "type": "",
           "rotation": 0,
@@ -939,7 +963,7 @@
           "height": 0
         },
         {
-          "id": 23,
+          "id": 25,
           "name": "star_ladder_step",
           "type": "",
           "rotation": 0,
@@ -951,7 +975,7 @@
           "height": 0
         },
         {
-          "id": 24,
+          "id": 26,
           "name": "star_crown",
           "type": "",
           "rotation": 0,
@@ -963,7 +987,7 @@
           "height": 0
         },
         {
-          "id": 25,
+          "id": 27,
           "name": "star_ladder_clear",
           "type": "",
           "rotation": 0,
@@ -975,7 +999,7 @@
           "height": 0
         },
         {
-          "id": 26,
+          "id": 28,
           "name": "spawn_from_sleigh",
           "type": "",
           "rotation": 0,
@@ -987,7 +1011,7 @@
           "height": 0
         },
         {
-          "id": 27,
+          "id": 29,
           "name": "spitz_from_sleigh",
           "type": "",
           "rotation": 0,
@@ -999,7 +1023,7 @@
           "height": 0
         },
         {
-          "id": 28,
+          "id": 30,
           "name": "pryanya_sleigh_arrival",
           "type": "",
           "rotation": 0,
@@ -1011,7 +1035,7 @@
           "height": 0
         },
         {
-          "id": 29,
+          "id": 31,
           "name": "pryanya_sleigh_impact",
           "type": "",
           "rotation": 0,
@@ -1023,7 +1047,7 @@
           "height": 0
         },
         {
-          "id": 30,
+          "id": 32,
           "name": "pryanya_sleigh_landing",
           "type": "",
           "rotation": 0,
@@ -1047,7 +1071,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 31,
+          "id": 33,
           "name": "sleigh_lamp",
           "type": "",
           "rotation": 0,
@@ -1076,7 +1100,7 @@
           ]
         },
         {
-          "id": 32,
+          "id": 34,
           "name": "sleigh_wreck",
           "type": "",
           "rotation": 0,
@@ -1110,7 +1134,7 @@
           ]
         },
         {
-          "id": 33,
+          "id": 35,
           "name": "pryanya_after_ride",
           "type": "",
           "rotation": 0,
@@ -1169,7 +1193,7 @@
           ]
         },
         {
-          "id": 34,
+          "id": 36,
           "name": "square_guest_woman",
           "type": "",
           "rotation": 0,
@@ -1208,7 +1232,7 @@
           ]
         },
         {
-          "id": 35,
+          "id": 37,
           "name": "square_guest_boy",
           "type": "",
           "rotation": 0,
@@ -1252,7 +1276,7 @@
           ]
         },
         {
-          "id": 36,
+          "id": 38,
           "name": "square_guest_man",
           "type": "",
           "rotation": 0,
@@ -1296,7 +1320,7 @@
           ]
         },
         {
-          "id": 37,
+          "id": 39,
           "name": "tree_star",
           "type": "",
           "rotation": 0,
@@ -1330,7 +1354,7 @@
           ]
         },
         {
-          "id": 38,
+          "id": 40,
           "name": "stepladder",
           "type": "",
           "rotation": 0,
@@ -1364,7 +1388,7 @@
           ]
         },
         {
-          "id": 39,
+          "id": 41,
           "name": "star_hair",
           "type": "",
           "rotation": 0,
@@ -1393,7 +1417,7 @@
           ]
         },
         {
-          "id": 40,
+          "id": 42,
           "name": "sveta_tinsel",
           "type": "",
           "rotation": 0,
@@ -1432,7 +1456,7 @@
           ]
         },
         {
-          "id": 41,
+          "id": 43,
           "name": "sveta",
           "type": "",
           "rotation": 0,
@@ -1471,7 +1495,7 @@
           ]
         },
         {
-          "id": 42,
+          "id": 44,
           "name": "sveta_thawed",
           "type": "",
           "rotation": 0,
@@ -1528,5 +1552,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 43
+  "nextobjectid": 45
 }

@@ -86,6 +86,7 @@ const spec: MapSpec = {
   ],
   points: {
     spawn: { x: 300, y: 900 }, spitz_spawn: { x: 380, y: 940 },
+    spawn_from_street: { x: 110, y: 895 }, spitz_from_street: { x: 184, y: 916 },
     spawn_from_chapel: { x: 3235, y: 740 }, spitz_from_chapel: { x: 3190, y: 779 },
     spawn_from_entrance: { x: 3975, y: 760 }, spitz_from_entrance: { x: 4030, y: 815 },
     spawn_from_hall: { x: 915, y: 760 }, spitz_from_hall: { x: 845, y: 802 },

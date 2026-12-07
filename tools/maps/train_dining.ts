@@ -76,6 +76,7 @@ const spec: MapSpec = {
   ],
   points: {
     spawn: { x: 235, y: 920 }, spitz_spawn: { x: 160, y: 935 }, gifts_lookout: { x: 1850, y: 1005 },
+    spawn_from_corridor: { x: 235, y: 920 }, spitz_from_corridor: { x: 160, y: 935 },
     spawn_from_corridor_rear: { x: 2320, y: 880 }, spitz_from_corridor_rear: { x: 2275, y: 930 },
     award_lookout: { x: 2410, y: 969 },
     contact_fifa: fifaSeatContact, contact_fifa_finale: fifaSeatContact, contact_peacock: { x: 1456, y: 680 },

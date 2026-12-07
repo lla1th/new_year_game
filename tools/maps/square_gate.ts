@@ -12,6 +12,7 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  * depthScale     — размер Ксюши и шпица по высоте: stops = [[Y, масштаб], …] (между Y — плавно); zone — только внутри многоугольника
  * walkable       — где можно ходить: прямоугольники rect(x, y, ширина, высота) или многоугольники из точек
  * blockers       — куда нельзя ходить: основания декораций и жителей на земле
+ * closedBlockers — преграды перед проходом, пока не установлен флаг blockersUntil
  * hotspots       — кликабельные зоны (поля — ниже)
  * points         — именованные точки: spawn / spitz_spawn — где появляются Ксюша и шпиц; spawn_from_<экран> / spitz_from_<экран> — если пришли с этого экрана; остальные — точки маршрутов
  * sprites        — жители и предметы на экране (поля — ниже)
@@ -23,6 +24,7 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  *   facing         — куда она смотрит: ul / ur / dl / dr (вверх-влево, вверх-вправо, вниз-влево, вниз-вправо)
  *   cursor         — значок при наведении: eye (осмотреть), talk (говорить), hand (взять), exit (переход)
  *   enabledIf      — зона работает только когда этот флаг стоит
+ *   hiddenIf       — зона скрыта, когда этот флаг стоит
  *
  * Поля жителя или предмета (sprites):
  *   name           — имя; по нему сценарий находит спрайт
@@ -48,8 +50,11 @@ const spec: MapSpec = {
     [{ x: 420, y: 765 }, { x: 585, y: 765 }, { x: 700, y: 895 }, { x: 400, y: 895 }],
   ],
   blockers: [rect(800, 815, 300, 79), rect(1530, 810, 240, 91)],
+  closedBlockers: [rect(1110, 840, 420, 40)],
+  blockersUntil: 'GATES_OPEN',
   hotspots: [
-    { id: 'gate', shape: rect(1065, 413, 502, 430), approach: { x: 1316, y: 871 }, facing: 'ur', cursor: 'exit' },
+    { id: 'gate', shape: rect(1065, 413, 502, 430), approach: { x: 1316, y: 906 }, facing: 'ur', cursor: 'hand', hiddenIf: 'GATES_OPEN' },
+    { id: 'to_forest', shape: rect(1140, 432, 352, 411), approach: { x: 1316, y: 871 }, facing: 'ur', cursor: 'exit', enabledIf: 'GATES_OPEN' },
     { id: 'owl', shape: rect(850, 300, 180, 240), approach: { x: 1150, y: 916 }, facing: 'ul', cursor: 'talk', enabledIf: 'DEDUCED' },
     { id: 'to_square', shape: rect(410, 550, 170, 270), approach: { x: 510, y: 825 }, facing: 'ul', cursor: 'exit' },
   ],

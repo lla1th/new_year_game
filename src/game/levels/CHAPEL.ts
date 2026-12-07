@@ -7,8 +7,8 @@ const talker = (hotspot: 'tik' | 'tak' | 'pendulum'): HotspotScript =>
 /** Озарение: сверить показания и собрать улики, ведущие к Василисе и городским воротам. */
 const DEDUCE: Step = { openPuzzle: 'P-DEDUCE', onSolved: [{ dialog: 'deduce_done' }, { setFlag: 'DEDUCED' }, { checkpoint: true }] };
 
-/** Освобождение из клетки: У6, затем озарение (`docs/QUESTS.md` 5.3–5.5). */
-const CAGE_FREE: Step[] = [{ giveClue: 'CLUE_CAGE' }, { setFlag: 'CAGE_DONE' }, { checkpoint: true }, { dialog: 'chapel_cage_free' }, DEDUCE];
+/** SpitzEpisode возвращает успех после внутреннего отпирания и выхода Ксюши. */
+const CAGE_FREE: Step[] = [{ setFlag: 'CAGE_DONE' }, { giveClue: 'CLUE_CAGE' }, { checkpoint: true }, { dialog: 'chapel_cage_free' }, DEDUCE];
 
 /** Улитка отправляет проверить щеколду. Захлопывают её уже на втором этаже. */
 const CAGE_SCENE: Step[] = [{ dialog: 'chapel_cage_intro' }, { setFlag: 'CHAPEL_CAGED' }, { goto: { level: 'CHAPEL', screen: 'tower' } }];
@@ -68,7 +68,7 @@ export const CHAPEL: LevelScript = {
             ],
             hotspots: [
                 { hotspot: 'cage_open', onUse: [{ say: 'ksyusha', key: 'chapel.cage.after' }] },
-                { hotspot: 'cage_latch', when: 'CHAPEL_CAGED', onUse: [CAGE_EPISODE] },
+                { hotspot: 'cage_latch', when: 'CHAPEL_CAGED', unless: 'CAGE_DONE', onUse: [CAGE_EPISODE] },
                 { hotspot: 'cage', onUse: [{ say: 'ksyusha', key: 'chapel.cage.inspect' }] },
                 { hotspot: 'cage_tinsel', onUse: [{ ifClue: 'CLUE_CAGE_TINSEL', then: [], else: [{ giveClue: 'CLUE_CAGE_TINSEL' }, { checkpoint: true }] }, { say: 'ksyusha', key: 'chapel.cage_tinsel.inspect' }] },
                 { hotspot: 'mechanism', when: 'MIDNIGHT', onUse: CLOCK_RUNNING, onInspect: CLOCK_RUNNING },

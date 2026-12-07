@@ -35,7 +35,7 @@ import { rect, type MapSpec } from '../mapSpec.ts';
 
 /**
  * Квартира Ксюши (`docs/WORLD_MAP.md` §3 (0)). Фон bg_apartment → файл `bg_apartment_t23.png` (1920×1080).
- * Опоры (ART_BIBLE T23): Ксюша стоит на ковре (760, 992), порог двери — (1787, 875), шпиц вылезает из-под дивана (410, 902).
+ * Опоры (ART_BIBLE T23): Ксюша стоит на ковре (760, 992), порог двери — (1787, 875), шпиц выходит на ковёр (491, 950).
  * Как менять: прямоугольники `hotspots` — область клика, `approach` — куда подойдёт Ксюша, `facing` — куда смотрит.
  */
 const spec: MapSpec = {
@@ -48,13 +48,21 @@ const spec: MapSpec = {
     { id: 'wall_clock', shape: rect(165, 305, 165, 320), approach: { x: 330, y: 960 }, facing: 'ul', cursor: 'eye' },
     { id: 'tree', shape: rect(500, 470, 220, 410), approach: { x: 610, y: 950 }, facing: 'ur', cursor: 'eye' },
     { id: 'window', shape: rect(700, 330, 270, 330), approach: { x: 830, y: 950 }, facing: 'ur', cursor: 'eye' },
-    { id: 'sofa', shape: rect(27, 640, 470, 300), approach: { x: 420, y: 960 }, facing: 'ul', cursor: 'hand' },
+    // Ксюша ждёт справа от траектории шпица, оставляя просвет и ковёр в кадре.
+    { id: 'sofa', shape: rect(27, 640, 470, 300), approach: { x: 610, y: 968 }, facing: 'ul', cursor: 'hand' },
     { id: 'table', shape: rect(1080, 645, 104, 83), approach: { x: 1030, y: 960 }, facing: 'ur', cursor: 'hand' },
     { id: 'terrarium', shape: rect(1053, 483, 194, 90), approach: { x: 1150, y: 950 }, facing: 'ur', cursor: 'eye' },
     { id: 'fridge', shape: rect(1337, 513, 210, 354), approach: { x: 1450, y: 950 }, facing: 'ur', cursor: 'hand' },
     { id: 'door', shape: rect(1607, 433, 273, 434), approach: { x: 1770, y: 899 }, facing: 'ur', cursor: 'exit' },
   ],
-  points: { spawn: { x: 760, y: 992 }, spitz_spawn: { x: 410, y: 902 } },
+  points: {
+    spawn: { x: 760, y: 992 },
+    // Опоры четырёх кадров вылезания. Первая точка также используется для чиха.
+    sofa_spitz_hidden: { x: 410, y: 885 },
+    sofa_spitz_edge: { x: 422, y: 898 },
+    sofa_spitz_rug: { x: 478, y: 935 },
+    spitz_spawn: { x: 491, y: 950 },
+  },
   sprites: [
     // Сладости на столе
     { name: 'table_sweets', texture: 'prop_home_sweets', pos: { x: 942, y: 725 } },

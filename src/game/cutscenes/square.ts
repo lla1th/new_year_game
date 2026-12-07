@@ -23,6 +23,28 @@ async function playUntilSkipped (
     return finished;
 }
 
+registerCutscene('open_town_gate', async (scene, skipped) => {
+    const closed = scene.getSprite('gate_closed');
+    const open = scene.getSprite('gate_open');
+    if (!closed || !open) return;
+
+    const blend = { amount: 0 };
+    open.setAlpha(0).setVisible(true);
+    try {
+        await playUntilSkipped(scene, {
+            targets: blend, amount: 1, duration: 360, ease: 'Sine.easeInOut',
+            onUpdate: () => {
+                closed.setAlpha(1 - blend.amount);
+                open.setAlpha(blend.amount);
+            },
+        }, skipped);
+    } finally {
+        // Сценарий сразу ставит GATES_OPEN и фиксирует вид и проход одним флагом.
+        open.setAlpha(1).setVisible(false);
+        closed.setAlpha(1);
+    }
+});
+
 registerCutscene('ksyusha_hang_star', async (scene, skipped) => {
     const climb = 'ksyusha_ladder_climb';
     const hang = 'ksyusha_ladder_hang';

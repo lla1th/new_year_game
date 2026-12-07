@@ -55,6 +55,7 @@ const spec: MapSpec = {
   ],
   points: {
     spawn: { x: 300, y: 920 }, spitz_spawn: { x: 380, y: 960 },
+    spawn_from_square: { x: 175, y: 880 }, spitz_from_square: { x: 240, y: 920 },
     spawn_from_tower: { x: 1740, y: 860 }, spitz_from_tower: { x: 1660, y: 900 },   // вернулись по винтовой лестнице
   },
   sprites: [

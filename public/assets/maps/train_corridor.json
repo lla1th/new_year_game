@@ -549,6 +549,30 @@
         },
         {
           "id": 14,
+          "name": "spawn_from_platform",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 205,
+          "y": 895,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 15,
+          "name": "spitz_from_platform",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 270,
+          "y": 935,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 16,
           "name": "spawn_from_samovarova",
           "type": "",
           "rotation": 0,
@@ -560,7 +584,7 @@
           "height": 0
         },
         {
-          "id": 15,
+          "id": 17,
           "name": "spitz_from_samovarova",
           "type": "",
           "rotation": 0,
@@ -572,7 +596,7 @@
           "height": 0
         },
         {
-          "id": 16,
+          "id": 18,
           "name": "spawn_from_fifa",
           "type": "",
           "rotation": 0,
@@ -584,7 +608,7 @@
           "height": 0
         },
         {
-          "id": 17,
+          "id": 19,
           "name": "spitz_from_fifa",
           "type": "",
           "rotation": 0,
@@ -596,7 +620,7 @@
           "height": 0
         },
         {
-          "id": 18,
+          "id": 20,
           "name": "spawn_from_compartment",
           "type": "",
           "rotation": 0,
@@ -608,7 +632,7 @@
           "height": 0
         },
         {
-          "id": 19,
+          "id": 21,
           "name": "spitz_from_compartment",
           "type": "",
           "rotation": 0,
@@ -634,5 +658,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 20
+  "nextobjectid": 22
 }

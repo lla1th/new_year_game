@@ -9,7 +9,7 @@ interface ForegroundPart {
 
 // Учитываем основание декорации, а не последний непрозрачный пиксель тени или снега.
 const PARTS: Readonly<Record<string, readonly ForegroundPart[]>> = {
-    fg_apartment: [{ depth: 899 }],          // подлокотник дивана
+    fg_apartment: [{ depth: 899 }],          // кромка и подлокотник между опорами sofa_spitz_edge и sofa_spitz_rug
     fg_street_home: [{ depth: 950 }],        // фонарь у дома
     fg_chapel: [{ depth: 795 }],             // кромка верстака
     fg_square: [

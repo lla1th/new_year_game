@@ -65,6 +65,7 @@ const spec: MapSpec = {
     { id: 'to_square', shape: rect(60, 560, 260, 280), approach: { x: 210, y: 838 }, facing: 'ul', cursor: 'exit' },
   ],
   points: { spawn: { x: 400, y: 930 }, spitz_spawn: { x: 320, y: 970 },
+    spawn_from_square: { x: 218, y: 866 }, spitz_from_square: { x: 272, y: 920 },
     spawn_from_corridor: { x: 2370, y: 832 }, spitz_from_corridor: { x: 2350, y: 912 }, },
   sprites: [
     // Ящик у прохода

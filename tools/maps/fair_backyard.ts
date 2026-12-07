@@ -55,7 +55,10 @@ const spec: MapSpec = {
     { id: 'stage', shape: rect(1310, 260, 520, 480), approach: { x: 1560, y: 890 }, facing: 'ur', cursor: 'eye' },
     { id: 'to_entrance', shape: rect(1760, 700, 160, 320), approach: { x: 1700, y: 900 }, facing: 'ur', cursor: 'exit' },
   ],
-  points: { spawn: { x: 1600, y: 920 }, spitz_spawn: { x: 1660, y: 960 } },
+  points: {
+    spawn: { x: 1600, y: 920 }, spitz_spawn: { x: 1660, y: 960 },
+    spawn_from_entrance: { x: 1600, y: 920 }, spitz_from_entrance: { x: 1660, y: 960 },
+  },
   sprites: [
     // Лампочка под снегом становится видна во время расчистки.
     { name: 'drift_bulb', texture: 'ITEM_BULB', pos: { x: 445, y: 755 }, scale: 0.45, hideIf: 'FAIR_DRIFT_BULB' },

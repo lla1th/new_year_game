@@ -2,10 +2,10 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../data/types';
 import { getGameData } from '../data/gameData';
 import type { LevelScene } from '../scenes/LevelScene';
 import { registerAnim, registerCutscene } from '../scenes/registry';
+import { depthScaleAt } from '../systems/depthScale';
 import { canvasLabel } from '../../ui/canvasTheme';
 
 const CAPTION_DEPTH = 950_000;
-const SOFA_HIDE_OFFSET = 70;
 
 /** Крупная подпись по центру: появляется, держится, исчезает; пропуск обрывает ожидание. */
 async function caption (scene: LevelScene, text: string, holdMs: number, skipped: Promise<void>): Promise<void>
@@ -34,15 +34,24 @@ registerCutscene('prologue_street', async (scene, skipped) => {
 
 /** Шпиц вылезает из-под дивана и становится напарником (точка spitz_spawn квартиры). */
 registerAnim('spitz_out', async scene => {
-    const p = scene.map.points.spitz_spawn ?? { x: GAME_WIDTH / 2, y: GAME_HEIGHT * 0.7 };
-    const sp = scene.showSpitz(p);
-    if (scene.hasSpitzAction('crawlOut')) {
-        sp.setPosition(p.x, p.y - SOFA_HIDE_OFFSET);
-        const crawl = scene.tweens.add({ targets: sp, y: p.y, duration: 500, ease: 'Sine.easeInOut',
-            onUpdate: () => sp.setDepth(sp.y) });
+    const { sofa_spitz_hidden, sofa_spitz_edge, sofa_spitz_rug, spitz_spawn } = scene.map.points;
+    const landing = spitz_spawn ?? { x: GAME_WIDTH / 2, y: GAME_HEIGHT * 0.7 };
+    const sp = scene.showSpitz(landing);
+    if (sofa_spitz_hidden && sofa_spitz_edge && sofa_spitz_rug && scene.hasSpitzAction('crawlOut')) {
+        // The first two poses are under the sofa lip, the last two are in front of it.
+        const supports = [sofa_spitz_hidden, sofa_spitz_edge, sofa_spitz_rug, landing];
+        const setSupport = (p: typeof landing) => {
+            sp.setPosition(p.x, p.y).setDepth(p.y).setScale(depthScaleAt(scene.map.depthScale, p));
+        };
+        const onFrame = (_anim: unknown, frame: { index: number }) => {
+            const support = supports[frame.index - 1];
+            if (support) setSupport(support);
+        };
+        setSupport(sofa_spitz_hidden);
+        sp.on('animationupdate', onFrame);
         await scene.playSpitzAction(sp, 'crawlOut');
-        crawl.stop();
-        if (sp.active) sp.setPosition(p.x, p.y).setDepth(p.y);
+        sp.off('animationupdate', onFrame);
+        if (sp.active) setSupport(landing);
         return;
     }
     sp.setAlpha(0);
@@ -50,12 +59,12 @@ registerAnim('spitz_out', async scene => {
 });
 
 registerAnim('spitz_sneeze', async scene => {
-    const p = scene.map.points.spitz_spawn;
+    const p = scene.map.points.sofa_spitz_hidden;
     if (!p || !scene.hasSpitzAction('sneeze')) {
         scene.playSfx('sfx_spitz_sneeze');
         return;
     }
-    const glimpse = scene.createSpitzSprite({ x: p.x, y: p.y - SOFA_HIDE_OFFSET }).setDepth(p.y);
+    const glimpse = scene.createSpitzSprite(p).setDepth(p.y);
     const sneezeOnClosedEyes = (_anim: unknown, frame: { index: number }) => {
         if (frame.index !== 3) return;
         glimpse.off('animationupdate', sneezeOnClosedEyes);

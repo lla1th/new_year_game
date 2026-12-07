@@ -67,6 +67,8 @@ const spec: MapSpec = {
     { id: 'to_backyard', shape: rect(2580, 380, 300, 340), approach: { x: 2698, y: 740 }, facing: 'ur', cursor: 'exit' },
   ],
   points: { spawn: { x: 380, y: 930 }, spitz_spawn: { x: 290, y: 970 },
+    spawn_from_square: { x: 220, y: 875 }, spitz_from_square: { x: 280, y: 910 },
+    spawn_from_tree: { x: 220, y: 875 }, spitz_from_tree: { x: 280, y: 910 },
     spawn_from_backyard: { x: 2698, y: 778 }, spitz_from_backyard: { x: 2635, y: 830 }, },
   sprites: [
     { name: 'fair_string_lights', texture: 'prop_fair_string_lights', pos: { x: 1490, y: 1000 }, depthY: 985, hideIf: 'FAIR_LIT' },

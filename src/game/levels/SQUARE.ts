@@ -35,12 +35,19 @@ const INSPECT_STAR_HAIR: Step[] = [
 ];
 
 /** Сова-бабушка спит: лай шпица будит её, «В лес идите и орите!» — ворота открыты (`docs/QUESTS.md` 5.6). */
-const GATE_SCENE: Step[] = [{ dialog: 'gate_owl_1' }, { anim: 'spitz_bark' }, { dialog: 'gate_owl_2' }, { setFlag: 'GATES_OPEN' }, { checkpoint: true }];
-const GATE_LOCKED: Step[] = [{
+const GATE_SCENE: Step[] = [
+    { dialog: 'gate_owl_1' }, { anim: 'spitz_bark' }, { dialog: 'gate_owl_2' },
+    { cutscene: 'open_town_gate' }, { setFlag: 'GATES_OPEN' }, { checkpoint: true },
+];
+const TRY_GATE: Step[] = [{
     ifFlag: 'SQUARE_STAR_LIT',
-    then: [{ say: 'ksyusha', key: 'square.gate.need_deduction' }],
+    then: [{
+        ifFlag: 'DEDUCED', then: GATE_SCENE,
+        else: [{ say: 'ksyusha', key: 'square.gate.need_deduction' }],
+    }],
     else: [{ say: 'ksyusha', key: 'square.gate.need_star' }],
 }];
+const INSPECT_GATE: Step[] = [{ say: 'ksyusha', key: 'square.gate.inspect' }];
 
 const FIRST_VISIT: Step[] = [
     { setFlag: 'SQUARE_REACHED' },
@@ -159,17 +166,14 @@ export const SQUARE: LevelScript = {
         gate: {
             map: 'assets/maps/square_gate.json',
             hotspots: [
-                { hotspot: 'gate', when: 'GATES_OPEN', onUse: [{ goto: { level: 'FOREST' } }] },
-                { hotspot: 'gate', when: 'DEDUCED', onUse: [{ ifFlag: 'SQUARE_STAR_LIT', then: GATE_SCENE, else: [{ say: 'ksyusha', key: 'square.gate.need_star' }] }] },
-                { hotspot: 'gate', onUse: GATE_LOCKED, onInspect: [{ say: 'ksyusha', key: 'square.gate.inspect' }] },
+                { hotspot: 'to_forest', when: 'GATES_OPEN', onUse: [{ goto: { level: 'FOREST' } }], onInspect: INSPECT_GATE },
+                { hotspot: 'gate', unless: 'GATES_OPEN', onUse: TRY_GATE, onInspect: INSPECT_GATE },
                 {
                     hotspot: 'owl', when: 'GATES_OPEN',
                     onUse: [{ say: 'owl', key: 'square.owl.after' }],
                     onInspect: [{ say: 'ksyusha', key: 'square.owl.awake.inspect' }],
                 },
-                // Как и створки: без озарения Сову не будим, иначе лес открывается в обход клетки и P-DEDUCE.
-                { hotspot: 'owl', when: 'DEDUCED', onUse: [{ ifFlag: 'SQUARE_STAR_LIT', then: GATE_SCENE, else: [{ say: 'ksyusha', key: 'square.gate.need_star' }] }] },
-                { hotspot: 'owl', onUse: GATE_LOCKED, onInspect: [{ say: 'ksyusha', key: 'square.owl.inspect' }] },
+                { hotspot: 'owl', onUse: TRY_GATE, onInspect: [{ say: 'ksyusha', key: 'square.owl.inspect' }] },
                 { hotspot: 'to_square', onUse: [BACK] },
             ],
         },

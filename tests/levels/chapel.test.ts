@@ -62,6 +62,35 @@ test('мишура на защёлке клетки попадает в блок
   expect(h.state.clues).toEqual(['CLUE_CAGE_TINSEL']);
 });
 
+test('P-CAGE сохраняет У6 и открывает озарение только после освобождения', async () => {
+  const pending = harness(CHAPEL, { puzzles: { 'P-CAGE': false } });
+  pending.state.setFlag('CHAPEL_CAGED');
+  await pending.enter('tower');
+  expect(pending.log).toEqual(['puzzle:P-CAGE']);
+  expect(pending.state.hasFlag('CAGE_DONE')).toBe(false);
+  expect(pending.state.hasClue('CLUE_CAGE')).toBe(false);
+
+  const freed = harness(CHAPEL, {
+    puzzles: { 'P-DEDUCE': false },
+    onPuzzle: (id, state) => {
+      if (id !== 'P-DEDUCE') return;
+      expect(state.hasFlag('CAGE_DONE')).toBe(true);
+      expect(state.clues).toEqual(['CLUE_CAGE']);
+    },
+  });
+  freed.state.setFlag('CHAPEL_BRIEFED');
+  freed.state.setFlag('CHAPEL_CAGED');
+  await freed.enter('tower');
+  expect(freed.log).toEqual(['puzzle:P-CAGE', 'checkpoint', 'dialog:chapel_cage_free', 'puzzle:P-DEDUCE']);
+  freed.log.length = 0;
+  await freed.enter('tower');
+  await freed.click('cage_open');
+  await freed.enter('chapel');
+  await freed.click('snail');
+  expect(freed.log).toEqual(['say:ksyusha:chapel.cage.after', 'puzzle:P-DEDUCE', 'say:snail:chapel.snail.riddle.3']);
+  expect(freed.state.clues).toEqual(['CLUE_CAGE']);
+});
+
 test('старое сохранение: CHAPEL_BRIEFED + SQUARE_REACHED без TOWER_CABINET_OPEN мигрирует (блокнот и лупа выданы)', () => {
   const s = new GameStateModel();
   const d = { ...s.toSaveData(new Date(0)), flags: { CHAPEL_BRIEFED: true, SQUARE_REACHED: true }, inventory: [] };

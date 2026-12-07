@@ -696,6 +696,30 @@
         },
         {
           "id": 17,
+          "name": "spawn_from_square",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 218,
+          "y": 866,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 18,
+          "name": "spitz_from_square",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 272,
+          "y": 920,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 19,
           "name": "spawn_from_corridor",
           "type": "",
           "rotation": 0,
@@ -707,7 +731,7 @@
           "height": 0
         },
         {
-          "id": 18,
+          "id": 20,
           "name": "spitz_from_corridor",
           "type": "",
           "rotation": 0,
@@ -731,7 +755,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 19,
+          "id": 21,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -772,7 +796,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 20,
+          "id": 22,
           "name": "crate_gate",
           "type": "",
           "rotation": 0,
@@ -801,7 +825,7 @@
           ]
         },
         {
-          "id": 21,
+          "id": 23,
           "name": "crow",
           "type": "",
           "rotation": 0,
@@ -845,7 +869,7 @@
           ]
         },
         {
-          "id": 22,
+          "id": 24,
           "name": "bin",
           "type": "",
           "rotation": 0,
@@ -874,7 +898,7 @@
           ]
         },
         {
-          "id": 23,
+          "id": 25,
           "name": "walrus",
           "type": "",
           "rotation": 0,
@@ -916,5 +940,5 @@
     }
   ],
   "nextlayerid": 7,
-  "nextobjectid": 24
+  "nextobjectid": 26
 }

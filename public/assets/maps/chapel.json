@@ -669,6 +669,30 @@
         },
         {
           "id": 16,
+          "name": "spawn_from_square",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 175,
+          "y": 880,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 17,
+          "name": "spitz_from_square",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 240,
+          "y": 920,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 18,
           "name": "spawn_from_tower",
           "type": "",
           "rotation": 0,
@@ -680,7 +704,7 @@
           "height": 0
         },
         {
-          "id": 17,
+          "id": 19,
           "name": "spitz_from_tower",
           "type": "",
           "rotation": 0,
@@ -704,7 +728,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 18,
+          "id": 20,
           "name": "snail",
           "type": "",
           "rotation": 0,
@@ -743,7 +767,7 @@
           ]
         },
         {
-          "id": 19,
+          "id": 21,
           "name": "tik",
           "type": "",
           "rotation": 0,
@@ -777,7 +801,7 @@
           ]
         },
         {
-          "id": 20,
+          "id": 22,
           "name": "tak",
           "type": "",
           "rotation": 0,
@@ -811,7 +835,7 @@
           ]
         },
         {
-          "id": 21,
+          "id": 23,
           "name": "pendulum",
           "type": "",
           "rotation": 0,
@@ -848,5 +872,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 22
+  "nextobjectid": 24
 }

@@ -2,9 +2,10 @@ import type { LevelScript, Step } from '../script/types';
 
 /** Ксюша берёт Василису на руки, слёзы размораживают, разговор, детали Часов, в Часовую башню к механизму (`docs/CASE_FILE.md` §7). */
 const HUG: Step[] = [
-    { dialog: 'cave_hug' },
-    { anim: 'vasilisa_thaw' },
+    { say: 'ksyusha', key: 'cave_hug.1' },
+    { cutscene: 'vasilisa_thaw' },
     { setFlag: 'CAVE_DONE' },
+    { say: 'ksyusha', key: 'cave_hug.2' },
     { dialog: 'cave_talk' },
     { givePart: 'PART_SPRING' }, { givePart: 'PART_GEAR' }, { givePart: 'PART_HANDS' },
     { checkpoint: true },
