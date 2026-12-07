@@ -1,6 +1,7 @@
 import type { GameObjects, Input } from 'phaser';
 import { isPlaceholder } from '../../game/assets/placeholder';
 import { getGameData } from '../../game/data/gameData';
+import { puzzleButton, puzzleLabel } from './puzzleStyle';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
 import {
     GALLERY_COURSE_IDS, GALLERY_COURSES, GalleryRun, galleryPosition, galleryWave, TARGET_RADIUS,
@@ -11,7 +12,6 @@ const LEFT = -550, TOP = -162, WIDTH = 1100, HEIGHT = 342;
 const GOLD = '#ffe088', CREAM = '#fff2d6';
 const CABINET = 'bg_gallery_cabinet';
 const STAGE = 'bg_gallery_stage';
-const BUTTON = 'ui_gallery_button';
 const COLORS: Record<GalleryTargetKind, number> = { flake: 0x9fe5ef, bell: 0xf4825b, star: 0xffd268, spitz: 0xac91ca };
 const t = (key: string) => getGameData()?.texts.t(`gallery.${key}`) ?? key;
 
@@ -52,7 +52,7 @@ export class GalleryScreen extends OverlayScreen {
     }
 
     private label(x: number, y: number, text: string, size: number, color = CREAM) {
-        const label = this.scene.add.text(x, y, text, { fontFamily: 'Georgia, serif', fontSize: size, color, align: 'center', stroke: '#28151b', strokeThickness: 2 }).setOrigin(0.5);
+        const label = puzzleLabel(this.scene, x, y, text, size, { color });
         this.content.add(label);
         return label;
     }
@@ -62,26 +62,7 @@ export class GalleryScreen extends OverlayScreen {
     }
 
     private button(x: number, y: number, width: number, label: string, action: () => void, name: string) {
-        const height = 66;
-        const hasArt = this.hasArt(BUTTON);
-        const plate = this.scene.add.rectangle(x, y, width, height, 0x642836, hasArt ? 0 : 1)
-            .setInteractive({ cursor: 'var(--cursor-action)' }).setName(name);
-        this.content.add(plate);
-        if (!hasArt) plate.setStrokeStyle(3, 0xc89852);
-        const art = hasArt ? this.scene.add.image(x, y, BUTTON).setDisplaySize(width, height) : null;
-        if (art) this.content.add(art);
-        const caption = this.label(x, y, label, 30);
-        plate.on('pointerover', () => {
-            if (art) art.setDisplaySize(width + 6, height + 2);
-            else plate.setFillStyle(0x89454a);
-            caption.setColor(GOLD);
-        });
-        plate.on('pointerout', () => {
-            if (art) art.setDisplaySize(width, height);
-            else plate.setFillStyle(0x642836);
-            caption.setColor(CREAM);
-        });
-        plate.on('pointerdown', action);
+        puzzleButton(this.content, x, y, width, 66, label, 30, name, action);
     }
 
     private frame(subtitle?: string): void {

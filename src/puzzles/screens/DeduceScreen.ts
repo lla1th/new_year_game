@@ -1,5 +1,7 @@
 import type { GameObjects } from 'phaser';
 import { getGameData } from '../../game/data/gameData';
+import { UI_FONT, UI_GOLD } from '../../ui/canvasTheme';
+import { puzzleButton } from './puzzleStyle';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
 import type { ClueId } from '../../game/data/types';
 import { assignWitness, checkCatEvidence, checkTimeline, DEDUCTION_CLUES, MOMENTS, WITNESSES, type Timeline } from '../logic/deduce';
@@ -36,7 +38,7 @@ export class DeduceScreen extends OverlayScreen {
 
     private text(x: number, y: number, value: string, size: number, color: string, width: number): GameObjects.Text {
         const label = this.scene.add.text(x, y, value, {
-            fontFamily: 'Georgia, serif', fontSize: `${size}px`, color, align: 'center', wordWrap: { width },
+            fontFamily: UI_FONT, fontSize: `${size}px`, color, align: 'center', wordWrap: { width },
         }).setOrigin(0.5);
         this.board.add(label);
         return label;
@@ -55,7 +57,7 @@ export class DeduceScreen extends OverlayScreen {
         this.board.removeAll(true);
         const s = this.scene;
         this.board.add(s.add.rectangle(0, -315, 960, 102, 0x492921).setStrokeStyle(2, 0xb18a61));
-        this.text(0, -336, t('deduce.title'), 39, '#fff3d4', 920);
+        this.text(0, -336, t('deduce.title'), 39, UI_GOLD, 920);
         this.text(0, -294, t(`deduce.${this.stage}.instruction`), 24, '#ffe4b2', 920);
 
         if (this.stage === 'timeline') this.drawTimeline();
@@ -63,7 +65,7 @@ export class DeduceScreen extends OverlayScreen {
 
         this.board.add(s.add.rectangle(0, 232, 1040, 94, 0x492921).setStrokeStyle(2, 0xb18a61));
         this.feedback = this.text(0, 232, t(`deduce.${this.stage}.ready`), 25, '#fff3d4', 990);
-        this.card('deduce-go', 0, 335, 372, 110, t(`deduce.${this.stage}.submit`), () => this.check());
+        puzzleButton(this.board, 0, 335, 372, 68, t(`deduce.${this.stage}.submit`), 27, 'deduce-go', () => this.check());
     }
 
     private drawTimeline(): void {

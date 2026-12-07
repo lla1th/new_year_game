@@ -33,5 +33,6 @@ onUnmounted(() => { off(); timers.forEach(clearTimeout); });
 .arrive-layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
 .book { width: 300px; transition: transform .6s ease-in, opacity .6s ease-in; }
 .book.fly { transform: translate(780px, -440px) scale(.25); opacity: .2; }
-.cap { font: 42px Georgia, serif; color: #fff; background: rgba(0, 0, 0, .6); padding: 12px 28px; border-radius: 12px; }
+.cap { margin: 22px 0 0; border: 1px solid var(--ui-brass); font-size: 42px; color: var(--ui-cream); background: var(--ui-panel-fill); padding: 12px 28px; border-radius: 12px; }
+@media (prefers-reduced-motion: reduce) { .book { transition: none; } }
 </style>

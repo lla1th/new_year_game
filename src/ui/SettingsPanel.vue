@@ -32,46 +32,46 @@ async function toggleFullscreen () {
 
 <template>
     <div class="panel brass-panel" data-test="settings">
-        <h2>{{ t('ui.settings.title') }}</h2>
-        <label class="row">
-            <span>{{ t('ui.settings.music') }}</span>
-            <input type="range" min="0" max="100" :value="uiState.settings.musicVolume" data-test="music" @input="setVolume('musicVolume', $event)" />
-            <b>{{ uiState.settings.musicVolume }}</b>
-        </label>
-        <label class="row">
-            <span>{{ t('ui.settings.sfx') }}</span>
-            <input type="range" min="0" max="100" :value="uiState.settings.sfxVolume" data-test="sfx" @input="setVolume('sfxVolume', $event)" />
-            <b>{{ uiState.settings.sfxVolume }}</b>
-        </label>
-        <div class="row">
-            <span>{{ t('ui.settings.textSpeed') }}</span>
-            <div class="seg">
-                <button class="brass-button" v-for="s in speeds" :key="s" :class="{ on: uiState.settings.textSpeed === s }" :data-test="`speed-${s}`" @click="setSpeed(s)">
-                    {{ t(`ui.settings.${s}`) }}
-                </button>
+        <h2 class="panel-title">{{ t('ui.settings.title') }}</h2>
+        <div class="options">
+            <label class="row">
+                <span>{{ t('ui.settings.music') }}</span>
+                <input type="range" min="0" max="100" :value="uiState.settings.musicVolume" data-test="music" @input="setVolume('musicVolume', $event)" />
+                <b aria-hidden="true">{{ uiState.settings.musicVolume }}%</b>
+            </label>
+            <label class="row">
+                <span>{{ t('ui.settings.sfx') }}</span>
+                <input type="range" min="0" max="100" :value="uiState.settings.sfxVolume" data-test="sfx" @input="setVolume('sfxVolume', $event)" />
+                <b aria-hidden="true">{{ uiState.settings.sfxVolume }}%</b>
+            </label>
+            <div class="row">
+                <span>{{ t('ui.settings.textSpeed') }}</span>
+                <div class="seg" role="group" :aria-label="t('ui.settings.textSpeed')">
+                    <button class="brass-button" v-for="s in speeds" :key="s" :aria-pressed="uiState.settings.textSpeed === s" :data-test="`speed-${s}`" @click="setSpeed(s)">
+                        {{ t(`ui.settings.${s}`) }}
+                    </button>
+                </div>
             </div>
-        </div>
-        <div v-if="fsSupported" class="row">
-            <span>{{ t('ui.settings.fullscreen') }}</span>
-            <div class="seg">
-                <button class="brass-button" :class="{ on: uiState.settings.fullscreen }" data-test="fullscreen" @click="toggleFullscreen">
+            <div v-if="fsSupported" class="row">
+                <span>{{ t('ui.settings.fullscreen') }}</span>
+                <button class="brass-button fullscreen" :aria-label="t('ui.settings.fullscreen')" :aria-pressed="uiState.settings.fullscreen" data-test="fullscreen" @click="toggleFullscreen">
                     {{ uiState.settings.fullscreen ? t('ui.on') : t('ui.off') }}
                 </button>
             </div>
         </div>
-        <button class="big brass-button" data-test="settings-back" @click="emit('back')">{{ t('ui.back') }}</button>
+        <button class="big brass-button secondary" data-test="settings-back" @click="emit('back')">{{ t('ui.back') }}</button>
     </div>
 </template>
 
 <style scoped>
-.panel { display: flex; flex-direction: column; gap: 28px; align-items: stretch; min-width: 900px; padding: 48px 64px; font: 32px var(--ui-serif); pointer-events: auto; }
-h2 { margin: 0 0 8px; text-align: center; font-size: 48px; color: var(--ui-cream); }
-.row { display: flex; align-items: center; gap: 24px; }
+.panel { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--ui-space-32); width: 1160px; padding: var(--ui-space-48) var(--ui-space-64); font-size: max(34px, calc(var(--min-touch) / 3.7)); pointer-events: auto; }
+.options { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--ui-brass) var(--ui-panel); padding-inline: var(--ui-space-12); }
+.row { display: flex; align-items: center; gap: var(--ui-space-20); min-height: 74px; padding-block: 14px; border-top: 1px solid #c8985252; }
 .row > span { flex: 1; }
-input[type=range] { width: 360px; height: 32px; accent-color: var(--ui-brass); }
-b { width: 64px; text-align: right; }
-.seg { display: flex; gap: 8px; }
-.seg button, .big { font: 30px var(--ui-serif); padding: 10px 24px; }
-.seg button.on { background: #f3d9a1; color: var(--ui-ink); }
-.big { align-self: center; margin-top: 12px; min-width: 320px; }
+input[type=range] { width: 380px; height: max(42px, var(--min-touch)); margin: 0; accent-color: var(--ui-gold); }
+b { width: 100px; color: var(--ui-gold); text-align: right; font-variant-numeric: tabular-nums; }
+.seg { display: flex; gap: var(--ui-space-12); }
+.seg button, .fullscreen, .big { --button-size: 54px; font-size: max(28px, calc(var(--min-touch) / 4)); }
+.fullscreen { min-width: max(124px, var(--min-touch)); }
+.big { justify-self: center; min-width: 212px; }
 </style>

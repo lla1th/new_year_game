@@ -2353,7 +2353,11 @@
    "path": "img/gallery/ui_gallery_button.webp",
    "kind": "image",
    "levels": [
-    "FAIR"
+    "FAIR",
+    "FACTORY",
+    "CHAPEL",
+    "STATION",
+    "SQUARE"
    ]
   },
   {
@@ -2422,6 +2426,24 @@
    ]
   },
   {
+   "key": "prop_spare_gear_s",
+   "path": "img/props/prop_spare_gear_s.png",
+   "kind": "image",
+   "levels": ["CHAPEL"]
+  },
+  {
+   "key": "prop_spare_gear_m",
+   "path": "img/props/prop_spare_gear_m.png",
+   "kind": "image",
+   "levels": ["CHAPEL"]
+  },
+  {
+   "key": "prop_spare_gear_l",
+   "path": "img/props/prop_spare_gear_l.png",
+   "kind": "image",
+   "levels": ["CHAPEL"]
+  },
+  {
    "key": "close_gears",
    "path": "img/backgrounds/close_gears.png",
    "kind": "image",
@@ -2438,6 +2460,16 @@
    "path": "img/backgrounds/close_generator.png",
    "kind": "image",
    "levels": ["FAIR"]
+  },
+  {
+   "key": "sacks_ingredients",
+   "path": "img/props/sacks_ingredients.webp",
+   "kind": "spritesheet",
+   "frameWidth": 448,
+   "frameHeight": 448,
+   "levels": [
+    "FACTORY"
+   ]
   },
   {
    "key": "close_sacks",

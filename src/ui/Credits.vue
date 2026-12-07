@@ -16,19 +16,24 @@ const names = computed(() => CAST.map(id => data.characters.names[id]));
         <div class="roll" @animationend="emit('done')">
             <h1>{{ data.texts.t('credits.title') }}</h1>
             <h2>{{ data.texts.t('credits.cast') }}</h2>
-            <p v-for="n in names" :key="n" class="name">{{ n }} 👋</p>
+            <p v-for="n in names" :key="n" class="name">{{ n }}</p>
             <p v-if="gameState.hasFlag('FAIR_GALLERY_RECORD')" class="name" data-test="gallery-credit">{{ data.texts.t('gallery.credit') }}</p>
             <p class="end">{{ data.texts.t('ui.title') }}</p>
         </div>
+        <button class="skip brass-button secondary" @click.stop="emit('done')">{{ data.texts.t('ui.skip') }}</button>
     </div>
 </template>
 
 <style scoped>
-.credits { position: absolute; inset: 0; overflow: hidden; background: #0b1030; color: #fff; pointer-events: auto; cursor: var(--cursor-action); }
+.credits { position: absolute; inset: 0; overflow: hidden; background: var(--ui-night-fill); color: var(--ui-cream); pointer-events: auto; cursor: var(--cursor-action); }
 .roll { position: absolute; left: 0; right: 0; top: 100%; text-align: center; animation: roll 30s linear forwards; }
 @keyframes roll { to { transform: translateY(calc(-100% - 1100px)); } }
-h1 { font: bold 84px sans-serif; color: #ffd75e; margin: 0 0 120px; }
-h2 { font: 48px sans-serif; color: #f3e3b5; margin: 0 0 40px; }
-.name { font: 44px sans-serif; margin: 28px 0; }
-.end { font: bold 64px sans-serif; color: #ffd75e; margin-top: 200px; }
+h1 { font-size: 84px; font-variation-settings: var(--ui-display-style); color: var(--ui-gold); margin: 0 0 108px; }
+h2 { font-size: 48px; color: var(--ui-muted); margin: 0 0 38px; }
+.name { font-size: 44px; margin: 26px 0; }
+.end { font-size: 64px; color: var(--ui-gold); margin-top: 148px; }
+.skip { position: absolute; right: 32px; bottom: 32px; font-size: 29px; }
+@media (prefers-reduced-motion: reduce) {
+    .roll { inset: 0; overflow: auto; animation: none; padding: 110px 50px 90px; }
+}
 </style>

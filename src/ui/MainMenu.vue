@@ -6,6 +6,7 @@ import SettingsPanel from './SettingsPanel.vue';
 
 const emit = defineEmits<{ start: []; continue: [] }>();
 const t = (k: string) => getGameData()!.texts.t(k);
+const [titlePrefix, title] = t('ui.title').split(': ');
 
 const save = ref(loadGame());
 const view = ref<'main' | 'confirm' | 'settings'>('main');
@@ -22,30 +23,45 @@ function onStart () {
 
 <template>
     <div class="menu" data-test="main-menu">
-        <div class="snow"><i v-for="(f, i) in flakes" :key="i" :style="{ left: f.left, animationDelay: f.delay, animationDuration: f.duration, width: f.size, height: f.size }" /></div>
-        <h1>{{ t('ui.title') }}</h1>
-        <div v-if="view === 'main'" class="buttons">
-            <button class="brass-button" data-test="menu-start" @click="onStart">{{ t('ui.menu.start') }}</button>
-            <button class="brass-button" v-if="canContinue" data-test="menu-continue" @click="emit('continue')">{{ t('ui.menu.continue') }}</button>
-            <button class="brass-button" data-test="menu-settings" @click="view = 'settings'">{{ t('ui.menu.settings') }}</button>
+        <div class="snow" aria-hidden="true"><i v-for="(f, i) in flakes" :key="i" :style="{ left: f.left, animationDelay: f.delay, animationDuration: f.duration, width: f.size, height: f.size }" /></div>
+        <div class="main" :class="{ dimmed: view !== 'main' }" :inert="view !== 'main'">
+            <h1 :aria-label="t('ui.title')"><span>{{ titlePrefix }}:</span>{{ title }}</h1>
+            <div class="buttons">
+                <button v-if="canContinue" class="brass-button primary" data-test="menu-continue" @click="emit('continue')">{{ t('ui.menu.continue') }}</button>
+                <button class="brass-button" :class="{ primary: !canContinue }" data-test="menu-start" @click="onStart">{{ t(canContinue ? 'ui.menu.restart' : 'ui.menu.start') }}</button>
+                <button class="brass-button secondary" data-test="menu-settings" @click="view = 'settings'">{{ t('ui.menu.settings') }}</button>
+            </div>
         </div>
-        <div v-else-if="view === 'confirm'" class="buttons">
-            <p>{{ t('ui.menu.confirmRestart') }}</p>
-            <button class="brass-button" data-test="confirm-yes" @click="emit('start')">{{ t('ui.yes') }}</button>
-            <button class="brass-button" data-test="confirm-no" @click="view = 'main'">{{ t('ui.no') }}</button>
+        <div v-if="view !== 'main'" class="ui-scrim">
+            <section v-if="view === 'confirm'" class="confirm brass-panel" aria-labelledby="restart-title">
+                <h2 id="restart-title" class="panel-title">{{ t('ui.menu.restart') }}?</h2>
+                <p>{{ t('ui.menu.restartNotice') }}</p>
+                <div class="confirm-actions">
+                    <button class="brass-button primary" data-test="confirm-no" @click="view = 'main'">{{ t('ui.back') }}</button>
+                    <button class="brass-button" data-test="confirm-yes" @click="emit('start')">{{ t('ui.menu.restart') }}</button>
+                </div>
+            </section>
+            <SettingsPanel v-else @back="view = 'main'" />
         </div>
-        <SettingsPanel v-else @back="view = 'main'" />
     </div>
 </template>
 
 <style scoped>
-.menu { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 48px; background: #101b37 url('/assets/img/ui/logo_bg.png') center / cover no-repeat; color: var(--ui-cream); pointer-events: auto; overflow: hidden; font-family: var(--ui-serif); }
+.menu { position: absolute; inset: 0; background: var(--ui-night) url('/assets/img/ui/logo_bg.png') center / cover no-repeat; color: var(--ui-cream); pointer-events: auto; overflow: hidden; }
 .snow { position: absolute; inset: 0; pointer-events: none; }
-.snow i { position: absolute; top: -20px; border-radius: 50%; background: #fff; opacity: .48; animation: fall linear infinite; }
+.snow i { position: absolute; top: -20px; border-radius: 50%; background: #fff6db; opacity: .45; animation: fall linear infinite; }
 @keyframes fall { to { transform: translateY(1120px); } }
 @media (prefers-reduced-motion: reduce) { .snow { display: none; } }
-h1 { position: relative; margin: 0; font-size: 104px; line-height: 1.05; color: #ffe4a6; text-shadow: 0 4px 0 #794221, 0 8px 18px #090e27, 0 0 42px #121e3a; }
-.buttons { position: relative; display: flex; flex-direction: column; gap: 20px; align-items: center; }
-.buttons p { font-size: 40px; margin: 0 0 12px; text-shadow: 0 2px 6px #030816, 0 0 18px #030816; }
-button { min-width: 430px; font: bold 38px var(--ui-serif); padding: 16px 32px; }
+.main { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 186px var(--ui-edge) var(--ui-edge); gap: var(--ui-space-64); overflow-y: auto; }
+.main.dimmed { visibility: hidden; }
+h1 { margin: 0; font-size: 146px; font-weight: 800; font-variation-settings: var(--ui-display-style); line-height: 1.08; letter-spacing: -.025em; text-align: center; color: var(--ui-cream); text-shadow: 0 4px #78472f, 0 9px 22px #080f24; }
+h1 span { display: flex; align-items: center; justify-content: center; gap: 26px; margin: 0 0 10px; color: var(--ui-gold); font-size: 44px; font-weight: 650; font-variation-settings: normal; letter-spacing: 0; }
+h1 span::before, h1 span::after { content: ''; width: 100px; height: 1px; background: linear-gradient(90deg, transparent, var(--ui-brass)); }
+h1 span::after { transform: scaleX(-1); }
+.buttons { display: grid; gap: var(--ui-space-12); width: 350px; max-width: 100%; }
+button { font-size: max(32px, calc(var(--min-touch) / 3.8)); }
+.confirm { width: 900px; padding: var(--ui-space-48) var(--ui-space-64); text-align: center; }
+.confirm p { margin: var(--ui-space-20) 0 var(--ui-space-32); color: var(--ui-muted); font-size: 34px; line-height: 1.35; }
+.confirm-actions { display: flex; justify-content: center; gap: var(--ui-space-20); }
+.confirm-actions button { flex: 1; }
 </style>

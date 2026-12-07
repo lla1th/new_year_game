@@ -104,12 +104,12 @@ function applyKeys(event: KeyboardEvent) {
 </script>
 
 <template>
-    <div class="map-layer" data-test="city-map" @click.self="close">
+    <div class="ui-scrim" data-test="city-map" @click.self="close">
         <section class="atlas" role="dialog" aria-modal="true" aria-labelledby="city-map-title"
             @keydown="applyKeys">
             <header class="atlas-header">
                 <h2 id="city-map-title">{{ t('map.title') }}</h2>
-                <button ref="closeButton" type="button" class="close" :aria-label="t('map.close')"
+                <button ref="closeButton" type="button" class="close-button brass-button secondary" :aria-label="t('map.close')"
                     data-test="map-close" @click="close">×</button>
             </header>
 
@@ -160,26 +160,16 @@ function applyKeys(event: KeyboardEvent) {
 </template>
 
 <style scoped>
-.map-layer {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    background: rgb(5 11 22 / 78%);
-    pointer-events: auto;
-}
-
 .atlas {
     position: relative;
     width: 1500px;
-    height: 900px;
+    max-height: 100%;
     box-sizing: border-box;
-    overflow: hidden;
-    border: 2px solid #876845;
+    overflow: hidden auto;
+    border: 2px solid var(--ui-brass);
     border-radius: 26px;
-    background: linear-gradient(180deg, #102237 0%, #142e3c 48%, #0c1929 100%);
-    color: #fff0d4;
-    font-family: Georgia, 'Times New Roman', serif;
+    background: #101e2e;
+    color: var(--ui-cream);
     box-shadow: 0 32px 100px #02070c, inset 0 0 0 7px #172738;
 }
 
@@ -194,11 +184,13 @@ function applyKeys(event: KeyboardEvent) {
 }
 
 .atlas-header {
-    height: 128px;
-    padding: 0 52px;
+    min-height: max(144px, calc(var(--min-touch) + var(--ui-space-32)));
+    box-sizing: border-box;
+    padding: 0 var(--ui-space-48);
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: var(--ui-space-32);
     border-bottom: 1px solid #ab885370;
     background: linear-gradient(100deg, #192e40, #101c2c);
 }
@@ -207,31 +199,18 @@ h2 {
     margin: 0;
     font-size: 58px;
     line-height: 1;
-    font-weight: normal;
-    letter-spacing: -.025em;
+    font-weight: 750;
+    font-variation-settings: var(--ui-display-style);
+    color: var(--ui-gold);
 }
 
-.close {
-    display: grid;
-    place-items: center;
-    width: 68px;
-    height: 68px;
-    padding: 0 0 4px;
-    border: 1px solid #af8d62;
-    border-radius: 50%;
-    background: #1b2c3d;
-    color: #fff0d4;
-    font: 50px/1 Georgia, serif;
-    cursor: var(--cursor-action);
-}
-
-.close:hover { background: #334559; }
-.close:focus-visible, .landmark:focus-visible { outline: 4px solid #fff3cc; outline-offset: 6px; }
+.landmark:focus-visible { outline-offset: 6px; }
 
 .board {
     position: relative;
     width: 1360px;
     height: 660px;
+    padding-bottom: var(--ui-space-20);
     margin: 0 auto;
     isolation: isolate;
 }
@@ -265,14 +244,16 @@ h2 {
 
 .landmark {
     display: grid;
+    align-content: start;
     justify-items: center;
     gap: 7px;
     padding: 0;
     border: 0;
     border-radius: 9px;
     background: transparent;
-    color: #fff3da;
-    font: 25px/1.1 Georgia, serif;
+    color: var(--ui-cream);
+    font-size: 30px;
+    line-height: 1.1;
     cursor: var(--cursor-action);
 }
 
@@ -299,10 +280,10 @@ h2 {
     transition: background .2s, color .2s;
 }
 
-.landmark:hover .name, .current .name { color: #271b25; background: #ffe0a2; }
-.square .name { font-size: 30px; border-width: 2px; }
+.landmark:hover .name, .current .name { color: var(--ui-ink); background: var(--ui-gold); }
+.square .name { font-size: 34px; border-width: 2px; }
 .locked .name { border-color: #acbbd3; color: #eef4ff; background: #17243dec; }
-.locked .landmark:hover .name { background: #385273; }
+.locked .landmark:hover .name { color: #eef4ff; background: #385273; }
 .locked .waypoint { background: #354d73; border-color: #d3ddf2; box-shadow: 0 0 0 4px #192941c4; }
 .current .waypoint { background: #ffdb8d; box-shadow: 0 0 0 5px #9a5d39, 0 0 18px #ffebaa; }
 
@@ -335,7 +316,7 @@ h2 {
     border-radius: 4px;
     background: #192338dd;
     color: #e7e8ee;
-    font-size: 19px;
+    font-size: 24px;
     pointer-events: none;
 }
 
@@ -360,23 +341,23 @@ h2 {
 }
 
 .atlas-footer {
-    height: 106px;
+    min-height: 116px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 28px;
-    padding: 0 48px;
+    gap: var(--ui-space-32);
+    padding: var(--ui-space-20) var(--ui-space-48);
     box-sizing: border-box;
     border-top: 1px solid #ab885370;
     background: #101e2e;
-    font-size: 25px;
+    font-size: 29px;
 }
-.location, .route-status, .legend { display: flex; align-items: center; gap: 15px; }
+.location, .route-status, .legend { display: flex; align-items: center; gap: var(--ui-space-12); }
 .location { flex-shrink: 0; }
 .location > span:nth-child(2) { color: #c4ab86; }
-.location strong { font-weight: normal; }
+.location strong { font-weight: 700; }
 .location-dot { width: 11px; height: 11px; background: #ffdf97; transform: rotate(45deg); box-shadow: 0 0 9px #f4c27a; }
-.route-status { gap: 28px; color: #e0d9ce; }
+.route-status { gap: var(--ui-space-32); color: #e0d9ce; }
 .legend { white-space: nowrap; }
 .legend i { width: 34px; border-top: 3px solid #eaca8c; }
 .legend-closed i { border-top: 3px dashed #c5d6e0a1; }

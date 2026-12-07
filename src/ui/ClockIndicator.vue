@@ -59,7 +59,7 @@ onUnmounted(reset);
 </script>
 
 <template>
-    <div class="clock" data-test="clock">
+    <div class="clock hud-tray" data-test="clock">
         <div
             v-for="(f, i) in filled" :key="SOCKETS[i]" class="socket" :class="{ filled: f, dragging: drag.part === SOCKETS[i] }"
             :data-part="SOCKETS[i]" @pointerdown="onDown($event, SOCKETS[i])"
@@ -72,11 +72,11 @@ onUnmounted(reset);
 </template>
 
 <style scoped>
-.clock { position: absolute; left: 24px; top: 24px; display: flex; gap: 8px; align-items: center; padding: 8px 14px 8px 8px; border: 1px solid #c8985285; border-radius: 17px; background: #261620c7; pointer-events: auto; }
+.clock { left: var(--ui-edge); padding-inline-end: var(--ui-space-20); }
 .socket { width: max(62px, var(--min-touch, 0px)); height: max(62px, var(--min-touch, 0px)); box-sizing: border-box; border-radius: 50%; border: 2px solid #a47746; background: radial-gradient(circle, #4a2530, #24121b); box-shadow: inset 0 2px 6px #160e1b; display: grid; place-items: center; touch-action: none; }
 .socket.filled { border-color: #efc880; cursor: var(--cursor-grab); }
 .socket.dragging { opacity: .35; cursor: var(--cursor-grabbing); }
-.count { color: var(--ui-cream); font: bold 30px var(--ui-serif); margin-left: 6px; }
+.count { color: var(--ui-cream); font-size: 30px; font-weight: bold; font-variant-numeric: tabular-nums; margin-left: 6px; }
 .socket img { width: 85%; height: 85%; object-fit: contain; pointer-events: none; }
 .ghost { position: absolute; width: 80px; height: 80px; pointer-events: none; z-index: 10; filter: drop-shadow(0 3px 4px #190e1c); }
 .ghost img { width: 100%; height: 100%; object-fit: contain; }

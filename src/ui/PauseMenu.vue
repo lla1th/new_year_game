@@ -9,20 +9,19 @@ const view = ref<'main' | 'settings'>('main');
 </script>
 
 <template>
-    <div class="pause" data-test="pause-menu">
+    <div class="ui-scrim" data-test="pause-menu">
         <div v-if="view === 'main'" class="box brass-panel">
-            <h2>{{ t('ui.pause.title') }}</h2>
-            <button class="brass-button" data-test="pause-resume" @click="emit('resume')">{{ t('ui.pause.resume') }}</button>
+            <h2 class="panel-title">{{ t('ui.pause.title') }}</h2>
+            <button class="brass-button primary" data-test="pause-resume" @click="emit('resume')">{{ t('ui.pause.resume') }}</button>
             <button class="brass-button" data-test="pause-settings" @click="view = 'settings'">{{ t('ui.pause.settings') }}</button>
-            <button class="brass-button" data-test="pause-menu-btn" @click="emit('toMenu')">{{ t('ui.pause.toMenu') }}</button>
+            <button class="brass-button secondary" data-test="pause-menu-btn" @click="emit('toMenu')">{{ t('ui.pause.toMenu') }}</button>
         </div>
         <SettingsPanel v-else @back="view = 'main'" />
     </div>
 </template>
 
 <style scoped>
-.pause { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .6); pointer-events: auto; }
-.box { display: flex; flex-direction: column; gap: 24px; align-items: center; padding: 48px 80px; }
-h2 { margin: 0 0 8px; font: bold 56px var(--ui-serif); }
-button { min-width: 440px; font: bold 38px var(--ui-serif); padding: 16px 32px; }
+.box { display: grid; width: 488px; gap: var(--ui-space-12); padding: var(--ui-space-48) var(--ui-space-64); }
+h2 { margin-bottom: var(--ui-space-12); }
+button { font-size: max(31px, calc(var(--min-touch) / 3.8)); }
 </style>

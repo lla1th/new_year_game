@@ -434,6 +434,31 @@ ChatGPT не рисует такие широкие картинки за раз
 - ~~**Персонаж-кукла**~~ (отменено 30.11): `[STYLE] Cutout animation rig sheet of {CHARACTER}, 3/4 view facing right, transparent background. Separate body parts laid out apart with generous spacing, all in the same scale: {PARTS}. Limbs hang straight down with the joint at the top center; rounded overlapping joint ends; the head has the neck at the bottom center. Next to the parts, the fully assembled character in a neutral standing pose for reference.`
 - ~~**Головы-эмоции**~~ (отменено 30.11): `[STYLE] The head of {CHARACTER} from the attached rig sheet, identical design and size, 3/4 right, transparent background, neck at the bottom center, separate images: {EMOTIONS}.`
 
+### Правило генерации серии портретов
+
+К каждой генерации в ImageGen прикладывай два изображения. [Ксюша со шпицем](../public/assets/img/city-map/ksyusha-spitz.webp)
+задаёт рисовку, свет и степень детализации. Действующий портрет героя из [`characters.json`](../public/data/characters.json)
+или его модельный лист задаёт силуэт, пропорции, одежду, цвета и отличительные детали. Возьми из §1.8 характерную
+эмоцию и одну-две детали, по которым героя можно узнать в маленьком кадре.
+
+1. Начни с двух пробных портретов, например Ники и Пряни. Сверь их рядом с Ксюшей и шпицем по масштабу лица,
+   толщине контура, мягкости теней и теплоте бликов. Применяй ту же композицию и свет к остальным восьми.
+2. Генерируй по одному герою на изображение. Для человека бери голову и плечи в три четверти, для зверя или
+   предмета подбирай такой крупный план, чтобы в кадре остались лицо и узнаваемый силуэт. Оставляй поля сверху
+   и по бокам, чтобы уши, шапки и другие важные детали целиком помещались в квадрат.
+3. Собери все десять в один лист для сверки. Проверь, что лица и эмоции читаются в размере диалогового окна,
+   а края на светлом и тёмном фоне чистые. Если портрет выбивается по стилю или герой потерял узнаваемую деталь,
+   поправь этот портрет и повтори сверку. Для диалогов экспортируй каждый портрет отдельным PNG 256×256
+   с прозрачным фоном.
+
+Шаблон запроса для одного героя.
+
+> Нарисуй отдельный квадратный портрет персонажа «{имя}» из игры «Операция: Новый год». Сохрани внешность
+> со второго изображения, особенно {отличительные детали}. Выражение лица — {эмоция}. По первому изображению
+> воспроизведи живой тёмный контур, мягкие объёмные тени, лёгкую фактуру кисти и тёплые янтарные блики.
+> Крупный план в три четверти, лицо расположено по центру, узнаваемые детали целиком в кадре. Один персонаж,
+> прозрачный фон, чистый силуэт и свободные поля по краям.
+
 ### T01. Тест стиля — площадь → ЭТАЛОН СТИЛЯ
 - **Файл:** `bg_square.png`
 - **Промпт:** фон + `{SCENE}` = `A small fairy-tale winter town square: a huge decorated Christmas tree in the center WITHOUT a star on top, cozy crooked little shops with warm glowing windows, unlit garlands, a clock tower in the background with the clock showing 11:59, snowy cobblestone floor.`

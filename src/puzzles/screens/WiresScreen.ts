@@ -1,59 +1,87 @@
 import type { GameObjects, Input } from 'phaser';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
 import { getGameData } from '../../game/data/gameData';
+import { UI_GOLD } from '../../ui/canvasTheme';
 import { WIRES_LEVEL, createWires, drawPath, emptyCells, isSolved, type Cell, type WireColor, type WiresState } from '../logic/wires';
+import { puzzleButton, puzzleLabel } from './puzzleStyle';
+import { CELL, MARKS, drawCable, drawMount, drawPanel, drawTerminal } from './wirePanel';
 
-const CELL = 100;
-const COLORS: Record<WireColor, number> = { red: 0xe53935, yellow: 0xffc107, blue: 0x1e88e5 };
-// Second cue besides colour (UI_UX §8): each colour has its own mark.
-const MARKS: Record<WireColor, string> = { red: '●', yellow: '★', blue: '◆' };
+const HALF = WIRES_LEVEL.size * CELL / 2;
+const same = (a: Cell, b: Cell) => a.r === b.r && a.c === b.c;
+type Point = { x: number; y: number };
+type Pair = typeof WIRES_LEVEL.pairs[number];
 
-/** P-GEN: провода генератора. Тянуть провод от лампочки (левый столбец) к клемме того же цвета, не пересекая другие. */
+function center({ r, c }: Cell): Point {
+    return { x: c * CELL - HALF + CELL / 2, y: r * CELL - HALF + CELL / 2 };
+}
+
+function cellAt({ x, y }: Point): Cell | null {
+    const c = Math.floor((x + HALF) / CELL), r = Math.floor((y + HALF) / CELL);
+    return r >= 0 && c >= 0 && r < WIRES_LEVEL.size && c < WIRES_LEVEL.size ? { r, c } : null;
+}
+
+function joinsPair(cells: Cell[], pair: Pair): boolean {
+    const first = cells[0], last = cells[cells.length - 1];
+    return cells.length > 1 && (same(first, pair.a) && same(last, pair.b) || same(first, pair.b) && same(last, pair.a));
+}
+
 export class WiresScreen extends OverlayScreen {
-    private state: WiresState | null = null;
-    private container: GameObjects.Container;
-    private gfx: GameObjects.Graphics;
-    private drag: { color: WireColor; cells: Cell[] } | null = null;
-    private solvedOnce = false;
-    private flash: GameObjects.Graphics | null = null;
-    private caption: GameObjects.Text | null = null;
+    private state: WiresState = createWires(WIRES_LEVEL);
+    private container!: GameObjects.Container;
+    private cable!: GameObjects.Graphics;
+    private flash!: GameObjects.Graphics;
+    private caption!: GameObjects.Text;
+    private reset!: ReturnType<typeof puzzleButton>;
+    private terminals = new Map<WireColor, { bulb: GameObjects.Graphics; socket: GameObjects.Graphics; light: GameObjects.Graphics }>();
+    private drag: { pointerId: number; pair: Pair; cells: Cell[]; position: Point; tip: Point } | null = null;
 
-    isSolved(): boolean { return this.state ? isSolved(this.state) : false; }
+    isSolved(): boolean { return isSolved(this.state); }
 
     create(container: GameObjects.Container): void {
         this.container = container;
-        this.state ??= createWires(WIRES_LEVEL);   // the wires stay while the district is loaded (closing keeps them)
-        const s = this.scene;
-        const n = WIRES_LEVEL.size;
-        const half = (n * CELL) / 2;
-        container.add(s.add.rectangle(0, 0, n * CELL + 40, n * CELL + 40, 0x1b2333, 0.95)
-            .setStrokeStyle(6, 0xd4a537).setInteractive({ cursor: 'var(--cursor-aim)' }));
-        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-            container.add(s.add.rectangle(-half + c * CELL + CELL / 2, -half + r * CELL + CELL / 2, CELL - 6, CELL - 6, 0x2b3550, 1));
-        }
-        for (const b of WIRES_LEVEL.blocked ?? []) {
-            const { x, y } = this.center(b);
-            container.add(s.add.rectangle(x, y, CELL - 6, CELL - 6, 0x4a4f5c, 1).setStrokeStyle(4, 0x222222));
-            container.add(s.add.text(x, y, '⚙', { fontFamily: 'sans-serif', fontSize: '44px', color: '#9aa0ad' }).setOrigin(0.5));   // клёпка: сюда провод не проходит
-        }
-        this.flash = s.add.graphics();
-        container.add(this.flash);
-        this.gfx = s.add.graphics();
-        container.add(this.gfx);
-        this.caption = s.add.text(0, -half - 50, getGameData()?.texts.t('fair.gen.rule') ?? '', { fontFamily: 'sans-serif', fontSize: '30px', color: '#fff3c4', align: 'center', wordWrap: { width: 1000 } }).setOrigin(0.5);
+        this.terminals.clear();
+        const { scene } = this;
+        const texts = getGameData()?.texts;
+        const panel = scene.add.graphics();
+        drawPanel(panel, WIRES_LEVEL.size);
+        for (const cell of WIRES_LEVEL.blocked ?? []) drawMount(panel, center(cell));
+        this.flash = scene.add.graphics();
+        this.cable = scene.add.graphics();
+        container.add([panel, this.flash, this.cable]);
+        container.add(puzzleLabel(scene, 0, -343, texts?.t('fair.gen.title') ?? '', 40, { color: UI_GOLD, fontStyle: 'bold' }));
+
+        this.caption = puzzleLabel(scene, -433, -57, '', 24, { wordWrap: { width: 213 }, lineSpacing: 4 });
         container.add(this.caption);
-        for (const p of WIRES_LEVEL.pairs) for (const end of [p.a, p.b]) {
-            const { x, y } = this.center(end);
-            container.add(s.add.circle(x, y, 40, COLORS[p.color]).setStrokeStyle(6, 0x111111));
-            container.add(s.add.text(x, y, MARKS[p.color], { fontFamily: 'sans-serif', fontSize: '40px', color: '#111111' }).setOrigin(0.5));
-        }
-        const reset = s.add.text(0, half + 70, '↺', { fontFamily: 'sans-serif', fontSize: '56px', color: '#ffffff', backgroundColor: '#2d3a7a', padding: { x: 24, y: 4 } })
-            .setOrigin(0.5).setInteractive({ cursor: 'var(--cursor-action)' }).setName('wires-reset');
-        reset.on('pointerdown', () => { if (!this.isSolved()) { this.state = createWires(WIRES_LEVEL); this.flash?.clear(); this.redraw(); } });
-        container.add(reset);
-        s.input.on('pointerdown', this.onDown, this);
-        s.input.on('pointermove', this.onMove, this);
-        s.input.on('pointerup', this.onUp, this);
+        this.showRule();
+        const lamps = scene.add.graphics();
+        lamps.fillStyle(0x171820).fillRoundedRect(350, -238, 166, 335, 18);
+        lamps.lineStyle(2, 0x9d7156).strokeRoundedRect(350, -238, 166, 335, 18);
+        lamps.lineStyle(1, 0x554841).strokeRoundedRect(357, -231, 152, 321, 14);
+        container.add(lamps);
+        WIRES_LEVEL.pairs.forEach((pair, index) => {
+            const { a, b, color } = pair;
+            const bulb = scene.add.graphics(center(a));
+            const socket = scene.add.graphics(center(b));
+            const light = scene.add.graphics({ x: 433, y: -181 + 110 * index });
+            this.terminals.set(color, { bulb, socket, light });
+            container.add([bulb, socket, light]);
+            for (const mark of [bulb, socket, light]) {
+                container.add(puzzleLabel(scene, mark.x, mark.y - 1, MARKS[color], 23, { color: '#fff3d4', strokeThickness: 3 }));
+            }
+        });
+        this.reset = puzzleButton(container, 431, 236, 187, 56, `↺ ${texts?.t('ui.reset') ?? 'Сброс'}`, 25, 'wires-reset', () => {
+            if (this.isSolved()) return;
+            this.drag = null;
+            this.state = createWires(WIRES_LEVEL);
+            this.flash.clear();
+            this.showRule();
+            this.redraw();
+        });
+        scene.input.on('pointerdown', this.onDown, this);
+        scene.input.on('pointermove', this.onMove, this);
+        scene.input.on('pointerup', this.onUp, this);
+        scene.input.on('pointerupoutside', this.onUp, this);
+        if (this.allConnected() && !this.isSolved()) this.showEmpty();
         this.redraw();
     }
 
@@ -61,86 +89,116 @@ export class WiresScreen extends OverlayScreen {
         this.scene.input.off('pointerdown', this.onDown, this);
         this.scene.input.off('pointermove', this.onMove, this);
         this.scene.input.off('pointerup', this.onUp, this);
+        this.scene.input.off('pointerupoutside', this.onUp, this);
         this.drag = null;
     }
 
-    private center(cell: Cell): { x: number; y: number } {
-        const half = (WIRES_LEVEL.size * CELL) / 2;
-        return { x: -half + cell.c * CELL + CELL / 2, y: -half + cell.r * CELL + CELL / 2 };
+    private allConnected(): boolean {
+        return WIRES_LEVEL.pairs.every(pair => joinsPair(this.state.paths[pair.color] ?? [], pair));
     }
 
-    private cellAt(p: Input.Pointer): Cell | null {
-        const half = (WIRES_LEVEL.size * CELL) / 2;
-        const x = p.worldX - this.container.x + half, y = p.worldY - this.container.y + half;
-        const c = Math.floor(x / CELL), r = Math.floor(y / CELL);
-        return r >= 0 && c >= 0 && r < WIRES_LEVEL.size && c < WIRES_LEVEL.size ? { r, c } : null;
+    private local(p: Input.Pointer): Point {
+        return { x: p.worldX - this.container.x, y: p.worldY - this.container.y };
     }
 
     private onDown(p: Input.Pointer): void {
-        if (!this.state || this.isSolved()) return;
-        const cell = this.cellAt(p);
-        const pair = cell && WIRES_LEVEL.pairs.find(q => [q.a, q.b].some(e => e.r === cell.r && e.c === cell.c));
-        if (!cell || !pair) return;
-        this.drag = { color: pair.color, cells: [cell] };
+        if (this.isSolved() || this.drag || p.rightButtonDown()) return;
+        const position = this.local(p);
+        const cell = cellAt(position);
+        if (!cell) return;
+        const pair = WIRES_LEVEL.pairs.find(({ a, b }) => same(a, cell) || same(b, cell));
+        if (!pair) return;
+        this.flash.clear();
+        this.showRule();
+        this.drag = { pointerId: p.id, pair, cells: [cell], position, tip: position };
         this.redraw();
     }
 
     private onMove(p: Input.Pointer): void {
-        if (!this.drag || !p.isDown) return;
-        const cell = this.cellAt(p);
-        if (!cell) return;
-        const cells = this.drag.cells;
-        const last = cells[cells.length - 1];
-        if (last.r === cell.r && last.c === cell.c) return;
-        const back = cells.length > 1 && cells[cells.length - 2].r === cell.r && cells[cells.length - 2].c === cell.c;
-        if (back) { cells.pop(); this.redraw(); return; }
-        if (Math.abs(last.r - cell.r) + Math.abs(last.c - cell.c) !== 1) return;
-        const next = [...cells, cell];
-        if (drawPath(this.state!, this.drag.color, next) === this.state) { this.redraw(true); return; }   // blocked: red flash
-        cells.push(cell);
-        this.redraw();
+        const drag = this.drag;
+        if (!drag || drag.pointerId !== p.id || !p.isDown) return;
+        const position = this.local(p);
+        const previous = drag.position;
+        const steps = Math.max(1, Math.ceil(Math.hypot(position.x - previous.x, position.y - previous.y) / (CELL / 5)));
+        for (let i = 1; i <= steps; i++) {
+            const cell = cellAt({ x: previous.x + (position.x - previous.x) * i / steps, y: previous.y + (position.y - previous.y) * i / steps });
+            if (cell) this.extend(drag, cell);
+        }
+        drag.position = position;
+        const last = drag.cells[drag.cells.length - 1];
+        const underPointer = cellAt(position);
+        const blocked = !underPointer || !same(underPointer, last);
+        const point = center(last);
+        const clamp = (v: number) => Math.max(-35, Math.min(35, v));
+        drag.tip = blocked ? point : { x: point.x + clamp(position.x - point.x), y: point.y + clamp(position.y - point.y) };
+        this.redraw(blocked);
     }
 
-    private onUp(): void {
-        if (!this.drag || !this.state) return;
-        const next = drawPath(this.state, this.drag.color, this.drag.cells);
-        if (next !== this.state) this.state = next;
+    private extend(drag: NonNullable<WiresScreen['drag']>, cell: Cell): void {
+        const { cells, pair } = drag;
+        const last = cells[cells.length - 1];
+        if (Math.abs(last.r - cell.r) + Math.abs(last.c - cell.c) !== 1) return;
+        if (cells.length > 1 && same(cells[cells.length - 2], cell)) {
+            cells.pop();
+            return;
+        }
+        if (joinsPair(cells, pair)) return;
+        if (drawPath(this.state, pair.color, [...cells, cell]) !== this.state) cells.push(cell);
+    }
+
+    private onUp(p: Input.Pointer): void {
+        const drag = this.drag;
+        if (!drag || drag.pointerId !== p.id) return;
+        this.state = drawPath(this.state, drag.pair.color, drag.cells);
         this.drag = null;
         this.redraw();
-        const connected = isSolved({ ...this.state, level: { ...this.state.level, fillAll: false } });
-        if (connected && !isSolved(this.state)) this.showEmpty();
-        if (isSolved(this.state) && !this.solvedOnce) {
-            this.solvedOnce = true;
+        if (this.isSolved()) {
+            this.reset.setState(false);
+            this.caption.setText(getGameData()?.texts.t('fair.gen.power') ?? '');
             this.services.sfx('sfx_solve');
-            this.scene.time.delayedCall(700, () => this.solve());
-        }
+            this.scene.time.delayedCall(800, () => this.solve());
+        } else if (this.allConnected()) this.showEmpty();
     }
 
-    /** Все провода проведены, но панель заполнена не вся: пустые клетки подсвечиваются. */
+    private showRule(): void {
+        this.caption.setText(getGameData()?.texts.t('fair.gen.rule') ?? '');
+    }
+
     private showEmpty(): void {
-        if (!this.state || !this.flash) return;
-        const g = this.flash.clear().setAlpha(1);
-        g.fillStyle(0xff5252, 0.45);
-        for (const cell of emptyCells(this.state)) { const { x, y } = this.center(cell); g.fillRect(x - CELL / 2 + 3, y - CELL / 2 + 3, CELL - 6, CELL - 6); }
-        this.caption?.setText(getGameData()?.texts.t('fair.gen.fill') ?? '');
-        this.scene.tweens.add({ targets: g, alpha: 0, duration: 1800, delay: 400 });
+        const g = this.flash.clear().setAlpha(1).fillStyle(0xcc665a, 0.48);
+        for (const cell of emptyCells(this.state)) {
+            const { x, y } = center(cell);
+            g.fillRoundedRect(x - CELL / 2 + 3, y - CELL / 2 + 3, CELL - 6, CELL - 6, 8);
+        }
+        this.caption.setText(getGameData()?.texts.t('fair.gen.fill') ?? '');
+        this.scene.tweens.killTweensOf(g);
+        this.scene.tweens.add({ targets: g, alpha: 0.38, duration: 1300, delay: 500 });
     }
 
     private redraw(blocked = false): void {
-        if (!this.state) return;
-        const g = this.gfx.clear();
-        const drag = this.drag;
-        const paths = drag && drag.cells.length > 1
-            ? { ...this.state.paths, [drag.color]: drag.cells }
-            : this.state.paths;
-        for (const [color, cells] of Object.entries(paths) as [WireColor, Cell[]][]) {
-            if (!cells || cells.length < 2) continue;
-            g.lineStyle(28, blocked && this.drag?.color === color ? 0xff1744 : COLORS[color], 1);
-            g.beginPath();
-            const first = this.center(cells[0]);
-            g.moveTo(first.x, first.y);
-            for (const cell of cells.slice(1)) { const { x, y } = this.center(cell); g.lineTo(x, y); }
-            g.strokePath();
+        const g = this.cable.clear();
+        for (const pair of WIRES_LEVEL.pairs) {
+            const { color } = pair;
+            const drag = this.drag?.pair === pair ? this.drag : null;
+            const cells = drag?.cells ?? this.state.paths[color] ?? [];
+            const joined = joinsPair(cells, pair);
+            const terminals = this.terminals.get(color)!;
+            drawTerminal(terminals.bulb, color, true, joined);
+            drawTerminal(terminals.socket, color, false, joined);
+            drawTerminal(terminals.light, color, true, joined);
+            const knots = cells.map((cell, index) => {
+                const point = center(cell);
+                if (index > 0 && index < cells.length - 1) {
+                    point.x += cell.r % 2 ? 5 : -5;
+                    point.y += cell.c % 2 ? 7 : -7;
+                }
+                return point;
+            });
+            if (drag && !joined) {
+                const last = knots[knots.length - 1];
+                if (Math.hypot(last.x - drag.tip.x, last.y - drag.tip.y) > 5) knots.push(drag.tip);
+            }
+            if (knots.length > 1) drawCable(g, knots, color, !joined, Boolean(drag && blocked));
         }
     }
 }

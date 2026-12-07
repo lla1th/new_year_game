@@ -1,162 +1,190 @@
-import { Math as PhaserMath, type GameObjects } from 'phaser';
+import type { GameObjects } from 'phaser';
 import { getGameData } from '../../game/data/gameData';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
+import { UI_GOLD, UI_INK } from '../../ui/canvasTheme';
 import { createBatch, placeShape, sendTray, toggleNozzle, type BakeFeedback, type BiscuitShape, type Phase, type Station, type TraySlot } from '../logic/bake';
+import { drawBelt, drawBiscuit, drawFactory, drawMachineEffects, drawTray, SLOT_X, STATION_X, TRAY_Y } from './bakeConveyor';
+import { puzzleButton, puzzleLabel } from './puzzleStyle';
 
-const STAR = Array.from({ length: 10 }, (_, index) => {
-    const angle = -Math.PI / 2 + index * Math.PI / 5;
-    const radius = index % 2 === 0 ? 59 : 28;
-    return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius };
-});
-const CUTOUTS = {
-    star: STAR,
-    tree: [[0, -58], [25, -24], [13, -24], [39, 8], [23, 8], [49, 39], [12, 39], [12, 54], [-12, 54], [-12, 39], [-49, 39], [-23, 8], [-39, 8], [-13, -24], [-25, -24]].map(([x, y]) => ({ x, y })),
-    bell: [[-43, 36], [-32, 23], [-30, -14], [-19, -36], [-8, -43], [-7, -50], [7, -50], [8, -43], [19, -36], [30, -14], [32, 23], [43, 36], [43, 43], [11, 43], [7, 54], [-7, 54], [-11, 43], [-43, 43]].map(([x, y]) => ({ x, y })),
-};
 const CUTTERS: readonly BiscuitShape[] = ['bell', 'star', 'tree'];
 const SLOTS: readonly TraySlot[] = [0, 1, 2];
 const STATIONS: readonly Station[] = ['oven', 'glazer', 'dispatch'];
-const POSITIONS: Record<Phase, number> = { raw: -390, baked: -130, glazed: 130, delivered: 390 };
+const NEXT_STATION: Partial<Record<Phase, Station>> = { raw: 'oven', baked: 'glazer', glazed: 'dispatch' };
 const t = (id: string) => getGameData()?.texts.t(`factory.bake.${id}`) ?? id;
+
+type Button = ReturnType<typeof puzzleButton>;
 
 export class BakeScreen extends OverlayScreen {
     private batch = createBatch();
     private selected: BiscuitShape | null = null;
     private moving = false;
-    private slots: { plate: GameObjects.Rectangle; biscuit: GameObjects.Graphics; label: GameObjects.Text }[] = [];
-    private cutters = new Map<BiscuitShape, GameObjects.Rectangle>();
-    private stations = new Map<Station, GameObjects.Rectangle>();
+    private slots: { hit: GameObjects.Rectangle; well: GameObjects.Graphics; biscuit: GameObjects.Graphics }[] = [];
+    private cutters = new Map<BiscuitShape, Button>();
+    private stations = new Map<Station, Button>();
+    private reset!: Button;
     private info!: GameObjects.Text;
     private tray!: GameObjects.Container;
+    private belt!: GameObjects.Graphics;
+    private effects!: GameObjects.Graphics;
 
     isSolved(): boolean { return this.batch.phase === 'delivered'; }
 
     create(container: GameObjects.Container): void {
-        const scene = this.scene;
+        const { scene } = this;
         this.moving = false;
         this.cutters.clear();
         this.stations.clear();
-        const caption = { fontFamily: 'Georgia, serif', color: '#fff3d4' };
-        const label = (x: number, y: number, value: string, size: number, color = caption.color) =>
-            scene.add.text(x, y, value, { ...caption, color, align: 'center', fontSize: `${size}px` }).setOrigin(0.5);
+        container.add(puzzleLabel(scene, 0, -331, t('title'), 43, { color: UI_GOLD, fontStyle: 'bold' }));
+        this.createOrderCard(container);
 
-        container.add(scene.add.rectangle(0, -7, 1114, 736, 0x302019, 0.87).setStrokeStyle(3, 0xad784f));
-        container.add(label(0, -331, t('title'), 40));
-        container.add(scene.add.rectangle(0, -230, 990, 132, 0xf0dcac).setStrokeStyle(3, 0xb98246));
-        container.add(label(0, -270, t('order_title'), 27, '#432b20'));
-        container.add(label(0, -229, t('order_shapes'), 25, '#432b20'));
-        container.add(label(0, -193, t('order_glaze'), 25, '#432b20'));
-        container.add(scene.add.rectangle(0, -61, 781, 158, 0x705349).setStrokeStyle(3, 0xc49972));
-
+        const factory = scene.add.graphics();
+        drawFactory(factory);
+        this.belt = scene.add.graphics();
+        this.effects = scene.add.graphics();
+        this.tray = scene.add.container(STATION_X[this.batch.phase], TRAY_Y).setName('bake-tray');
+        const steel = scene.add.graphics();
+        drawTray(steel);
+        this.tray.add(steel);
         this.slots = SLOTS.map(index => {
-            const x = (index - 1) * 252;
-            const plate = scene.add.rectangle(x, -61, 230, 137, 0x302219).setStrokeStyle(2, 0x9b785e)
-                .setInteractive({ cursor: 'var(--cursor-action)' }).setName(`bake-slot-${index}`);
-            plate.on('pointerdown', () => this.useSlot(index));
-            const biscuit = scene.add.graphics({ x, y: -76 });
-            const slotLabel = label(x, -9, '', 22);
-            container.add([plate, biscuit, slotLabel]);
-            return { plate, biscuit, label: slotLabel };
+            const x = SLOT_X[index];
+            const hit = scene.add.rectangle(x, 0, 61, 58).setName(`bake-slot-${index}`);
+            const well = scene.add.graphics({ x });
+            const biscuit = scene.add.graphics({ x, y: -3 });
+            hit.on('pointerdown', () => this.useSlot(index));
+            this.tray.add([hit, well, biscuit]);
+            return { hit, well, biscuit };
         });
-
-        const button = (x: number, y: number, width: number, value: string, name: string, action: () => void) => {
-            const plate = scene.add.rectangle(x, y, width, 52, 0x673d29).setStrokeStyle(2, 0xc49456)
-                .setInteractive({ cursor: 'var(--cursor-action)' }).setName(name);
-            plate.on('pointerdown', () => { if (!this.moving && !this.isSolved()) action(); });
-            container.add([plate, label(x, y, value, 25)]);
-            return plate;
-        };
+        container.add([factory, this.belt, this.effects, this.tray]);
+        drawBelt(this.belt, this.tray.x - STATION_X.raw);
+        container.add(puzzleLabel(scene, STATION_X.raw, 235, t('bench'), 25, { color: UI_GOLD }));
+        STATIONS.forEach((station, index) => {
+            const x = STATION_X.raw + (index + 1) * (STATION_X.baked - STATION_X.raw);
+            this.stations.set(station, puzzleButton(container, x, 235, 230, 48, t(station), 24, `bake-${station}`, () => this.runStation(station)));
+        });
         CUTTERS.forEach((shape, index) => {
-            const plate = button((index - 1) * 252, 50, 230, t(shape), `bake-shape-${shape}`, () => {
-                if (this.batch.phase !== 'raw') return;
+            const x = -377 + index * 189;
+            const button = puzzleButton(container, x, 286, 176, 47, t(shape), 22, `bake-shape-${shape}`, () => {
                 this.selected = shape;
                 this.refresh('place');
             });
-            this.cutters.set(shape, plate);
+            button.caption.x += 13;
+            const icon = scene.add.graphics({ x: x - 66, y: 286 }).setScale(0.39);
+            drawBiscuit(icon, shape, false, false);
+            container.add(icon);
+            this.cutters.set(shape, button);
         });
-
-        this.info = label(0, 122, '', 25).setName('bake-feedback');
-        container.add(this.info);
-        const belt = scene.add.graphics().lineStyle(24, 0x211710).lineBetween(-430, 199, 430, 199);
-        belt.lineStyle(2, 0x9b785e).lineBetween(-430, 187, 430, 187).lineBetween(-430, 211, 430, 211);
-        for (let x = -418; x <= 420; x += 22) belt.lineBetween(x, 189, x, 209);
-        container.add(belt);
-        container.add(label(POSITIONS.raw, 260, t('bench'), 25));
-        STATIONS.forEach((station, index) => {
-            const x = (index + 1) * 260 + POSITIONS.raw;
-            const machine = scene.add.rectangle(x, 194, 110, 75, 0x774d39).setStrokeStyle(3, 0xbb8652);
-            const aperture = scene.add.rectangle(x, 198, 76, 35, 0x38271e);
-            const glyph = label(x, 198, ['≈', '⋮', '✓'][index], 25, '#f5cb91');
-            container.add([machine, aperture, glyph]);
-            this.stations.set(station, button(x, 260, 237, t(station), `bake-${station}`, () => this.runStation(station)));
-        });
-        this.tray = scene.add.container(POSITIONS[this.batch.phase], 201, [
-            scene.add.rectangle(0, 0, 71, 23, 0xba9477).setStrokeStyle(2, 0xf1d1a2),
-            ...[-21, 0, 21].map(x => scene.add.circle(x, -2, 6, 0xe9b870)),
-        ]).setName('bake-tray');
-        container.add(this.tray);
-        button(0, 328, 284, t('reset'), 'bake-reset', () => {
+        this.reset = puzzleButton(container, 380, 286, 254, 47, t('reset'), 23, 'bake-reset', () => {
             this.batch = createBatch();
             this.selected = null;
-            this.tray.x = POSITIONS.raw;
+            this.tray.x = STATION_X.raw;
+            drawBelt(this.belt, 0);
             this.refresh('raw');
         });
+        this.info = puzzleLabel(scene, 0, 330, '', 24, {
+            color: UI_GOLD, wordWrap: { width: 1000 },
+        }).setName('bake-feedback');
+        container.add(this.info);
         this.refresh(this.batch.phase);
+    }
+
+    private createOrderCard(layer: GameObjects.Container): void {
+        const { scene } = this;
+        const card = scene.add.graphics();
+        card.fillStyle(0x291716, 0.6).fillRoundedRect(-496, -280, 1000, 114, 7);
+        card.fillStyle(0xebcea0).fillRoundedRect(-502, -286, 1000, 114, 7);
+        card.lineStyle(2, 0xac7449).strokeRoundedRect(-493, -279, 982, 100, 6);
+        for (const x of [-477, 473]) {
+            card.fillStyle(0x995734).fillCircle(x, -269, 5);
+            card.fillStyle(0xffdf9a).fillCircle(x - 1, -270, 2);
+        }
+        const ink = { color: UI_INK, strokeThickness: 0 };
+        layer.add([
+            card,
+            puzzleLabel(scene, 0, -261, t('order_title'), 26, { ...ink, fontStyle: 'bold' }),
+            puzzleLabel(scene, 0, -225, t('order_shapes'), 22, ink),
+            puzzleLabel(scene, 0, -196, t('order_glaze'), 22, ink),
+        ]);
     }
 
     private useSlot(index: TraySlot): void {
         if (this.moving) return;
-        if (this.batch.phase === 'raw' && this.selected) this.batch = placeShape(this.batch, index, this.selected);
-        if (this.batch.phase === 'baked') this.batch = toggleNozzle(this.batch, index);
-        this.refresh(this.batch.phase);
+        const { phase } = this.batch;
+        if (phase === 'raw' && this.selected) this.batch = placeShape(this.batch, index, this.selected);
+        if (phase === 'baked') this.batch = toggleNozzle(this.batch, index);
+        this.refresh(phase === 'raw' && this.selected ? 'place' : phase);
+        const biscuit = this.slots[index].biscuit;
+        this.scene.tweens.killTweensOf(biscuit);
+        this.scene.tweens.add({ targets: biscuit.setScale(0.88), scale: 1, duration: 210, ease: 'Back.Out' });
     }
 
     private runStation(station: Station): void {
+        if (this.moving || this.isSolved()) return;
         const result = sendTray(this.batch, station);
-        const moved = result.batch !== this.batch;
-        this.batch = result.batch;
-        this.refresh(result.feedback);
-        if (!moved) return;
-        this.selected = null;
+        if (result.batch === this.batch) {
+            this.refresh(result.feedback);
+            return;
+        }
         this.moving = true;
+        this.selected = null;
+        this.refresh(`moving.${station}`);
+        const from = this.tray.x;
+        const distance = STATION_X[result.batch.phase] - from;
+        const travel = { progress: 0 };
+        let showsProcessed = false;
+        if (station === 'glazer') this.services.sfx('sfx_glaze_flow');
         this.scene.tweens.add({
-            targets: this.tray, x: POSITIONS[this.batch.phase], duration: 380,
+            targets: travel, progress: 1, duration: station === 'dispatch' ? 850 : 1450,
+            onUpdate: () => {
+                const p = travel.progress;
+                // The belt slows as the tray comes into position under the machine.
+                this.tray.x = from + distance * (1 - (1 - p) ** 2.4);
+                drawBelt(this.belt, this.tray.x - STATION_X.raw);
+                drawMachineEffects(this.effects, this.batch.phase, station, p, this.batch.nozzles, this.tray.x);
+                if (!showsProcessed && p > 0.86) {
+                    showsProcessed = true;
+                    this.paintSlots(result.batch.phase);
+                }
+            },
             onComplete: () => {
+                this.tray.x = STATION_X[result.batch.phase];
+                this.batch = result.batch;
                 this.moving = false;
+                this.refresh(result.feedback);
                 if (!this.isSolved()) return;
                 this.services.sfx('sfx_solve');
-                this.solve();
+                this.scene.time.delayedCall(500, () => this.solve());
             },
         });
     }
 
-    private refresh(message: BakeFeedback | 'place'): void {
-        const { phase, shapes, nozzles } = this.batch;
-        this.info.setText(t(message));
-        this.slots.forEach(({ plate, biscuit, label }, index) => {
-            const shape = shapes[index];
-            const glazed = nozzles[index] && (phase === 'glazed' || phase === 'delivered');
-            plate.setStrokeStyle(3, nozzles[index] ? 0xeed29d : 0x9b785e);
+    private paintSlots(phase: Phase): void {
+        this.slots.forEach(({ well, biscuit }, index) => {
+            const shape = this.batch.shapes[index];
+            const nozzle = this.batch.nozzles[index];
+            const selectable = phase === 'raw' && this.selected && !this.moving;
+            const marked = phase === 'baked' && nozzle;
+            const color = marked ? 0x9d8b63 : selectable ? 0x70564a : 0x41353d;
+            well.clear().fillStyle(color).fillRoundedRect(-28, -22, 56, 46, 7);
+            well.lineStyle(marked ? 2 : 1, marked ? 0xffe6a7 : selectable ? 0xe7ad65 : 0x997064, 0.88)
+                .strokeRoundedRect(-27, -21, 54, 44, 7);
+            if (phase === 'baked') well.fillStyle(marked ? 0xffe8a9 : 0x2d2327).fillCircle(22, 17, 4);
             biscuit.clear();
-            if (shape) {
-                const points = CUTOUTS[shape].map(({ x, y }) => new PhaserMath.Vector2(x * 0.64, y * 0.64));
-                biscuit.fillStyle(glazed ? 0xffe6be : phase === 'raw' ? 0xe5bb85 : 0xad633b).fillPoints(points, true);
-                biscuit.lineStyle(3, 0x8c4c30).strokePoints(points, true);
-            }
-            label.setText(phase === 'baked' ? t(nozzles[index] ? 'nozzle_on' : 'nozzle_off')
-                : phase === 'raw' ? t(shape ?? 'empty_slot')
-                    : t(glazed ? 'iced' : 'plain'));
-            if (phase === 'raw' || phase === 'baked') plate.setInteractive({ cursor: 'var(--cursor-action)' });
-            else plate.disableInteractive();
+            if (shape) drawBiscuit(biscuit, shape, phase !== 'raw', nozzle && (phase === 'glazed' || phase === 'delivered'));
         });
-        for (const [shape, plate] of this.cutters) {
-            plate.setFillStyle(shape === this.selected && phase === 'raw' ? 0x9c5d31 : 0x673d29);
-            plate.setAlpha(phase === 'raw' ? 1 : 0.45);
-            if (phase === 'raw') plate.setInteractive({ cursor: 'var(--cursor-action)' });
-            else plate.disableInteractive();
+    }
+
+    private refresh(message: BakeFeedback | 'place' | `moving.${Station}`): void {
+        const { phase, nozzles } = this.batch;
+        const interactive = !this.moving && !this.isSolved();
+        this.info.setText(t(message));
+        this.paintSlots(phase);
+        drawMachineEffects(this.effects, phase, undefined, 0, nozzles);
+        for (const { hit } of this.slots) {
+            if (interactive && (phase === 'baked' || phase === 'raw' && this.selected)) hit.setInteractive({ cursor: 'var(--cursor-action)' });
+            else hit.disableInteractive();
         }
-        this.stations.get('oven')?.setFillStyle(phase === 'raw' ? 0x9c5d31 : 0x673d29);
-        this.stations.get('glazer')?.setFillStyle(phase === 'baked' ? 0x9c5d31 : 0x673d29);
-        this.stations.get('dispatch')?.setFillStyle(phase === 'glazed' ? 0x9c5d31 : 0x673d29);
+        for (const [shape, button] of this.cutters) button.setState(interactive && phase === 'raw', shape === this.selected);
+        for (const [station, button] of this.stations) button.setState(interactive, station === NEXT_STATION[phase]);
+        this.reset.setState(interactive);
     }
 }

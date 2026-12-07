@@ -5,9 +5,11 @@ import type { Vec2 } from '../nav/geometry';
 import { closeResult } from './overlayClose';
 import { isPlaceholder } from '../assets/placeholder';
 import type { GameStateModel } from '../../state/GameStateModel';
+import { canvasButton } from '../../ui/canvasTheme';
 
 export const PANEL_W = 1200;
 export const PANEL_H = 800;
+const PANEL_PADDING = 28;
 
 /** What an overlay screen may do with the game. */
 export interface OverlayServices {
@@ -98,21 +100,21 @@ export class OverlayScene extends Scene {
 
     create() {
         const { screen, services } = this.data_;
-        const dim = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.65)
+        const dim = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x0a0d1e, 0.72)
             .setOrigin(0, 0).setInteractive({ cursor: 'var(--cursor-action)' });
         dim.on('pointerdown', () => this.finish(false));   // click on the dimmed background closes
 
         const cx = GAME_WIDTH / 2;
         const cy = GAME_HEIGHT / 2 - 40;
         // The panel swallows clicks so they do not reach the background.
-        this.add.rectangle(cx, cy, PANEL_W, PANEL_H, 0x1d2240, 1).setStrokeStyle(6, 0xf3e3b5).setInteractive();
+        this.add.rectangle(cx, cy, PANEL_W + 2 * PANEL_PADDING, PANEL_H + 2 * PANEL_PADDING, 0x301a24)
+            .setStrokeStyle(6, 0xc89852).setInteractive();
         const bg = this.data_.bgKey;
         if (bg && this.textures.exists(bg) && !isPlaceholder(bg)) this.add.image(cx, cy, bg).setDisplaySize(PANEL_W - 12, PANEL_H - 12);
         const container = this.add.container(cx, cy);
 
-        // Keep the close button below the HUD in landscape, including on phones.
-        const close = this.add.text(cx + PANEL_W / 2 - 20, cy - PANEL_H / 2 + 60, '✕', {
-            fontFamily: 'sans-serif', fontSize: '56px', color: '#ffffff', backgroundColor: '#3a2d5a', padding: { x: 22, y: 12 }, ...screen.closeStyle,
+        const close = this.add.text(cx + PANEL_W / 2 + PANEL_PADDING - 24, cy - PANEL_H / 2 - PANEL_PADDING + 24, '×', {
+            ...canvasButton, fontSize: '52px', padding: { x: 30, y: 16 }, ...screen.closeStyle,
         }).setOrigin(1, 0).setInteractive({ cursor: 'var(--cursor-action)' });
         close.on('pointerdown', () => this.finish(false));
         close.setName('overlay-close').setDepth(1);

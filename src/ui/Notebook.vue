@@ -60,11 +60,11 @@ function close () { uiState.notebookOpen = false; }
 </script>
 
 <template>
-    <div class="nb-layer" data-test="notebook" @click.self="close">
+    <div class="ui-scrim" data-test="notebook" @click.self="close">
         <section ref="book" class="book" role="dialog" tabindex="-1" :aria-label="t('notebook.title')" @keydown.left.prevent="turn(-1)" @keydown.right.prevent="turn(1)">
             <div class="tabs">
                 <button v-for="k in tabs" :key="k" :class="{ on: tab === k }" :aria-pressed="tab === k" :data-test="`nb-tab-${k}`" @click="selectTab(k)">{{ t(`notebook.tab.${k}`) }}</button>
-                <button class="close" :aria-label="t('notebook.diary.close')" data-test="nb-close" @click="close">✕</button>
+                <button class="close-button brass-button secondary" :aria-label="t('notebook.diary.close')" data-test="nb-close" @click="close">×</button>
             </div>
             <div v-if="tab === 'diary'" class="diary" :class="{ turning: flipping }">
                 <div class="spread">
@@ -77,9 +77,9 @@ function close () { uiState.notebookOpen = false; }
                     </div>
                 </div>
                 <nav v-if="view.diary.length" class="pages" :aria-label="t('notebook.tab.diary')">
-                    <button :disabled="page === 0" data-test="diary-prev" @click="turn(-1)">← {{ t('notebook.diary.prev') }}</button>
+                    <button class="brass-button" :disabled="page === 0" data-test="diary-prev" @click="turn(-1)">← {{ t('notebook.diary.prev') }}</button>
                     <span data-test="diary-page" aria-live="polite">{{ page + 1 }} / {{ view.diary.length }}</span>
-                    <button :disabled="page >= view.diary.length - 1" data-test="diary-next" @click="turn(1)">{{ t('notebook.diary.next') }} →</button>
+                    <button class="brass-button" :disabled="page >= view.diary.length - 1" data-test="diary-next" @click="turn(1)">{{ t('notebook.diary.next') }} →</button>
                 </nav>
             </div>
             <div v-else class="index-page">
@@ -114,13 +114,13 @@ function close () { uiState.notebookOpen = false; }
 </template>
 
 <style scoped>
-.nb-layer { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 40, .55); pointer-events: auto; }
-.book { width: 1500px; height: 880px; box-sizing: border-box; display: flex; flex-direction: column; background: #522d31; border: 8px solid #50292d; border-radius: 20px; box-shadow: 0 30px 70px #1c1020b0, inset 0 0 0 2px #935c53; color: #422f29; font-family: Georgia, serif; }
-.tabs { display: flex; gap: 12px; padding: 18px 26px 0; flex: none; }
-.tabs button { min-width: 156px; min-height: 60px; padding: 0 22px; font: 28px Georgia, serif; border-radius: 12px 12px 0 0; border: 2px solid #c79973; background: #d7b893; color: #482e2b; cursor: var(--cursor-action); }
-.tabs button.on { background: #fcf0d7; color: #6b2f3e; border-bottom-color: #fcf0d7; }
-.tabs .close { margin: 0 0 8px auto; min-width: 60px; min-height: 52px; border-radius: 10px; }
-.diary, .index-page { flex: 1; min-height: 0; margin: 0 18px 18px; border-radius: 7px; background: #fcf0d7; box-shadow: 0 5px #b38b6c, 0 9px #dbc09a, 0 13px #8f634e; }
+.book { width: 1500px; height: 904px; max-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; background: var(--ui-panel-fill); border: 3px solid var(--ui-brass); border-radius: 20px; box-shadow: 0 30px 70px #1c1020b0, inset 0 0 0 7px #3a2229; color: var(--ui-ink); }
+.tabs { display: flex; align-items: stretch; gap: var(--ui-space-12); padding: var(--ui-space-20) var(--ui-space-32) 0; flex: none; }
+.tabs button:not(.close-button) { min-width: max(138px, var(--min-touch)); min-height: max(56px, var(--min-touch)); padding: 0 18px; font-size: max(29px, calc(var(--min-touch) / 4)); border-radius: 12px 12px 0 0; border: 2px solid #c79973; background: #d7b893; color: var(--ui-ink); }
+.tabs button:not(.close-button):hover { background: #edd4ae; }
+.tabs button:not(.close-button).on { background: var(--ui-paper); color: var(--ui-wine-ink); border-bottom-color: var(--ui-paper); }
+.tabs .close-button { margin: 0 0 var(--ui-space-12) auto; }
+.diary, .index-page { flex: 1; min-height: 0; margin: 0 var(--ui-space-20) var(--ui-space-32); border-radius: 7px; background: var(--ui-paper); box-shadow: 0 5px #b38b6c, 0 9px #dbc09a, 0 13px #8f634e; }
 .diary { display: flex; flex-direction: column; }
 .spread { position: relative; perspective: 2200px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1; min-height: 0; }
 .turning-leaf { position: absolute; z-index: 1; inset: 0 auto 0 0; width: 50%; pointer-events: none; transform-style: preserve-3d; animation-duration: 580ms; animation-timing-function: cubic-bezier(.33, .05, .26, 1); animation-fill-mode: both; }
@@ -132,21 +132,22 @@ function close () { uiState.notebookOpen = false; }
 @keyframes turn-forward { to { transform: rotateY(-180deg); } }
 @keyframes turn-backward { to { transform: rotateY(180deg); } }
 @media (prefers-reduced-motion: reduce) { .turning-leaf { animation-duration: 1ms; } }
-.pages { display: flex; align-items: center; justify-content: space-between; padding: 16px 46px; border-top: 1px solid #be957069; color: #765044; font-size: 24px; }
-.pages button { min-height: 52px; min-width: 156px; border: 1px solid #a87d66; border-radius: 6px; background: #f4e3c2; color: #642f3c; font: 26px Georgia, serif; cursor: var(--cursor-action); }
-.pages button:disabled { opacity: .46; cursor: var(--cursor-default); }
+.pages { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-20); padding: var(--ui-space-20) var(--ui-space-48); border-top: 1px solid #be957069; color: #765044; font-size: 28px; font-variant-numeric: tabular-nums; }
+.pages button { --button-size: 52px; --button-fill: #f4e3c2; --button-hover: #ebcf9b; --button-border: #a87d66; min-width: max(140px, var(--min-touch)); padding-inline: 14px; color: var(--ui-wine-ink); font-size: max(27px, calc(var(--min-touch) / 4)); }
 .book:focus { outline: none; }
 .book button:focus-visible { outline: 3px solid #a35369; outline-offset: -5px; }
-.index-page { padding: 34px 46px; overflow: auto; }
-.tutorial { font-size: 30px; font-style: italic; color: #8a5a00; margin: 0 0 16px; }
-.goals { font-size: 36px; line-height: 1.6; }
+.index-page { padding: var(--ui-space-48); overflow: auto; }
+.tutorial { font: 500 34px/1.2 var(--ui-font); color: var(--ui-wine-ink); margin: 0 0 var(--ui-space-32); }
+.goals { font-size: 36px; line-height: 1.45; margin: 0; padding-inline-start: var(--ui-space-32); }
+.goals li + li { margin-top: var(--ui-space-12); }
 .goals .done { text-decoration: line-through; opacity: .6; }
-.clues { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.clue { min-height: 220px; padding: 16px; background: #fff5dc; border: 3px dashed #b08d57; border-radius: 10px; font-size: 28px; }
+.clues { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ui-space-20); }
+.clue { min-height: 220px; padding: var(--ui-space-20); background: #fff5dc; border: 3px dashed #b08d57; border-radius: 10px; font-size: 28px; line-height: 1.28; overflow-wrap: anywhere; }
 .clue-art { float: right; width: 76px; height: 76px; object-fit: contain; margin: -4px 0 2px 6px; }
-.clue p { margin: 8px 0 0; font-size: 28px; }
+.clue p { margin: var(--ui-space-12) 0 0; }
 .express-title { grid-column: 1 / -1; margin: 12px 0 0; font-size: 36px; }
 .unknown { display: flex; height: 100%; align-items: center; justify-content: center; font-size: 96px; opacity: .4; }
-.notes { font-size: 36px; }
-.note { font-style: italic; white-space: pre-wrap; }
+.notes { display: grid; gap: var(--ui-space-32); font-size: 36px; line-height: 1.35; }
+.notes p { margin: 0; }
+.note { font-variation-settings: 'INFM' 45; white-space: pre-wrap; }
 </style>

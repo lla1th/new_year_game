@@ -1,32 +1,44 @@
-/** P-SACKS «Мешки» (`docs/QUESTS.md` §3): три мешка, все таблички врут; пробовать можно один мешок за попытку. */
 export type SackLabel = 'sugar' | 'salt' | 'mix';
 export const LABELS: readonly SackLabel[] = ['sugar', 'salt', 'mix'];
+export type Observation = 'caramel' | 'crystal';
 
-type Grain = Exclude<SackLabel, 'mix'>;
-
-/** Правда под каждой табличкой: «САХАР+СОЛЬ» — сахар, «САХАР» — соль, «СОЛЬ» — смесь. */
-const TRUTH: Record<SackLabel, SackLabel> = { mix: 'sugar', sugar: 'salt', salt: 'mix' };
+// There are two ways to arrange all three ingredients so that every old label lies.
+const CONTENTS: readonly Readonly<Record<SackLabel, SackLabel>>[] = [
+    { sugar: 'salt', salt: 'mix', mix: 'sugar' },
+    { sugar: 'mix', salt: 'sugar', mix: 'salt' },
+];
 
 export interface SacksState {
-    tasted: { sack: SackLabel; grain: Grain } | null;
+    contents: Readonly<Record<SackLabel, SackLabel>>;
+    sample: { sack: SackLabel; observation: Observation | null } | null;
     placements: Record<SackLabel, SackLabel | null>;
     mistakes: number;
     solved: boolean;
     error: 'wrong' | null;
 }
 
-export function createSacks(): SacksState {
-    return { tasted: null, placements: { sugar: null, salt: null, mix: null }, mistakes: 0, solved: false, error: null };
+export function createSacks(reverse = false): SacksState {
+    return {
+        contents: CONTENTS[reverse ? 1 : 0], sample: null,
+        placements: { sugar: null, salt: null, mix: null }, mistakes: 0, solved: false, error: null,
+    };
 }
 
-export function taste(state: SacksState, sack: SackLabel): SacksState {
-    if (state.solved || state.tasted) return state;
-    // В пробе одна крупинка. Из смеси в этом раскладе попадается сахар.
-    const grain = TRUTH[sack] === 'salt' ? 'salt' : 'sugar';
-    return { ...state, tasted: { sack, grain }, error: null };
+export function scoop(state: SacksState, sack: SackLabel): SacksState {
+    if (state.solved || state.sample) return state;
+    return { ...state, sample: { sack, observation: null }, error: null };
 }
 
-/** Ярлык с занятого места перемещает прежний ярлык на освободившееся место или в лоток. */
+export function heatSample(state: SacksState): SacksState {
+    const { sample, contents } = state;
+    if (state.solved || !sample || sample.observation) return state;
+    const ingredient = contents[sample.sack];
+    // The sample is a single grain. A mixed sack can yield the same result as a pure one.
+    const grain = ingredient === 'mix' ? contents.mix : ingredient;
+    return { ...state, sample: { ...sample, observation: grain === 'sugar' ? 'caramel' : 'crystal' } };
+}
+
+/** A displaced label goes to the vacated hook if there is one, otherwise back to its place on the bench. */
 export function moveLabel(state: SacksState, label: SackLabel, destination: SackLabel | null): SacksState {
     if (state.solved) return state;
     const source = LABELS.find(sack => state.placements[sack] === label) ?? null;
@@ -39,13 +51,13 @@ export function moveLabel(state: SacksState, label: SackLabel, destination: Sack
 }
 
 export function canSubmit(state: SacksState): boolean {
-    return !state.solved && state.tasted !== null && LABELS.every(sack => state.placements[sack] !== null);
+    return !state.solved && Boolean(state.sample?.observation) && LABELS.every(sack => state.placements[sack] !== null);
 }
 
 export function submit(state: SacksState): SacksState {
     if (!canSubmit(state)) return state;
-    if (LABELS.every(sack => state.placements[sack] === TRUTH[sack])) {
+    if (LABELS.every(sack => state.placements[sack] === state.contents[sack])) {
         return { ...state, solved: true, error: null };
     }
-    return { ...state, tasted: null, mistakes: state.mistakes + 1, error: 'wrong' };
+    return { ...state, sample: null, mistakes: state.mistakes + 1, error: 'wrong' };
 }

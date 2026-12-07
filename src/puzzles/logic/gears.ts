@@ -86,17 +86,30 @@ export function solutions(level: GearsLevel): Placement[] {
     return out;
 }
 
-/**
- * Раскладка подобрана перебором: единственное решение из трёх шестерёнок (P3 — малая, P5 — малая, P4 — средняя),
- * а более короткая цепочка из двух крутит замок против часовой.
- * Свойства закреплены тестом tests/puzzles/gears.test.ts.
- */
+// The short route reverses the lock. Only the longer route below engages it clockwise.
 export const GEARS_LEVEL: GearsLevel = {
     pegs: [
-        { id: 'D', x: 0, y: 4 }, { id: 'L', x: 12, y: 4 },
-        { id: 'P0', x: 4, y: 0 }, { id: 'P1', x: 7, y: 4 }, { id: 'P2', x: 6, y: 3 },
-        { id: 'P3', x: 3, y: 4 }, { id: 'P4', x: 8, y: 4 }, { id: 'P5', x: 5, y: 4 },
+        { id: 'D', x: -6, y: 0 }, { id: 'L', x: 6, y: 0 },
+        { id: 'blocked', x: 0, y: -1.3 },
+        { id: 'shortLeft', x: -3, y: 0 }, { id: 'shortRight', x: 1, y: 0 },
+        { id: 'lowerLeft', x: -5.479, y: 2.954 }, { id: 'lowerMiddle', x: -1.479, y: 2.954 },
+        { id: 'lowerRight', x: 3.518, y: 3.137 },
     ],
     driver: { peg: 'D', size: 2 }, lock: { peg: 'L', size: 2 },
-    blocked: ['P0'], spares: [1, 1, 2, 3], unlockDir: 1,
+    blocked: ['blocked'], spares: [1, 1, 2, 3], unlockDir: 1,
 };
+
+export const RING_STEPS = 6;
+export type Ring = 0 | 1 | 2;
+export type RingOffsets = readonly [number, number, number];
+export const INITIAL_RINGS: RingOffsets = [3, 0, 1];
+
+/** A turn also moves the next ring inward by one notch. */
+export function turnRing(offsets: RingOffsets, ring: Ring): RingOffsets {
+    const advance = (index: Ring) => index === ring || index === ring + 1 ? (offsets[index] + 1) % RING_STEPS : offsets[index];
+    return [advance(0), advance(1), advance(2)];
+}
+
+export function boltReleased(offsets: RingOffsets): boolean {
+    return offsets.every(offset => offset === 0);
+}

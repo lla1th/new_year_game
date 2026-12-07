@@ -1,198 +1,308 @@
-import type { GameObjects } from 'phaser';
+import type { GameObjects, Input } from 'phaser';
+import { isPlaceholder } from '../../game/assets/placeholder';
 import { getGameData } from '../../game/data/gameData';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
-import { canSubmit, createSacks, LABELS, moveLabel, submit, taste, type SackLabel } from '../logic/sacks';
+import { UI_GOLD, UI_INK } from '../../ui/canvasTheme';
+import { canSubmit, createSacks, heatSample, LABELS, moveLabel, scoop, submit, type SackLabel } from '../logic/sacks';
+import { puzzleButton, puzzleLabel } from './puzzleStyle';
+import { drawBurner, drawGrain, drawSpoon, drawTag, drawWorkbench } from './sacksWorkbench';
 
-const X: Record<SackLabel, number> = { sugar: -332, salt: 0, mix: 332 };
-const SLOT_Y = -39;
-const TRAY_Y = 228;
-const CARD_WIDTH = 230;
-const CARD_HEIGHT = 62;
-const t = (key: string) => getGameData()?.texts.t(key) ?? key;
-const labelText = (label: SackLabel) => t(`factory.sacks.label.${label}`);
+const SACK_X: Record<SackLabel, number> = { sugar: -305, salt: 0, mix: 305 };
+const RACK_X: Record<SackLabel, number> = { sugar: -3, salt: 174, mix: 351 };
+const HOOK_Y = -33;
+const RACK_Y = 197;
+const TAG_WIDTH = 161;
+const HEATER_X = -288;
+const SPOON_Y = 172;
+const SACKS_ART = 'sacks_ingredients';
+const t = (id: string) => getGameData()?.texts.t(`factory.sacks.${id}`) ?? id;
 
-interface SackControls {
-    slot: GameObjects.Rectangle;
-    tray: GameObjects.Rectangle;
-    taste: GameObjects.Text;
-    grain: GameObjects.Graphics;
-    card: GameObjects.Rectangle;
-    caption: GameObjects.Text;
+type Button = ReturnType<typeof puzzleButton>;
+type Card = { piece: GameObjects.Container; paper: GameObjects.Graphics };
+interface Station {
+    sack: GameObjects.Image | GameObjects.Graphics;
+    scoopButton: Button;
+    hook: GameObjects.Rectangle;
+    rack: GameObjects.Rectangle;
+    card: Card;
+}
+interface LabelPress {
+    pointer: number;
+    label: SackLabel;
+    x: number;
+    y: number;
+    moved: boolean;
 }
 
 export class SacksScreen extends OverlayScreen {
-    readonly closeStyle = { color: '#f4e3bf', backgroundColor: '#304943', stroke: '#263e39', strokeThickness: 2 };
-    private state = createSacks();
+    private state = createSacks(Math.random() < 0.5);
     private selected: SackLabel | null = null;
-    private readonly controls = new Map<SackLabel, SackControls>();
-    private info: GameObjects.Text;
-    private doneButton: GameObjects.Text;
-    private returnButton: GameObjects.Text;
+    private pressed: LabelPress | null = null;
+    private busy: 'scooping' | 'heating' | null = null;
+    private readonly stations = new Map<SackLabel, Station>();
+    private root!: GameObjects.Container;
+    private labels!: GameObjects.Container;
+    private spoon!: GameObjects.Container;
+    private grain!: GameObjects.Graphics;
+    private burner!: GameObjects.Graphics;
+    private result!: GameObjects.Text;
+    private status!: GameObjects.Text;
+    private heaterButton!: Button;
+    private doneButton!: Button;
+    private returnButton!: Button;
 
     isSolved(): boolean { return this.state.solved; }
 
     create(container: GameObjects.Container): void {
-        const { add } = this.scene;
-        const board = add.graphics();
-        board.fillStyle(0x263e39, 0.9).fillRoundedRect(-594, -394, 1188, 788, 8);
-        board.lineStyle(2, 0x7d8b63).strokeRoundedRect(-576, -376, 1152, 752, 5);
-        board.fillStyle(0x685544).fillRoundedRect(-534, 62, 1068, 126, 16);
-        board.fillStyle(0x3c3028).fillRoundedRect(-534, 183, 1068, 88, 14);
-        board.lineStyle(2, 0xa5815c).strokeRoundedRect(-534, 183, 1068, 88, 14);
-        container.add(board);
-
-        container.add(add.text(0, -326, t('factory.sacks.title'), {
-            fontFamily: 'Georgia, serif', fontSize: '32px', color: '#f5e5c4', align: 'center', wordWrap: { width: 900 },
-        }).setOrigin(0.5));
-        container.add(add.text(0, -272, t('factory.sacks.instructions'), {
-            fontFamily: 'sans-serif', fontSize: '24px', color: '#d9dfc5', align: 'center', wordWrap: { width: 1000 },
-        }).setOrigin(0.5));
-        this.info = add.text(0, -218, '', { fontFamily: 'Georgia, serif', fontSize: '26px', color: '#f6bf8c' }).setOrigin(0.5);
-        container.add(this.info);
-
-        for (const label of LABELS) this.createSack(container, label);
-
-        // Cards sit above the fixed drop targets so their artwork can move without moving hit areas.
-        for (const { card, caption } of this.controls.values()) container.add([card, caption]);
-
-        this.returnButton = this.createButton(container, -220, 320, t('factory.sacks.return'), 'sacks-return', () => {
-            if (this.selected) this.place(null);
+        const { scene } = this;
+        this.root = container;
+        this.busy = null;
+        this.pressed = null;
+        this.stations.clear();
+        this.labels = scene.add.container();
+        const bench = scene.add.graphics();
+        drawWorkbench(bench);
+        container.add(bench);
+        this.createInstructions();
+        this.createHeater();
+        LABELS.forEach((sack, index) => this.createSack(sack, index));
+        container.add(this.labels);
+        this.returnButton = puzzleButton(container, 21, 278, 177, 52, t('return'), 21, 'sacks-return', () => {
+            if (this.selected) this.place(this.selected, null);
         });
-        this.doneButton = this.createButton(container, 220, 320, t('factory.sacks.done'), 'sacks-done', () => this.onDone());
+        this.doneButton = puzzleButton(container, 323, 278, 264, 52, t('done'), 24, 'sacks-done', () => this.check());
+        this.status = puzzleLabel(scene, 0, 343, '', 23, { color: UI_GOLD, wordWrap: { width: 1010 } }).setName('sacks-status');
+        container.add(this.status);
+        scene.input.on('pointermove', this.onMove, this);
+        scene.input.on('pointerup', this.onUp, this);
+        scene.input.on('pointerupoutside', this.cancelDrag, this);
+        scene.events.once('shutdown', () => {
+            scene.input.off('pointermove', this.onMove, this);
+            scene.input.off('pointerup', this.onUp, this);
+            scene.input.off('pointerupoutside', this.cancelDrag, this);
+        });
         this.refresh();
     }
 
-    private createSack(container: GameObjects.Container, label: SackLabel): void {
-        const { add } = this.scene;
-        const x = X[label];
-        const cloth = add.graphics({ x });
-        cloth.fillStyle(0x342c28, 0.45).fillEllipse(7, 90, 280, 46);
-        cloth.fillStyle(0x624737).fillRoundedRect(-133, -161, 266, 259, 64);
-        cloth.fillStyle(0xbe905c).fillRoundedRect(-126, -159, 248, 248, 58);
-        cloth.lineStyle(3, 0x8e6346).strokeRoundedRect(-115, -149, 226, 225, 48);
-        cloth.fillStyle(0xddb77d).fillRoundedRect(-94, -177, 186, 36, 12);
-        cloth.fillStyle(0x856445).fillEllipse(-2, -169, 166, 16);
-        cloth.fillStyle(0x6a4836).fillRoundedRect(-104, -153, 207, 10, 4);
-        cloth.fillStyle(0xf5dfad).fillRoundedRect(-102, -130, 204, 39, 3);
-        for (const stitchX of [-94, 94]) cloth.fillStyle(0xab754f).fillRect(stitchX - 2, -125, 4, 29);
-        const sewn = add.text(x, -110, labelText(label), {
-            fontFamily: 'Georgia, serif', fontSize: '22px', color: '#573c2b', fontStyle: 'bold',
-        }).setOrigin(0.5);
+    private createInstructions(): void {
+        const { scene } = this;
+        const plate = scene.add.graphics();
+        plate.fillStyle(0x261822, 0.57).fillRoundedRect(-478, -295, 956, 81, 10);
+        plate.fillStyle(0xf0d4a0).fillRoundedRect(-480, -300, 956, 81, 9);
+        plate.lineStyle(2, 0xa9774c).strokeRoundedRect(-472, -293, 940, 67, 7);
+        const ink = { color: UI_INK, strokeThickness: 0 };
+        this.root.add([
+            plate,
+            puzzleLabel(scene, 0, -343, t('title'), 41, { color: UI_GOLD, fontStyle: 'bold' }),
+            puzzleLabel(scene, 0, -274, t('instructions'), 23, { ...ink, fontStyle: 'bold' }),
+            puzzleLabel(scene, 0, -245, t('rule'), 22, ink),
+            puzzleLabel(scene, 175, 151, t('new_tags'), 24, { color: UI_GOLD }),
+        ]);
+    }
 
-        const slot = add.rectangle(x, SLOT_Y, CARD_WIDTH, CARD_HEIGHT, 0x91694c)
-            .setStrokeStyle(2, 0x6c4d39).setName(`sacks-slot-${label}`);
-        slot.on('pointerdown', () => {
-            if (this.selected) this.place(label);
-            else this.select(this.state.placements[label]);
+    private createHeater(): void {
+        const { scene } = this;
+        this.burner = scene.add.graphics({ x: HEATER_X, y: 189 });
+        drawBurner(this.burner, 0);
+        const spoonArt = scene.add.graphics();
+        drawSpoon(spoonArt);
+        this.grain = scene.add.graphics();
+        this.spoon = scene.add.container(HEATER_X, SPOON_Y, [spoonArt, this.grain]);
+        this.result = puzzleLabel(scene, HEATER_X, 237, '', 24, { color: UI_GOLD }).setName('sacks-result');
+        this.root.add([this.burner, this.spoon, this.result]);
+        this.heaterButton = puzzleButton(this.root, HEATER_X, 278, 241, 53, t('heat'), 24, 'sacks-heat', () => this.heat());
+    }
+
+    private createSack(label: SackLabel, index: number): void {
+        const { scene } = this;
+        const x = SACK_X[label];
+        const floor = scene.add.graphics();
+        floor.fillStyle(0x201722, 0.78).fillEllipse(x, 58, 277, 39);
+        let sack: Station['sack'];
+        if (scene.textures.exists(SACKS_ART) && !isPlaceholder(SACKS_ART)) {
+            sack = scene.add.image(x, 66, SACKS_ART, index).setDisplaySize(279, 279).setOrigin(0.5, 1);
+        } else {
+            sack = scene.add.graphics({ x, y: 58 });
+            sack.fillStyle(0xb78a5a).fillRoundedRect(-125, -211, 250, 214, 55);
+            sack.lineStyle(3, 0x7d5039).strokeRoundedRect(-125, -211, 250, 214, 55);
+            sack.fillStyle(0x8c5c37).fillRoundedRect(-78, -219, 156, 17, 7);
+        }
+        const old = this.createCard(t(`label.${label}`), true);
+        old.piece.setPosition(x, -102).setAngle([-6, 4, -4][index]);
+        const hook = scene.add.rectangle(x, HOOK_Y, TAG_WIDTH + 10, 52, 0x4e372b, 0.75).setName(`sacks-slot-${label}`);
+        hook.on('pointerdown', (p: Input.Pointer) => {
+            const attached = this.state.placements[label];
+            if (this.selected && this.selected !== attached) this.place(this.selected, label);
+            else if (attached) this.beginPress(p, attached);
         });
-        const slotCaption = add.text(x, SLOT_Y, t('factory.sacks.slot'), {
-            fontFamily: 'sans-serif', fontSize: '20px', color: '#fff2d5',
-        }).setOrigin(0.5);
-        const tray = add.rectangle(x, TRAY_Y, CARD_WIDTH, CARD_HEIGHT, 0x4e3c30)
-            .setStrokeStyle(2, 0x6f533e).setName(`sacks-card-${label}`);
-        tray.on('pointerdown', () => this.select(label));
-        const card = add.rectangle(x, TRAY_Y, CARD_WIDTH - 4, CARD_HEIGHT - 4, 0xf1d49b);
-        const caption = add.text(x, TRAY_Y, labelText(label), {
-            fontFamily: 'Georgia, serif', fontSize: '23px', color: '#3e332a', fontStyle: 'bold',
-        }).setOrigin(0.5);
-        const grain = add.graphics({ x, y: 42 });
-        container.add([cloth, sewn, slot, slotCaption, tray, grain]);
-
-        const taste = this.createButton(container, x, 125, t('factory.sacks.taste'), `sacks-taste-${label}`, () => this.onTaste(label));
-        this.controls.set(label, { slot, tray, taste, grain, card, caption });
+        const hookText = puzzleLabel(scene, x, HOOK_Y, t('slot'), 18, { color: '#f5e1b5' });
+        const rack = scene.add.rectangle(RACK_X[label], RACK_Y, TAG_WIDTH + 8, 50, 0x342527).setName(`sacks-card-${label}`);
+        rack.on('pointerdown', (p: Input.Pointer) => this.beginPress(p, label));
+        this.root.add([floor, sack, old.piece, hook, hookText, rack]);
+        const scoopButton = puzzleButton(this.root, x, 94, 210, 48, t('scoop'), 23, `sacks-scoop-${label}`, () => this.takeSample(label));
+        const card = this.createCard(t(`label.${label}`));
+        card.piece.setPosition(RACK_X[label], RACK_Y);
+        this.labels.add(card.piece);
+        this.stations.set(label, { sack, scoopButton, hook, rack, card });
     }
 
-    private createButton(container: GameObjects.Container, x: number, y: number, caption: string, name: string, press: () => void): GameObjects.Text {
-        const button = this.scene.add.text(x, y, caption, {
-            fontFamily: 'sans-serif', fontSize: '24px', color: '#ffefd1', backgroundColor: '#35534a', padding: { x: 23, y: 12 },
-        }).setOrigin(0.5).setName(name);
-        button.on('pointerdown', press);
-        container.add(button);
-        return button;
+    private createCard(value: string, old = false): Card {
+        const { scene } = this;
+        const paper = scene.add.graphics();
+        drawTag(paper, TAG_WIDTH, old);
+        const title = puzzleLabel(scene, 6, 0, value, 19, { color: UI_INK, strokeThickness: 0, fontStyle: 'bold' });
+        return { piece: scene.add.container(0, 0, [paper, title]), paper };
     }
 
-    private setEnabled(control: GameObjects.Rectangle | GameObjects.Text, enabled: boolean): void {
+    private target(control: GameObjects.Rectangle, enabled: boolean): void {
         if (enabled) control.setInteractive({ cursor: 'var(--cursor-action)' });
         else control.disableInteractive();
     }
 
-    private select(label: SackLabel | null): void {
-        this.selected = this.selected === label ? null : label;
-        this.refresh();
+    private local(p: Input.Pointer): { x: number; y: number } {
+        return { x: p.worldX - this.root.x, y: p.worldY - this.root.y };
     }
 
-    private place(sack: SackLabel | null): void {
-        if (!this.selected) return;
-        this.state = moveLabel(this.state, this.selected, sack);
-        this.selected = null;
-        this.refresh();
+    private beginPress(p: Input.Pointer, label: SackLabel): void {
+        if (this.pressed || this.state.solved || this.busy || p.rightButtonDown()) return;
+        this.pressed = { pointer: p.id, label, ...this.local(p), moved: false };
     }
 
-    private refresh(): void {
-        const { tasted, solved, error, placements } = this.state;
-        this.info.setText(error ? t(`factory.sacks.${error}`) : '');
-
-        for (const [label, { slot, tray, taste, grain, card, caption }] of this.controls) {
-            const target = LABELS.find(sack => placements[sack] === label);
-            const cardX = target ? X[target] : X[label];
-            const cardY = target ? SLOT_Y : TRAY_Y;
-            const selected = this.selected === label;
-            card.setPosition(cardX, cardY).setFillStyle(selected ? 0xfbeaaf : 0xf1d49b)
-                .setStrokeStyle(selected ? 4 : 2, selected ? 0x8dd9bc : 0xb88a59);
-            caption.setPosition(cardX, cardY);
-            this.setEnabled(tray, !solved && !target);
-
-            const canUseSlot = !solved && Boolean(this.selected || placements[label]);
-            slot.setStrokeStyle(this.selected ? 4 : 2, this.selected ? 0x8dd9bc : 0x6c4d39);
-            this.setEnabled(slot, canUseSlot);
-
-            grain.clear();
-            if (tasted?.sack === label) {
-                this.drawGrain(grain, tasted.grain);
-                taste.setText(t(`factory.sacks.sample.${tasted.grain}`)).setAlpha(1).setBackgroundColor('#5b4533');
-            } else {
-                taste.setText(t('factory.sacks.taste')).setAlpha(tasted ? 0.45 : 1).setBackgroundColor('#35534a');
-            }
-            this.setEnabled(taste, !tasted && !solved);
+    private onMove(p: Input.Pointer): void {
+        const press = this.pressed;
+        if (!press || p.id !== press.pointer || !p.isDown) return;
+        const point = this.local(p);
+        if (!press.moved) {
+            if (Math.hypot(point.x - press.x, point.y - press.y) < 11) return;
+            press.moved = true;
+            this.selected = press.label;
+            this.refresh();
         }
-
-        const canReturn = !solved && LABELS.some(sack => this.selected !== null && placements[sack] === this.selected);
-        this.returnButton.setAlpha(canReturn ? 1 : 0.45);
-        this.setEnabled(this.returnButton, canReturn);
-        this.doneButton.setAlpha(canSubmit(this.state) || solved ? 1 : 0.45).setBackgroundColor(solved ? '#52764c' : '#35534a');
-        this.setEnabled(this.doneButton, canSubmit(this.state));
+        const { piece } = this.stations.get(press.label)!.card;
+        this.scene.tweens.killTweensOf(piece);
+        piece.setPosition(point.x, point.y).setAngle(-4);
+        this.labels.bringToTop(piece);
     }
 
-    private drawGrain(graphics: GameObjects.Graphics, grain: 'sugar' | 'salt'): void {
-        graphics.fillStyle(0x704f37, 0.65).fillEllipse(2, 18, 68, 23);
-        graphics.fillStyle(grain === 'salt' ? 0xd8f4ef : 0xffe6af).lineStyle(2, 0x6d6557);
-        graphics.beginPath().moveTo(-18, -7).lineTo(0, -21).lineTo(19, -10)
-            .lineTo(20, 9).lineTo(3, 20).lineTo(-16, 11).closePath().fillPath().strokePath();
-        graphics.fillStyle(0xffffff, 0.72).fillTriangle(-18, -7, 0, -21, 3, 2);
-        graphics.lineStyle(2, 0x6d6557, 0.35).lineBetween(3, 2, 20, 9);
+    private onUp(p: Input.Pointer): void {
+        const press = this.pressed;
+        if (!press || p.id !== press.pointer) return;
+        this.pressed = null;
+        if (!press.moved) {
+            this.selected = this.selected === press.label ? null : press.label;
+            this.refresh();
+            return;
+        }
+        const { x, y } = this.local(p);
+        const sack = LABELS.find(label => Math.abs(x - SACK_X[label]) < 125 && y >= -196 && y <= 65);
+        if (sack || (x >= -68 && x <= 462 && y >= 169 && y <= 231)) this.place(press.label, sack ?? null);
+        else this.refresh(true);
     }
 
-    private onTaste(label: SackLabel): void {
-        const sampled = taste(this.state, label);
-        if (sampled === this.state || !sampled.tasted) return;
-        this.state = sampled;
+    private cancelDrag(p: Input.Pointer): void {
+        if (this.pressed?.pointer !== p.id) return;
+        this.pressed = null;
+        this.refresh(true);
+    }
+
+    private place(label: SackLabel, sack: SackLabel | null): void {
+        this.state = moveLabel(this.state, label, sack);
+        this.selected = null;
+        this.refresh(true);
+    }
+
+    private refresh(animate = false): void {
+        const { sample, solved, error, placements } = this.state;
+        const observation = sample?.observation;
+        const enabled = !this.busy && !solved;
+        const dragged = this.pressed?.moved ? this.pressed.label : null;
+        const allPlaced = LABELS.every(sack => placements[sack] !== null);
+        const message = this.busy ?? (solved ? 'solved' : error ?? (!sample ? 'choose' : !observation ? 'unheated' : allPlaced ? 'check' : 'deduce'));
+        this.status.setText(t(message));
+        this.result.setText(observation ? t(`result.${observation}`) : '');
+        this.grain.setVisible(Boolean(sample));
+        if (sample) drawGrain(this.grain, observation ?? null);
+        this.heaterButton.setState(enabled && Boolean(sample) && !observation, Boolean(sample));
+        this.doneButton.setState(canSubmit(this.state) && enabled);
+        this.returnButton.setState(enabled && LABELS.some(sack => this.selected && placements[sack] === this.selected));
+
+        for (const [label, { hook, rack, card, scoopButton }] of this.stations) {
+            const destination = LABELS.find(sack => placements[sack] === label);
+            const selected = this.selected === label;
+            const x = destination ? SACK_X[destination] : RACK_X[label];
+            const y = destination ? HOOK_Y : RACK_Y;
+            this.target(hook, enabled && Boolean(this.selected || placements[label]));
+            this.target(rack, enabled && !destination);
+            hook.setStrokeStyle(2, this.selected && enabled ? 0xf3cb84 : 0xba9467, this.selected ? 1 : 0.67);
+            rack.setStrokeStyle(2, 0xa97c57, 0.75);
+            scoopButton.setState(enabled && !sample);
+            scoopButton.caption.setText(sample?.sack === label ? t('sample_taken') : t('scoop'));
+            if (sample?.sack === label) scoopButton.caption.setColor(UI_GOLD).setAlpha(1);
+            drawTag(card.paper, TAG_WIDTH, false, selected || solved);
+            if (dragged === label) continue;
+            this.scene.tweens.killTweensOf(card.piece);
+            if (animate && (card.piece.x !== x || card.piece.y !== y)) {
+                this.scene.tweens.add({ targets: card.piece, x, y, angle: 0, duration: 180, ease: 'Sine.easeOut' });
+            } else card.piece.setPosition(x, y).setAngle(selected ? -2 : 0);
+        }
+    }
+
+    private takeSample(label: SackLabel): void {
+        if (this.busy) return;
+        const next = scoop(this.state, label);
+        if (next === this.state) return;
+        this.state = next;
+        this.busy = 'scooping';
+        this.selected = null;
+        this.pressed = null;
+        const { sack } = this.stations.get(label)!;
         this.refresh();
-        void this.services.say('spitz', `factory.sacks.tastes.${sampled.tasted.grain}`);
+        this.spoon.setPosition(SACK_X[label], -166).setAngle(-18);
+        this.root.bringToTop(this.spoon);
+        this.scene.tweens.add({ targets: sack, scaleX: sack.scaleX * 1.035, scaleY: sack.scaleY * 0.978, duration: 160, yoyo: true });
+        this.scene.tweens.add({
+            targets: this.spoon, x: HEATER_X, y: SPOON_Y, angle: 0, duration: 610, ease: 'Sine.easeInOut',
+            onComplete: () => { this.busy = null; this.refresh(); },
+        });
     }
 
-    private onDone(): void {
+    private heat(): void {
+        if (this.busy) return;
+        const next = heatSample(this.state);
+        if (next === this.state) return;
+        this.busy = 'heating';
+        this.pressed = null;
+        this.refresh();
+        const glow = { elapsed: 0 };
+        const observation = next.sample!.observation;
+        this.scene.tweens.add({
+            targets: glow, elapsed: 1, duration: 1150,
+            onUpdate: () => {
+                drawBurner(this.burner, glow.elapsed);
+                if (glow.elapsed >= 0.73) drawGrain(this.grain, observation);
+            },
+            onComplete: () => {
+                drawBurner(this.burner, 0);
+                this.state = next;
+                this.busy = null;
+                this.refresh();
+            },
+        });
+    }
+
+    private check(): void {
+        if (this.busy) return;
         const result = submit(this.state);
         if (result === this.state) return;
         this.state = result;
         this.selected = null;
+        this.pressed = null;
         this.refresh();
-
         if (result.solved) {
             this.services.sfx('sfx_solve');
-            this.scene.time.delayedCall(600, () => this.solve());
+            this.scene.time.delayedCall(740, () => this.solve());
             return;
         }
-
         this.services.progress();
         const { state, note, checkpoint } = this.services;
         if (result.mistakes >= 2 && !state.hasFlag('FACTORY_HINT_NOTED')) {

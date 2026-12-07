@@ -18,19 +18,19 @@ const done = computed(() => shown.value.length >= text.length);
 </script>
 
 <template>
-    <div class="ending" data-test="ending-card" @click="skip = true">
+    <div class="ui-scrim" data-test="ending-card" @click="skip = true">
         <div class="card">
             <div class="text">{{ shown }}</div>
             <div v-if="done" class="gift" data-test="ending-gift">{{ gift }}</div>
-            <button v-if="done" class="next" data-test="ending-next" @click.stop="emit('next')">{{ t('ui.next') }}</button>
+            <button v-if="done" class="next brass-button" data-test="ending-next" @click.stop="emit('next')">{{ t('ui.next') }}</button>
         </div>
     </div>
 </template>
 
 <style scoped>
-.ending { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 40, .85); pointer-events: auto; }
-.card { width: 1100px; min-height: 600px; box-sizing: border-box; padding: 64px 80px; background: #fffaf0; border: 12px solid #c62828; border-radius: 24px; box-shadow: 0 0 60px rgba(255, 215, 94, .6); display: flex; flex-direction: column; gap: 40px; color: #3e2723; }
-.text { font: 40px/1.4 Georgia, serif; white-space: pre-wrap; min-height: 300px; }
-.gift { font: italic bold 40px Georgia, serif; color: #c62828; }
-.next { align-self: flex-end; font: bold 36px sans-serif; padding: 14px 40px; border-radius: 16px; border: 4px solid #c62828; background: #ffd75e; cursor: var(--cursor-action); }
+.card { width: 1160px; min-height: 750px; box-sizing: border-box; padding: 146px 148px 128px; background: url('/assets/img/ui/ui_courier_window.png') center / 100% 100% no-repeat; filter: drop-shadow(0 10px 24px #100c19ad); display: flex; flex-direction: column; gap: var(--ui-space-32); color: var(--ui-ink); }
+.text { font: 500 45px/1.3 var(--ui-font); white-space: pre-wrap; min-height: 240px; }
+.gift { font: 650 38px/1.25 var(--ui-font); color: var(--ui-wine-ink); }
+.next { align-self: flex-end; margin-top: auto; font-size: 31px; padding-inline: var(--ui-space-32); }
+.next:focus-visible { outline-color: var(--ui-wine-ink); }
 </style>

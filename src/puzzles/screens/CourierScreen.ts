@@ -1,10 +1,12 @@
 import type { GameObjects } from 'phaser';
 import { getGameData } from '../../game/data/gameData';
+import { UI_FONT } from '../../ui/canvasTheme';
+import { puzzleButton } from './puzzleStyle';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
 import { WHEN, WHERE, isDeliverable, rememberCourierChoice, type When, type Where } from '../logic/courier';
 
 const t = (k: string) => getGameData()?.texts.t(k) ?? k;
-const BTN = { fontFamily: 'Georgia, serif', fontSize: '30px', color: '#3e2723', backgroundColor: '#f8ebcc', padding: { x: 16, y: 12 }, fixedWidth: 405, align: 'center' };
+const BTN = { fontFamily: UI_FONT, fontSize: '30px', color: '#3e2723', backgroundColor: '#f8ebcc', padding: { x: 16, y: 12 }, fixedWidth: 405, align: 'center' };
 
 /** Окно «Вызвать Курьера» (бланк телеграммы): куда и к скольки. «На Луну» → «Не возим. — М.», выбрать снова. */
 export class CourierScreen extends OverlayScreen {
@@ -23,9 +25,9 @@ export class CourierScreen extends OverlayScreen {
         } else {
             container.add(s.add.rectangle(0, 0, 1160, 750, 0xf6efd9).setStrokeStyle(6, 0x6b4a2b));
         }
-        container.add(s.add.text(0, -232, t('finale.courier.title'), { fontFamily: 'Georgia, serif', fontSize: '42px', color: '#3e2723' }).setOrigin(0.5));
+        container.add(s.add.text(0, -232, t('finale.courier.title'), { fontFamily: UI_FONT, fontSize: '42px', color: '#3e2723' }).setOrigin(0.5));
         const row = (label: string, y: number, ids: readonly string[], kind: 'where' | 'when') => {
-            container.add(s.add.text(-437, y - 46, label, { fontFamily: 'Georgia, serif', fontSize: '30px', color: '#3e2723' }));
+            container.add(s.add.text(-437, y - 46, label, { fontFamily: UI_FONT, fontSize: '30px', color: '#3e2723' }));
             ids.forEach((id, i) => {
                 const b = s.add.text(-222 + i * 444, y + 18, t(`finale.courier.${kind}.${id}`), BTN).setOrigin(0.5)
                     .setInteractive({ cursor: 'var(--cursor-action)' }).setName(`courier-${kind}-${id}`);
@@ -35,16 +37,9 @@ export class CourierScreen extends OverlayScreen {
         };
         row(t('finale.courier.where'), -130, WHERE, 'where');
         row(t('finale.courier.when'), 4, WHEN, 'when');
-        const go = s.add.text(0, 145, t('finale.courier.go'), { fontFamily: 'Georgia, serif', fontSize: '36px', color: '#fff0cf', backgroundColor: '#642836', padding: { x: 30, y: 14 } })
-            .setOrigin(0.5).setInteractive({ cursor: 'var(--cursor-action)' }).setName('courier-go');
-        go.on('pointerdown', () => { void this.onGo(); });
-        container.add(go);
-        const back = s.add.text(-390, 145, t('ui.back'), {
-            fontFamily: 'Georgia, serif', fontSize: '30px', color: '#fff0cf', backgroundColor: '#642836', padding: { x: 18, y: 12 },
-        }).setOrigin(0, 0.5).setInteractive({ cursor: 'var(--cursor-action)' }).setName('courier-back');
-        back.on('pointerdown', () => this.close());
-        container.add(back);
-        this.info = s.add.text(0, 228, '', { fontFamily: 'Georgia, serif', fontSize: '27px', color: '#792b2b', align: 'center', wordWrap: { width: 860 } }).setOrigin(0.5);
+        puzzleButton(container, 0, 145, 282, 64, t('finale.courier.go'), 29, 'courier-go', () => { void this.onGo(); });
+        puzzleButton(container, -322, 145, 180, 56, t('ui.back'), 26, 'courier-back', () => this.close());
+        this.info = s.add.text(0, 228, '', { fontFamily: UI_FONT, fontSize: '27px', color: '#792b2b', align: 'center', wordWrap: { width: 860 } }).setOrigin(0.5);
         container.add(this.info);
         this.refresh();
     }

@@ -1,15 +1,32 @@
 import { test, expect } from 'vitest';
-import { canSubmit, createSacks, moveLabel, submit, taste, type SackLabel, type SacksState } from '../../src/puzzles/logic/sacks';
+import { canSubmit, createSacks, heatSample, LABELS, moveLabel, scoop, submit, type SackLabel, type SacksState } from '../../src/puzzles/logic/sacks';
 
-test('проба показывает одну крупинку, даже если в мешке смесь', () => {
-  expect(taste(createSacks(), 'mix').tasted).toEqual({ sack: 'mix', grain: 'sugar' });
-  expect(taste(createSacks(), 'sugar').tasted).toEqual({ sack: 'sugar', grain: 'salt' });
-  expect(taste(createSacks(), 'salt').tasted).toEqual({ sack: 'salt', grain: 'sugar' });
+const NORMAL = { sugar: 'salt', salt: 'mix', mix: 'sugar' } as const;
+const REVERSED = { sugar: 'mix', salt: 'sugar', mix: 'salt' } as const;
+
+function placeAll(state: SacksState, labels: Record<SackLabel, SackLabel>): SacksState {
+  return LABELS.reduce((current, sack) => moveLabel(current, labels[sack], sack), state);
+}
+
+test('результат пробы появляется только после нагрева; новую крупинку можно взять лишь в новой попытке', () => {
+  const initial = createSacks();
+  expect(heatSample(initial)).toBe(initial);
+  const sampled = scoop(initial, 'mix');
+  expect(sampled.sample).toEqual({ sack: 'mix', observation: null });
+  expect(scoop(sampled, 'sugar')).toBe(sampled);
+  const heated = heatSample(sampled);
+  expect(heated.sample).toEqual({ sack: 'mix', observation: 'caramel' });
+  expect(heatSample(heated)).toBe(heated);
+  expect(scoop(heated, 'salt')).toBe(heated);
 });
 
-test('в течение попытки можно попробовать только один мешок', () => {
-  const state = taste(createSacks(), 'salt');
-  expect(taste(state, 'mix')).toBe(state);
+test('проба из мешка с табличкой смеси различает два расклада', () => {
+  for (const sack of LABELS) {
+    const a = heatSample(scoop(createSacks(), sack)).sample?.observation;
+    const b = heatSample(scoop(createSacks(true), sack)).sample?.observation;
+    if (sack === 'mix') expect([a, b]).toEqual(['caramel', 'crystal']);
+    else expect(a).toBe(b);
+  }
 });
 
 test('ярлык можно заменить другим и вернуть в лоток', () => {
@@ -27,40 +44,39 @@ test('перенос ярлыка на занятое место меняет д
   expect(state.placements).toEqual({ sugar: null, salt: 'sugar', mix: 'salt' });
 });
 
-function placeAll(state: SacksState, labels: Record<SackLabel, SackLabel>): SacksState {
-  return moveLabel(moveLabel(moveLabel(state, labels.sugar, 'sugar'), labels.salt, 'salt'), labels.mix, 'mix');
-}
-
 test('неполную раскладку нельзя засчитать за ошибку и сбросить пробу', () => {
-  const state = moveLabel(taste(createSacks(), 'mix'), 'sugar', 'mix');
+  const state = moveLabel(heatSample(scoop(createSacks(), 'mix')), 'sugar', 'mix');
   expect(canSubmit(state)).toBe(false);
   expect(submit(state)).toBe(state);
 });
 
-test('полную раскладку можно проверить, когда взята проба', () => {
-  const state = placeAll(createSacks(), { sugar: 'salt', salt: 'mix', mix: 'sugar' });
+test('полную раскладку можно проверить, когда проба нагрета', () => {
+  const state = placeAll(createSacks(), NORMAL);
   expect(canSubmit(state)).toBe(false);
-  expect(submit(state)).toBe(state);
-  expect(canSubmit(taste(state, 'mix'))).toBe(true);
+  const sampled = scoop(state, 'mix');
+  expect(canSubmit(sampled)).toBe(false);
+  expect(submit(sampled)).toBe(sampled);
+  expect(canSubmit(heatSample(sampled))).toBe(true);
 });
 
-test('верная раскладка завершает задачу', () => {
-  const state = submit(placeAll(taste(createSacks(), 'mix'), { sugar: 'salt', salt: 'mix', mix: 'sugar' }));
+test.each([[false, NORMAL], [true, REVERSED]] as const)('верная раскладка завершает задачу (обратная: %s)', (reverse, labels) => {
+  const state = submit(placeAll(heatSample(scoop(createSacks(reverse), 'mix')), labels));
   expect(state.solved).toBe(true);
   expect(state.mistakes).toBe(0);
   expect(moveLabel(state, 'sugar', 'salt')).toBe(state);
 });
 
-test('неверная полная раскладка оставляет ярлыки на месте и разрешает новую пробу', () => {
-  const placed = placeAll(taste(createSacks(), 'mix'), { sugar: 'sugar', salt: 'salt', mix: 'mix' });
+test('неверная раскладка сохраняет ярлыки и содержимое мешков и разрешает новую пробу', () => {
+  const placed = placeAll(heatSample(scoop(createSacks(true), 'mix')), NORMAL);
   const state = submit(placed);
   expect(state.solved).toBe(false);
   expect(state.error).toBe('wrong');
   expect(state.mistakes).toBe(1);
   expect(state.placements).toEqual(placed.placements);
-  expect(state.tasted).toBeNull();
+  expect(state.contents).toEqual(REVERSED);
+  expect(state.sample).toBeNull();
   expect(submit(state)).toBe(state);
-  const retried = taste(state, 'sugar');
-  expect(retried.tasted).toEqual({ sack: 'sugar', grain: 'salt' });
+  const retried = heatSample(scoop(state, 'sugar'));
+  expect(retried.sample).toEqual({ sack: 'sugar', observation: 'crystal' });
   expect(submit(retried).mistakes).toBe(2);
 });

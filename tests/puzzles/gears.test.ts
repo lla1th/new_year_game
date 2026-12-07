@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { canPlace, lockState, solutions, spin, meshes, overlaps, GEARS_LEVEL, type GearsLevel, type GearSize } from '../../src/puzzles/logic/gears';
+import { canPlace, lockState, solutions, spin, meshes, overlaps, boltReleased, GEARS_LEVEL, INITIAL_RINGS, turnRing, type GearsLevel, type GearSize, type Ring } from '../../src/puzzles/logic/gears';
 
 const L: GearsLevel = {
   pegs: [{ id: 'D', x: 0, y: 0 }, { id: 'A', x: 3, y: 0 }, { id: 'B', x: 3, y: 4 }, { id: 'C', x: 6, y: 0 }, { id: 'L', x: 8, y: 0 }, { id: 'X', x: 1, y: 0 }],
@@ -52,4 +52,21 @@ test('GEARS_LEVEL: 1–2 решения, ни одно не использует
   };
   walk(0, {});
   expect(wrongShorter).toBe(true);
+});
+
+
+test('кольца увлекают следующее внутрь, а внутренняя выемка двигается отдельно', () => {
+  expect(turnRing([5, 5, 5], 0)).toEqual([0, 0, 5]);
+  expect(turnRing([5, 5, 5], 1)).toEqual([5, 0, 0]);
+  expect(turnRing([5, 5, 5], 2)).toEqual([5, 5, 0]);
+});
+
+test('засов свободен только при трёх совпавших выемках', () => {
+  const moves: Ring[] = [0, 0, 0, 1, 1, 1, 2, 2];
+  let offsets = INITIAL_RINGS;
+  for (const ring of moves) {
+    expect(boltReleased(offsets)).toBe(false);
+    offsets = turnRing(offsets, ring);
+  }
+  expect(boltReleased(offsets)).toBe(true);
 });

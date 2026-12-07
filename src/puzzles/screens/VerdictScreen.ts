@@ -1,5 +1,7 @@
 import type { GameObjects, Input } from 'phaser';
 import { getGameData } from '../../game/data/gameData';
+import { UI_FONT } from '../../ui/canvasTheme';
+import { puzzleButton } from './puzzleStyle';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
 import type { FlagId } from '../../game/data/types';
 import { CASE_CLUES, CONNECTIONS, VERDICT_LINKS, findConnection, isCaseProven, nodeAvailable, type BoardNode } from '../logic/expressBoard';
@@ -67,17 +69,14 @@ export class VerdictScreen extends OverlayScreen {
 
     private text(x: number, y: number, value: string, size: number, width: number, color = PAPER): GameObjects.Text {
         return this.scene.add.text(x, y, value, {
-            fontFamily: 'Georgia, serif', fontSize: `${size}px`, color, align: 'center', wordWrap: { width },
+            fontFamily: UI_FONT, fontSize: `${size}px`, color, align: 'center', wordWrap: { width },
         }).setOrigin(0.5);
     }
 
     private button(x: number, y: number, value: string, width: number, name: string, action: () => void, enabled = true): GameObjects.Text {
-        const button = this.text(x, y, value, 23, width - 18, INK).setFixedSize(width, 46)
-            .setPadding(6, 9, 6, 0).setBackgroundColor(PAPER).setName(name);
-        if (enabled) button.setInteractive({ cursor: 'var(--cursor-action)' }).on('pointerup', () => { if (!this.busy) action(); });
-        else button.setAlpha(0.5);
-        this.content.add(button);
-        return button;
+        const button = puzzleButton(this.content, x, y, width, 46, value, 23, name, () => { if (!this.busy) action(); }, 'pointerup');
+        button.setState(enabled);
+        return button.caption;
     }
 
     private show(page: Page): void {

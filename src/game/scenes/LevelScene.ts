@@ -21,6 +21,7 @@ import { ShadowEncounter } from './ShadowEncounter';
 import { shadowSighting } from '../systems/shadowSightings';
 import { smokeForSnailLine } from '../systems/snailSmoke';
 import { uiState } from '../../ui/uiState';
+import { canvasButton, canvasLabel, UI_FONT, UI_GOLD, UI_INK, UI_PAPER } from '../../ui/canvasTheme';
 import { pickAmbient } from '../systems/ambient';
 import { routeStep } from '../systems/route';
 import { depthScaleAt } from '../systems/depthScale';
@@ -1068,7 +1069,7 @@ export class LevelScene extends Scene
         if (!h || !tb?.has(key)) { this.nameTag?.setVisible(false); return; }
         if (!this.nameTag?.active) {
             this.nameTag = this.add.text(0, 0, '', {
-                fontFamily: 'sans-serif', fontSize: '32px', color: '#ffffff', backgroundColor: '#000000aa', padding: { x: 12, y: 6 },
+                ...canvasLabel, fontSize: '34px', backgroundColor: '#301a24ed', padding: { x: 16, y: 8 },
             }).setOrigin(0.5, 1).setDepth(CAPTION_DEPTH);
         }
         this.nameTag.setText(tb.t(key)).setPosition(pt.x, pt.y - 24).setVisible(true);
@@ -1076,7 +1077,7 @@ export class LevelScene extends Scene
 
     /** Облачко над точкой на `ms` миллисекунд: не блокирует ввод. */
     private bubble (x: number, y: number, text: string, ms: number, style: Types.GameObjects.Text.TextStyle = {
-        fontFamily: 'sans-serif', fontSize: '32px', color: '#222222', backgroundColor: '#fffbe8e6', padding: { x: 14, y: 8 },
+        fontFamily: UI_FONT, fontSize: '36px', color: UI_INK, backgroundColor: UI_PAPER, padding: { x: 16, y: 9 },
         wordWrap: { width: 480 },
     }): void
     {
@@ -1105,7 +1106,7 @@ export class LevelScene extends Scene
         this.ambientSaid.add(pick.name);
         const spr = this.sprites.get(pick.name)!;
         this.bubble(spr.x, spr.y - spr.displayHeight - 10, tb.t(pick.key), 2500, {
-            fontFamily: "Pangolin, 'Comic Sans MS', sans-serif", fontSize: '36px', color: '#ffe08a',
+            fontFamily: UI_FONT, fontSize: '36px', color: UI_GOLD,
             stroke: '#211421', strokeThickness: 6, padding: { x: 8, y: 6 },
             lineSpacing: 4, wordWrap: { width: 540 },
         });
@@ -1584,9 +1585,9 @@ export class LevelScene extends Scene
         if (!fn) { console.warn(`[LevelScene] unknown cutscene "${name}"`); return; }
         let skip!: () => void;
         const skipped = new Promise<void>(resolve => { skip = resolve; });
-        const label = getGameData()?.texts.t('ui.skip') ?? 'Skip';
+        const label = getGameData()?.texts.t('ui.skip') ?? 'Пропустить';
         const btn = this.add.text(GAME_WIDTH - 32, GAME_HEIGHT - 32, `${label} ▶▶`, {
-            fontFamily: 'sans-serif', fontSize: '32px', color: '#ffffff', backgroundColor: '#00000099', padding: { x: 16, y: 8 },
+            ...canvasButton, fontSize: '34px',
         }).setOrigin(1, 1).setDepth(CAPTION_DEPTH + 1).setScrollFactor(0);
         this.skipCutscene = () => { this.skipCutscene = null; skip(); };
         try {
@@ -1603,7 +1604,7 @@ export class LevelScene extends Scene
     {
         const text = getGameData()?.texts.t(key) ?? key;
         return this.add.text(GAME_WIDTH / 2, 80, text, {
-            fontFamily: 'sans-serif', fontSize: '40px', color: '#ffffff', backgroundColor: '#000000aa', padding: { x: 24, y: 12 },
+            ...canvasLabel, fontSize: '42px', backgroundColor: '#301a24ed', padding: { x: 24, y: 12 },
             align: 'center', wordWrap: { width: 1600 },
         }).setOrigin(0.5, 0).setDepth(CAPTION_DEPTH).setScrollFactor(0);
     }

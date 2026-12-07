@@ -1,211 +1,355 @@
 import type { GameObjects, Input } from 'phaser';
 import { getGameData } from '../../game/data/gameData';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
-import { GEARS_LEVEL, canPlace, lockState, spin, type GearSize, type Placement } from '../logic/gears';
+import { UI_GOLD } from '../../ui/canvasTheme';
+import { boltReleased, canPlace, GEARS_LEVEL, INITIAL_RINGS, lockState, spin, turnRing,
+    type GearSize, type Placement, type Ring, type RingOffsets } from '../logic/gears';
+import { createGear, drawAxle, drawBolt, drawDialBase, drawRack, drawRing, RING_ANGLE, RING_RADII, RING_WIDTH } from './cabinetMechanism';
+import { puzzleButton, puzzleLabel } from './puzzleStyle';
 
-const U = 80;                          // px на условную единицу
-const OX = -6 * U, OY = -3 * U - 60;   // клетка (0,0) сетки штырьков
-const TRAY_Y = 300;
-const TRAY_R = 30;
-const COLORS: Record<GearSize, number> = { 1: 0x8ecae6, 2: 0xffb703, 3: 0xe76f51 };
-const DRIVER_COLOR = 0x6a994e, LOCK_COLOR = 0xb5838d;
+const UNIT = 48;
+const AXLE_Y = -110;
+const RACK_Y = 249;
+const RACK_X = [-226, -77, 77, 226];
+const TRAY_RADII = { 1: 27, 2: 32, 3: 38 };
+const DIAL_X = -184;
+const DIAL_Y = 25;
+const RINGS: readonly Ring[] = [0, 1, 2];
+const t = (id: string) => getGameData()?.texts.t(`chapel.gears.${id}`) ?? id;
 
-const pegXY = (id: string) => { const p = GEARS_LEVEL.pegs.find(q => q.id === id)!; return { x: OX + p.x * U, y: OY + p.y * U }; };
+type Source = { size: GearSize; peg?: string; pocket?: number };
+type Press = { source: Source; pointer: number; x: number; y: number; ghost?: GameObjects.Container };
+type Button = ReturnType<typeof puzzleButton>;
 
-/** P-GEARS: расставить запасные шестерёнки от ведущей к замку шкафчика (спека §4.2). */
+const boardPoint = (x: number, y: number) => ({ x: x * UNIT, y: AXLE_Y + y * UNIT });
+
 export class GearsScreen extends OverlayScreen {
-    private placement: Record<string, GearSize> = {};
-    private container: GameObjects.Container;
-    private layer: GameObjects.Container;
-    private solvedOnce = false;
-    private drag: { size: GearSize; ghost: GameObjects.Container; from: 'tray' | string } | null = null;
-    private message: GameObjects.Text;
-    private spinning = false;
+    private placement: Placement = {};
+    private offsets: RingOffsets = INITIAL_RINGS;
+    private exposed = false;
+    private released = false;
+    private busy = false;
+    private selected: Source | null = null;
+    private press: Press | null = null;
+    private root!: GameObjects.Container;
+    private stage!: GameObjects.Container;
+    private pieces!: GameObjects.Container;
+    private message!: GameObjects.Text;
+    private crankButton!: Button;
+    private gears = new Map<string, GameObjects.Container>();
+    private bands = new Map<Ring, GameObjects.Graphics>();
+    private bolt!: GameObjects.Graphics;
+    private boltButton!: Button;
 
-    isSolved(): boolean { return this.solvedOnce; }
+    isSolved(): boolean { return this.released; }
 
     create(container: GameObjects.Container): void {
-        this.container = container;
-        const s = this.scene;
-        this.layer = s.add.container();
-        container.add(this.layer);
-        this.message = s.add.text(0, -360, '', { fontFamily: 'sans-serif', fontSize: '34px', color: '#fff3c4', align: 'center', wordWrap: { width: 1000 } }).setOrigin(0.5);
-        container.add(this.message);
-        const crank = s.add.text(-340, 380, '⟳ ' + this.t('chapel.gears.crank'), { fontFamily: 'sans-serif', fontSize: '40px', color: '#ffffff', backgroundColor: '#2d6a4f', padding: { x: 28, y: 14 } })
-            .setOrigin(0.5).setInteractive({ cursor: 'var(--cursor-action)' }).setName('gears-crank');
-        crank.on('pointerdown', () => { void this.crank(); });
-        const reset = s.add.text(340, 380, '↺ ' + this.t('chapel.gears.reset'), { fontFamily: 'sans-serif', fontSize: '40px', color: '#ffffff', backgroundColor: '#2d3a7a', padding: { x: 28, y: 14 } })
-            .setOrigin(0.5).setInteractive({ cursor: 'var(--cursor-action)' }).setName('gears-reset');
-        reset.on('pointerdown', () => { if (!this.solvedOnce && !this.spinning) { this.placement = {}; this.say(''); this.redraw(); } });
-        container.add([crank, reset]);
-        s.input.on('pointermove', this.onMove, this);
-        s.input.on('pointerup', this.onUp, this);
-        this.say(this.t('chapel.gears.intro'));
-        this.redraw();
-    }
-
-    onClosed(): void {
-        const i = this.scene.input;
-        i.off('pointermove', this.onMove, this);
-        i.off('pointerup', this.onUp, this);
-        this.drag = null;
-    }
-
-    private t(key: string): string { return getGameData()?.texts.t(key) ?? key; }
-    private say(text: string): void { this.message?.setText(text); }
-
-    private local(p: Input.Pointer): { x: number; y: number } { return { x: p.worldX - this.container.x, y: p.worldY - this.container.y }; }
-
-    /** Свободные запасные: размеры, которых ещё нет на поле. */
-    private trayList(): GearSize[] {
-        const left = [...GEARS_LEVEL.spares];
-        for (const s of Object.values(this.placement)) left.splice(left.indexOf(s), 1);
-        return left;
-    }
-
-    private trayX(i: number, n: number): number { return (i - (n - 1) / 2) * 140; }
-
-    private gearShape(size: GearSize, r: number, color: number, alpha = 1): GameObjects.Container {
-        const g = this.scene.add.graphics();
-        g.fillStyle(color, alpha).fillCircle(0, 0, r);
-        g.lineStyle(6, 0x222222, 1).strokeCircle(0, 0, r);
-        const teeth = 6 + size * 2;
-        for (let i = 0; i < teeth; i++) {
-            const a = (i / teeth) * Math.PI * 2;
-            g.lineStyle(8, 0x222222, 1).lineBetween(Math.cos(a) * r * 0.82, Math.sin(a) * r * 0.82, Math.cos(a) * r * 1.08, Math.sin(a) * r * 1.08);
-        }
-        g.fillStyle(0x222222, 1).fillCircle(0, 0, Math.max(6, r * 0.12));
-        // метка «верха» — чтобы вращение читалось не только по зубцам
-        g.fillStyle(0xffffff, 0.9).fillCircle(0, -r * 0.55, Math.max(4, r * 0.08));
-        const c = this.scene.add.container(0, 0, [g]);
-        return c;
-    }
-
-    private gears = new Map<string, GameObjects.Container>();
-
-    private redraw(): void {
-        this.layer.removeAll(true);
-        this.gears.clear();
-        const s = this.scene;
-        for (const p of GEARS_LEVEL.pegs) {
-            const { x, y } = pegXY(p.id);
-            const blocked = GEARS_LEVEL.blocked.includes(p.id);
-            const peg = s.add.circle(x, y, blocked ? 18 : 10, blocked ? 0x3b3b3b : 0xd4a537).setStrokeStyle(blocked ? 5 : 2, blocked ? 0xaa3333 : 0x111111);
-            this.layer.add(peg);
-            if (blocked) this.layer.add(s.add.text(x, y, '✕', { fontFamily: 'sans-serif', fontSize: '28px', color: '#ff7777' }).setOrigin(0.5));
-        }
-        const addFixed = (peg: string, size: GearSize, color: number, label: string) => {
-            const { x, y } = pegXY(peg);
-            const c = this.gearShape(size, size * U, color).setPosition(x, y);
-            this.gears.set(peg, c);
-            this.layer.add(c);
-            this.layer.add(s.add.text(x, y + 6, label, { fontFamily: 'sans-serif', fontSize: '30px', color: '#111111' }).setOrigin(0.5));
-        };
-        addFixed(GEARS_LEVEL.driver.peg, GEARS_LEVEL.driver.size, DRIVER_COLOR, '✋');
-        addFixed(GEARS_LEVEL.lock.peg, GEARS_LEVEL.lock.size, LOCK_COLOR, '🔒↻');
-        for (const [peg, size] of Object.entries(this.placement)) {
-            const { x, y } = pegXY(peg);
-            const c = this.gearShape(size, size * U, COLORS[size], 0.92).setPosition(x, y);
-            this.gears.set(peg, c);
-            this.layer.add(c);
-            const hit = s.add.circle(x, y, size * U * 0.7, 0xffffff, 0.001).setInteractive({ cursor: 'var(--cursor-grab)' });
-            hit.on('pointerdown', (p: Input.Pointer) => this.pickPlaced(peg, p));
-            this.layer.add(hit);
-        }
-        const tray = this.trayList();
-        tray.forEach((size, i) => {
-            const c = this.gearShape(size, TRAY_R + size * 8, COLORS[size]).setPosition(this.trayX(i, tray.length), TRAY_Y);
-            const hit = s.add.circle(c.x, c.y, TRAY_R + size * 8 + 10, 0xffffff, 0.001).setInteractive({ cursor: 'var(--cursor-grab)' });
-            hit.on('pointerdown', (p: Input.Pointer) => this.pickTray(size, p));
-            this.layer.add([c, hit]);
+        this.root = container;
+        this.stage = this.scene.add.container();
+        this.root.add(this.stage);
+        this.busy = false;
+        this.press = null;
+        this.selected = null;
+        this.drawStage();
+        const { input, events } = this.scene;
+        input.on('pointermove', this.onMove, this);
+        input.on('pointerup', this.onUp, this);
+        input.on('pointerupoutside', this.cancelPress, this);
+        events.once('shutdown', () => {
+            input.off('pointermove', this.onMove, this);
+            input.off('pointerup', this.onUp, this);
+            input.off('pointerupoutside', this.cancelPress, this);
         });
     }
 
-    private startDrag(size: GearSize, from: 'tray' | string, p: Input.Pointer): void {
-        if (this.solvedOnce || this.spinning) return;
-        const ghost = this.gearShape(size, size * U, COLORS[size], 0.7);
-        const l = this.local(p);
-        ghost.setPosition(l.x, l.y);
-        this.container.add(ghost);
-        this.drag = { size, ghost, from };
+    private drawStage(): void {
+        this.stage.removeAll(true);
+        const { scene, stage } = this;
+        const title = puzzleLabel(scene, 0, -300, t('title'), 40, { color: UI_GOLD, fontStyle: 'bold' });
+        const instructions = puzzleLabel(scene, 0, -247, t(this.exposed ? 'rings_rule' : 'intro'), 23, { wordWrap: { width: 775 } });
+        this.message = puzzleLabel(scene, 0, -202, '', 22, { color: UI_GOLD, wordWrap: { width: 780 } }).setName('gears-status');
+        stage.add([title, instructions, this.message]);
+        if (this.exposed) this.drawLock();
+        else this.drawDrive();
     }
 
-    private pickTray(size: GearSize, p: Input.Pointer): void { this.startDrag(size, 'tray', p); }
+    private drawDrive(): void {
+        const { scene, stage } = this;
+        const rack = scene.add.graphics();
+        drawRack(rack);
+        this.pieces = scene.add.container();
+        stage.add([rack, this.pieces]);
+        stage.add(puzzleLabel(scene, -494, 109, t('drive'), 22));
+        stage.add(puzzleLabel(scene, 494, 109, t('lock'), 22));
+        const handle = scene.add.rectangle(-497, 1, 108, 198).setName('gears-handle')
+            .setInteractive({ cursor: 'var(--cursor-action)' });
+        handle.on('pointerdown', () => this.crank());
+        stage.add(handle);
+        this.crankButton = puzzleButton(stage, -172, 326, 264, 53, t('crank'), 24, 'gears-crank', () => this.crank());
+        puzzleButton(stage, 172, 326, 242, 53, t('reset'), 24, 'gears-reset', () => {
+            if (this.busy || this.press) return;
+            this.placement = {};
+            this.selected = null;
+            this.message.setText('');
+            this.drawPieces();
+        });
+        this.drawPieces();
+    }
 
-    private pickPlaced(peg: string, p: Input.Pointer): void {
-        const size = this.placement[peg];
-        if (!size) return;
-        delete this.placement[peg];
-        this.redraw();
-        this.startDrag(size, peg, p);
+    private drawPieces(): void {
+        this.pieces.removeAll(true);
+        this.gears.clear();
+        const { scene, pieces } = this;
+        const axles = scene.add.graphics();
+        const hits: GameObjects.Arc[] = [];
+        const emptyHits: GameObjects.Arc[] = [];
+        pieces.add(axles);
+        for (const peg of GEARS_LEVEL.pegs) {
+            const { id } = peg;
+            const { x, y } = boardPoint(peg.x, peg.y);
+            const blocked = GEARS_LEVEL.blocked.includes(id);
+            const fixed = id === GEARS_LEVEL.driver.peg ? GEARS_LEVEL.driver.size : id === GEARS_LEVEL.lock.peg ? GEARS_LEVEL.lock.size : null;
+            const size = fixed ?? this.placement[id];
+            const selected = this.selected?.peg === id;
+            if (selected || this.selected && !size && this.canMount(this.selected, id)) {
+                axles.lineStyle(2, 0xffcb77, 0.9).strokeCircle(x, y, selected && size ? size * UNIT + 3 : 24);
+            }
+            drawAxle(axles, x, y, blocked ? 13 : 11, blocked);
+            if (size) {
+                const gear = createGear(scene, size, size * UNIT).setPosition(x, y);
+                this.gears.set(id, gear);
+                pieces.add(gear);
+            }
+            const hit = scene.add.circle(x, y, size ? size * UNIT * 0.79 : 29).setName(`gears-peg-${id}`);
+            if (!blocked && !fixed) {
+                hit.setInteractive({ cursor: size ? 'var(--cursor-grab)' : 'var(--cursor-action)' });
+                hit.on('pointerdown', (p: Input.Pointer) => {
+                    if (this.busy || this.press || p.rightButtonDown()) return;
+                    if (size) this.pick(p, { size, peg: id });
+                    else if (this.selected) this.mount(this.selected, id);
+                });
+            }
+            (size ? hits : emptyHits).push(hit);
+        }
+        pieces.add([...hits, ...emptyHits]);
+        const used = Object.values(this.placement);
+        GEARS_LEVEL.spares.forEach((size, pocket) => {
+            const x = RACK_X[pocket];
+            const radius = TRAY_RADII[size];
+            const empty = used.includes(size);
+            if (empty) used.splice(used.indexOf(size), 1);
+            axles.fillStyle(0x301f24).fillCircle(x, RACK_Y, radius + 5);
+            axles.lineStyle(2, this.selected?.pocket === pocket ? 0xffce81 : 0x9a6d4b).strokeCircle(x, RACK_Y, radius + 5);
+            const hit = scene.add.circle(x, RACK_Y, radius + 6).setName(`gears-spare-${pocket}`);
+            if (!empty) {
+                pieces.add(createGear(scene, size, radius).setPosition(x, RACK_Y));
+                hit.setInteractive({ cursor: 'var(--cursor-grab)' });
+                hit.on('pointerdown', (p: Input.Pointer) => this.pick(p, { size, pocket }));
+            }
+            pieces.add(hit);
+        });
+    }
+
+    private local(p: Input.Pointer): { x: number; y: number } {
+        return { x: p.worldX - this.root.x, y: p.worldY - this.root.y };
+    }
+
+    private pick(p: Input.Pointer, source: Source): void {
+        if (this.busy || this.press || p.rightButtonDown()) return;
+        this.press = { source, pointer: p.id, ...this.local(p) };
     }
 
     private onMove(p: Input.Pointer): void {
-        if (!this.drag) return;
-        const l = this.local(p);
-        this.drag.ghost.setPosition(l.x, l.y);
+        const press = this.press;
+        if (!press || p.id !== press.pointer || !p.isDown) return;
+        const { x, y } = this.local(p);
+        if (!press.ghost) {
+            if (Math.hypot(x - press.x, y - press.y) < 11) return;
+            press.ghost = createGear(this.scene, press.source.size, press.source.size * UNIT).setAlpha(0.65);
+            this.root.add(press.ghost);
+        }
+        press.ghost.setPosition(x, y);
     }
 
     private onUp(p: Input.Pointer): void {
-        const d = this.drag;
-        if (!d) return;
-        this.drag = null;
-        const l = this.local(p);
-        d.ghost.destroy();
-        let best: string | null = null, bestD = 70;
-        for (const peg of GEARS_LEVEL.pegs) {
-            const q = pegXY(peg.id);
-            const dist = Math.hypot(q.x - l.x, q.y - l.y);
-            if (dist < bestD) { bestD = dist; best = peg.id; }
+        const press = this.press;
+        if (!press || p.id !== press.pointer) return;
+        this.press = null;
+        const { source, ghost } = press;
+        if (!ghost) {
+            const selected = this.selected?.peg === source.peg && this.selected?.pocket === source.pocket;
+            this.selected = selected ? null : source;
+            this.drawPieces();
+            return;
         }
-        const placement: Placement = this.placement;
-        if (best && canPlace(GEARS_LEVEL, placement, best, d.size)) {
-            this.placement[best] = d.size;
-            this.services.sfx('sfx_click');
-            this.services.progress();
-        } else if (best) {
-            this.services.sfx('sfx_nope');   // не встаёт: перекрывает соседей / гнездо украдено — шестерёнка вернётся в лоток
+        ghost.destroy();
+        const { x, y } = this.local(p);
+        const target = GEARS_LEVEL.pegs.find(peg => {
+            const point = boardPoint(peg.x, peg.y);
+            return Math.hypot(point.x - x, point.y - y) < 38;
+        });
+        if (target) this.mount(source, target.id);
+        else if (source.peg && Math.abs(x) < 318 && Math.abs(y - RACK_Y) < 47) {
+            this.placement = this.without(source);
+            this.selected = null;
+            this.message.setText('');
+            this.drawPieces();
         }
-        this.say('');
-        this.redraw();
     }
 
-    /** «Крутить ручку»: показать вращение по spin(), затем исход по lockState. */
-    private async crank(): Promise<void> {
-        if (this.solvedOnce || this.spinning || this.drag) return;
-        this.spinning = true;
-        const state = lockState(GEARS_LEVEL, this.placement);
-        const r = spin(GEARS_LEVEL, this.placement);
-        const moves: Promise<void>[] = [];
-        if (r.kind === 'ok') {
-            for (const [peg, dir] of r.dir) {
-                const c = this.gears.get(peg);
-                const size = peg === GEARS_LEVEL.driver.peg ? GEARS_LEVEL.driver.size : peg === GEARS_LEVEL.lock.peg ? GEARS_LEVEL.lock.size : this.placement[peg];
-                if (!c || !size) continue;
-                moves.push(new Promise(res => this.scene.tweens.add({ targets: c, rotation: dir * Math.PI / size, duration: 1200, ease: 'Sine.easeInOut', onComplete: () => res() })));
-            }
-        } else {
-            const c = this.gears.get(GEARS_LEVEL.driver.peg);
-            if (c) moves.push(new Promise(res => this.scene.tweens.add({ targets: c, x: c.x + 8, duration: 60, yoyo: true, repeat: 5, onComplete: () => res() })));
-        }
-        await Promise.all(moves);
-        this.spinning = false;
-        if (!this.scene.sys.isActive()) return;
-        if (state === 'jam') {
-            this.services.sfx('sfx_nope');
-            this.say(this.t('chapel.gears.jam'));
-        } else if (state === 'wrong') {
+    private cancelPress(p: Input.Pointer): void {
+        if (this.press?.pointer !== p.id) return;
+        this.press.ghost?.destroy();
+        this.press = null;
+    }
+
+    private without(source: Source): Record<string, GearSize> {
+        const next = { ...this.placement };
+        if (source.peg) delete next[source.peg];
+        return next;
+    }
+
+    private canMount(source: Source, peg: string): boolean {
+        return canPlace(GEARS_LEVEL, this.without(source), peg, source.size);
+    }
+
+    private mount(source: Source, peg: string): void {
+        if (this.canMount(source, peg)) {
+            this.placement = { ...this.without(source), [peg]: source.size };
+            this.selected = null;
+            this.message.setText('');
             this.services.sfx('sfx_click');
-            this.say(this.t('chapel.gears.wrong_way'));
-            void this.services.say('spitz', 'chapel.gears.wrong_way');
-        } else if (state === 'still') {
-            this.say(this.t('chapel.gears.still'));
+            this.services.progress();
         } else {
-            this.solvedOnce = true;
-            this.services.sfx('sfx_solve');
-            this.say(this.t('chapel.gears.open'));
-            this.scene.time.delayedCall(900, () => this.solve());
+            this.message.setText(t('no_fit'));
+            this.services.sfx('sfx_nope');
         }
-        this.redraw();
+        this.drawPieces();
+    }
+
+    private crank(): void {
+        if (this.busy || this.press) return;
+        this.busy = true;
+        this.selected = null;
+        this.message.setText('');
+        this.drawPieces();
+        this.crankButton.setState(false);
+        const result = lockState(GEARS_LEVEL, this.placement);
+        const train = spin(GEARS_LEVEL, this.placement);
+        const motion = { elapsed: 0 };
+        const gears = Array.from(train.kind === 'ok' ? train.dir : new Map([['D', 1]]), ([id, direction]) => {
+            const size = this.placement[id] ?? GEARS_LEVEL.driver.size;
+            return { piece: this.gears.get(id)!, turn: direction * Math.PI * 2 / size };
+        });
+        this.services.sfx('sfx_clock_tick');
+        this.scene.tweens.add({
+            targets: motion, elapsed: 1, duration: 1030, ease: 'Sine.easeInOut',
+            onUpdate: () => {
+                gears.forEach(({ piece, turn }) => {
+                    piece.rotation = train.kind === 'jam' ? Math.sin(motion.elapsed * 24) * 0.1 : turn * motion.elapsed;
+                });
+            },
+            onComplete: () => {
+                if (result === 'open') this.revealLock();
+                else {
+                    this.busy = false;
+                    this.crankButton.setState();
+                    this.message.setText(t(result === 'wrong' ? 'wrong_way' : result));
+                    if (result === 'jam') this.services.sfx('sfx_nope');
+                }
+            },
+        });
+    }
+
+    private revealLock(): void {
+        this.message.setText(t('drive_ready'));
+        this.services.sfx('sfx_click');
+        this.scene.tweens.add({
+            targets: this.pieces, y: -27, alpha: 0, duration: 440, delay: 330, ease: 'Sine.easeIn',
+            onComplete: () => {
+                this.exposed = true;
+                this.drawStage();
+                this.stage.setAlpha(0.45);
+                this.scene.tweens.add({ targets: this.stage, alpha: 1, duration: 250, onComplete: () => { this.busy = false; } });
+            },
+        });
+    }
+
+    private drawLock(): void {
+        const { scene, stage } = this;
+        const base = scene.add.graphics({ x: DIAL_X, y: DIAL_Y });
+        drawDialBase(base);
+        stage.add(base);
+        this.bands.clear();
+        RINGS.forEach(ring => {
+            const band = scene.add.graphics({ x: DIAL_X, y: DIAL_Y });
+            drawRing(band, ring);
+            band.rotation = RING_ANGLE * this.offsets[ring];
+            stage.add(band);
+            this.bands.set(ring, band);
+            puzzleButton(stage, 190, -108 + 68 * ring, 205, 51, t(`ring.${ring}`), 23, `gears-ring-${ring}`, () => this.rotate(ring));
+        });
+        const hit = scene.add.rectangle(DIAL_X, DIAL_Y, RING_RADII[0] * 2, RING_RADII[0] * 2).setInteractive({ cursor: 'var(--cursor-action)' });
+        hit.on('pointerdown', (p: Input.Pointer) => {
+            const { x, y } = this.local(p);
+            const radius = Math.hypot(x - DIAL_X, y - DIAL_Y);
+            const ring = RINGS.find(i => radius <= RING_RADII[i] && radius >= RING_RADII[i] - RING_WIDTH);
+            if (ring !== undefined && !p.rightButtonDown()) this.rotate(ring);
+        });
+        this.bolt = scene.add.graphics({ x: 190, y: 145 });
+        const boltHit = scene.add.rectangle(190, 145, 248, 76).setInteractive({ cursor: 'var(--cursor-action)' });
+        boltHit.on('pointerdown', () => this.pullBolt());
+        stage.add([hit, this.bolt, boltHit]);
+        drawBolt(this.bolt, this.offsets);
+        puzzleButton(stage, -172, 326, 250, 53, t('rings_reset'), 23, 'gears-rings-reset', () => {
+            if (this.busy || this.released) return;
+            this.offsets = INITIAL_RINGS;
+            this.drawStage();
+        });
+        this.boltButton = puzzleButton(stage, 172, 326, 264, 53, t('bolt'), 24, 'gears-bolt', () => this.pullBolt());
+        this.boltButton.setState(true, boltReleased(this.offsets));
+    }
+
+    private rotate(ring: Ring): void {
+        if (this.busy || this.released) return;
+        this.busy = true;
+        this.message.setText('');
+        const next = turnRing(this.offsets, ring);
+        const turning = RINGS.filter(i => next[i] !== this.offsets[i]);
+        this.offsets = next;
+        this.services.sfx('sfx_click');
+        this.scene.tweens.add({
+            targets: turning.map(i => this.bands.get(i)!), rotation: `+=${RING_ANGLE}`, duration: 235, ease: 'Sine.easeOut',
+            onComplete: () => {
+                turning.forEach(i => { this.bands.get(i)!.rotation = next[i] * RING_ANGLE; });
+                this.busy = false;
+                drawBolt(this.bolt, next);
+                const ready = boltReleased(next);
+                this.boltButton.setState(true, ready);
+                if (ready) this.message.setText(t('bolt_ready'));
+            },
+        });
+    }
+
+    private pullBolt(): void {
+        if (this.busy || this.released) return;
+        this.busy = true;
+        const aligned = boltReleased(this.offsets);
+        const slide = { distance: 0 };
+        this.services.sfx(aligned ? 'sfx_solve' : 'sfx_nope');
+        this.message.setText(t(aligned ? 'open' : 'bolt_stuck'));
+        this.released = aligned;
+        this.boltButton.setState(false);
+        this.scene.tweens.add({
+            targets: slide, distance: aligned ? 58 : 10, duration: aligned ? 460 : 125, yoyo: !aligned, ease: 'Sine.easeInOut',
+            onUpdate: () => drawBolt(this.bolt, this.offsets, slide.distance, !aligned),
+            onComplete: () => {
+                if (aligned) this.scene.time.delayedCall(590, () => this.solve());
+                else {
+                    this.busy = false;
+                    this.boltButton.setState();
+                }
+            },
+        });
     }
 }

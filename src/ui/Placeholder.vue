@@ -17,5 +17,5 @@ const bg = computed(() => `#${colorFromKey(props.colorKey).toString(16).padStart
 <style scoped>
 .ph-img, .ph-box { width: 100%; height: 100%; display: block; object-fit: contain; pointer-events: none; user-select: none; }
 .ph-box { display: flex; align-items: center; justify-content: center; border: 3px solid rgba(0,0,0,.5); box-sizing: border-box; }
-.ph-box span { color: #fff; font: bold 16px sans-serif; text-align: center; word-break: break-all; padding: 4px; text-shadow: 0 0 3px #000; }
+.ph-box span { color: var(--ui-cream); font-size: 20px; font-weight: bold; text-align: center; overflow-wrap: anywhere; padding: 4px; text-shadow: 0 0 3px #000; }
 </style>

@@ -44,11 +44,21 @@ test('пролог руками: блокнот, колбаса, имя, Час�
         await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(b.x, b.y, { steps: 8 }); await page.mouse.up();
         await page.waitForTimeout(200);
     };
-    await drag([750, 800], [720, 520]);    // малая → P3
-    await drag([820, 800], [880, 520]);    // малая → P5
-    await drag([890, 800], [1120, 520]);   // средняя → P4
-    const crank = await at(620, 880);
-    await page.mouse.click(crank.x, crank.y);                      // «Крутить»
+    await drag([734, 749], [697, 532]);    // малая → нижняя левая ось
+    await drag([1186, 749], [889, 532]);   // большая → нижняя средняя ось
+    await drag([1037, 749], [1129, 541]);  // средняя → нижняя правая ось
+    await game.click(788, 826);          // крутить ручку
+    const lockReady = () => page.waitForFunction(() => {
+        const level = (window as unknown as { __levelScene: { scene: { get(key: string): { data_: { screen: { exposed: boolean; busy: boolean } } } } } }).__levelScene;
+        const screen = level.scene.get('OverlayScene').data_.screen;
+        return screen.exposed && !screen.busy;
+    });
+    await lockReady();
+    for (const ring of [0, 0, 0, 1, 1, 1, 2, 2]) {
+        await game.click(1150, 392 + 68 * ring);
+        await lockReady();
+    }
+    await game.click(1132, 826);         // потянуть засов
     await game.overlayClosed();
     await game.settle();
     expect(await game.inv()).toContain('ITEM_LOUPE');

@@ -40,19 +40,18 @@ onUnmounted(() => offDialog?.());
 </script>
 
 <template>
-    <div v-show="!playing" class="talk" data-test="talk-menu">
+    <div v-show="!playing" class="ui-scrim" data-test="talk-menu">
         <div class="box brass-panel">
             <button class="brass-button" v-for="topic in topics" :key="topic.id" :data-test="`talk-${topic.id}`" @click="pick(topic)">
                 {{ t(topic.menuKey) }}<span v-if="seen(topic)"> ✓</span>
             </button>
-            <button class="bye brass-button" data-test="talk-bye" @click="bye">{{ t('talk.bye') }}</button>
+            <button class="bye brass-button secondary" data-test="talk-bye" @click="bye">{{ t('talk.bye') }}</button>
         </div>
     </div>
 </template>
 
 <style scoped>
-.talk { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .5); pointer-events: auto; }
-.box { display: flex; flex-direction: column; gap: 16px; align-items: stretch; padding: 40px 64px; max-width: 1200px; }
-button { font: bold 36px var(--ui-serif); padding: 14px 32px; text-align: left; }
-.bye { text-align: center; }
+.box { display: flex; flex-direction: column; gap: var(--ui-space-12); width: 860px; padding: var(--ui-space-48); }
+button { flex: 0 0 auto; font-size: max(31px, calc(var(--min-touch) / 4)); padding-inline: var(--ui-space-32); text-align: left; }
+.bye { align-self: center; min-width: 230px; margin-top: var(--ui-space-12); text-align: center; }
 </style>

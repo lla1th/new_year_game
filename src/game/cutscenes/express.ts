@@ -1,3 +1,4 @@
+import { UI_FONT } from '../../ui/canvasTheme';
 import { playVisualOnce } from '../assets/anims';
 import { getGameData } from '../data/gameData';
 import { registerAnim } from '../scenes/registry';
@@ -9,7 +10,7 @@ function labelDoors(scene: LevelScene, ids: string[]): void {
         const hotspot = scene.map.hotspots.find(h => h.id === id);
         if (!hotspot) continue;
         scene.add.text(hotspot.approach.x, 272, texts?.t(`station.${id}.name`) ?? '', {
-            fontFamily: 'Georgia, serif', fontSize: '24px', color: '#ffe6ad',
+            fontFamily: UI_FONT, fontSize: '24px', color: '#ffe6ad',
         }).setOrigin(0.5).setDepth(1);
     }
 }
@@ -33,7 +34,7 @@ registerAnim('express_dining_notes', async scene => {
     ];
     for (const note of notes) {
         scene.add.text(note.x, note.y, texts?.t(note.key) ?? '', {
-            fontFamily: 'Georgia, serif', fontSize: '17px', color: '#56301e',
+            fontFamily: UI_FONT, fontSize: '17px', color: '#56301e',
             backgroundColor: '#f0d398', padding: { x: 7, y: 6 }, align: 'center',
             wordWrap: { width: 83 },
         }).setOrigin(0.5).setDepth(1);
@@ -45,7 +46,7 @@ registerAnim('express_dining_notes', async scene => {
 registerAnim('express_samovarova_label', async scene => {
     const label = getGameData()?.texts.t('station.order_drawer.label') ?? '';
     scene.add.text(656, 801, label, {
-        fontFamily: 'Georgia, serif', fontStyle: 'bold', fontSize: '18px', color: '#573017',
+        fontFamily: UI_FONT, fontStyle: 'bold', fontSize: '18px', color: '#573017',
     }).setOrigin(0.5).setDepth(1);
 });
 

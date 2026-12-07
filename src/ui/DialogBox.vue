@@ -70,7 +70,7 @@ function choose (c: DialogChoice) {
 }
 
 function onKey (e: KeyboardEvent) {
-    if (!q.active || uiState.paused) return;
+    if (!q.active || uiState.paused || e.defaultPrevented || (e.target instanceof HTMLElement && e.target.closest('button'))) return;
     if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); onClick(); }
 }
 
@@ -103,7 +103,7 @@ defineExpose({ sayLocal });
 
 <template>
     <div v-if="line" class="catcher" data-test="dialog" @click="onClick" @contextmenu.prevent>
-        <div class="box">
+        <div class="box" :class="{ 'with-choices': line.choices?.length }">
             <div class="portrait"><Placeholder :src="portrait" :color-key="`portrait_${line.speaker}_${line.mood ?? ''}`" :label="name" /></div>
             <div class="body">
                 <div class="name">{{ name }}</div>
@@ -112,21 +112,25 @@ defineExpose({ sayLocal });
                     <button v-for="c in choices" :key="c.key" class="choice brass-button" @click.stop="choose(c)">{{ data.texts.t(c.key) }}</button>
                 </div>
             </div>
-            <div v-if="done && !choices.length" class="next">▼</div>
+            <button v-if="done && !choices.length" class="next" :aria-label="data.texts.t('ui.next')">▾</button>
         </div>
     </div>
 </template>
 
 <style scoped>
 .catcher { position: absolute; inset: 0; pointer-events: auto; cursor: var(--cursor-action); }
-.box { position: absolute; left: 50%; top: 76px; transform: translateX(-50%); width: 1600px; height: 470px; box-sizing: border-box; display: flex; align-items: center; gap: 24px; padding: 150px 124px 123px 116px; background: url('/assets/img/ui/ui_dialog_frame.png') center / 100% 100% no-repeat; filter: drop-shadow(0 7px 12px #1c102078); color: var(--ui-ink); }
+.box { --dialog-top: max(96px, calc(var(--ui-edge) + 52px)); position: absolute; left: 50%; top: var(--dialog-top); transform: translateX(-50%); width: 1600px; height: 504px; box-sizing: border-box; display: flex; align-items: center; gap: var(--ui-space-32); padding: 162px 134px 134px 124px; background: url('/assets/img/ui/ui_dialog_frame.png') center / 100% 100% no-repeat; filter: drop-shadow(0 7px 12px #1c102078); color: var(--ui-ink); }
+.box.with-choices { --choice-frame-height: clamp(650px, calc(580px + 2 * var(--min-touch)), calc(1080px - var(--dialog-top) - var(--ui-edge))); height: var(--choice-frame-height); padding-block: calc(.32 * var(--choice-frame-height)) calc(.255 * var(--choice-frame-height)); }
 .portrait { width: 164px; height: 164px; flex: none; border: 2px solid #a87a49; border-radius: 12px; overflow: hidden; background: #b3804e26; }
 .body { flex: 1; align-self: stretch; display: flex; flex-direction: column; min-width: 0; }
-.name { font: bold 33px var(--ui-serif); color: #702b30; margin-bottom: 4px; }
-.text { font: 32px/1.2 var(--ui-serif); white-space: pre-wrap; overflow-y: auto; padding-right: 20px; }
-.choices { display: flex; gap: 12px; margin-top: auto; padding-top: 6px; flex: none; }
-.choice { font: 26px/1.12 var(--ui-serif); padding: 7px 18px; min-height: var(--min-touch, 0px); }
-.next { position: absolute; right: 111px; bottom: 122px; font-size: 26px; color: #702b30; animation: blink 1s infinite; }
+.name { font-size: 35px; font-weight: bold; color: var(--ui-wine-ink); margin-bottom: var(--ui-space-12); }
+.text { font: 500 38px/1.23 var(--ui-font); white-space: pre-wrap; overflow-y: auto; scrollbar-color: #b7814c transparent; padding: 0 max(120px, calc(var(--min-touch) + 8px)) 5px 0; }
+.with-choices .text { padding-right: 0; }
+.choices { display: flex; gap: var(--ui-space-20); margin-top: auto; padding: 16px 0 3px; flex: none; }
+.choice { flex: 0 1 auto; min-width: max(156px, var(--min-touch)); padding-inline: var(--ui-space-20); font-size: max(27px, calc(var(--min-touch) / 4)); text-wrap: balance; }
+.next { display: grid; place-items: center; position: absolute; right: 128px; bottom: 132px; width: 74px; height: 56px; padding: 0; border: 0; border-radius: 8px; background: transparent; font-size: 48px; color: var(--ui-wine-ink); animation: blink 1.6s infinite; }
+.next:hover { background: #b7814c35; }
+.box button:focus-visible { outline-color: var(--ui-wine-ink); }
 @keyframes blink { 50% { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { .next { animation: none; } }
 </style>

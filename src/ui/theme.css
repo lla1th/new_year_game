@@ -1,15 +1,32 @@
 @font-face {
-    font-family: Pangolin;
-    src: url('/assets/fonts/Pangolin-Regular.ttf') format('truetype');
+    font-family: 'Shantell Sans';
+    src: url('/assets/fonts/ShantellSans.woff2') format('woff2');
+    font-weight: 300 800;
     font-display: swap;
 }
 
 :root {
     --ui-ink: #3e271d;
     --ui-cream: #fff0cf;
+    --ui-paper: #fcf0d7;
+    --ui-muted: #e2c6a0;
+    --ui-gold: #f3cf89;
     --ui-brass: #c89852;
-    --ui-panel: #30191d;
-    --ui-serif: Georgia, 'Times New Roman', serif;
+    --ui-wine: #642836;
+    --ui-wine-ink: #702b30;
+    --ui-night: #101b32;
+    --ui-shade: rgb(10 13 30 / 72%);
+    --ui-panel: #301a24;
+    --ui-panel-fill: radial-gradient(ellipse at 50% 0%, #492731, var(--ui-panel) 75%);
+    --ui-night-fill: radial-gradient(ellipse at 50% 30%, #263956, var(--ui-night) 72%, #0a1121);
+    --ui-page-fill: linear-gradient(145deg, #fff5de, #f3dcad);
+    --ui-font: 'Shantell Sans', 'Trebuchet MS', sans-serif;
+    --ui-display-style: 'BNCE' 18, 'INFM' 65;
+    --ui-space-12: 12px;
+    --ui-space-20: 20px;
+    --ui-space-32: 32px;
+    --ui-space-48: 48px;
+    --ui-space-64: 64px;
     --cursor-default: url('/assets/img/ui/cursor_default.svg') 4 3, default;
     --cursor-walk: url('/assets/img/ui/cursor_walk.svg') 15 16, crosshair;
     --cursor-action: url('/assets/img/ui/cursor_action.svg') 15 4, pointer;
@@ -18,34 +35,124 @@
     --cursor-aim: url('/assets/img/ui/cursor_aim.svg') 16 16, crosshair;
 }
 
+.stage { --ui-edge: max(var(--ui-space-32), calc(var(--min-touch, 0px) / 3)); }
+
+:where(.root) :where(button, input) { font: inherit; }
 .root button, .root input[type='range'] { cursor: var(--cursor-action); }
 .root button:disabled { cursor: var(--cursor-default); }
+.root :is(button, input):focus-visible { outline: 3px solid var(--ui-gold); outline-offset: 4px; }
 
 /* Preserve the held cursor when crossing UI controls or Phaser's inline canvas cursors. */
 .root.cursor-grabbing, .root.cursor-grabbing * { cursor: var(--cursor-grabbing) !important; }
 
 .brass-button {
+    --button-size: 58px;
+    --button-inset: max(0px, min(calc((var(--min-touch, 0px) - var(--button-size)) / 2), calc(var(--min-touch, 0px) * .14)));
+    --button-fill: linear-gradient(180deg, var(--ui-wine), #391923);
+    --button-hover: linear-gradient(180deg, #873d46, #532531);
+    --button-border: var(--ui-brass);
+    position: relative;
+    isolation: isolate;
+    min-height: max(var(--button-size), var(--min-touch, 0px));
+    padding: 6px var(--ui-space-20);
     color: var(--ui-cream);
-    background: linear-gradient(180deg, #642836, #39151e);
-    border: 2px solid var(--ui-brass);
-    border-radius: 12px;
-    box-shadow: inset 0 0 0 3px #381a19, 0 4px 10px #170f1b85;
+    background: none;
+    border: 0;
+    border-radius: 10px;
+    -webkit-tap-highlight-color: transparent;
+    font-weight: 700;
+    line-height: 1.15;
     cursor: var(--cursor-action);
 }
 
-.brass-button:hover, .brass-button[aria-pressed='true'] {
-    background: linear-gradient(180deg, #89454a, #552730);
+/* Inset the painted button when the stage enlarges its hit area. */
+.brass-button::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: var(--button-inset) var(--button-inline-inset, 0px);
+    border: 2px solid var(--button-border);
+    border-radius: inherit;
+    background: var(--button-fill);
+    box-shadow: inset 0 1px #fff0cf32, 0 3px 7px #170f1b73;
+    pointer-events: none;
 }
 
-.brass-button:focus-visible {
-    outline: 4px solid var(--ui-cream);
-    outline-offset: 4px;
+.brass-button:not(:disabled):hover::before { background: var(--button-hover); }
+.brass-button:not(:disabled):active::before { filter: brightness(.9); }
+.brass-button:disabled { opacity: .48; }
+
+.brass-button:is(.primary, [aria-pressed='true']) {
+    --button-border: var(--ui-gold);
+    --button-fill: linear-gradient(180deg, #ffe4af, #dfaa61);
+    --button-hover: linear-gradient(180deg, #fff0cb, #edbc76);
+    color: var(--ui-ink);
+}
+
+.brass-button.secondary { --button-fill: #281c2b; --button-hover: #4a2d3e; }
+
+.brass-button.close-button {
+    --button-size: 54px;
+    --button-inline-inset: var(--button-inset);
+    display: grid;
+    place-items: center;
+    width: var(--button-size);
+    height: var(--button-size);
+    flex-shrink: 0;
+    padding: 0 0 .08em;
+    font-size: 38px;
+    line-height: 1;
 }
 
 .brass-panel {
     color: var(--ui-cream);
-    background: var(--ui-panel);
+    background: var(--ui-panel-fill);
     border: 3px solid var(--ui-brass);
     border-radius: 20px;
-    box-shadow: inset 0 0 0 6px #4e2829, 0 12px 40px #110c18aa;
+    box-shadow: inset 0 0 0 6px #341c27, inset 0 0 0 7px #c898525c, 0 18px 48px #0e0a16b3;
+}
+
+.hud-tray {
+    position: absolute;
+    top: var(--ui-edge);
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-12);
+    padding: var(--ui-space-12);
+    border: 1px solid var(--ui-brass);
+    border-radius: 17px;
+    background: var(--ui-panel-fill);
+    box-shadow: 0 4px 12px #160e1b80;
+    pointer-events: auto;
+}
+
+.panel-title {
+    margin: 0;
+    color: var(--ui-gold);
+    text-align: center;
+    font-size: 56px;
+    font-weight: 750;
+    font-variation-settings: var(--ui-display-style);
+    line-height: 1.1;
+    text-wrap: balance;
+}
+
+.ui-scrim {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    padding: var(--ui-edge);
+    background: var(--ui-shade);
+    pointer-events: auto;
+}
+
+.ui-scrim > .brass-panel {
+    box-sizing: border-box;
+    max-width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-color: var(--ui-brass) var(--ui-panel);
 }

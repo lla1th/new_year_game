@@ -194,9 +194,15 @@ test('ярмарка и фабрика руками: лампочки, пров�
         if (!control) throw new Error(`Missing factory control ${name}`);
         await game.click(control.x, control.y);
     };
-    await press('sacks-taste-mix');
-    await game.settle();
-    for (const [card, sack] of [['salt', 'sugar'], ['mix', 'salt'], ['sugar', 'mix']]) {
+    await press('sacks-scoop-mix');
+    await expect.poll(async () => (await overlayControl(page, 'sacks-status'))?.text).toContain('Проба в ложке');
+    await press('sacks-heat');
+    const sample = async () => (await overlayControl(page, 'sacks-result'))?.text;
+    await expect.poll(sample).toMatch(/Янтарная капля|Белый кристалл/);
+    const labels = await sample() === 'Янтарная капля'
+        ? [['salt', 'sugar'], ['mix', 'salt'], ['sugar', 'mix']]
+        : [['mix', 'sugar'], ['sugar', 'salt'], ['salt', 'mix']];
+    for (const [card, sack] of labels) {
         await press(`sacks-card-${card}`);
         await press(`sacks-slot-${sack}`);
     }

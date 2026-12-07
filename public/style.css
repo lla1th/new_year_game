@@ -34,6 +34,6 @@ body {
 
 /* every button of the UI layer is a comfortable touch target (≥ 44×44 CSS px, --min-touch is set by App.vue) */
 .stage button {
-    min-height: var(--min-touch, 0px);
+    min-height: max(var(--button-size, 0px), var(--min-touch, 0px));
     min-width: var(--min-touch, 0px);
 }

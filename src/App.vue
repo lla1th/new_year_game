@@ -29,6 +29,7 @@ import TalkMenu from './ui/TalkMenu.vue';
 import PauseMenu from './ui/PauseMenu.vue';
 import LoadingOverlay from './ui/LoadingOverlay.vue';
 import RotateOverlay from './ui/RotateOverlay.vue';
+import { UI_FONT } from './ui/canvasTheme';
 import { isFullscreen } from './ui/fullscreen';
 import { useStageRect } from './ui/stage';
 import { closeGameOverlays, uiState } from './ui/uiState';
@@ -163,7 +164,13 @@ function toMenu () {
 }
 
 function onKey (e: KeyboardEvent) {
-    if (e.code === 'Escape' && uiState.screen === 'game') pause(!uiState.paused);
+    if (e.defaultPrevented || e.code !== 'Escape' || uiState.screen !== 'game') return;
+    if (!uiState.paused && (uiState.notebookOpen || uiState.mapOpen)) {
+        uiState.notebookOpen = false;
+        uiState.mapOpen = false;
+        return;
+    }
+    pause(!uiState.paused);
 }
 
 let checkpointTimer: ReturnType<typeof setTimeout> | null = null;
@@ -201,7 +208,7 @@ onMounted(async () => {
         // Phaser draws text into a texture, so the font must be ready before the first scene.
         const [data] = await Promise.all([
             loadData(),
-            document.fonts.load('36px Pangolin', 'Реплика').catch(() => []),
+            document.fonts.load(`36px ${UI_FONT}`, 'Реплика').catch(() => []),
         ]);
         setGameData(data);
         uiState.screen = 'menu';
@@ -223,8 +230,8 @@ onUnmounted(() => {
     <div class="root" :class="{ 'cursor-grabbing': itemDragging && uiState.screen === 'game' }">
         <RotateOverlay @change="onRotate" />
         <PhaserGame v-if="uiState.screen === 'menu' || uiState.screen === 'game'" :style="{ cursor: sceneCursor }" @ready="menuAudio" />
-        <div v-if="uiState.screen === 'loading'" class="msg" data-test="app-loading"><span class="flake">❄</span></div>
-        <div v-if="uiState.screen === 'error'" class="msg">Load error. Please reload the page.</div>
+        <div v-if="uiState.screen === 'loading'" class="msg" role="status" data-test="app-loading"><span class="flake" aria-hidden="true">❄</span>Загрузка…</div>
+        <div v-if="uiState.screen === 'error'" class="msg" role="alert">Не удалось загрузить игру. Обновите страницу.</div>
         <!--
             Phaser listens to mousedown/touchstart on window and treats clicks on DOM UI as clicks on the game.
             Stopping propagation here keeps clicks on Vue UI (dialog, HUD, inventory, menus) away from the scene.
@@ -256,12 +263,13 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.root { position: relative; width: 100%; height: 100%; cursor: var(--cursor-default); }
-.stage { position: absolute; transform-origin: 0 0; pointer-events: none; overflow: hidden; font-family: sans-serif; user-select: none; }
+.root { position: relative; width: 100%; height: 100%; cursor: var(--cursor-default); font-family: var(--ui-font); background: #0a1121; }
+.stage { position: absolute; transform-origin: 0 0; pointer-events: none; overflow: hidden; user-select: none; }
 .layer { position: absolute; inset: 0; pointer-events: none; }
-.flake { display: inline-block; font-size: 72px; color: #cfefff; animation: spin 3s linear infinite; }
+.flake { display: inline-block; font-size: 72px; color: var(--ui-gold); animation: spin 3s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.msg { color: #fff; font: 24px sans-serif; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.msg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; background: var(--ui-night-fill); color: var(--ui-cream); font-size: 24px; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .flake { animation: none; } }
 </style>
 
 <style src="./ui/theme.css"></style>

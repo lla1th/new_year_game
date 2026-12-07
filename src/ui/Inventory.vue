@@ -130,6 +130,7 @@ onUnmounted(reset);
     <div class="inventory" :class="{ disabled }" data-test="inventory">
         <div
             v-for="(id, i) in slots" :key="i" class="slot" :data-slot="i" :data-item="id ?? ''"
+            :title="id ? data.texts.t(data.items[id].nameKey) : undefined"
             :class="{ lifted: drag.dragging && drag.slot === i }"
             @pointerdown="onDown($event, i)" @contextmenu.prevent="onContext(i)"
         >
@@ -147,13 +148,13 @@ onUnmounted(reset);
 
 <style scoped>
 /* The illustrated border leaves 6–94% of the width available for the slots. */
-.inventory { --slot: max(106px, var(--min-touch, 0px)); position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); width: calc(6 * var(--slot) + 188px); height: calc(var(--slot) + 48px); display: flex; align-items: center; justify-content: center; gap: 12px; background: url('/assets/img/ui/ui_inventory_bar.png') center / 100% 100% no-repeat; filter: drop-shadow(0 6px 9px #1a0c1a70); pointer-events: none; transition: opacity .2s; }
+.inventory { --slot: max(106px, var(--min-touch, 0px)); --slot-gap: 16px; position: absolute; left: 50%; bottom: var(--ui-edge); transform: translateX(-50%); width: calc(6 * var(--slot) + 5 * var(--slot-gap) + 128px); height: calc(var(--slot) + var(--ui-space-48)); display: flex; align-items: center; justify-content: center; gap: var(--slot-gap); background: url('/assets/img/ui/ui_inventory_bar.png') center / 100% 100% no-repeat; filter: drop-shadow(0 6px 9px #1a0c1a70); pointer-events: none; transition: opacity .2s; }
 .inventory.disabled { opacity: .55; }
 .slot { position: relative; width: var(--slot); height: var(--slot); box-sizing: border-box; border: 1px solid #e6b5705c; border-radius: 10px; background: #20090f73; box-shadow: inset 0 3px 8px #1706088c; padding: 7px; touch-action: none; pointer-events: auto; }
 .slot[data-item]:not([data-item='']) { cursor: var(--cursor-grab); background: #7d354060; }
 .slot[data-item]:not([data-item='']):hover { border-color: #efc880; }
 .inventory.disabled .slot { pointer-events: none; }
-.item-count { position: absolute; right: 4px; bottom: 4px; padding: 2px 6px; border: 1px solid #efc880; border-radius: 6px; background: #351722; color: #fff3d4; font: bold 20px/1.1 sans-serif; pointer-events: none; }
+.item-count { position: absolute; right: 4px; bottom: 4px; padding: 2px 7px; border: 1px solid var(--ui-gold); border-radius: 6px; background: var(--ui-panel); color: var(--ui-cream); font-size: 28px; font-weight: bold; line-height: 1.1; pointer-events: none; }
 .slot.lifted { opacity: .35; }
 .ghost { position: absolute; width: 120px; height: 120px; pointer-events: none; opacity: .9; z-index: 10; }
 </style>

@@ -2,6 +2,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../data/types';
 import { getGameData } from '../data/gameData';
 import type { LevelScene } from '../scenes/LevelScene';
 import { registerAnim, registerCutscene } from '../scenes/registry';
+import { canvasLabel } from '../../ui/canvasTheme';
 
 const CAPTION_DEPTH = 950_000;
 const SOFA_HIDE_OFFSET = 70;
@@ -10,7 +11,7 @@ const SOFA_HIDE_OFFSET = 70;
 async function caption (scene: LevelScene, text: string, holdMs: number, skipped: Promise<void>): Promise<void>
 {
     const t = scene.add.text(GAME_WIDTH / 2, GAME_HEIGHT * 0.35, text, {
-        fontFamily: 'Georgia, serif', fontSize: '72px', color: '#ffffff', stroke: '#1a1414', strokeThickness: 8,
+        ...canvasLabel, fontSize: '72px', stroke: '#241523', strokeThickness: 8,
     }).setOrigin(0.5).setDepth(CAPTION_DEPTH).setAlpha(0);
     scene.tweens.add({ targets: t, alpha: 1, duration: 400 });
     await Promise.race([new Promise<void>(r => scene.time.delayedCall(holdMs, r)), skipped]);
