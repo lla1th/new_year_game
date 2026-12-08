@@ -4963,6 +4963,14 @@
    ]
   },
   {
+   "key": "ksyusha_cage_react",
+   "path": "img/characters/ksyusha_cage_react.png",
+   "kind": "image",
+   "levels": [
+    "CHAPEL"
+   ]
+  },
+  {
    "key": "ksyusha_caged_idle",
    "path": "img/characters/ksyusha_caged_sheet.png",
    "kind": "spritesheet",

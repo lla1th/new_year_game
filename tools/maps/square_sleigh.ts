@@ -43,6 +43,11 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  */
 const sleighStart = { x: 1125, y: 660 };
 const sleighScale = 0.52;
+// Опоры в PNG кузова 784×405. В карту записываются их мировые координаты в начале поездки.
+const sleighAnchor = (x: number, y: number) => ({
+  x: sleighStart.x + (x - 392) * sleighScale,
+  y: sleighStart.y + (y - 405) * sleighScale,
+});
 const sleighDisembark = { x: 1385, y: 802 };
 
 const spec: MapSpec = {
@@ -63,7 +68,10 @@ const spec: MapSpec = {
   points: {
     spawn: { x: 330, y: 960 }, spitz_spawn: { x: 590, y: 917 },
     spawn_from_hall: { x: 1120, y: 680 }, spitz_from_hall: { x: 1070, y: 725 },
+    sleigh_step: sleighAnchor(128, 328),
+    sleigh_seat: sleighAnchor(315, 186),
     sleigh_disembark: sleighDisembark,
+    spitz_sleigh_wait: { x: 1318, y: 833 },
     sleigh_lookout: { x: 787, y: 851 }, spitz_lookout: { x: 690, y: 879 },
     konditer_sleigh_wait: { x: 1550, y: 896 },
     pryanya_sleigh_step: { x: 1354, y: 799 },

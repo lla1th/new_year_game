@@ -41,12 +41,13 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  */
 
 const lamp = { x: 1332, y: 808 };
-const impact = { x: lamp.x + 201, y: lamp.y + 13 };
-const wreck = { x: impact.x - 12, y: impact.y + 13 };
+// At 54%, the mirrored nose at (771, 270) touches the right edge of the post at (1352, 755).
+const impact = { x: 1556, y: 828 };
+const wreck = { x: impact.x + 10, y: impact.y + 2 };
 const pryanyaLanding = { x: 1765, y: 928 };
 
 /**
- * Площадь: под ёлкой. Верхняя ступень стремянки (887, 651), верхушка ёлки (788, 260).
+ * Площадь: под ёлкой. Верхняя площадка стремянки (896, 649), крепление звезды (788, 277).
  * Света замерла слева от ёлки. К верхушке поднимается Ксюша.
  */
 const spec: MapSpec = {
@@ -84,8 +85,9 @@ const spec: MapSpec = {
   points: {
     spawn: { x: 1350, y: 905 }, spitz_spawn: { x: 1430, y: 912 },
     spawn_from_square: { x: 1600, y: 980 }, spitz_from_square: { x: 1525, y: 970 },
-    star_ladder_start: { x: 1008, y: 901 }, star_ladder_rung: { x: 913, y: 768 },
-    star_ladder_step: { x: 887, y: 651 }, star_crown: { x: 788, y: 260 },
+    star_ladder_start: { x: 1008, y: 901 }, star_ladder_foot: { x: 891, y: 872 },
+    star_ladder_lower: { x: 864, y: 787 }, star_ladder_rung: { x: 873, y: 742 },
+    star_ladder_step: { x: 896, y: 649 }, star_mount: { x: 788, y: 277 },
     star_ladder_clear: { x: 1255, y: 911 },
     spawn_from_sleigh: { x: 1110, y: 954 },
     spitz_from_sleigh: { x: 1020, y: 987 },

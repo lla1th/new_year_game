@@ -25,7 +25,7 @@ import { canvasButton, canvasLabel, UI_FONT, UI_GOLD, UI_INK, UI_PAPER } from '.
 import { pickAmbient } from '../systems/ambient';
 import { routeStep } from '../systems/route';
 import { depthScaleAt } from '../systems/depthScale';
-import { foregroundParts } from '../systems/foreground';
+import { foregroundParts, isInFrontOfPoint } from '../systems/foreground';
 import { followScrollX, zoomScrollX } from '../systems/camera';
 import { npcAnimKey, spritesForSpeaker } from '../systems/npcAnim';
 import { backgroundFor, isSpriteShown } from '../systems/spriteRules';
@@ -855,10 +855,11 @@ export class LevelScene extends Scene
             for (const part of foregroundParts(fgKey)) {
                 const image = this.add.image(0, 0, fgKey).setOrigin(0, 0).setDepth(part.depth)
                     .setDisplaySize(this.map.widthPx, GAME_HEIGHT);
-                if (part.columns) {
-                    const [left, right] = part.columns;
-                    const scale = image.width / this.map.widthPx;
-                    image.setCrop(left * scale, 0, (right - left) * scale, image.height);
+                if (part.bounds) {
+                    const [left, top, right, bottom] = part.bounds;
+                    const scaleX = image.width / this.map.widthPx;
+                    const scaleY = image.height / GAME_HEIGHT;
+                    image.setCrop(left * scaleX, top * scaleY, (right - left) * scaleX, (bottom - top) * scaleY);
                 }
             }
         }
@@ -932,6 +933,7 @@ export class LevelScene extends Scene
             this.showSpitz(sp);
         }
         this.refreshVisuals();
+        if (this.script?.levelId === 'CHAPEL' && this.screenId === 'tower') SpitzEpisode.stageIntro(this);
         this.syncSprite();
         this.syncShadows();
         this.drawDebug();
@@ -1368,8 +1370,7 @@ export class LevelScene extends Scene
         if ((this.textures.getPixelAlpha(xInFrame, row, spitz.texture.key, spitz.frame.name) ?? 0) <= 24) return false;
         const key = this.map.background.replace(/^bg_/, 'fg_');
         if (key === this.map.background || !this.textures.exists(key) || isPlaceholder(key)) return true;
-        const inFront = foregroundParts(key).some(part => part.depth > spitz.depth
-            && (!part.columns || (pt.x >= part.columns[0] && pt.x < part.columns[1])));
+        const inFront = foregroundParts(key).some(part => isInFrontOfPoint(part, pt, spitz.depth));
         if (!inFront) return true;
         const frame = this.textures.getFrame(key);
         const x = Math.floor(pt.x * frame.width / this.map.widthPx);
@@ -1413,21 +1414,17 @@ export class LevelScene extends Scene
 
     private playNpcLoop (sprite: GameObjects.Sprite, key: string): void
     {
-        const current = sprite.anims.currentAnim;
-        const next = this.anims.get(key);
-        if (this.script?.levelId !== 'FAIR' || !next || (sprite.anims.isPlaying && current?.key === key)) {
-            showVisual(sprite, key);
-            return;
+        if (this.script?.levelId === 'FAIR' && this.screenId === 'entrance'
+            && sprite.anims.isPlaying && sprite.anims.currentAnim?.key !== key) {
+            // Both Blesk poses pair idle and talk by atlas frame number.
+            const frame = sprite.anims.currentFrame?.textureFrame;
+            const startFrame = this.anims.get(key)?.frames.findIndex(f => f.textureFrame === frame) ?? -1;
+            if (startFrame >= 0) {
+                sprite.play({ key, startFrame });
+                return;
+            }
         }
-
-        // Keep the outgoing drawing over the new pose while the fair character changes activity.
-        const previous = this.add.image(sprite.x, sprite.y, sprite.texture.key, sprite.frame.name)
-            .setOrigin(sprite.originX, sprite.originY).setScale(sprite.scaleX, sprite.scaleY)
-            .setFlip(sprite.flipX, sprite.flipY).setRotation(sprite.rotation)
-            .setTint(sprite.tintTopLeft).setDepth(sprite.depth);
-        const phase = sprite.anims.isPlaying ? sprite.anims.getProgress() : 0;
-        sprite.play({ key, startFrame: Math.round(phase * (next.frames.length - 1)) });
-        this.tweens.add({ targets: previous, alpha: 0, duration: 110, ease: 'Sine.easeOut', onComplete: () => previous.destroy() });
+        showVisual(sprite, key);
     }
 
     private presentLine (line: GameEvents['dialog:line']): void
@@ -1442,10 +1439,17 @@ export class LevelScene extends Scene
         if (line) this.nameTag?.setVisible(false);
         const snailCue = this.snailSpeaking && line ? smokeForSnailLine(line.textKey) : undefined;
         if (line?.speaker === 'spitz' && this.spitz?.visible) void this.playSpitzAction(this.spitz, 'bark');
+        const fairEntrance = this.script?.levelId === 'FAIR' && this.screenId === 'entrance';
         for (const def of this.map.sprites) {
             const sprite = this.sprites.get(def.name);
             const idle = npcAnimKey(def, 'idle');
             if (!sprite?.visible || this.frozen.get(def.name) || !this.anims.exists(idle)) continue;
+            if (fairEntrance && (def.name === 'nika' || def.name === 'vendor')) {
+                // Their talk drawings move the prop and hands. Hold the current pose through the line.
+                if (speakingNames.has(def.name)) sprite.anims.pause();
+                else sprite.anims.resume();
+                continue;
+            }
             if (def.name === 'snail') {
                 const puffing = sprite.anims.isPlaying && sprite.anims.currentAnim?.key === SNAIL_PUFF;
                 if (snailCue && this.anims.exists(SNAIL_PUFF)) {

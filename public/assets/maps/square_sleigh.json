@@ -408,6 +408,30 @@
         },
         {
           "id": 10,
+          "name": "sleigh_step",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 987.72,
+          "y": 619.96,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 11,
+          "name": "sleigh_seat",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1084.96,
+          "y": 546.12,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 12,
           "name": "sleigh_disembark",
           "type": "",
           "rotation": 0,
@@ -419,7 +443,19 @@
           "height": 0
         },
         {
-          "id": 11,
+          "id": 13,
+          "name": "spitz_sleigh_wait",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1318,
+          "y": 833,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 14,
           "name": "sleigh_lookout",
           "type": "",
           "rotation": 0,
@@ -431,7 +467,7 @@
           "height": 0
         },
         {
-          "id": 12,
+          "id": 15,
           "name": "spitz_lookout",
           "type": "",
           "rotation": 0,
@@ -443,7 +479,7 @@
           "height": 0
         },
         {
-          "id": 13,
+          "id": 16,
           "name": "konditer_sleigh_wait",
           "type": "",
           "rotation": 0,
@@ -455,7 +491,7 @@
           "height": 0
         },
         {
-          "id": 14,
+          "id": 17,
           "name": "pryanya_sleigh_step",
           "type": "",
           "rotation": 0,
@@ -467,7 +503,7 @@
           "height": 0
         },
         {
-          "id": 15,
+          "id": 18,
           "name": "pryanya_sleigh_board",
           "type": "",
           "rotation": 0,
@@ -479,7 +515,7 @@
           "height": 0
         },
         {
-          "id": 16,
+          "id": 19,
           "name": "pryanya_sleigh_turn",
           "type": "",
           "rotation": 0,
@@ -491,7 +527,7 @@
           "height": 0
         },
         {
-          "id": 17,
+          "id": 20,
           "name": "pryanya_sleigh_exit",
           "type": "",
           "rotation": 0,
@@ -515,7 +551,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 18,
+          "id": 21,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -556,7 +592,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 19,
+          "id": 22,
           "name": "sleigh_back",
           "type": "",
           "rotation": 0,
@@ -590,7 +626,7 @@
           ]
         },
         {
-          "id": 20,
+          "id": 23,
           "name": "sleigh_front",
           "type": "",
           "rotation": 0,
@@ -624,7 +660,7 @@
           ]
         },
         {
-          "id": 21,
+          "id": 24,
           "name": "sleigh_parked_back",
           "type": "",
           "rotation": 0,
@@ -663,7 +699,7 @@
           ]
         },
         {
-          "id": 22,
+          "id": 25,
           "name": "sleigh_parked_front",
           "type": "",
           "rotation": 0,
@@ -705,5 +741,5 @@
     }
   ],
   "nextlayerid": 7,
-  "nextobjectid": 23
+  "nextobjectid": 26
 }

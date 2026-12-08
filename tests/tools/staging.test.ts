@@ -26,6 +26,21 @@ test('панорамы: площадь 4320, четыре экрана по 2880
   for (const { f, map } of maps) expect(map.widthPx, f).toBe(wide[f] ?? 1920);
 });
 
+test('перрон: после проверки билета доступны ближний и дальний проходы вокруг основания турникета', () => {
+  const { walkable, blockers, widthPx } = maps.find(m => m.f === 'station_platform.json')!.map;
+  const nav = new NavGrid(walkable, blockers, 16, widthPx);
+  expect(nav.isWalkable({ x: 824, y: 904 })).toBe(false);
+  const nearTarget = { x: 824, y: 930 };
+  for (const x of [675, 975]) {
+    const side = { x, y: 930 };
+    expect(nav.findPath(side, nearTarget)).toEqual([nearTarget]);
+    expect(nav.findPath(nearTarget, side)).toEqual([side]);
+  }
+  for (const [from, to] of [[675, 975], [975, 675]]) {
+    expect(nav.findPath({ x: from, y: 872 }, { x: to, y: 872 })).toEqual([{ x: to, y: 872 }]);
+  }
+});
+
 test('нет «шеренги»: рядом по горизонтали не больше двух жителей', () => {
   for (const { f, map } of maps) {
     // В ресторане глубина сидящих пассажиров привязана к подушкам вдоль стены вагона.
@@ -111,6 +126,7 @@ test('сани стоят в глубине колеи и освобождают
   const back = sprites.find(s => s.name === 'sleigh_back')!;
   const front = sprites.find(s => s.name === 'sleigh_front')!;
   const parked = sprites.find(s => s.name === 'sleigh_parked_back')!;
+  const parkedFront = sprites.find(s => s.name === 'sleigh_parked_front')!;
   const runners = { x: 1125, y: 649 };
   const body = { x: 1125, y: 590 };
   const moved = (flag: string) => flag === 'SLEIGH_MOVED';
@@ -120,11 +136,17 @@ test('сани стоят в глубине колеи и освобождают
   expect(front.scale).toBe(back.scale);
   expect(back.pos).toEqual({ x: 1125, y: 660 });
   expect(back.scale).toBeLessThan(parked.scale!);
+  expect(parkedFront.pos).toEqual(parked.pos);
+  expect(parkedFront.scale).toBe(parked.scale);
   expect(blockersUntil).toBe('SLEIGH_MOVED');
   expect(closed.isWalkable(runners)).toBe(false);
   expect(open.isWalkable(runners)).toBe(true);
   expect(closed.isWalkable(hotspots.find(h => h.id === 'sleigh')!.approach)).toBe(true);
   expect(open.isWalkable(points.sleigh_disembark)).toBe(true);
+  expect(closed.isWalkable(points.spitz_sleigh_wait)).toBe(true);
+  expect(open.canWalkBetween(points.spitz_sleigh_wait, points.sleigh_disembark)).toBe(true);
+  const factory = hotspots.find(h => h.id === 'to_factory')!.approach;
+  expect(open.findPath(points.sleigh_disembark, factory).at(-1)).toEqual(factory);
   expect(hitTestHotspots(hotspots, body, () => false)?.id).toBe('sleigh');
   expect(hitTestHotspots(hotspots, body, moved)).toBeNull();
   expect(hitTestHotspots(hotspots, { x: 1300, y: 445 }, moved)?.id).toBe('to_factory');
@@ -171,7 +193,14 @@ test('фонарь стоит у ёлки с начала игры, разбит
   expect(lamp!.showIf).toBeUndefined();
   expect(lamp!.hideIf).toBeUndefined();
   expect(alley.sprites.some(s => s.name === 'sleigh_lamp' || s.name === 'sleigh_wreck')).toBe(false);
-  expect(points.pryanya_sleigh_impact.x - lamp!.pos.x).toBeLessThan(240);
+  // Solid outer edge of the mirrored nose in the 784×405 front layer.
+  const impact = points.pryanya_sleigh_impact;
+  const nose = { x: impact.x - (771 - 392) * 0.54, y: impact.y + (270 - 405) * 0.54 };
+  // Right edge of the post at this height in the 444×860 lamp texture.
+  const post = { x: lamp!.pos.x + (263 - 222) * lamp!.scale!, y: lamp!.pos.y + (750 - 860) * lamp!.scale! };
+  expect(Math.abs(nose.x - post.x)).toBeLessThan(1);
+  expect(Math.abs(nose.y - post.y)).toBeLessThan(1);
+  expect(Math.abs(wreck!.pos.y + (443 - 455) * wreck!.scale! - (impact.y - 8))).toBeLessThan(8);
   expect(wreck?.showIf).toBe('FACTORY_PRYANYA_RODE');
   expect(pryanya?.showIf).toBe('FACTORY_PRYANYA_RODE');
   expect(Math.abs(pryanya!.pos.x - wreck!.pos.x)).toBeLessThan(280);

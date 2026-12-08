@@ -892,6 +892,78 @@
         },
         {
           "id": 19,
+          "name": "cage_hook",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 648,
+          "y": 151,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 20,
+          "name": "cage_suspended",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 648,
+          "y": 645,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 21,
+          "name": "cage_lowered",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 648,
+          "y": 815,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 22,
+          "name": "cage_jammed",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 657,
+          "y": 827,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 23,
+          "name": "cage_settled",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 648,
+          "y": 938,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 24,
+          "name": "cage_rebound",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 648,
+          "y": 930,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 25,
           "name": "cage_release_stand",
           "type": "",
           "rotation": 0,
@@ -903,7 +975,7 @@
           "height": 0
         },
         {
-          "id": 20,
+          "id": 26,
           "name": "cage_bolt",
           "type": "",
           "rotation": 0,
@@ -915,7 +987,7 @@
           "height": 0
         },
         {
-          "id": 21,
+          "id": 27,
           "name": "cage_threshold",
           "type": "",
           "rotation": 0,
@@ -927,7 +999,7 @@
           "height": 0
         },
         {
-          "id": 22,
+          "id": 28,
           "name": "cage_box_target",
           "type": "",
           "rotation": 0,
@@ -939,7 +1011,7 @@
           "height": 0
         },
         {
-          "id": 23,
+          "id": 29,
           "name": "cage_box_top",
           "type": "",
           "rotation": 0,
@@ -951,7 +1023,7 @@
           "height": 0
         },
         {
-          "id": 24,
+          "id": 30,
           "name": "cage_box_foot",
           "type": "",
           "rotation": 0,
@@ -963,14 +1035,38 @@
           "height": 0
         },
         {
-          "id": 25,
+          "id": 31,
+          "name": "cage_stopper_released",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 720,
+          "y": 770,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 32,
           "name": "cage_twins_run",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 895,
-          "y": 606,
+          "x": 852,
+          "y": 610,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 33,
+          "name": "cage_twins_exit",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 946,
+          "y": 660,
           "width": 0,
           "height": 0
         }
@@ -987,7 +1083,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 26,
+          "id": 34,
           "name": "cage_hung",
           "type": "",
           "rotation": 0,
@@ -1021,7 +1117,7 @@
           ]
         },
         {
-          "id": 27,
+          "id": 35,
           "name": "cage_tinsel",
           "type": "",
           "rotation": 0,
@@ -1055,7 +1151,7 @@
           ]
         },
         {
-          "id": 28,
+          "id": 36,
           "name": "cabinet_open",
           "type": "",
           "rotation": 0,
@@ -1089,7 +1185,7 @@
           ]
         },
         {
-          "id": 29,
+          "id": 37,
           "name": "cabinet_loupe",
           "type": "",
           "rotation": 0,
@@ -1128,7 +1224,7 @@
           ]
         },
         {
-          "id": 30,
+          "id": 38,
           "name": "gap_fur",
           "type": "",
           "rotation": 0,
@@ -1162,7 +1258,7 @@
           ]
         },
         {
-          "id": 31,
+          "id": 39,
           "name": "cage_open",
           "type": "",
           "rotation": 0,
@@ -1196,7 +1292,7 @@
           ]
         },
         {
-          "id": 32,
+          "id": 40,
           "name": "cage_back",
           "type": "",
           "rotation": 0,
@@ -1235,7 +1331,46 @@
           ]
         },
         {
-          "id": 33,
+          "id": 41,
+          "name": "cage_reaction",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 648,
+          "y": 932,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 880,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "ksyusha_cage_react",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.82
+            },
+            {
+              "name": "showIf",
+              "value": "CHAPEL_CAGED",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "CHAPEL_CAGE_INTRO_SEEN",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 42,
           "name": "ksyusha_caged",
           "type": "",
           "rotation": 0,
@@ -1284,7 +1419,7 @@
           ]
         },
         {
-          "id": 34,
+          "id": 43,
           "name": "cage_front",
           "type": "",
           "rotation": 0,
@@ -1323,7 +1458,7 @@
           ]
         },
         {
-          "id": 35,
+          "id": 44,
           "name": "tik_cage",
           "type": "",
           "rotation": 0,
@@ -1377,7 +1512,7 @@
           ]
         },
         {
-          "id": 36,
+          "id": 45,
           "name": "tak_cage",
           "type": "",
           "rotation": 0,
@@ -1431,7 +1566,7 @@
           ]
         },
         {
-          "id": 37,
+          "id": 46,
           "name": "stopper",
           "type": "",
           "rotation": 0,
@@ -1470,7 +1605,7 @@
           ]
         },
         {
-          "id": 38,
+          "id": 47,
           "name": "box_l",
           "type": "",
           "rotation": 0,
@@ -1504,7 +1639,7 @@
           ]
         },
         {
-          "id": 39,
+          "id": 48,
           "name": "owl",
           "type": "",
           "rotation": 0,
@@ -1546,5 +1681,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 40
+  "nextobjectid": 49
 }

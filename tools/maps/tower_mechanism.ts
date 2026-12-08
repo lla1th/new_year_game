@@ -44,6 +44,8 @@ const CAGE_ONLY = { enabledIf: 'CHAPEL_CAGED', hiddenIf: 'CAGE_DONE' } as const;
 const boxStart = { x: 1015, y: 979 };
 const boxBesideCage = { x: 805, y: 946 };
 const nearCage = { x: 863, y: 966 };
+const cageSuspended = { x: 648, y: 645 };
+const cageSettled = { x: 648, y: 938 };
 
 /**
  * Второй этаж Часовой башни (`docs/superpowers/specs/2026-11-30-v2-mechanics-staging-design.md` §4.1) и эпизод за шпица.
@@ -73,18 +75,26 @@ const spec: MapSpec = {
   ],
   points: {
     spawn: { x: 320, y: 920 }, spitz_spawn: { x: 400, y: 960 }, cage_exit: { x: 976, y: 935 },
+    cage_hook: { x: 648, y: 151 },
+    cage_suspended: cageSuspended,
+    cage_lowered: { x: 648, y: 815 },
+    cage_jammed: { x: 657, y: 827 },
+    cage_settled: cageSettled,
+    cage_rebound: { x: 648, y: 930 },
     cage_release_stand: { x: 641, y: 910 },
     cage_bolt: { x: 705, y: 751 },
     cage_threshold: { x: 746, y: 920 },
     cage_box_target: boxBesideCage,
     cage_box_top: { x: 811, y: 754 },
     cage_box_foot: nearCage,
-    cage_twins_run: { x: 895, y: 606 },
+    cage_stopper_released: { x: 720, y: 770 },
+    cage_twins_run: { x: 852, y: 610 },
+    cage_twins_exit: { x: 946, y: 660 },
   },
   sprites: [
     // до падения клетка висит на крюке (верх Y=160, высота 485 при 78%), после освобождения — открытая на полу
     // Клетка (подвешена)
-    { name: 'cage_hung', texture: 'prop_tower_cage_closed', pos: { x: 648, y: 645 }, scale: 0.78, hideIf: 'CHAPEL_CAGED' },
+    { name: 'cage_hung', texture: 'prop_tower_cage_closed', pos: cageSuspended, scale: 0.78, hideIf: 'CHAPEL_CAGED' },
     // Улика: мишура на клетке
     { name: 'cage_tinsel', texture: 'clue_tinsel', pos: { x: 725, y: 493 }, depthY: 646, scale: 0.48, hideIf: 'CHAPEL_CAGED' },
     // Шкафчик (открыт)
@@ -97,11 +107,13 @@ const spec: MapSpec = {
     { name: 'cage_open', texture: 'prop_golden_cage_open', pos: { x: 689, y: 959 }, depthY: 920, scale: 0.78, showIf: 'CAGE_DONE' },
     // Задние прутья → Ксюша внутри → передние прутья; близнецы цепляются за золотой обод у дверцы.
     // Клетка — задний слой
-    { name: 'cage_back', texture: 'prop_tower_cage_back', pos: { x: 648, y: 938 }, depthY: 500, scale: 0.78, ...CAGED },
+    { name: 'cage_back', texture: 'prop_tower_cage_back', pos: cageSettled, depthY: 500, scale: 0.78, ...CAGED },
+    { name: 'cage_reaction', texture: 'ksyusha_cage_react', pos: { x: 648, y: 932 }, depthY: 880, scale: 0.82,
+      showIf: 'CHAPEL_CAGED', hideIf: 'CHAPEL_CAGE_INTRO_SEEN' },
     // Ксюша в клетке
     { name: 'ksyusha_caged', anim: 'ksyusha_caged', texture: 'ksyusha_caged', pos: { x: 650, y: 875 }, depthY: 880, scale: 0.82, speaker: 'ksyusha', ...CAGED },
     // Клетка — передний слой
-    { name: 'cage_front', texture: 'prop_tower_cage_front', pos: { x: 648, y: 938 }, depthY: 890, scale: 0.78, ...CAGED },
+    { name: 'cage_front', texture: 'prop_tower_cage_front', pos: cageSettled, depthY: 890, scale: 0.78, ...CAGED },
     // Тик (в сцене с клеткой)
     { name: 'tik_cage', anim: 'tik_shelf', ambient: 'ambient.tik_shelf', texture: 'tik', scale: 0.72, pos: { x: 597, y: 635 }, depthY: 940, speaker: 'tik', ...CAGED },
     // Так (в сцене с клеткой)

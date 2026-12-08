@@ -22,8 +22,9 @@ const FIND_HOTDOG: Step[] = [{
         else: [
             { anim: 'station_spitz_hotdog' },
             { giveClue: 'CLUE_HOTDOG' },
-            { say: 'spitz', key: 'express.find.CLUE_HOTDOG' },
             { checkpoint: true },
+            { say: 'ksyusha', key: 'station.hotdog.taken' },
+            { say: 'spitz', key: 'express.find.CLUE_HOTDOG' },
         ],
     }],
 }];
