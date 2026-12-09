@@ -52,3 +52,15 @@ test('кривое тело запроса — 400', () => {
 test('несуществующий файл — 404', () => {
   expect(handleSave({ file: 'src/scenes/demo/none.ts', edits: [{ path: ['a'], value: 1 }] }, root).status).toBe(404);
 });
+
+test('маршрут плагина учитывает base dev-сервера (иначе POST получает 404)', async () => {
+  const { editorPlugin } = await import('../../tools/editor/vitePlugin');
+  const used: string[] = [];
+  const plugin = editorPlugin();
+  (plugin.configureServer as (s: unknown) => void)({
+    config: { base: '/new_year_game/', root },
+    middlewares: { use: (path: string) => { used.push(path); } },
+  });
+  expect(used).toEqual(['/new_year_game/__editor/save']);
+  expect(plugin.apply).toBe('serve');
+});

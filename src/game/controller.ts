@@ -15,6 +15,11 @@ function levelScene (): LevelScene | null {
     return (game?.scene.getScene('LevelScene') as LevelScene | undefined) ?? null;
 }
 
+/** Текущая сцена уровня (для редактора ?edit=1). */
+export function currentLevelScene (): LevelScene | null {
+    return levelScene();
+}
+
 /** Starts (or restarts) LevelScene on the given level/screen. The state must already be set up. */
 export function startLevel (level: LevelId, screen?: string | null): void {
     if (!game) return;

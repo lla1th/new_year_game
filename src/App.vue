@@ -7,6 +7,7 @@ import { getGameData, setGameData } from './game/data/gameData';
 import { GAME_HEIGHT, GAME_WIDTH, type CursorKind, type ItemId, type LevelId } from './game/data/types';
 import { isTransitioning, setPaused, startLevel, stopLevel } from './game/controller';
 import { isDebug } from './game/debug';
+import { isEditorMode } from './editor/flag';
 import { gameState } from './state/gameState';
 import { loadGame } from './state/SaveService';
 import { startScreen } from './game/levels';
@@ -148,6 +149,12 @@ function onUiClick (e: MouseEvent) {
     if ((e.target as HTMLElement | null)?.closest('button')) getAudio()?.playSfx('sfx_click');
 }
 
+/** Phaser создан: меню получает музыку; в режиме `?edit=1` (только dev) сразу открывается редактор. */
+function onPhaserReady () {
+    menuAudio();
+    if (import.meta.env.DEV && isEditorMode()) void import('./editor').then(m => m.startEditor());
+}
+
 function toMenu () {
     stopLevel();
     getAudio()?.setPaused(false);
@@ -229,7 +236,7 @@ onUnmounted(() => {
 <template>
     <div class="root" :class="{ 'cursor-grabbing': itemDragging && uiState.screen === 'game' }">
         <RotateOverlay @change="onRotate" />
-        <PhaserGame v-if="uiState.screen === 'menu' || uiState.screen === 'game'" :style="{ cursor: sceneCursor }" @ready="menuAudio" />
+        <PhaserGame v-if="uiState.screen === 'menu' || uiState.screen === 'game'" :style="{ cursor: sceneCursor }" @ready="onPhaserReady" />
         <div v-if="uiState.screen === 'loading'" class="msg" role="status" data-test="app-loading"><span class="flake" aria-hidden="true">❄</span>Загрузка…</div>
         <div v-if="uiState.screen === 'error'" class="msg" role="alert">Не удалось загрузить игру. Обновите страницу.</div>
         <!--

@@ -44,7 +44,7 @@ export function editorPlugin (): Plugin {
         name: 'scene-editor',
         apply: 'serve',
         configureServer (server) {
-            server.middlewares.use('/__editor/save', (req, res) => {
+            server.middlewares.use(`${server.config.base}__editor/save`, (req, res) => {   // плагин стоит перед снятием base
                 const reply = (r: SaveResult) => {
                     res.statusCode = r.status;
                     res.setHeader('Content-Type', 'application/json; charset=utf-8');
