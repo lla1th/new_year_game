@@ -7,6 +7,7 @@ import { animOwner, firstAnimated, playVisualOnce, showVisual, walkAnimChoices, 
 import { getGameData } from '../data/gameData';
 import { isDebug } from '../debug';
 import { screenMap } from '../script/screenMap';
+import { ActiveHighlights, resolveHighlight, type ResolvedMode, type ResolvedObject } from '../scene/highlight';
 import type { HotspotDef, LevelMap, SpriteDef } from '../map/parseTiledMap';
 import { NavGrid } from '../nav/NavGrid';
 import { facingFromVector, moveDirFromVector, type MoveDir } from '../nav/facing';
@@ -254,6 +255,8 @@ export class LevelScene extends Scene
     private hoverId: string | null = null;
     private cursorKind: SceneCursor = 'default';
     private highlightUntil = 0;
+    /** Постоянные подсветки из действий (`g.highlight`); не сохраняются. */
+    private readonly activeHighlights = new ActiveHighlights();
     private lastWrongKey: string | undefined;
     /** Реплики мимоходом: кто уже говорил в этот визит, и таймер проверки. */
     private ambientSaid = new Set<string>();
@@ -504,6 +507,7 @@ export class LevelScene extends Scene
             this.outlineGfx = null;
             this.outlinedSprites.clear();
             this.highlightUntil = 0;
+            this.activeHighlights.clear();
             this.tapFlash = null;
             this.spitzHovered = false;
             this.spitz = null;
@@ -1328,6 +1332,8 @@ export class LevelScene extends Scene
             },
             cutscene: name => this.playCutscene(name),
             wrongItem: () => this.say('ksyusha', this.pickWrongKey()),
+            highlight: (name, mode, until) => this.activeHighlights.add(name, mode, until),
+            unhighlight: name => this.activeHighlights.remove(name),
             wait: ms => new Promise(resolve => this.time.delayedCall(ms, resolve)),
             checkpoint: () => this.checkpoint(),
             chooseName: () => this.chooseName(),
@@ -2083,7 +2089,7 @@ export class LevelScene extends Scene
         const hoveringExit = this.cursorKind === 'exit' || this.cursorKind === 'exit-left';
         const next = new Set<GameObjects.Sprite>();
         const contours: Vec2[][] = [];
-        const hands: { point: Vec2; direction: 'left' | 'right' | 'down' }[] = [];
+        const hands: { point: Vec2; direction: 'left' | 'right' | 'up' | 'down' }[] = [];
         const spitz = this.episode ? null : this.talkableSpitz();
         if (spitz && (all || (this.spitzHovered && !this.isBusy))) {
             if (!this.addSpriteOutline(spitz, next)) {
@@ -2094,6 +2100,12 @@ export class LevelScene extends Scene
             if (!all && h.id !== flash && (!canOutline || hoveringExit || h.id !== this.hoverId)) continue;
             if (this.episode && !this.episode.supportsHotspot(h.id)) continue;
             if (!isHotspotActive(h, f => gameState.hasFlag(f))) continue;
+            const object = this.screen?.objects?.[h.id];
+            if (object) {   // экран нового формата: режим задан объектом (спека §6)
+                const trigger = all ? 'hint' : h.id === flash ? 'tap' : 'hover';
+                this.applyHighlight(object, resolveHighlight(object, trigger, gameState), h, next, contours, hands);
+                continue;
+            }
             const direction = this.exitDirection(h);
             if (direction) {
                 hands.push({ point: this.map.points[`marker_${h.id}`] ?? centroid(h.shape), direction });
@@ -2111,6 +2123,12 @@ export class LevelScene extends Scene
             } else {
                 // Some hotspots are locations (an edge of the screen, for example).
                 hands.push({ point: this.map.points[`marker_${h.id}`] ?? centroid(h.shape), direction: 'down' });
+            }
+        }
+        if (canOutline) {
+            for (const [name, mode] of this.activeHighlights.active(f => gameState.hasFlag(f))) {
+                const object = this.screen?.objects?.[name];
+                if (object) this.applyHighlight(object, mode, this.map.hotspots.find(h => h.id === name), next, contours, hands);
             }
         }
         for (const object of this.outlinedSprites) {
@@ -2135,6 +2153,38 @@ export class LevelScene extends Scene
                 g.strokePath();
             }
         }
+    }
+
+    /** Рисует режим подсветки объекта: свечение спрайтов, контур, стрелка; запасной вариант — контур клика. */
+    private applyHighlight (
+        object: ResolvedObject, mode: ResolvedMode, h: HotspotDef | undefined, next: Set<GameObjects.Sprite>,
+        contours: Vec2[][], hands: { point: Vec2; direction: 'left' | 'right' | 'up' | 'down' }[],
+    ): void
+    {
+        if (mode === 'none') return;
+        if (mode === 'exit') {
+            const direction = h ? this.exitDirection(h) : null;
+            if (direction && h) {
+                hands.push({ point: this.map.points[`marker_${h.id}`] ?? centroid(h.shape), direction });
+                return;
+            }
+            mode = { contour: 'click' };
+        }
+        if (mode === 'glow') {
+            let outlined = false;
+            for (const name of [...object.spriteNames, ...object.withNames]) {
+                if (this.addSpriteOutline(this.sprites.get(name), next)) outlined = true;
+            }
+            if (outlined) return;
+            mode = { contour: 'click' };
+        }
+        if ('contour' in mode) {
+            const poly = mode.contour === 'click' ? object.clickShape : mode.contour.map(([x, y]) => ({ x, y }));
+            if (poly) contours.push(poly);
+            else hands.push({ point: { x: object.at.x, y: object.at.y }, direction: 'down' });
+            return;
+        }
+        hands.push({ point: { x: object.at.x + mode.arrow[0], y: object.at.y + mode.arrow[1] }, direction: mode.dir });
     }
 
     private addSpriteOutline (sprite: GameObjects.Sprite | undefined, outlines: Set<GameObjects.Sprite>): boolean
@@ -2218,9 +2268,9 @@ const POINTING_HAND = [
     [-10, -22], [-5, -24], [-5, -5], [-4, -2],
 ] as const;
 
-function pointingHand (tip: Vec2, direction: 'left' | 'right' | 'down'): Vec2[]
+function pointingHand (tip: Vec2, direction: 'left' | 'right' | 'up' | 'down'): Vec2[]
 {
-    const angle = direction === 'left' ? Math.PI / 3 : direction === 'right' ? -Math.PI / 3 : 0;
+    const angle = direction === 'left' ? Math.PI / 3 : direction === 'right' ? -Math.PI / 3 : direction === 'up' ? Math.PI : 0;
     const sin = Math.sin(angle), cos = Math.cos(angle);
     return POINTING_HAND.map(([x, y]) => ({ x: tip.x + x * cos - y * sin, y: tip.y + x * sin + y * cos }));
 }

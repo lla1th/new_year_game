@@ -1,6 +1,7 @@
 import type { FlagId, ItemId } from '../data/types';
 import type { GameStateModel } from '../../state/GameStateModel';
 import { evalCondition } from './game';
+import type { ResolvedObject } from './highlight';
 import type { HotspotDef, LevelMap, SpriteDef } from '../map/parseTiledMap';
 import type { Polygon, Vec2 } from '../nav/geometry';
 import type { HotspotScript, ScreenScript, Step } from '../script/types';
@@ -138,7 +139,22 @@ export function compileScreen(def: ScreenDef): { map: LevelMap; script: ScreenSc
             ...(def.depthScale.zone ? { zone: def.depthScale.zone.map(v) } : {}),
         };
     }
-    const script: ScreenScript = { map: `inline:${def.district}/${def.id}`, mapData: map, hotspots: scripts };
+    const spriteNames: Record<string, string[]> = {};
+    for (const [name, o] of Object.entries(def.objects)) spriteNames[name] = spriteDefs(name, o).map(s => s.name);
+    const objects: Record<string, ResolvedObject> = {};
+    for (const [name, o] of Object.entries(def.objects)) {
+        const r: ResolvedObject = {
+            name, at: v(o.at), spriteNames: spriteNames[name], hasExit: o.exit !== undefined,
+            withNames: (o.highlight?.with ?? []).flatMap(n => {
+                if (!(n in spriteNames)) throw new Error(`объект «${name}»: highlight.with ссылается на неизвестный объект «${n}»`);
+                return spriteNames[n];
+            }),
+        };
+        if (o.click) r.clickShape = shapeOf(o.at, o.click, `объект «${name}»`);
+        if (o.highlight) r.highlight = o.highlight;
+        objects[name] = r;
+    }
+    const script: ScreenScript = { map: `inline:${def.district}/${def.id}`, mapData: map, objects, hotspots: scripts };
     if (def.onEnter) script.onEnter = [{ run: def.onEnter }];
     return { map, script };
 }

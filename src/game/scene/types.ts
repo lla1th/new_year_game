@@ -15,6 +15,7 @@ export type HighlightMode =
 export interface HighlightSpec {
     hover?: HighlightMode; hint?: HighlightMode; tap?: HighlightMode;
     style?: { color?: string; outline?: string; width?: number };
+    /** Режим для всех триггеров, у которых нет своего. */ mode?: HighlightMode;
     when?: Condition;
     /** Подсвечивать вместе с этими объектами (слои одного предмета). */
     with?: string[];

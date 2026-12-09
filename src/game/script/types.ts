@@ -1,5 +1,6 @@
 import type { LevelMap } from '../map/parseTiledMap';
 import type { ScreenGame } from '../scene/types';
+import type { ResolvedObject } from '../scene/highlight';
 import type { GameStateModel } from '../../state/GameStateModel';
 import type { ClueId, FlagId, ItemId, LevelId, MoodId, NoteId, PartId, PuzzleId, SpeakerId } from '../data/types';
 
@@ -37,5 +38,5 @@ export interface Goal {
     hintKeys: [string, string, string];
     contextualHint?: (hasFlag: (flag: FlagId) => boolean) => string | undefined;
 }
-export interface ScreenScript { map: string /* path to the Tiled JSON, или `inline:…` для defineScreen */; /** Готовая карта экрана нового формата (вместо JSON). */ mapData?: LevelMap; hotspots: HotspotScript[]; onEnter?: Step[]; illustration?: boolean }
+export interface ScreenScript { map: string /* path to the Tiled JSON, или `inline:…` для defineScreen */; /** Готовая карта экрана нового формата (вместо JSON). */ mapData?: LevelMap; /** Объекты экрана для подсветки (формат defineScreen). */ objects?: Record<string, ResolvedObject>; hotspots: HotspotScript[]; onEnter?: Step[]; illustration?: boolean }
 export interface LevelScript { levelId: LevelId; screens: Record<string, ScreenScript>; firstScreen: string }

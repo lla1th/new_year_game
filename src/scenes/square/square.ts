@@ -59,6 +59,8 @@ export default defineScreen({
   objects: {
     tree: sceneObject({
       at: [2005, 775], click: { size: [510, 675] }, approach: { at: [35, 86], face: 'ur' }, cursor: 'eye',
+      // Контур по рисунку фона, в пикселях всей панорамы.
+      highlight: { mode: { contour: [[2012, 104], [2044, 176], [2104, 244], [2072, 264], [2148, 344], [2124, 372], [2196, 432], [2172, 452], [2244, 520], [2208, 532], [2296, 616], [2256, 652], [2288, 720], [2204, 752], [1880, 752], [1764, 716], [1780, 664], [1744, 632], [1808, 560], [1784, 544], [1876, 464], [1840, 432], [1916, 348], [1888, 324], [1960, 240], [1940, 220]] } },
       exit: { to: { district: 'SQUARE', screen: 'tree' }, side: 'up', when: g => !courierTime(g) },
       async onUse(g) {
         if (courierTime(g)) await g.run(COURIER);
@@ -135,6 +137,8 @@ export default defineScreen({
     // Зоны выходов и скамейка идут после жителей: при наложении клика побеждает более поздняя (как раньше)
     bench: sceneObject({
       at: [246, 812], click: { size: [194, 147] }, approach: { at: [-8, 68], face: 'ur' }, cursor: 'hand',
+      // Контур по рисунку фона, в пикселях всей панорамы.
+      highlight: { mode: { contour: [[144, 696], [156, 672], [248, 664], [304, 672], [316, 724], [340, 752], [340, 796], [312, 804], [296, 780], [204, 788], [204, 808], [168, 804]] } },
       async onUse(g) {
         // Пробка берётся один раз и только пока Снеговик без носа.
         if (g.has('FAIR_SNOWMAN_NOSE') || !g.giveOnce('ITEM_CORK')) return g.say('ksyusha', 'square.bench.inspect');
@@ -143,10 +147,14 @@ export default defineScreen({
     }),
     to_chapel: sceneObject({
       at: [3232, 703], click: { size: [175, 198], offset: [0.5, 0] }, approach: { at: [3, 37], face: 'ur' },
+      // Контур по рисунку фона, в пикселях всей панорамы.
+      highlight: { mode: { contour: [[3144, 692], [3144, 596], [3172, 548], [3212, 520], [3248, 516], [3292, 544], [3316, 592], [3320, 692]] } },
       exit: { to: { district: 'CHAPEL' }, side: 'right' },
     }),
     to_factory: sceneObject({
       at: [870, 680], click: { size: [160, 120] }, approach: { at: [30, 20], face: 'ul' },
+      // Контур по рисунку фона, в пикселях всей панорамы.
+      highlight: { mode: { contour: [[820, 644], [816, 592], [856, 576], [920, 604], [948, 668], [924, 692]] } },
       exit: { to: { district: 'SQUARE', screen: 'sleigh' }, side: 'left' },
       async onUse(g) {
         if (g.has('FACTORY_RECONCILED')) await g.goto('SQUARE', 'sleigh');
