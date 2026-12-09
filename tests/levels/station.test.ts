@@ -2,7 +2,7 @@ import { test, expect } from 'vitest';
 import { harness, checkLevelData, readJson } from './harness';
 import { FACTORY } from '../../src/game/levels/FACTORY';
 import { NavGrid } from '../../src/game/nav/NavGrid';
-import { parseTiledMap } from '../../src/game/map/parseTiledMap';
+import { screenMap } from '../../src/game/script/screenMap';
 import { STATION } from '../../src/game/levels/STATION';
 import { CASE_CLUES, CONNECTIONS, findConnection, isCaseProven } from '../../src/puzzles/logic/expressBoard';
 import { GameStateModel } from '../../src/state/GameStateModel';
@@ -33,7 +33,7 @@ test('Кондитер восстанавливает билет для стар
 });
 
 test('ограждение оставляет проход к вагону только через открытый турникет', () => {
-  const map = parseTiledMap(readJson(STATION.screens.platform.map));
+  const map = screenMap(STATION.screens.platform, readJson);
   const destination = map.points.spawn_from_corridor;
   expect(map.blockersUntil).toBe('STATION_TURNSTILE_OPEN');
   expect(new NavGrid(map.walkable, [...map.blockers, ...map.closedBlockers!], 16, map.widthPx).findPath(map.points.spawn, destination)).toEqual([]);
@@ -150,7 +150,7 @@ test('находки Брюзгина доступны по всему поез�
     ['dining', 'dinner_ticket', 'CLUE_DINNER_TICKET'],
   ] as const;
   for (const [screen, id, clue] of placements) {
-    const map = parseTiledMap(readJson(STATION.screens[screen].map));
+    const map = screenMap(STATION.screens[screen], readJson);
     const hotspot = map.hotspots.find(spot => spot.id === id);
     expect(hotspot, `${screen}:${id}`).toBeDefined();
     const path = new NavGrid(map.walkable, map.blockers, 16, map.widthPx);
@@ -159,7 +159,7 @@ test('находки Брюзгина доступны по всему поез�
     await h.click(id);
     expect(h.state.hasClue(clue)).toBe(true);
   }
-  const compartment = parseTiledMap(readJson(STATION.screens.compartment.map));
+  const compartment = screenMap(STATION.screens.compartment, readJson);
   expect(compartment.hotspots.map(({ id }) => id).sort()).toEqual(['bryuzgin', 'pillow', 'stain', 'tea', 'to_corridor']);
 });
 
@@ -182,7 +182,7 @@ test('доска проверяет все пары, три основные н�
 
 test('верный вердикт: перенос и оттаивание Брюзгина в ресторане, У5 и звезда', async () => {
   const h = harness(STATION); await h.enter('dining');
-  const { sprites } = parseTiledMap(readJson(STATION.screens.dining.map));
+  const { sprites } = screenMap(STATION.screens.dining, readJson);
   const poses = (speaker: string) => sprites.filter(sprite => (sprite.speaker ?? sprite.name) === speaker
     && isSpriteShown(sprite, flag => h.state.hasFlag(flag))).map(sprite => sprite.name);
   expect(poses('fifa')).toEqual(['fifa']);
@@ -243,8 +243,8 @@ test('старое сохранение после вердикта в купе 
 
 test('Брюзгин лежит в купе до вердикта, затем на тележке и на стуле в ресторане', async () => {
   const h = harness(STATION);
-  const compartment = parseTiledMap(readJson(STATION.screens.compartment.map));
-  const dining = parseTiledMap(readJson(STATION.screens.dining.map));
+  const compartment = screenMap(STATION.screens.compartment, readJson);
+  const dining = screenMap(STATION.screens.dining, readJson);
   const visible = (map: typeof dining, name: string) => isSpriteShown(map.sprites.find(sprite => sprite.name === name)!, flag => h.state.hasFlag(flag));
   expect(visible(compartment, 'bryuzgin')).toBe(true);
   expect(visible(dining, 'bryuzgin_carried')).toBe(false);

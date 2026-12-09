@@ -2,7 +2,7 @@ import { test, expect } from 'vitest';
 import { harness, checkLevelData, readJson } from './harness';
 import { FAIR } from '../../src/game/levels/FAIR';
 import { SQUARE } from '../../src/game/levels/SQUARE';
-import { parseTiledMap } from '../../src/game/map/parseTiledMap';
+import { screenMap } from '../../src/game/script/screenMap';
 import { isFrozen } from '../../src/game/systems/frozen';
 import { backgroundFor } from '../../src/game/systems/spriteRules';
 
@@ -70,7 +70,7 @@ test('недорешённый P-GEN: лампочки остаются в ге�
 });
 
 test('после света: фон со светом и Ника оттаявшая (в т.ч. из сохранения)', () => {
-  const map = parseTiledMap(readJson(FAIR.screens.entrance.map));
+  const map = screenMap(FAIR.screens.entrance, readJson);
   const lit = (f: string) => f === 'FAIR_LIT';
   expect(backgroundFor(map, lit)).toBe('bg_fair_entrance_lit');
   expect(isFrozen(map.sprites.find(s => s.name === 'nika')!, lit)).toBe(false);
