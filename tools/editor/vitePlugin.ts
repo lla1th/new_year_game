@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
-import { applyEdits, EditError, resolveScreenFile, type Edit, type EditValue } from './applyEdits';
+import { applyEdits, EditError, resolveScreenFile, type Edit, type EditValue } from './applyEdits.ts';
 
 export interface SaveResult { status: number; json: { ok: true } | { ok: false; code: string; message: string } }
 

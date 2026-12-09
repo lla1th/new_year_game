@@ -2,7 +2,7 @@
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
-import { editorPlugin } from './tools/editor/vitePlugin';
+import { editorPlugin } from './tools/editor/vitePlugin.ts';
 
 export default defineConfig({
     base: '/new_year_game/',
