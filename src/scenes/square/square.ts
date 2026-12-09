@@ -1,0 +1,194 @@
+import { defineScreen, sceneObject, rect } from '../../game/scene/define';
+import { AUTO_COURIER, COURIER, FINALE_SQUARE } from '../../game/levels/finale';
+import { FIRST_VISIT, HANG_STAR_FROM_SQUARE } from '../../game/levels/squareSteps';
+
+/*
+ * Центральная площадь — хаб. Панорама 4320×1080: `bg_square_t23.png`, после полуночи — `bg_square_midnight_t23.png`.
+ * Ёлка (со Светой), ворота и сани открываются отдельными экранами: `tree`, `gate`, `sleigh` (старый формат).
+ * `at` — подошвы в пикселях всей панорамы; `click`, `approach` — смещения от `at`.
+ * Размер клика — коробка по центру над подошвами (`offset` двигает её).
+ */
+
+/** Полночь пробили, а праздник ещё не завершён: ёлка открывает окно Курьера. */
+const courierTime = (g: { has(f: 'MIDNIGHT' | 'GAME_COMPLETED'): boolean }) => g.has('MIDNIGHT') && !g.has('GAME_COMPLETED');
+
+export default defineScreen({
+  id: 'square', district: 'SQUARE',
+  background: 'bg_square', width: 4320, footsteps: 'snow', music: 'mus_town',
+  backgroundIf: { flag: 'MIDNIGHT', key: 'bg_square_midnight' },
+  depthScale: { stops: [[600, 0.44], [690, 0.64], [850, 0.93], [1060, 1.03]] },
+  walkable: [
+    // У правой лавки мостовая доходит до нижнего ряда клеток, перед её ножкой.
+    [[40, 760], [4280, 760], [4280, 1072], [3952, 1072], [3952, 1060], [40, 1060]],
+    [[30, 680], [95, 680], [132, 780], [30, 780]],
+    // переулок к фабрике (вглубь у витрины слева)
+    [[780, 600], [940, 600], [1100, 776], [640, 776]],
+    [[1240, 660], [1350, 660], [1460, 780], [1200, 780]],
+    [[3180, 680], [3280, 680], [3380, 785], [3080, 785]],
+    [[3620, 675], [3725, 675], [3820, 780], [3560, 780]],
+    [[3920, 650], [4040, 650], [4110, 785], [3850, 785]],
+  ],
+  // Основания реквизита и опоры стоящих жителей на мостовой.
+  blockers: [rect(1850, 745, 360, 42), rect(153, 750, 173, 53), rect(2940, 725, 115, 42),
+    rect(2220, 920, 80, 26), rect(48, 952, 90, 51), rect(4058, 976, 262, 83)],
+  points: { spawn: [300, 900], spitz_spawn: [380, 940] },
+  // Куда встают Ксюша и шпиц, придя с другого экрана (бывшие spawn_from_* / spitz_from_*).
+  arrivals: {
+    street: { ksyusha: [110, 895], spitz: [184, 916] },
+    chapel: { ksyusha: [3235, 740], spitz: [3190, 779] },
+    entrance: { ksyusha: [3975, 760], spitz: [4030, 815] },
+    hall: { ksyusha: [915, 760], spitz: [845, 802] },
+    platform: { ksyusha: [1300, 735], spitz: [1360, 795] },
+    tree: { ksyusha: [2040, 861], spitz: [1950, 840] },
+    tower: { ksyusha: [2365, 891], spitz: [2435, 914] },
+    gate: { ksyusha: [3680, 755], spitz: [3610, 805] },
+    sleigh: { ksyusha: [900, 790], spitz: [840, 830] },
+  },
+  // Полночь пробили в башне → праздник на площади (один раз); пещера пройдена, а башня ещё нет → ждём;
+  // иначе первый приход (M1).
+  onEnter: g => g.run([{
+    ifFlag: 'MIDNIGHT',
+    then: [{ ifFlag: 'GAME_COMPLETED', then: [], else: [{
+      ifFlag: 'MIDNIGHT_SQUARE',
+      then: [{ ifFlag: 'MIDNIGHT_SQUARE_INTRO_SEEN', then: AUTO_COURIER }],
+      else: FINALE_SQUARE,
+    }] }],
+    else: [{ ifFlag: 'CAVE_DONE', then: [], else: [{ ifFlag: 'SQUARE_REACHED', then: [], else: FIRST_VISIT }] }],
+  }]),
+
+  objects: {
+    tree: sceneObject({
+      at: [2005, 775], click: { size: [510, 675] }, approach: { at: [35, 86], face: 'ur' }, cursor: 'eye',
+      exit: { to: { district: 'SQUARE', screen: 'tree' }, side: 'up', when: g => !courierTime(g) },
+      async onUse(g) {
+        if (courierTime(g)) await g.run(COURIER);
+        else await g.goto('SQUARE', 'tree');
+      },
+      async onInspect(g) {
+        if (courierTime(g)) await g.say('ksyusha', 'square.tree.lit');
+        else await g.goto('SQUARE', 'tree');
+      },
+      onItem: {
+        async ITEM_STAR(g) {
+          if (!courierTime(g) && !g.has('SQUARE_STAR_LIT')) await g.run(HANG_STAR_FROM_SQUARE);
+          else await g.wrongItem();
+        },
+      },
+    }),
+    // Указатели
+    home_sign: sceneObject({ at: [111, 847], sprite: { texture: 'prop_square_sign_home' } }),
+    factory_sign: sceneObject({ at: [1002, 759], sprite: { texture: 'prop_square_sign_factory' } }),
+    station_sign: sceneObject({ at: [1375, 750], sprite: { texture: 'prop_station_sign' } }),
+    chapel_sign: sceneObject({ at: [3100, 735], sprite: { texture: 'prop_square_sign_chapel' } }),
+    gate_sign: sceneObject({ at: [3570, 755], sprite: { texture: 'prop_square_sign_gate' } }),
+    fair_sign: sceneObject({ at: [3880, 765], sprite: { texture: 'prop_square_sign_fair' } }),
+    // Пробка на скамейке
+    bench_cork: sceneObject({
+      at: [233, 746], scale: 0.3, sprite: { texture: 'prop_champagne_cork' },
+      states: [{ when: 'FAIR_SNOWMAN_NOSE', visible: false }, { when: { hasItem: 'ITEM_CORK' }, visible: false }],
+    }),
+    // Стремянка под ёлкой
+    stepladder: sceneObject({ at: [2260, 937], depthY: 931, scale: 0.3, flip: true, sprite: { texture: 'prop_stepladder' } }),
+
+    // Снеговик подметает; с пробкой вместо носа — любуется ею (спрайт `snowman_cork`)
+    snowman: sceneObject({
+      at: [716, 867], scale: 1.02,
+      sprite: { texture: 'snowman_body', anim: 'snowman_sweep', ambient: 'ambient.snowman_sweep', canTurn: true },
+      states: [{
+        when: 'FAIR_SNOWMAN_NOSE', at: [724, 866], flip: true, name: 'snowman_cork',
+        sprite: { anim: 'snowman_cork_admire', ambient: 'ambient.snowman_cork_admire', speaker: 'snowman' },
+      }],
+      click: { size: [220, 240], offset: [14, 13] }, approach: { at: [-181, 83], face: 'ur' }, cursor: 'talk',
+      async onUse(g) {
+        await g.say('snowman', g.has('FAIR_SNOWMAN_NOSE') ? 'square.snowman.proud' : 'square.snowman.talk');
+      },
+      onItem: {
+        async ITEM_CORK(g) {
+          if (g.has('FAIR_SNOWMAN_NOSE')) return g.wrongItem();
+          g.take('ITEM_CORK'); g.set('FAIR_SNOWMAN_NOSE');
+          await g.say('snowman', 'square.snowman.cork');
+          await g.say('snowman', 'square.snowman.gift');
+          g.give('ITEM_BULB'); g.give('ITEM_SHOVEL');
+          await g.say('ksyusha', 'fair.bulb.got');
+        },
+      },
+    }),
+    // Отражение Снеговика в окне
+    snowman_window_reflection: sceneObject({
+      at: [632, 694], depthY: 689, scale: 0.52, sprite: { texture: 'snowman_window_reflection_idle' },
+      states: [{ when: { not: 'FAIR_SNOWMAN_NOSE' }, visible: false }],
+    }),
+    // Пингвин на лавке
+    penguin: sceneObject({
+      at: [2785, 691], scale: 0.94, flip: true,
+      sprite: { texture: 'penguin_body', anim: 'penguin_sort', ambient: 'ambient.penguin_sort', canTurn: true },
+      click: { size: [175, 190], offset: [-2.5, 14] }, approach: { at: [-105, 110], face: 'ur' }, cursor: 'talk',
+      onUse: g => g.openTalk('penguin'),
+    }),
+    // Ворона на фонаре
+    crow: sceneObject({
+      at: [2945, 505], scale: 0.93, flip: true,
+      sprite: { texture: 'crow_body', anim: 'crow_shout', ambient: 'ambient.crow_shout', canTurn: true },
+      click: { size: [100, 125], offset: [0, 30] }, approach: { at: [65, 285], face: 'ul' }, cursor: 'talk',
+      onUse: g => g.say('crow', 'square.crow.talk'),
+    }),
+    // Зоны выходов и скамейка идут после жителей: при наложении клика побеждает более поздняя (как раньше)
+    bench: sceneObject({
+      at: [246, 812], click: { size: [194, 147] }, approach: { at: [-8, 68], face: 'ur' }, cursor: 'hand',
+      async onUse(g) {
+        // Пробка берётся один раз и только пока Снеговик без носа.
+        if (g.has('FAIR_SNOWMAN_NOSE') || !g.giveOnce('ITEM_CORK')) return g.say('ksyusha', 'square.bench.inspect');
+        await g.say('ksyusha', 'square.bench.take');
+      },
+    }),
+    to_chapel: sceneObject({
+      at: [3232, 703], click: { size: [175, 198], offset: [0.5, 0] }, approach: { at: [3, 37], face: 'ur' },
+      exit: { to: { district: 'CHAPEL' }, side: 'right' },
+    }),
+    to_factory: sceneObject({
+      at: [870, 680], click: { size: [160, 120] }, approach: { at: [30, 20], face: 'ul' },
+      exit: { to: { district: 'SQUARE', screen: 'sleigh' }, side: 'left' },
+      async onUse(g) {
+        if (g.has('FACTORY_RECONCILED')) await g.goto('SQUARE', 'sleigh');
+        else if (g.has('SLEIGH_MOVED')) await g.goto('FACTORY');
+        else await g.goto('SQUARE', 'sleigh');
+      },
+      onItem: {
+        async ITEM_SLEIGH_KEY(g) {
+          if (g.has('FACTORY_RECONCILED') || g.has('SLEIGH_MOVED')) await g.wrongItem();
+          else await g.goto('SQUARE', 'sleigh');
+        },
+      },
+    }),
+    to_home: sceneObject({
+      at: [52, 953], click: { size: [105, 388], offset: [0.5, 0] }, approach: { at: [57, -88], face: 'ul' },
+      exit: { to: { district: 'HOME', screen: 'street' }, side: 'left' },
+    }),
+    to_station: sceneObject({
+      at: [1282, 725], click: { size: [165, 230], offset: [0.5, 0] }, approach: { at: [18, 10], face: 'ul' },
+      exit: { to: { district: 'STATION' }, side: 'left', when: 'FACTORY_DONE' },
+      async onUse(g) {
+        if (g.has('FACTORY_DONE')) await g.goto('STATION');
+        else await g.say('ksyusha', 'square.to_station.locked');
+      },
+    }),
+    to_fair: sceneObject({
+      at: [3990, 735], click: { size: [260, 245] }, approach: { at: [-15, 25], face: 'ur' },
+      exit: { to: { district: 'FAIR' }, side: 'right' },
+    }),
+
+    // Ворота закрыты / открыты (имена спрайтов для катсцен: gate_closed, gate_open)
+    gate: sceneObject({
+      at: [3682, 673], scale: 0.72, sprite: { name: 'gate_closed', texture: 'prop_town_gate_closed' },
+      states: [{ when: 'GATES_OPEN', sprite: { name: 'gate_open', texture: 'prop_town_gate_open' } }],
+      click: { size: [255, 235], offset: [0.5, 2] }, approach: { at: [-2, 82], face: 'ur' },
+      exit: { to: { district: 'SQUARE', screen: 'gate' }, side: 'right' },
+      onInspect: g => g.goto('SQUARE', 'gate'),
+    }),
+    // Центр звезды (2017, 76), 40% → низ спрайта на 35 px ниже центра; в полуночной панораме звезда уже нарисована
+    tree_star: sceneObject({
+      at: [2017, 111], scale: 0.4, sprite: { texture: 'prop_tree_star_lit' },
+      states: [{ when: { not: 'SQUARE_STAR_LIT' }, visible: false }, { when: 'MIDNIGHT', visible: false }],
+    }),
+  },
+});

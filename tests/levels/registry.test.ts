@@ -13,6 +13,7 @@ test('у каждого района есть сценарий и первый �
 test('все карты экранов существуют в public/', () => {
   for (const d of DISTRICT_ORDER) {
     for (const sc of Object.values(LEVELS[d].screens)) {
+      if (sc.mapData) continue;   // экран нового формата: карта встроена
       expect(existsSync(new URL(`../../public/${sc.map}`, import.meta.url)), sc.map).toBe(true);
     }
   }

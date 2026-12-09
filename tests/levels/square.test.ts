@@ -2,6 +2,7 @@ import { test, expect } from 'vitest';
 import { harness, checkLevelData, readJson } from './harness';
 import { SQUARE } from '../../src/game/levels/SQUARE';
 import { parseTiledMap } from '../../src/game/map/parseTiledMap';
+import { screenMap } from '../../src/game/script/screenMap';
 import { isFrozen } from '../../src/game/systems/frozen';
 import { isSpriteShown } from '../../src/game/systems/spriteRules';
 import { gameState } from '../../src/state/gameState';
@@ -17,7 +18,7 @@ test('первый вход: SQUARE_REACHED и записка М1 один ра�
 });
 
 test('Света есть только у ёлки и остаётся замёрзшей до SVETA_THAWED', () => {
-  const square = parseTiledMap(readJson(SQUARE.screens.square.map));
+  const square = screenMap(SQUARE.screens.square, readJson);
   const tree = parseTiledMap(readJson(SQUARE.screens.tree.map));
   expect(square.hotspots.some(hotspot => hotspot.id === 'sveta')).toBe(false);
   for (const name of ['sveta', 'sveta_thawed']) {
@@ -30,7 +31,7 @@ test('Света есть только у ёлки и остаётся замё�
 });
 
 test('прохожие видны и доступны для осмотра только у ёлки', async () => {
-  const square = parseTiledMap(readJson(SQUARE.screens.square.map));
+  const square = screenMap(SQUARE.screens.square, readJson);
   const tree = parseTiledMap(readJson(SQUARE.screens.tree.map));
   const h = harness(SQUARE);
   await h.enter();
@@ -48,7 +49,7 @@ test('прохожие видны и доступны для осмотра то
 });
 
 test('Ксюша вешает возвращённую звезду и узнаёт рассказ Светы', async () => {
-  const map = parseTiledMap(readJson(SQUARE.screens.square.map));
+  const map = screenMap(SQUARE.screens.square, readJson);
   const star = map.sprites.find(s => s.name === 'tree_star')!;
   const h = harness(SQUARE);
   await h.enter();
