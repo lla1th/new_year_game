@@ -1,7 +1,7 @@
 import type { FlagId, ItemId } from '../data/types';
 import type { HotspotDef, LevelMap, SpriteDef } from '../map/parseTiledMap';
 import type { Polygon, Vec2 } from '../nav/geometry';
-import type { ScreenScript } from '../script/types';
+import type { HotspotScript, ScreenScript, Step } from '../script/types';
 import type { BoxOrShape, Condition, ObjectState, Pt, ScreenDef, SceneObjectDef, SpriteSpec } from './types';
 
 const v = ([x, y]: Pt): Vec2 => ({ x, y });
@@ -87,6 +87,21 @@ function hotspotDef(name: string, o: SceneObjectDef): HotspotDef | undefined {
     return h;
 }
 
+function hotspotScript(name: string, o: SceneObjectDef): HotspotScript | undefined {
+    if (!o.click) return undefined;
+    const h: HotspotScript = { hotspot: name };
+    if (o.onInspect) h.onInspect = [{ run: o.onInspect }];
+    if (o.onUse) h.onUse = [{ run: o.onUse, leaves: o.exit !== undefined }];
+    else if (o.exit) h.onUse = [{ goto: { level: o.exit.to.district, screen: o.exit.to.screen } }];
+    if (o.onItem) {
+        h.onItem = {};
+        for (const [item, fn] of Object.entries(o.onItem)) {
+            if (fn) h.onItem[item as ItemId] = [{ run: fn } satisfies Step];
+        }
+    }
+    return h.onInspect || h.onUse || h.onItem ? h : undefined;
+}
+
 /** Приводит экран нового формата к структурам, которые читает LevelScene. */
 export function compileScreen(def: ScreenDef): { map: LevelMap; script: ScreenScript } {
     const points: Record<string, Vec2> = {};
@@ -97,10 +112,13 @@ export function compileScreen(def: ScreenDef): { map: LevelMap; script: ScreenSc
     }
     const blockers: Polygon[] = (def.blockers ?? []).map(p => p.map(v));
     const hotspots: HotspotDef[] = [];
+    const scripts: HotspotScript[] = [];
     const sprites: SpriteDef[] = [];
     for (const [name, o] of Object.entries(def.objects)) {
         const h = hotspotDef(name, o);
         if (h) hotspots.push(h);
+        const hs = hotspotScript(name, o);
+        if (hs) scripts.push(hs);
         sprites.push(...spriteDefs(name, o));
         if (o.blocker) blockers.push(shapeOf(o.at, o.blocker, `объект «${name}»`));
     }
@@ -116,6 +134,7 @@ export function compileScreen(def: ScreenDef): { map: LevelMap; script: ScreenSc
             ...(def.depthScale.zone ? { zone: def.depthScale.zone.map(v) } : {}),
         };
     }
-    const script: ScreenScript = { map: `inline:${def.district}/${def.id}`, mapData: map, hotspots: [] };
+    const script: ScreenScript = { map: `inline:${def.district}/${def.id}`, mapData: map, hotspots: scripts };
+    if (def.onEnter) script.onEnter = [{ run: def.onEnter }];
     return { map, script };
 }

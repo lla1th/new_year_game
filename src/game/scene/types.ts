@@ -77,7 +77,7 @@ export interface ScreenGame {
     has(flag: FlagId): boolean; set(flag: FlagId): void; clear(flag: FlagId): void;
     hasItem(item: ItemId): boolean; give(item: ItemId): void; giveOnce(item: ItemId): boolean; take(item: ItemId): void;
     count(item: ItemId): number; hasClue(id: ClueId): boolean; clue(id: ClueId): void; hasNote(id: NoteId): boolean;
-    spitzName(): 1 | 2 | undefined;
+    spitzName(): 1 | 2 | null;
     say(speaker: SpeakerId, key: string, mood?: MoodId): Promise<void>;
     dialog(id: string): Promise<void>;
     walkTo(target: string | Pt): Promise<void>;

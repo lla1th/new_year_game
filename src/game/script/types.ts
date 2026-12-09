@@ -1,4 +1,5 @@
 import type { LevelMap } from '../map/parseTiledMap';
+import type { ScreenGame } from '../scene/types';
 import type { ClueId, FlagId, ItemId, LevelId, MoodId, NoteId, PartId, PuzzleId, SpeakerId } from '../data/types';
 
 export type Step =
@@ -15,6 +16,7 @@ export type Step =
     | { openTalk: string }                   // меню разговоров, id из talks.json
     | { notebookArrive: true }               // журнал «улетает» на кнопку 📓; шаг ждёт конца анимации
     | { chooseName: true }                   // экран выбора имени шпица (L01)
+    | { run: (g: ScreenGame) => Promise<void>; leaves?: boolean }   // действие-функция объекта сцены; leaves — ведёт на другой экран
     | { ifFlag: FlagId; then: Step[]; else?: Step[] }
     | { ifClue: ClueId; then: Step[]; else?: Step[] }
     | { ifNote: NoteId; then: Step[]; else?: Step[] }

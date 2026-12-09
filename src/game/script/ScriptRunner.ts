@@ -1,7 +1,10 @@
-import type { LevelId, MoodId, NoteId, PuzzleId, SpeakerId } from '../data/types';
+import type { FlagId, LevelId, MoodId, NoteId, PuzzleId, SpeakerId } from '../data/types';
 import type { GameStateModel } from '../../state/GameStateModel';
 import type { HotspotScript, Step } from './types';
 import { conditionalSteps } from './selectSteps';
+import { makeScreenGame } from '../scene/game';
+import type { Facing } from '../data/types';
+import type { HighlightMode } from '../scene/types';
 import { bus } from '../../events';
 
 export interface ScriptContext {
@@ -21,6 +24,10 @@ export interface ScriptContext {
     chooseName(): Promise<void>;                     // экран выбора имени шпица; резолвится после выбора
     notebookArrive(): Promise<void>;                 // анимация появления Блокнота
     note(id: NoteId): Promise<void>;                 // записка «М.»; резолвится, когда игрок её закрыл
+    /** Ходьба в произвольную точку (g.walkTo([x, y])). */ walkToXY?(p: { x: number; y: number }): Promise<void>;
+    /** Повернуть Ксюшу (g.face). */ face?(dir: Facing): void;
+    /** Постоянная подсветка объекта (g.highlight). */ highlight?(object: string, mode: HighlightMode, until?: FlagId): void;
+    unhighlight?(object: string): void;
 }
 
 export class ScriptRunner {
@@ -67,6 +74,7 @@ export class ScriptRunner {
             if (solved && step.onSolved) await this.run(step.onSolved, alive);
             return;
         }
+        if ('run' in step) return step.run(makeScreenGame(c, steps => this.run(steps, alive)));
         if ('then' in step) return this.run(conditionalSteps(step, c.state), alive);
         if ('goto' in step) return c.goto(step.goto.level, step.goto.screen);
         if ('cutscene' in step) return c.cutscene(step.cutscene);
