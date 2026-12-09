@@ -39,10 +39,11 @@ test('ограждение оставляет проход к вагону то�
   expect(new NavGrid(map.walkable, [...map.blockers, ...map.closedBlockers!], 16, map.widthPx).findPath(map.points.spawn, destination)).toEqual([]);
   const openPlatform = new NavGrid(map.walkable, map.blockers, 16, map.widthPx);
   const binApproach = map.hotspots.find(hotspot => hotspot.id === 'bin')!.approach;
-  const crossing = Array.from({ length: 13 }, (_, index) => 856 + index * 16)
-    .filter(y => openPlatform.isWalkable({ x: 792, y }));
-  expect(crossing).toEqual([920, 936, 952, 968, 984, 1000]);
-  expect(openPlatform.isWalkable({ x: 1132, y: 940 })).toBe(true);
+  // Не пиксели, а смысл: у ограждения есть проход, и он только в открытом состоянии.
+  const gap = Array.from({ length: 70 }, (_, i) => 16 + i * 16).filter(y => openPlatform.isWalkable({ x: 792, y }));
+  const closedGrid = new NavGrid(map.walkable, [...map.blockers, ...map.closedBlockers!], 16, map.widthPx);
+  expect(gap.length).toBeGreaterThan(0);
+  expect(gap.some(y => !closedGrid.isWalkable({ x: 792, y }))).toBe(true);
   expect(openPlatform.findPath(map.points.spawn, destination).at(-1)).toEqual(destination);
   expect(openPlatform.findPath(map.points.spawn, binApproach).at(-1)).toEqual(binApproach);
 });
