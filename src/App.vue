@@ -149,6 +149,9 @@ function onUiClick (e: MouseEvent) {
     if ((e.target as HTMLElement | null)?.closest('button')) getAudio()?.playSfx('sfx_click');
 }
 
+/** Режим редактора `?edit=1` (только dev): весь игровой интерфейс скрыт. */
+const editorMode = import.meta.env.DEV && isEditorMode();
+
 /** Phaser создан: меню получает музыку; в режиме `?edit=1` (только dev) сразу открывается редактор. */
 function onPhaserReady () {
     menuAudio();
@@ -247,7 +250,10 @@ onUnmounted(() => {
             v-if="uiState.screen === 'menu' || uiState.screen === 'game'" class="stage" :style="stageStyle"
             @mousedown.stop @touchstart.stop @click="onUiClick"
         >
-            <template v-if="uiState.screen === 'game'">
+            <template v-if="uiState.screen === 'game' && editorMode">
+                <LoadingOverlay />   <!-- режим редактора ?edit=1: игровых интерфейсов нет -->
+            </template>
+            <template v-else-if="uiState.screen === 'game'">
                 <Hud v-show="!introActive && !uiState.ending" @pause="pause(true)" />
                 <!-- Hidden on overlay screens that take no items. -->
                 <div v-show="!introActive && !uiState.ending && uiState.playAs !== 'spitz' && (!uiState.puzzleOpen || uiState.puzzleTakesItems)" class="layer"><Inventory @inspect="inspectItem" /></div>
