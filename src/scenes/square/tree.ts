@@ -1,0 +1,137 @@
+import { defineScreen, sceneObject, rect } from '../../game/scene/define';
+import { HANG_STAR, SVETA_STAR_STORY, SVETA_STORY } from '../../game/levels/squareSteps';
+import type { ScreenGame } from '../../game/scene/types';
+
+/*
+ * Под ёлкой: Света замерла у левого края бортика (ART_BIBLE T23, «Под ёлкой»).
+ * `at` — подошвы в пикселях; `click`, `approach` — смещения от `at`; фигуры клика ёлки и Светы заданы вершинами.
+ */
+
+async function inspectStarHair(g: ScreenGame): Promise<void> {
+  await g.say('ksyusha', g.has('EXPRESS_SOLVED') ? 'square.star_hair.solved' : 'square.star_hair.inspect');
+  if (!g.hasClue('CLUE_STAR_HAIR')) { g.clue('CLUE_STAR_HAIR'); g.checkpoint(); }
+}
+
+const guest = (name: 'woman' | 'boy' | 'man') => async (g: ScreenGame) => {
+  await g.say('ksyusha', g.has('MIDNIGHT') ? `square.guests.${name}.happy` : `square.guests.${name}`);
+};
+
+export default defineScreen({
+  id: 'tree', district: 'SQUARE',
+  background: 'bg_square_tree', footsteps: 'snow', music: 'mus_town',
+  depthScale: { stops: [[760, 0.82], [900, 0.94], [1060, 1]] },
+  walkable: [rect(35, 760, 1850, 300), [[1130, 565], [1235, 565], [1385, 780], [1080, 780]]],
+  blockers: [rect(490, 748, 545, 65), rect(794, 826, 162, 47), rect(453, 811, 62, 42), rect(1120, 765, 68, 42)],
+  points: {
+    spawn: [1350, 905], spitz_spawn: [1430, 912],
+    star_ladder_start: [1008, 901], star_ladder_foot: [891, 872], star_ladder_lower: [864, 787],
+    star_ladder_rung: [873, 742], star_ladder_step: [896, 649], star_mount: [788, 277], star_ladder_clear: [1255, 911],
+    pryanya_sleigh_arrival: [2150, 940], pryanya_sleigh_impact: [1556, 828], pryanya_sleigh_landing: [1765, 928],
+  },
+  arrivals: {
+    square: { ksyusha: [1600, 980], spitz: [1525, 970] },
+    sleigh: { ksyusha: [1110, 954], spitz: [1020, 987] },
+  },
+  async onEnter(g) {
+    if (!g.has('FACTORY_SLEIGH_DEPARTED') || g.has('FACTORY_PRYANYA_RODE') || g.has('MIDNIGHT')) return;
+    await g.cutscene('pryanya_sleigh_crash');
+    g.set('FACTORY_PRYANYA_RODE');
+    g.checkpoint();
+  },
+  objects: {
+    // Фонарь у саней: основание не пускает под лампу
+    sleigh_lamp: sceneObject({ at: [1332, 808], scale: 0.48, sprite: { texture: 'prop_sleigh_streetlamp' }, blocker: { size: [56, 23], offset: [0, 10] } }),
+    // Переход на ярмарку раньше жителей: при наложении клика побеждает более поздний объект (как раньше)
+    to_fair: sceneObject({
+      at: [1214, 634], click: { size: [178, 179] }, approach: { at: [26, 94], face: 'ul' }, cursor: 'exit',
+      exit: { to: { district: 'FAIR' }, side: 'up' },
+    }),
+    square_guest_woman: sceneObject({
+      at: [132, 588], scale: 0.7, sprite: { texture: 'square_guest_woman' }, frozen: { until: 'MIDNIGHT', thawed: 'square_guest_woman_happy' },
+      click: { size: [80, 247], offset: [0, 2] }, approach: { at: [113, 203], face: 'ul' }, cursor: 'eye',
+      onUse: guest('woman'), onInspect: guest('woman'),
+    }),
+    square_guest_boy: sceneObject({
+      at: [1700, 700], depthY: 674, scale: 0.72, flip: true, sprite: { texture: 'square_guest_boy' }, frozen: { until: 'MIDNIGHT', thawed: 'square_guest_boy_happy' },
+      click: { size: [103, 183], offset: [-0.5, 2] }, approach: { at: [0, 84], face: 'ur' }, cursor: 'eye',
+      onUse: guest('boy'), onInspect: guest('boy'),
+    }),
+    square_guest_man: sceneObject({
+      at: [1154, 785], scale: 0.88, flip: true, sprite: { texture: 'square_guest_man' }, frozen: { until: 'MIDNIGHT', thawed: 'square_guest_man_happy' },
+      click: { size: [154, 336], offset: [-23, 2] }, approach: { at: [54, 82], face: 'ul' }, cursor: 'eye',
+      onUse: guest('man'), onInspect: guest('man'),
+    }),
+    sleigh_wreck: sceneObject({
+      at: [1566, 830], depthY: 807, scale: 0.54, sprite: { texture: 'prop_nika_sleigh_wreck' },
+      states: [{ when: { not: 'FACTORY_PRYANYA_RODE' }, visible: false }],
+      click: { size: [405, 190], offset: [-48.5, 4] }, approach: { at: [-76, 70], face: 'ur' }, cursor: 'eye', enabledIf: 'FACTORY_PRYANYA_RODE',
+      onUse: g => g.say('ksyusha', 'square.sleigh_wreck.inspect'),
+    }),
+    pryanya_after_ride: sceneObject({
+      at: [1765, 928], scale: 0.81, flip: true,
+      sprite: { texture: 'pryanya_ready_idle', anim: 'pryanya_ready', speaker: 'pryanya', ambient: 'ambient.pryanya_after_ride' },
+      states: [{ when: 'MIDNIGHT', visible: false }, { when: { not: 'FACTORY_PRYANYA_RODE' }, visible: false }],
+      click: { size: [125, 223], offset: [2.5, 0] }, approach: { at: [-107, 26], face: 'ur' }, cursor: 'talk',
+      enabledIf: 'FACTORY_PRYANYA_RODE', hiddenIf: 'MIDNIGHT',
+      onUse: g => g.say('pryanya', 'square.pryanya_after_ride.talk'),
+    }),
+    // Ёлка раньше Светы и улик: при наложении клика побеждает более поздний объект (как раньше)
+    tree: sceneObject({
+      at: [766, 792], click: { shape: [[7, -555], [34, -555], [239, -94], [289, 0], [-290, 0], [-246, -94]] },
+      approach: { at: [-43, 80], face: 'ur' }, cursor: 'eye',
+      // Контур по рисунку фона, в пикселях экрана.
+      highlight: { mode: { contour: [[788, 260], [812, 308], [840, 352], [856, 392], [876, 424], [896, 456], [912, 496], [928, 536], [952, 588], [976, 636], [980, 664], [1028, 696], [1032, 744], [1080, 768], [1072, 788], [856, 796], [704, 800], [604, 800], [464, 776], [460, 764], [508, 748], [516, 704], [552, 688], [584, 668], [612, 624], [656, 532], [684, 484], [692, 436], [720, 400], [740, 368], [756, 340], [780, 296]] } },
+      async onUse(g) { await g.say('ksyusha', g.has('SQUARE_STAR_LIT') ? 'square.tree.lit' : 'square.tree.inspect'); },
+      async onInspect(g) { await g.say('ksyusha', g.has('SQUARE_STAR_LIT') ? 'square.tree.lit' : 'square.tree.inspect'); },
+      onItem: {
+        async ITEM_STAR(g) {
+          if (g.has('SQUARE_STAR_LIT')) return g.wrongItem();
+          await g.run(HANG_STAR);
+        },
+      },
+    }),
+    tree_star: sceneObject({ at: [788, 289], scale: 0.33, sprite: { texture: 'prop_tree_star_lit' }, states: [{ when: { not: 'SQUARE_STAR_LIT' }, visible: false }] }),
+    stepladder: sceneObject({ at: [875, 865], depthY: 858, scale: 0.52, flip: true, sprite: { texture: 'prop_stepladder' } }),
+    star_hair: sceneObject({
+      at: [831, 820], depthY: 859, scale: 0.38, sprite: { texture: 'clue_star_hair' },
+      click: { size: [93, 61], offset: [4.5, 26] }, approach: { at: [197, 82], face: 'ul' }, cursor: 'eye',
+      onUse: inspectStarHair, onInspect: inspectStarHair,
+      onItem: { ITEM_LOUPE: inspectStarHair },
+    }),
+    sveta_tinsel: sceneObject({
+      at: [818, 710], depthY: 859, scale: 0.49, flip: true, sprite: { texture: 'clue_tinsel' },
+      states: [{ when: { not: 'SVETA_THAWED' }, visible: false }],
+      click: { size: [77, 62], offset: [4.5, -1] }, approach: { at: [210, 192], face: 'ul' }, cursor: 'eye', enabledIf: 'SVETA_THAWED',
+      onUse: g => g.say('ksyusha', 'square.sveta_tinsel.inspect'),
+    }),
+    // Зона осмотра покрывает стоячую и сидячую позы Светы.
+    sveta: sceneObject({
+      at: [484, 834], sprite: { texture: 'sveta_frozen' }, frozen: { until: 'SVETA_THAWED', thawed: 'sveta_frozen' }, states: [{ when: 'SVETA_THAWED', visible: false }],
+      click: { shape: [[-58, -340], [66, -340], [148, -289], [148, -89], [83, 12], [-58, 12]] },
+      approach: { at: [-56, 60], face: 'ur' }, cursor: 'eye',
+      highlight: { mode: 'glow', with: ['sveta_thawed'] },
+      async onUse(g) { await talkSveta(g); },
+      async onInspect(g) { await talkSveta(g); },
+      onItem: {
+        async ITEM_STAR(g) {
+          if (g.has('SVETA_THAWED') && g.has('SQUARE_STAR_LIT')) return g.wrongItem();
+          await g.run(HANG_STAR);
+        },
+      },
+    }),
+    sveta_thawed: sceneObject({
+      at: [560, 845], depthY: 813, scale: 0.94, flip: true,
+      sprite: { texture: 'sveta_body', anim: 'sveta_sit', speaker: 'sveta', ambient: 'ambient.sveta' },
+      states: [{ when: { not: 'SVETA_THAWED' }, visible: false }],
+    }),
+    to_square: sceneObject({
+      at: [1665, 1080], click: { size: [430, 80] }, approach: { at: [-55, -60], face: 'dl' }, cursor: 'exit',
+      exit: { to: { district: 'SQUARE', screen: 'square' }, side: 'down' },
+    }),
+  },
+});
+
+async function talkSveta(g: ScreenGame): Promise<void> {
+  if (!g.has('SVETA_THAWED')) return g.say('ksyusha', 'square.sveta.frozen');
+  await g.run(g.has('SQUARE_STAR_LIT') ? SVETA_STAR_STORY : SVETA_STORY);
+}

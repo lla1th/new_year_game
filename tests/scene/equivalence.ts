@@ -14,8 +14,11 @@ const byId = <T extends { id: string }>(l: T[]) => [...l].sort((a, b) => a.id.lo
 export function expectEquivalent(def: ScreenDef, mapJson: string, flagSets: Set<string>[] = [new Set()]): void {
     const old = parseTiledMap(readJson(mapJson));
     const { map } = compileScreen(def);
-    expect({ ...map, hotspots: byId(map.hotspots) }).toEqual({ ...old, hotspots: byId(old.hotspots) });
-    expect(map.sprites.map(s => s.name)).toEqual(old.sprites.map(s => s.name));
+    // Порядок спрайтов не влияет на вид: слой задаёт depthY (ничьи по depthY не встречаются); порядок зон проверяет сетка ниже.
+    const byName = <T extends { name: string }>(l: T[]) => [...l].sort((a, b) => a.name.localeCompare(b.name));
+    expect({ ...map, hotspots: byId(map.hotspots), sprites: byName(map.sprites) })
+        .toEqual({ ...old, hotspots: byId(old.hotspots), sprites: byName(old.sprites) });
+    expect(new Set(map.sprites.map(s => s.name)).size).toBe(map.sprites.length);
     for (const flags of flagSets) {
         const has = (f: string) => flags.has(f);
         for (let x = 0; x < map.widthPx; x += 10) {

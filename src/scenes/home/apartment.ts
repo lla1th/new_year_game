@@ -31,12 +31,20 @@ export default defineScreen({
       at: [1500, 892], depthY: 864, scale: 0.39, sprite: { texture: 'prop_fridge_open' },
       states: [{ when: 'HOME_SPITZ_FREED', visible: false }, { when: { hasItem: 'ITEM_SAUSAGE' }, visible: false }],
     }),
-    wall_clock: sceneObject({ at: [248, 625], click: { size: [165, 320], offset: [-0.5, 0] }, approach: { at: [82, 335], face: 'ul' }, cursor: 'eye' }),
-    tree: sceneObject({ at: [610, 880], click: { size: [220, 410] }, approach: { at: [0, 70], face: 'ur' }, cursor: 'eye' }),
-    window: sceneObject({ at: [835, 660], click: { size: [270, 330] }, approach: { at: [-5, 290], face: 'ur' }, cursor: 'eye' }),
+    wall_clock: sceneObject({ at: [248, 625], click: { size: [165, 320], offset: [-0.5, 0] }, approach: { at: [82, 335], face: 'ul' }, cursor: 'eye',
+      // Контур по рисунку фона, в пикселях экрана.
+      highlight: { mode: { contour: [[180, 372], [200, 344], [236, 332], [248, 312], [268, 328], [296, 340], [320, 376], [316, 572], [292, 604], [224, 620], [192, 600]] } }, }),
+    tree: sceneObject({ at: [610, 880], click: { size: [220, 410] }, approach: { at: [0, 70], face: 'ur' }, cursor: 'eye',
+      // Контур по рисунку фона, в пикселях экрана.
+      highlight: { mode: { contour: [[576, 472], [608, 492], [600, 524], [636, 576], [620, 584], [664, 628], [648, 636], [684, 672], [668, 684], [712, 732], [696, 772], [672, 792], [668, 864], [628, 880], [572, 876], [544, 860], [544, 788], [512, 764], [536, 724], [484, 708], [528, 656], [512, 652], [552, 604], [536, 600], [568, 524], [552, 500]] } }, }),
+    window: sceneObject({ at: [835, 660], click: { size: [270, 330] }, approach: { at: [-5, 290], face: 'ur' }, cursor: 'eye',
+      // Контур по рисунку фона, в пикселях экрана.
+      highlight: { mode: { contour: [[612, 372], [696, 348], [836, 344], [948, 372], [936, 428], [948, 600], [960, 672], [672, 668], [644, 592], [656, 476]] } }, }),
     // Ксюша ждёт справа от траектории шпица, оставляя просвет и ковёр в кадре.
     sofa: sceneObject({
       at: [262, 940], click: { size: [470, 300] }, approach: { at: [348, 28], face: 'ul' }, cursor: 'hand',
+      // Контур по рисунку фона, в пикселях экрана.
+      highlight: { mode: { contour: [[28, 712], [40, 672], [88, 644], [168, 632], [276, 648], [352, 644], [428, 660], [448, 692], [516, 700], [560, 720], [572, 752], [556, 780], [548, 848], [516, 888], [476, 888], [188, 912], [156, 932], [124, 928], [112, 912], [36, 896]] } },
       async onUse(g) {
         await g.say('ksyusha', g.has('HOME_SPITZ_FREED') ? 'home.sofa.freed.inspect' : 'home.sofa.use');
       },
@@ -80,9 +88,13 @@ export default defineScreen({
         await g.say('ksyusha', g.has('HOME_NOTEBOOK_GOT') ? 'home.table.inspect' : 'home.table.notebook.inspect');
       },
     }),
-    terrarium: sceneObject({ at: [1150, 573], click: { size: [194, 90] }, approach: { at: [0, 377], face: 'ur' }, cursor: 'eye' }),
+    terrarium: sceneObject({ at: [1150, 573], click: { size: [194, 90] }, approach: { at: [0, 377], face: 'ur' }, cursor: 'eye',
+      // Контур по рисунку фона, в пикселях экрана.
+      highlight: { mode: { contour: [[1052, 528], [1084, 488], [1212, 484], [1244, 520], [1244, 564], [1068, 568]] } }, }),
     fridge: sceneObject({
       at: [1442, 867], click: { size: [210, 354] }, approach: { at: [8, 83], face: 'ur' }, cursor: 'hand',
+      // Контур по рисунку фона, в пикселях экрана.
+      highlight: { mode: { contour: [[1336, 584], [1348, 540], [1376, 520], [1424, 508], [1476, 512], [1516, 536], [1536, 572], [1540, 828], [1524, 856], [1492, 868], [1368, 864], [1344, 848]] } },
       async onUse(g) {
         if (g.has('HOME_SPITZ_FREED') || g.hasItem('ITEM_SAUSAGE')) return g.say('ksyusha', 'home.fridge.inspect');
         g.sfx('sfx_fridge');

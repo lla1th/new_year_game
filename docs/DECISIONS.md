@@ -354,3 +354,8 @@ PROPOSED (одобрено в ответах): история клетки (Ул
 - [APPROVED] Dev-редактор `?edit=1` сохраняет числовые правки прямо в TS-файл экрана (только `src/scenes/**.ts`, не в сборке). Смысловые проверки экранов — `tests/scene/screenChecks.ts`.
 - [OPEN] Перевод остальных районов и удаление `tools/maps` + Tiled JSON — планы А-2 и далее; `station.test.ts` остаётся красным до их замены (известная проблема ветки).
 
+## 09.12.2026 — проект А-2: площадь и HOME на формате экрана
+
+- [APPROVED] Переведены все экраны района SQUARE (`square`, `tree`, `gate`, `sleigh`) и HOME (`apartment`, `street`, `party`); у каждого — тест эквивалентности старой карте (`tests/scene/equivalence.ts`). Формат получил `closedBlockers`/`blockersUntil` (запертые ворота, сани). Старые карты `public/assets/maps/*.json` этих экранов пока остаются (удаление — после последнего района). План: `superpowers/plans/2026-12-09-scene-objects-a2-square-home.md`.
+- [OPEN] Дальше: CHAPEL (chapel, tower), FAIR, FACTORY, STATION и вагоны, FOREST, CAVE; затем удаление старого формата.
+
