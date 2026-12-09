@@ -1,3 +1,4 @@
+import { LEVELS } from '../game/levels';
 import type { Editor } from './Editor';
 
 /** Панель редактора: подпись файла, «Сохранить/Отменить», флаги предпросмотра, инспектор выбранного объекта. Только dev. */
@@ -28,7 +29,23 @@ export function mountPanel (ed: Editor): void {
         root.textContent = '';
         const top = el('div', {}, root);
         Object.assign(top.style, { display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' });
-        el('b', { textContent: `Редактор: ${ed.def.district}/${ed.def.id} (${ed.file})` }, top);
+        el('b', { textContent: 'Редактор:' }, top);
+        const pick = el('select', {}, top);
+        pick.setAttribute('data-test', 'editor-screen');
+        const current = `${ed.def.district}/${ed.def.id}`;
+        for (const [lid, lvl] of Object.entries(LEVELS)) {
+            for (const sid of Object.keys(lvl.screens)) {
+                el('option', { value: `${lid}/${sid}`, textContent: `${lid} / ${sid}`, selected: `${lid}/${sid}` === current }, pick);
+            }
+        }
+        pick.addEventListener('change', () => {
+            if (ed.dirty && !confirm('Есть несохранённые правки. Перейти на другой экран без сохранения?')) { pick.value = current; return; }
+            const [level, screen] = pick.value.split('/');
+            const q = new URLSearchParams(location.search);
+            q.set('level', level); q.set('screen', screen);
+            location.search = q.toString();
+        });
+        el('span', { textContent: `(${ed.file})` }, top).style.opacity = '0.7';
         const save = el('button', { textContent: ed.dirty ? 'Сохранить *' : 'Сохранить' }, top);
         save.setAttribute('data-test', 'editor-save');
         save.addEventListener('click', () => void ed.save());
