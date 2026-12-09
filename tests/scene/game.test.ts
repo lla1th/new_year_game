@@ -105,11 +105,12 @@ describe('compileScreen: сценарии', () => {
     expect(script.hotspots.find(h => h.hotspot === 'plain')).toBeUndefined();
   });
 
-  test('выход без onUse — переход и leadsAway', () => {
-    const st = new GameStateModel();
-    const steps = useSteps('SQUARE', 'door', by('door'), st);
-    expect(steps).toEqual([{ goto: { level: 'CHAPEL', screen: undefined } }]);
-    expect(leadsAway(steps, st)).toBe(true);
+  test('выход без onUse — переход и leadsAway', async () => {
+    const { runner, log, state } = fake();
+    const steps = useSteps('SQUARE', 'door', by('door'), state);
+    expect(leadsAway(steps, state)).toBe(true);
+    await runner.run(steps);
+    expect(log).toEqual(['goto:CHAPEL:']);
   });
 
   test('onUse / onInspect / onItem запускаются через runner', async () => {
@@ -124,5 +125,55 @@ describe('compileScreen: сценарии', () => {
     const { runner, state } = fake();
     await runner.run(script.onEnter!);
     expect(state.hasFlag('SQUARE_REACHED')).toBe(true);
+  });
+});
+
+describe('условные выходы и запасной ответ на предмет', () => {
+  test('g.wrongItem зовёт ctx.wrongItem, без него — общая реплика', async () => {
+    const a = fake();
+    await a.g.wrongItem();
+    expect(a.log).toEqual(['say:ksyusha:common.wrongItem.1']);
+    const b = fake();
+    b.ctx.wrongItem = async () => { b.log.push('wrong!'); };
+    await makeScreenGame(b.ctx, async () => {}).wrongItem();
+    expect(b.log).toEqual(['wrong!']);
+  });
+
+  test('exit.when: стрелка выхода только когда условие истинно', () => {
+    const def = defineScreen({
+      id: 'demo', district: 'SQUARE', background: 'bg', footsteps: 'snow', music: 'm',
+      walkable: [rect(0, 0, 1920, 1080)], points: { spawn: [300, 900] },
+      objects: {
+        to_station: sceneObject({ at: [100, 200], click: { size: [10, 10] }, approach: { at: [0, 5], face: 'ul' },
+          exit: { to: { district: 'STATION' }, side: 'left', when: 'FACTORY_DONE' },
+          onUse: async g => { if (g.has('FACTORY_DONE')) await g.goto('STATION'); else await g.say('ksyusha', 'locked'); } }),
+        tree: sceneObject({ at: [300, 200], click: { size: [10, 10] }, approach: { at: [0, 5], face: 'ur' },
+          exit: { to: { district: 'SQUARE', screen: 'tree' }, side: 'up', when: g => !(g.has('MIDNIGHT') && !g.has('GAME_COMPLETED')) },
+          onUse: async g => g.goto('SQUARE', 'tree') }),
+      },
+    });
+    const { script } = compileScreen(def);
+    const st = new GameStateModel();
+    const use = (id: string) => useSteps('SQUARE', id, script.hotspots.find(h => h.hotspot === id), st);
+    expect(leadsAway(use('to_station'), st)).toBe(false);
+    st.setFlag('FACTORY_DONE');
+    expect(leadsAway(use('to_station'), st)).toBe(true);
+    expect(leadsAway(use('tree'), st)).toBe(true);
+    st.setFlag('MIDNIGHT');
+    expect(leadsAway(use('tree'), st)).toBe(false);
+    st.setFlag('GAME_COMPLETED');
+    expect(leadsAway(use('tree'), st)).toBe(true);
+  });
+
+  test('условие не может менять игру', () => {
+    const def = defineScreen({
+      id: 'demo', district: 'SQUARE', background: 'bg', footsteps: 'snow', music: 'm',
+      walkable: [rect(0, 0, 1920, 1080)], points: { spawn: [300, 900] },
+      objects: { x: sceneObject({ at: [1, 2], click: { size: [10, 10] }, approach: { at: [0, 5], face: 'ur' },
+        exit: { to: { district: 'SQUARE' }, side: 'up', when: g => { g.set('MIDNIGHT'); return true; } }, onUse: async () => {} }) },
+    });
+    const { script } = compileScreen(def);
+    const st = new GameStateModel();
+    expect(() => leadsAway(script.hotspots[0].onUse!, st)).toThrow(/менять/);
   });
 });

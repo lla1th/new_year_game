@@ -49,6 +49,6 @@ export function conditionalSteps(step: Extract<Step, { then: Step[] }>, state: G
 /** Whether the current use leads to another screen. Puzzle rewards do not count. */
 export function leadsAway(steps: Step[], state: GameStateModel): boolean {
     return steps.some(st => 'goto' in st
-        || ('run' in st && st.leaves === true)
+        || ('run' in st && (typeof st.leaves === 'function' ? st.leaves(state) : st.leaves === true))
         || ('then' in st && leadsAway(conditionalSteps(st, state), state)));
 }

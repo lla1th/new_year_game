@@ -1327,6 +1327,7 @@ export class LevelScene extends Scene
                 if (life && onEnter) await this.runner.run(onEnter, () => life.gen === this.levelGeneration);
             },
             cutscene: name => this.playCutscene(name),
+            wrongItem: () => this.say('ksyusha', this.pickWrongKey()),
             wait: ms => new Promise(resolve => this.time.delayedCall(ms, resolve)),
             checkpoint: () => this.checkpoint(),
             chooseName: () => this.chooseName(),

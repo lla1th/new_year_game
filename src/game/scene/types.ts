@@ -48,7 +48,8 @@ export interface SceneObjectDef {
     approach?: { at: Pt; face: Facing };
     blocker?: BoxOrShape;
     cursor?: CursorKind;
-    exit?: { to: { district: LevelId; screen?: string }; side: ExitSide };
+    /** Переход; `when` — стрелка выхода и курсор только пока условие истинно. */
+    exit?: { to: { district: LevelId; screen?: string }; side: ExitSide; when?: Condition };
     highlight?: HighlightSpec;
     supported?: boolean;
     enabledIf?: FlagId; hiddenIf?: FlagId;
@@ -95,6 +96,8 @@ export interface ScreenGame {
     notebookArrive(): Promise<void>;
     highlight(object: string, mode: HighlightMode, opts?: { until?: FlagId }): void;
     unhighlight(object: string): void;
+    /** Реплика «не подходит» (общая для неподходящего предмета). */
+    wrongItem(): Promise<void>;
     /** Исполнить старый массив шагов. */
     run(steps: Step[]): Promise<void>;
 }

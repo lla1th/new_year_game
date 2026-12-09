@@ -28,6 +28,7 @@ export interface ScriptContext {
     /** Повернуть Ксюшу (g.face). */ face?(dir: Facing): void;
     /** Постоянная подсветка объекта (g.highlight). */ highlight?(object: string, mode: HighlightMode, until?: FlagId): void;
     unhighlight?(object: string): void;
+    /** Случайная реплика «не подходит» (g.wrongItem). */ wrongItem?(): Promise<void>;
 }
 
 export class ScriptRunner {

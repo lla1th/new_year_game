@@ -1,7 +1,8 @@
 import type { ScriptContext } from '../script/ScriptRunner';
 import type { Step } from '../script/types';
 import { bus } from '../../events';
-import type { Pt, ScreenGame } from './types';
+import type { GameStateModel } from '../../state/GameStateModel';
+import type { Condition, Pt, ScreenGame } from './types';
 
 /** API действий объектов сцены: обёртка над ScriptContext. Изменения состояния сами сообщают о прогрессе. */
 export function makeScreenGame(ctx: ScriptContext, runSteps: (steps: Step[]) => Promise<void>): ScreenGame {
@@ -44,6 +45,25 @@ export function makeScreenGame(ctx: ScriptContext, runSteps: (steps: Step[]) => 
         notebookArrive: () => ctx.notebookArrive(),
         highlight: (object, mode, opts) => { ctx.highlight?.(object, mode, opts?.until); },
         unhighlight: object => { ctx.unhighlight?.(object); },
+        wrongItem: () => ctx.wrongItem ? ctx.wrongItem() : ctx.say('ksyusha', 'common.wrongItem.1'),
         run: steps => runSteps(steps),
     };
+}
+
+const forbidden = (): never => { throw new Error('условие не должно менять игру: только чтение'); };
+
+/** `g` только для чтения — для условий-функций (стрелка выхода, подсветка). */
+export function readOnlyGame(state: GameStateModel): ScreenGame {
+    return new Proxy({
+        has: (f: never) => state.hasFlag(f), hasItem: (i: never) => state.hasItem(i), count: (i: never) => state.itemCount(i),
+        hasClue: (c: never) => state.hasClue(c), hasNote: (n: never) => state.notes.includes(n), spitzName: () => state.spitzName,
+    } as unknown as ScreenGame, { get: (t, k) => (k in t ? t[k as keyof ScreenGame] : forbidden) });
+}
+
+/** Значение условия по состоянию игры. */
+export function evalCondition(c: Condition, state: GameStateModel): boolean {
+    if (typeof c === 'function') return c(readOnlyGame(state));
+    if (typeof c === 'string') return state.hasFlag(c);
+    if ('not' in c) return !state.hasFlag(c.not);
+    return state.hasItem(c.hasItem);
 }
