@@ -15,6 +15,16 @@ import fairEntrance from '../../src/scenes/fair/entrance';
 import fairBackyard from '../../src/scenes/fair/backyard';
 import factoryHall from '../../src/scenes/factory/hall';
 import factoryStorage from '../../src/scenes/factory/storage';
+import stationPlatform from '../../src/scenes/station/platform';
+import stationCorridor from '../../src/scenes/station/corridor';
+import stationCorridorRear from '../../src/scenes/station/corridor_rear';
+import stationSamovarova from '../../src/scenes/station/samovarova';
+import stationFifa from '../../src/scenes/station/fifa';
+import stationPeacock from '../../src/scenes/station/peacock';
+import stationPlombir from '../../src/scenes/station/plombir';
+import stationLedenchik from '../../src/scenes/station/ledenchik';
+import stationCompartment from '../../src/scenes/station/compartment';
+import stationDining from '../../src/scenes/station/dining';
 import { checkScreen } from './screenChecks';
 
 /** Имена спрайтов, которые катсцены площади ищут через scene.getSprite (src/game/cutscenes/square.ts). */
@@ -57,6 +67,10 @@ test('экраны FAIR проходят смысловые проверки', (
 test('экраны FACTORY проходят смысловые проверки', () => {
   expect(checkScreen(factoryHall)).toEqual([]);
   expect(checkScreen(factoryStorage)).toEqual([]);
+});
+
+test('экраны STATION проходят смысловые проверки', () => {
+  for (const def of [stationPlatform, stationCorridor, stationCorridorRear, stationSamovarova, stationFifa, stationPeacock, stationPlombir, stationLedenchik, stationCompartment, stationDining]) expect(checkScreen(def), def.id).toEqual([]);
 });
 
 test('подход вне walkable называет объект', () => {

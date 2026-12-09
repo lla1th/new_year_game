@@ -1,0 +1,205 @@
+import { defineScreen, sceneObject } from '../../game/scene/define';
+import type { ScreenGame } from '../../game/scene/types';
+import type { SuspectId } from '../../puzzles/logic/case';
+import { flagOf } from '../../puzzles/logic/case';
+import type { PuzzleId } from '../../game/data/types';
+import { clueActions, FINISH_CASE, RETURN_STAR, VERDICT_SCENE } from './steps';
+
+
+/** Вердикт: P-VERDICT, при успехе — объяснение, подарки и оттаивание Брюзгина. */
+async function verdict(g: ScreenGame): Promise<void> {
+  if (await g.openPuzzle('P-VERDICT')) await g.run(VERDICT_SCENE);
+}
+
+/** Разговор и предъявление находок пассажиру: первый раз — расспрос, дальше — сразу карточки. */
+const suspect = (id: SuspectId) => async (g: ScreenGame) => {
+  if (g.has('EXPRESS_SOLVED')) return g.say(id, `express.${id}.after`);
+  const asked = flagOf('ASKED', id);
+  if (!g.has(asked)) {
+    await g.dialog(`express_ask_${id}`);
+    g.set(asked);
+  }
+  if (await g.openPuzzle(`P-ASK-${id.toUpperCase()}` as PuzzleId)) g.checkpoint();
+};
+
+export default defineScreen({
+  id: 'dining', district: 'STATION',
+  background: 'bg_train_dining', width: 2880, footsteps: 'floor', music: 'mus_mystery',
+  depthScale: { stops: [[750,0.76],[940,0.96],[1060,1.02]] },
+  walkable: [[[120, 860], [2760, 860], [2760, 1060], [120, 1060]], [[120, 740], [320, 740], [320, 890], [120, 890]], [[2220, 745], [2430, 745], [2430, 890], [2220, 890]]],
+  blockers: [[[2640, 952], [2880, 905], [2880, 1080], [2530, 1080]]],
+  points: { spawn: [235, 920], spitz_spawn: [160, 935], gifts_lookout: [1850, 1005], award_lookout: [2410, 969], contact_fifa: [928, 677], contact_fifa_finale: [928, 677], contact_peacock: [1456, 680], samovarova_a: [580, 936], samovarova_b: [1070, 936] },
+  arrivals: {
+    corridor: { ksyusha: [235, 920], spitz: [160, 935] },
+    corridor_rear: { ksyusha: [2320, 880], spitz: [2275, 930] },
+  },
+  async onEnter(g) {
+    await g.play('express_dining_notes');
+    if (g.has('EXPRESS_VERDICT')) {
+      // Старые сохранения могли записать оттаивание в купе до переноса финала.
+      if (!g.has('EXPRESS_BODY_MOVED') && g.has('EXPRESS_BRYUZGIN_THAWED')) { g.set('EXPRESS_BODY_MOVED'); g.checkpoint(); }
+      if (!g.has('EXPRESS_SOLVED') && !g.hasClue('CLUE_TWO_SPIRITS')) await g.run(FINISH_CASE);
+    } else if (!g.has('EXPRESS_LEKHA_BRIEFED')) {
+      await g.dialog('express_lekha_briefing');
+      g.clue('CLUE_CRY_STATEMENT');
+      await g.say('ksyusha', 'express.find.CLUE_CRY_STATEMENT');
+      g.set('EXPRESS_LEKHA_BRIEFED');
+      g.checkpoint();
+    }
+  },
+  objects: {
+    ledenchik_standing: sceneObject({ at: [1770, 823], sprite: { texture: 'ledenchik_body', anim: 'ledenchik_sleep', speaker: 'ledenchik', ambient: 'ambient.ledenchik_sleep' }, states: [{ when: { not: 'EXPRESS_BODY_MOVED' }, visible: false }] }),
+    fifa_standing: sceneObject({ at: [961, 832], sprite: { texture: 'fifa_stand', speaker: 'fifa', canTurn: true, ambient: 'ambient.fifa_guest' }, states: [{ when: { not: 'EXPRESS_FIFA_STOOD' }, visible: false }] }),
+    bryuzgin_stretcher: sceneObject({ at: [2050, 937], sprite: { texture: 'express_stretcher' }, states: [{ when: 'EXPRESS_BRYUZGIN_THAWED', visible: false }, { when: { not: 'EXPRESS_BODY_MOVED' }, visible: false }] }),
+    bryuzgin_carried: sceneObject({ at: [2050, 837], depthY: 938, scale: 0.62, sprite: { texture: 'bryuzgin_lying' }, frozen: { until: 'EXPRESS_BRYUZGIN_THAWED' }, states: [{ when: 'EXPRESS_BRYUZGIN_THAWED', visible: false }, { when: { not: 'EXPRESS_BODY_MOVED' }, visible: false }] }),
+    bryuzgin_chair: sceneObject({ at: [2116, 816], depthY: 815, sprite: { texture: 'express_dining_chair' }, states: [{ when: { not: 'EXPRESS_BRYUZGIN_THAWED' }, visible: false }] }),
+    napkin: sceneObject({
+      at: [770, 642],
+      scale: 0.75,
+      sprite: { texture: 'train_napkin' },
+      click: { size: [86, 74], offset: [1, 2] },
+      approach: { at: [3, 269], face: 'ur' },
+      cursor: 'eye',
+      ...clueActions('CLUE_NAPKIN'),
+    }),
+    dinner_ticket: sceneObject({
+      at: [1298, 636],
+      scale: 0.85,
+      sprite: { texture: 'train_dinner_ticket' },
+      click: { size: [75, 52], offset: [0.5, 2] },
+      approach: { at: [3, 280], face: 'ul' },
+      cursor: 'eye',
+      ...clueActions('CLUE_DINNER_TICKET'),
+    }),
+    to_corridor: sceneObject({
+      at: [190, 760],
+      click: { size: [260, 500] },
+      approach: { at: [30, 140], face: 'ul' },
+      cursor: 'exit',
+      exit: { to: { district: 'STATION', screen: 'corridor' }, side: 'left' },
+    }),
+    to_corridor_rear: sceneObject({
+      at: [2323, 754],
+      click: { size: [245, 444], offset: [-0.5, 0] },
+      approach: { at: [-3, 126], face: 'ur' },
+      cursor: 'exit',
+      exit: { to: { district: 'STATION', screen: 'corridor_rear' }, side: 'right' },
+    }),
+    lekha: sceneObject({
+      at: [2495, 882],
+      sprite: { texture: 'lekha_body', ambient: 'ambient.lekha' },
+      click: { size: [120, 335], offset: [5, 28] },
+      approach: { at: [133, 34], face: 'ul' },
+      cursor: 'talk',
+      async onUse(g) {
+        if (g.has('EXPRESS_SOLVED')) await g.say('lekha', 'express.lekha.return_star');
+        else if (g.has('EXPRESS_VERDICT')) await g.say('lekha', 'express.lekha.ask_fifa');
+        else await verdict(g);
+      },
+    }),
+    board: sceneObject({
+      at: [2690, 520],
+      click: { size: [260, 280] },
+      approach: { at: [2, 410], face: 'ur' },
+      cursor: 'hand',
+      highlight: { mode: { contour: [[2508,484],[2502,288],[2538,248],[2796,244],[2844,268],[2856,476],[2808,516],[2544,520]] } },
+      async onUse(g) {
+        if (g.has('EXPRESS_SOLVED') || g.has('EXPRESS_VERDICT')) await g.openPuzzle('P-VERDICT');
+        else await verdict(g);
+      },
+    }),
+    samovarova: sceneObject({
+      at: [580, 936],
+      sprite: { texture: 'samovarova_body', anim: 'samovarova_pour', ambient: 'ambient.samovarova_pour', route: ['samovarova_a', 'samovarova_b'] },
+      states: [{ when: 'EXPRESS_BODY_MOVED', visible: false }],
+      click: { size: [220, 300], offset: [5, 4] },
+      approach: { at: [-130, 63], face: 'ur' },
+      cursor: 'talk',
+      hiddenIf: 'EXPRESS_BODY_MOVED',
+      onUse: suspect('samovarova'),
+    }),
+    fifa: sceneObject({
+      at: [900, 729],
+      depthY: 708,
+      flip: true,
+      sprite: { texture: 'fifa_body', anim: 'fifa_sit', ambient: 'ambient.fifa_sit' },
+      states: [{ when: 'EXPRESS_BODY_MOVED', visible: false }],
+      click: { size: [165, 240], offset: [31.5, 2] },
+      approach: { at: [58, 166], face: 'ul' },
+      cursor: 'talk',
+      hiddenIf: 'EXPRESS_BODY_MOVED',
+      onUse: suspect('fifa'),
+    }),
+    plombir: sceneObject({
+      at: [1155, 700],
+      depthY: 699,
+      sprite: { texture: 'plombir_body', anim: 'plombir_fan', ambient: 'ambient.plombir_fan' },
+      click: { size: [195, 234], offset: [8.5, 2] },
+      approach: { at: [-35, 227], face: 'ur' },
+      cursor: 'talk',
+      onUse: suspect('plombir'),
+    }),
+    peacock: sceneObject({
+      at: [1415, 729],
+      depthY: 709,
+      scale: 0.9,
+      flip: true,
+      sprite: { texture: 'beloper_body', anim: 'beloper_tea', ambient: 'ambient.beloper_tea' },
+      click: { size: [188, 245], offset: [52, 3] },
+      approach: { at: [65, 197], face: 'ul' },
+      cursor: 'talk',
+      onUse: suspect('peacock'),
+    }),
+    ledenchik: sceneObject({
+      at: [1733, 757],
+      depthY: 711,
+      sprite: { texture: 'ledenchik_seated', ambient: 'ambient.ledenchik_sleep' },
+      states: [{ when: 'EXPRESS_BODY_MOVED', visible: false }],
+      click: { size: [174, 312], offset: [7, 73] },
+      approach: { at: [-43, 173], face: 'ur' },
+      cursor: 'talk',
+      highlight: { mode: 'glow', with: ['ledenchik_standing'] },
+      onUse: suspect('ledenchik'),
+    }),
+    samovarova_finale: sceneObject({
+      at: [1235, 930],
+      sprite: { texture: 'samovarova_body', anim: 'samovarova_pour', speaker: 'samovarova', ambient: 'ambient.samovarova_guest' },
+      states: [{ when: { not: 'EXPRESS_BODY_MOVED' }, visible: false }],
+      click: { size: [190, 308], offset: [0, 3] },
+      approach: { at: [-177, 47], face: 'ur' },
+      cursor: 'talk',
+      enabledIf: 'EXPRESS_BODY_MOVED',
+      onUse: g => g.say('samovarova', 'express.samovarova.after'),
+      onInspect: g => g.say('ksyusha', 'station.samovarova.inspect'),
+    }),
+    fifa_finale: sceneObject({
+      at: [900, 729],
+      depthY: 708,
+      flip: true,
+      sprite: { texture: 'fifa_body', anim: 'fifa_sit', speaker: 'fifa', ambient: 'ambient.fifa_guest' },
+      states: [{ when: 'EXPRESS_FIFA_STOOD', visible: false }, { when: { not: 'EXPRESS_BODY_MOVED' }, visible: false }],
+      click: { size: [206, 346], offset: [40, 108] },
+      approach: { at: [58, 166], face: 'ul' },
+      cursor: 'talk',
+      enabledIf: 'EXPRESS_BODY_MOVED',
+      highlight: { mode: 'glow', with: ['fifa_standing'] },
+      async onUse(g) {
+        if (g.has('EXPRESS_BRYUZGIN_THAWED') && !g.has('EXPRESS_SOLVED')) await g.run(RETURN_STAR);
+        else await g.say('fifa', 'express.fifa.after');
+      },
+      onInspect: g => g.say('ksyusha', 'station.fifa.inspect'),
+    }),
+    bryuzgin_thawed: sceneObject({
+      at: [2062, 818],
+      flip: true,
+      sprite: { texture: 'bryuzgin_body_gifts', anim: 'bryuzgin_gifts_sit', speaker: 'bryuzgin', ambient: 'ambient.bryuzgin_gifts_sit' },
+      states: [{ when: { not: 'EXPRESS_BRYUZGIN_THAWED' }, visible: false }],
+      click: { size: [172, 261], offset: [29, 4] },
+      approach: { at: [-177, 144], face: 'ur' },
+      cursor: 'talk',
+      enabledIf: 'EXPRESS_BRYUZGIN_THAWED',
+      onUse: g => g.say('bryuzgin', 'express.bryuzgin.thawed'),
+      onInspect: g => g.say('ksyusha', 'station.bryuzgin_thawed.inspect'),
+    }),
+  },
+});
