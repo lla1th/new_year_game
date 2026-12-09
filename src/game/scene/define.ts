@@ -1,0 +1,5 @@
+import type { PolyDef, SceneObjectDef, ScreenDef } from './types';
+
+export const defineScreen = (def: ScreenDef): ScreenDef => def;
+export const sceneObject = (def: SceneObjectDef): SceneObjectDef => def;
+export const rect = (x: number, y: number, w: number, h: number): PolyDef => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
