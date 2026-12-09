@@ -5,7 +5,7 @@ import type { LevelScript, Step } from '../../src/game/script/types';
 import { GameStateModel } from '../../src/state/GameStateModel';
 import type { ItemId, PuzzleId } from '../../src/game/data/types';
 import { hitTestHotspots } from '../../src/game/systems/hotspots';
-import { parseTiledMap } from '../../src/game/map/parseTiledMap';
+import { screenMap } from '../../src/game/script/screenMap';
 import { NavGrid } from '../../src/game/nav/NavGrid';
 
 export const readJson = (p: string) => JSON.parse(readFileSync(new URL(`../../public/${p}`, import.meta.url), 'utf8'));
@@ -77,7 +77,7 @@ export function allSteps(level: LevelScript): Step[] {
 export function checkLevelData(level: LevelScript, expect: (v: unknown, msg?: string) => { toBe: (x: unknown) => void; toBeDefined: () => void; toContain: (x: unknown) => void }) {
   const lvl = level.levelId.toLowerCase();
   for (const [name, sc] of Object.entries(level.screens)) {
-    const map = parseTiledMap(readJson(sc.map));
+    const map = screenMap(sc, readJson);
     const nav = new NavGrid(map.walkable, map.blockers, 16, map.widthPx, 1080);
     const ids = map.hotspots.map(h => h.id);
     for (const h of sc.hotspots) expect(ids, `${name}:${h.hotspot}`).toContain(h.hotspot);

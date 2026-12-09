@@ -6,7 +6,8 @@ import { evictOtherLevelBackdrops, loadLevelAssets } from '../assets/loadLevelAs
 import { animOwner, firstAnimated, playVisualOnce, showVisual, walkAnimChoices, type WalkChoice } from '../assets/anims';
 import { getGameData } from '../data/gameData';
 import { isDebug } from '../debug';
-import { parseTiledMap, type HotspotDef, type LevelMap, type SpriteDef } from '../map/parseTiledMap';
+import { screenMap } from '../script/screenMap';
+import type { HotspotDef, LevelMap, SpriteDef } from '../map/parseTiledMap';
 import { NavGrid } from '../nav/NavGrid';
 import { facingFromVector, moveDirFromVector, type MoveDir } from '../nav/facing';
 import { distance, type Vec2 } from '../nav/geometry';
@@ -515,8 +516,8 @@ export class LevelScene extends Scene
             this.actionHotspot = null;
 
             const mapKey = `map:${screenScript.map}`;
-            await this.loadFiles(l => { if (!this.cache.json.exists(mapKey)) l.json(mapKey, screenScript.map); });
-            this.map = parseTiledMap(this.cache.json.get(mapKey));
+            if (!screenScript.mapData) await this.loadFiles(l => { if (!this.cache.json.exists(mapKey)) l.json(mapKey, screenScript.map); });
+            this.map = screenMap(screenScript, () => this.cache.json.get(mapKey));
             this.ambientSaid.clear();
             this.nameTag = null;
             this.syncNavigation();
