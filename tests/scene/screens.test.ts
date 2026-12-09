@@ -1,6 +1,9 @@
 import { expect, test } from 'vitest';
 import squareScreen from '../../src/scenes/square/square';
 import type { ScreenDef } from '../../src/game/scene/types';
+import apartment from '../../src/scenes/home/apartment';
+import street from '../../src/scenes/home/street';
+import party from '../../src/scenes/home/party';
 import { checkScreen } from './screenChecks';
 
 /** Имена спрайтов, которые катсцены площади ищут через scene.getSprite (src/game/cutscenes/square.ts). */
@@ -13,6 +16,10 @@ const clone = (d: ScreenDef): ScreenDef => ({
 
 test('площадь проходит смысловые проверки экрана', () => {
   expect(checkScreen(squareScreen, { cutsceneSprites: SQUARE_CUTSCENE_SPRITES })).toEqual([]);
+});
+
+test('экраны HOME проходят смысловые проверки', () => {
+  for (const def of [apartment, street, party]) expect(checkScreen(def), def.id).toEqual([]);
 });
 
 test('подход вне walkable называет объект', () => {

@@ -2,11 +2,11 @@ import { test, expect } from 'vitest';
 import { harness, checkLevelData, ru, dialogs, readJson } from './harness';
 import { HOME } from '../../src/game/levels/HOME';
 import { CHAPEL } from '../../src/game/levels/CHAPEL';
-import { parseTiledMap } from '../../src/game/map/parseTiledMap';
+import { screenMap } from '../../src/game/script/screenMap';
 import { hitTestHotspots } from '../../src/game/systems/hotspots';
 
 test('тарелка и мандарин вне зоны подбора блокнота', () => {
-  const { hotspots } = parseTiledMap(readJson(HOME.screens.apartment.map));
+  const { hotspots } = screenMap(HOME.screens.apartment, readJson);
   const hit = (x: number, y: number) => hitTestHotspots(hotspots, { x, y }, () => false)?.id;
   expect(hit(942, 686)).toBeUndefined();
   expect(hit(1009, 702)).toBeUndefined();
