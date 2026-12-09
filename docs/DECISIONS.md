@@ -359,3 +359,9 @@ PROPOSED (одобрено в ответах): история клетки (Ул
 - [APPROVED] Переведены все экраны района SQUARE (`square`, `tree`, `gate`, `sleigh`) и HOME (`apartment`, `street`, `party`); у каждого — тест эквивалентности старой карте (`tests/scene/equivalence.ts`). Формат получил `closedBlockers`/`blockersUntil` (запертые ворота, сани). Старые карты `public/assets/maps/*.json` этих экранов пока остаются (удаление — после последнего района). План: `superpowers/plans/2026-12-09-scene-objects-a2-square-home.md`.
 - [OPEN] Дальше: CHAPEL (chapel, tower), FAIR, FACTORY, STATION и вагоны, FOREST, CAVE; затем удаление старого формата.
 
+## 09.12.2026 — проект А-3: CHAPEL, FOREST, CAVE на формате экрана
+
+- [APPROVED] Переведены `chapel`, `tower`, `path` (лес), `cave`; у каждого тест эквивалентности старой карте. Сжатые шаги Улитки, клетки и озарения вынесены в `src/scenes/chapel/steps.ts`. План: `superpowers/plans/2026-12-09-scene-objects-a3-chapel-forest-cave.md`.
+- Известные отличия: у Улитки не показывается стрелка «этот клик уведёт на другой экран» (у неё нет `exit`, иначе пропало бы свечение); у лесных зон без контура на фоне стрелка вниз задана явно, как раньше.
+- [OPEN] Дальше: FAIR, FACTORY, STATION и вагоны; затем удаление старого формата (§8.5).
+

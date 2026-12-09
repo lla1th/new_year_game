@@ -1,0 +1,57 @@
+import { defineScreen, sceneObject } from '../../game/scene/define';
+import type { ScreenGame } from '../../game/scene/types';
+
+/*
+ * Пещера — убежище Василисы (`docs/WORLD_MAP.md` §3 (9)). Головоломок нет, только разговор.
+ * `at` — подошвы в пикселях; `click`, `approach` — смещения от `at`.
+ */
+
+/** Ксюша берёт Василису на руки, слёзы размораживают, разговор, детали Часов, в Часовую башню к механизму (`docs/CASE_FILE.md` §7). */
+async function hug(g: ScreenGame): Promise<void> {
+  await g.say('ksyusha', 'cave_hug.1');
+  await g.cutscene('vasilisa_thaw');
+  g.set('CAVE_DONE');
+  await g.say('ksyusha', 'cave_hug.2');
+  await g.dialog('cave_talk');
+  await g.run([{ givePart: 'PART_SPRING' }, { givePart: 'PART_GEAR' }, { givePart: 'PART_HANDS' }]);
+  g.checkpoint();
+  await g.goto('CHAPEL', 'tower');
+}
+
+export default defineScreen({
+  id: 'cave', district: 'CAVE',
+  background: 'bg_cave', footsteps: 'floor', music: 'mus_mystery',
+  depthScale: { stops: [[740, 0.7], [930, 0.96], [1060, 1.02]] },
+  walkable: [[[100, 740], [280, 750], [415, 838], [1730, 838], [1720, 1060], [100, 1060]]],
+  blockers: [[[790, 760], [1220, 760], [1220, 859], [790, 859]]],
+  points: { spawn: [320, 900], spitz_spawn: [240, 930], hug_floor: [960, 875], vasilisa_after_hug: [1040, 875] },
+  objects: {
+    sack: sceneObject({
+      at: [542, 754], sprite: { texture: 'prop_clock_parts_sack' },
+      click: { size: [258, 224] }, approach: { at: [18, 146], face: 'ul' }, cursor: 'eye',
+      onInspect: g => g.say('ksyusha', g.has('CAVE_DONE') ? 'cave.sack.empty' : 'cave.sack.inspect'),
+    }),
+    board: sceneObject({
+      at: [1573, 610], scale: 0.72, sprite: { texture: 'prop_plan_board' },
+      click: { size: [386, 340] }, approach: { at: [-173, 270], face: 'ur' }, cursor: 'eye',
+    }),
+    drawing: sceneObject({
+      at: [1557, 720], scale: 0.36, sprite: { texture: 'prop_drawing_keeper' },
+      click: { size: [245, 110], offset: [63.5, 0] }, approach: { at: [-37, 200], face: 'ur' }, cursor: 'eye',
+    }),
+    kitten_drawing: sceneObject({ at: [1678, 720], scale: 0.36, sprite: { texture: 'vasilisa_kitten_drawing' } }),
+    vasilisa: sceneObject({
+      at: [1040, 777], sprite: { texture: 'vasilisa_frozen', ambient: 'ambient.vasilisa' }, frozen: { until: 'CAVE_DONE' },
+      click: { size: [220, 170], offset: [0, 13] }, approach: { at: [-80, 98], face: 'ur' }, cursor: 'talk',
+      async onUse(g) {
+        if (g.has('CAVE_DONE')) await g.say('vasilisa', 'cave.vasilisa.after');
+        else await hug(g);
+      },
+      onInspect: g => g.say('ksyusha', 'cave.vasilisa.inspect'),
+    }),
+    to_forest: sceneObject({
+      at: [130, 810], click: { size: [260, 380] }, approach: { at: [90, 50], face: 'dl' }, cursor: 'exit',
+      exit: { to: { district: 'FOREST' }, side: 'left' },
+    }),
+  },
+});
