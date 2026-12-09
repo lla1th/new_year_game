@@ -1,7 +1,6 @@
 import { test, expect } from 'vitest';
 import { harness, checkLevelData, readJson } from './harness';
 import { SQUARE } from '../../src/game/levels/SQUARE';
-import { parseTiledMap } from '../../src/game/map/parseTiledMap';
 import { screenMap } from '../../src/game/script/screenMap';
 import { isFrozen } from '../../src/game/systems/frozen';
 import { isSpriteShown } from '../../src/game/systems/spriteRules';
@@ -19,7 +18,7 @@ test('первый вход: SQUARE_REACHED и записка М1 один ра�
 
 test('Света есть только у ёлки и остаётся замёрзшей до SVETA_THAWED', () => {
   const square = screenMap(SQUARE.screens.square, readJson);
-  const tree = parseTiledMap(readJson(SQUARE.screens.tree.map));
+  const tree = screenMap(SQUARE.screens.tree, readJson);
   expect(square.hotspots.some(hotspot => hotspot.id === 'sveta')).toBe(false);
   for (const name of ['sveta', 'sveta_thawed']) {
     expect(square.sprites.some(sprite => sprite.name === name)).toBe(false);
@@ -32,7 +31,7 @@ test('Света есть только у ёлки и остаётся замё�
 
 test('прохожие видны и доступны для осмотра только у ёлки', async () => {
   const square = screenMap(SQUARE.screens.square, readJson);
-  const tree = parseTiledMap(readJson(SQUARE.screens.tree.map));
+  const tree = screenMap(SQUARE.screens.tree, readJson);
   const h = harness(SQUARE);
   await h.enter();
   await h.click('tree');
@@ -76,7 +75,7 @@ test('Ксюша вешает возвращённую звезду и узна�
 });
 
 test.each(['до конца', 'пропуск на подъёме', 'пропуск после контакта'])('установка звезды: %s', async mode => {
-  const tree = parseTiledMap(readJson(SQUARE.screens.tree.map));
+  const tree = screenMap(SQUARE.screens.tree, readJson);
   class Image {
     name = '';
     scale = 1;
@@ -240,7 +239,7 @@ test('переулок к фабрике закрыт до SLEIGH_MOVED', async 
 });
 
 test.each(['до конца', 'пропуск на посадке', 'пропуск в движении'])('первая парковка: %s', async mode => {
-  const map = parseTiledMap(readJson(SQUARE.screens.sleigh.map));
+  const map = screenMap(SQUARE.screens.sleigh, readJson);
   const actor = (x: number, y: number, texture: string, scale = 1) => ({
     x, y, scale, texture: { key: texture }, name: '', visible: true, active: true,
     setName(name: string) { this.name = name; return this; },
@@ -335,7 +334,7 @@ test('после сохранения первой парковки ключ, с
   await after.enter(after.state.screenId!);
   expect(after.screen).toBe('sleigh');
   expect(after.state.itemCount('ITEM_SLEIGH_KEY')).toBe(1);
-  const map = parseTiledMap(readJson(SQUARE.screens.sleigh.map));
+  const map = screenMap(SQUARE.screens.sleigh, readJson);
   expect(map.sprites.filter(s => isSpriteShown(s, f => after.state.hasFlag(f))).map(s => s.name))
     .toEqual(['sleigh_parked_back', 'sleigh_parked_front']);
   await after.click('to_factory');

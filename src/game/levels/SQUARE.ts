@@ -1,7 +1,9 @@
 import type { LevelScript, Step } from '../script/types';
 import { compileScreen } from '../scene/compile';
 import squareScreen from '../../scenes/square/square';
-import { HANG_STAR, SVETA_STAR_STORY, SVETA_STORY, TO_TREE } from './squareSteps';
+import gateScreen from '../../scenes/square/gate';
+import sleighScreen from '../../scenes/square/sleigh';
+import { HANG_STAR, SVETA_STAR_STORY, SVETA_STORY } from './squareSteps';
 
 const BACK: Step = { goto: { level: 'SQUARE', screen: 'square' } };
 
@@ -12,21 +14,6 @@ const INSPECT_STAR_HAIR: Step[] = [
         else: [{ say: 'ksyusha', key: 'square.star_hair.inspect' }] },
     { ifClue: 'CLUE_STAR_HAIR', then: [], else: [{ giveClue: 'CLUE_STAR_HAIR' }, { checkpoint: true }] },
 ];
-
-/** Сова-бабушка спит: лай шпица будит её, «В лес идите и орите!» — ворота открыты (`docs/QUESTS.md` 5.6). */
-const GATE_SCENE: Step[] = [
-    { dialog: 'gate_owl_1' }, { anim: 'spitz_bark' }, { dialog: 'gate_owl_2' },
-    { cutscene: 'open_town_gate' }, { setFlag: 'GATES_OPEN' }, { checkpoint: true },
-];
-const TRY_GATE: Step[] = [{
-    ifFlag: 'SQUARE_STAR_LIT',
-    then: [{
-        ifFlag: 'DEDUCED', then: GATE_SCENE,
-        else: [{ say: 'ksyusha', key: 'square.gate.need_deduction' }],
-    }],
-    else: [{ say: 'ksyusha', key: 'square.gate.need_star' }],
-}];
-const INSPECT_GATE: Step[] = [{ say: 'ksyusha', key: 'square.gate.inspect' }];
 
 /**
  * Центральная площадь — хаб и место возвращения звезды Свете (`docs/QUESTS.md` §2).
@@ -89,45 +76,8 @@ export const SQUARE: LevelScript = {
                 { hotspot: 'to_square', onUse: [BACK] },
             ],
         },
-        // Городские ворота: Сова-бабушка на левом столбе (ART_BIBLE T23, «Отдельный экран Ворота»).
-        gate: {
-            map: 'assets/maps/square_gate.json',
-            hotspots: [
-                { hotspot: 'to_forest', when: 'GATES_OPEN', onUse: [{ goto: { level: 'FOREST' } }], onInspect: INSPECT_GATE },
-                { hotspot: 'gate', unless: 'GATES_OPEN', onUse: TRY_GATE, onInspect: INSPECT_GATE },
-                {
-                    hotspot: 'owl', when: 'GATES_OPEN',
-                    onUse: [{ say: 'owl', key: 'square.owl.after' }],
-                    onInspect: [{ say: 'ksyusha', key: 'square.owl.awake.inspect' }],
-                },
-                { hotspot: 'owl', onUse: TRY_GATE, onInspect: [{ say: 'ksyusha', key: 'square.owl.inspect' }] },
-                { hotspot: 'to_square', onUse: [BACK] },
-            ],
-        },
-        // Переулок с санями: ключ Ники сдвигает сани в карман справа (ART_BIBLE T23, «Переулок с санями»).
-        sleigh: {
-            map: 'assets/maps/square_sleigh.json',
-            onEnter: [{
-                ifFlag: 'FACTORY_RECONCILED',
-                then: [{
-                    ifFlag: 'FACTORY_PRYANYA_RODE', then: [],
-                    else: [{
-                        ifFlag: 'MIDNIGHT', then: [],
-                        else: [{ setFlag: 'FACTORY_SLEIGH_DEPARTED' }, { cutscene: 'pryanya_sleigh_ride' }, TO_TREE],
-                    }],
-                }],
-            }],
-            hotspots: [
-                {
-                    hotspot: 'sleigh',
-                    onUse: [{ say: 'ksyusha', key: 'square.to_factory.locked' }],
-                    onItem: { ITEM_SLEIGH_KEY: [{ cutscene: 'nika_sleigh_park' }, { setFlag: 'SLEIGH_MOVED' }, { say: 'ksyusha', key: 'square.sleigh.moved' }, { checkpoint: true }] },
-                },
-                { hotspot: 'sleigh_parked', onUse: [{ say: 'ksyusha', key: 'square.sleigh_parked.inspect' }] },
-                { hotspot: 'to_factory', when: 'SLEIGH_MOVED', onUse: [{ goto: { level: 'FACTORY' } }] },
-                { hotspot: 'to_factory', onUse: [{ say: 'ksyusha', key: 'square.to_factory.locked' }] },
-                { hotspot: 'to_square', onUse: [BACK] },
-            ],
-        },
+        // Городские ворота и переулок с санями: src/scenes/square/{gate,sleigh}.ts
+        gate: compileScreen(gateScreen).script,
+        sleigh: compileScreen(sleighScreen).script,
     },
 };

@@ -68,6 +68,8 @@ export interface ScreenDef {
     walkable: PolyDef[];
     /** Основания реквизита, не привязанные к объектам. */
     blockers?: PolyDef[];
+    /** Основания, которые мешают ходить, пока не взведён флаг `blockersUntil` (запертые ворота, ограждение). */
+    closedBlockers?: PolyDef[]; blockersUntil?: FlagId;
     points: Record<string, Pt>;
     arrivals?: Record<string, { ksyusha: Pt; spitz: Pt }>;
     onEnter?: (g: ScreenGame) => Promise<void>;

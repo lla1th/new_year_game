@@ -20,6 +20,14 @@ function snowman() {
 }
 
 describe('compileScreen', () => {
+  test('основания, действующие до флага (closedBlockers), переносятся в карту', () => {
+    const { map } = compileScreen(defineScreen({
+      ...base, blockersUntil: 'GATES_OPEN', closedBlockers: [rect(10, 20, 30, 40)], objects: {},
+    }));
+    expect(map.blockersUntil).toBe('GATES_OPEN');
+    expect(map.closedBlockers).toEqual([[{ x: 10, y: 20 }, { x: 40, y: 20 }, { x: 40, y: 60 }, { x: 10, y: 60 }]]);
+  });
+
   test('зона клика строится от подошв: size + offset', () => {
     const { map } = compileScreen(defineScreen({ ...base, objects: { snowman: snowman() } }));
     const h = map.hotspots.find(x => x.id === 'snowman')!;

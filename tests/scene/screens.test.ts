@@ -4,6 +4,8 @@ import type { ScreenDef } from '../../src/game/scene/types';
 import apartment from '../../src/scenes/home/apartment';
 import street from '../../src/scenes/home/street';
 import party from '../../src/scenes/home/party';
+import gate from '../../src/scenes/square/gate';
+import sleigh from '../../src/scenes/square/sleigh';
 import { checkScreen } from './screenChecks';
 
 /** Имена спрайтов, которые катсцены площади ищут через scene.getSprite (src/game/cutscenes/square.ts). */
@@ -20,6 +22,11 @@ test('площадь проходит смысловые проверки экр
 
 test('экраны HOME проходят смысловые проверки', () => {
   for (const def of [apartment, street, party]) expect(checkScreen(def), def.id).toEqual([]);
+});
+
+test('ворота и переулок с санями проходят смысловые проверки', () => {
+  expect(checkScreen(gate, { cutsceneSprites: ['gate_closed', 'gate_open'] })).toEqual([]);
+  expect(checkScreen(sleigh)).toEqual([]);
 });
 
 test('подход вне walkable называет объект', () => {

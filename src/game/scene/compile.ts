@@ -132,6 +132,10 @@ export function compileScreen(def: ScreenDef): { map: LevelMap; script: ScreenSc
         footsteps: def.footsteps, music: def.music,
         walkable: def.walkable.map(p => p.map(v)), blockers, hotspots, points, sprites,
     };
+    if (def.blockersUntil) {
+        map.blockersUntil = def.blockersUntil;
+        map.closedBlockers = (def.closedBlockers ?? []).map(p => p.map(v));
+    }
     if (def.backgroundIf) map.backgroundIf = { ...def.backgroundIf };
     if (def.depthScale) {
         map.depthScale = {
