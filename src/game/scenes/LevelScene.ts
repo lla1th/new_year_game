@@ -7,6 +7,7 @@ import { animOwner, firstAnimated, playVisualOnce, showVisual, walkAnimChoices, 
 import { getGameData } from '../data/gameData';
 import { isDebug } from '../debug';
 import { screenMap } from '../script/screenMap';
+import { isEditorMode } from '../../editor/flag';
 import { ActiveHighlights, resolveHighlight, type ResolvedMode, type ResolvedObject } from '../scene/highlight';
 import type { HotspotDef, LevelMap, SpriteDef } from '../map/parseTiledMap';
 import { NavGrid } from '../nav/NavGrid';
@@ -203,6 +204,8 @@ export class LevelScene extends Scene
     private levelGeneration = 0;
     /** Камера занята зумом к головоломке — слежение за Ксюшей выключено. */
     private cameraLocked = false;
+    /** Режим редактора `?edit=1`: без скриптов, кликов, ходьбы, сохранений и слежения камеры. */
+    private readonly editorMode = isEditorMode();
     /** Эпизод «играем за шпица» (P-CAGE); null — обычная игра. */
     private episode: SpitzEpisode | null = null;
     private shadowEncounter: ShadowEncounter | null = null;
@@ -295,6 +298,9 @@ export class LevelScene extends Scene
     get isWalking (): boolean { return this.walk !== null; }
 
     get isTransitioning (): boolean { return this.transitioning; }
+
+    /** Редактор: перезагрузить экран (после правки раскладки) без скриптов входа. */
+    editorReload (script: LevelScript, screen: string): Promise<void> { return this.loadLevel(script, screen, true); }
 
     get isBusy (): boolean { return this.busy || this.scriptPhase || this.talking > 0 || this.loading || this.transitioning; }
 
@@ -542,7 +548,7 @@ export class LevelScene extends Scene
             gameState.screenId = screen ?? null;
             this.buildScene(bgKey);
             const sighting = shadowSighting(script.levelId, screenId);
-            if (sighting && !gameState.hasFlag(sighting.flag) && !gameState.hasFlag('MIDNIGHT')) {
+            if (!this.editorMode && sighting && !gameState.hasFlag(sighting.flag) && !gameState.hasFlag('MIDNIGHT')) {
                 this.shadowEncounter = new ShadowEncounter(this, sighting);
             }
             this.hints ??= new HintSystem(GOALS, f => gameState.hasFlag(f));   // one goal list for the whole town
@@ -554,7 +560,7 @@ export class LevelScene extends Scene
         this.updateMusic();
         this.cursorKind = 'default';
         bus.emit('scene:ready', { levelId: script.levelId, screenId: screen ?? null });
-        if (!deferOnEnter && screenScript.onEnter?.length) void this.runScript(screenScript.onEnter);
+        if (!deferOnEnter && !this.editorMode && screenScript.onEnter?.length) void this.runScript(screenScript.onEnter);
     }
 
     /** Sound effect (AudioManager; missing files are skipped silently). */
@@ -782,7 +788,7 @@ export class LevelScene extends Scene
     update (_time: number, delta: number)
     {
         if (!this.ksyusha || this.loading) return;
-        if (!this.cameraLocked && this.map.widthPx > GAME_WIDTH) {
+        if (!this.cameraLocked && !this.editorMode && this.map.widthPx > GAME_WIDTH) {
             const cam = this.cameras.main;
             cam.scrollX = followScrollX(this.pos.x, cam.scrollX, this.map.widthPx);
         }
@@ -979,6 +985,7 @@ export class LevelScene extends Scene
 
     private onPointerDown (p: Input.Pointer)
     {
+        if (this.editorMode) return;
         if (this.skipCutscene) { this.skipCutscene(); return; }   // any click skips a cutscene
         if (this.loading || !this.map || this.screen?.illustration) return;
         this.resetIdle();
@@ -1007,6 +1014,7 @@ export class LevelScene extends Scene
 
     private onPointerUp (p: Input.Pointer)
     {
+        if (this.editorMode) return;
         const t = this.touch;
         if (!t) return;
         t.timer.remove();
@@ -1043,6 +1051,7 @@ export class LevelScene extends Scene
 
     private onPointerMove (p: Input.Pointer)
     {
+        if (this.editorMode) return;
         if (this.touch && !this.touch.dragged && this.movedCss(p, this.touch.pt) > DRAG_THRESHOLD_PX) {
             this.touch.dragged = true;   // a drag/scroll gesture: no use, no inspect
             this.touch.timer.remove();
@@ -1623,6 +1632,7 @@ export class LevelScene extends Scene
 
     checkpoint (): void
     {
+        if (this.editorMode) return;   // редактор не пишет сохранение игры
         saveGame(gameState.toSaveData());
         bus.emit('checkpoint');
     }
