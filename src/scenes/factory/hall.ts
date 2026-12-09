@@ -1,0 +1,177 @@
+import { defineScreen, sceneObject } from '../../game/scene/define';
+import type { ScreenGame } from '../../game/scene/types';
+import { FACTORY_TICKET, TEST_BATCH } from './steps';
+
+async function unlockStorage(g: ScreenGame): Promise<void> {
+  g.take('ITEM_STORAGE_KEY'); g.set('FACTORY_STORAGE_OPEN');
+  await g.say('ksyusha', 'factory.storage.unlock');
+  await g.goto('FACTORY', 'storage');
+}
+
+export default defineScreen({
+  id: 'hall', district: 'FACTORY',
+  background: 'bg_factory_hall', width: 2880, footsteps: 'floor', music: 'mus_town',
+  depthScale: { stops: [[735,0.76],[950,0.96],[1060,1.02]] },
+  walkable: [[[100, 800], [2780, 800], [2780, 1060], [100, 1060]], [[100, 725], [240, 725], [240, 835], [100, 835]], [[2610, 725], [2780, 725], [2780, 835], [2610, 835]]],
+  points: { spawn: [1440, 960], spitz_spawn: [1360, 990], konditer_oven: [742, 870], konditer_desk: [997, 853] },
+  arrivals: {
+    storage: { ksyusha: [175, 822], spitz: [240, 878] },
+  },
+  objects: {
+    marmeladych: sceneObject({
+      at: [1312, 728],
+      sprite: { texture: 'marmeladych_body', anim: 'marmeladych_hide', ambient: 'ambient.marmeladych_hide' },
+      states: [{ when: 'FACTORY_MARM_COCOA', visible: false }],
+      click: { size: [220, 270], offset: [8, 22] },
+      approach: { at: [178, 149], face: 'ul' },
+      cursor: 'talk',
+      hiddenIf: 'FACTORY_MARM_COCOA',
+      onUse: g => g.say('marmeladych', 'factory.marmeladych.shake'),
+      onItem: {
+        async ITEM_COCOA(g) {
+          await g.dialog('factory_marmeladych_cocoa');
+          g.set('FACTORY_MARM_COCOA');
+          g.checkpoint();
+        },
+      },
+    }),
+    marmeladych_chew: sceneObject({
+      at: [1188, 720],
+      depthY: 747,
+      sprite: { texture: 'marmeladych_body', anim: 'marmeladych_chew', speaker: 'marmeladych', canTurn: true, ambient: 'ambient.marmeladych_chew' },
+      states: [{ when: { not: 'FACTORY_MARM_COCOA' }, visible: false }],
+      click: { size: [158, 287], offset: [0, 17] },
+      approach: { at: [-128, 174], face: 'ur' },
+      cursor: 'talk',
+      enabledIf: 'FACTORY_MARM_COCOA',
+      onUse: g => g.say('marmeladych', 'factory.marmeladych_chew.after'),
+    }),
+    konditer: sceneObject({
+      at: [742, 870],
+      sprite: { texture: 'konditer_body', anim: 'konditer_papers', ambient: 'ambient.konditer_papers', route: ['konditer_oven', 'konditer_desk'] },
+      states: [{ when: 'FACTORY_RECONCILED', visible: false }],
+      click: { size: [210, 320], offset: [63, 10] },
+      approach: { at: [160, 70], face: 'ul' },
+      cursor: 'talk',
+      hiddenIf: 'FACTORY_RECONCILED',
+      async onUse(g) {
+        if (!g.has('FACTORY_PRYANYA_HEARD')) await g.say('konditer', 'factory.konditer.busy');
+        else await g.dialog('factory_konditer_notice');
+      },
+      onItem: {
+        async ITEM_SLEIGH_KEY(g) {
+          if (!g.has('FACTORY_PRYANYA_HEARD')) return g.say('konditer', 'factory.konditer.key_busy');
+          await g.dialog('factory_reconcile');
+          g.take('ITEM_SLEIGH_KEY'); g.set('FACTORY_RECONCILED');
+          g.give('ITEM_VALVE'); g.give('ITEM_STORAGE_KEY');
+          g.checkpoint();
+        },
+      },
+    }),
+    konditer_calm: sceneObject({
+      at: [997, 853],
+      sprite: { texture: 'konditer_body', anim: 'konditer_calm', speaker: 'konditer', canTurn: true, ambient: 'ambient.konditer_calm' },
+      states: [{ when: { not: 'FACTORY_RECONCILED' }, visible: false }],
+      click: { size: [168, 327], offset: [1, 4] },
+      approach: { at: [-174, 75], face: 'ur' },
+      cursor: 'talk',
+      enabledIf: 'FACTORY_RECONCILED',
+      onInspect: g => g.say('ksyusha', 'factory.konditer_calm.inspect'),
+      async onUse(g) {
+        if (!g.has('FACTORY_DONE')) return g.run([TEST_BATCH]);
+        await g.run(FACTORY_TICKET);
+        await g.say('konditer', g.has('FACTORY_PRYANYA_RODE') ? 'factory.konditer_calm.after_ride' : 'factory.konditer.after');
+      },
+    }),
+    pryanya: sceneObject({
+      at: [2292, 797],
+      flip: true,
+      sprite: { texture: 'pryanya_body_strike', anim: 'pryanya_strike', canTurn: true, ambient: 'ambient.pryanya_strike' },
+      states: [{ when: 'FACTORY_RECONCILED', visible: false }],
+      click: { size: [190, 290], offset: [-7, 13] },
+      approach: { at: [-212, 104], face: 'ur' },
+      cursor: 'talk',
+      hiddenIf: 'FACTORY_RECONCILED',
+      // Пряня: забастовка → после мира счастлив. Руль напрямую не берёт — ему важно, чтобы заметил Кондитер.
+      async onUse(g) {
+        if (g.has('FACTORY_PRYANYA_HEARD')) return g.say('pryanya', 'factory.pryanya.again');
+        await g.dialog('factory_pryanya_strike');
+        if (g.spitzName() === 1) await g.say('pryanya', 'factory.pryanya.namesake');
+        g.set('FACTORY_PRYANYA_HEARD');
+      },
+      onItem: { ITEM_SLEIGH_KEY: g => g.say('pryanya', 'factory.pryanya.key') },
+    }),
+    pryanya_ready: sceneObject({
+      at: [2310, 800],
+      flip: true,
+      sprite: { texture: 'pryanya_ready_idle', anim: 'pryanya_ready', speaker: 'pryanya', ambient: 'ambient.pryanya_ready' },
+      states: [{ when: 'FACTORY_PRYANYA_RODE', visible: false }, { when: { not: 'FACTORY_RECONCILED' }, visible: false }],
+      click: { size: [170, 303], offset: [5, 13] },
+      approach: { at: [-198, 97], face: 'ur' },
+      cursor: 'talk',
+      enabledIf: 'FACTORY_RECONCILED',
+      hiddenIf: 'FACTORY_PRYANYA_RODE',
+      onInspect: g => g.say('ksyusha', 'factory.pryanya_ready.inspect'),
+      async onUse(g) {
+        if (g.has('MIDNIGHT')) await g.say('pryanya', 'factory.pryanya_ready.midnight');
+        else await g.goto('SQUARE', 'sleigh');
+      },
+    }),
+    ovens: sceneObject({
+      at: [660, 680],
+      click: { size: [480, 380] },
+      approach: { at: [80, 220], face: 'ul' },
+      cursor: 'eye',
+      highlight: { mode: { contour: [[366,684],[372,476],[414,404],[456,364],[480,244],[474,124],[546,88],[588,104],[600,304],[666,368],[702,300],[690,176],[744,144],[792,160],[810,340],[864,408],[894,488],[894,696],[438,712]] } },
+    }),
+    vat: sceneObject({
+      at: [1810, 580],
+      click: { size: [420, 380] },
+      approach: { at: [-10, 320], face: 'ur' },
+      cursor: 'hand',
+      highlight: { mode: { contour: [[1524,580],[1530,476],[1626,444],[1632,376],[1698,332],[1752,308],[1764,244],[1812,224],[1848,248],[1854,308],[1926,340],[1962,396],[2010,420],[2016,568],[1974,612],[1608,608]] } },
+      onUse: g => g.say('ksyusha', g.has('FACTORY_VALVE_ON') ? 'factory.vat.flowing' : 'factory.vat.empty'),
+      onItem: {
+        async ITEM_VALVE(g) {
+          if (g.has('FACTORY_VALVE_ON')) return g.wrongItem();
+          g.take('ITEM_VALVE'); g.sfx('sfx_glaze_flow'); g.set('FACTORY_VALVE_ON');
+          await g.say('ksyusha', 'factory.vat.on');
+          await g.say('ksyusha', g.has('FACTORY_SACKS_DONE') ? 'factory.bake.ready' : 'factory.need.sugar');
+          g.checkpoint();
+        },
+      },
+    }),
+    conveyor: sceneObject({
+      at: [1910, 750],
+      click: { size: [420, 140] },
+      approach: { at: [-10, 150], face: 'ur' },
+      cursor: 'eye',
+      highlight: { mode: { contour: [[1266,600],[2070,592],[2118,624],[2118,672],[2082,688],[2082,724],[2034,724],[2022,696],[1356,700],[1350,728],[1302,720],[1296,692],[1260,676],[1242,636]] } },
+    }),
+    to_storage: sceneObject({
+      at: [170, 800],
+      click: { size: [220, 280] },
+      approach: { at: [5, -14], face: 'ul' },
+      cursor: 'exit',
+      exit: { to: { district: 'FACTORY', screen: 'storage' }, side: 'left', when: g => g.has('FACTORY_STORAGE_OPEN') || g.hasItem('ITEM_STORAGE_KEY') },
+      async onUse(g) {
+        if (g.has('FACTORY_STORAGE_OPEN')) await g.goto('FACTORY', 'storage');
+        else if (g.hasItem('ITEM_STORAGE_KEY')) await unlockStorage(g);
+        else await g.say('ksyusha', 'factory.to_storage.locked');
+      },
+      onItem: { ITEM_STORAGE_KEY: unlockStorage },
+    }),
+    to_square: sceneObject({
+      at: [2706, 736],
+      click: { size: [300, 404] },
+      approach: { at: [-10, 44], face: 'ur' },
+      cursor: 'exit',
+      exit: { to: { district: 'SQUARE' }, side: 'right' },
+      async onUse(g) {
+        // После примирения (пока Пряня не уехал) выход ведёт в переулок с санями — до полуночи.
+        if (g.has('FACTORY_RECONCILED') && !g.has('FACTORY_PRYANYA_RODE') && !g.has('MIDNIGHT')) await g.goto('SQUARE', 'sleigh');
+        else await g.goto('SQUARE');
+      },
+    }),
+  },
+});

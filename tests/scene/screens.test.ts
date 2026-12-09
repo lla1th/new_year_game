@@ -13,6 +13,8 @@ import forestPath from '../../src/scenes/forest/path';
 import cave from '../../src/scenes/cave/cave';
 import fairEntrance from '../../src/scenes/fair/entrance';
 import fairBackyard from '../../src/scenes/fair/backyard';
+import factoryHall from '../../src/scenes/factory/hall';
+import factoryStorage from '../../src/scenes/factory/storage';
 import { checkScreen } from './screenChecks';
 
 /** Имена спрайтов, которые катсцены площади ищут через scene.getSprite (src/game/cutscenes/square.ts). */
@@ -50,6 +52,11 @@ test('лес и пещера проходят смысловые проверк�
 test('экраны FAIR проходят смысловые проверки', () => {
   expect(checkScreen(fairEntrance)).toEqual([]);
   expect(checkScreen(fairBackyard, { cutsceneSprites: ['shed_snowdrift', 'generator'] })).toEqual([]);
+});
+
+test('экраны FACTORY проходят смысловые проверки', () => {
+  expect(checkScreen(factoryHall)).toEqual([]);
+  expect(checkScreen(factoryStorage)).toEqual([]);
 });
 
 test('подход вне walkable называет объект', () => {
