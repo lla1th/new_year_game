@@ -24,10 +24,10 @@
 | 2 | Свет на ярмарке | `fair_lights.mp4` | ≈20 с | переход и включение света в `lightsOn` | 10 |
 | 3 | Ксюша паркует сани | `sleigh_park.mp4` | ≈15 с | катсцену `nika_sleigh_park` | 5 |
 | 4 | Первый выезд Пряни | `pryanya_ride.mp4` | ≈35 с | катсцены `pryanya_sleigh_ride` + `pryanya_sleigh_crash` | 9 |
-| 5 | Подарки Брюзгину | `bryuzgin_gifts.mp4` | ≈40 с | `express_move_bryuzgin`, диалог `express_gifts`, `express_thaw_staging` | 10 |
+| 5 | Подарки Брюзгину | `bryuzgin_gifts.mp4` | ≈40 с | `express_move_bryuzgin`, диалог `express_gifts`, `express_thaw_staging` | 11 |
 | 6 | План Тика и Така | `cage_trap.mp4` | ≈40 с | реплики Тика и Така в `chapel_cage_intro` и падение клетки | 10 |
 
-Итого ≈56 новых картинок. Порядок производства — §7.
+Итого ≈57 новых картинок. Порядок производства — §7.
 
 ---
 
@@ -188,7 +188,9 @@
 | 6 | 35–38 | Крупнее | По щеке Брюзгина катится слеза. Уголок рта ползёт вверх — впервые за годы | одна нота колокольчика |
 | 7 | 38–40 | **Общий план ресторана** | Все вокруг столика, Лёха у доски, шпиц виляет хвостом. Стоп-кадр = мизансцена диалога | тёплый аккорд |
 
-**Картинки (10).** Эталоны: `bg_train_corridor_t23.png`, `bg_train_dining_t23.png`, `bryuzgin_*`,
+**Задание ChatGPT — `BRYUZGIN_GIFTS_CHATGPT.md` [APPROVED 10.12.2026]: там 11 картинок.** Ниже — исходный черновик списка.
+
+**Картинки (черновик, 10).** Эталоны: `bg_train_corridor_t23.png`, `bg_train_dining_t23.png`, `bryuzgin_*`,
 `samovarova_*`, `fifa_*`, `beloper_*`, `plombir_*`, `ledenchik_*`, `docs/refs/lekha_assembled.png`,
 `docs/refs/story_silhouettes_gifts_preview.webp`.
 1. Коридор вагона (фон).
