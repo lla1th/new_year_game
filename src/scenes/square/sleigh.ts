@@ -13,7 +13,7 @@ export default defineScreen({
   blockersUntil: 'SLEIGH_MOVED', closedBlockers: [rect(960, 627, 325, 36)],
   points: {
     spawn: [330, 960], spitz_spawn: [590, 917],
-    sleigh_step: [987.72, 619.96], sleigh_seat: [1084.96, 546.12], sleigh_disembark: [1385, 802],
+    sleigh_step: [1072, 632], sleigh_seat: [1097, 541], sleigh_disembark: [1385, 802],
     spitz_sleigh_wait: [1318, 833], sleigh_lookout: [787, 851], spitz_lookout: [690, 879],
     konditer_sleigh_wait: [1550, 896], pryanya_sleigh_step: [1354, 799], pryanya_sleigh_board: [1442, 735],
     pryanya_sleigh_turn: [1678, 827], pryanya_sleigh_exit: [-240, 983],
@@ -37,7 +37,7 @@ export default defineScreen({
       states: [{ when: 'FACTORY_SLEIGH_DEPARTED', visible: false }, { when: { not: 'SLEIGH_MOVED' }, visible: false }],
     }),
     sleigh: sceneObject({
-      at: [1125, 660], click: { size: [408, 211] }, approach: { at: [-110, 34], face: 'ur' }, cursor: 'hand', hiddenIf: 'SLEIGH_MOVED',
+      at: [1118, 648], click: { size: [408, 211] }, approach: { at: [-110, 34], face: 'ur' }, cursor: 'hand', hiddenIf: 'SLEIGH_MOVED',
       highlight: { mode: 'glow', with: ['sleigh_back', 'sleigh_front', 'sleigh_parked_back', 'sleigh_parked_front'] },
       onUse: g => g.say('ksyusha', 'square.to_factory.locked'),
       onItem: {
@@ -50,7 +50,7 @@ export default defineScreen({
       },
     }),
     sleigh_parked: sceneObject({
-      at: [1545, 765], click: { size: [410, 225] }, approach: { at: [-160, 37], face: 'ur' }, cursor: 'eye',
+      at: [1550, 758], click: { size: [410, 225] }, approach: { at: [-160, 37], face: 'ur' }, cursor: 'eye',
       enabledIf: 'SLEIGH_MOVED', hiddenIf: 'FACTORY_SLEIGH_DEPARTED',
       highlight: { mode: 'glow', with: ['sleigh_parked_back', 'sleigh_parked_front'] },
       onUse: g => g.say('ksyusha', 'square.sleigh_parked.inspect'),

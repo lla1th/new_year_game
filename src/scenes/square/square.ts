@@ -23,7 +23,7 @@ export default defineScreen({
     [[30, 680], [95, 680], [132, 780], [30, 780]],
     // переулок к фабрике (вглубь у витрины слева)
     [[780, 600], [940, 600], [1100, 776], [640, 776]],
-    [[1240, 660], [1350, 660], [1460, 780], [1200, 780]],
+    [[1199, 657], [1350, 660], [1343, 761], [1098, 753]],
     [[3180, 680], [3280, 680], [3380, 785], [3080, 785]],
     [[3620, 675], [3725, 675], [3820, 780], [3560, 780]],
     [[3920, 650], [4040, 650], [4110, 785], [3850, 785]],
@@ -79,14 +79,14 @@ export default defineScreen({
     }),
     // Указатели
     home_sign: sceneObject({ at: [111, 847], sprite: { texture: 'prop_square_sign_home' } }),
-    factory_sign: sceneObject({ at: [1002, 759], sprite: { texture: 'prop_square_sign_factory' } }),
-    station_sign: sceneObject({ at: [1375, 750], sprite: { texture: 'prop_station_sign' } }),
+    factory_sign: sceneObject({ at: [1011, 718], sprite: { texture: 'prop_square_sign_factory' } }),
+    station_sign: sceneObject({ at: [1409, 753], sprite: { texture: 'prop_station_sign' }, flip: false }),
     chapel_sign: sceneObject({ at: [3100, 735], sprite: { texture: 'prop_square_sign_chapel' } }),
     gate_sign: sceneObject({ at: [3570, 755], sprite: { texture: 'prop_square_sign_gate' } }),
     fair_sign: sceneObject({ at: [3880, 765], sprite: { texture: 'prop_square_sign_fair' } }),
     // Пробка на скамейке
     bench_cork: sceneObject({
-      at: [233, 746], scale: 0.3, sprite: { texture: 'prop_champagne_cork' },
+      at: [261, 808], scale: 0.3, sprite: { texture: 'prop_champagne_cork' },
       states: [{ when: 'FAIR_SNOWMAN_NOSE', visible: false }, { when: { hasItem: 'ITEM_CORK' }, visible: false }],
     }),
     // Стремянка под ёлкой
@@ -122,16 +122,16 @@ export default defineScreen({
     }),
     // Пингвин на лавке
     penguin: sceneObject({
-      at: [2785, 691], scale: 0.94, flip: true,
+      at: [2784, 726], scale: 0.94, flip: false,
       sprite: { texture: 'penguin_body', anim: 'penguin_sort', ambient: 'ambient.penguin_sort', canTurn: true },
-      click: { size: [175, 190], offset: [-2.5, 14] }, approach: { at: [-105, 110], face: 'ur' }, cursor: 'talk',
+      click: { size: [175, 190], offset: [-2.5, 14] }, approach: { at: [83, 53], face: 'ur' }, cursor: 'talk',
       onUse: g => g.openTalk('penguin'),
     }),
     // Ворона на фонаре
     crow: sceneObject({
-      at: [2945, 505], scale: 0.93, flip: true,
+      at: [2933, 492], scale: 0.93, flip: true,
       sprite: { texture: 'crow_body', anim: 'crow_shout', ambient: 'ambient.crow_shout', canTurn: true },
-      click: { size: [100, 125], offset: [0, 30] }, approach: { at: [65, 285], face: 'ul' }, cursor: 'talk',
+      click: { size: [100, 125], offset: [0, 30] }, approach: { at: [-106, 290], face: 'ul' }, cursor: 'talk',
       onUse: g => g.say('crow', 'square.crow.talk'),
     }),
     // Зоны выходов и скамейка идут после жителей: при наложении клика побеждает более поздняя (как раньше)
@@ -152,7 +152,7 @@ export default defineScreen({
       exit: { to: { district: 'CHAPEL' }, side: 'right' },
     }),
     to_factory: sceneObject({
-      at: [870, 680], click: { size: [160, 120] }, approach: { at: [30, 20], face: 'ul' },
+      at: [870, 680], click: { size: [184, 208], offset: [-32, -28] }, approach: { at: [30, 20], face: 'ul' },
       // Контур по рисунку фона, в пикселях всей панорамы.
       highlight: { mode: { contour: [[820, 644], [816, 592], [856, 576], [920, 604], [948, 668], [924, 692]] } },
       exit: { to: { district: 'SQUARE', screen: 'sleigh' }, side: 'left' },

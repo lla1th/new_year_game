@@ -17,7 +17,7 @@ export default defineScreen({
       ...clueActions('CLUE_SALT'),
     }),
     saucer: sceneObject({
-      at: [675, 653],
+      at: [663, 658],
       sprite: { texture: 'train_tea_order' },
       click: { size: [77, 46], offset: [-2.5, 2] },
       approach: { at: [8, 264], face: 'ul' },

@@ -13,8 +13,8 @@ export default defineScreen({
   blockers: [[[0, 865], [378, 867], [378, 906], [0, 940]]],
   // Опоры четырёх кадров вылезания шпица. Первая точка также используется для чиха.
   points: {
-    spawn: [760, 992], spitz_spawn: [491, 950],
-    sofa_spitz_hidden: [410, 885], sofa_spitz_edge: [422, 898], sofa_spitz_rug: [478, 935],
+    spawn: [760, 992], spitz_spawn: [405, 942],
+    sofa_spitz_hidden: [410, 885], sofa_spitz_edge: [422, 898], sofa_spitz_rug: [405, 941],
   },
   async onEnter(g) {
     if (!g.has('HOME_SPITZ_FREED')) await g.cutscene('prologue_clock');

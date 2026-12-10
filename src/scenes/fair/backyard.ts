@@ -12,15 +12,15 @@ export default defineScreen({
     entrance: { ksyusha: [1600, 920], spitz: [1660, 960] },
   },
   objects: {
-    drift_bulb: sceneObject({ at: [445, 755], scale: 0.45, sprite: { texture: 'ITEM_BULB' }, states: [{ when: 'FAIR_DRIFT_BULB', visible: false }] }),
-    shed_snowdrift: sceneObject({ at: [427, 788], sprite: { texture: 'prop_shed_snowdrift' }, states: [{ when: 'FAIR_SHED_DUG', visible: false }] }),
+    drift_bulb: sceneObject({ at: [450, 752], scale: 0.45, sprite: { texture: 'ITEM_BULB' }, states: [{ when: 'FAIR_DRIFT_BULB', visible: false }] }),
+    shed_snowdrift: sceneObject({ at: [506, 805], sprite: { texture: 'prop_shed_snowdrift' }, states: [{ when: 'FAIR_SHED_DUG', visible: false }] }),
     shed_snow_left: sceneObject({ at: [253, 795], scale: 0.21, sprite: { texture: 'prop_shed_snowdrift' }, states: [{ when: { not: 'FAIR_SHED_DUG' }, visible: false }] }),
     shed_snow_right: sceneObject({ at: [623, 783], scale: 0.19, flip: true, sprite: { texture: 'prop_shed_snowdrift' }, states: [{ when: { not: 'FAIR_SHED_DUG' }, visible: false }] }),
-    wall_hook: sceneObject({ at: [1144, 592], scale: 0.78, sprite: { texture: 'ITEM_HOOK', rotation: -41 }, states: [{ when: 'FAIR_HOOK_TAKEN', visible: false }, { when: { hasItem: 'ITEM_HOOK' }, visible: false }] }),
+    wall_hook: sceneObject({ at: [1144, 597], scale: 0.78, sprite: { texture: 'ITEM_HOOK', rotation: -41 }, states: [{ when: 'FAIR_HOOK_TAKEN', visible: false }, { when: { hasItem: 'ITEM_HOOK' }, visible: false }] }),
     shovel_in_drift: sceneObject({ at: [270, 792], depthY: 796, scale: 0.43, sprite: { texture: 'prop_shovel_in_drift' }, states: [{ when: { not: 'FAIR_SHED_DUG' }, visible: false }] }),
     lever_up: sceneObject({ at: [618, 568], scale: 0.49, sprite: { texture: 'prop_lever_up' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }] }),
     shed: sceneObject({
-      at: [429, 788],
+      at: [505, 789],
       click: { shape: [[-289,-15],[-212,-94],[-130,-243],[-59,-284],[41,-236],[102,-159],[214,-90],[289,-13],[21,0]] },
       approach: { at: [71, 60], face: 'ul' },
       cursor: 'hand',
@@ -37,7 +37,7 @@ export default defineScreen({
       },
     }),
     generator: sceneObject({
-      at: [438, 704],
+      at: [421, 711],
       scale: 0.79,
       sprite: { texture: 'anim_generator' },
       states: [{ when: { not: 'FAIR_SHED_DUG' }, visible: false }],
@@ -88,7 +88,7 @@ export default defineScreen({
       },
     }),
     hook: sceneObject({
-      at: [1117, 592],
+      at: [1112, 602],
       click: { size: [31, 102], offset: [-0.5, 0] },
       approach: { at: [-97, 298], face: 'ur' },
       cursor: 'hand',

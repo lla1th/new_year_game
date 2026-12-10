@@ -23,10 +23,10 @@ export default defineScreen({
       ...clueActions('CLUE_SNAPSHOT'),
     }),
     slippers: sceneObject({
-      at: [1030, 867],
-      scale: 0.78,
+      at: [1096, 890],
+      scale: 0.75,
       sprite: { texture: 'train_slippers' },
-      click: { size: [149, 109], offset: [-0.5, 7] },
+      click: { size: [145, 106], offset: [-2, 4] },
       approach: { at: [-2, 67], face: 'ur' },
       cursor: 'eye',
       ...clueActions('CLUE_SLIPPERS'),

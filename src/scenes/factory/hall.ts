@@ -15,11 +15,11 @@ export default defineScreen({
   walkable: [[[100, 800], [2780, 800], [2780, 1060], [100, 1060]], [[100, 725], [240, 725], [240, 835], [100, 835]], [[2610, 725], [2780, 725], [2780, 835], [2610, 835]]],
   points: { spawn: [1440, 960], spitz_spawn: [1360, 990], konditer_oven: [742, 870], konditer_desk: [997, 853] },
   arrivals: {
-    storage: { ksyusha: [175, 822], spitz: [240, 878] },
+    storage: { ksyusha: [265, 822], spitz: [353, 881] },
   },
   objects: {
     marmeladych: sceneObject({
-      at: [1312, 728],
+      at: [1146, 731],
       sprite: { texture: 'marmeladych_body', anim: 'marmeladych_hide', ambient: 'ambient.marmeladych_hide' },
       states: [{ when: 'FACTORY_MARM_COCOA', visible: false }],
       click: { size: [220, 270], offset: [8, 22] },
@@ -34,9 +34,10 @@ export default defineScreen({
           g.checkpoint();
         },
       },
+      flip: true,
     }),
     marmeladych_chew: sceneObject({
-      at: [1188, 720],
+      at: [1137, 738],
       depthY: 747,
       sprite: { texture: 'marmeladych_body', anim: 'marmeladych_chew', speaker: 'marmeladych', canTurn: true, ambient: 'ambient.marmeladych_chew' },
       states: [{ when: { not: 'FACTORY_MARM_COCOA' }, visible: false }],
@@ -84,7 +85,7 @@ export default defineScreen({
       },
     }),
     pryanya: sceneObject({
-      at: [2292, 797],
+      at: [2263, 760],
       flip: true,
       sprite: { texture: 'pryanya_body_strike', anim: 'pryanya_strike', canTurn: true, ambient: 'ambient.pryanya_strike' },
       states: [{ when: 'FACTORY_RECONCILED', visible: false }],
@@ -100,14 +101,15 @@ export default defineScreen({
         g.set('FACTORY_PRYANYA_HEARD');
       },
       onItem: { ITEM_SLEIGH_KEY: g => g.say('pryanya', 'factory.pryanya.key') },
+      scale: 0.8,
     }),
     pryanya_ready: sceneObject({
-      at: [2310, 800],
+      at: [2255, 762],
       flip: true,
       sprite: { texture: 'pryanya_ready_idle', anim: 'pryanya_ready', speaker: 'pryanya', ambient: 'ambient.pryanya_ready' },
       states: [{ when: 'FACTORY_PRYANYA_RODE', visible: false }, { when: { not: 'FACTORY_RECONCILED' }, visible: false }],
       click: { size: [170, 303], offset: [5, 13] },
-      approach: { at: [-198, 97], face: 'ur' },
+      approach: { at: [-160, 46], face: 'ur' },
       cursor: 'talk',
       enabledIf: 'FACTORY_RECONCILED',
       hiddenIf: 'FACTORY_PRYANYA_RODE',
@@ -118,7 +120,7 @@ export default defineScreen({
       },
     }),
     ovens: sceneObject({
-      at: [660, 680],
+      at: [645, 707],
       click: { size: [480, 380] },
       approach: { at: [80, 220], face: 'ul' },
       cursor: 'eye',
@@ -127,7 +129,7 @@ export default defineScreen({
     vat: sceneObject({
       at: [1810, 580],
       click: { size: [420, 380] },
-      approach: { at: [-10, 320], face: 'ur' },
+      approach: { at: [-56, 235], face: 'ur' },
       cursor: 'hand',
       highlight: { mode: { contour: [[1524,580],[1530,476],[1626,444],[1632,376],[1698,332],[1752,308],[1764,244],[1812,224],[1848,248],[1854,308],[1926,340],[1962,396],[2010,420],[2016,568],[1974,612],[1608,608]] } },
       onUse: g => g.say('ksyusha', g.has('FACTORY_VALVE_ON') ? 'factory.vat.flowing' : 'factory.vat.empty'),
@@ -143,8 +145,8 @@ export default defineScreen({
     }),
     conveyor: sceneObject({
       at: [1910, 750],
-      click: { size: [420, 140] },
-      approach: { at: [-10, 150], face: 'ur' },
+      click: { size: [835, 163], offset: [-207, 0] },
+      approach: { at: [-91, 74], face: 'ur' },
       cursor: 'eye',
       highlight: { mode: { contour: [[1266,600],[2070,592],[2118,624],[2118,672],[2082,688],[2082,724],[2034,724],[2022,696],[1356,700],[1350,728],[1302,720],[1296,692],[1260,676],[1242,636]] } },
     }),

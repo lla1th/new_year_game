@@ -42,7 +42,7 @@ export default defineScreen({
     kitten_drawing: sceneObject({ at: [1678, 720], scale: 0.36, sprite: { texture: 'vasilisa_kitten_drawing' } }),
     vasilisa: sceneObject({
       at: [1040, 777], sprite: { texture: 'vasilisa_frozen', ambient: 'ambient.vasilisa' }, frozen: { until: 'CAVE_DONE' },
-      click: { size: [220, 170], offset: [0, 13] }, approach: { at: [-80, 98], face: 'ur' }, cursor: 'talk',
+      click: { size: [124, 89], offset: [3, 7] }, approach: { at: [-80, 98], face: 'ur' }, cursor: 'talk',
       async onUse(g) {
         if (g.has('CAVE_DONE')) await g.say('vasilisa', 'cave.vasilisa.after');
         else await hug(g);

@@ -20,11 +20,11 @@ export default defineScreen({
   id: 'tree', district: 'SQUARE',
   background: 'bg_square_tree', footsteps: 'snow', music: 'mus_town',
   depthScale: { stops: [[760, 0.82], [900, 0.94], [1060, 1]] },
-  walkable: [rect(35, 760, 1850, 300), [[1130, 565], [1235, 565], [1385, 780], [1080, 780]]],
+  walkable: [rect(35, 760, 1850, 300), [[1130, 565], [1235, 565], [1421, 757], [1080, 780]]],
   blockers: [rect(490, 748, 545, 65), rect(794, 826, 162, 47), rect(453, 811, 62, 42), rect(1120, 765, 68, 42)],
   points: {
     spawn: [1350, 905], spitz_spawn: [1430, 912],
-    star_ladder_start: [1008, 901], star_ladder_foot: [891, 872], star_ladder_lower: [864, 787],
+    star_ladder_start: [1008, 901], star_ladder_foot: [912, 889], star_ladder_lower: [864, 787],
     star_ladder_rung: [873, 742], star_ladder_step: [896, 649], star_mount: [788, 277], star_ladder_clear: [1255, 911],
     pryanya_sleigh_arrival: [2150, 940], pryanya_sleigh_impact: [1556, 828], pryanya_sleigh_landing: [1765, 928],
   },
@@ -47,12 +47,12 @@ export default defineScreen({
       exit: { to: { district: 'FAIR' }, side: 'up' },
     }),
     square_guest_woman: sceneObject({
-      at: [132, 588], scale: 0.7, sprite: { texture: 'square_guest_woman' }, frozen: { until: 'MIDNIGHT', thawed: 'square_guest_woman_happy' },
-      click: { size: [80, 247], offset: [0, 2] }, approach: { at: [113, 203], face: 'ul' }, cursor: 'eye',
+      at: [289, 711], scale: 0.7, sprite: { texture: 'square_guest_woman' }, frozen: { until: 'MIDNIGHT', thawed: 'square_guest_woman_happy' },
+      click: { size: [80, 247], offset: [0, 2] }, approach: { at: [9, 70], face: 'ul' }, cursor: 'eye',
       onUse: guest('woman'), onInspect: guest('woman'),
     }),
     square_guest_boy: sceneObject({
-      at: [1700, 700], depthY: 674, scale: 0.72, flip: true, sprite: { texture: 'square_guest_boy' }, frozen: { until: 'MIDNIGHT', thawed: 'square_guest_boy_happy' },
+      at: [1722, 699], depthY: 674, scale: 0.72, flip: true, sprite: { texture: 'square_guest_boy' }, frozen: { until: 'MIDNIGHT', thawed: 'square_guest_boy_happy' },
       click: { size: [103, 183], offset: [-0.5, 2] }, approach: { at: [0, 84], face: 'ur' }, cursor: 'eye',
       onUse: guest('boy'), onInspect: guest('boy'),
     }),
@@ -91,7 +91,7 @@ export default defineScreen({
       },
     }),
     tree_star: sceneObject({ at: [788, 289], scale: 0.33, sprite: { texture: 'prop_tree_star_lit' }, states: [{ when: { not: 'SQUARE_STAR_LIT' }, visible: false }] }),
-    stepladder: sceneObject({ at: [875, 865], depthY: 858, scale: 0.52, flip: true, sprite: { texture: 'prop_stepladder' } }),
+    stepladder: sceneObject({ at: [875, 865], depthY: 858, scale: 0.52, flip: false, sprite: { texture: 'prop_stepladder' } }),
     star_hair: sceneObject({
       at: [831, 820], depthY: 859, scale: 0.38, sprite: { texture: 'clue_star_hair' },
       click: { size: [93, 61], offset: [4.5, 26] }, approach: { at: [197, 82], face: 'ul' }, cursor: 'eye',
@@ -120,7 +120,7 @@ export default defineScreen({
       },
     }),
     sveta_thawed: sceneObject({
-      at: [560, 845], depthY: 813, scale: 0.94, flip: true,
+      at: [571, 862], depthY: 813, scale: 0.94, flip: true,
       sprite: { texture: 'sveta_body', anim: 'sveta_sit', speaker: 'sveta', ambient: 'ambient.sveta' },
       states: [{ when: { not: 'SVETA_THAWED' }, visible: false }],
     }),

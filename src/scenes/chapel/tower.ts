@@ -50,10 +50,10 @@ export default defineScreen({
     tak_cage: sceneObject({ at: [703, 647], depthY: 941, scale: 0.76, sprite: { texture: 'tak', anim: 'tak_shelf', speaker: 'tak', ambient: 'ambient.tak_shelf' }, states: [...CAGED] }),
     box_l: sceneObject({ at: [1015, 979], sprite: { texture: 'prop_box_l' }, states: [...CAGED] }),
     // Сова-бабушка вяжет на правой полке
-    owl: sceneObject({ at: [1570, 624], scale: 0.82, sprite: { texture: 'owl_body', anim: 'owl_knit', ambient: 'ambient.owl_knit' } }),
+    owl: sceneObject({ at: [1567, 640], scale: 0.82, sprite: { texture: 'owl_body', anim: 'owl_knit', ambient: 'ambient.owl_knit' }, flip: true }),
 
     mechanism: sceneObject({
-      at: [1240, 590], click: { size: [680, 520] }, approach: { at: [-40, 310], face: 'ur' }, cursor: 'eye',
+      at: [1225, 622], click: { size: [611, 469], offset: [-34, -51] }, approach: { at: [-68, 209], face: 'ur' }, cursor: 'eye',
       // Контур по рисунку фона, в пикселях экрана.
       highlight: { mode: { contour: [[916, 300], [940, 136], [1004, 104], [1064, 84], [1208, 84], [1328, 104], [1412, 188], [1460, 288], [1500, 336], [1528, 432], [1468, 504], [1428, 584], [1092, 584], [976, 528], [920, 420]] } },
       async onUse(g) {
@@ -105,7 +105,7 @@ export default defineScreen({
       onUse: g => g.say('ksyusha', 'chapel.cage.after'),
     }),
     cage_tinsel: sceneObject({
-      at: [725, 493], depthY: 646, scale: 0.48, sprite: { texture: 'clue_tinsel' }, states: [{ when: 'CHAPEL_CAGED', visible: false }],
+      at: [635, 585], depthY: 646, scale: 0.48, sprite: { texture: 'clue_tinsel' }, states: [{ when: 'CHAPEL_CAGED', visible: false }],
       click: { size: [70, 60], offset: [12, 9] }, approach: { at: [175, 442], face: 'ul' }, cursor: 'eye', hiddenIf: 'CHAPEL_CAGED',
       async onUse(g) {
         if (!g.hasClue('CLUE_CAGE_TINSEL')) { g.clue('CLUE_CAGE_TINSEL'); g.checkpoint(); }

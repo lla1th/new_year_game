@@ -35,7 +35,7 @@ export default defineScreen({
     corridor: { ksyusha: [2370, 832], spitz: [2350, 912] },
   },
   objects: {
-    crate_gate: sceneObject({ at: [774, 963], sprite: { texture: 'station_crate' }, states: [{ when: 'STATION_TURNSTILE_OPEN', visible: false }] }),
+    crate_gate: sceneObject({ at: [1906, 798], sprite: { texture: 'station_crate' }, states: [{ when: 'STATION_TURNSTILE_OPEN', visible: false }], scale: 0 }),
     loco: sceneObject({
       at: [1030, 650],
       click: { size: [780, 420] },
