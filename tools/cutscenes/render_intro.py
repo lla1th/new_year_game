@@ -593,13 +593,17 @@ def shadow_screen() -> Image.Image:
 
 @lru_cache(maxsize=None)
 def shadow_parts() -> tuple[str, str]:
-    """Режет театр теней на детей (слева) и Духа (справа), смягчает края тени."""
+    """Режет театр теней на детей и Духа, смягчает края тени.
+    Дети — нижний левый угол (x < 760, y ≥ 560 в 1536×1024), всё остальное — Дух: его левая лапа с когтями
+    заходит левее середины картинки, поэтому резать прямой вертикалью нельзя — кисть отрывается."""
     im = src('i05_shadow_play')
-    cut = int(im.width * 0.49)
-    kids = Image.new('RGBA', im.size, (0, 0, 0, 0))
-    kids.paste(im.crop((0, 0, cut, im.height)), (0, 0))
-    spirit = Image.new('RGBA', im.size, (0, 0, 0, 0))
-    spirit.paste(im.crop((cut, 0, im.width, im.height)), (cut, 0))
+    a = np.array(im)
+    yy, xx = np.mgrid[0:im.height, 0:im.width]
+    kids_zone = (xx < im.width * 760 / 1536) & (yy >= im.height * 560 / 1024)
+    k_arr, s_arr = a.copy(), a.copy()
+    k_arr[..., 3] = np.where(kids_zone, a[..., 3], 0)
+    s_arr[..., 3] = np.where(kids_zone, 0, a[..., 3])
+    kids, spirit = Image.fromarray(k_arr), Image.fromarray(s_arr)
     for key, part in (('__kids', kids), ('__spirit', spirit)):
         r, g, b, a = part.split()
         part = Image.merge('RGBA', (r.point(lambda v: 26), g.point(lambda v: 12), b.point(lambda v: 10),
@@ -710,13 +714,24 @@ def fair_flicker_panel(img, t):
         del cam2
 
 
+GAP_X = 962             # i07_tower_gap: левый край щели (освещённая грань камня); правее — темнота щели и камни
+
+
 def gap_panel(img, t):
+    """Дух протискивается в щель башни головой вперёд: всё, что зашло за левый край щели, скрыто."""
     cam = Cam(img, 'i07_tower_gap', 0.6, 0.58, 1.55)
     cam.draw_bg()
-    k = ease_io(seg(t, 0.2, 2.6))
-    gone = seg(t, 2.9, 3.4)
-    cam.put('i07_spirit_sneak', lerp(840, 955, k), lerp(745, 690, k), 230, anchor=banchor('i07_spirit_sneak', 0.55, 1.0),
-            alpha=1 - gone, rot=lerp(4, -3, k))
+    k = ease_in(seg(t, 0.2, 2.9))
+    layer = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    wob = math.sin(t * 9) * 2 * (1 - k)
+    cam_l = Cam(layer, 'i07_tower_gap', 0.6, 0.58, 1.55)
+    cam_l.put('i07_spirit_sneak', lerp(740, 1160, k), 742, 230, anchor=banchor('i07_spirit_sneak', 0.55, 1.0),
+              rot=lerp(3, -2, k) + wob)
+    edge = cam.pt(GAP_X, 0)[0]
+    a = np.array(layer)
+    xs = np.arange(img.width)[None, :]
+    a[..., 3] = (a[..., 3] * np.clip((edge - xs) / 3.0, 0, 1)).astype(np.uint8)   # мягкий край на 3 px
+    img.alpha_composite(Image.fromarray(a))
 
 
 def paw_panel(img, t):
