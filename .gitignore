@@ -38,3 +38,6 @@ playwright-report/
 
 # Временные файлы Codex
 .codex-*
+
+# кэш Python (tools/cutscenes)
+__pycache__/
