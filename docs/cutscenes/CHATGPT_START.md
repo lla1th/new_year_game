@@ -52,7 +52,7 @@
 
 Порядок, если автор не сказал иначе: 4.1 → 4.6. Поздние ролики берут готовые картинки ранних.
 
-### 4.1 «Бегом к Часовне» — `docs/cutscenes/STREET_CHATGPT.md`, §1, папка `street/`, 12 картинок
+### 4.1 «Бегом к Часовне» — `docs/cutscenes/STREET_CHATGPT.md`, §1, папка `street/`, 13 картинок
 
 **Держи открытыми весь ролик:** `docs/cutscenes/STREET_CHATGPT.md`, `docs/refs/ref_ksyusha_sheet.webp`, `docs/refs/ref_spitz_sheet.png`, `public/assets/img/backgrounds/bg_street_home_t23.png`.
 
@@ -70,6 +70,7 @@
 | 10 | `s06_tower_base` (2:3) | `docs/cutscenes/intro/i01_town_top.png`, `public/assets/img/backgrounds/bg_chapel_t23.png` |
 | 11 | `s06_spitz_point` | `public/assets/img/characters/spitz_walk_side_sheet.png` |
 | 12 | `s06_ksyusha_breath` | `docs/refs/ksyusha_side_assembled.png` |
+| 13 | `s01_ksyusha_run_away` (доработка, вид со спины) | `docs/refs/ksyusha_back_assembled.png`, `docs/cutscenes/street/s01_ksyusha_run_out.png` |
 
 **Новый чат:** предложи автору после 6.
 **Следи (самопроверка ролика):**

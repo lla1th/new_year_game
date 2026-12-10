@@ -177,11 +177,27 @@ half-smile. No breath vapor (added in code).
 
 ---
 
+### Доработка 1 — Ксюша убегает в дверь (картинка 13)
+
+**13. `s01_ksyusha_run_away.png`** — `[PANEL_CHAR]` + `{KSYUSHA}`. Эталоны: `docs/refs/ksyusha_back_assembled.png`,
+`docs/refs/ref_ksyusha_sheet.webp`, `docs/cutscenes/street/s01_ksyusha_run_out.png` (та же Ксюша, та же одежда).
+В кадре 1 Ксюша выбегает из прихожей **в дверь, от зрителя**. Картинка 3 смотрит на зрителя, поэтому в этом движении
+Ксюша выглядит бегущей спиной вперёд. Нужна поза со спины.
+```
+{KSYUSHA}, full body, seen from BEHIND in 3/4 (her back to the viewer, the face hidden, only a bit of cheek and the
+cat-ear beanie visible), running away from the viewer into the depth and slightly to the right, mid-stride: one leg
+pushing off with the sole of the cream sneaker visible to us, the other leg stepping forward, arms swinging, leaning
+forward. Long wavy copper hair and the ends of the pink-red scarf flying back toward the viewer. Same outfit as
+image 3: dark brown puffer jacket, grey cuffed jeans, cream sneakers.
+```
+
+---
+
 ## Как Claude соберёт ролик (для автора)
 
 | Кадр §1 | Картинки |
 |---|---|
-| 1 Дверь распахивается | 1 + 2 (вылетает) + 3 (следом) |
+| 1 Дверь распахивается | 1 + 2 (вылетает) + 13 (следом, со спины) |
 | 2 Улица, камера едет | 4 + фигуры из 5, иней и висящий снег — кодом |
 | 3 Нос и снежинка | 6 на размытом 4, снежинка — кодом, тычок — сдвигом слоя |
 | 4 Щелчок пальцами | 7 + мальчишка из 5 сбоку, пузырь «?» — кодом |

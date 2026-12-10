@@ -168,13 +168,15 @@ def s01_door(f, t):
         h = lerp(460, 95, k)
         cam.put('s01_spitz_leap', u, v, h, anchor=(0.5, 0.85), rot=lerp(-8, 6, k),
                 alpha=1 - seg(t, 1.25, 1.45))
-    # Ксюша: бежит следом (картинка смотрит влево — отражаем)
+    # Ксюша бежит следом, в проём, от зрителя. Нужна поза со спины (s01_ksyusha_run_away); пока её нет —
+    # временно поза s01_ksyusha_run_out (бежит вправо, лицом к зрителю), без отражения.
     if 0.95 <= t < 3.2:
         k2 = ease_io(seg(t, 0.95, 2.9))
         u = lerp(80, 830, k2)
         v = lerp(1240, 735, k2) - abs(math.sin(t * 9)) * lerp(30, 6, k2)
         h = lerp(1000, 230, k2)
-        cam.put('s01_ksyusha_run_out', u, v, h, anchor=(0.5, 0.98), flip=True, alpha=1 - seg(t, 2.75, 3.1))
+        name = 's01_ksyusha_run_away' if R.has_src('s01_ksyusha_run_away') else 's01_ksyusha_run_out'
+        cam.put(name, u, v, h, anchor=(0.5, 0.98), alpha=1 - seg(t, 2.75, 3.1))
     f.alpha_composite(vignette(W, H, 0.5))
 
 
@@ -316,7 +318,7 @@ def s06_tower(f, t):
         kk = ease_out(seg(t, 2.2, 3.1))
         u = lerp(-120, 330, kk)
         if t < 3.1:
-            cam.put('s01_ksyusha_run_out', u, 1420 + run_bob(t, 9, 8), 330, anchor=(0.5, 0.98), flip=True)
+            cam.put('s01_ksyusha_run_out', u, 1420 + run_bob(t, 9, 8), 330, anchor=(0.5, 0.98))
         else:
             breath = math.sin((t - 3.1) * 6.5) * 0.012
             cam.put('s06_ksyusha_breath', 330, 1420, 320, anchor=(0.5, 0.98), sy=1 + breath)

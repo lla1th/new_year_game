@@ -69,7 +69,7 @@
 `docs/refs/darkestville-castle-screenshot-file-c4eb7ea2.jpg.webp`, а также `PILOT_PROMPTS.md` и `CUTSCENES.md`.
 Ниже они не повторяются.
 
-### 2.1 «Бегом к Часовне» — `STREET_CHATGPT.md`, §1, папка `street/`, 12 картинок
+### 2.1 «Бегом к Часовне» — `STREET_CHATGPT.md`, §1, папка `street/`, 13 картинок
 
 **Постоянный пакет:** `STREET_CHATGPT.md`, `ref_ksyusha_sheet.webp`, `ref_spitz_sheet.png`, `bg_street_home_t23.png`.
 
@@ -87,6 +87,7 @@
 | 10 | `s06_tower_base` (2:3) | `intro/i01_town_top.png`, `bg_chapel_t23.png` |
 | 11 | `s06_spitz_point` | `spitz_walk_side_sheet.png` |
 | 12 | `s06_ksyusha_breath` | `ksyusha_side_assembled.png` |
+| 13 | `s01_ksyusha_run_away` (доработка, со спины) | `ksyusha_back_assembled.png`, `street/s01_ksyusha_run_out.png` |
 
 **Новый чат:** после 6.
 **Следи:**
