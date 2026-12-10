@@ -4,6 +4,7 @@ import type { LevelScene } from '../scenes/LevelScene';
 import { registerAnim, registerCutscene } from '../scenes/registry';
 import { depthScaleAt } from '../systems/depthScale';
 import { canvasLabel } from '../../ui/canvasTheme';
+import { playVideo } from './video';
 
 const CAPTION_DEPTH = 950_000;
 
@@ -18,10 +19,12 @@ async function caption (scene: LevelScene, text: string, holdMs: number, skipped
     t.destroy();
 }
 
-/** Пролог: часы замирают на 23:59 (`docs/MAIN_STORY.md` п. 1). Графика — по мере готовности ассетов. */
+/**
+ * Пролог: вступительный ролик «живой комикс» (`docs/cutscenes/INTRO.md`, файл `public/assets/video/intro.mp4`,
+ * собирается `tools/cutscenes/render_intro.py`). Ролик кончается тем, что время встало и шпиц под диваном.
+ */
 registerCutscene('prologue_clock', async (scene, skipped) => {
-    scene.playSfx('sfx_clock_tick');
-    await caption(scene, '31 декабря, 23:59', 2200, skipped);
+    await playVideo('intro', skipped);
     scene.cameras.main.flash(300, 191, 227, 242);   // мир «замерзает» — вспышка цвета инея
 });
 

@@ -1,0 +1,62 @@
+import { afterEach, describe, expect, test } from 'vitest';
+import { bus } from '../../src/events';
+import { AudioManager, CROSSFADE_MS, setAudio, type SoundLike, type SoundManagerLike } from '../../src/game/audio/AudioManager';
+import { playVideo } from '../../src/game/cutscenes/video';
+
+function fakeAudio () {
+    const sounds: SoundLike[] = [];
+    const mgr: SoundManagerLike = {
+        add: (key, cfg) => {
+            const s = { key, volume: cfg.volume ?? 1, isPlaying: false,
+                play () { this.isPlaying = true; }, stop () { this.isPlaying = false; }, destroy () {}, setVolume (v: number) { this.volume = v; return this; } };
+            sounds.push(s);
+            return s;
+        },
+        play: () => true,
+    };
+    let t = 0;
+    const am = new AudioManager(mgr, () => true, () => t);
+    am.unlock();
+    am.playMusic('mus_town');
+    t += CROSSFADE_MS;
+    am.update();
+    setAudio(am);
+    return { music: () => sounds.find(s => s.key === 'mus_town')! };
+}
+
+const tick = () => new Promise(r => setTimeout(r, 0));
+
+describe('ролик-катсцена', () => {
+    afterEach(() => setAudio(null));
+
+    test('игра ждёт video:done, музыка на время ролика молчит и возвращается', async () => {
+        const a = fakeAudio();
+        const played: string[] = [];
+        const off = bus.on('video:play', ({ id }) => played.push(id));
+        let done = false;
+        const p = playVideo('intro').then(() => { done = true; });
+        await tick();
+        expect(played).toEqual(['intro']);
+        expect(a.music().volume).toBe(0);
+        expect(done).toBe(false);
+        bus.emit('video:done');
+        await p;
+        expect(a.music().volume).toBeCloseTo(0.7);
+        off();
+    });
+
+    test('пропуск со стороны сцены закрывает ролик (video:stop) и не ждёт Vue', async () => {
+        fakeAudio();
+        let stopped = 0;
+        const off = bus.on('video:stop', () => { stopped++; });
+        let skip!: () => void;
+        const skipped = new Promise<void>(r => { skip = r; });
+        const p = playVideo('intro', skipped);
+        skip();
+        await p;
+        expect(stopped).toBe(1);
+        bus.emit('video:done');   // запоздалый done от Vue ничего не ломает
+        expect(stopped).toBe(1);
+        off();
+    });
+});

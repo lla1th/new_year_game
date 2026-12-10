@@ -1,0 +1,1053 @@
+#!/usr/bin/env python3
+"""Рендер вступительной катсцены «Полночье, 23:59» в стиле живого комикса.
+
+Источник раскадровки — docs/cutscenes/INTRO.md, картинки — docs/cutscenes/intro/*.png.
+Всё оживление (камера, параллакс, снег, иней, плашки рассказчика, звуковые буквы, временная музыка) — здесь.
+
+Запуск (из корня репозитория):
+    python3 tools/cutscenes/render_intro.py                 # полный ролик → public/assets/video/intro.mp4
+    python3 tools/cutscenes/render_intro.py --stills 1,9.5  # отдельные кадры (секунды) → scratch-папка, для проверки
+Голос рассказчика: положи docs/cutscenes/voice/intro_01.wav … intro_10.wav (или .mp3) — он подмешается к началу
+своей плашки, музыка под ним приглушится. Нужны: Python 3, Pillow, numpy, ffmpeg; для шрифта Shantell Sans — fonttools+brotli
+(без них берётся Pangolin).
+"""
+from __future__ import annotations
+
+import argparse
+import math
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import wave
+from functools import lru_cache
+from multiprocessing import Pool
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+ROOT = Path(__file__).resolve().parents[2]
+SRC = ROOT / 'docs/cutscenes/intro'
+VOICE = ROOT / 'docs/cutscenes/voice'
+OUT = ROOT / 'public/assets/video/intro.mp4'
+FONT_WOFF2 = ROOT / 'public/assets/fonts/ShantellSans.woff2'
+FONT_FALLBACK = ROOT / 'public/assets/fonts/Pangolin-Regular.ttf'
+TICK_SFX = ROOT / 'public/assets/audio/sfx/sfx_clock_tick.ogg'
+
+W, H, FPS = 1920, 1080, 24
+OUT_W, OUT_H = 1600, 900          # размер итогового файла (кадры считаются в 1920×1080)
+DUR = 84.0
+SR = 48000
+
+# ------------------------------------------------------------------ timeline
+# Плашки рассказчика (черновик текста — INTRO.md §2). voice — номер файла голоса, который начинается с этой плашки.
+CAPTIONS = [
+    (0.8, 8.6, 'Далеко-далеко, там, где зима никуда не торопится, стоит городок Полночье.', 1),
+    (9.5, 16.6, 'Сердце городка — Новогодние Часы. Каждый год ровно в полночь они переводят Полночье в Новый год.', 2),
+    (17.3, 19.7, 'Заводит их Мудрая улитка, а охраняет хранитель.', 3),
+    (19.8, 21.9, 'Хранитель… очень старается.', None),
+    (22.6, 31.6, 'На ярмарке варят какао, на фабрике пекут пряники, к вокзалу спешит Новогодний экспресс.', 4),
+    (32.5, 37.4, 'А детям на ночь рассказывают страшилку: кто загрустит в последний час года — к тому придёт Злой дух и украдёт полночь.', 5),
+    (37.6, 39.8, 'Сказки, конечно.', None),
+    (41.0, 47.6, 'А у площади живёт Ксюша. Больше всех на свете она верит в новогоднее чудо.', 6),
+    (48.4, 51.8, 'Но в тот вечер в башне кто-то был.', 7),
+    (52.4, 55.6, 'Маленький. С хвостом.', None),
+    (60.4, 67.6, 'В 23:59 время остановилось. Замерли все, в ком в эту минуту не было праздника.', 8),
+    (68.6, 72.6, 'А Ксюша — нет. Слишком уж она радовалась.', 9),
+    (75.0, 79.6, '…И, кажется, в комнате она была не одна.', 10),
+]
+SHOTS = []          # (start, dur, fn) — заполняется ниже декоратором
+
+
+def shot(start: float, dur: float):
+    def reg(fn):
+        SHOTS.append((start, dur, fn))
+        return fn
+    return reg
+
+
+# ------------------------------------------------------------------ math helpers
+def clamp(x, a=0.0, b=1.0): return a if x < a else b if x > b else x
+def lerp(a, b, k): return a + (b - a) * k
+def seg(t, a, b): return clamp((t - a) / (b - a)) if b > a else float(t >= b)
+def ease_io(k): return k * k * (3 - 2 * k)
+def ease_out(k): return 1 - (1 - k) ** 3
+def ease_in(k): return k ** 3
+
+
+def back(k, s=1.7):
+    k -= 1
+    return k * k * ((s + 1) * k + s) + 1
+
+
+def hashf(i: float) -> float:
+    x = math.sin(i * 127.1 + 311.7) * 43758.5453
+    return x - math.floor(x)
+
+
+# ------------------------------------------------------------------ assets
+_IMGS: dict[str, Image.Image] = {}     # картинки из памяти (текст, вырезки), ключи начинаются с «__»
+
+
+@lru_cache(maxsize=None)
+def src(name: str) -> Image.Image:
+    if name.startswith('__'):
+        return _IMGS[name]
+    im = Image.open(SRC / f'{name}.png').convert('RGBA')
+    a = np.array(im)
+    al = a[..., 3]
+    al[al >= 240] = 255          # ChatGPT даёт непрозрачность 250–254: фигуры чуть просвечивают
+    return Image.fromarray(a)
+
+
+@lru_cache(maxsize=None)
+def graded(name: str, mode: str) -> Image.Image:
+    """Цветокоррекция персонажа под свет сцены: warm — лампа, frozen — иней, dark — тень, black — силуэт."""
+    a = np.array(src(name)).astype(np.float32)
+    rgb, al = a[..., :3], a[..., 3:]
+    if mode == 'warm':
+        rgb = rgb * np.array([1.06, 0.98, 0.86]) + np.array([10, 4, 0])
+    elif mode == 'frozen':
+        lum = rgb @ np.array([0.3, 0.55, 0.15])
+        rgb = lerp(rgb, lum[..., None] * np.array([0.86, 0.96, 1.12]) + np.array([30, 45, 70]), 0.62)
+    elif mode == 'dark':
+        rgb = rgb * np.array([0.72, 0.72, 0.82])
+    elif mode == 'black':
+        rgb = rgb * 0 + np.array([28, 12, 10])
+    a = np.concatenate([np.clip(rgb, 0, 255), al], axis=2).astype(np.uint8)
+    return Image.fromarray(a)
+
+
+@lru_cache(maxsize=None)
+def scaled(name: str, q: int, mode: str = '', flip: bool = False) -> tuple[Image.Image, float]:
+    """Картинка, заранее уменьшенная/увеличенная LANCZOS до ступени 1.12**q (дальше — небольшой BICUBIC)."""
+    s = 1.12 ** q
+    im = graded(name, mode) if mode else src(name)
+    if flip:
+        im = im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    if abs(s - 1) > 1e-3:
+        im = im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.Resampling.LANCZOS)
+        if s > 1.05:
+            im = im.filter(ImageFilter.UnsharpMask(radius=1.4, percent=55, threshold=2))
+    return im, s
+
+
+def blit(dst: Image.Image, name: str, x: float, y: float, s: float, rot: float = 0.0, anchor=(0.5, 0.5),
+         alpha: float = 1.0, mode: str = '', flip: bool = False, sx: float = 1.0, sy: float = 1.0):
+    """Кладёт картинку `name` так, что её точка anchor (доли) оказывается в (x, y) dst; s — масштаб от исходника."""
+    if s <= 0 or alpha <= 0.003:
+        return
+    q = round(math.log(s) / math.log(1.12))
+    im, base = scaled(name, q, mode, flip)
+    k = s / base
+    kx, ky = k * sx, k * sy
+    ax, ay = anchor[0] * im.width, anchor[1] * im.height
+    c, sn = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+    # углы на экране → рамка
+    pts = []
+    for u, v in ((0, 0), (im.width, 0), (0, im.height), (im.width, im.height)):
+        dx, dy = (u - ax) * kx, (v - ay) * ky
+        pts.append((x + dx * c - dy * sn, y + dx * sn + dy * c))
+    bx0 = max(0, math.floor(min(p[0] for p in pts)) - 1)
+    by0 = max(0, math.floor(min(p[1] for p in pts)) - 1)
+    bx1 = min(dst.width, math.ceil(max(p[0] for p in pts)) + 1)
+    by1 = min(dst.height, math.ceil(max(p[1] for p in pts)) + 1)
+    if bx1 <= bx0 or by1 <= by0:
+        return
+    # обратное отображение: экран → исходник
+    a_ = c / kx; b_ = sn / kx; d_ = -sn / ky; e_ = c / ky
+    ox, oy = bx0 - x, by0 - y
+    data = (a_, b_, a_ * ox + b_ * oy + ax, d_, e_, d_ * ox + e_ * oy + ay)
+    piece = im.transform((bx1 - bx0, by1 - by0), Image.Transform.AFFINE, data, Image.Resampling.BICUBIC)
+    if alpha < 0.999:
+        r, g, b, al = piece.split()
+        piece = Image.merge('RGBA', (r, g, b, al.point(lambda v: int(v * alpha))))
+    dst.alpha_composite(piece, (bx0, by0))
+
+
+class Cam:
+    """Камера над фоном: центр (cx, cy) в долях фона, zoom от «заполнить кадр». Переводит пиксели фона в экран."""
+
+    def __init__(self, dst: Image.Image, bg: str, cx: float, cy: float, zoom: float = 1.0, shake=(0.0, 0.0)):
+        im = src(bg)
+        self.w, self.h = im.width, im.height
+        self.s = max(dst.width / self.w, dst.height / self.h) * zoom
+        hw, hh = dst.width / (2 * self.s), dst.height / (2 * self.s)
+        self.u = clamp(cx * self.w, hw, self.w - hw)
+        self.v = clamp(cy * self.h, hh, self.h - hh)
+        self.ox, self.oy = dst.width / 2 + shake[0], dst.height / 2 + shake[1]
+        self.dst, self.bg = dst, bg
+
+    def pt(self, u, v): return (self.ox + (u - self.u) * self.s, self.oy + (v - self.v) * self.s)
+
+    def draw_bg(self, mode=''):
+        blit(self.dst, self.bg, *self.pt(0, 0), self.s, anchor=(0, 0), mode=mode)
+
+    def put(self, name, u, v, height_px, anchor=(0.5, 1.0), **kw):
+        """Персонаж: точка anchor стоит в пикселе фона (u, v), высота — height_px пикселей фона (по рамке непрозрачного)."""
+        bb = bbox(name)
+        k = height_px / (bb[3] - bb[1])
+        blit(self.dst, name, *self.pt(u, v), self.s * k, anchor=anchor, **kw)
+
+
+@lru_cache(maxsize=None)
+def bbox(name: str):
+    return src(name).getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox()
+
+
+def banchor(name: str, fx: float, fy: float):
+    """Якорь в долях картинки по точке внутри рамки непрозрачного (fx, fy — доли рамки)."""
+    x0, y0, x1, y1 = bbox(name)
+    im = src(name)
+    return ((x0 + (x1 - x0) * fx) / im.width, (y0 + (y1 - y0) * fy) / im.height)
+
+
+# ------------------------------------------------------------------ fonts & text art
+@lru_cache(maxsize=None)
+def font_path() -> str:
+    cache = Path(tempfile.gettempdir()) / 'intro_ShantellSans.ttf'
+    if cache.exists():
+        return str(cache)
+    try:
+        from fontTools.ttLib import TTFont
+        f = TTFont(str(FONT_WOFF2))
+        f.flavor = None
+        f.save(str(cache))
+        return str(cache)
+    except Exception as e:                                   # noqa: BLE001
+        print(f'[intro] Shantell Sans недоступен ({e}), беру Pangolin', file=sys.stderr)
+        return str(FONT_FALLBACK)
+
+
+@lru_cache(maxsize=None)
+def font(size: int, weight: int = 600) -> ImageFont.FreeTypeFont:
+    f = ImageFont.truetype(font_path(), size)
+    try:
+        f.set_variation_by_axes([weight, 45, 0, 0])          # wght, INFM, BNCE, SPAC
+    except Exception:                                        # noqa: BLE001  статичный шрифт
+        pass
+    return f
+
+
+def wrap(text: str, f: ImageFont.FreeTypeFont, maxw: int) -> list[str]:
+    lines, cur = [], ''
+    for word in text.split(' '):
+        nxt = (cur + ' ' + word).strip()
+        if f.getlength(nxt) <= maxw or not cur:
+            cur = nxt
+        else:
+            lines.append(cur)
+            cur = word
+    return lines + [cur]
+
+
+@lru_cache(maxsize=None)
+def caption_plate(text: str) -> Image.Image:
+    """Жёлтая плашка рассказчика, как в комиксе."""
+    f = font(46, 560)
+    lines = wrap(text, f, 1040)
+    lh = 60
+    tw = max(f.getlength(s) for s in lines)
+    pw, ph = int(tw + 76), int(lh * len(lines) + 44)
+    im = Image.new('RGBA', (pw + 16, ph + 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rectangle((12, 12, pw + 12, ph + 12), fill=(20, 10, 18, 150))                    # тень
+    d.rectangle((2, 2, pw, ph), fill=(250, 224, 140, 255), outline=(42, 24, 30, 255), width=5)
+    d.rectangle((11, 11, pw - 9, ph - 9), outline=(222, 176, 82, 255), width=2)
+    for i, s in enumerate(lines):
+        d.text((38, 24 + i * lh), s, font=f, fill=(46, 26, 30, 255))
+    return im
+
+
+@lru_cache(maxsize=None)
+def sfx_word(text: str, size: int, fill=(255, 238, 170), stroke=(40, 18, 30)) -> Image.Image:
+    """Звуковое слово комикса («ТИК!») с толстой обводкой."""
+    f = font(size, 800)
+    sw = max(6, size // 9)
+    l, t, r, b = f.getbbox(text, stroke_width=sw)
+    im = Image.new('RGBA', (r - l + 20, b - t + 20), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.text((10 - l + 6, 10 - t + 7), text, font=f, fill=stroke, stroke_width=sw, stroke_fill=stroke)   # тень
+    d.text((10 - l, 10 - t), text, font=f, fill=fill, stroke_width=sw, stroke_fill=stroke)
+    return im
+
+
+def put_img(dst: Image.Image, im: Image.Image, x, y, s=1.0, rot=0.0, alpha=1.0, anchor=(0.5, 0.5)):
+    """Как blit, но для готового изображения (текст, плашки)."""
+    if alpha <= 0.003 or s <= 0:
+        return
+    key = f'__img{id(im)}'
+    _IMGS[key] = im
+    blit(dst, key, x, y, s, rot, anchor, alpha)
+
+
+# ------------------------------------------------------------------ procedural layers
+@lru_cache(maxsize=None)
+def frost_overlay(w: int, h: int) -> Image.Image:
+    """Иней по краям кадра: зернистые кристаллы, плотнее к углам."""
+    rng = np.random.default_rng(7)
+    small = rng.random((h // 6, w // 6)).astype(np.float32)
+    n = np.array(Image.fromarray((small * 255).astype(np.uint8)).resize((w, h), Image.Resampling.BICUBIC)
+                 .filter(ImageFilter.GaussianBlur(2))).astype(np.float32) / 255
+    fine = rng.random((h, w)).astype(np.float32)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    dx = np.minimum(xx, w - 1 - xx) / (w * 0.5)
+    dy = np.minimum(yy, h - 1 - yy) / (h * 0.5)
+    edge = 1 - np.clip(np.minimum(dx, dy) * 3.2, 0, 1)
+    a = np.clip(edge * 1.25 - 0.15 + (n - 0.5) * 0.9, 0, 1) ** 1.4
+    a = a * (0.75 + 0.25 * (fine > 0.7))
+    rgb = np.stack([np.full((h, w), 225), np.full((h, w), 240), np.full((h, w), 255)], axis=2)
+    return Image.fromarray(np.concatenate([rgb, (a * 235)[..., None]], axis=2).astype(np.uint8))
+
+
+@lru_cache(maxsize=None)
+def vignette(w: int, h: int, strength: float = 0.55) -> Image.Image:
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    r = np.sqrt(((xx - w / 2) / (w / 2)) ** 2 + ((yy - h / 2) / (h / 2)) ** 2)
+    a = np.clip((r - 0.55) / 0.75, 0, 1) ** 1.6 * 255 * strength
+    return Image.fromarray(np.dstack([np.zeros((h, w, 3)), a]).astype(np.uint8))
+
+
+@lru_cache(maxsize=None)
+def page_bg(kind: str) -> Image.Image:
+    """Фон страницы комикса с растровыми точками."""
+    base = {'warm': (34, 28, 52), 'alarm': (36, 14, 26), 'cold': (16, 26, 46)}[kind]
+    im = Image.new('RGB', (W, H), base)
+    d = ImageDraw.Draw(im)
+    dot = tuple(min(255, c + 16) for c in base)
+    for y in range(0, H, 22):
+        for x in range((y // 22) % 2 * 11, W, 22):
+            r = 3 + 2.2 * (x / W)
+            d.ellipse((x - r, y - r, x + r, y + r), fill=dot)
+    return im.convert('RGBA')
+
+
+def tint(dst: Image.Image, color, amount: float):
+    if amount <= 0.003:
+        return
+    over = Image.new('RGBA', dst.size, (*color, int(255 * clamp(amount))))
+    dst.alpha_composite(over)
+
+
+def snow(dst: Image.Image, t: float, n: int, seed: int, frozen_at: float | None = None, speed=1.0, big=False,
+         twinkle=False):
+    """Снег: падает, а после frozen_at висит в воздухе."""
+    tt = t if frozen_at is None else min(t, frozen_at)
+    layer = Image.new('RGBA', dst.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    w, h = dst.size
+    for i in range(n):
+        r1, r2, r3 = hashf(seed + i * 3.1), hashf(seed + i * 7.3), hashf(seed + i * 1.9)
+        size = (2.0 + r3 * 4.5) * (2.2 if big else 1.0) * (w / W) ** 0.5
+        v = (40 + r2 * 70) * speed * (1.6 if big else 1.0)
+        y = (r1 * (h + 60) + tt * v) % (h + 60) - 30
+        x = r2 * w + math.sin(tt * (0.6 + r3) + i) * 18
+        al = 0.85 if not twinkle else 0.55 + 0.45 * math.sin(t * 3 + i * 1.7) ** 2
+        d.ellipse((x - size, y - size, x + size, y + size), fill=(245, 250, 255, int(230 * al)))
+    if big:
+        layer = layer.filter(ImageFilter.GaussianBlur(2.2))
+    dst.alpha_composite(layer)
+
+
+def flash(dst, color, amount):
+    tint(dst, color, amount)
+
+
+def shake(t: float, start: float, dur: float, amp: float):
+    if t < start or t > start + dur:
+        return (0.0, 0.0)
+    k = 1 - (t - start) / dur
+    return (math.sin(t * 91) * amp * k, math.cos(t * 77) * amp * k)
+
+
+def panel(page: Image.Image, rect, t: float, appear: float, draw, frm=(1, 0), border=8):
+    """Панель комикса: draw(img, t_local) рисует содержимое; появляется с налётом из стороны frm."""
+    if t < appear:
+        return
+    x, y, w, h = rect
+    k = seg(t, appear, appear + 0.45)
+    img = Image.new('RGBA', (w, h), (0, 0, 0, 255))
+    draw(img, t - appear)
+    d = ImageDraw.Draw(img)
+    d.rectangle((0, 0, w - 1, h - 1), outline=(250, 246, 232, 255), width=border)
+    d.rectangle((border, border, w - 1 - border, h - 1 - border), outline=(18, 10, 16, 255), width=3)
+    off = (1 - back(k, 1.3)) if k < 1 else 0.0
+    px = x + frm[0] * off * 260
+    py = y + frm[1] * off * 260
+    fade = min(1.0, k * 2.2)
+    sh = Image.new('RGBA', (w, h), (0, 0, 0, int(120 * fade)))   # тень проявляется вместе с панелью
+    page.alpha_composite(sh, (int(px + 14), int(py + 16)))
+    if k < 1:
+        r, g, b, a = img.split()
+        img = Image.merge('RGBA', (r, g, b, a.point(lambda v: int(v * fade))))
+    page.alpha_composite(img, (int(px), int(py)))
+
+
+def pop(t: float, at: float, dur: float):
+    """Масштаб/прозрачность «выпрыгивающего» элемента: (scale, alpha)."""
+    if t < at or t > at + dur:
+        return (0.0, 0.0)
+    k = seg(t, at, at + 0.22)
+    out = seg(t, at + dur - 0.25, at + dur)
+    return (lerp(1.5, 1.0, back(k, 2.2)) if k < 1 else 1.0, (1 - out) * min(1, k * 3))
+
+
+# ------------------------------------------------------------------ shots
+@shot(0.0, 9.0)
+def s01_town(f, t):
+    k = ease_io(seg(t, 0, 8.8))
+    cam = Cam(f, 'i01_town_top', 0.5, lerp(0.16, 0.6, k), lerp(1.0, 1.16, k))
+    cam.draw_bg()
+    snow(f, t, 140, 11)
+    snow(f, t, 26, 41, big=True)
+    flash(f, (0, 0, 0), 1 - seg(t, 0, 0.7))
+
+
+@shot(9.0, 8.0)
+def s02_tower(f, t):
+    k = ease_io(seg(t, 0, 8))
+    cam = Cam(f, 'i02_tower_inside', lerp(0.55, 0.5, k), 0.52, lerp(1.0, 1.14, k))
+    cam.draw_bg()
+    bob = math.sin(t * 2 * math.pi / 1.7)
+    cam.put('i02_snail', 790, 648, 420, sy=1 + 0.018 * bob, sx=1 - 0.01 * bob, mode='warm')
+    # колечки дыма изо рта: рот на картинке улитки ≈ (1000, 475) из 1536×1024
+    bb = bbox('i02_snail')
+    k_s = 420 / (bb[3] - bb[1])
+    mu = 790 + (1000 - (bb[0] + bb[2]) / 2) * k_s
+    mv = 648 + (475 - bb[3]) * k_s
+    layer = Image.new('RGBA', f.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    for j in range(6):
+        age = (t - 0.6 - j * 1.4)
+        if not 0 <= age <= 3.2:
+            continue
+        x, y = cam.pt(mu + age * 26 + math.sin(age * 2) * 10, mv - age * 70)
+        r = (14 + age * 22) * cam.s
+        al = int(210 * (1 - age / 3.2))
+        d.ellipse((x - r, y - r * 0.6, x + r, y + r * 0.6), outline=(246, 238, 222, al), width=max(3, int(5 * cam.s)))
+    f.alpha_composite(layer.filter(ImageFilter.GaussianBlur(1.6)))
+    # пылинки в тёплом свете
+    layer = Image.new('RGBA', f.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    for i in range(40):
+        x = (hashf(i) * W + t * (8 + 10 * hashf(i + 5))) % W
+        y = (hashf(i + 9) * H - t * (5 + 6 * hashf(i + 2))) % H
+        a = int(120 * (0.5 + 0.5 * math.sin(t * 2 + i)))
+        d.ellipse((x - 2.5, y - 2.5, x + 2.5, y + 2.5), fill=(255, 220, 150, a))
+    f.alpha_composite(layer)
+
+
+@shot(17.0, 5.0)
+def s03_ledge(f, t):
+    sh = shake(t, 2.6, 0.5, 10)
+    cam = Cam(f, 'i03_ledge', 0.42, 0.55, 1.08 + 0.02 * t, shake=sh)
+    cam.draw_bg()
+    snow(f, t, 90, 5, speed=1.3)
+    if t < 2.6:
+        flip = int(t / 0.2) % 2 == 1
+        hop = abs(math.sin(t * math.pi / 0.2)) * 16
+        cam.put('i03_spitz_chase_a', 560 + math.sin(t * math.pi / 0.4) * 18, 700 - hop, 330, flip=flip)
+    else:
+        w = math.sin((t - 2.6) * 2 * math.pi * 1.4) * 11 * (1 - 0.45 * seg(t, 2.6, 5))
+        cam.put('i03_spitz_chase_b', 560, 700, 360, rot=w)
+        s, a = pop(t, 2.7, 1.6)
+        put_img(f, sfx_word('ДЗЫНЬ!', 120, fill=(255, 214, 90)), *cam.pt(780, 360), s, rot=-12, alpha=a)
+
+
+def fair_panel(img, t):
+    cam = Cam(img, 'i04_fair', lerp(0.6, 0.45, ease_io(seg(t, 0, 9.5))), 0.5, 1.08)
+    cam.draw_bg()
+    snow(img, t, 50, 23)
+
+
+def factory_panel(img, t):
+    cam = Cam(img, 'i04_factory', 0.55, 0.55, lerp(1.04, 1.16, seg(t, 0, 7)))
+    cam.draw_bg()
+    # пар из труб
+    steam(img, cam, t, [(820, 120), (980, 140)], 21)
+
+
+def station_panel(img, t):
+    cam = Cam(img, 'i04_station', lerp(0.58, 0.48, seg(t, 0, 5)), 0.5, 1.1)
+    cam.draw_bg()
+    steam(img, cam, t, [(985, 150)], 33, big=True)
+
+
+def steam(img, cam, t, sources, seed, big=False):
+    layer = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    for (u, v) in sources:
+        for j in range(12):
+            age = (t + j * 0.35) % 4.2
+            x, y = cam.pt(u + age * 30 + math.sin(j + age) * 14, v - age * (60 if big else 35))
+            r = (18 + age * (34 if big else 18)) * cam.s
+            a = int(130 * (1 - age / 4.2))
+            d.ellipse((x - r, y - r, x + r, y + r), fill=(250, 250, 255, a))
+    img.alpha_composite(layer.filter(ImageFilter.GaussianBlur(8)))
+
+
+@shot(22.0, 10.0)
+def s04_page_town(f, t):
+    f.alpha_composite(page_bg('warm'))
+    panel(f, (40, 40, 900, 1000), t, 0.2, fair_panel, frm=(-1, 0))
+    panel(f, (980, 40, 900, 470), t, 2.8, factory_panel, frm=(1, 0))
+    panel(f, (980, 550, 900, 490), t, 5.4, station_panel, frm=(0, 1))
+
+
+@lru_cache(maxsize=None)
+def shadow_screen() -> Image.Image:
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    r = np.sqrt(((xx - W * 0.5) / (W * 0.6)) ** 2 + ((yy - H * 0.45) / (H * 0.7)) ** 2)
+    k = np.clip(r, 0, 1)[..., None]
+    c0, c1 = np.array([255, 226, 160]), np.array([120, 52, 30])
+    rgb = c0 * (1 - k ** 1.5) + c1 * k ** 1.5
+    rng = np.random.default_rng(3)
+    fib = np.array(Image.fromarray((rng.random((H // 3, W // 3)) * 255).astype(np.uint8))
+                   .resize((W, H), Image.Resampling.BICUBIC)).astype(np.float32)[..., None] / 255
+    rgb = rgb * (0.94 + 0.08 * fib)
+    return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).convert('RGBA')
+
+
+@lru_cache(maxsize=None)
+def shadow_parts() -> tuple[str, str]:
+    """Режет театр теней на детей (слева) и Духа (справа), смягчает края тени."""
+    im = src('i05_shadow_play')
+    cut = int(im.width * 0.49)
+    kids = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    kids.paste(im.crop((0, 0, cut, im.height)), (0, 0))
+    spirit = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    spirit.paste(im.crop((cut, 0, im.width, im.height)), (cut, 0))
+    for key, part in (('__kids', kids), ('__spirit', spirit)):
+        r, g, b, a = part.split()
+        part = Image.merge('RGBA', (r.point(lambda v: 26), g.point(lambda v: 12), b.point(lambda v: 10),
+                                    a.filter(ImageFilter.GaussianBlur(2.5))))
+        _IMGS[key] = part
+    return '__kids', '__spirit'
+
+
+@shot(32.0, 8.0)
+def s05_shadow(f, t):
+    f.alpha_composite(shadow_screen())
+    kids, spirit = shadow_parts()
+    lit = seg(t, 5.6, 6.0)                                   # «Сказки, конечно.» — свет ярче, тени бледнеют
+    flick = 0.06 * math.sin(t * 13) * math.sin(t * 7.3) * (1 - lit)
+    tint(f, (40, 10, 0), max(0, 0.08 + flick))
+    sc = H / src('i05_shadow_play').height * 0.8
+    jit = (math.sin(t * 40) * 3, math.cos(t * 37) * 2)
+    shadow_a = lerp(0.92, 0.35, lit)
+    blit(f, kids, W * 0.5 + jit[0], H * 0.4 + jit[1], sc, alpha=shadow_a)
+    k = ease_out(seg(t, 0.3, 1.5))
+    sway = math.sin(t * 2.2) * 4
+    bb = bbox('i05_shadow_play')
+    blit(f, spirit, W * 0.5 + lerp(700, 0, k), H * 0.4 + math.sin(t * 3) * 6, sc * (1 + 0.04 * math.sin(t * 1.6)),
+         rot=sway, alpha=shadow_a, anchor=(0.5, 0.5))
+    tint(f, (255, 240, 200), 0.25 * lit)
+    f.alpha_composite(vignette(W, H, 0.7))
+
+
+@shot(40.0, 8.0)
+def s06_apartment(f, t):
+    if t < 0.8:                                              # влёт в тёплое окно городка
+        k = ease_in(seg(t, 0, 0.8))
+        cam = Cam(f, 'i01_town_top', 892 / 1024, 1316 / 1536, lerp(1.4, 7.0, k))
+        cam.draw_bg()
+        flash(f, (255, 214, 140), seg(t, 0.45, 0.8))
+        return
+    tl = t - 0.8
+    k = ease_io(seg(tl, 0, 7.2))
+    cam = Cam(f, 'p1_bg', 0.43, 0.52, lerp(1.28, 1.36, k))
+    cam.draw_bg()
+    snow_window(f, cam, t)
+    feet = (770, 935)
+    if tl < 3.2:
+        bob = math.sin(tl * 2 * math.pi / 0.9)
+        cam.put('p1_ksyusha_a', *feet, 640, sy=1 + 0.012 * bob, mode='warm')
+    else:
+        sq = 1 - 0.035 * (1 - ease_out(seg(tl, 3.2, 3.5)))
+        cam.put('p1_ksyusha_b', *feet, 615, sy=sq, sx=1 / sq, mode='warm')
+        ornament(f, cam, feet, tl - 3.2)
+    flash(f, (255, 214, 140), 1 - seg(t, 0.8, 1.2))
+
+
+def snow_window(f, cam, t, frozen_at=None):
+    """Снег только в окне квартиры (окно на p1_bg ≈ x 800–960, y 280–420 в пикселях 1536×1024)."""
+    x0, y0 = cam.pt(796, 282)
+    x1, y1 = cam.pt(968, 420)
+    win = Image.new('RGBA', (int(x1 - x0), int(y1 - y0)), (0, 0, 0, 0))
+    snow(win, t, 18, 77, frozen_at=frozen_at, speed=0.5)
+    f.alpha_composite(win, (int(x0), int(y0)))
+
+
+ORN_BOX = (64, 172, 168, 330)      # шар с ниткой в p1_ksyusha_a (1024×1536), ниже пальцев и левее рукава
+ORN_PULL = 46                        # насколько выше вырезки была точка, где Ксюша держала нитку
+
+
+@lru_cache(maxsize=None)
+def ornament_img() -> str:
+    """Шар, вырезанный из позы A без пальцев; сверху дорисована нитка (для ёлки и для шара в воздухе)."""
+    arr = np.array(src('p1_ksyusha_a').crop(ORN_BOX))
+    a = arr[..., 3]
+    cols = np.where(a[12] > 60)[0]                           # петля нитки (ниже края, где нет чужих штрихов)
+    sx = float(cols.mean()) if len(cols) else arr.shape[1] / 2
+    x = np.arange(arr.shape[1])[None, :]
+    y = np.arange(arr.shape[0])[:, None]
+    junk = (y < 46) & (np.abs(x - sx) > 12)                  # обрывки рукава/контуров над шаром
+    arr[..., 3] = np.where(junk, 0, a)
+    crop = Image.fromarray(arr, 'RGBA')
+    im = Image.new('RGBA', (crop.width, crop.height + ORN_PULL), (0, 0, 0, 0))
+    im.alpha_composite(crop, (0, ORN_PULL))
+    d = ImageDraw.Draw(im)
+    d.line([(sx, 0), (sx, ORN_PULL + 3)], fill=(58, 40, 34, 255), width=3)
+    _IMGS['__ornament'] = im
+    return '__ornament'
+
+
+def ornament(f, cam, feet, tl):
+    """Шар висит на ветке там, где Ксюша его держала, и качается."""
+    name = ornament_img()
+    bb = bbox('p1_ksyusha_a')
+    k = 640 / (bb[3] - bb[1])
+    feet_x = (bb[0] + bb[2]) / 2
+    top_x = (ORN_BOX[0] + ORN_BOX[2]) / 2
+    top_y = ORN_BOX[1] - ORN_PULL
+    u = feet[0] + (top_x - feet_x) * k
+    v = feet[1] + (top_y - bb[3]) * k
+    swing = 9 * math.exp(-tl * 0.9) * math.sin(tl * 5.5)
+    blit(f, name, *cam.pt(u, v), cam.s * k, rot=swing, anchor=(0.5, 0.0), mode='')
+
+
+def fair_flicker_panel(img, t):
+    cam = Cam(img, 'i04_fair', 0.5, 0.5, 1.12)
+    cam.draw_bg()
+    out = 1.0 if t > 1.5 else (0.0 if t < 0.5 else float(int(t * 14) % 3 != 0) * seg(t, 0.5, 1.5) ** 0.5)
+    if out > 0:
+        cam2 = Cam(img, 'i07_fair_dark', 0.5, 0.5, 1.12)
+        layer = Image.new('RGBA', img.size, (0, 0, 0, 0))
+        Cam(layer, 'i07_fair_dark', 0.5, 0.5, 1.12).draw_bg()
+        r, g, b, a = layer.split()
+        img.alpha_composite(Image.merge('RGBA', (r, g, b, a.point(lambda v: int(v * out)))))
+        del cam2
+
+
+def gap_panel(img, t):
+    cam = Cam(img, 'i07_tower_gap', 0.6, 0.58, 1.55)
+    cam.draw_bg()
+    k = ease_io(seg(t, 0.2, 2.6))
+    gone = seg(t, 2.9, 3.4)
+    cam.put('i07_spirit_sneak', lerp(840, 955, k), lerp(745, 690, k), 230, anchor=banchor('i07_spirit_sneak', 0.55, 1.0),
+            alpha=1 - gone, rot=lerp(4, -3, k))
+
+
+def paw_panel(img, t):
+    cam = Cam(img, 'i02_tower_inside', 0.34, 0.42, 2.1)
+    cam.draw_bg(mode='')
+    tint(img, (10, 4, 20), 0.35)
+    k = ease_in(seg(t, 0.7, 1.3))
+    sh = shake(t, 1.25, 0.35, 9)
+    blit(img, 'i07_paw_gear', img.width * 0.47 + k * 150 + sh[0], img.height * 0.56 - k * 70 + sh[1],
+         img.height / src('i07_paw_gear').height * 1.15, rot=-6 * k)
+    if t > 1.25:
+        s, a = pop(t, 1.25, 1.4)
+        put_img(img, sfx_word('ЩЁЛК!', 96), img.width * 0.22, img.height * 0.3, s, rot=-10, alpha=a)
+
+
+@shot(48.0, 8.0)
+def s07_page_alarm(f, t):
+    f.alpha_composite(page_bg('alarm'))
+    panel(f, (40, 40, 1100, 480), t, 0.1, fair_flicker_panel, frm=(-1, 0))
+    panel(f, (1180, 40, 700, 1000), t, 2.0, gap_panel, frm=(1, 0))
+    panel(f, (40, 560, 1100, 480), t, 4.2, paw_panel, frm=(0, 1))
+    tint(f, (90, 0, 20), 0.06 + 0.04 * math.sin(t * 5))
+
+
+@lru_cache(maxsize=None)
+def second_hand() -> str:
+    """Секундная стрелка: красная, длиннее минутной, с противовесом; ось — в точке (0.5, 0.76)."""
+    s = 4
+    w, h = 40 * s, 520 * s
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    cx, cy = w // 2, int(h * 0.76)
+    d.polygon([(cx - 4 * s, cy), (cx + 4 * s, cy), (cx + 1.5 * s, 8 * s), (cx - 1.5 * s, 8 * s)], fill=(168, 34, 28, 255),
+              outline=(60, 12, 12, 255))
+    d.rectangle((cx - 4 * s, cy, cx + 4 * s, cy + 90 * s), fill=(168, 34, 28, 255), outline=(60, 12, 12, 255))
+    d.ellipse((cx - 14 * s, cy + 80 * s, cx + 14 * s, cy + 108 * s), fill=(168, 34, 28, 255), outline=(60, 12, 12, 255),
+              width=s)
+    d.ellipse((cx - 11 * s, cy - 11 * s, cx + 11 * s, cy + 11 * s), fill=(206, 160, 70, 255), outline=(70, 40, 12, 255),
+              width=2 * s)
+    im = im.resize((w // s, h // s), Image.Resampling.LANCZOS)
+    _IMGS['__hand'] = im
+    return '__hand'
+
+
+@shot(56.0, 4.0)
+def s08_clock(f, t):
+    cam = Cam(f, 'p2_clock', 0.506, 0.52, lerp(1.0, 1.08, seg(t, 0, 4)))
+    cam.draw_bg()
+    ticks = [0.3, 1.3, 2.3]
+    sec = 52
+    ang = sec * 6.0
+    for i, tk in enumerate(ticks):
+        if t >= tk:
+            ang = (sec + i + 1) * 6.0 - 6.0 * (1 - back(seg(t, tk, tk + 0.12), 3))
+    if t >= 3.0:                                             # рывок к 12 — и стоп
+        ang += 2.5 * math.sin(math.pi * seg(t, 3.0, 3.25))
+    # длина над осью ≈ 0.76·520 = 395 пикс. картинки → до рисок циферблата (радиус ≈ 330 пикс. фона)
+    blit(f, second_hand(), *cam.pt(778, 521), cam.s * 330 / 395, rot=ang, anchor=(0.5, 0.76))
+    for i, tk in enumerate(ticks):
+        s, a = pop(t, tk, 0.8)
+        put_img(f, sfx_word('ТИК', 110 - i * 10), W * (0.2 + 0.28 * i), H * (0.18 + 0.08 * (i % 2)), s,
+                rot=(-10, 8, -6)[i], alpha=a)
+    s, a = pop(t, 3.0, 0.9)
+    put_img(f, sfx_word('…тик', 70, fill=(210, 220, 240)), W * 0.8, H * 0.78, s, rot=5, alpha=a * 0.9)
+    fr = ease_io(seg(t, 3.25, 4.0))
+    tint(f, (120, 170, 230), 0.32 * fr)
+    f.alpha_composite(Image.blend(Image.new('RGBA', f.size, (0, 0, 0, 0)), frost_overlay(W, H), fr))
+
+
+def window_frozen_panel(img, t):
+    cam = Cam(img, 'p4_window', 0.5, 0.5, lerp(1.1, 1.18, seg(t, 0, 8)))
+    cam.draw_bg()
+    x0, y0 = cam.pt(330, 160)
+    x1, y1 = cam.pt(1200, 860)
+    win = Image.new('RGBA', (max(1, int(x1 - x0)), max(1, int(y1 - y0))), (0, 0, 0, 0))
+    snow(win, 30.0 + t * 0.0, 70, 91, frozen_at=30.0, twinkle=True)
+    img.alpha_composite(win, (int(x0), int(y0)))
+
+
+def sveta_panel(img, t):
+    cam = Cam(img, 'i09_square_tree', 0.58, 0.55, lerp(1.05, 1.12, seg(t, 0, 6)))
+    cam.draw_bg()
+    cam.put('i09_sveta_frozen', 1080, 980, 640, mode='frozen')
+    snow(img, 30.0, 40, 17, frozen_at=30.0, twinkle=True)
+
+
+def nika_panel(img, t):
+    cam = Cam(img, 'i07_fair_dark', 0.45, 0.55, 1.15)
+    cam.draw_bg()
+    cam.put('i09_nika_frozen', 640, 1024, 760, mode='frozen')
+
+
+@shot(60.0, 8.0)
+def s09_page_frozen(f, t):
+    f.alpha_composite(page_bg('cold'))
+    panel(f, (40, 40, 880, 1000), t, 0.1, window_frozen_panel, frm=(-1, 0))
+    panel(f, (960, 40, 920, 480), t, 2.0, sveta_panel, frm=(1, 0))
+    panel(f, (960, 560, 920, 480), t, 4.0, nika_panel, frm=(0, 1))
+    tint(f, (140, 190, 255), 0.12)
+    f.alpha_composite(Image.blend(Image.new('RGBA', f.size, (0, 0, 0, 0)), frost_overlay(W, H), 0.75))
+
+
+@shot(68.0, 5.0)
+def s10_face(f, t):
+    punch = 0.08 * (1 - ease_out(seg(t, 1.2, 1.6))) if t >= 1.2 else 0.0
+    sh = shake(t, 1.2, 0.35, 12)
+    cam = Cam(f, 'p3_bg', 0.5, 0.5, 1.0 + 0.04 * seg(t, 0, 5) + punch, shake=sh)
+    cam.draw_bg()
+    name = 'p3_ksyusha_smile' if t < 1.2 else 'p3_ksyusha_shock'
+    cam.put(name, 768, 1024, 975, mode='warm')
+    blit(f, ornament_img(), *cam.pt(300, 380), cam.s * 1.15, rot=14, anchor=(0.5, 0.0))
+    if t >= 1.2:
+        s, a = pop(t, 1.2, 1.3)
+        put_img(f, sfx_word('?!', 150), W * 0.73, H * 0.22, s, rot=10, alpha=a)
+    tint(f, (120, 170, 230), 0.12)
+    f.alpha_composite(Image.blend(Image.new('RGBA', f.size, (0, 0, 0, 0)), frost_overlay(W, H), 0.45))
+
+
+@shot(73.0, 7.0)
+def s11_sofa(f, t):
+    k = ease_io(seg(t, 0, 7))
+    cam = Cam(f, 'p5_under_sofa', 0.5, 0.52, lerp(1.0, 1.3, k))
+    cam.draw_bg()
+    tint(f, (6, 10, 30), 0.3)
+    show = ease_io(seg(t, 2.0, 3.0))
+    blink = 0.15 if 4.6 < t < 4.75 else 1.0
+    cam.put('p5_spitz_peek', 768, 640, 300, sy=blink, anchor=(0.5, 0.75), alpha=show)
+    for at, x in ((1.2, 0.3), (4.9, 0.7)):
+        s, a = pop(t, at, 1.4)
+        put_img(f, sfx_word('скуль…', 64, fill=(220, 225, 245)), W * x, H * 0.36, s, rot=-6, alpha=a * 0.95)
+    f.alpha_composite(vignette(W, H, 0.6 + 0.3 * seg(t, 6.3, 7)))
+    tint(f, (120, 170, 230), 0.08)
+
+
+@lru_cache(maxsize=None)
+def title_words() -> tuple[str, str]:
+    _IMGS['__t1'] = sfx_word('Операция:', 150, fill=(255, 240, 200))
+    _IMGS['__t2'] = sfx_word('Новый год', 190, fill=(246, 200, 80))
+    return '__t1', '__t2'
+
+
+@shot(80.0, 4.0)
+def s12_title(f, t):
+    yy = Image.new('RGBA', f.size, (14, 18, 40, 255))
+    f.alpha_composite(yy)
+    glow = vignette(W, H, 1.0)
+    f.alpha_composite(glow)
+    snow(f, 40.0, 120, 61, frozen_at=40.0, twinkle=True)
+    t1, t2 = title_words()
+    s1 = lerp(1.7, 1.0, back(seg(t, 0.3, 0.6), 2.4)) if t >= 0.3 else 0
+    s2 = lerp(1.7, 1.0, back(seg(t, 0.65, 0.95), 2.4)) if t >= 0.65 else 0
+    blit(f, t1, W / 2, H * 0.40, s1, rot=-3, alpha=min(1, seg(t, 0.3, 0.4) * 2))
+    blit(f, t2, W / 2, H * 0.58, s2, rot=2, alpha=min(1, seg(t, 0.65, 0.75) * 2))
+    flash(f, (255, 236, 190), 0.3 * (1 - seg(t, 0.95, 1.3)) if t > 0.95 else 0)
+    flash(f, (0, 0, 0), seg(t, 3.2, 4.0))
+
+
+# ------------------------------------------------------------------ frame
+def caption_layer(f: Image.Image, t: float):
+    for a, b, text, _ in CAPTIONS:
+        if not a <= t <= b:
+            continue
+        plate = caption_plate(text)
+        k = seg(t, a, a + 0.25)
+        out = seg(t, b - 0.25, b)
+        s = lerp(0.92, 1.0, back(k, 2)) if k < 1 else 1.0
+        blit_img = plate
+        x = 70 + plate.width / 2
+        y = H - 64 - plate.height / 2
+        put_img(f, blit_img, x, y, s, rot=-0.8, alpha=(1 - out) * min(1, k * 3))
+
+
+def render(t: float) -> Image.Image:
+    f = Image.new('RGBA', (W, H), (0, 0, 0, 255))
+    for start, dur, fn in SHOTS:
+        if start <= t < start + dur or (fn is SHOTS[-1][2] and t >= start):
+            fn(f, t - start)
+            break
+    caption_layer(f, t)
+    return f.convert('RGB')
+
+
+def _chunk(args):
+    idx, frames, path = args
+    proc = subprocess.Popen(
+        ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
+         '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', '-g', str(FPS * 2),
+         '-profile:v', 'high', '-level', '4.1', path], stdin=subprocess.PIPE)
+    for n in frames:
+        proc.stdin.write(render(n / FPS).tobytes())
+        if n % 96 == 0:
+            print(f'[intro] кадр {n}', flush=True)
+    proc.stdin.close()
+    proc.wait()
+    if proc.returncode:
+        raise RuntimeError(f'ffmpeg chunk {idx} failed')
+    return path
+
+
+# ------------------------------------------------------------------ audio
+def note_freq(midi: float) -> float: return 440.0 * 2 ** ((midi - 69) / 12)
+
+
+def music_box(buf, t0, midi, gain=0.25, tau=1.1):
+    """Нота музыкальной шкатулки: несколько затухающих гармоник с лёгкой негармоничностью."""
+    f0 = note_freq(midi)
+    n = int(SR * tau * 4)
+    i0 = int(t0 * SR)
+    if i0 >= len(buf):
+        return
+    n = min(n, len(buf) - i0)
+    tt = np.arange(n) / SR
+    env = np.minimum(1, tt / 0.003)
+    s = (np.sin(2 * np.pi * f0 * tt) * np.exp(-tt / tau)
+         + 0.35 * np.sin(2 * np.pi * f0 * 2.01 * tt) * np.exp(-tt / (tau * 0.45))
+         + 0.12 * np.sin(2 * np.pi * f0 * 4.2 * tt) * np.exp(-tt / (tau * 0.18)))
+    buf[i0:i0 + n] += gain * env * s
+
+
+def drone(buf, t0, t1, midi, gain=0.08):
+    i0, i1 = int(t0 * SR), min(len(buf), int(t1 * SR))
+    tt = np.arange(i1 - i0) / SR
+    env = np.minimum(1, tt / 1.5) * np.minimum(1, (tt[-1] - tt) / 1.0)
+    f0 = note_freq(midi)
+    s = np.sin(2 * np.pi * f0 * tt) + 0.5 * np.sin(2 * np.pi * f0 * 1.5 * tt) + 0.25 * np.sin(2 * np.pi * f0 * 2 * tt)
+    buf[i0:i1] += gain * env * s * (0.8 + 0.2 * np.sin(2 * np.pi * 0.3 * tt))
+
+
+def noise_burst(buf, t0, dur, gain, lp=0.08, rng=None):
+    rng = rng or np.random.default_rng(int(t0 * 100))
+    i0 = int(t0 * SR)
+    n = min(int(dur * SR), len(buf) - i0)
+    x = rng.standard_normal(n)
+    y = np.zeros(n)
+    acc = 0.0
+    for i in range(n):                                       # однополюсный НЧ-фильтр
+        acc += lp * (x[i] - acc)
+        y[i] = acc
+    env = np.sin(np.pi * np.arange(n) / n) ** 2
+    buf[i0:i0 + n] += gain * y * env
+
+
+def wind(buf, t0, t1, gain):
+    rng = np.random.default_rng(5)
+    i0, i1 = int(t0 * SR), min(len(buf), int(t1 * SR))
+    n = i1 - i0
+    x = rng.standard_normal(n)
+    k = np.exp(-np.arange(0, 400) / 60.0)
+    y = np.convolve(x, k / k.sum(), mode='same')
+    tt = np.arange(n) / SR
+    env = (0.6 + 0.4 * np.sin(2 * np.pi * 0.17 * tt) ** 2) * np.minimum(1, tt / 1.2) * np.minimum(1, (tt[-1] - tt) / 1.2)
+    buf[i0:i1] += gain * y / (np.abs(y).max() + 1e-9) * env
+
+
+def whimper(buf, t0, gain=0.12):
+    n = int(0.55 * SR)
+    i0 = int(t0 * SR)
+    tt = np.arange(n) / SR
+    f = 760 - 260 * tt / 0.55 + 18 * np.sin(2 * np.pi * 9 * tt)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    env = np.sin(np.pi * tt / 0.55) ** 1.5
+    buf[i0:i0 + n] += gain * env * (np.sin(ph) + 0.3 * np.sin(2 * ph))
+
+
+def bell(buf, t0, midi, gain=0.2):
+    f0 = note_freq(midi)
+    n = int(2.5 * SR)
+    i0 = int(t0 * SR)
+    n = min(n, len(buf) - i0)
+    tt = np.arange(n) / SR
+    s = sum(a * np.sin(2 * np.pi * f0 * r * tt) * np.exp(-tt / d)
+            for a, r, d in ((1, 1, 1.2), (0.6, 2.76, 0.6), (0.4, 5.4, 0.3), (0.25, 8.9, 0.15)))
+    buf[i0:i0 + n] += gain * s
+
+
+def load_audio(path: Path) -> np.ndarray:
+    out = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(path), '-f', 's16le', '-ac', '1', '-ar', str(SR), '-'],
+                         capture_output=True, check=True).stdout
+    return np.frombuffer(out, dtype=np.int16).astype(np.float32) / 32768
+
+
+def reverb(x: np.ndarray) -> np.ndarray:
+    y = x.copy()
+    for d, g in ((0.031, 0.35), (0.047, 0.3), (0.071, 0.25), (0.113, 0.2), (0.17, 0.14)):
+        k = int(d * SR)
+        y[k:] += g * x[:-k]
+    return y
+
+
+def build_audio(path: Path):
+    n = int(DUR * SR)
+    music = np.zeros(n, np.float32)
+    fx = np.zeros(n, np.float32)
+    beat = 60 / 96
+    # уютный вальс (0–48 с): 8 тактов, повтор
+    mel = [(76, 79, 84), (83, 79, 76), (77, 81, 86), (84, 83, 79), (76, 79, 84), (86, 84, 81), (79, 77, 74), (72, None, None)]
+    bass = [48, 43, 41, 43, 48, 41, 43, 48]
+    chords = [(64, 67), (62, 67), (65, 69), (62, 67), (64, 67), (65, 69), (62, 65), (64, 67)]
+    bar = 0
+    t = 0.3
+    while t < 47.6:
+        i = bar % 8
+        for j, m in enumerate(mel[i]):
+            if m is not None:
+                music_box(music, t + j * beat, m, 0.22)
+        music_box(music, t, bass[i], 0.16, tau=1.6)
+        for j in (1, 2):
+            for c in chords[i]:
+                music_box(music, t + j * beat, c, 0.05, tau=0.6)
+        t += 3 * beat
+        bar += 1
+    # тревога (48–56): низкий гул, удары сердца, редкие диссонансы
+    drone(music, 48.0, 56.0, 45, 0.07)
+    for k in range(13):
+        tb = 48.2 + k * beat
+        music_box(music, tb, 33, 0.25, tau=0.25)
+    for tb, m in ((48.6, 69), (49.9, 70), (51.2, 69), (52.5, 75), (53.8, 72), (55.1, 71)):
+        music_box(music, tb, m, 0.16, tau=0.9)
+    # 56–60: тишина, только тиканье (игровой звук)
+    tick = load_audio(TICK_SFX) if TICK_SFX.exists() else np.zeros(1)
+    for tk, g in ((56.3, 1.0), (57.3, 1.0), (58.3, 1.0), (59.0, 0.45)):
+        i0 = int(tk * SR)
+        fx[i0:i0 + len(tick)] += g * tick[:n - i0] * 0.9
+    # замерший город (60–68): стеклянные ноты
+    for tb, m in ((60.4, 88), (61.6, 83), (62.8, 79), (64.0, 81), (65.2, 76), (66.4, 84)):
+        music_box(music, tb, m, 0.14, tau=2.4)
+    # лицо Ксюши (68–73)
+    for tb, m in ((68.4, 72), (69.2, 76), (70.0, 79), (71.6, 77)):
+        music_box(music, tb, m, 0.12, tau=1.6)
+    # под диваном (73–80)
+    drone(music, 73.0, 80.0, 40, 0.04)
+    whimper(fx, 74.2)
+    whimper(fx, 77.9, 0.1)
+    # титр (80–84)
+    for j, m in enumerate((60, 64, 67, 72, 76)):
+        music_box(music, 80.3 + j * 0.09, m, 0.2, tau=2.0)
+    bell(fx, 80.65, 84, 0.12)
+    # шумы
+    wind(fx, 0.0, 9.0, 0.05)
+    wind(fx, 17.0, 22.0, 0.05)
+    bell(fx, 19.7, 93, 0.1)
+    for tb in (22.2, 24.8, 27.4, 48.1, 50.0, 52.2, 60.1, 62.0, 64.0):
+        noise_burst(fx, tb, 0.35, 0.18)
+    noise_burst(fx, 53.45, 0.12, 0.3, lp=0.3)                # щелчок шестерёнки
+    music = reverb(music)
+    # голос
+    voice = np.zeros(n, np.float32)
+    for a, b, _text, vid in CAPTIONS:
+        if vid is None:
+            continue
+        for ext in ('wav', 'mp3', 'ogg', 'm4a'):
+            p = VOICE / f'intro_{vid:02d}.{ext}'
+            if p.exists():
+                v = load_audio(p)
+                i0 = int(a * SR)
+                voice[i0:i0 + len(v)] += v[:n - i0]
+                break
+    duck = np.convolve((np.abs(voice) > 0.02).astype(np.float32), np.ones(SR // 4) / (SR // 4), mode='same')
+    music *= 1 - 0.55 * np.clip(duck * 3, 0, 1)
+    mix = music * 0.9 + fx + voice
+    # затухание в начале и в конце
+    tt = np.arange(n) / SR
+    mix *= np.minimum(1, tt / 0.6) * np.clip((DUR - tt) / 0.8, 0, 1)
+    mix /= max(1.0, np.abs(mix).max() / 0.89)
+    with wave.open(str(path), 'wb') as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((mix * 32767).astype(np.int16).tobytes())
+
+
+# ------------------------------------------------------------------ main
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--stills', help='секунды через запятую: сохранить кадры PNG и выйти')
+    ap.add_argument('--out', default=str(OUT))
+    ap.add_argument('--jobs', type=int, default=os.cpu_count() or 2)
+    args = ap.parse_args()
+    if args.stills:
+        outdir = Path(tempfile.gettempdir()) / 'intro_stills'
+        outdir.mkdir(exist_ok=True)
+        for s in args.stills.split(','):
+            p = outdir / f'still_{float(s):05.1f}.png'
+            render(float(s)).save(p)
+            print(p)
+        return
+    total = int(DUR * FPS)
+    work = Path(tempfile.mkdtemp(prefix='intro_'))
+    jobs = max(1, args.jobs)
+    step = math.ceil(total / jobs)
+    chunks = [(i, range(i * step, min(total, (i + 1) * step)), str(work / f'c{i}.mp4')) for i in range(jobs)]
+    with Pool(jobs) as pool:
+        parts = pool.map(_chunk, chunks)
+    lst = work / 'list.txt'
+    lst.write_text(''.join(f"file '{p}'\n" for p in parts))
+    video = work / 'video.mp4'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(lst), '-c', 'copy', str(video)],
+                   check=True)
+    audio = work / 'audio.wav'
+    build_audio(audio)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    # Итог: 1600×900 (сцена игры всё равно масштабируется под окно), ≈22 МБ на 84 с вместо ≈58 МБ в 1080p.
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(video), '-i', str(audio),
+                    '-vf', f'scale={OUT_W}:{OUT_H}:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27',
+                    '-tune', 'animation', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-level', '4.1', '-g', str(FPS * 2),
+                    '-c:a', 'aac', '-b:a', '128k', '-ac', '2', '-shortest', '-movflags', '+faststart', str(out)], check=True)
+    shutil.rmtree(work, ignore_errors=True)
+    print(f'[intro] готово: {out} ({out.stat().st_size / 1e6:.1f} МБ)')
+
+
+if __name__ == '__main__':
+    main()

@@ -20,6 +20,7 @@ interface Track { key: string; sound: SoundLike; from: number; to: number; t0: n
 export class AudioManager {
     private settings: Settings = { ...DEFAULT_SETTINGS };
     private paused = false;
+    private muted = false;   // идёт видеоролик со своим звуком: музыка и фон молчат
     private unlocked = false;
     private wanted: string | null = null;          // music that should be playing
     private music: Track | null = null;
@@ -70,6 +71,12 @@ export class AudioManager {
         this.update();
     }
 
+    /** Ролик со своим звуком: музыка и фоновый шум уровня приглушаются до тишины и возвращаются после. */
+    setMuted(m: boolean): void {
+        this.muted = m;
+        this.update();
+    }
+
     applySettings(s: Settings): void {
         const wasSilent = this.settings.musicVolume === 0;
         this.settings = { ...s };
@@ -97,11 +104,11 @@ export class AudioManager {
             f.sound.destroy();
             return false;
         });
-        if (this.ambient) this.ambient.setVolume(effectiveVolume(this.settings.sfxVolume, false, false) * AMBIENT_FACTOR);
+        if (this.ambient) this.ambient.setVolume(this.muted ? 0 : effectiveVolume(this.settings.sfxVolume, false, false) * AMBIENT_FACTOR);
     }
 
     private musicVolume(): number {
-        return effectiveVolume(this.settings.musicVolume, this.paused, true);
+        return this.muted ? 0 : effectiveVolume(this.settings.musicVolume, this.paused, true);
     }
 
     private canPlayMusic(): boolean {

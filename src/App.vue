@@ -23,6 +23,7 @@ import Inventory from './ui/Inventory.vue';
 import MainMenu from './ui/MainMenu.vue';
 import NameChoice from './ui/NameChoice.vue';
 import NoteCard from './ui/NoteCard.vue';
+import VideoOverlay from './ui/VideoOverlay.vue';
 import NotebookArrive from './ui/NotebookArrive.vue';
 import Notebook from './ui/Notebook.vue';
 import CityMap from './ui/CityMap.vue';
@@ -56,6 +57,7 @@ const debug = isDebug();
 const dialogBox = ref<InstanceType<typeof DialogBox> | null>(null);
 const menuKey = ref(0);
 const introActive = ref(false);
+const videoActive = ref(false);   // идёт ролик-катсцена: игровой интерфейс спрятан
 const itemDragging = ref(false);
 const sceneCursor = computed(() => uiState.screen === 'game' && !uiState.puzzleOpen ? CURSORS[uiState.cursor] : undefined);
 const stageStyle = computed(() => ({
@@ -72,6 +74,7 @@ function inspectItem (id: ItemId) {
 
 function play (level: LevelId, screen?: string | null) {
     introActive.value = false;
+    videoActive.value = false;
     closeGameOverlays();
     uiState.paused = false;
     uiState.dialogActive = false;
@@ -193,6 +196,9 @@ onMounted(async () => {
         bus.on('scene:ready', () => { uiState.cursor = 'default'; }),
         bus.on('item:dragging', ({ on }) => { itemDragging.value = on; }),
         bus.on('l01:intro', ({ active }) => { introActive.value = active; }),
+        bus.on('video:play', () => { videoActive.value = true; }),
+        bus.on('video:done', () => { videoActive.value = false; }),
+        bus.on('video:stop', () => { videoActive.value = false; }),
         bus.on('puzzle:open', ({ puzzleId }) => {
             uiState.puzzleOpen = true;
             uiState.puzzleTakesItems = PUZZLES_WITH_ITEMS.includes(puzzleId);
@@ -254,17 +260,18 @@ onUnmounted(() => {
                 <LoadingOverlay />   <!-- режим редактора ?edit=1: игровых интерфейсов нет -->
             </template>
             <template v-else-if="uiState.screen === 'game'">
-                <Hud v-show="!introActive && !uiState.ending" @pause="pause(true)" />
+                <Hud v-show="!introActive && !videoActive && !uiState.ending" @pause="pause(true)" />
                 <!-- Hidden on overlay screens that take no items. -->
-                <div v-show="!introActive && !uiState.ending && uiState.playAs !== 'spitz' && (!uiState.puzzleOpen || uiState.puzzleTakesItems)" class="layer"><Inventory @inspect="inspectItem" /></div>
+                <div v-show="!introActive && !videoActive && !uiState.ending && uiState.playAs !== 'spitz' && (!uiState.puzzleOpen || uiState.puzzleTakesItems)" class="layer"><Inventory @inspect="inspectItem" /></div>
                 <NameChoice v-if="uiState.nameOpen" />
                 <TalkMenu v-if="uiState.talkId" :key="uiState.talkId" :talk-id="uiState.talkId" />
                 <DialogBox ref="dialogBox" />
                 <Notebook v-if="uiState.notebookOpen" />
                 <CityMap v-if="uiState.mapOpen" />
                 <NoteCard />
+                <VideoOverlay />
                 <NotebookArrive />
-                <DebugPanel v-if="debug && !introActive" />
+                <DebugPanel v-if="debug && !introActive && !videoActive" />
                 <EndingCard v-if="uiState.ending === 'card'" @next="endingNext" />
                 <Credits v-if="uiState.ending === 'credits'" @done="creditsDone" />
                 <LoadingOverlay />

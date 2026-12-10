@@ -136,7 +136,10 @@ export async function startNewGame(game: Game): Promise<void> {
     if (await confirm.count()) await confirm.click();
     await p.waitForFunction(() => (window as unknown as { __levelScene?: any }).__levelScene?.ksyusha, null, { timeout: 60_000 });   // eslint-disable-line @typescript-eslint/no-explicit-any
     await p.waitForTimeout(1200);
-    await game.click(960, 540);   // skips the cutscene
+    const skipVideo = p.locator('[data-test=video-skip]');
+    if (await skipVideo.count()) await skipVideo.click();   // вступительный ролик: пропуск только кнопкой
+    const inCutscene = () => p.evaluate(() => (window as unknown as { __levelScene?: any }).__levelScene?.mapStatus?.cutscene === true);   // eslint-disable-line @typescript-eslint/no-explicit-any
+    if (await inCutscene() && !(await skipVideo.count())) await game.click(960, 540);   // катсцена на движке: любой клик
     await game.settle();
 }
 
