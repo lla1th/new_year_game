@@ -1,23 +1,7 @@
 import { GAME_HEIGHT, GAME_WIDTH } from '../data/types';
-import { getGameData } from '../data/gameData';
-import type { LevelScene } from '../scenes/LevelScene';
 import { registerAnim, registerCutscene } from '../scenes/registry';
 import { depthScaleAt } from '../systems/depthScale';
-import { canvasLabel } from '../../ui/canvasTheme';
 import { playVideo } from './video';
-
-const CAPTION_DEPTH = 950_000;
-
-/** Крупная подпись по центру: появляется, держится, исчезает; пропуск обрывает ожидание. */
-async function caption (scene: LevelScene, text: string, holdMs: number, skipped: Promise<void>): Promise<void>
-{
-    const t = scene.add.text(GAME_WIDTH / 2, GAME_HEIGHT * 0.35, text, {
-        ...canvasLabel, fontSize: '72px', stroke: '#241523', strokeThickness: 8,
-    }).setOrigin(0.5).setDepth(CAPTION_DEPTH).setAlpha(0);
-    scene.tweens.add({ targets: t, alpha: 1, duration: 400 });
-    await Promise.race([new Promise<void>(r => scene.time.delayedCall(holdMs, r)), skipped]);
-    t.destroy();
-}
 
 /**
  * Пролог: вступительный ролик «живой комикс» (`docs/cutscenes/INTRO.md`, файл `public/assets/video/intro.mp4`,
@@ -28,11 +12,12 @@ registerCutscene('prologue_clock', async (scene, skipped) => {
     scene.cameras.main.flash(300, 191, 227, 242);   // мир «замерзает» — вспышка цвета инея
 });
 
-/** Выход на улицу: замерший город, шпиц тянет к Часовне (`docs/MAIN_STORY.md` п. 5). */
-registerCutscene('prologue_street', async (scene, skipped) => {
-    const t = (k: string) => getGameData()?.texts.t(k) ?? k;
-    await caption(scene, t('home.street.cut.1'), 1600, skipped);
-    await caption(scene, t('home.street.cut.2'), 1600, skipped);
+/**
+ * Выход на улицу: ролик «Бегом к Часовне» (`docs/cutscenes/CUTSCENES.md` §1, `public/assets/video/street.mp4`,
+ * собирается `tools/cutscenes/render_street.py`): замерший город, шпиц тащит Ксюшу к Часовне.
+ */
+registerCutscene('prologue_street', async (_scene, skipped) => {
+    await playVideo('street', skipped);
 });
 
 /** Шпиц вылезает из-под дивана и становится напарником (точка spitz_spawn квартиры). */

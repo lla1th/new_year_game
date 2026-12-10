@@ -63,6 +63,10 @@
 
 **В игре.** `prologue_street` → `playVideo('street')`. Подписи `home.street.cut.1/2` больше не нужны.
 
+**Сделано 10.12.2026.** Ролик собран: `public/assets/video/street.mp4` (25 с), рендерер `tools/cutscenes/render_street.py`
+(общие функции берёт из `render_intro.py`), картинки `docs/cutscenes/street/`. Встроен: `prologue_street` → `playVideo('street')`,
+подписи `home.street.cut.*` удалены. Музыка временная, синтезированная в скрипте.
+
 ---
 
 ## 2. «Свет на ярмарке» — после починки генератора
