@@ -35,8 +35,8 @@
 |---|---|---|
 | `{KSYUSHA}` | `docs/refs/ref_ksyusha_sheet.webp`, `public/assets/img/characters/ksyusha_full_loupe.png` (лупа), `public/assets/img/characters/ksyusha_caged_sheet.png` (в клетке) | см. `PILOT_PROMPTS.md` §A.4 |
 | `{SPITZ}` | `docs/refs/ref_spitz_sheet.png`, `docs/refs/cage_boxes_t24_scale.webp` (в шапке с бубенцом) | см. `PILOT_PROMPTS.md` §A.4; **в этом ролике на шпице красный колпачок с золотым бубенцом**, как на втором эталоне |
-| `{TIK}` | `public/assets/img/characters/tik.png`, `public/assets/img/characters/tik_shelf_sheet.png`, `public/assets/img/characters/tik_panic_sheet.png` | `Tik, a living brass-copper cogwheel with twelve square teeth, a darker bronze rim ring with round rivets, and a round warm-yellow face in the center: big brown eyes, thick dark eyebrows, a small round nose, rosy cheeks, a cheeky wide smile. All teeth intact. No arms or legs: he moves by rolling, hopping on his teeth and gripping with his teeth` |
-| `{TAK}` | `public/assets/img/characters/tak.png`, `public/assets/img/characters/tak_shelf_sheet.png`, `public/assets/img/characters/tak_panic_sheet.png` | `Tak, the twin of Tik: the same brass-copper cogwheel with twelve teeth, rivets and a round warm-yellow face, but with ONE CHIPPED TOOTH at the upper right (a bite-like notch), half-closed sly eyes looking sideways, a smug smirk. No arms or legs, same as Tik` |
+| `{TIK}` | `public/assets/img/characters/tik.png`, `public/assets/img/characters/tik_shelf_sheet.png`, `public/assets/img/characters/tik_panic_sheet.png` | `Tik, a living brass-copper cogwheel with twelve square teeth, a darker bronze rim ring with round rivets, and a round warm-yellow face in the center: big brown eyes, thick dark eyebrows, a small round nose, rosy cheeks, a cheeky wide smile. All teeth intact. Thin jointed brass stick legs with small round brass shoes, and thin brass stick arms with little four-fingered brass gloves (the arms are often hidden behind the gear and appear when he gestures)` |
+| `{TAK}` | `public/assets/img/characters/tak.png`, `public/assets/img/characters/tak_shelf_sheet.png`, `public/assets/img/characters/tak_panic_sheet.png` | `Tak, the twin of Tik: the same brass-copper cogwheel with twelve teeth, rivets and a round warm-yellow face, but with ONE CHIPPED TOOTH at the upper right (a bite-like notch), half-closed sly eyes looking sideways, a smug smirk. The same thin brass stick legs with round shoes and stick arms with little gloves as Tik` |
 | `{PENDULUM}` | `public/assets/img/characters/pendulum.png`, `public/assets/img/characters/pendulum_swing_talk_sheet.png` | `the Pendulum, a long brass clock pendulum: a thin rod with a round finial on top and a round brass bob at the bottom; the bob has a face — heavy-lidded self-important eyes, a big curled brown moustache, a pompous expression` |
 
 **Отличать Тика от Така — главное.** У Така **выщерблен один зуб справа вверху** и прищур; у Тика все зубы целые и глаза
@@ -120,8 +120,8 @@ white with a faint warm-yellow tint. No background, no board, no letters, no num
 
 Эталоны: `tik.png`, `tak.png`, `prop_cage_stopper.png`.
 ```
-{TIK} and {TAK} side by side, shown fully, 3/4 view facing each other, touching their teeth like a handshake, both
-grinning proudly. {TAK} holds the small brand-new brass stopper cogwheel on its pin between two of his teeth, lifted
+{TIK} and {TAK} side by side, shown fully, 3/4 view facing each other, shaking hands with their little brass gloves, both
+grinning proudly. {TAK} holds the small brand-new brass stopper cogwheel on its pin in his other hand, lifted
 up and tilted to the light: it shines with a tiny glint, Tak is about to blow a speck of dust off it, cheeks puffed.
 ```
 
@@ -151,7 +151,7 @@ no bars, no latch (the cage is a separate layer).
 Extreme close-up of the door latch of the round brass birdcage from the outside: thick vertical brass bars, the
 closed door with a heavy brass latch and bolt in the center. The small brand-new stopper cogwheel is jammed on the
 latch on its pin, shining. {TIK} and {TAK} — each about a third of the frame tall — hang on the stopper by their
-teeth, one on each side, swinging their round bodies like dancing, mischievous triumphant grins. Behind the bars, dark
+little brass hands, one on each side, kicking their stick legs like dancing, mischievous triumphant grins. Behind the bars, dark
 and out of focus, the inside of the cage. Warm lamp light from the upper left. Same scale as the reference cage:
 the twins are big compared to the latch because it is a close-up.
 ```
@@ -186,7 +186,7 @@ slipped to one side, the bell flying up. No dust, no snow, no motion lines (adde
 | 3 Рукопожатие, пылинка | 5 |
 | 4 Клетка опускается | 1 + клетка (`prop_golden_cage_open`) + 6 |
 | 5 Ксюша у щеколды | 1 + `prop_tower_cage_back` / 7 / `prop_tower_cage_front` (прутья поверх) + Маятник |
-| 6 Стопор, «ЩЁЛК!» | 5 крупно (стопор в зубце Така идёт к щеколде), «ЩЁЛК!» — кодом |
+| 6 Стопор, «ЩЁЛК!» | 5 крупно (стопор в руке Така идёт к щеколде), «ЩЁЛК!» — кодом |
 | 7 Падение, «БДЫЩ!» | 1 + клетка `prop_tower_cage_closed` + Ксюша из `ksyusha_caged_sheet` |
 | 8 Близнецы пляшут | 8 |
 | 9 Ксюша руки в боки | 1 + клетка (задник/прутья) + 9 + близнецы из `tik.png`/`tak.png` |
