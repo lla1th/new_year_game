@@ -439,21 +439,102 @@ def s02_tower(f, t):
     f.alpha_composite(layer)
 
 
+def has_src(name: str) -> bool:
+    return (SRC / f'{name}.png').exists()
+
+
+SPIN_FRAMES = ('i03_spitz_spin_1', 'i03_spitz_spin_2', 'i03_spitz_spin_3', 'i03_spitz_spin_4')
+LEDGE_Y = 736           # пиксель фона i03_ledge: снежная дорожка карниза, где стоят лапы
+SPIN_END = 2.6          # с: шпиц бегает за хвостом; потом занос, головокружение и «ДЗЫНЬ!»
+
+
+def puffs(f, cam, items):
+    """Облачка снега из-под лап: items — [(u, v, возраст_с, сила)] в пикселях фона."""
+    layer = Image.new('RGBA', f.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    for u, v, age, power in items:
+        if not 0 <= age < 0.6:
+            continue
+        k = age / 0.6
+        x, y = cam.pt(u, v)
+        r = cam.s * (8 + 26 * k) * power
+        a = int(200 * (1 - k) ** 1.5 * power)
+        for j, (dx, dy) in enumerate(((-1.0, -0.2), (0.0, -0.5), (1.0, -0.15))):
+            rr = r * (0.8 + 0.25 * (j % 2))
+            cx, cy = x + dx * r * 0.9, y + dy * r * 0.6 - k * r * 0.5
+            d.ellipse((cx - rr, cy - rr * 0.75, cx + rr, cy + rr * 0.75), fill=(236, 242, 255, a))
+    f.alpha_composite(layer.filter(ImageFilter.GaussianBlur(cam.s * 2)))
+
+
+def contact_shadow(f, cam, u, v, width):
+    """Мягкая тень под лапами — чтобы персонаж стоял на снегу, а не висел."""
+    x, y = cam.pt(u, v)
+    rw, rh = width * cam.s / 2, width * cam.s / 9
+    layer = Image.new('RGBA', (int(rw * 2 + 40), int(rh * 2 + 40)), (0, 0, 0, 0))
+    ImageDraw.Draw(layer).ellipse((20, 20, 20 + rw * 2, 20 + rh * 2), fill=(20, 24, 60, 110))
+    f.alpha_composite(layer.filter(ImageFilter.GaussianBlur(8)), (int(x - rw - 20), int(y - rh - 20)))
+
+
+def spin_phase(t: float) -> float:
+    """Сколько кругов набегал шпиц к моменту t: круг за 0.8 с в начале, за 0.42 с к концу."""
+    a, b = 1 / 0.8, 1 / 0.42
+    return a * t + (b - a) * t * t / (2 * SPIN_END)
+
+
+def s03_spitz_run(cam, t):
+    """Бег по кругу за хвостом. Есть кадры разворота i03_spitz_spin_1..4 — берём их; нет — сжатие на развороте."""
+    th = 2 * math.pi * spin_phase(t)
+    depth = math.cos(th)                       # 1 — ближняя сторона круга (бежит вправо), −1 — дальняя (влево)
+    u = 560 + 64 * math.sin(th)
+    v = LEDGE_Y + 16 * depth
+    h = 330 * (1 + 0.07 * depth)
+    gallop = abs(math.sin(th * 2)) * 7         # два толчка за полкруга
+    if all(has_src(n) for n in SPIN_FRAMES):
+        # четверть круга → кадр: 1 — бок, бежит вправо (ближе к нам), 2 — бежит от нас, 3 — бок влево, 4 — к нам
+        name = SPIN_FRAMES[int(th / (2 * math.pi) * 4 + 0.5) % 4]
+        cam.put(name, u, v - gallop, h)
+        return
+    sx = max(0.32, abs(depth)) ** 0.6           # на краях круга шпиц «разворачивается» — сжимаем по ширине
+    cam.put('i03_spitz_chase_a', u, v - gallop, h, flip=depth < 0, sx=sx, sy=1 + 0.05 * (1 - sx),
+            rot=-6 * math.sin(th))
+
+
 @shot(17.0, 5.0)
 def s03_ledge(f, t):
-    sh = shake(t, 2.6, 0.5, 10)
+    sh = shake(t, SPIN_END + 0.1, 0.5, 10)
     cam = Cam(f, 'i03_ledge', 0.42, 0.55, 1.08 + 0.02 * t, shake=sh)
     cam.draw_bg()
     snow(f, t, 90, 5, speed=1.3)
-    if t < 2.6:
-        flip = int(t / 0.2) % 2 == 1
-        hop = abs(math.sin(t * math.pi / 0.2)) * 16
-        cam.put('i03_spitz_chase_a', 560 + math.sin(t * math.pi / 0.4) * 18, 700 - hop, 330, flip=flip)
-    else:
-        w = math.sin((t - 2.6) * 2 * math.pi * 1.4) * 11 * (1 - 0.45 * seg(t, 2.6, 5))
-        cam.put('i03_spitz_chase_b', 560, 700, 360, rot=w)
-        s, a = pop(t, 2.7, 1.6)
-        put_img(f, sfx_word('ДЗЫНЬ!', 120, fill=(255, 214, 90)), *cam.pt(780, 360), s, rot=-12, alpha=a)
+    # снежная пыль: на каждом полукруге и сильная — при заносе
+    kicks = []
+    ph = spin_phase(min(t, SPIN_END))
+    for j in range(int(ph * 2) + 1):
+        tj = j / 2
+        # время, когда пройдено tj кругов (обратная к spin_phase, численно)
+        lo, hi = 0.0, SPIN_END
+        for _ in range(24):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if spin_phase(mid) < tj else (lo, mid)
+        thj = 2 * math.pi * tj
+        kicks.append((560 + 64 * math.sin(thj), LEDGE_Y + 16 * math.cos(thj), t - lo, 0.55))
+    kicks.append((540, LEDGE_Y + 4, t - SPIN_END, 1.3))
+    kicks.append((600, LEDGE_Y + 6, t - SPIN_END - 0.05, 1.0))
+    if t < SPIN_END:
+        th = 2 * math.pi * spin_phase(t)
+        contact_shadow(f, cam, 560 + 64 * math.sin(th), LEDGE_Y + 16 * math.cos(th), 140)
+        s03_spitz_run(cam, t)
+        puffs(f, cam, kicks)
+        return
+    tl = t - SPIN_END
+    squash = 1 - ease_out(seg(tl, 0, 0.3))      # занос: приплюснутый, потом выпрямляется
+    w = math.sin(tl * 2 * math.pi * 1.4) * 11 * (1 - 0.45 * seg(t, SPIN_END, 5))
+    name = 'i03_spitz_skid' if has_src('i03_spitz_skid') and tl < 0.3 else 'i03_spitz_chase_b'
+    contact_shadow(f, cam, 560, LEDGE_Y, 150)
+    cam.put(name, 560 - 22 * (1 - squash), LEDGE_Y, 360, rot=w * (1 - squash) - 9 * squash,
+            sx=1 + 0.16 * squash, sy=1 - 0.13 * squash)
+    puffs(f, cam, kicks)
+    s, a = pop(t, SPIN_END + 0.1, 1.6)
+    put_img(f, sfx_word('ДЗЫНЬ!', 120, fill=(255, 214, 90)), *cam.pt(860, 250), s, rot=-12, alpha=a)
 
 
 def fair_panel(img, t):
@@ -566,8 +647,8 @@ def s06_apartment(f, t):
         cam.put('p1_ksyusha_a', *feet, 640, sy=1 + 0.012 * bob, mode='warm')
     else:
         sq = 1 - 0.035 * (1 - ease_out(seg(tl, 3.2, 3.5)))
+        ornament(f, cam, tl - 3.2)
         cam.put('p1_ksyusha_b', *feet, 615, sy=sq, sx=1 / sq, mode='warm')
-        ornament(f, cam, feet, tl - 3.2)
     flash(f, (255, 214, 140), 1 - seg(t, 0.8, 1.2))
 
 
@@ -581,12 +662,15 @@ def snow_window(f, cam, t, frozen_at=None):
 
 
 ORN_BOX = (64, 172, 168, 330)      # шар с ниткой в p1_ksyusha_a (1024×1536), ниже пальцев и левее рукава
-ORN_PULL = 46                        # насколько выше вырезки была точка, где Ксюша держала нитку
+ORN_HOOK = (662, 499)               # точка на ветке ёлки в p1_bg (1536×1024): правая длинная ветка, под ней — стена
+ORN_SIZE = 0.34                     # пикселей фона на пиксель вырезки: шар ≈ 31 px, как соседние игрушки
+ORN_STRING = 6                      # нитка от ветки до петли шара, пиксели вырезки
+ORN_ANCHOR = [0.5]                  # доля ширины вырезки, где нитка (уточняется при вырезке)
 
 
 @lru_cache(maxsize=None)
 def ornament_img() -> str:
-    """Шар, вырезанный из позы A без пальцев; сверху дорисована нитка (для ёлки и для шара в воздухе)."""
+    """Шар, вырезанный из позы A без пальцев и обрывков рукава; сверху — короткая нитка до ветки."""
     arr = np.array(src('p1_ksyusha_a').crop(ORN_BOX))
     a = arr[..., 3]
     cols = np.where(a[12] > 60)[0]                           # петля нитки (ниже края, где нет чужих штрихов)
@@ -596,26 +680,21 @@ def ornament_img() -> str:
     junk = (y < 46) & (np.abs(x - sx) > 12)                  # обрывки рукава/контуров над шаром
     arr[..., 3] = np.where(junk, 0, a)
     crop = Image.fromarray(arr, 'RGBA')
-    im = Image.new('RGBA', (crop.width, crop.height + ORN_PULL), (0, 0, 0, 0))
-    im.alpha_composite(crop, (0, ORN_PULL))
+    im = Image.new('RGBA', (crop.width, crop.height + ORN_STRING), (0, 0, 0, 0))
+    im.alpha_composite(crop, (0, ORN_STRING))
     d = ImageDraw.Draw(im)
-    d.line([(sx, 0), (sx, ORN_PULL + 3)], fill=(58, 40, 34, 255), width=3)
+    d.line([(sx, 0), (sx, ORN_STRING + 4)], fill=(58, 40, 34, 255), width=3)
     _IMGS['__ornament'] = im
+    ORN_ANCHOR[0] = sx / im.width                            # где нитка: якорь по x
     return '__ornament'
 
 
-def ornament(f, cam, feet, tl):
-    """Шар висит на ветке там, где Ксюша его держала, и качается."""
+def ornament(f, cam, tl):
+    """Повешенный шар висит на ветке ёлки и затухающе качается (рисовать ДО Ксюши: она стоит перед ёлкой)."""
     name = ornament_img()
-    bb = bbox('p1_ksyusha_a')
-    k = 640 / (bb[3] - bb[1])
-    feet_x = (bb[0] + bb[2]) / 2
-    top_x = (ORN_BOX[0] + ORN_BOX[2]) / 2
-    top_y = ORN_BOX[1] - ORN_PULL
-    u = feet[0] + (top_x - feet_x) * k
-    v = feet[1] + (top_y - bb[3]) * k
-    swing = 9 * math.exp(-tl * 0.9) * math.sin(tl * 5.5)
-    blit(f, name, *cam.pt(u, v), cam.s * k, rot=swing, anchor=(0.5, 0.0), mode='')
+    swing = 10 * math.exp(-tl * 1.1) * math.sin(tl * 6.0)
+    blit(f, name, *cam.pt(*ORN_HOOK), cam.s * ORN_SIZE, rot=swing, anchor=(ORN_ANCHOR[0], 0.0),
+         mode='warm')
 
 
 def fair_flicker_panel(img, t):
@@ -748,7 +827,6 @@ def s10_face(f, t):
     cam.draw_bg()
     name = 'p3_ksyusha_smile' if t < 1.2 else 'p3_ksyusha_shock'
     cam.put(name, 768, 1024, 975, mode='warm')
-    blit(f, ornament_img(), *cam.pt(300, 380), cam.s * 1.15, rot=14, anchor=(0.5, 0.0))
     if t >= 1.2:
         s, a = pop(t, 1.2, 1.3)
         put_img(f, sfx_word('?!', 150), W * 0.73, H * 0.22, s, rot=10, alpha=a)

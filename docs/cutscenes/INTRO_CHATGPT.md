@@ -183,3 +183,63 @@ frost (added in code).
 ## Итог для автора
 
 17 картинок здесь + 10 из пилота = 27. Порядок важен: 21 опирается на 17, 14 и 22 — на 11, 16 — на 15.
+
+---
+
+## Доработка 1 — шпиц на карнизе (картинки 28–32)
+
+> 10.12.2026, после сборки ролика. Одна поза `i03_spitz_chase_a.png`, отзеркаленная туда-обратно, не даёт
+> естественного бега по кругу. Нужны кадры разворота: шпиц бегает за хвостом по маленькому кругу на карнизе,
+> камера видит его то боком, то со спины, то спереди. Плюс кадр заноса перед «головокружением».
+
+**Общее для 28–32** (кроме правил части A `PILOT_PROMPTS.md`):
+- `[PANEL_CHAR]` + `{SPITZ}`; к каждой картинке приложи `docs/refs/ref_spitz_sheet.png`,
+  `docs/cutscenes/intro/i03_spitz_chase_a.png` и **уже готовые картинки этой серии** — один и тот же пёс.
+- **Один масштаб и одна линия земли**: квадрат 1024×1024, прозрачный фон, пёс по центру по горизонтали, лапы,
+  которые стоят на земле, касаются одной линии **на 90 % высоты** (≈ y 920). Высота пса от лап до макушки с
+  шапкой — **≈ 60 % кадра**, во всех пяти одинаково. Ничего не обрезано краем.
+- **Свет слева сверху** (тёплое сияние циферблата), как в `i03_spitz_chase_a.png`. Не отражай картинку зеркально:
+  кадр «влево» рисуется заново, свет и бубенчик шапки остаются как у живого пса.
+- Не рисуй снег, пыль, тень на земле, линии движения — всё это делает Claude кодом.
+
+**28. `i03_spitz_spin_1.png`** — бок, бежит вправо.
+```
+{SPITZ}. Side view, running to the RIGHT in a fast playful gallop, head turned back over his shoulder, eyes locked
+on his own curled tail, mouth open, tongue out, ears flying back, the golden bell on his cap swinging. Front paws
+reaching forward, hind paws pushing off. Full body.
+```
+
+**29. `i03_spitz_spin_2.png`** — бежит от нас.
+```
+{SPITZ}. Same dog, same scale. Seen from BEHIND at 3/4, running AWAY from the viewer and curving to the left: we see
+his fluffy back and the big curled tail closest to us, his head turned to the left looking back at the tail, one
+eye and the open mouth visible over his shoulder, the cap and bell on top. Full body.
+```
+
+**30. `i03_spitz_spin_3.png`** — бок, бежит влево.
+```
+{SPITZ}. Same dog, same scale. Side view, running to the LEFT in the same playful gallop, head turned back over his
+shoulder at his tail, tongue out. Redraw the pose (not a mirror image): light still comes from the upper left.
+Full body.
+```
+
+**31. `i03_spitz_spin_4.png`** — бежит к нам.
+```
+{SPITZ}. Same dog, same scale. Seen from the FRONT at 3/4, running TOWARD the viewer and curving to the right, the
+fluffy chest and happy face closest to us, head turned to the right looking at the tail that sticks up behind him,
+tongue out, ears flapping. Full body.
+```
+
+**32. `i03_spitz_skid.png`** — занос.
+```
+{SPITZ}. Same dog, same scale, side view facing right. Skidding to a sudden stop: front paws braced stiffly forward,
+hind legs sliding, body leaning back, fur and ears thrown forward by momentum, eyes wide starting to spin, the cap
+sliding down over one eye. Full body.
+```
+
+**Как проверить серию.** Положи 28–31 рядом: пёс одного размера, лапы на одной линии, по кругу 1 → 2 → 3 → 4
+читается как пёс, который бежит по кругу. Если какой-то кадр крупнее или выше — перерисуй его.
+
+**Автору.** Картинки — в `docs/cutscenes/intro/` под этими именами. Рендерер сам возьмёт их, когда все четыре
+кадра разворота на месте (без них работает временный бег на одной позе), затем пересобрать ролик:
+`python3 tools/cutscenes/render_intro.py`.
