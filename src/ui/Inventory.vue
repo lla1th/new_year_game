@@ -5,7 +5,7 @@ import { getGameData } from '../game/data/gameData';
 import { INVENTORY_SIZE, type ItemId } from '../game/data/types';
 import { gameState } from '../state/gameState';
 import { clientToGame } from './coords';
-import { canvasRect } from './stage';
+import { canvasRect, stageRect } from './stage';
 import { uiState } from './uiState';
 import Placeholder from './Placeholder.vue';
 import { LONG_PRESS_MS, classifyPress } from './input/press';
@@ -79,6 +79,22 @@ function onMove (e: PointerEvent) {
     const g = toGame(e);
     drag.gx = g.x;
     drag.gy = g.y;
+    if (drag.dragging) hoverAt(e);
+}
+
+/** Сцена подсвечивает предмет под иконкой (и пишет его имя): видно, куда ляжет предмет — и мышью, и пальцем. */
+let hovering = false;
+function hoverAt (e: PointerEvent) {
+    const r = canvasRect();
+    const inside = !!r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom
+        && !document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-slot]');
+    if (!inside) {
+        if (hovering) bus.emit('item:hover', null);
+        hovering = false;
+        return;
+    }
+    hovering = true;
+    bus.emit('item:hover', { x: drag.gx, y: drag.gy - (drag.touch ? TOUCH_LIFT : 0) });
 }
 
 function onUp (e: PointerEvent) {
@@ -107,6 +123,8 @@ function onCancel (e: PointerEvent) {
 }
 
 function reset () {
+    if (hovering) bus.emit('item:hover', null);
+    hovering = false;
     if (drag.dragging) bus.emit('item:dragging', { on: false });
     clearPress();
     drag.itemId = null;
@@ -127,7 +145,7 @@ onUnmounted(reset);
 </script>
 
 <template>
-    <div class="inventory" :class="{ disabled }" data-test="inventory">
+    <div class="inventory" :class="{ disabled, rails: stageRect.rails }" data-test="inventory">
         <div
             v-for="(id, i) in slots" :key="i" class="slot" :data-slot="i" :data-item="id ?? ''"
             :title="id ? data.texts.t(data.items[id].nameKey) : undefined"
@@ -140,7 +158,7 @@ onUnmounted(reset);
     </div>
     <div
         v-if="drag.dragging && drag.itemId" class="ghost"
-        :style="{ left: `${drag.gx - 60}px`, top: `${drag.gy - 60 - (drag.touch ? TOUCH_LIFT : 0)}px` }"
+        :style="{ left: `${drag.gx + stageRect.offsetX - 60}px`, top: `${drag.gy + stageRect.offsetY - 60 - (drag.touch ? TOUCH_LIFT : 0)}px` }"
     >
         <Placeholder :src="icon(drag.itemId)" :color-key="drag.itemId" :label="data.texts.t(data.items[drag.itemId].nameKey)" />
     </div>
@@ -150,6 +168,8 @@ onUnmounted(reset);
 /* The illustrated border leaves 6–94% of the width available for the slots. */
 .inventory { --slot: max(106px, var(--min-touch, 0px)); --slot-gap: 16px; position: absolute; left: 50%; bottom: var(--ui-edge); transform: translateX(-50%); width: calc(6 * var(--slot) + 5 * var(--slot-gap) + 128px); height: calc(var(--slot) + var(--ui-space-48)); display: flex; align-items: center; justify-content: center; gap: var(--slot-gap); background: url('/assets/img/ui/ui_inventory_bar.png') center / 100% 100% no-repeat; filter: drop-shadow(0 6px 9px #1a0c1a70); pointer-events: none; transition: opacity .2s; }
 .inventory.disabled { opacity: .55; }
+/* Широкий телефон: столбик в левом поле, сцена свободна (stage.ts `railsFit`); рамка — та же, повёрнутая. */
+.inventory.rails { --slot: max(106px, var(--min-touch, 0px)); --slot-gap: 12px; left: calc((var(--ox) - var(--slot) - 40px) / 2); top: auto; bottom: var(--ui-edge); transform: none; flex-direction: column; width: calc(var(--slot) + 40px); height: auto; padding: 52px 0; box-sizing: border-box; background-image: url('/assets/img/ui/ui_inventory_bar_vertical.png'); }
 .slot { position: relative; width: var(--slot); height: var(--slot); box-sizing: border-box; border: 1px solid #e6b5705c; border-radius: 10px; background: #20090f73; box-shadow: inset 0 3px 8px #1706088c; padding: 7px; touch-action: none; pointer-events: auto; }
 .slot[data-item]:not([data-item='']) { cursor: var(--cursor-grab); background: #7d354060; }
 .slot[data-item]:not([data-item='']):hover { border-color: #efc880; }

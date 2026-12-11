@@ -61,6 +61,8 @@ export interface LevelSceneData { script?: LevelScript; screen?: string }
 /** Resolves a level script by id (set by the app; avoids an import cycle with levels/index). */
 export type LevelResolver = (level: LevelId) => LevelScript | undefined;
 
+/** Половина иконки тащимого предмета (Inventory.vue `.ghost` 120×120): имя цели пишется над ней. */
+const ITEM_GHOST_HALF = 64;
 const WALK_SPEED = 300;        // px/s in 1920×1080 coordinates
 const SIDE_WALK = {
     step: 'ksyusha_t17',
@@ -778,6 +780,7 @@ export class LevelScene extends Scene
             bus.on('dialog:line', line => this.presentLine(line)),
             bus.on('clue:new', () => this.onNewClue()),
             bus.on('item:dragging', ({ on }) => { this.itemDragging = on; }),
+            bus.on('item:hover', p => this.onItemHover(p)),
         );
         this.events.once('shutdown', () => {
             // Drop everything that belongs to the stopped game: running scripts end at their next step,
@@ -1087,7 +1090,21 @@ export class LevelScene extends Scene
         this.updateHover({ x: p.worldX, y: p.worldY });
     }
 
-    private updateHover (pt: Vec2)
+    /** Предмет из инвентаря тащат над сценой: подсветка и имя цели, как при наведении мыши (и на телефоне). */
+    private onItemHover (p: Vec2 | null): void
+    {
+        if (!this.map || this.editorMode) return;
+        if (!p) {
+            this.hoverId = null;
+            this.showNameTag(null, { x: 0, y: 0 });
+            return;
+        }
+        const w = this.cameras.main.getWorldPoint(p.x, p.y);
+        this.updateHover({ x: w.x, y: w.y }, ITEM_GHOST_HALF);
+    }
+
+    /** `tagLift` — насколько поднять подпись имени (над иконкой тащимого предмета). */
+    private updateHover (pt: Vec2, tagLift = 0)
     {
         const episodeInput = this.episodeAcceptsInput;
         this.spitzHovered = !this.episode && !this.isBusy && this.spitzAt(pt);
@@ -1095,7 +1112,7 @@ export class LevelScene extends Scene
             : this.isBusy || this.spitzHovered ? null : this.hotspotAt(pt);
         const id = h?.id ?? null;
         if (id !== this.hoverId) this.hoverId = id;
-        this.showNameTag(h, pt);
+        this.showNameTag(h, { x: pt.x, y: pt.y - tagLift });
         const canWalk = (episodeInput || !this.isBusy) && this.nav.isWalkable(pt);
         const kind = this.spitzHovered ? 'talk' : h ? (this.episode ? h.cursor : this.cursorFor(h)) : canWalk ? 'walk' : 'default';
         if (kind !== this.cursorKind) {
