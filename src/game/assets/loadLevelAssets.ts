@@ -70,7 +70,10 @@ export async function loadLevelAssets(
         !failed.has(e.key) && (isPicture(e.kind) ? !scene.textures.exists(e.key) : !scene.cache.audio.exists(e.key)));
     if (wanted.length === 0) return { missing: [] };
     const base = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env.BASE_URL : '/';
-    const check = probe ?? ((url: string, kind: ProbeKind) => httpProbe(kind)(url));
+    // Сборка: картинки и JSON есть всегда (проверяет tests/assets/manifestFiles.test.ts), лишний HEAD на каждый файл
+    // только удваивает число запросов. Звук проверяется: файлов музыки пока нет, а форматов два.
+    const prod = typeof import.meta !== 'undefined' && import.meta.env?.PROD === true;
+    const check = probe ?? ((url: string, kind: ProbeKind) => (prod && kind !== 'audio' ? Promise.resolve(true) : httpProbe(kind)(url)));
     const missing: string[] = [];
     const queue: { e: AssetEntry; urls: string[] }[] = [];
     let checked = 0;

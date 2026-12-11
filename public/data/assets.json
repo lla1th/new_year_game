@@ -2,7 +2,7 @@
  "entries": [
   {
    "key": "ui_courier_window",
-   "path": "img/ui/ui_courier_window.png",
+   "path": "img/ui/ui_courier_window.webp",
    "kind": "image",
    "levels": [
     "SQUARE"
@@ -449,144 +449,8 @@
    ]
   },
   {
-   "key": "ksyusha_back_forearm",
-   "path": "img/characters/ksyusha_back_forearm.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_back_head",
-   "path": "img/characters/ksyusha_back_head.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_back_shin",
-   "path": "img/characters/ksyusha_back_shin.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_back_thigh",
-   "path": "img/characters/ksyusha_back_thigh.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_back_torso",
-   "path": "img/characters/ksyusha_back_torso.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_back_upper_arm",
-   "path": "img/characters/ksyusha_back_upper_arm.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_front_forearm",
-   "path": "img/characters/ksyusha_front_forearm.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_front_hair_back",
-   "path": "img/characters/ksyusha_front_hair_back.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_front_head",
-   "path": "img/characters/ksyusha_front_head.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_front_head_blink",
-   "path": "img/characters/ksyusha_front_head_blink.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_front_head_hihik",
-   "path": "img/characters/ksyusha_front_head_hihik.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_front_head_surprised",
-   "path": "img/characters/ksyusha_front_head_surprised.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_front_head_talk",
-   "path": "img/characters/ksyusha_front_head_talk.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_front_shin",
-   "path": "img/characters/ksyusha_front_shin.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_front_thigh",
-   "path": "img/characters/ksyusha_front_thigh.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_front_torso",
-   "path": "img/characters/ksyusha_front_torso.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_front_upper_arm",
-   "path": "img/characters/ksyusha_front_upper_arm.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
    "key": "ksyusha_t17",
-   "path": "img/characters/ksyusha_walk_side_sheet.png",
+   "path": "img/characters/ksyusha_walk_side_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "common"
@@ -606,7 +470,7 @@
   },
   {
    "key": "ksyusha_t17_inbetween",
-   "path": "img/characters/ksyusha_walk_side_inbetween_sheet.png",
+   "path": "img/characters/ksyusha_walk_side_inbetween_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "common"
@@ -616,7 +480,7 @@
   },
   {
    "key": "ksyusha_t17_transition",
-   "path": "img/characters/ksyusha_walk_side_transition_sheet.png",
+   "path": "img/characters/ksyusha_walk_side_transition_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "common"
@@ -626,7 +490,7 @@
   },
   {
    "key": "ksyusha_walk_front",
-   "path": "img/characters/ksyusha_walk_front_sheet.png",
+   "path": "img/characters/ksyusha_walk_front_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "common"
@@ -636,7 +500,7 @@
   },
   {
    "key": "ksyusha_walk_front_inbetween",
-   "path": "img/characters/ksyusha_walk_front_inbetween_sheet.png",
+   "path": "img/characters/ksyusha_walk_front_inbetween_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "common"
@@ -646,7 +510,7 @@
   },
   {
    "key": "ksyusha_walk_front_transition",
-   "path": "img/characters/ksyusha_walk_front_transition_sheet.png",
+   "path": "img/characters/ksyusha_walk_front_transition_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "common"
@@ -656,7 +520,7 @@
   },
   {
    "key": "ksyusha_walk_back",
-   "path": "img/characters/ksyusha_walk_back_sheet.png",
+   "path": "img/characters/ksyusha_walk_back_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "common"
@@ -666,7 +530,7 @@
   },
   {
    "key": "ksyusha_walk_back_inbetween",
-   "path": "img/characters/ksyusha_walk_back_inbetween_sheet.png",
+   "path": "img/characters/ksyusha_walk_back_inbetween_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "common"
@@ -676,7 +540,7 @@
   },
   {
    "key": "ksyusha_walk_back_transition",
-   "path": "img/characters/ksyusha_walk_back_transition_sheet.png",
+   "path": "img/characters/ksyusha_walk_back_transition_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "common"
@@ -728,7 +592,7 @@
   },
   {
    "key": "ksyusha_idle",
-   "path": "img/characters/ksyusha_idle_sheet.png",
+   "path": "img/characters/ksyusha_idle_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "common"
@@ -748,7 +612,7 @@
   },
   {
    "key": "ksyusha_talk",
-   "path": "img/characters/ksyusha_talk_sheet.png",
+   "path": "img/characters/ksyusha_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "common"
@@ -768,7 +632,7 @@
   },
   {
    "key": "ksyusha_use",
-   "path": "img/characters/ksyusha_use_sheet.png",
+   "path": "img/characters/ksyusha_use_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "common"
@@ -788,7 +652,7 @@
   },
   {
    "key": "ksyusha_hihik",
-   "path": "img/characters/ksyusha_hihik_sheet.png",
+   "path": "img/characters/ksyusha_hihik_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "common"
@@ -808,7 +672,7 @@
   },
   {
    "key": "ksyusha_idle_turn",
-   "path": "img/characters/ksyusha_idle_turn_sheet.png",
+   "path": "img/characters/ksyusha_idle_turn_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "common"
@@ -817,104 +681,8 @@
    "frameHeight": 384
   },
   {
-   "key": "ksyusha_side_forearm",
-   "path": "img/characters/ksyusha_side_forearm.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_side_hair_back",
-   "path": "img/characters/ksyusha_side_hair_back.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_side_head",
-   "path": "img/characters/ksyusha_side_head.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_side_head_blink",
-   "path": "img/characters/ksyusha_side_head_blink.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_side_head_hihik",
-   "path": "img/characters/ksyusha_side_head_hihik.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_side_head_surprised",
-   "path": "img/characters/ksyusha_side_head_surprised.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_side_head_talk",
-   "path": "img/characters/ksyusha_side_head_talk.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_side_scarf_tail",
-   "path": "img/characters/ksyusha_side_scarf_tail.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_side_shin",
-   "path": "img/characters/ksyusha_side_shin.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_side_thigh",
-   "path": "img/characters/ksyusha_side_thigh.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_side_torso",
-   "path": "img/characters/ksyusha_side_torso.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "ksyusha_side_upper_arm",
-   "path": "img/characters/ksyusha_side_upper_arm.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
    "key": "bg_apartment",
-   "path": "img/backgrounds/bg_apartment_t23.png",
+   "path": "img/backgrounds/bg_apartment_t23.webp",
    "kind": "image",
    "levels": [
     "HOME"
@@ -934,7 +702,7 @@
   },
   {
    "key": "bg_street_home",
-   "path": "img/backgrounds/bg_street_home_t23.png",
+   "path": "img/backgrounds/bg_street_home_t23.webp",
    "kind": "image",
    "levels": [
     "HOME"
@@ -942,7 +710,7 @@
   },
   {
    "key": "bg_chapel",
-   "path": "img/backgrounds/bg_chapel_t23.png",
+   "path": "img/backgrounds/bg_chapel_t23.webp",
    "kind": "image",
    "levels": [
     "CHAPEL"
@@ -950,7 +718,7 @@
   },
   {
    "key": "bg_square",
-   "path": "img/backgrounds/bg_square_t23.png",
+   "path": "img/backgrounds/bg_square_t23.webp",
    "kind": "image",
    "levels": [
     "SQUARE"
@@ -1006,7 +774,7 @@
   },
   {
    "key": "snail_idle",
-   "path": "img/characters/snail_flower_idle_sheet.png",
+   "path": "img/characters/snail_flower_idle_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "CHAPEL"
@@ -1026,7 +794,7 @@
   },
   {
    "key": "snail_talk",
-   "path": "img/characters/snail_flower_talk_sheet.png",
+   "path": "img/characters/snail_flower_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "CHAPEL"
@@ -1046,7 +814,7 @@
   },
   {
    "key": "snail_puff",
-   "path": "img/characters/snail_flower_puff_sheet.png",
+   "path": "img/characters/snail_flower_puff_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "CHAPEL"
@@ -1066,31 +834,7 @@
   },
   {
    "key": "snail_body",
-   "path": "img/characters/snail_body.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "snail_head",
-   "path": "img/characters/snail_head.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "snail_head_blink",
-   "path": "img/characters/snail_head_blink.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "snail_head_talk",
-   "path": "img/characters/snail_head_talk.png",
+   "path": "img/characters/snail_body.webp",
    "kind": "image",
    "levels": [
     "common"
@@ -1098,7 +842,7 @@
   },
   {
    "key": "snowman_idle",
-   "path": "img/characters/snowman_idle_sheet.png",
+   "path": "img/characters/snowman_idle_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "SQUARE"
@@ -1134,7 +878,7 @@
   },
   {
    "key": "snowman_talk",
-   "path": "img/characters/snowman_talk_sheet.png",
+   "path": "img/characters/snowman_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "SQUARE"
@@ -1154,7 +898,7 @@
   },
   {
    "key": "snowman_cork_idle",
-   "path": "img/characters/snowman_cork_idle_sheet.png",
+   "path": "img/characters/snowman_cork_idle_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "SQUARE"
@@ -1190,7 +934,7 @@
   },
   {
    "key": "snowman_cork_talk",
-   "path": "img/characters/snowman_cork_talk_sheet.png",
+   "path": "img/characters/snowman_cork_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "SQUARE"
@@ -1211,30 +955,6 @@
   {
    "key": "snowman_body",
    "path": "img/characters/snowman_body.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "snowman_head",
-   "path": "img/characters/snowman_head.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "snowman_head_blink",
-   "path": "img/characters/snowman_head_blink.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "snowman_head_talk",
-   "path": "img/characters/snowman_head_talk.png",
    "kind": "image",
    "levels": [
     "common"
@@ -1299,30 +1019,6 @@
   {
    "key": "penguin_body",
    "path": "img/characters/penguin_body.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "penguin_head",
-   "path": "img/characters/penguin_head.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "penguin_head_blink",
-   "path": "img/characters/penguin_head_blink.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "penguin_head_talk",
-   "path": "img/characters/penguin_head_talk.png",
    "kind": "image",
    "levels": [
     "common"
@@ -1395,30 +1091,6 @@
    ]
   },
   {
-   "key": "crow_head",
-   "path": "img/characters/crow_head.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "crow_head_blink",
-   "path": "img/characters/crow_head_blink.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "crow_head_talk",
-   "path": "img/characters/crow_head_talk.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
    "key": "vasilisa_frozen",
    "path": "img/characters/vasilisa_curled.png",
    "kind": "image",
@@ -1428,7 +1100,7 @@
   },
   {
    "key": "vasilisa_in_arms",
-   "path": "img/characters/vasilisa_in_arms_sheet.png",
+   "path": "img/characters/vasilisa_in_arms_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "CAVE"
@@ -1508,7 +1180,7 @@
   },
   {
    "key": "vasilisa_costume_run",
-   "path": "img/characters/vasilisa_costume_run_sheet.png",
+   "path": "img/characters/vasilisa_costume_run_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "STATION"
@@ -1528,7 +1200,7 @@
   },
   {
    "key": "sveta_idle",
-   "path": "img/characters/sveta_idle_sheet.png",
+   "path": "img/characters/sveta_idle_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "SQUARE"
@@ -1548,7 +1220,7 @@
   },
   {
    "key": "sveta_talk",
-   "path": "img/characters/sveta_talk_sheet.png",
+   "path": "img/characters/sveta_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "SQUARE"
@@ -1581,38 +1253,6 @@
   {
    "key": "sveta_body",
    "path": "img/characters/sveta_body.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "sveta_head",
-   "path": "img/characters/sveta_head.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "sveta_arm",
-   "path": "img/characters/sveta_arm.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "sveta_head_blink",
-   "path": "img/characters/sveta_head_blink.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "sveta_head_talk",
-   "path": "img/characters/sveta_head_talk.png",
    "kind": "image",
    "levels": [
     "common"
@@ -1683,24 +1323,8 @@
    ]
   },
   {
-   "key": "tik_head_talk",
-   "path": "img/characters/tik_head_talk.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
    "key": "tak",
    "path": "img/characters/tak.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "tak_head_talk",
-   "path": "img/characters/tak_head_talk.png",
    "kind": "image",
    "levels": [
     "common"
@@ -1715,16 +1339,8 @@
    ]
   },
   {
-   "key": "pendulum_head_talk",
-   "path": "img/characters/pendulum_head_talk.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
    "key": "spitz_trot",
-   "path": "img/characters/spitz_walk_side_sheet.png",
+   "path": "img/characters/spitz_walk_side_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "common"
@@ -1734,7 +1350,7 @@
   },
   {
    "key": "spitz_trot_inbetween",
-   "path": "img/characters/spitz_walk_side_inbetween_sheet.png",
+   "path": "img/characters/spitz_walk_side_inbetween_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "common"
@@ -1744,7 +1360,7 @@
   },
   {
    "key": "spitz_trot_transition",
-   "path": "img/characters/spitz_walk_side_transition_sheet.png",
+   "path": "img/characters/spitz_walk_side_transition_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "common"
@@ -1754,7 +1370,7 @@
   },
   {
    "key": "spitz_idle",
-   "path": "img/characters/spitz_idle_sheet.png",
+   "path": "img/characters/spitz_idle_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "common"
@@ -1872,70 +1488,6 @@
    }
   },
   {
-   "key": "spitz_body",
-   "path": "img/characters/spitz_body.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "spitz_leg",
-   "path": "img/characters/spitz_leg.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "spitz_tail",
-   "path": "img/characters/spitz_tail.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "spitz_head",
-   "path": "img/characters/spitz_head.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "spitz_head_blink",
-   "path": "img/characters/spitz_head_blink.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "spitz_head_bark",
-   "path": "img/characters/spitz_head_bark.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "spitz_head_happy",
-   "path": "img/characters/spitz_head_happy.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "spitz_head_panic",
-   "path": "img/characters/spitz_head_panic.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
    "key": "fg_apartment",
    "path": "img/backgrounds/fg_apartment_t23.png",
    "kind": "image",
@@ -1961,98 +1513,10 @@
   },
   {
    "key": "fg_square",
-   "path": "img/backgrounds/fg_square_t23.png",
+   "path": "img/backgrounds/fg_square_t23.webp",
    "kind": "image",
    "levels": [
     "SQUARE"
-   ]
-  },
-  {
-   "key": "anim_carousel_horse",
-   "path": "img/props/anim_carousel_horse.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "anim_chapel_gear_big",
-   "path": "img/props/anim_chapel_gear_big.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "anim_chapel_gear_small",
-   "path": "img/props/anim_chapel_gear_small.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "anim_clock_pendulum",
-   "path": "img/props/anim_clock_pendulum.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "anim_conveyor_belt",
-   "path": "img/props/anim_conveyor_belt.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "anim_flags",
-   "path": "img/props/anim_flags.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "anim_generator",
-   "path": "img/props/anim_generator.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "anim_gingerbread_cookie",
-   "path": "img/props/anim_gingerbread_cookie.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "anim_lantern",
-   "path": "img/props/anim_lantern.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "anim_loco_wheel",
-   "path": "img/props/anim_loco_wheel.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "anim_oven_fire",
-   "path": "img/props/anim_oven_fire.png",
-   "kind": "image",
-   "levels": [
-    "common"
    ]
   },
   {
@@ -2104,14 +1568,6 @@
    ]
   },
   {
-   "key": "anim_steam_puff",
-   "path": "img/props/anim_steam_puff.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
    "key": "prop_cage_bar_loose",
    "path": "img/props/prop_cage_bar_loose.png",
    "kind": "image",
@@ -2129,7 +1585,7 @@
   },
   {
    "key": "prop_fridge_open",
-   "path": "img/props/prop_fridge_open.png",
+   "path": "img/props/prop_fridge_open.webp",
    "kind": "image",
    "levels": [
     "common"
@@ -2145,7 +1601,7 @@
   },
   {
    "key": "prop_golden_cage_closed",
-   "path": "img/props/prop_golden_cage_closed.png",
+   "path": "img/props/prop_golden_cage_closed.webp",
    "kind": "image",
    "levels": [
     "common"
@@ -2153,7 +1609,7 @@
   },
   {
    "key": "prop_golden_cage_open",
-   "path": "img/props/prop_golden_cage_open.png",
+   "path": "img/props/prop_golden_cage_open.webp",
    "kind": "image",
    "levels": [
     "common"
@@ -2290,7 +1746,7 @@
   },
   {
    "key": "bg_factory_hall",
-   "path": "img/backgrounds/bg_factory_hall_t23.png",
+   "path": "img/backgrounds/bg_factory_hall_t23.webp",
    "kind": "image",
    "levels": [
     "FACTORY"
@@ -2298,7 +1754,7 @@
   },
   {
    "key": "bg_factory_storage",
-   "path": "img/backgrounds/bg_factory_storage_t23.png",
+   "path": "img/backgrounds/bg_factory_storage_t23.webp",
    "kind": "image",
    "levels": [
     "FACTORY"
@@ -2306,7 +1762,7 @@
   },
   {
    "key": "bg_fair_backyard",
-   "path": "img/backgrounds/bg_fair_backyard_wire_t23.png",
+   "path": "img/backgrounds/bg_fair_backyard_wire_t23.webp",
    "kind": "image",
    "levels": [
     "FAIR"
@@ -2338,7 +1794,7 @@
   },
   {
    "key": "prop_fair_string_lights",
-   "path": "img/props/prop_fair_string_lights.png",
+   "path": "img/props/prop_fair_string_lights.webp",
    "kind": "image",
    "levels": [
     "FAIR"
@@ -2346,7 +1802,7 @@
   },
   {
    "key": "prop_fair_string_lights_lit",
-   "path": "img/props/prop_fair_string_lights_lit.png",
+   "path": "img/props/prop_fair_string_lights_lit.webp",
    "kind": "image",
    "levels": [
     "FAIR"
@@ -2406,7 +1862,7 @@
   },
   {
    "key": "bg_station",
-   "path": "img/backgrounds/bg_station_t23.png",
+   "path": "img/backgrounds/bg_station_t23.webp",
    "kind": "image",
    "levels": [
     "STATION"
@@ -2414,7 +1870,7 @@
   },
   {
    "key": "bg_train_corridor",
-   "path": "img/backgrounds/bg_train_corridor_t23.png",
+   "path": "img/backgrounds/bg_train_corridor_t23.webp",
    "kind": "image",
    "levels": [
     "STATION"
@@ -2422,7 +1878,7 @@
   },
   {
    "key": "bg_train_dining",
-   "path": "img/backgrounds/bg_train_dining_t23.png",
+   "path": "img/backgrounds/bg_train_dining_t23.webp",
    "kind": "image",
    "levels": [
     "STATION"
@@ -2430,7 +1886,7 @@
   },
   {
    "key": "close_clue_board",
-   "path": "img/backgrounds/close_clue_board.png",
+   "path": "img/backgrounds/close_clue_board.webp",
    "kind": "image",
    "levels": [
     "STATION",
@@ -2451,25 +1907,25 @@
   },
   {
    "key": "prop_spare_gear_l",
-   "path": "img/props/prop_spare_gear_l.png",
+   "path": "img/props/prop_spare_gear_l.webp",
    "kind": "image",
    "levels": ["CHAPEL"]
   },
   {
    "key": "close_gears",
-   "path": "img/backgrounds/close_gears.png",
+   "path": "img/backgrounds/close_gears.webp",
    "kind": "image",
    "levels": ["CHAPEL"]
   },
   {
    "key": "close_bake",
-   "path": "img/backgrounds/close_bake.png",
+   "path": "img/backgrounds/close_bake.webp",
    "kind": "image",
    "levels": ["FACTORY"]
   },
   {
    "key": "close_generator",
-   "path": "img/backgrounds/close_generator.png",
+   "path": "img/backgrounds/close_generator.webp",
    "kind": "image",
    "levels": ["FAIR"]
   },
@@ -2485,7 +1941,7 @@
   },
   {
    "key": "close_sacks",
-   "path": "img/backgrounds/close_sacks.png",
+   "path": "img/backgrounds/close_sacks.webp",
    "kind": "image",
    "levels": ["FACTORY"]
   },
@@ -2643,7 +2099,7 @@
   },
   {
    "key": "nika_idle",
-   "path": "img/characters/nika_idle_sheet.png",
+   "path": "img/characters/nika_idle_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "FAIR"
@@ -2663,7 +2119,7 @@
   },
   {
    "key": "nika_talk",
-   "path": "img/characters/nika_talk_sheet.png",
+   "path": "img/characters/nika_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "FAIR"
@@ -2690,38 +2146,6 @@
    ]
   },
   {
-   "key": "nika_head",
-   "path": "img/characters/nika_head.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "nika_arm",
-   "path": "img/characters/nika_arm.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "nika_head_blink",
-   "path": "img/characters/nika_head_blink.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "nika_head_talk",
-   "path": "img/characters/nika_head_talk.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
    "key": "blesk_body",
    "path": "img/characters/blesk_body.png",
    "kind": "image",
@@ -2730,56 +2154,8 @@
    ]
   },
   {
-   "key": "blesk_head",
-   "path": "img/characters/blesk_head.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "blesk_head_blink",
-   "path": "img/characters/blesk_head_blink.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "blesk_head_talk",
-   "path": "img/characters/blesk_head_talk.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
    "key": "fair_barker_body",
    "path": "img/characters/fair_barker_body.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "fair_barker_head",
-   "path": "img/characters/fair_barker_head.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "fair_barker_head_blink",
-   "path": "img/characters/fair_barker_head_blink.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "fair_barker_head_talk",
-   "path": "img/characters/fair_barker_head_talk.png",
    "kind": "image",
    "levels": [
     "common"
@@ -2864,80 +2240,8 @@
    ]
   },
   {
-   "key": "fair_guest_1_head",
-   "path": "img/characters/fair_guest_1_head.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "fair_guest_1_head_blink",
-   "path": "img/characters/fair_guest_1_head_blink.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "fair_guest_1_head_talk",
-   "path": "img/characters/fair_guest_1_head_talk.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
    "key": "fair_guest_2_body",
    "path": "img/characters/fair_guest_2_body.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "fair_guest_2_head",
-   "path": "img/characters/fair_guest_2_head.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "fair_guest_2_head_blink",
-   "path": "img/characters/fair_guest_2_head_blink.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "fair_guest_2_head_talk",
-   "path": "img/characters/fair_guest_2_head_talk.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "snowman_head_cork",
-   "path": "img/characters/snowman_head_cork.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "snowman_head_cork_blink",
-   "path": "img/characters/snowman_head_cork_blink.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "snowman_head_cork_talk",
-   "path": "img/characters/snowman_head_cork_talk.png",
    "kind": "image",
    "levels": [
     "common"
@@ -2952,56 +2256,8 @@
    ]
   },
   {
-   "key": "konditer_head",
-   "path": "img/characters/konditer_head.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "konditer_head_blink",
-   "path": "img/characters/konditer_head_blink.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "konditer_head_confused",
-   "path": "img/characters/konditer_head_confused.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "konditer_head_talk",
-   "path": "img/characters/konditer_head_talk.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "konditer_head_touched",
-   "path": "img/characters/konditer_head_touched.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "lekha_arm",
-   "path": "img/characters/lekha_arm.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
    "key": "lekha_idle",
-   "path": "img/characters/lekha_idle_sheet.png",
+   "path": "img/characters/lekha_idle_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "FACTORY",
@@ -3023,7 +2279,7 @@
   },
   {
    "key": "lekha_talk",
-   "path": "img/characters/lekha_talk_sheet.png",
+   "path": "img/characters/lekha_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "FACTORY",
@@ -3051,80 +2307,8 @@
    ]
   },
   {
-   "key": "lekha_head",
-   "path": "img/characters/lekha_head.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "lekha_head_blink",
-   "path": "img/characters/lekha_head_blink.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "lekha_head_ready",
-   "path": "img/characters/lekha_head_ready.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "lekha_head_talk",
-   "path": "img/characters/lekha_head_talk.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
    "key": "marmeladych_body",
    "path": "img/characters/marmeladych_body.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "marmeladych_head",
-   "path": "img/characters/marmeladych_head.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "marmeladych_head_blink",
-   "path": "img/characters/marmeladych_head_blink.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "marmeladych_head_calm",
-   "path": "img/characters/marmeladych_head_calm.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "marmeladych_head_talk",
-   "path": "img/characters/marmeladych_head_talk.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "pryanya_body_happy",
-   "path": "img/characters/pryanya_body_happy.png",
    "kind": "image",
    "levels": [
     "common"
@@ -3139,96 +2323,8 @@
    ]
   },
   {
-   "key": "pryanya_head",
-   "path": "img/characters/pryanya_head.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "pryanya_head_blink",
-   "path": "img/characters/pryanya_head_blink.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "pryanya_head_happy",
-   "path": "img/characters/pryanya_head_happy.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "pryanya_head_talk",
-   "path": "img/characters/pryanya_head_talk.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
    "key": "beloper_body",
    "path": "img/characters/beloper_body.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
-   "key": "beloper_body_fanned",
-   "path": "img/characters/beloper_body_fanned.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
-   "key": "beloper_head",
-   "path": "img/characters/beloper_head.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
-   "key": "beloper_head_blink",
-   "path": "img/characters/beloper_head_blink.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
-   "key": "beloper_head_offended",
-   "path": "img/characters/beloper_head_offended.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
-   "key": "beloper_head_talk",
-   "path": "img/characters/beloper_head_talk.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
-   "key": "beloper_tail_fan",
-   "path": "img/characters/beloper_tail_fan.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
-   "key": "bryuzgin_body",
-   "path": "img/characters/bryuzgin_body.png",
    "kind": "image",
    "levels": [
     "STATION"
@@ -3243,72 +2339,8 @@
    ]
   },
   {
-   "key": "bryuzgin_head",
-   "path": "img/characters/bryuzgin_head.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
-   "key": "bryuzgin_head_blink",
-   "path": "img/characters/bryuzgin_head_blink.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
-   "key": "bryuzgin_head_talk",
-   "path": "img/characters/bryuzgin_head_talk.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
-   "key": "bryuzgin_head_touched",
-   "path": "img/characters/bryuzgin_head_touched.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
    "key": "fifa_body",
    "path": "img/characters/fifa_body.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
-   "key": "fifa_head",
-   "path": "img/characters/fifa_head.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
-   "key": "fifa_head_blink",
-   "path": "img/characters/fifa_head_blink.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
-   "key": "fifa_head_sorry",
-   "path": "img/characters/fifa_head_sorry.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
-   "key": "fifa_head_talk",
-   "path": "img/characters/fifa_head_talk.png",
    "kind": "image",
    "levels": [
     "STATION"
@@ -3323,30 +2355,6 @@
    ]
   },
   {
-   "key": "ledenchik_head",
-   "path": "img/characters/ledenchik_head.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
-   "key": "ledenchik_head_blink",
-   "path": "img/characters/ledenchik_head_blink.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
-   "key": "ledenchik_head_talk",
-   "path": "img/characters/ledenchik_head_talk.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
    "key": "plombir_body",
    "path": "img/characters/plombir_body.png",
    "kind": "image",
@@ -3355,64 +2363,8 @@
    ]
   },
   {
-   "key": "plombir_head",
-   "path": "img/characters/plombir_head.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
-   "key": "plombir_head_blink",
-   "path": "img/characters/plombir_head_blink.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
-   "key": "plombir_head_talk",
-   "path": "img/characters/plombir_head_talk.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
    "key": "samovarova_body",
    "path": "img/characters/samovarova_body.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
-   "key": "samovarova_head",
-   "path": "img/characters/samovarova_head.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
-   "key": "samovarova_head_blink",
-   "path": "img/characters/samovarova_head_blink.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
-   "key": "samovarova_head_boiling",
-   "path": "img/characters/samovarova_head_boiling.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
-   "key": "samovarova_head_talk",
-   "path": "img/characters/samovarova_head_talk.png",
    "kind": "image",
    "levels": [
     "STATION"
@@ -3435,16 +2387,8 @@
    ]
   },
   {
-   "key": "walrus_inspector_head",
-   "path": "img/characters/walrus_inspector_head.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
    "key": "bg_forest",
-   "path": "img/backgrounds/bg_forest_t23.png",
+   "path": "img/backgrounds/bg_forest_t23.webp",
    "kind": "image",
    "levels": [
     "FOREST"
@@ -3452,7 +2396,7 @@
   },
   {
    "key": "bg_cave",
-   "path": "img/backgrounds/bg_cave_t23.png",
+   "path": "img/backgrounds/bg_cave_t23.webp",
    "kind": "image",
    "levels": [
     "CAVE"
@@ -3468,7 +2412,7 @@
   },
   {
    "key": "prop_plan_board",
-   "path": "img/props/prop_plan_board.png",
+   "path": "img/props/prop_plan_board.webp",
    "kind": "image",
    "levels": [
     "CAVE"
@@ -3476,7 +2420,7 @@
   },
   {
    "key": "prop_drawing_keeper",
-   "path": "img/props/prop_drawing_keeper.png",
+   "path": "img/props/prop_drawing_keeper.webp",
    "kind": "image",
    "levels": [
     "CAVE"
@@ -3492,7 +2436,7 @@
   },
   {
    "key": "snowman_sweep_idle",
-   "path": "img/characters/snowman_sweep_sheet.png",
+   "path": "img/characters/snowman_sweep_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "SQUARE"
@@ -3512,7 +2456,7 @@
   },
   {
    "key": "snowman_sweep_talk",
-   "path": "img/characters/snowman_sweep_talk_sheet.png",
+   "path": "img/characters/snowman_sweep_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "SQUARE"
@@ -3532,7 +2476,7 @@
   },
   {
    "key": "snowman_cork_admire_idle",
-   "path": "img/characters/snowman_cork_admire_sheet.png",
+   "path": "img/characters/snowman_cork_admire_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "SQUARE"
@@ -3552,7 +2496,7 @@
   },
   {
    "key": "snowman_cork_admire_talk",
-   "path": "img/characters/snowman_cork_admire_talk_sheet.png",
+   "path": "img/characters/snowman_cork_admire_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "SQUARE"
@@ -3572,7 +2516,7 @@
   },
   {
    "key": "snowman_window_reflection_idle",
-   "path": "img/characters/snowman_window_reflection_sheet.png",
+   "path": "img/characters/snowman_window_reflection_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "SQUARE"
@@ -3592,7 +2536,7 @@
   },
   {
    "key": "penguin_sort_idle",
-   "path": "img/characters/penguin_sort_sheet.png",
+   "path": "img/characters/penguin_sort_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "SQUARE"
@@ -3612,7 +2556,7 @@
   },
   {
    "key": "penguin_sort_talk",
-   "path": "img/characters/penguin_sort_talk_sheet.png",
+   "path": "img/characters/penguin_sort_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "SQUARE"
@@ -3672,7 +2616,7 @@
   },
   {
    "key": "tik_shelf_idle",
-   "path": "img/characters/tik_shelf_sheet.png",
+   "path": "img/characters/tik_shelf_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "CHAPEL"
@@ -3692,7 +2636,7 @@
   },
   {
    "key": "tik_shelf_talk",
-   "path": "img/characters/tik_shelf_talk_sheet.png",
+   "path": "img/characters/tik_shelf_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "CHAPEL"
@@ -3712,7 +2656,7 @@
   },
   {
    "key": "tak_shelf_idle",
-   "path": "img/characters/tak_shelf_sheet.png",
+   "path": "img/characters/tak_shelf_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "CHAPEL"
@@ -3732,7 +2676,7 @@
   },
   {
    "key": "tak_shelf_talk",
-   "path": "img/characters/tak_shelf_talk_sheet.png",
+   "path": "img/characters/tak_shelf_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "CHAPEL"
@@ -3772,7 +2716,7 @@
   },
   {
    "key": "pendulum_swing_talk",
-   "path": "img/characters/pendulum_swing_talk_sheet.png",
+   "path": "img/characters/pendulum_swing_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "CHAPEL"
@@ -3944,7 +2888,7 @@
   },
   {
    "key": "marmeladych_chew_idle",
-   "path": "img/characters/marmeladych_chew_sheet.png",
+   "path": "img/characters/marmeladych_chew_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "FACTORY"
@@ -3964,7 +2908,7 @@
   },
   {
    "key": "marmeladych_chew_talk",
-   "path": "img/characters/marmeladych_chew_talk_sheet.png",
+   "path": "img/characters/marmeladych_chew_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "FACTORY"
@@ -3984,7 +2928,7 @@
   },
   {
    "key": "marmeladych_hide_idle",
-   "path": "img/characters/marmeladych_hide_sheet.png",
+   "path": "img/characters/marmeladych_hide_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "FACTORY"
@@ -4004,7 +2948,7 @@
   },
   {
    "key": "marmeladych_hide_talk",
-   "path": "img/characters/marmeladych_hide_talk_sheet.png",
+   "path": "img/characters/marmeladych_hide_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "FACTORY"
@@ -4024,7 +2968,7 @@
   },
   {
    "key": "konditer_calm_idle",
-   "path": "img/characters/konditer_calm_sheet.png",
+   "path": "img/characters/konditer_calm_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "FACTORY",
@@ -4045,7 +2989,7 @@
   },
   {
    "key": "konditer_calm_talk",
-   "path": "img/characters/konditer_calm_talk_sheet.png",
+   "path": "img/characters/konditer_calm_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "FACTORY"
@@ -4065,7 +3009,7 @@
   },
   {
    "key": "konditer_papers_idle",
-   "path": "img/characters/konditer_papers_sheet.png",
+   "path": "img/characters/konditer_papers_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "FACTORY"
@@ -4085,7 +3029,7 @@
   },
   {
    "key": "konditer_papers_talk",
-   "path": "img/characters/konditer_papers_talk_sheet.png",
+   "path": "img/characters/konditer_papers_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "FACTORY"
@@ -4105,7 +3049,7 @@
   },
   {
    "key": "konditer_papers_walk",
-   "path": "img/characters/konditer_walk_side_sheet.png",
+   "path": "img/characters/konditer_walk_side_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "FACTORY",
@@ -4126,7 +3070,7 @@
   },
   {
    "key": "pryanya_strike_idle",
-   "path": "img/characters/pryanya_strike_sheet.png",
+   "path": "img/characters/pryanya_strike_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "FACTORY"
@@ -4146,7 +3090,7 @@
   },
   {
    "key": "pryanya_strike_talk",
-   "path": "img/characters/pryanya_strike_talk_sheet.png",
+   "path": "img/characters/pryanya_strike_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "FACTORY"
@@ -4166,7 +3110,7 @@
   },
   {
    "key": "pryanya_ready_idle",
-   "path": "img/characters/pryanya_big_sleigh_poses.png",
+   "path": "img/characters/pryanya_big_sleigh_poses.webp",
    "kind": "spritesheet",
    "levels": [
     "FACTORY",
@@ -4195,7 +3139,7 @@
   },
   {
    "key": "pryanya_ready_talk",
-   "path": "img/characters/pryanya_big_sleigh_poses.png",
+   "path": "img/characters/pryanya_big_sleigh_poses.webp",
    "kind": "spritesheet",
    "levels": [
     "FACTORY",
@@ -4215,7 +3159,7 @@
   },
   {
    "key": "walrus_tickets_idle",
-   "path": "img/characters/walrus_tickets_sheet.png",
+   "path": "img/characters/walrus_tickets_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "STATION"
@@ -4243,7 +3187,7 @@
   },
   {
    "key": "walrus_tickets_talk",
-   "path": "img/characters/walrus_tickets_talk_sheet.png",
+   "path": "img/characters/walrus_tickets_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "STATION"
@@ -4271,7 +3215,7 @@
   },
   {
    "key": "bryuzgin_gifts_sit_idle",
-   "path": "img/characters/bryuzgin_gifts_sit_sheet.png",
+   "path": "img/characters/bryuzgin_gifts_sit_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "STATION"
@@ -4291,7 +3235,7 @@
   },
   {
    "key": "bryuzgin_gifts_sit_talk",
-   "path": "img/characters/bryuzgin_gifts_sit_talk_sheet.png",
+   "path": "img/characters/bryuzgin_gifts_sit_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "STATION"
@@ -4319,7 +3263,7 @@
   },
   {
    "key": "samovarova_pour_idle",
-   "path": "img/characters/samovarova_pour_sheet.png",
+   "path": "img/characters/samovarova_pour_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "STATION"
@@ -4339,7 +3283,7 @@
   },
   {
    "key": "samovarova_pour_talk",
-   "path": "img/characters/samovarova_pour_talk_sheet.png",
+   "path": "img/characters/samovarova_pour_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "STATION"
@@ -4359,7 +3303,7 @@
   },
   {
    "key": "samovarova_pour_walk",
-   "path": "img/characters/samovarova_walk_side_sheet.png",
+   "path": "img/characters/samovarova_walk_side_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "STATION"
@@ -4379,7 +3323,7 @@
   },
   {
    "key": "fifa_sit_idle",
-   "path": "img/characters/fifa_sit_sheet.png",
+   "path": "img/characters/fifa_sit_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "STATION"
@@ -4399,7 +3343,7 @@
   },
   {
    "key": "fifa_sit_talk",
-   "path": "img/characters/fifa_sit_talk_sheet.png",
+   "path": "img/characters/fifa_sit_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "STATION"
@@ -4419,7 +3363,7 @@
   },
   {
    "key": "fifa_sorry",
-   "path": "img/characters/fifa_sorry_sheet.png",
+   "path": "img/characters/fifa_sorry_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "STATION"
@@ -4447,7 +3391,7 @@
   },
   {
    "key": "beloper_tea_idle",
-   "path": "img/characters/beloper_tea_sheet.png",
+   "path": "img/characters/beloper_tea_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "STATION"
@@ -4467,7 +3411,7 @@
   },
   {
    "key": "beloper_tea_talk",
-   "path": "img/characters/beloper_tea_talk_sheet.png",
+   "path": "img/characters/beloper_tea_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "STATION"
@@ -4487,7 +3431,7 @@
   },
   {
    "key": "plombir_fan_idle",
-   "path": "img/characters/plombir_fan_sheet.png",
+   "path": "img/characters/plombir_fan_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "STATION"
@@ -4507,7 +3451,7 @@
   },
   {
    "key": "plombir_fan_talk",
-   "path": "img/characters/plombir_fan_talk_sheet.png",
+   "path": "img/characters/plombir_fan_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "STATION"
@@ -4527,7 +3471,7 @@
   },
   {
    "key": "ledenchik_sleep_idle",
-   "path": "img/characters/ledenchik_sleep_sheet.png",
+   "path": "img/characters/ledenchik_sleep_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "STATION"
@@ -4547,7 +3491,7 @@
   },
   {
    "key": "ledenchik_sleep_talk",
-   "path": "img/characters/ledenchik_sleep_talk_sheet.png",
+   "path": "img/characters/ledenchik_sleep_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "STATION"
@@ -4575,7 +3519,7 @@
   },
   {
    "key": "sveta_sit_idle",
-   "path": "img/characters/sveta_sit_sheet.png",
+   "path": "img/characters/sveta_sit_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "SQUARE"
@@ -4595,7 +3539,7 @@
   },
   {
    "key": "sveta_sit_talk",
-   "path": "img/characters/sveta_sit_talk_sheet.png",
+   "path": "img/characters/sveta_sit_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "SQUARE"
@@ -4643,7 +3587,7 @@
   },
   {
    "key": "m_shadow_walk",
-   "path": "img/characters/m_shadow_walk_sheet.png",
+   "path": "img/characters/m_shadow_walk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "SQUARE",
@@ -4663,28 +3607,8 @@
    }
   },
   {
-   "key": "spirit_small_run",
-   "path": "img/characters/spirit_small_run_sheet.png",
-   "kind": "spritesheet",
-   "levels": [
-    "common"
-   ],
-   "frameWidth": 320,
-   "frameHeight": 248,
-   "anims": {
-    "loop": {
-     "frames": {
-      "start": 0,
-      "end": 7
-     },
-     "frameRate": 14,
-     "repeat": -1
-    }
-   }
-  },
-  {
    "key": "bg_tower_mechanism",
-   "path": "img/backgrounds/bg_tower_mechanism_t23.png",
+   "path": "img/backgrounds/bg_tower_mechanism_t23.webp",
    "kind": "image",
    "levels": [
     "CHAPEL"
@@ -4724,7 +3648,7 @@
   },
   {
    "key": "bg_apartment_party",
-   "path": "img/backgrounds/bg_apartment_finale_t23.png",
+   "path": "img/backgrounds/bg_apartment_finale_t23.webp",
    "kind": "image",
    "levels": [
     "HOME"
@@ -4732,7 +3656,7 @@
   },
   {
    "key": "bg_apartment_end",
-   "path": "img/backgrounds/bg_apartment_end_t23.png",
+   "path": "img/backgrounds/bg_apartment_end_t23.webp",
    "kind": "image",
    "levels": [
     "HOME"
@@ -4740,7 +3664,7 @@
   },
   {
    "key": "bg_square_midnight",
-   "path": "img/backgrounds/bg_square_midnight_t23.png",
+   "path": "img/backgrounds/bg_square_midnight_t23.webp",
    "kind": "image",
    "levels": [
     "SQUARE"
@@ -4748,7 +3672,7 @@
   },
   {
    "key": "bg_square_gate",
-   "path": "img/backgrounds/bg_square_gate_t23.png",
+   "path": "img/backgrounds/bg_square_gate_t23.webp",
    "kind": "image",
    "levels": [
     "SQUARE"
@@ -4756,7 +3680,7 @@
   },
   {
    "key": "bg_square_sleigh",
-   "path": "img/backgrounds/bg_square_sleigh_t23.png",
+   "path": "img/backgrounds/bg_square_sleigh_t23.webp",
    "kind": "image",
    "levels": [
     "SQUARE"
@@ -4764,7 +3688,7 @@
   },
   {
    "key": "bg_square_tree",
-   "path": "img/backgrounds/bg_square_tree_t23.png",
+   "path": "img/backgrounds/bg_square_tree_t23.webp",
    "kind": "image",
    "levels": [
     "SQUARE"
@@ -4772,7 +3696,7 @@
   },
   {
    "key": "prop_stepladder",
-   "path": "img/props/prop_stepladder.png",
+   "path": "img/props/prop_stepladder.webp",
    "kind": "image",
    "levels": [
     "SQUARE"
@@ -4912,7 +3836,7 @@
   },
   {
    "key": "prop_tower_cage_back",
-   "path": "img/props/prop_tower_cage_back.png",
+   "path": "img/props/prop_tower_cage_back.webp",
    "kind": "image",
    "levels": [
     "CHAPEL"
@@ -4920,7 +3844,7 @@
   },
   {
    "key": "prop_tower_cage_front",
-   "path": "img/props/prop_tower_cage_front.png",
+   "path": "img/props/prop_tower_cage_front.webp",
    "kind": "image",
    "levels": [
     "CHAPEL"
@@ -4928,7 +3852,7 @@
   },
   {
    "key": "prop_nika_sleigh_back",
-   "path": "img/props/prop_nika_sleigh_back.png",
+   "path": "img/props/prop_nika_sleigh_back.webp",
    "kind": "image",
    "levels": [
     "SQUARE"
@@ -4944,7 +3868,7 @@
   },
   {
    "key": "prop_nika_sleigh_front",
-   "path": "img/props/prop_nika_sleigh_front.png",
+   "path": "img/props/prop_nika_sleigh_front.webp",
    "kind": "image",
    "levels": [
     "SQUARE"
@@ -4962,7 +3886,7 @@
   },
   {
    "key": "prop_nika_sleigh_wreck",
-   "path": "img/props/prop_nika_sleigh_wreck.png",
+   "path": "img/props/prop_nika_sleigh_wreck.webp",
    "kind": "image",
    "levels": [
     "SQUARE"
@@ -4978,7 +3902,7 @@
   },
   {
    "key": "ksyusha_caged_idle",
-   "path": "img/characters/ksyusha_caged_sheet.png",
+   "path": "img/characters/ksyusha_caged_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "CHAPEL"
@@ -4998,7 +3922,7 @@
   },
   {
    "key": "ksyusha_caged_talk",
-   "path": "img/characters/ksyusha_caged_talk_sheet.png",
+   "path": "img/characters/ksyusha_caged_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "CHAPEL"
@@ -5018,7 +3942,7 @@
   },
   {
    "key": "owl_sleep_idle",
-   "path": "img/characters/owl_sleep_sheet.png",
+   "path": "img/characters/owl_sleep_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "SQUARE"
@@ -5038,7 +3962,7 @@
   },
   {
    "key": "owl_sleep_talk",
-   "path": "img/characters/owl_shout_sheet.png",
+   "path": "img/characters/owl_shout_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "SQUARE"
@@ -5058,7 +3982,7 @@
   },
   {
    "key": "owl_knit_idle",
-   "path": "img/characters/owl_knit_sheet.png",
+   "path": "img/characters/owl_knit_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "SQUARE",
@@ -5079,7 +4003,7 @@
   },
   {
    "key": "owl_knit_talk",
-   "path": "img/characters/owl_knit_talk_sheet.png",
+   "path": "img/characters/owl_knit_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
     "SQUARE",
@@ -5100,7 +4024,7 @@
   },
   {
    "key": "prop_tower_cage_closed",
-   "path": "img/props/prop_tower_cage_closed.png",
+   "path": "img/props/prop_tower_cage_closed.webp",
    "kind": "image",
    "levels": [
     "CHAPEL"
