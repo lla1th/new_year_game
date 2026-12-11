@@ -7,7 +7,8 @@
 
 Перегоняются картинки (image / spritesheet / atlas) больше MIN_BYTES. PNG удаляется, путь в манифесте
 меняется на .webp; JSON атласа лежит рядом под тем же именем и не меняется. Новые PNG от художника можно
-класть как раньше — и снова запустить скрипт.
+класть как раньше — и снова запустить скрипт. Замена готовой картинки: положить новый PNG рядом с WebP под тем же
+именем (`bg_square_t23.png` рядом с `bg_square_t23.webp`) и запустить скрипт — он перегонит PNG поверх WebP.
 
 Миниатюры Дневника (`img/diary/*.webp`, ширина 640) делаются из фонов, перечисленных в DIARY.
 """
@@ -77,6 +78,16 @@ def main(dry: bool) -> None:
         if entry['kind'] != 'audio' and entry['path'] not in paths:
             paths.append(entry['path'])
     for path in paths:
+        if path.endswith('.webp'):
+            # Замена готовой картинки: новый PNG положили рядом под тем же именем — перегоняем поверх WebP.
+            png = (ASSETS / path).with_suffix('.png')
+            if png.exists():
+                print(f'{path} ← {png.name}')
+                if not dry:
+                    with Image.open(png) as im:
+                        save_webp(im, ASSETS / path)
+                    png.unlink()
+            continue
         src = ASSETS / path
         if not path.endswith('.png') or not src.exists() or src.stat().st_size < MIN_BYTES:
             continue

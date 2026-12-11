@@ -196,7 +196,7 @@ solid black at the top and sides (this dark area is part of the picture); everyt
 
 ### C.2 Советы автору
 - Где взять эталоны: `docs/refs/ref_ksyusha_sheet.webp`, `docs/refs/ref_spitz_sheet.png`,
-  `public/assets/img/backgrounds/bg_apartment_t23.png`, `docs/refs/PREVIEW_SCREENSHOT7_493907.png`,
+  `public/assets/img/backgrounds/bg_apartment_t23.webp`, `docs/refs/PREVIEW_SCREENSHOT7_493907.png`,
   `docs/refs/darkestville-castle-screenshot-file-c4eb7ea2.jpg.webp`.
 - Если персонаж «уплыл» от листа — пиши «переделай: <что не так>, сверься с листом», не исправляй сам.
 - Если после 6–8 картинок качество падает или дизайн начинает плыть — открой новый чат, снова загрузи файл и эталоны

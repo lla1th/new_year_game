@@ -36,11 +36,11 @@
 
 | Метка | Эталоны | Описание для промпта |
 |---|---|---|
-| `{KSYUSHA}` | `docs/refs/ref_ksyusha_sheet.webp`, `public/assets/img/characters/vasilisa_in_arms_sheet.png` (Ксюша держит Василису) | см. `PILOT_PROMPTS.md` §A.4. **Без варежек: руки голые** |
+| `{KSYUSHA}` | `docs/refs/ref_ksyusha_sheet.webp`, `public/assets/img/characters/vasilisa_in_arms_sheet.webp` (Ксюша держит Василису) | см. `PILOT_PROMPTS.md` §A.4. **Без варежек: руки голые** |
 | `{SPITZ}` | `docs/refs/ref_spitz_sheet.png`, `docs/refs/spitz_assembled.png` | см. `PILOT_PROMPTS.md` §A.4 |
 | `{VASILISA}` | `docs/refs/ref_vasilisa_sheet.png`, `public/assets/img/characters/vasilisa_curled.png`, `public/assets/img/characters/vasilisa_cry_smile_sheet.png` | `a slim grey-brown tabby cat with dark stripes, a pale cream chest and muzzle, big yellow-green eyes, a small notch torn out of the tip of her left ear, a slightly scruffy patch of fur on her side, a long striped tail` |
 
-**Место — то же, что в игре:** `public/assets/img/backgrounds/bg_cave_t23.png` (пещера в скале, у дальней стены старый
+**Место — то же, что в игре:** `public/assets/img/backgrounds/bg_cave_t23.webp` (пещера в скале, у дальней стены старый
 плед, слева выход в заснеженный лес), `docs/refs/cave_t23_states.webp`, `docs/refs/cave_story_props_preview.webp`.
 
 ---

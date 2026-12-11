@@ -52,7 +52,7 @@ extra or missing fingers, deformed hands, mismatched eyes.
 | `{BRYUZGIN}` | `public/assets/img/characters/bryuzgin_head.png`, `bryuzgin_body.png` | `an old grumpy gentleman with wild grey hair, huge bushy grey eyebrows, a thick droopy grey moustache, a big red nose, a brown tweed three-piece suit with elbow patches` (без пятна кетчупа — это обычное утро) |
 
 **Места** — как в игре (эталон интерьера и улиц, ракурс новый): квартира Ксюши
-`public/assets/img/backgrounds/bg_apartment_t23.png` (ночная; в комиксах 1, 3, 6, 9, 11 — **дневной или утренний**
+`public/assets/img/backgrounds/bg_apartment_t23.webp` (ночная; в комиксах 1, 3, 6, 9, 11 — **дневной или утренний**
 свет, кроме панелей, где сказано «ночь»), ярмарка `bg_fair_entrance_lit_t23.png`, улица у дома
 `bg_street_home_t23.png`, вокзал `bg_station_t23.png`, вагон `bg_train_corridor_t23.png`.
 
