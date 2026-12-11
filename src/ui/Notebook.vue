@@ -8,9 +8,11 @@ import type { ClueId } from '../game/data/types';
 import { gameState } from '../state/gameState';
 import { uiState } from './uiState';
 import DiaryPage from './DiaryPage.vue';
+import ComicAlbum from './ComicAlbum.vue';
+import { album } from '../game/achievements/album';
 
 const t = (k: string) => getGameData()!.texts.t(k);
-const tabs = ['diary', 'goals', 'clues', 'notes'] as const;
+const tabs = ['diary', 'goals', 'clues', 'notes', 'album'] as const;
 type Tab = typeof tabs[number];
 const clueArt: Partial<Record<ClueId, string>> = {
     CLUE_SVETA: `${import.meta.env.BASE_URL}assets/img/items/clue_tinsel.png`,
@@ -63,7 +65,7 @@ function close () { uiState.notebookOpen = false; }
     <div class="ui-scrim" data-test="notebook" @click.self="close">
         <section ref="book" class="book" role="dialog" tabindex="-1" :aria-label="t('notebook.title')" @keydown.left.prevent="turn(-1)" @keydown.right.prevent="turn(1)">
             <div class="tabs">
-                <button v-for="k in tabs" :key="k" :class="{ on: tab === k }" :aria-pressed="tab === k" :data-test="`nb-tab-${k}`" @click="selectTab(k)">{{ t(`notebook.tab.${k}`) }}</button>
+                <button v-for="k in tabs" :key="k" :class="{ on: tab === k, fresh: k === 'album' && album.fresh.length }" :aria-pressed="tab === k" :data-test="`nb-tab-${k}`" @click="selectTab(k)">{{ t(`notebook.tab.${k}`) }}</button>
                 <button class="close-button brass-button secondary" :aria-label="t('notebook.diary.close')" data-test="nb-close" @click="close">×</button>
             </div>
             <div v-if="tab === 'diary'" class="diary" :class="{ turning: flipping }">
@@ -103,6 +105,7 @@ function close () { uiState.notebookOpen = false; }
                         </div>
                     </template>
                 </div>
+                <ComicAlbum v-else-if="tab === 'album'" />
                 <div v-else class="notes">
                     <p v-if="sightings" data-test="shadow-count">{{ t('shadow.count') }} {{ sightings }} / {{ SHADOW_FLAGS.length }}</p>
                     <p v-if="!view.notes.length">{{ t('notebook.empty.notes') }}</p>
@@ -119,6 +122,8 @@ function close () { uiState.notebookOpen = false; }
 .tabs button:not(.close-button) { min-width: max(138px, var(--min-touch)); min-height: max(56px, var(--min-touch)); padding: 0 18px; font-size: max(29px, calc(var(--min-touch) / 4)); border-radius: 12px 12px 0 0; border: 2px solid #c79973; background: #d7b893; color: var(--ui-ink); }
 .tabs button:not(.close-button):hover { background: #edd4ae; }
 .tabs button:not(.close-button).on { background: var(--ui-paper); color: var(--ui-wine-ink); border-bottom-color: var(--ui-paper); }
+.tabs button.fresh { position: relative; }
+.tabs button.fresh::after { content: ''; position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; border-radius: 50%; background: #d8434f; border: 3px solid var(--ui-paper); }
 .tabs .close-button { margin: 0 0 var(--ui-space-12) auto; }
 .diary, .index-page { flex: 1; min-height: 0; margin: 0 var(--ui-space-20) var(--ui-space-32); border-radius: 7px; background: var(--ui-paper); box-shadow: 0 5px #b38b6c, 0 9px #dbc09a, 0 13px #8f634e; }
 .diary { display: flex; flex-direction: column; }

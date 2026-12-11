@@ -25,6 +25,9 @@ import NameChoice from './ui/NameChoice.vue';
 import NoteCard from './ui/NoteCard.vue';
 import VideoOverlay from './ui/VideoOverlay.vue';
 import NotebookArrive from './ui/NotebookArrive.vue';
+import AchievementToast from './ui/AchievementToast.vue';
+import { album, unlockEarned } from './game/achievements/album';
+import { earnedIds } from './game/achievements/achievements';
 import Notebook from './ui/Notebook.vue';
 import CityMap from './ui/CityMap.vue';
 import TalkMenu from './ui/TalkMenu.vue';
@@ -148,6 +151,10 @@ function menuAudio () {
 watch(() => uiState.screen, menuAudio);
 watch(() => gameState.inventory.length, (n, o) => { if (n > o) getAudio()?.playSfx('sfx_pickup'); });
 watch(() => gameState.parts.length, (n, o) => { if (n > o) getAudio()?.playSfx('sfx_part'); });
+// Ачивки выводятся из флагов прогресса: открываем комиксы Альбома, как только флаг поставлен.
+watch(() => earnedIds(gameState).join(), () => { if (uiState.screen === 'game') unlockEarned(gameState); });
+// Тосты — только в игре; ачивка, открытая финалом, ждёт в Альбоме главного меню.
+watch(() => uiState.screen, s => { if (s !== 'game') album.toasts = []; });
 function onUiClick (e: MouseEvent) {
     if ((e.target as HTMLElement | null)?.closest('button')) getAudio()?.playSfx('sfx_click');
 }
@@ -271,6 +278,7 @@ onUnmounted(() => {
                 <NoteCard />
                 <VideoOverlay />
                 <NotebookArrive />
+                <AchievementToast :hold="introActive || videoActive || !!uiState.ending || uiState.paused" />
                 <DebugPanel v-if="debug && !introActive && !videoActive" />
                 <EndingCard v-if="uiState.ending === 'card'" @next="endingNext" />
                 <Credits v-if="uiState.ending === 'credits'" @done="creditsDone" />

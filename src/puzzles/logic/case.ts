@@ -1,6 +1,7 @@
 import type { ExpressClueId, FlagId, NoteId } from '../../game/data/types';
 
-export type SuspectId = 'samovarova' | 'fifa' | 'peacock' | 'plombir' | 'ledenchik';
+export const SUSPECT_IDS = ['samovarova', 'fifa', 'peacock', 'plombir', 'ledenchik'] as const;
+export type SuspectId = typeof SUSPECT_IDS[number];
 
 export const flagOf = (kind: 'ASKED' | 'CONFESSED' | 'CLEARED' | 'ACCUSED', id: SuspectId): FlagId =>
     (kind === 'ACCUSED' ? `EXP_ACCUSED_${id.toUpperCase()}` : `EXP_${id.toUpperCase()}_${kind}`) as FlagId;
