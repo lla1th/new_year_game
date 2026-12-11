@@ -8,9 +8,8 @@ export default defineScreen({
   points: { spawn: [760, 992] },
   async onEnter(g) {
     if (!g.has('GAME_COMPLETED')) {
-      // ролик «Все дома» (docs/cutscenes/CUTSCENES.md §11): последний кадр — этот же фон с гостями
+      // ролик «Все дома» (docs/cutscenes/CUTSCENES.md §11); сразу после него — поздравление автора и титры
       await g.cutscene('home_party');
-      await g.dialog('finale_party');
       g.set('GAME_COMPLETED');
       g.checkpoint();
     }
