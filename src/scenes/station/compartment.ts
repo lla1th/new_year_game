@@ -3,6 +3,7 @@ import { clueActions } from './steps';
 
 
 const teaClue = clueActions('CLUE_TEA');
+const frostClue = clueActions('CLUE_SNOWFLAKE');
 
 export default defineScreen({
   id: 'compartment', district: 'STATION',
@@ -49,7 +50,8 @@ export default defineScreen({
       approach: { at: [-395, 285], face: 'ur' },
       cursor: 'talk',
       hiddenIf: 'EXPRESS_VERDICT',
-      onUse: g => g.say('ksyusha', 'express.bryuzgin.frozen'),
+      onUse: async g => { await g.say('ksyusha', 'express.bryuzgin.frozen'); await frostClue.onInspect(g); },
+      onInspect: frostClue.onInspect,
     }),
     stain: sceneObject({
       at: [1524, 555],

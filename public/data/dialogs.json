@@ -654,6 +654,14 @@
   {
    "speaker": "samovarova",
    "key": "express.lekha.briefing.5"
+  },
+  {
+   "speaker": "lekha",
+   "key": "express.lekha.briefing.theory"
+  },
+  {
+   "speaker": "lekha",
+   "key": "express.lekha.briefing.nudge"
   }
  ],
  "express_lekha_correction": [
