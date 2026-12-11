@@ -4,7 +4,7 @@ import { getGameData } from '../../game/data/gameData';
 import { UI_FONT } from '../../ui/canvasTheme';
 import { puzzleButton } from './puzzleStyle';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
-import { CASE_CLUES, CONNECTIONS, findConnection, isCaseProven, records, toggleThread, type BoardNode } from '../logic/expressBoard';
+import { CASE_CLUES, CONNECTIONS, VERDICT_LINKS, findConnection, isCaseProven, records, toggleThread, type BoardNode } from '../logic/expressBoard';
 import { flagOf, noteFor, TOPICS, type SuspectId } from '../logic/case';
 
 const t = (key: string) => getGameData()?.texts.t(key) ?? key;
@@ -467,14 +467,14 @@ export class VerdictScreen extends OverlayScreen {
         this.busy = true;
         try {
             state.setFlag(result.flag);
-            if (result.flag === 'EXPRESS_LINK_FIFA') state.addClue('CLUE_WATCH_STOPPED');
+            if (result.flag === 'EXPRESS_LINK_TIME') state.addClue('CLUE_WATCH_STOPPED');
             if (result.flag === 'EXPRESS_LINK_STAIN') state.addClue('CLUE_KETCHUP');
             progress(); checkpoint();
             this.show('board');
             const key = `express.link.${result.conclusion}`;
             this.message?.setText(t(`${key}.result`));
             this.services.sfx('sfx_chime');
-            if (TOPICS.some(item => item.record === from || item.record === to)) return;
+            if (!VERDICT_LINKS.includes(result.flag)) return;
             await say('ksyusha', `${key}.result`);
             if (result.witness) await say(result.witness, `${key}.witness`);
             await say('lekha', `${key}.lekha`);
