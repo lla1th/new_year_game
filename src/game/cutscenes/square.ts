@@ -1,11 +1,19 @@
 import type { Types } from 'phaser';
 import { characterLighting } from '../scenes/characterGrounding';
 import type { LevelScene } from '../scenes/LevelScene';
-import { registerCutscene } from '../scenes/registry';
+import { registerCutscene, registerLevelVisual } from '../scenes/registry';
 import { playVideo } from './video';
 import type { Vec2 } from '../nav/geometry';
 import { depthScaleAt } from '../systems/depthScale';
 import { gameState } from '../../state/gameState';
+
+// Обе половины r10_lamp привязаны к одному основанию, даже при загрузке после аварии.
+registerLevelVisual('SQUARE', scene => {
+    const lamp = scene.getSprite('sleigh_lamp');
+    if (!lamp?.texture.has('1')) return;
+    const bent = gameState.hasFlag('FACTORY_PRYANYA_RODE');
+    lamp.setFrame(bent ? 1 : 0).setOrigin((bent ? 97 : 171) / 420, 806 / 840);
+});
 
 async function playUntilSkipped (
     scene: LevelScene, config: Types.Tweens.TweenBuilderConfig, skipped: Promise<void>,

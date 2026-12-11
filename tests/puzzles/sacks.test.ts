@@ -80,3 +80,10 @@ test('неверная раскладка сохраняет ярлыки и с�
   expect(retried.sample).toEqual({ sack: 'sugar', observation: 'crystal' });
   expect(submit(retried).mistakes).toBe(2);
 });
+
+test('даже угаданные ярлыки требуют однозначной пробы', () => {
+  const guessed = submit(placeAll(heatSample(scoop(createSacks(), 'salt')), NORMAL));
+  expect(guessed.error).toBe('ambiguous');
+  expect(guessed.solved).toBe(false);
+  expect(submit(heatSample(scoop(guessed, 'mix'))).solved).toBe(true);
+});

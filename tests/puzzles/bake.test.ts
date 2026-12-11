@@ -34,3 +34,11 @@ test('нельзя пропустить печь или глазировку, н
     expect(delivered.phase).toBe('delivered');
     expect(sendTray(delivered, 'dispatch').batch).toBe(delivered);
 });
+
+test('второй заказ меняет и порядок, и глазировку', () => {
+    expect(sendTray(filledBatch(), 'oven', 1).feedback).toBe('wrong_order');
+    const raw = placeShape(placeShape(placeShape(createBatch(), 0, 'bell'), 1, 'star'), 2, 'tree');
+    const baked = sendTray(raw, 'oven', 1).batch;
+    expect(sendTray(toggleNozzle(toggleNozzle(baked, 0), 2), 'glazer', 1).feedback).toBe('wrong_glaze');
+    expect(sendTray(toggleNozzle(toggleNozzle(baked, 1), 2), 'glazer', 1).feedback).toBe('glazed');
+});

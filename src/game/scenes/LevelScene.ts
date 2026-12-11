@@ -196,6 +196,7 @@ export class LevelScene extends Scene
     /** Frozen state of sprites with `frozenUntil` (name → frozen), to play the thaw once when the flag appears. */
     private frozen = new Map<string, boolean>();
     private bgImage: GameObjects.Image | null = null;
+    private fairCounter: GameObjects.Image | null = null;
     private syncAtmosphere?: ReturnType<typeof buildAtmosphere>;
     private hasWalkFrames = false;
     private readonly walkDirections = new Set<MoveDir>();
@@ -508,6 +509,7 @@ export class LevelScene extends Scene
             this.snailSmokeCues.length = 0;
             this.snailHasExhaled = false;
             this.bgImage = null;
+            this.fairCounter = null;
             this.syncAtmosphere = undefined;
             this.movingHotspots.clear();
             this.walkers.clear();
@@ -617,7 +619,7 @@ export class LevelScene extends Scene
         this.applyFrost();
         this.applySpriteRules();
         this.applyBackground();
-        this.syncAtmosphere?.(gameState.hasFlag('MIDNIGHT'), gameState.hasFlag('FAIR_LIT'));
+        this.syncAtmosphere?.(gameState.hasFlag('MIDNIGHT'), gameState.hasFlag('FAIR_LIT'), gameState.hasFlag('FAIR_BULBS_IN'));
         if (this.script) getLevelVisual(this.script.levelId)?.(this);
     }
 
@@ -680,7 +682,23 @@ export class LevelScene extends Scene
         if (bg.texture.key === key || !this.textures.exists(key) || isPlaceholder(key)) return;
         const next = this.add.image(0, 0, key).setOrigin(0, 0).setDepth(-1).setDisplaySize(this.map.widthPx, GAME_HEIGHT).setAlpha(0);
         this.bgImage = next;
+        if (this.fairCounter) {
+            const previous = this.fairCounter;
+            const counter = this.addFairCounter(key, previous.depth).setAlpha(0);
+            this.tweens.add({ targets: counter, alpha: 1, duration: FADE_MS, onComplete: () => previous.destroy() });
+        }
         this.tweens.add({ targets: next, alpha: 1, duration: FADE_MS, onComplete: () => bg.destroy() });
+    }
+
+    private addFairCounter (background: string, depth: number): GameObjects.Image
+    {
+        // Тёмная стойка уже нарисована на панораме. Выносим её перед зазывалой.
+        const dark = background === 'bg_fair_entrance';
+        const counter = this.add.image(0, 0, dark ? background : 'fg_fair_entrance')
+            .setOrigin(0, 0).setDepth(depth).setDisplaySize(this.map.widthPx, GAME_HEIGHT);
+        if (dark) counter.setCrop(848, 659, 490, 105);
+        this.fairCounter = counter;
+        return counter;
     }
 
     /** Thaw: the frost fades to the normal colours in 600 ms with a burst of sparkles, then the animation resumes. */
@@ -868,6 +886,10 @@ export class LevelScene extends Scene
         const fgKey = bgKey.replace(/^bg_/, 'fg_');
         if (fgKey !== bgKey && this.textures.exists(fgKey) && !isPlaceholder(fgKey)) {
             for (const part of foregroundParts(fgKey)) {
+                if (fgKey === 'fg_fair_entrance') {
+                    this.addFairCounter(startKey, part.depth);
+                    continue;
+                }
                 const image = this.add.image(0, 0, fgKey).setOrigin(0, 0).setDepth(part.depth)
                     .setDisplaySize(this.map.widthPx, GAME_HEIGHT);
                 if (part.bounds) {
@@ -1253,13 +1275,12 @@ export class LevelScene extends Scene
                 }
                 if (gen !== this.levelGeneration) return;
                 this.setFacing(h.facing);
-                const lookWithLoupe = a.kind === 'item' && a.itemId === 'ITEM_LOUPE'
-                    && s?.onItem?.ITEM_LOUPE !== undefined && this.hasWalkFrames && this.textures.exists(LOUPE_POSE);
+                const lookWithLoupe = a.kind === 'use' && h.cursor === 'eye' && gameState.hasFlag('TOWER_LOUPE_GOT') && this.hasWalkFrames && this.textures.exists(LOUPE_POSE);
                 await (lookWithLoupe ? this.showPose('loupe', LOUPE_POSE_MS) : this.showPose('use', USE_POSE_MS));
                 if (gen !== this.levelGeneration) return;
             }
             const lvl = this.script?.levelId ?? 'HOME';
-            const steps = a.kind === 'inspect' ? inspectSteps(lvl, h.id, s)
+            const steps = a.kind === 'inspect' ? inspectSteps(lvl, h.id, s, gameState)
                 : a.kind === 'use' ? useSteps(lvl, h.id, s, gameState)
                     : itemSteps(s, a.itemId, () => this.pickWrongKey(), this.reactFor(h));
             await this.runScript(steps);

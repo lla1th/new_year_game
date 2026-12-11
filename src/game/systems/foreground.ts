@@ -18,7 +18,6 @@ const PARTS: Readonly<Record<string, readonly ForegroundPart[]>> = {
         { depth: 1054, bounds: [4042, 813, 4320, 1064] },  // ножка лавки около (4096, 1054)
     ],
     fg_fair_entrance: [{ depth: 775 }],      // бортик тира перед зазывалой
-    fg_fair_backyard: [{ depth: 1060 }],     // нижняя левая ель
     fg_factory_hall: [{ depth: 742 }],       // конвейер перед Мармеладычем
     fg_factory_storage: [{ depth: 930 }],    // бочка перед стеллажом
     fg_station: [{ depth: 910, bounds: [715, 683, 963, 925] }], // основание стойки около (805, 910)

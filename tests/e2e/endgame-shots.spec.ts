@@ -11,7 +11,7 @@ test('скриншоты оверлеев и финальных экранов',
     const dir = process.env.SHOTS_DIR;
     await fire([
         { setFlag: 'HOME_SPITZ_FREED' }, { setFlag: 'HOME_NAME_CHOSEN' }, { setFlag: 'HOME_NOTEBOOK_GOT' }, { setFlag: 'HOME_LEFT' }, { setFlag: 'CHAPEL_BRIEFED' }, { setFlag: 'TOWER_CABINET_OPEN' }, { setFlag: 'SQUARE_REACHED' },
-        { setFlag: 'SLEIGH_MOVED' }, { setFlag: 'FACTORY_DONE' }, { setFlag: 'EXPRESS_ENTERED' }, { giveItem: 'ITEM_LOUPE' },
+        { setFlag: 'SLEIGH_MOVED' }, { setFlag: 'FACTORY_DONE' }, { setFlag: 'EXPRESS_ENTERED' }, { setFlag: 'TOWER_LOUPE_GOT' },
         { giveClue: 'CLUE_HOTDOG' }, { giveClue: 'CLUE_KETCHUP' }, { giveClue: 'CLUE_TEA' }, { giveClue: 'CLUE_SNOWFLAKE' }, { giveClue: 'CLUE_SALT' },
         { giveClue: 'CLUE_CAT_HAT' }, { giveClue: 'CLUE_FUR' }, { giveClue: 'CLUE_PAWS' }, { giveClue: 'CLUE_SVETA' }, { giveClue: 'CLUE_TWO_SPIRITS' }, { giveClue: 'CLUE_CAGE' },
         { goto: { level: 'STATION', screen: 'dining' } },

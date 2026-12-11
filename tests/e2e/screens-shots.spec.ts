@@ -10,11 +10,11 @@ const SHOTS: { name: string; level: string; screen?: string; flags?: string[] }[
     { name: 'square_tree', level: 'SQUARE', screen: 'tree', flags: ['SQUARE_REACHED'] },
     { name: 'square_gate', level: 'SQUARE', screen: 'gate', flags: ['SQUARE_REACHED', 'DEDUCED'] },
     { name: 'square_sleigh', level: 'SQUARE', screen: 'sleigh', flags: ['SQUARE_REACHED'] },
-    { name: 'tower', level: 'CHAPEL', screen: 'tower', flags: ['HOME_NOTEBOOK_GOT', 'CHAPEL_BRIEFED', 'TOWER_CABINET_OPEN'] },
-    { name: 'tower_episode', level: 'CHAPEL', screen: 'tower', flags: ['HOME_SPITZ_FREED', 'HOME_NOTEBOOK_GOT', 'CHAPEL_BRIEFED', 'TOWER_CABINET_OPEN', 'CHAPEL_CAGED'] },
-    { name: 'chapel', level: 'CHAPEL', screen: 'chapel', flags: ['HOME_NOTEBOOK_GOT', 'CHAPEL_BRIEFED', 'TOWER_CABINET_OPEN'] },
+    { name: 'tower', level: 'CHAPEL', screen: 'tower', flags: ['HOME_NOTEBOOK_GOT', 'CHAPEL_BRIEFED', 'TOWER_CABINET_OPEN', 'TOWER_LOUPE_GOT'] },
+    { name: 'tower_episode', level: 'CHAPEL', screen: 'tower', flags: ['HOME_SPITZ_FREED', 'HOME_NOTEBOOK_GOT', 'CHAPEL_BRIEFED', 'TOWER_CABINET_OPEN', 'TOWER_LOUPE_GOT', 'CHAPEL_CAGED'] },
+    { name: 'chapel', level: 'CHAPEL', screen: 'chapel', flags: ['HOME_NOTEBOOK_GOT', 'CHAPEL_BRIEFED', 'TOWER_CABINET_OPEN', 'TOWER_LOUPE_GOT'] },
     { name: 'station', level: 'STATION', flags: ['SQUARE_REACHED'] },
-    { name: 'home_street', level: 'HOME', screen: 'street', flags: ['HOME_SPITZ_FREED', 'HOME_NOTEBOOK_GOT', 'TOWER_CABINET_OPEN'] },
+    { name: 'home_street', level: 'HOME', screen: 'street', flags: ['HOME_SPITZ_FREED', 'HOME_NOTEBOOK_GOT', 'TOWER_CABINET_OPEN', 'TOWER_LOUPE_GOT'] },
     { name: 'home_party', level: 'HOME', screen: 'party' },
 ];
 

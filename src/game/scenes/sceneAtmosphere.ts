@@ -19,7 +19,7 @@ function streetFigures(scene: Scene) {
     const figures = [
         ['sweeper', 20, 45, 220, 425, 728, 832, 0.65],
         ['sled', 257, 150, 198, 230, 1070, 770, 0.55],
-        ['gift', 475, 55, 275, 420, 1306, 715, 0.4],
+        ['gift', 475, 55, 275, 420, 1306, 728, 0.4],
     ] as const;
     for (const [id, left, top, w, h, x, y, scale] of figures) {
         if (!texture.has(id)) texture.add(id, 0, left, top, w, h);
@@ -27,8 +27,40 @@ function streetFigures(scene: Scene) {
         group.add(shadow.setPosition(x, y - 6).setVisible(true).setAlpha(0.72));
         group.add(scene.add.image(x, y, texture, id).setOrigin(0.5, 1).setScale(scale).setTint(FROST_TINT));
     }
-    group.add(scene.add.image(1070, 246, 'street_crow').setScale(0.64).setTint(FROST_TINT));
+    group.add(scene.add.image(1220, 201, 'street_crow').setScale(0.64).setTint(FROST_TINT));
     return group;
+}
+
+// Кружка из первого кадра анимации. В застывшей позе Ники есть только термос и струя.
+function frozenCup(scene: Scene, map: LevelMap) {
+    const nika = map.sprites.find(s => s.name === 'nika');
+    if (!nika || !scene.textures.exists('nika_pour_idle')) return;
+    const texture = scene.textures.get('nika_pour_idle');
+    if (!texture.has('0')) return;
+    const frame = texture.get('0');
+    if (!texture.has('cup')) texture.add('cup', 0, frame.cutX + 151, frame.cutY + 179, 48, 39);
+    const scale = nika.scale ?? 1;
+    return scene.add.image(nika.pos.x + 127 * scale, nika.pos.y - 128 * scale, texture, 'cup')
+        .setScale(scale).setDepth(nika.depthY + 1).setTint(FROST_TINT);
+}
+
+// Гнёзда и лампа на панораме f05. Центры соответствуют GEN5 и SHED_LAMP в render_fair.py.
+function generatorLights(scene: Scene) {
+    const glass = scene.add.graphics().setDepth(1);
+    const light = scene.add.container(0, 0).setDepth(2);
+    const halo = (x: number, y: number, color: number, size: number) => {
+        light.add(createContactShadow(scene, color, size, size).setPosition(x, y)
+            .setBlendMode('ADD').setAlpha(0.78).setVisible(true));
+    };
+    for (const [x, color] of [[503, 0xff5a46], [577, 0xffc450], [646, 0x6ebeff]]) {
+        glass.fillStyle(color, 0.62).fillCircle(x, 628, 23);
+        glass.fillStyle(0xffffff, 0.74).fillCircle(x - 8, 619, 5);
+        halo(x, 628, color, 156);
+        halo(x, 628, 0xfff6cb, 54);
+    }
+    halo(107, 464, 0xffb551, 490);
+    halo(107, 464, 0xfff5cc, 90);
+    return { glass, light };
 }
 
 export function buildAtmosphere(scene: Scene, map: LevelMap) {
@@ -37,6 +69,8 @@ export function buildAtmosphere(scene: Scene, map: LevelMap) {
             .setDepth(0).setBlendMode('ADD').setAlpha(0.22).setVisible(true);
     }
     if (map.footsteps !== 'snow') return;
+    const cup = map.background === 'bg_fair_entrance' ? frozenCup(scene, map) : undefined;
+    const generator = map.background === 'bg_fair_backyard' ? generatorLights(scene) : undefined;
     const street = map.background === 'bg_street_home' && scene.textures.exists('street_statues')
         && scene.textures.exists('street_crow') ? streetFigures(scene) : undefined;
     // Снег остановлен вместе с часами. Один слой на всю карту, без обновления на каждом кадре.
@@ -55,7 +89,10 @@ export function buildAtmosphere(scene: Scene, map: LevelMap) {
             }
         }
     }
-    return (midnight: boolean, fairLit: boolean) => {
+    return (midnight: boolean, fairLit: boolean, bulbsIn: boolean) => {
+        generator?.glass.setVisible(bulbsIn || fairLit);
+        generator?.light.setVisible(fairLit);
+        cup?.setVisible(!fairLit);
         street?.setVisible(!midnight);
         snow.setVisible(!midnight && !(fairLit && map.background.startsWith('bg_fair_')));
     };

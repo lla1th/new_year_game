@@ -100,7 +100,7 @@ const spec: MapSpec = {
     // Шкафчик (открыт)
     { name: 'cabinet_open', texture: 'prop_tower_cabinet_open', pos: { x: 1825, y: 785 }, depthY: 820, scale: 0.97, showIf: 'TOWER_CABINET_OPEN' },
     // Лупа в шкафчике
-    { name: 'cabinet_loupe', texture: 'ITEM_LOUPE', pos: { x: 1754, y: 633 }, depthY: 821, scale: 0.49, showIf: 'TOWER_CABINET_OPEN', hideIfItem: 'ITEM_LOUPE' },
+    { name: 'cabinet_loupe', texture: 'prop_cabinet_loupe', pos: { x: 1754, y: 633 }, depthY: 821, scale: 0.49, showIf: 'TOWER_CABINET_OPEN', hideIf: 'TOWER_LOUPE_GOT' },
     // Улика: шерсть в щели
     { name: 'gap_fur', texture: 'clue_fur', pos: { x: 798, y: 780 }, scale: 0.19, showIf: 'TOWER_GAP_SEEN' },
     // У открытой версии полотно шире из-за дверцы. Купол и основание совмещены с закрытыми слоями.

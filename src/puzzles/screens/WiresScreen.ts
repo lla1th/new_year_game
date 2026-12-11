@@ -2,7 +2,7 @@ import type { GameObjects, Input } from 'phaser';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
 import { getGameData } from '../../game/data/gameData';
 import { UI_GOLD } from '../../ui/canvasTheme';
-import { WIRES_LEVEL, createWires, drawPath, emptyCells, isSolved, type Cell, type WireColor, type WiresState } from '../logic/wires';
+import { RETURN_CIRCUIT, WIRES_LEVEL, createWires, drawPath, emptyCells, isSolved, type Cell, type WireColor, type WiresState } from '../logic/wires';
 import { puzzleButton, puzzleLabel } from './puzzleStyle';
 import { CELL, MARKS, drawCable, drawMount, drawPanel, drawTerminal } from './wirePanel';
 
@@ -35,7 +35,7 @@ export class WiresScreen extends OverlayScreen {
     private terminals = new Map<WireColor, { bulb: GameObjects.Graphics; socket: GameObjects.Graphics; light: GameObjects.Graphics }>();
     private drag: { pointerId: number; pair: Pair; cells: Cell[]; position: Point; tip: Point } | null = null;
 
-    isSolved(): boolean { return isSolved(this.state); }
+    isSolved(): boolean { return this.state.level === RETURN_CIRCUIT && isSolved(this.state); }
 
     create(container: GameObjects.Container): void {
         this.container = container;
@@ -43,12 +43,12 @@ export class WiresScreen extends OverlayScreen {
         const { scene } = this;
         const texts = getGameData()?.texts;
         const panel = scene.add.graphics();
-        drawPanel(panel, WIRES_LEVEL.size);
-        for (const cell of WIRES_LEVEL.blocked ?? []) drawMount(panel, center(cell));
+        drawPanel(panel, this.state.level.size);
+        for (const cell of this.state.level.blocked ?? []) drawMount(panel, center(cell));
         this.flash = scene.add.graphics();
         this.cable = scene.add.graphics();
         container.add([panel, this.flash, this.cable]);
-        container.add(puzzleLabel(scene, 0, -343, texts?.t('fair.gen.title') ?? '', 40, { color: UI_GOLD, fontStyle: 'bold' }));
+        container.add(puzzleLabel(scene, 0, -343, this.state.level === WIRES_LEVEL ? '1 / 2   ·   Питание гирлянды' : '2 / 2   ·   Обратная цепь', 40, { color: UI_GOLD, fontStyle: 'bold' }));
 
         this.caption = puzzleLabel(scene, -433, -57, '', 24, { wordWrap: { width: 213 }, lineSpacing: 4 });
         container.add(this.caption);
@@ -58,7 +58,7 @@ export class WiresScreen extends OverlayScreen {
         lamps.lineStyle(2, 0x9d7156).strokeRoundedRect(350, -238, 166, 335, 18);
         lamps.lineStyle(1, 0x554841).strokeRoundedRect(357, -231, 152, 321, 14);
         container.add(lamps);
-        WIRES_LEVEL.pairs.forEach((pair, index) => {
+        this.state.level.pairs.forEach((pair, index) => {
             const { a, b, color } = pair;
             const bulb = scene.add.graphics(center(a));
             const socket = scene.add.graphics(center(b));
@@ -72,7 +72,7 @@ export class WiresScreen extends OverlayScreen {
         this.reset = puzzleButton(container, 431, 236, 187, 56, `↺ ${texts?.t('ui.reset') ?? 'Сброс'}`, 25, 'wires-reset', () => {
             if (this.isSolved()) return;
             this.drag = null;
-            this.state = createWires(WIRES_LEVEL);
+            this.state = createWires(this.state.level);
             this.flash.clear();
             this.showRule();
             this.redraw();
@@ -94,7 +94,7 @@ export class WiresScreen extends OverlayScreen {
     }
 
     private allConnected(): boolean {
-        return WIRES_LEVEL.pairs.every(pair => joinsPair(this.state.paths[pair.color] ?? [], pair));
+        return this.state.level.pairs.every(pair => joinsPair(this.state.paths[pair.color] ?? [], pair));
     }
 
     private local(p: Input.Pointer): Point {
@@ -106,7 +106,7 @@ export class WiresScreen extends OverlayScreen {
         const position = this.local(p);
         const cell = cellAt(position);
         if (!cell) return;
-        const pair = WIRES_LEVEL.pairs.find(({ a, b }) => same(a, cell) || same(b, cell));
+        const pair = this.state.level.pairs.find(({ a, b }) => same(a, cell) || same(b, cell));
         if (!pair) return;
         this.flash.clear();
         this.showRule();
@@ -152,7 +152,14 @@ export class WiresScreen extends OverlayScreen {
         this.state = drawPath(this.state, drag.pair.color, drag.cells);
         this.drag = null;
         this.redraw();
-        if (this.isSolved()) {
+        if (isSolved(this.state) && this.state.level === WIRES_LEVEL) {
+            this.services.progress();
+            this.services.sfx('sfx_chime');
+            this.onClosed();
+            this.container.removeAll(true);
+            this.state = createWires(RETURN_CIRCUIT);
+            this.create(this.container);
+        } else if (this.isSolved()) {
             this.reset.setState(false);
             this.caption.setText(getGameData()?.texts.t('fair.gen.power') ?? '');
             this.services.sfx('sfx_solve');
@@ -177,7 +184,7 @@ export class WiresScreen extends OverlayScreen {
 
     private redraw(blocked = false): void {
         const g = this.cable.clear();
-        for (const pair of WIRES_LEVEL.pairs) {
+        for (const pair of this.state.level.pairs) {
             const { color } = pair;
             const drag = this.drag?.pair === pair ? this.drag : null;
             const cells = drag?.cells ?? this.state.paths[color] ?? [];

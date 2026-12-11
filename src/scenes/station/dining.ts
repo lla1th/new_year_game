@@ -58,7 +58,7 @@ export default defineScreen({
       scale: 0.5,
       sprite: { texture: 'train_napkin' },
       click: { size: [58, 42], offset: [-4, 2] },
-      approach: { at: [-131, 185], face: 'ur' },
+      approach: { at: [-131, 288], face: 'ur' },
       cursor: 'eye',
       ...clueActions('CLUE_NAPKIN'),
     }),

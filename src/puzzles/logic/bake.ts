@@ -10,7 +10,10 @@ export interface Batch {
     nozzles: readonly boolean[];
 }
 
-const ORDER: readonly BiscuitShape[] = ['star', 'tree', 'bell'];
+export const ORDERS = [
+    { shapes: ['star', 'tree', 'bell'], plain: 'tree' },
+    { shapes: ['bell', 'star', 'tree'], plain: 'bell' },
+] as const;
 
 export function createBatch(): Batch {
     return { phase: 'raw', shapes: [null, null, null], nozzles: [false, false, false] };
@@ -26,17 +29,17 @@ export function toggleNozzle(batch: Batch, slot: TraySlot): Batch {
     return { ...batch, nozzles: batch.nozzles.map((active, index) => index === slot ? !active : active) };
 }
 
-export function sendTray(batch: Batch, station: Station): { batch: Batch; feedback: BakeFeedback } {
+export function sendTray(batch: Batch, station: Station, order = 0): { batch: Batch; feedback: BakeFeedback } {
     switch (station) {
         case 'oven':
             if (batch.phase !== 'raw') return { batch, feedback: batch.phase };
             if (batch.shapes.includes(null)) return { batch, feedback: 'missing_shapes' };
-            if (!ORDER.every((shape, index) => batch.shapes[index] === shape)) return { batch, feedback: 'wrong_order' };
+            if (!ORDERS[order].shapes.every((shape, index) => batch.shapes[index] === shape)) return { batch, feedback: 'wrong_order' };
             return { batch: { ...batch, phase: 'baked' }, feedback: 'baked' };
         case 'glazer':
             if (batch.phase === 'raw') return { batch, feedback: 'raw_dough' };
             if (batch.phase !== 'baked') return { batch, feedback: batch.phase };
-            if (!batch.shapes.every((shape, index) => batch.nozzles[index] === (shape !== 'tree'))) {
+            if (!batch.shapes.every((shape, index) => batch.nozzles[index] === (shape !== ORDERS[order].plain))) {
                 return { batch, feedback: 'wrong_glaze' };
             }
             return { batch: { ...batch, phase: 'glazed' }, feedback: 'glazed' };

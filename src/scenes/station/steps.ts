@@ -2,15 +2,17 @@ import type { ExpressClueId, SpeakerId } from '../../game/data/types';
 import type { ScreenGame } from '../../game/scene/types';
 import type { Step } from '../../game/script/types';
 
-/** Осмотр находки: улика выдаётся один раз, лупа действует так же (`docs/QUESTS.md` 4.2). */
-export function clueActions(clue: ExpressClueId, speaker: SpeakerId = 'ksyusha', magnifiable = true) {
+/** Осмотр находки: улика выдаётся один раз (`docs/QUESTS.md` 4.2). */
+export function clueActions(clue: ExpressClueId, speaker: SpeakerId = 'ksyusha') {
     const inspect = async (g: ScreenGame) => {
         if (g.hasClue(clue)) return;
+        if (clue === 'CLUE_TEA' && !await g.openPuzzle('P-FROST')) return;
+        if (clue === 'CLUE_STATION_TIME' && !await g.openPuzzle('P-SIGNALS')) return;
         g.clue(clue);
         await g.say(speaker, `express.find.${clue}`);
         g.checkpoint();
     };
-    return { onUse: inspect, onInspect: inspect, ...(magnifiable ? { onItem: { ITEM_LOUPE: inspect } } : {}) };
+    return { onInspect: inspect };
 }
 
 /** Финал расследования целиком проходит в вагоне-ресторане — длинная цепочка в старом формате шагов, вызывается через `g.run`. */

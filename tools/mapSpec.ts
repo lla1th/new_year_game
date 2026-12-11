@@ -15,7 +15,7 @@ export type { Polygon, Vec2, HotspotDef, SpriteDef };
 
 export interface MapSpec {
   levelId: string; background: string; pixelArt: boolean;
-  /** Ширина сцены в px; по умолчанию 1920. */ width?: 1920 | 2880 | 3840;
+  /** Ширина сцены в px; по умолчанию 1920. */ width?: import('../src/game/scene/types').ScreenDef['width'];
   footsteps: 'snow' | 'floor' | 'metal'; music: string;
   walkable: Polygon[]; blockers?: Polygon[]; closedBlockers?: Polygon[]; blockersUntil?: import('../src/game/data/types').FlagId;
   hotspots: HotspotDef[];

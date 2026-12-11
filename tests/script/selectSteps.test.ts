@@ -3,7 +3,7 @@ import { useSteps } from '../../src/game/script/selectSteps';
 import { GameStateModel } from '../../src/state/GameStateModel';
 
 test('источник обычного предмета срабатывает один раз', () => {
-  const s = new GameStateModel(); s.addItem('ITEM_HOOK');
+  const s = new GameStateModel(); s.addItem('ITEM_HOOK'); s.setFlag('TOWER_LOUPE_GOT');
   const steps = useSteps('FAIR', 'hook', { hotspot: 'hook', onUse: [{ giveItem: 'ITEM_HOOK' }] }, s);
   expect(steps).toEqual([{ say: 'ksyusha', key: 'fair.hook.inspect' }]);
 });

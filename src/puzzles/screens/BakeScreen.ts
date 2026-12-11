@@ -2,7 +2,7 @@ import type { GameObjects } from 'phaser';
 import { getGameData } from '../../game/data/gameData';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
 import { UI_GOLD, UI_INK } from '../../ui/canvasTheme';
-import { createBatch, placeShape, sendTray, toggleNozzle, type BakeFeedback, type BiscuitShape, type Phase, type Station, type TraySlot } from '../logic/bake';
+import { ORDERS, createBatch, placeShape, sendTray, toggleNozzle, type BakeFeedback, type BiscuitShape, type Phase, type Station, type TraySlot } from '../logic/bake';
 import { drawBelt, drawBiscuit, drawFactory, drawMachineEffects, drawTray, SLOT_X, STATION_X, TRAY_Y } from './bakeConveyor';
 import { puzzleButton, puzzleLabel } from './puzzleStyle';
 
@@ -15,6 +15,8 @@ const t = (id: string) => getGameData()?.texts.t(`factory.bake.${id}`) ?? id;
 type Button = ReturnType<typeof puzzleButton>;
 
 export class BakeScreen extends OverlayScreen {
+    private order = 0;
+    private root!: GameObjects.Container;
     private batch = createBatch();
     private selected: BiscuitShape | null = null;
     private moving = false;
@@ -31,10 +33,11 @@ export class BakeScreen extends OverlayScreen {
 
     create(container: GameObjects.Container): void {
         const { scene } = this;
+        this.root = container;
         this.moving = false;
         this.cutters.clear();
         this.stations.clear();
-        container.add(puzzleLabel(scene, 0, -331, t('title'), 43, { color: UI_GOLD, fontStyle: 'bold' }));
+        container.add(puzzleLabel(scene, 0, -331, t('title') + '   ·   ' + (this.order + 1) + ' / ' + ORDERS.length, 43, { color: UI_GOLD, fontStyle: 'bold' }));
         this.createOrderCard(container);
 
         const factory = scene.add.graphics();
@@ -100,9 +103,9 @@ export class BakeScreen extends OverlayScreen {
         const ink = { color: UI_INK, strokeThickness: 0 };
         layer.add([
             card,
-            puzzleLabel(scene, 0, -261, t('order_title'), 26, { ...ink, fontStyle: 'bold' }),
-            puzzleLabel(scene, 0, -225, t('order_shapes'), 22, ink),
-            puzzleLabel(scene, 0, -196, t('order_glaze'), 22, ink),
+            puzzleLabel(scene, 0, -261, t(this.order ? 'second_title' : 'order_title'), 26, { ...ink, fontStyle: 'bold' }),
+            puzzleLabel(scene, 0, -225, t(this.order ? 'second_shapes' : 'order_shapes'), 22, ink),
+            puzzleLabel(scene, 0, -196, t(this.order ? 'second_glaze' : 'order_glaze'), 22, ink),
         ]);
     }
 
@@ -119,7 +122,7 @@ export class BakeScreen extends OverlayScreen {
 
     private runStation(station: Station): void {
         if (this.moving || this.isSolved()) return;
-        const result = sendTray(this.batch, station);
+        const result = sendTray(this.batch, station, this.order);
         if (result.batch === this.batch) {
             this.refresh(result.feedback);
             return;
@@ -149,6 +152,15 @@ export class BakeScreen extends OverlayScreen {
                 this.tray.x = STATION_X[result.batch.phase];
                 this.batch = result.batch;
                 this.moving = false;
+                if (this.batch.phase === 'delivered' && this.order + 1 < ORDERS.length) {
+                    this.order++;
+                    this.batch = createBatch();
+                    this.services.progress();
+                    this.services.sfx('sfx_chime');
+                    this.root.removeAll(true);
+                    this.create(this.root);
+                    return;
+                }
                 this.refresh(result.feedback);
                 if (!this.isSolved()) return;
                 this.services.sfx('sfx_solve');

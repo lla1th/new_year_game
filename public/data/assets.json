@@ -2306,7 +2306,7 @@
   },
   {
    "key": "bg_fair_backyard",
-   "path": "img/backgrounds/bg_fair_backyard_t23.png",
+   "path": "img/backgrounds/bg_fair_backyard_wire_t23.png",
    "kind": "image",
    "levels": [
     "FAIR"
@@ -2631,14 +2631,6 @@
    "kind": "image",
    "levels": [
     "FACTORY"
-   ]
-  },
-  {
-   "key": "fg_fair_backyard",
-   "path": "img/backgrounds/fg_fair_backyard_t23.png",
-   "kind": "image",
-   "levels": [
-    "FAIR"
    ]
   },
   {
@@ -4960,8 +4952,10 @@
   },
   {
    "key": "prop_sleigh_streetlamp",
-   "path": "img/props/prop_sleigh_streetlamp.png",
-   "kind": "image",
+   "path": "img/props/streetlamp_states.webp",
+   "kind": "spritesheet",
+   "frameWidth": 420,
+   "frameHeight": 840,
    "levels": [
     "SQUARE"
    ]
@@ -5137,7 +5131,7 @@
    ]
   },
   {
-   "key": "ITEM_LOUPE",
+   "key": "prop_cabinet_loupe",
    "path": "img/items/inventory/item_loupe.png",
    "kind": "image",
    "levels": [
@@ -5189,6 +5183,22 @@
    "kind": "image",
    "levels": [
     "FAIR"
+   ]
+  },
+  {
+   "key": "ITEM_GIFT_STAR",
+   "path": "img/items/inventory/item_gift_star.webp",
+   "kind": "image",
+   "levels": [
+    "FAIR"
+   ]
+  },
+  {
+   "key": "ITEM_GIFT_BELL",
+   "path": "img/items/inventory/item_gift_bell.webp",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
    ]
   },
   {

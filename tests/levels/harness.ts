@@ -18,6 +18,8 @@ export const dialogs: Record<string, unknown[]> = readJson('data/dialogs.json');
  */
 export function harness(level: LevelScript, opts: { puzzles?: Partial<Record<PuzzleId, boolean>>; onPuzzle?: (id: PuzzleId, state: GameStateModel) => void } = {}) {
   const state = new GameStateModel();
+  // Остальные районы открываются только после получения лупы в башне.
+  if (level.levelId !== 'HOME' && level.levelId !== 'CHAPEL') state.setFlag('TOWER_LOUPE_GOT');
   const log: string[] = [];
   let screen = level.firstScreen;
   const ctx: ScriptContext = {
@@ -50,7 +52,7 @@ export function harness(level: LevelScript, opts: { puzzles?: Partial<Record<Puz
     setScreen: (s: string) => { screen = s; },
     enter: async (s?: string) => { if (s) screen = s; await runner.run(scr().onEnter ?? []); },
     click: (id: string) => runner.run(useSteps(level.levelId, id, script(id), state)),
-    inspect: (id: string) => runner.run(inspectSteps(level.levelId, id, script(id))),
+    inspect: (id: string) => runner.run(inspectSteps(level.levelId, id, script(id), state)),
     use: (id: string, item: ItemId) => runner.run(itemSteps(script(id), item, () => 'common.wrongItem.1')),
     count: (item: ItemId) => state.inventory.filter(i => i === item).length,
   };

@@ -114,6 +114,7 @@ test('финал в башне: детали в механизм, полночь
   expect(t.log).toContain('goto:SQUARE:');
   expect(t.log).not.toContain('note:NOTE_M5');          // праздник — уже на площади
   await t.enter('tower');                                 // повторный вход в башню сцену не повторяет
+  t.state.setFlag('TOWER_LOUPE_GOT');
   await t.inspect('mechanism');
   expect(t.log).toContain('say:ksyusha:tower.mechanism.running');
   expect(t.log.filter(l => l === 'dialog:finale_clock')).toHaveLength(1);

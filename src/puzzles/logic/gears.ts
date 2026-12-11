@@ -102,11 +102,11 @@ export const GEARS_LEVEL: GearsLevel = {
 export const RING_STEPS = 6;
 export type Ring = 0 | 1 | 2;
 export type RingOffsets = readonly [number, number, number];
-export const INITIAL_RINGS: RingOffsets = [3, 0, 1];
+export const INITIAL_RINGS: RingOffsets = [4, 0, 4];
 
-/** A turn also moves the next ring inward by one notch. */
+/** The inner ring drives the whole assembly. Other rings carry their inner neighbour. */
 export function turnRing(offsets: RingOffsets, ring: Ring): RingOffsets {
-    const advance = (index: Ring) => index === ring || index === ring + 1 ? (offsets[index] + 1) % RING_STEPS : offsets[index];
+    const advance = (index: Ring) => ring === 2 || index === ring || index === ring + 1 ? (offsets[index] + 1) % RING_STEPS : offsets[index];
     return [advance(0), advance(1), advance(2)];
 }
 

@@ -17,7 +17,7 @@ export interface SpriteDef { name: string; texture: string; pos: Vec2; depthY: n
     /** Префикс ключей реплик мимоходом. */ ambient?: string }
 export interface LevelMap {
     levelId: string; background: string; pixelArt: boolean;
-    /** Ширина сцены в px (1920 / 2880 / 3840); высота всегда 1080. */ widthPx: number;
+    /** Ширина сцены в px; высота всегда 1080. */ widthPx: number;
     footsteps: 'snow' | 'floor' | 'metal'; music: string;
     walkable: Polygon[]; blockers: Polygon[]; blockersUntil?: FlagId; closedBlockers?: Polygon[]; hotspots: HotspotDef[];
     points: Record<string, Vec2>; sprites: SpriteDef[];

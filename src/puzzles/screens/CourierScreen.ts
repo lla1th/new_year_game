@@ -10,8 +10,9 @@ const BTN = { fontFamily: UI_FONT, fontSize: '30px', color: '#3e2723', backgroun
 
 /** Окно «Вызвать Курьера» (бланк телеграммы): куда и к скольки. «На Луну» → «Не возим. — М.», выбрать снова. */
 export class CourierScreen extends OverlayScreen {
-    private where: Where = 'home';
-    private when: When = 'midnight';
+    private where: Where | null = null;
+    private when: When | null = null;
+    private stamp = [0, 0, 0, 0];
     private done = false;
     private btns = new Map<string, GameObjects.Text>();
     private info: GameObjects.Text;
@@ -20,6 +21,7 @@ export class CourierScreen extends OverlayScreen {
 
     create(container: GameObjects.Container): void {
         const s = this.scene;
+        this.btns.clear();
         if (s.textures.exists('ui_courier_window')) {
             container.add(s.add.image(0, 0, 'ui_courier_window').setDisplaySize(1160, 750));
         } else {
@@ -35,11 +37,22 @@ export class CourierScreen extends OverlayScreen {
                 this.btns.set(`${kind}-${id}`, b); container.add(b);
             });
         };
-        row(t('finale.courier.where'), -130, WHERE, 'where');
-        row(t('finale.courier.when'), 4, WHEN, 'when');
-        puzzleButton(container, 0, 145, 282, 64, t('finale.courier.go'), 29, 'courier-go', () => { void this.onGo(); });
-        puzzleButton(container, -322, 145, 180, 56, t('ui.back'), 26, 'courier-back', () => this.close());
-        this.info = s.add.text(0, 228, '', { fontFamily: UI_FONT, fontSize: '27px', color: '#792b2b', align: 'center', wordWrap: { width: 860 } }).setOrigin(0.5);
+        row(t('finale.courier.where'), -150, WHERE, 'where');
+        row(t('finale.courier.when'), -32, WHEN, 'when');
+        container.add(s.add.text(-432, 86, 'Штемпель · время за 9 минут до остановки часов в 23:59. Нажми на цифры.', {
+            fontFamily: UI_FONT, fontSize: '22px', color: '#3e2723', wordWrap: { width: 485 },
+        }).setOrigin(0, 0.5));
+        this.stamp.forEach((digit, i) => {
+            const x = 132 + 78 * i + (i >= 2 ? 18 : 0);
+            const button = puzzleButton(container, x, 86, 69, 63, String(digit), 32, 'courier-digit-' + i, () => {
+                if (this.done) return;
+                this.stamp[i] = (this.stamp[i] + 1) % 10;
+                button.caption.setText(String(this.stamp[i]));
+            });
+        });
+        puzzleButton(container, 0, 178, 282, 64, t('finale.courier.go'), 29, 'courier-go', () => { void this.onGo(); });
+        puzzleButton(container, -322, 178, 180, 56, t('ui.back'), 26, 'courier-back', () => this.close());
+        this.info = s.add.text(0, 252, '', { fontFamily: UI_FONT, fontSize: '27px', color: '#792b2b', align: 'center', wordWrap: { width: 860 } }).setOrigin(0.5);
         container.add(this.info);
         this.refresh();
     }
@@ -50,8 +63,10 @@ export class CourierScreen extends OverlayScreen {
 
     private async onGo(): Promise<void> {
         if (this.done) return;
+        if (!this.where || !this.when) { this.info.setText('Заполни адрес и время доставки.'); return; }
         const choice = { where: this.where, when: this.when };
         if (!isDeliverable(choice)) { this.info.setText(t('finale.courier.moon')); return; }
+        if (this.stamp.join('') !== '2350') { this.info.setText('Проверь штемпель. Сколько было на часах за девять минут до 23:59?'); return; }
         rememberCourierChoice(choice);
         this.done = true;
         this.info.setText(t('finale.courier.sent'));

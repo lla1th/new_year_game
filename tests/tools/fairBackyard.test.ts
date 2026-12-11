@@ -9,6 +9,6 @@ test('крюк висит вертикально справа от сундук�
   expect(buildTiledMap(fairBackyardSource.spec)).toEqual(fairBackyard);
   const { sprites, hotspots } = parseTiledMap(fairBackyard);
   expect(sprites.find(s => s.name === 'wall_hook')).toMatchObject({ rotation: -41 });
-  expect(hitTestHotspots(hotspots, { x: 1107, y: 570 }, () => false)?.id).toBe('hook');
-  expect(hitTestHotspots(hotspots, { x: 1080, y: 570 }, () => false)?.id).toBe('chest');
+  expect(hitTestHotspots(hotspots, { x: 1580, y: 565 }, () => false)?.id).toBe('hook');
+  expect(hitTestHotspots(hotspots, { x: 1500, y: 600 }, () => false)?.id).toBe('chest');
 });

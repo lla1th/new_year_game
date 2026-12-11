@@ -124,6 +124,7 @@ export class SpitzEpisode {
             if (!before.onTop) await this.scene.walkSpitzTo(approach);
             if (!this.active) return;
             const result = cageAct(before, action);
+            if (result.state.free && !await this.scene.openPuzzle('P-LATCH')) return;
             await this.animate(before, result.state, action, result.line);
             if (!this.active) return;
             this.state = result.state;

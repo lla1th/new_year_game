@@ -50,7 +50,8 @@ export default defineScreen({
         if (await g.openPuzzle('P-SACKS')) {
           g.set('FACTORY_SACKS_DONE'); g.clue('CLUE_PAWS');
           await g.say('ksyusha', 'factory.sacks.sugar');
-          await g.say('ksyusha', g.has('FACTORY_VALVE_ON') ? 'factory.bake.ready' : 'factory.need.glaze');
+          if (!g.has('FACTORY_RECONCILED')) await g.say('ksyusha', 'factory.orders.return');
+          else await g.say('ksyusha', g.has('FACTORY_VALVE_ON') ? 'factory.bake.ready' : 'factory.need.glaze');
           g.checkpoint();
         }
         // Старые сохранения могли записать ошибки, пока игрок ещё не увидел М3.

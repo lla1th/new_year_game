@@ -61,7 +61,7 @@ export interface SceneObjectDef {
 
 export interface ScreenDef {
     id: string; district: LevelId;
-    background: string; pixelArt?: boolean; width?: 1920 | 2880 | 3840 | 4320;
+    background: string; pixelArt?: boolean; width?: 1920 | 2880 | 3240 | 3840 | 4320;
     footsteps: 'snow' | 'floor' | 'metal'; music: string;
     backgroundIf?: { flag: FlagId; key: string };
     depthScale?: { stops: [number, number][]; zone?: PolyDef };

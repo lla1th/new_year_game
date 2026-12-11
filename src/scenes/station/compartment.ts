@@ -29,9 +29,7 @@ export default defineScreen({
       click: { shape: [[-153,-6],[-153,-111],[-94,-111],[-77,-139],[-43,-139],[-16,-109],[24,-109],[28,-83],[134,-83],[153,-67],[153,-16],[127,0],[-94,0]] },
       approach: { at: [25, 254], face: 'ur' },
       cursor: 'eye',
-      async onUse(g) { if (g.has('EXPRESS_BRYUZGIN_THAWED')) await g.say('ksyusha', 'station.tea.thawed'); else await teaClue.onUse(g); },
       async onInspect(g) { if (g.has('EXPRESS_BRYUZGIN_THAWED')) await g.say('ksyusha', 'station.tea.thawed'); else await teaClue.onInspect(g); },
-      onItem: { ITEM_LOUPE: g => g.has('EXPRESS_BRYUZGIN_THAWED') ? g.wrongItem() : teaClue.onUse(g) },
     }),
     pillow: sceneObject({
       at: [1795, 617],
@@ -59,7 +57,7 @@ export default defineScreen({
       approach: { at: [-24, 356], face: 'ur' },
       cursor: 'eye',
       hiddenIf: 'EXPRESS_VERDICT',
-      ...clueActions('CLUE_STAIN', 'ksyusha', false),
+      ...clueActions('CLUE_STAIN'),
     }),
     to_corridor: sceneObject({
       at: [178, 850],

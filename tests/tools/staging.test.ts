@@ -21,8 +21,8 @@ const residents = (m: ReturnType<typeof parseTiledMap>) =>
 // Замерший Брюзгин на кровати — отдельная неподвижная поза; он говорит сидя в ресторане.
 const speakingResidents = (m: ReturnType<typeof parseTiledMap>) => residents(m).filter(s => !s.frozenUntil || s.anim);
 
-test('панорамы: площадь 4320, четыре экрана по 2880, остальные 1920', () => {
-  const wide: Record<string, number> = { 'square.json': 4320, 'train_dining.json': 2880, 'fair_entrance.json': 2880, 'factory_hall.json': 2880, 'station_platform.json': 2880 };
+test('панорамы: площадь 4320, двор 3240, четыре экрана по 2880, остальные 1920', () => {
+  const wide: Record<string, number> = { 'square.json': 4320, 'fair_backyard.json': 3240, 'train_dining.json': 2880, 'fair_entrance.json': 2880, 'factory_hall.json': 2880, 'station_platform.json': 2880 };
   for (const { f, map } of maps) expect(map.widthPx, f).toBe(wide[f] ?? 1920);
 });
 
@@ -109,15 +109,15 @@ test('объекты не за пределами сцены', () => {
 
 test('клик по сугробу у сарая не перехватывают скрытые генератор и рубильник', () => {
   const { hotspots } = maps.find(m => m.f === 'fair_backyard.json')!.map;
-  const generator = { x: 430, y: 610 };
-  const lever = { x: 618, y: 555 };
+  const generator = { x: 576, y: 628 };
+  const lever = { x: 835, y: 525 };
   const dug = (flag: string) => flag === 'FAIR_SHED_DUG';
   expect(hitTestHotspots(hotspots, generator, () => false)?.id).toBe('shed');
-  expect(hitTestHotspots(hotspots, { x: 440, y: 760 }, () => false)?.id).toBe('shed');
+  expect(hitTestHotspots(hotspots, { x: 580, y: 814 }, () => false)?.id).toBe('shed');
   expect(hitTestHotspots(hotspots, lever, () => false)).toBeNull();
   expect(hitTestHotspots(hotspots, generator, dug)?.id).toBe('generator');
   expect(hitTestHotspots(hotspots, lever, dug)?.id).toBe('lever');
-  expect(hitTestHotspots(hotspots, { x: 440, y: 760 }, dug)).toBeNull();
+  expect(hitTestHotspots(hotspots, { x: 580, y: 814 }, dug)).toBeNull();
 });
 
 test('сани стоят в глубине колеи и освобождают её после парковки', () => {

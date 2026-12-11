@@ -1203,7 +1203,7 @@
             },
             {
               "name": "texture",
-              "value": "ITEM_LOUPE",
+              "value": "prop_cabinet_loupe",
               "type": "string"
             },
             {
@@ -1217,8 +1217,8 @@
               "type": "string"
             },
             {
-              "name": "hideIfItem",
-              "value": "ITEM_LOUPE",
+              "name": "hideIf",
+              "value": "TOWER_LOUPE_GOT",
               "type": "string"
             }
           ]

@@ -83,6 +83,11 @@ function migrate(v: unknown): unknown {
     if (isRecord(v.flags)) {
         out.flags = Object.fromEntries(Object.entries(v.flags).filter(([k]) => (FLAG_IDS as readonly string[]).includes(k)));
         const flags = out.flags as Record<string, boolean>;
+        // Раньше оба украшения выдавал Кондитер после заказов.
+        if (Array.isArray(out.inventory)) {
+            if (flags.FACTORY_RECONCILED || out.inventory.includes('ITEM_GIFT_STAR')) flags.FAIR_GIFT_STAR_GONE = true;
+            if (flags.FACTORY_RECONCILED || out.inventory.includes('ITEM_GIFT_BELL')) flags.SQUARE_GIFT_BELL_GONE = true;
+        }
         if (flags.FACTORY_PRYANYA_RODE) flags.FACTORY_SLEIGH_DEPARTED = true;
         const hasMidnightNote = Array.isArray(out.notes) && out.notes.includes('NOTE_M5');
         if (flags.MIDNIGHT) {
@@ -101,8 +106,9 @@ function migrate(v: unknown): unknown {
         }
         if (v.flags.NOTEBOOK_GOT === true || (flags.CHAPEL_BRIEFED && flags.SQUARE_REACHED && !flags.TOWER_CABINET_OPEN)) {
             flags.TOWER_CABINET_OPEN = true;
-            const inv = Array.isArray(out.inventory) ? (out.inventory as unknown[]) : [];
-            if (!inv.includes('ITEM_LOUPE')) out.inventory = [...inv, 'ITEM_LOUPE'];
+        }
+        if (flags.TOWER_CABINET_OPEN || (Array.isArray(v.inventory) && v.inventory.includes('ITEM_LOUPE'))) {
+            flags.TOWER_LOUPE_GOT = true;
         }
     }
     return out;

@@ -28,3 +28,12 @@ registerScreen('P-COURIER', () => new CourierScreen());
 
 import { GalleryScreen } from './GalleryScreen';
 registerScreen('X1-GALLERY', () => new GalleryScreen());
+
+import { FrostScreen } from './FrostScreen';
+import { SignalScreen } from './SignalScreen';
+registerScreen('P-FROST', () => new FrostScreen());
+registerScreen('P-SIGNALS', () => new SignalScreen());
+
+import { EchoScreen } from './EchoScreen';
+registerScreen('P-LATCH', () => new EchoScreen(0));
+for (const n of [1, 2, 3] as const) registerScreen(`P-ECHO-${n}`, () => new EchoScreen(n));

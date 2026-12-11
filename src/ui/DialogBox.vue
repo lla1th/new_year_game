@@ -127,6 +127,7 @@ defineExpose({ sayLocal });
 .portrait :deep(img[src$="ksyusha_angry.webp"]) { transform: scale(2.15); transform-origin: 50% 0; }
 .portrait :deep(img[src$="nika_happy.webp"]), .portrait :deep(img[src$="nika_scared.webp"]) { transform: scale(1.48); transform-origin: 50% 0; }
 .portrait :deep(img[src$="spitz_happy.webp"]) { object-position: 76% center; }
+.portrait :deep(img[src$="pryanya_happy.webp"]) { object-position: right top; transform: scale(1.43); transform-origin: 90% 0; }
 .body { flex: 1; align-self: stretch; display: flex; flex-direction: column; min-width: 0; }
 .name { font-size: 35px; font-weight: bold; color: var(--ui-wine-ink); margin-bottom: var(--ui-space-12); }
 .text { font: 500 38px/1.23 var(--ui-font); white-space: pre-wrap; overflow-y: auto; scrollbar-color: #b7814c transparent; padding: 0 max(120px, calc(var(--min-touch) + 8px)) 5px 0; }

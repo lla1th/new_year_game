@@ -69,7 +69,7 @@ const stageStyle = computed(() => ({
 
 function inspectItem (id: ItemId) {
     const def = getGameData()?.items[id];
-    if (def) dialogBox.value?.sayLocal('ksyusha', def.inspectKey);
+    if (def) dialogBox.value?.sayLocal('ksyusha', gameState.hasFlag('TOWER_LOUPE_GOT') ? def.inspectKey : 'common.needLoupe');
 }
 
 function play (level: LevelId, screen?: string | null) {

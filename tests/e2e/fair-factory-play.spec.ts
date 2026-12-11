@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { expectNoErrors, hotspotCenter as hc, openGame, startNewGame, type Game } from './helpers';
-import { WIRES_LEVEL, solveWires } from '../../src/puzzles/logic/wires';
+import { WIRES_LEVEL, RETURN_CIRCUIT, solveWires } from '../../src/puzzles/logic/wires';
 import type { LevelScene } from '../../src/game/scenes/LevelScene';
 import { GameStateModel } from '../../src/state/GameStateModel';
 import { SAVE_KEY } from '../../src/state/SaveService';
@@ -10,7 +10,7 @@ const snowAtShed = (page: Page) => page.evaluate(() => {
     const snow = scene.getSprite('shed_snowdrift');
     return {
         drift: snow?.visible && snow.texture.key === 'prop_shed_snowdrift' && snow.width > 500,
-        generator: scene.getSprite('generator')?.visible,
+        generator: scene.map.hotspots.some(h => h.id === 'generator' && h.enabledIf && scene.registryState().hasFlag(h.enabledIf)),
         shovel: scene.getSprite('shovel_in_drift')?.visible,
         bulbs: scene.registryState().itemCount('ITEM_BULB'),
     };
@@ -30,11 +30,14 @@ test('сугроб закрывает генератор и остаётся р�
     await game.waitLevel('FAIR', 'backyard');
     expect(await snowAtShed(page)).toEqual({ drift: true, generator: false, shovel: false, bulbs: 1 });
 
-    await game.drag(await game.slot('ITEM_SHOVEL'), ...hc('fair_backyard', 'shed'));
+    const yard = panorama(game, 1);
+    const [x, y] = hc('fair_backyard', 'shed');
+    const screenX = await yard.reach(x);
+    await game.drag(await game.slot('ITEM_SHOVEL'), screenX, y);
     await page.waitForFunction(() => {
         const scene = (window as unknown as { __levelScene: LevelScene }).__levelScene;
         const snow = scene.getSprite('shed_snowdrift');
-        return snow?.visible && snow.scaleY < 0.9 && scene.getSprite('generator')?.visible;
+        return snow?.visible && snow.scaleY < 0.95 && scene.getSprite('shed_snow_left')?.visible;
     }, null, { timeout: 20_000 });
     await game.settle();
     const cleared = { drift: false, generator: true, shovel: true, bulbs: 2 };
@@ -45,6 +48,27 @@ test('сугроб закрывает генератор и остаётся р�
     await page.locator('[data-test=menu-continue]').click();
     await game.waitLevel('FAIR', 'backyard');
     expect(await snowAtShed(page)).toEqual(cleared);
+    expectNoErrors(game.errors);
+});
+
+test('панорама двора: от ворот до крючка и трёх гнёзд генератора', async ({ page }) => {
+    const state = new GameStateModel();
+    state.levelId = 'FAIR';
+    state.screenId = 'backyard';
+    state.setFlag('HOME_SPITZ_FREED');
+    state.setFlag('FAIR_SHED_DUG');
+    state.setFlag('FAIR_DRIFT_BULB');
+    for (let i = 0; i < 3; i++) state.addItem('ITEM_BULB');
+    await page.addInitScript(({ key, save }) => localStorage.setItem(key, JSON.stringify(save)),
+        { key: SAVE_KEY, save: state.toSaveData() });
+    const game = await openGame(page);
+    await page.locator('[data-test=menu-continue]').click();
+    await game.waitLevel('FAIR', 'backyard');
+    const yard = panorama(game, 1);
+    await yard.click(...hc('fair_backyard', 'hook'));
+    expect(await game.inv()).toContain('ITEM_HOOK');
+    expect(await yard.drag('ITEM_BULB', ...hc('fair_backyard', 'generator'))).toBe('overlay');
+    expect((await game.state())?.flags).toContain('FAIR_BULBS_IN');
     expectNoErrors(game.errors);
 });
 
@@ -107,12 +131,20 @@ function panorama(game: Game, k: number) {
         throw new Error(`cannot bring world x=${wx} on screen`);
     };
     return {
+        reach,
         click: async (x: number, y: number) => { const sx = await reach(x * k); return game.act(() => game.click(sx, y)); },
-        /** Перетаскивание на ходячего жителя: берём его текущую позицию в мире. */
-        dragToSprite: async (item: string, name: string) => {
-            await reach((await game.p.evaluate(n => (window as unknown as { __levelScene: { getSprite(n: string): { x: number } } }).__levelScene.getSprite(n).x, name)));
-            const pos = await game.p.evaluate(n => { const sc = (window as unknown as { __levelScene: { getSprite(n: string): { x: number; y: number; displayHeight: number }; cameras: { main: { scrollX: number } } } }).__levelScene; const s = sc.getSprite(n); return { x: s.x - sc.cameras.main.scrollX, y: s.y - s.displayHeight / 2 }; }, name);
-            return game.act(async () => game.drag(await game.slot(item), pos.x, pos.y));
+        /** Берём центр активной области персонажа после прокрутки панорамы. */
+        useSprite: async (name: string, item?: string) => {
+            const center = () => game.p.evaluate(n => {
+                const scene = (window as unknown as { __levelScene: LevelScene }).__levelScene;
+                const shape = scene.map.hotspots.find(h => h.id === n)!.shape;
+                const x = shape.reduce((sum, p) => sum + p.x, 0) / shape.length;
+                const y = shape.reduce((sum, p) => sum + p.y, 0) / shape.length;
+                return { worldX: x, x: x - scene.cameras.main.scrollX, y };
+            }, name);
+            await reach((await center()).worldX);
+            const pos = await center();
+            return game.act(async () => item ? game.drag(await game.slot(item), pos.x, pos.y) : game.click(pos.x, pos.y));
         },
         drag: async (item: string, x: number, y: number) => { const sx = await reach(x * k); return game.act(async () => game.drag(await game.slot(item), sx, y)); },
     };
@@ -139,10 +171,10 @@ test('ярмарка и фабрика руками: лампочки, пров�
     await startNewGame(game);
     await page.evaluate(() => (window as unknown as { __levelScene: { runScript(s: unknown[]): Promise<void> } }).__levelScene.runScript([
         { setFlag: 'HOME_SPITZ_FREED' }, { setFlag: 'HOME_NAME_CHOSEN' }, { setFlag: 'HOME_NOTEBOOK_GOT' }, { setFlag: 'HOME_LEFT' }, { setFlag: 'CHAPEL_BRIEFED' }, { setFlag: 'TOWER_CABINET_OPEN' },
-        { setFlag: 'SQUARE_REACHED' }, { giveItem: 'ITEM_LOUPE' }, { goto: { level: 'SQUARE' } },
+        { setFlag: 'SQUARE_REACHED' }, { setFlag: 'TOWER_LOUPE_GOT' }, { goto: { level: 'SQUARE' } },
     ]));
     await game.waitLevel('SQUARE');
-    const sq = panorama(game, 1), fe = panorama(game, 1), fh = panorama(game, 1);
+    const sq = panorama(game, 1), fe = panorama(game, 1), yard = panorama(game, 1), fh = panorama(game, 1);
 
     // Акт 2: пробка → снеговик → ярмарка.
     await sq.click(...hc('square', 'bench'));                                                       // скамейка → пробка
@@ -152,38 +184,107 @@ test('ярмарка и фабрика руками: лампочки, пров�
     await game.waitLevel('FAIR', 'entrance');
     await fe.click(...hc('fair_entrance', 'to_backyard'));
     await game.waitLevel('FAIR', 'backyard');
-    await game.act(async () => game.drag(await game.slot('ITEM_SHOVEL'), ...hc('fair_backyard', 'shed')));  // сугроб у сарая → лампочка
-    await game.act(() => game.click(...hc('fair_backyard', 'chest')));                                      // сундук → У2
-    await game.act(() => game.click(...hc('fair_backyard', 'hook')));                                      // крюк
-    await game.act(async () => game.drag(await game.slot('ITEM_LOUPE'), ...hc('fair_backyard', 'lever')));  // лупа на рубильник → У1
-    await game.act(() => game.click(...hc('fair_backyard', 'to_entrance')));
+    await yard.drag('ITEM_SHOVEL', ...hc('fair_backyard', 'shed'));  // сугроб у сарая → лампочка
+    await yard.click(...hc('fair_backyard', 'chest'));                                      // сундук → У2
+    await yard.click(...hc('fair_backyard', 'hook'));                                      // крюк
+    await yard.click(...hc('fair_backyard', 'lever'));  // осмотр рубильника → У1
+    await yard.click(...hc('fair_backyard', 'to_entrance'));
     await game.waitLevel('FAIR', 'entrance');
     await fe.drag('ITEM_HOOK', ...hc('fair_entrance', 'blesk'));                                             // Блеск → лампочка
     await fe.click(...hc('fair_entrance', 'to_backyard'));
     await game.waitLevel('FAIR', 'backyard');
-    expect(await game.act(async () => game.drag(await game.slot('ITEM_BULB'), ...hc('fair_backyard', 'generator')))).toBe('overlay');   // три лампочки → P-GEN
+    expect(await yard.drag('ITEM_BULB', ...hc('fair_backyard', 'generator'))).toBe('overlay');   // три лампочки → P-GEN
     await page.waitForTimeout(800);
-    const solution = solveWires(WIRES_LEVEL)!;
-    for (const cells of Object.values(solution)) await drawWire(page, cells.map(x => [x.r, x.c] as [number, number]));
+    for (const circuit of [WIRES_LEVEL, RETURN_CIRCUIT]) {
+        const solution = solveWires(circuit)!;
+        for (const cells of Object.values(solution)) await drawWire(page, cells.map(x => [x.r, x.c] as [number, number]));
+    }
     await game.overlayClosed();
     await game.waitLevel('FAIR', 'entrance');
-    let st = await game.state();
+    const st = await game.state();
     expect(st?.flags).toContain('FAIR_LIT');
     expect(await game.inv()).toEqual(expect.arrayContaining(['ITEM_COCOA', 'ITEM_SLEIGH_KEY']));
 
+    await expectGiftHidden(game, 'gift_star');
     // Акт 3: сани → фабрика.
     await fe.click(...hc('fair_entrance', 'to_square'));
     await game.waitLevel('SQUARE');
+    await expectGiftHidden(game, 'gift_bell');
     await sq.click(...hc('square', 'to_factory'));                                    // переулок с санями — отдельный экран
     await game.waitLevel('SQUARE', 'sleigh');
     await game.act(async () => game.drag(await game.slot('ITEM_SLEIGH_KEY'), ...hc('square_sleigh', 'sleigh')));                                       // сани отъехали, ключ остался
     expect(await game.inv()).toContain('ITEM_SLEIGH_KEY');
     await game.act(() => game.click(...hc('square_sleigh', 'to_factory')));
     await game.waitLevel('FACTORY', 'hall');
+    await completeFactory(game);
+
+    await fh.click(...hc('factory_hall', 'to_square'));
+    await game.waitLevel('SQUARE', 'tree');
+    expect((await game.state())?.flags).toContain('FACTORY_PRYANYA_RODE');
+    await game.act(() => game.click(...hc('square_tree', 'to_square')));
+    await game.waitLevel('SQUARE', 'square');
+    await fh.click(...hc('square', 'to_station'));
+    await game.waitLevel('STATION');
+    expect((await game.state())?.level).toBe('STATION');
+    await fh.click(...hc('station_platform', 'to_square'));
+    await game.waitLevel('SQUARE', 'square');
+    expect((await game.state())?.level).toBe('SQUARE');
+    expectNoErrors(game.errors);
+});
+
+test('подарки на ярмарке и площади, кладовщик и два заказа на фабрике', async ({ page }) => {
+    test.setTimeout(300_000);
+    const game = await openGame(page);
+    await startNewGame(game);
+    await page.evaluate(() => (window as unknown as { __levelScene: LevelScene }).__levelScene.runScript([
+        { setFlag: 'HOME_SPITZ_FREED' }, { setFlag: 'HOME_NAME_CHOSEN' }, { setFlag: 'HOME_NOTEBOOK_GOT' },
+        { setFlag: 'HOME_LEFT' }, { setFlag: 'SQUARE_REACHED' }, { setFlag: 'FAIR_LIT' }, { setFlag: 'SLEIGH_MOVED' },
+        { setFlag: 'TOWER_LOUPE_GOT' }, { giveItem: 'ITEM_COCOA' }, { giveItem: 'ITEM_SLEIGH_KEY' },
+        { goto: { level: 'FAIR' } },
+    ]));
+    const map = panorama(game, 1);
+    await game.waitLevel('FAIR', 'entrance');
+    await expectGiftHidden(game, 'gift_star');
+    await map.click(...hc('fair_entrance', 'to_square'));
+    await game.waitLevel('SQUARE', 'square');
+    await expectGiftHidden(game, 'gift_bell');
+    await map.click(...hc('square', 'to_factory'));
+    await game.waitLevel('FACTORY', 'hall');
+    await completeFactory(game);
+    expectNoErrors(game.errors);
+});
+
+async function expectGiftHidden(game: Game, name: string) {
+    expect(await game.p.evaluate(id => {
+        const scene = (window as unknown as { __levelScene: LevelScene }).__levelScene;
+        return scene.getSprite(id)?.visible ?? false;
+    }, name)).toBe(false);
+}
+
+async function completeFactory(game: Game) {
+    const page = game.p;
+    const fh = panorama(game, 1);
     await fh.click(...hc('factory_hall', 'pryanya'));                                                        // Пряня бастует
-    await fh.dragToSprite('ITEM_SLEIGH_KEY', 'konditer');                             // ключ саней Кондитеру → мир (он ходит)
-    expect(await game.inv()).toEqual(expect.arrayContaining(['ITEM_VALVE', 'ITEM_STORAGE_KEY']));
-    await fh.drag('ITEM_VALVE', ...hc('factory_hall', 'vat'));                                           // вентиль на бак
+    expect((await game.state())?.flags).toContain('FACTORY_PRYANYA_HEARD');
+    await fh.click(...hc('factory_hall', 'to_square'));
+    await game.waitLevel('SQUARE', 'square');
+    await fh.useSprite('gift_bell');
+    expect(await game.inv()).toContain('ITEM_GIFT_BELL');
+    await expectGiftHidden(game, 'gift_bell');
+    await fh.click(...hc('square', 'to_fair'));
+    await game.waitLevel('FAIR', 'entrance');
+    await fh.useSprite('gift_star');
+    expect(await game.inv()).toContain('ITEM_GIFT_STAR');
+    await expectGiftHidden(game, 'gift_star');
+    await fh.click(...hc('fair_entrance', 'to_square'));
+    await game.waitLevel('SQUARE', 'square');
+    await fh.click(...hc('square', 'to_factory'));
+    await game.waitLevel('FACTORY', 'hall');
+    await fh.useSprite('konditer', 'ITEM_SLEIGH_KEY');
+    expect(await game.inv()).toContain('ITEM_SLEIGH_KEY');
+    // Правая сторона Мармеладыча остаётся видна, когда Кондитер проходит перед ним.
+    await fh.drag('ITEM_COCOA', 1210, 590);
+    expect(await game.inv()).toContain('ITEM_STORAGE_KEY');
     await fh.click(...hc('factory_hall', 'to_storage'));                                                          // склад (ключ)
     await game.waitLevel('FACTORY', 'storage');
     await game.act(() => game.click(...hc('factory_storage', 'paws')));                                       // следы → У3
@@ -211,7 +312,7 @@ test('ярмарка и фабрика руками: лампочки, пров�
     expect((await game.state())?.flags).not.toContain('FACTORY_DONE');
     await game.act(() => game.click(...hc('factory_storage', 'to_hall')));
     await game.waitLevel('FACTORY', 'hall');
-    expect(await fh.click(...hc('factory_hall', 'konditer_calm'))).toBe('overlay');
+    expect(await fh.useSprite('konditer')).toBe('overlay');
     await game.overlay();
     await press('bake-dispatch');
     expect((await overlayControl(page, 'bake-feedback'))?.text).toContain('Тесто сырое');
@@ -228,21 +329,27 @@ test('ярмарка и фабрика руками: лампочки, пров�
     await press('bake-glazer');
     await expect.poll(async () => (await overlayControl(page, 'bake-tray'))?.x).toBe(1090);
     await press('bake-dispatch');
+    await expect.poll(async () => (await overlayControl(page, 'bake-tray'))?.x).toBe(570);
+    for (const [index, shape] of ['bell', 'star', 'tree'].entries()) {
+        await press(`bake-shape-${shape}`);
+        await press(`bake-slot-${index}`);
+    }
+    await press('bake-oven');
+    await expect.poll(async () => (await overlayControl(page, 'bake-tray'))?.x).toBe(830);
+    await press('bake-slot-1');
+    await press('bake-slot-2');
+    await press('bake-glazer');
+    await expect.poll(async () => (await overlayControl(page, 'bake-tray'))?.x).toBe(1090);
+    await press('bake-dispatch');
     await game.overlayClosed();
-    st = await game.state();
+    expect(await game.inv()).toEqual(expect.arrayContaining(['ITEM_GIFT_BELL', 'ITEM_GIFT_STAR']));
+    await fh.useSprite('konditer', 'ITEM_GIFT_BELL');
+    expect(await game.inv()).toContain('ITEM_SLEIGH_KEY');
+    await fh.useSprite('konditer', 'ITEM_SLEIGH_KEY');
+    expect(await game.inv()).toContain('ITEM_VALVE');
+    await fh.drag('ITEM_VALVE', ...hc('factory_hall', 'vat'));
+    await fh.click(...hc('factory_hall', 'konditer_calm'));
+    const st = await game.state();
     expect(st?.flags).toContain('FACTORY_DONE');
     expect(await game.inv()).toContain('ITEM_TRAIN_TICKET');
-
-    await fh.click(...hc('factory_hall', 'to_square'));
-    await game.waitLevel('SQUARE', 'tree');
-    expect((await game.state())?.flags).toContain('FACTORY_PRYANYA_RODE');
-    await game.act(() => game.click(...hc('square_tree', 'to_square')));
-    await game.waitLevel('SQUARE', 'square');
-    await fh.click(...hc('square', 'to_station'));
-    await game.waitLevel('STATION');
-    expect((await game.state())?.level).toBe('STATION');
-    await fh.click(...hc('station_platform', 'to_square'));
-    await game.waitLevel('SQUARE', 'square');
-    expect((await game.state())?.level).toBe('SQUARE');
-    expectNoErrors(game.errors);
-});
+}

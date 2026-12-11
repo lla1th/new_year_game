@@ -3,7 +3,7 @@ import { GameStateModel } from '../../src/state/GameStateModel';
 
 test('лампочки складываются в одну ячейку', () => {
   const s = new GameStateModel();
-  s.addItem('ITEM_BULB'); s.addItem('ITEM_BULB'); s.addItem('ITEM_LOUPE');
+  s.addItem('ITEM_BULB'); s.addItem('ITEM_BULB'); s.addItem('ITEM_TANGERINE');
   expect(s.itemCount('ITEM_BULB')).toBe(2);
   s.removeItem('ITEM_BULB');
   expect(s.itemCount('ITEM_BULB')).toBe(1);
@@ -11,7 +11,7 @@ test('лампочки складываются в одну ячейку', () =>
 
 test('лимит 6 по уникальным предметам', () => {
   const s = new GameStateModel();
-  for (const i of ['ITEM_LOUPE', 'ITEM_CORK', 'ITEM_COCOA', 'ITEM_HOOK', 'ITEM_SHOVEL', 'ITEM_STAR'] as const) s.addItem(i);
+  for (const i of ['ITEM_TANGERINE', 'ITEM_CORK', 'ITEM_COCOA', 'ITEM_HOOK', 'ITEM_SHOVEL', 'ITEM_STAR'] as const) s.addItem(i);
   expect(s.addItem('ITEM_VALVE')).toBe(false);
   expect(s.addItem('ITEM_BULB')).toBe(false);
 });

@@ -95,8 +95,7 @@ export default defineScreen({
     star_hair: sceneObject({
       at: [831, 820], depthY: 859, scale: 0.38, sprite: { texture: 'clue_star_hair' },
       click: { size: [93, 61], offset: [4.5, 26] }, approach: { at: [197, 82], face: 'ul' }, cursor: 'eye',
-      onUse: inspectStarHair, onInspect: inspectStarHair,
-      onItem: { ITEM_LOUPE: inspectStarHair },
+      onInspect: inspectStarHair,
     }),
     sveta_tinsel: sceneObject({
       at: [818, 710], depthY: 859, scale: 0.49, flip: true, sprite: { texture: 'clue_tinsel' },

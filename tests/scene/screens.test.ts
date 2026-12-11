@@ -61,7 +61,7 @@ test('лес и пещера проходят смысловые проверк�
 
 test('экраны FAIR проходят смысловые проверки', () => {
   expect(checkScreen(fairEntrance)).toEqual([]);
-  expect(checkScreen(fairBackyard, { cutsceneSprites: ['shed_snowdrift', 'generator'] })).toEqual([]);
+  expect(checkScreen(fairBackyard, { cutsceneSprites: ['shed_snowdrift', 'shed_snow_left', 'shed_snow_right'] })).toEqual([]);
 });
 
 test('экраны FACTORY проходят смысловые проверки', () => {

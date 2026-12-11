@@ -1,3 +1,4 @@
+import { TOPICS } from '../../src/puzzles/logic/case';
 import { test, expect } from 'vitest';
 import { harness, checkLevelData, readJson } from './harness';
 import { FACTORY } from '../../src/game/levels/FACTORY';
@@ -124,13 +125,13 @@ test('предметы во всех пяти личных купе дают у�
 
 test('лупа исследует упаковку берушей и другие предметы, персонажи дают только показания', async () => {
   const h = harness(STATION); await h.enter('compartment');
-  await h.use('bryuzgin', 'ITEM_LOUPE');
+  await h.inspect('bryuzgin');
   expect(h.state.hasClue('CLUE_EARPLUGS')).toBe(false);
   await h.enter('peacock');
-  await h.use('earplug_packet', 'ITEM_LOUPE');
+  await h.inspect('earplug_packet');
   expect(h.state.hasClue('CLUE_EARPLUGS')).toBe(true);
   await h.enter('dining');
-  await h.use('fifa', 'ITEM_LOUPE');
+  await h.inspect('fifa');
   expect(h.state.hasClue('CLUE_WATCH_HAT')).toBe(false);
   await h.click('fifa');
   expect(h.log).toContain('puzzle:P-ASK-FIFA');
@@ -163,19 +164,21 @@ test('находки Брюзгина доступны по всему поез�
   expect(compartment.hotspots.map(({ id }) => id).sort()).toEqual(['bryuzgin', 'pillow', 'stain', 'tea', 'to_corridor']);
 });
 
-test('доска проверяет все пары, три основные нити объясняют состояние Брюзгина', () => {
+test('доска проверяет все пары, находки и показания объясняют состояние Брюзгина', () => {
   const state = new GameStateModel();
   for (const clue of ['CLUE_STAIN', 'CLUE_HOTDOG', 'CLUE_TEA'] as const) state.addClue(clue);
   expect(findConnection(state, 'CLUE_STAIN', 'CLUE_HOTDOG')).toBeUndefined();
   expect(findConnection(state, 'CLUE_TEA', 'TIME_STOPPED')).toBeUndefined();
   for (const clue of CASE_CLUES) state.addClue(clue);
+  expect(findConnection(state, 'POUR', 'CLUE_TEA')).toBeUndefined();
+  for (const topic of TOPICS) state.setFlag(topic.flag);
   expect(findConnection(state, 'CLUE_SALT', 'CLUE_STAIN')).toBeUndefined();
   for (const edge of CONNECTIONS) {
     const [from, to] = edge.pair;
     expect(findConnection(state, to, from)).toBe(edge);
     if (edge.flag === 'EXPRESS_LINK_TEA') expect(isCaseProven(state)).toBe(false);
     state.setFlag(edge.flag);
-    if (edge.flag === 'EXPRESS_LINK_TEA') expect(isCaseProven(state)).toBe(true);
+    expect(isCaseProven(state)).toBe(edge === CONNECTIONS.at(-1));
   }
   expect(isCaseProven(state)).toBe(true);
 });
@@ -280,3 +283,21 @@ test('неверный вердикт не продвигает сюжет', asy
 });
 
 test('тексты, хотспоты, точки экспресса согласованы', () => checkLevelData(STATION, expect));
+
+test('закрытие мини-игры не даёт улику, успешный осмотр сохраняется и не повторяется', async () => {
+  for (const [screen, id, puzzle, clue] of [
+    ['compartment', 'tea', 'P-FROST', 'CLUE_TEA'],
+    ['corridor_rear', 'station_time', 'P-SIGNALS', 'CLUE_STATION_TIME'],
+  ] as const) {
+    const puzzles = { 'P-FROST': false, 'P-SIGNALS': false };
+    const h = harness(STATION, { puzzles });
+    h.setScreen(screen);
+    await h.inspect(id);
+    expect(h.state.hasClue(clue)).toBe(false);
+    puzzles[puzzle] = true;
+    await h.click(id);
+    expect(h.state.hasClue(clue)).toBe(true);
+    await h.click(id);
+    expect(h.log.filter(line => line === 'puzzle:' + puzzle)).toHaveLength(2);
+  }
+});

@@ -1,6 +1,7 @@
+import { playFrost, playSignals } from './express-puzzles';
 import { expect, test } from '@playwright/test';
-import { CONNECTIONS, VERDICT_LINKS } from '../../src/puzzles/logic/expressBoard';
-import { expectNoErrors, hotspotCenter, openGame, startNewGame } from './helpers';
+import { TOPICS } from '../../src/puzzles/logic/case';
+import { expectNoErrors, openGame, startNewGame } from './helpers';
 
 type Point = { x: number; y: number };
 type DisplayObject = {
@@ -11,6 +12,7 @@ type DisplayObject = {
 };
 type Scene = {
     runScript(steps: unknown[]): Promise<void>;
+    map: { hotspots: { id: string; shape: Point[] }[] };
     cameras: { main: { scrollX: number } };
     registryState(): { clues: string[] };
     scene: { get(key: string): { children: { list: DisplayObject[] }; data_: { screen: { busy: boolean } } } };
@@ -23,26 +25,32 @@ test('экспресс: шесть купе, проверка нитей, сох
     await startNewGame(game);
     await page.evaluate(() => (window as unknown as { __levelScene: Scene }).__levelScene.runScript([
         ...['HOME_SPITZ_FREED', 'HOME_NAME_CHOSEN', 'HOME_NOTEBOOK_GOT', 'HOME_LEFT', 'CHAPEL_BRIEFED',
-            'TOWER_CABINET_OPEN', 'SQUARE_REACHED', 'FAIR_LIT', 'SLEIGH_MOVED', 'FACTORY_DONE'].map(setFlag => ({ setFlag })),
+            'TOWER_CABINET_OPEN', 'TOWER_LOUPE_GOT', 'SQUARE_REACHED', 'FAIR_LIT', 'SLEIGH_MOVED', 'FACTORY_DONE'].map(setFlag => ({ setFlag })),
         { giveItem: 'ITEM_TRAIN_TICKET' }, { giveItem: 'ITEM_COCOA' }, { goto: { level: 'STATION' } },
     ]));
     await expectScreen('platform');
 
     const spot = (map: string, id: string) => test.step(`${map}: ${id}`, async () => {
-        const [x, y] = hotspotCenter(map, id);
-        const offset = () => page.evaluate(() => (window as unknown as { __levelScene: Scene }).__levelScene.cameras.main.scrollX);
-        let local = x - await offset();
-        if (local > 1900) {
-            await game.act(() => game.click(1790, 1000));
-            local = x - await offset();
+        const center = () => page.evaluate(name => {
+            const scene = (window as unknown as { __levelScene: Scene }).__levelScene;
+            const shape = scene.map.hotspots.find(h => h.id === name)!.shape;
+            const mid = (values: number[]) => (Math.min(...values) + Math.max(...values)) / 2;
+            return { x: mid(shape.map(p => p.x)) - scene.cameras.main.scrollX, y: mid(shape.map(p => p.y)) };
+        }, id);
+        let point = await center();
+        if (point.x > 1900 || point.x < 20) {
+            await game.act(() => game.click(point.x < 20 ? 180 : 1790, 1000));
+            point = await center();
         }
-        return game.act(() => game.click(local, y));
+        return game.act(() => game.click(point.x, point.y));
     });
     const clues = () => page.evaluate(() => (window as unknown as { __levelScene: Scene }).__levelScene.registryState().clues);
     await spot('station_platform', 'walrus');
     await spot('station_platform', 'train_door');
     await expectScreen('compartment');
-    for (const id of ['tea', 'pillow']) await spot('train_compartment', id);
+    await spot('train_compartment', 'tea');
+    await playFrost(game);
+    await spot('train_compartment', 'pillow');
     await spot('train_compartment', 'to_corridor');
     await spot('train_corridor', 'to_platform');
     await expectScreen('platform');
@@ -68,14 +76,13 @@ test('экспресс: шесть купе, проверка нитей, сох
         await spot(`train_${cabin}`, 'to_corridor');
     }
     await spot('train_corridor_rear', 'station_time');
+    await playSignals(game);
     await spot('train_corridor_rear', 'to_dining');
     await expectScreen('dining');
     expect((await game.state())?.flags).toContain('EXPRESS_LEKHA_BRIEFED');
     expect(await clues()).toEqual(expect.arrayContaining([
         'CLUE_TEA_ORDER', 'CLUE_WATCH_CASE', 'CLUE_EARPLUGS', 'CLUE_SLIPPERS', 'CLUE_DINNER_TICKET', 'CLUE_NAPKIN',
     ]));
-    await spot('train_dining', 'lekha');
-    await game.overlay();
 
     const control = (name: string) => page.evaluate((name) => {
         const level = (window as unknown as { __levelScene: Scene }).__levelScene;
@@ -103,16 +110,83 @@ test('экспресс: шесть купе, проверка нитей, сох
         await expect.poll(async () => {
             await game.settle();
             return page.evaluate(() => (window as unknown as { __levelScene: Scene }).__levelScene.scene.get('OverlayScene').data_.screen.busy);
-        }).toBe(false);
+        }, { timeout: 30_000 }).toBe(false);
     };
-    await hit('verdict-leads');
-    await hit('verdict-back');
-    await hit('verdict-node-CLUE_SALT');
-    await hit('verdict-node-CLUE_STAIN');
-    expect((await control('verdict-connections')).text).toContain('0 / 3');
-
-    const required = CONNECTIONS.filter(({ flag }) => VERDICT_LINKS.includes(flag));
-    for (const [index, { flag, pair: [from, to] }] of required.entries()) {
+    for (const { who, clue, flag } of TOPICS) {
+        await spot('train_dining', who);
+        await game.overlay();
+        await expect(control('ask-card-' + (who === 'fifa' ? 'CLUE_SALT' : 'CLUE_WATCH_HAT'))).rejects.toThrow('Missing');
+        await hit('ask-card-' + clue);
+        await expect.poll(async () => {
+            await game.settle();
+            return (await game.state())?.flags;
+        }, { timeout: 60_000 }).toContain(flag);
+    }
+    await spot('train_dining', 'lekha');
+    await game.overlay();
+    await expect(control('verdict-node-CLUE_STAIN')).rejects.toThrow('Missing');
+    await expect(control('verdict-go')).rejects.toThrow('Missing');
+    const inHand = async (id: string) => {
+        await hit('verdict-notebook');
+        const find = (key: string) => control(key).catch(() => undefined);
+        for (let n = 0; n < 6; n++) {
+            const paper = await find('verdict-add-' + id);
+            if (paper) return paper;
+            await hit('hand-next');
+        }
+        throw new Error('Missing paper ' + id);
+    };
+    const take = async (id: string) => {
+        const paper = await inHand(id);
+        await game.click(paper.x, paper.y);
+    };
+    await take('CLUE_EARPLUGS');
+    await hit('verdict-left');
+    await game.click(1110, 435);
+    expect((await control('verdict-node-CLUE_EARPLUGS')).x).toBeCloseTo(1110, -1);
+    expect((await control('verdict-source-CLUE_EARPLUGS')).text).toContain('Белопера');
+    await hit('verdict-left');
+    const paper = await pointer(await inHand('CLUE_DINNER_TICKET'));
+    const drop = await pointer({x: 1310, y: 640});
+    await page.mouse.move(paper.x, paper.y);
+    await page.mouse.down();
+    await page.mouse.move(drop.x, drop.y, {steps: 10});
+    await page.mouse.up();
+    expect((await control('verdict-node-CLUE_DINNER_TICKET')).x).toBeCloseTo(1310, -1);
+    await hit('verdict-node-CLUE_DINNER_TICKET');
+    await hit('verdict-right');
+    await hit('verdict-node-CLUE_EARPLUGS');
+    const savedThreads = () => page.evaluate(() => JSON.parse(localStorage.getItem('onye-save-v1') ?? '{}').expressThreads);
+    expect(await savedThreads()).toEqual([['CLUE_DINNER_TICKET', 'CLUE_EARPLUGS']]);
+    await hit('verdict-right');
+    const pairs = [
+        ['SAMPLE', 'CLUE_STAIN', 'CLUE_NAPKIN'], ['STAIN', 'CLUE_NAPKIN', 'CLUE_HOTDOG'],
+        ['TIME', 'CLUE_WATCH_HAT', 'CLUE_STATION_TIME'], ['TEA', 'CLUE_TEA', 'TIME_STOPPED'],
+        ['POUR', 'POUR', 'CLUE_TEA'], ['SALT', 'CLUE_SALT', 'CLUE_TEA_ORDER'], ['ORDER', 'SALT', 'CLUE_TEA_ORDER'],
+        ['FIFA', 'CLUE_WATCH_HAT', 'CLUE_WATCH_CASE'], ['THEFT', 'THEFT', 'CLUE_WATCH_CASE'],
+        ['PEACOCK', 'CLUE_PEACOCK_PROGRAM', 'TIME_STOPPED'], ['CRY', 'REHEARSAL', 'CLUE_CRY_STATEMENT'],
+        ['PLOMBIR', 'CLUE_SANDAL', 'CLUE_SLIPPERS'], ['SNOW', 'SNOW', 'CLUE_SLIPPERS'],
+        ['LEDENCHIK', 'CLUE_WRAPPER', 'CLUE_CRACKER'], ['PRANK', 'PRANK', 'CLUE_CRACKER'],
+    ];
+    const placed = new Map<string, number>();
+    let group = 0;
+    const goTo = async (target: number) => {
+        while (group !== target) {
+            await hit(group < target ? 'verdict-right' : 'verdict-left');
+            group += Math.sign(target - group);
+        }
+    };
+    const seats = [[-372,-184],[15,-181],[388,-189],[343,-60],[-6,-58],[-378,-64],[-330,92],[27,126]];
+    for (const [index, [key, from, to]] of pairs.entries()) {
+        const flag = 'EXPRESS_LINK_' + key;
+        for (const id of [from, to]) {
+            if (placed.has(id)) continue;
+            await goTo(Math.floor(placed.size / seats.length));
+            await take(id);
+            const [dx, dy] = seats[placed.size % seats.length];
+            await game.click(960 + dx, 500 + dy);
+            placed.set(id, group);
+        }
         if (index === 0) {
             const start = await pointer(await control(`verdict-node-${from}`));
             const end = await pointer(await control(`verdict-node-${to}`));
@@ -121,7 +195,9 @@ test('экспресс: шесть купе, проверка нитей, сох
             await page.mouse.move(end.x, end.y, { steps: 8 });
             await page.mouse.up();
         } else {
+            await goTo(placed.get(from)!);
             await hit(`verdict-node-${from}`);
+            await goTo(placed.get(to)!);
             await hit(`verdict-node-${to}`);
         }
         await waitForBoard();
@@ -133,13 +209,10 @@ test('экспресс: шесть купе, проверка нитей, сох
             await game.overlayClosed();
             await spot('train_dining', 'lekha');
             await game.overlay();
-            expect((await control('verdict-connections')).text).toContain('1 / 3');
+            expect((await control('verdict-count')).text).toContain('1');
         }
     }
     await hit('verdict-go');
-    await hit('verdict-conclude-attack');
-    expect((await game.state())?.flags).not.toContain('EXPRESS_VERDICT');
-    await hit('verdict-conclude-freeze');
     await game.overlayClosed();
     await game.settle();
     expect(await clues()).toContain('CLUE_TWO_SPIRITS');

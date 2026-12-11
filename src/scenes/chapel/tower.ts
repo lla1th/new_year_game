@@ -34,8 +34,8 @@ export default defineScreen({
     cage_hung: sceneObject({ at: [648, 645], scale: 0.78, sprite: { texture: 'prop_tower_cage_closed' }, states: [{ when: 'CHAPEL_CAGED', visible: false }] }),
     cabinet_open: sceneObject({ at: [1825, 785], depthY: 820, scale: 0.97, sprite: { texture: 'prop_tower_cabinet_open' }, states: [{ when: { not: 'TOWER_CABINET_OPEN' }, visible: false }] }),
     cabinet_loupe: sceneObject({
-      at: [1754, 633], depthY: 821, scale: 0.49, sprite: { texture: 'ITEM_LOUPE' },
-      states: [{ when: { hasItem: 'ITEM_LOUPE' }, visible: false }, { when: { not: 'TOWER_CABINET_OPEN' }, visible: false }],
+      at: [1754, 633], depthY: 821, scale: 0.49, sprite: { texture: 'prop_cabinet_loupe' },
+      states: [{ when: 'TOWER_LOUPE_GOT', visible: false }, { when: { not: 'TOWER_CABINET_OPEN' }, visible: false }],
     }),
     gap_fur: sceneObject({ at: [798, 780], scale: 0.19, sprite: { texture: 'clue_fur' }, states: [{ when: { not: 'TOWER_GAP_SEEN' }, visible: false }] }),
     // Задние прутья → Ксюша внутри → передние прутья; близнецы цепляются за золотой обод у дверцы.
@@ -53,13 +53,13 @@ export default defineScreen({
     owl: sceneObject({ at: [1567, 640], scale: 0.82, sprite: { texture: 'owl_body', anim: 'owl_knit', ambient: 'ambient.owl_knit' }, flip: true }),
 
     mechanism: sceneObject({
-      at: [1225, 622], click: { size: [611, 469], offset: [-34, -51] }, approach: { at: [-68, 209], face: 'ur' }, cursor: 'eye',
+      at: [1225, 622], click: { size: [611, 469], offset: [-34, -51] }, approach: { at: [-68, 278], face: 'ur' }, cursor: 'eye',
       // Контур по рисунку фона, в пикселях экрана.
       highlight: { mode: { contour: [[916, 300], [940, 136], [1004, 104], [1064, 84], [1208, 84], [1328, 104], [1412, 188], [1460, 288], [1500, 336], [1528, 432], [1468, 504], [1428, 584], [1092, 584], [976, 528], [920, 420]] } },
       async onUse(g) {
         if (g.has('MIDNIGHT')) await clockRunning(g);
         else if (g.has('CAVE_DONE')) await g.run(FINALE_CLOCK);
-        else await g.say('ksyusha', 'tower.mechanism.empty');
+        else await g.say('ksyusha', g.has('TOWER_LOUPE_GOT') ? 'tower.mechanism.empty' : 'common.needLoupe');
       },
       async onInspect(g) {
         if (g.has('MIDNIGHT')) await clockRunning(g);
@@ -75,19 +75,16 @@ export default defineScreen({
         if (!await g.openPuzzle('P-GEARS')) return;
         g.set('TOWER_CABINET_OPEN');
         await g.dialog('tower_cabinet');
-        g.give('ITEM_LOUPE');
+        g.set('TOWER_LOUPE_GOT');
         g.checkpoint();
       },
     }),
     gap: sceneObject({
       at: [785, 840], click: { size: [130, 110] }, approach: { at: [5, 60], face: 'ur' }, cursor: 'eye',
-      onUse: g => g.say('ksyusha', 'tower.gap.use'),
-      onItem: {
-        async ITEM_LOUPE(g) {
-          g.set('TOWER_GAP_SEEN');
-          if (!g.hasClue('CLUE_GAP_FUR')) { g.clue('CLUE_GAP_FUR'); g.checkpoint(); }
-          await g.say('ksyusha', 'tower.gap.hair');
-        },
+      async onInspect(g) {
+        g.set('TOWER_GAP_SEEN');
+        if (!g.hasClue('CLUE_GAP_FUR')) { g.clue('CLUE_GAP_FUR'); g.checkpoint(); }
+        await g.say('ksyusha', 'tower.gap.hair');
       },
     }),
     to_chapel: sceneObject({
@@ -97,7 +94,7 @@ export default defineScreen({
     cage: sceneObject({
       at: [648, 646], click: { size: [322, 480] }, approach: { at: [252, 289], face: 'ul' }, cursor: 'eye', hiddenIf: 'CHAPEL_CAGED',
       highlight: { mode: 'glow', with: ['cage_hung', 'cage_open', 'cage_back', 'cage_front'] },
-      onUse: g => g.say('ksyusha', 'chapel.cage.inspect'),
+      onInspect: g => g.say('ksyusha', 'chapel.cage.inspect'),
     }),
     cage_open: sceneObject({
       at: [689, 959], depthY: 920, scale: 0.78, sprite: { texture: 'prop_golden_cage_open' }, states: [{ when: { not: 'CAGE_DONE' }, visible: false }],
@@ -107,7 +104,7 @@ export default defineScreen({
     cage_tinsel: sceneObject({
       at: [635, 585], depthY: 646, scale: 0.48, sprite: { texture: 'clue_tinsel' }, states: [{ when: 'CHAPEL_CAGED', visible: false }],
       click: { size: [70, 60], offset: [12, 9] }, approach: { at: [175, 442], face: 'ul' }, cursor: 'eye', hiddenIf: 'CHAPEL_CAGED',
-      async onUse(g) {
+      async onInspect(g) {
         if (!g.hasClue('CLUE_CAGE_TINSEL')) { g.clue('CLUE_CAGE_TINSEL'); g.checkpoint(); }
         await g.say('ksyusha', 'chapel.cage_tinsel.inspect');
       },

@@ -11,7 +11,7 @@ test('разговор с Улиткой даёт У0 и открывает ле
   await h.click('snail');
   expect(h.log).toContain('dialog:chapel_brief');
   expect(h.state.hasFlag('CHAPEL_BRIEFED')).toBe(true);
-  expect(h.state.hasItem('ITEM_LOUPE')).toBe(false);
+  expect(h.state.hasFlag('TOWER_LOUPE_GOT')).toBe(false);
   expect(h.state.hasClue('CLUE_CAT_HAT')).toBe(true);
   expect(h.state.hasFlag('TOWER_CABINET_OPEN')).toBe(false);
   await h.click('door');                               // дверь закрыта до шкафчика
@@ -27,7 +27,7 @@ test('башня: шкафчик → P-GEARS → лупа и выход на п�
   await h.click('cabinet');
   expect(h.log).toContain('puzzle:P-GEARS');
   expect(h.log).toContain('dialog:tower_cabinet');
-  expect(h.state.hasItem('ITEM_LOUPE')).toBe(true);
+  expect(h.state.hasFlag('TOWER_LOUPE_GOT')).toBe(true);
   expect(h.state.hasFlag('TOWER_CABINET_OPEN')).toBe(true);
   await h.click('to_chapel');
   expect(h.log).toContain('goto:CHAPEL:chapel');
@@ -40,23 +40,32 @@ test('нерешённый P-GEARS ничего не выдаёт', async () => 
   const h = harness(CHAPEL, { puzzles: { 'P-GEARS': false } }); h.state.setFlag('CHAPEL_BRIEFED');
   await h.enter('tower');
   await h.click('cabinet');
-  expect(h.state.hasItem('ITEM_LOUPE')).toBe(false);
+  expect(h.state.hasFlag('TOWER_LOUPE_GOT')).toBe(false);
   expect(h.state.hasFlag('TOWER_CABINET_OPEN')).toBe(false);
 });
 
 test('щель в башне: лупа показывает волосок, он попадает в блокнот как улика', async () => {
-  const h = harness(CHAPEL); h.state.setFlag('CHAPEL_BRIEFED'); h.state.setFlag('TOWER_CABINET_OPEN'); h.state.addItem('ITEM_LOUPE');
+  const h = harness(CHAPEL); h.state.setFlag('CHAPEL_BRIEFED');
   await h.enter('tower');
-  await h.use('gap', 'ITEM_LOUPE');
+  await h.inspect('gap');
+  await h.click('gap');
+  await h.click('cage_tinsel');
+  expect(h.log.filter(line => line === 'say:ksyusha:common.needLoupe')).toHaveLength(3);
+  expect(h.state.hasFlag('TOWER_GAP_SEEN')).toBe(false);
+  expect(h.state.clues).toEqual([]);
+  await h.click('cabinet');
+  expect(h.state.inventory).toEqual([]);
+  await h.click('gap');
   expect(h.state.hasFlag('TOWER_GAP_SEEN')).toBe(true);
   expect(h.state.clues).toEqual(['CLUE_GAP_FUR']);
-  await h.use('gap', 'ITEM_LOUPE');
+  await h.inspect('gap');
   expect(h.state.clues).toEqual(['CLUE_GAP_FUR']);   // повторно не дублируется
 });
 
 test('мишура на защёлке клетки попадает в блокнот один раз', async () => {
   const h = harness(CHAPEL); h.state.setFlag('CHAPEL_BRIEFED'); h.state.setFlag('TOWER_CABINET_OPEN');
   await h.enter('tower');
+  h.state.setFlag('TOWER_LOUPE_GOT');
   await h.click('cage_tinsel');
   await h.click('cage_tinsel');
   expect(h.state.clues).toEqual(['CLUE_CAGE_TINSEL']);
@@ -98,7 +107,8 @@ test('старое сохранение: CHAPEL_BRIEFED + SQUARE_REACHED без 
   const loaded = loadGame(st)!;
   expect(loaded.flags.TOWER_CABINET_OPEN).toBe(true);
   expect(loaded.flags.HOME_NOTEBOOK_GOT).toBe(true);
-  expect(loaded.inventory).toContain('ITEM_LOUPE');
+  expect(loaded.flags.TOWER_LOUPE_GOT).toBe(true);
+  expect(loaded.inventory).toEqual([]);
 });
 test('старое сохранение до башни получает домашний блокнот и У0, шкафчик остаётся закрыт', () => {
   const s = new GameStateModel();
@@ -116,4 +126,11 @@ test('старое сохранение с MIDNIGHT: праздник на пл�
   const d = { ...s.toSaveData(new Date(0)), levelId: 'SQUARE', flags: { MIDNIGHT: true, CAVE_DONE: true }, notes: ['NOTE_M5'] };
   const loaded = loadGame({ getItem: () => JSON.stringify(d) } as unknown as Storage)!;
   expect(loaded.flags.MIDNIGHT_SQUARE).toBe(true);
+});
+
+test('старая лупа освобождает ячейку, сохраняя осмотр и остальные вещи', () => {
+  const d = { ...new GameStateModel().toSaveData(), inventory: ['ITEM_LOUPE', 'ITEM_CORK'] };
+  const loaded = loadGame({ getItem: () => JSON.stringify(d) } as unknown as Storage)!;
+  expect(loaded.flags.TOWER_LOUPE_GOT).toBe(true);
+  expect(loaded.inventory).toEqual(['ITEM_CORK']);
 });

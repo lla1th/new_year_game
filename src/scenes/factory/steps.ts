@@ -20,8 +20,11 @@ const FINISH_FACTORY: Step[] = [
 
 export const TEST_BATCH: Step = {
     ifFlag: 'FACTORY_SACKS_DONE', then: [{ ifFlag: 'FACTORY_VALVE_ON', then: [
-        { say: 'konditer', key: 'factory.bake.request' },
-        { openPuzzle: 'P-BAKE', onSolved: FINISH_FACTORY },
+        // В старых сохранениях герои могли помириться до выполнения заказов.
+        { ifFlag: 'FACTORY_ORDERS_DONE', then: FINISH_FACTORY, else: [
+            { say: 'konditer', key: 'factory.bake.legacy_request' },
+            { openPuzzle: 'P-BAKE', onSolved: [{ setFlag: 'FACTORY_ORDERS_DONE' }, ...FINISH_FACTORY] },
+        ] },
     ], else: [{ say: 'konditer', key: 'factory.need.glaze' }] }],
     else: [{
         ifFlag: 'FACTORY_VALVE_ON',

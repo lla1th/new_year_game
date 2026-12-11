@@ -3,26 +3,32 @@ import { lightsOn } from './steps';
 
 export default defineScreen({
   id: 'backyard', district: 'FAIR',
-  background: 'bg_fair_backyard', footsteps: 'snow', music: 'mus_town',
-  depthScale: { stops: [[800,0.8],[950,0.96],[1060,1.02]] },
-  walkable: [[[145, 840], [1840, 840], [1840, 1060], [145, 1060]], [[260, 780], [725, 780], [725, 860], [260, 860]], [[735, 780], [1290, 780], [1290, 860], [735, 860]]],
-  blockers: [[[130, 800], [240, 800], [250, 925], [145, 970]]],
-  points: { spawn: [1600, 920], spitz_spawn: [1660, 960] },
+  background: 'bg_fair_backyard', width: 3240, footsteps: 'snow', music: 'mus_town',
+  depthScale: { stops: [[700, 0.62], [825, 0.81], [920, 0.94], [1050, 1.04]] },
+  // Дорожка идёт перед кабелем и огибает крайний столбик у прохода на ярмарку.
+  walkable: [
+    [[318, 895], [830, 898], [1210, 884], [1530, 898], [1900, 858], [2190, 869],
+     [2550, 835], [2690, 812], [3010, 812], [2940, 907], [2770, 1010], [2480, 1052],
+     [720, 1052], [345, 983]],
+    [[2725, 720], [3050, 720], [3050, 813], [2920, 855], [2640, 855]],
+  ],
+  points: { spawn: [2810, 825], spitz_spawn: [2920, 855] },
   arrivals: {
-    entrance: { ksyusha: [1600, 920], spitz: [1660, 960] },
+    entrance: { ksyusha: [2810, 825], spitz: [2920, 855] },
   },
   objects: {
-    drift_bulb: sceneObject({ at: [450, 752], scale: 0.45, sprite: { texture: 'ITEM_BULB' }, states: [{ when: 'FAIR_DRIFT_BULB', visible: false }] }),
-    shed_snowdrift: sceneObject({ at: [506, 805], sprite: { texture: 'prop_shed_snowdrift' }, states: [{ when: 'FAIR_SHED_DUG', visible: false }] }),
-    shed_snow_left: sceneObject({ at: [253, 795], scale: 0.21, sprite: { texture: 'prop_shed_snowdrift' }, states: [{ when: { not: 'FAIR_SHED_DUG' }, visible: false }] }),
-    shed_snow_right: sceneObject({ at: [623, 783], scale: 0.19, flip: true, sprite: { texture: 'prop_shed_snowdrift' }, states: [{ when: { not: 'FAIR_SHED_DUG' }, visible: false }] }),
-    wall_hook: sceneObject({ at: [1144, 597], scale: 0.78, sprite: { texture: 'ITEM_HOOK', rotation: -41 }, states: [{ when: 'FAIR_HOOK_TAKEN', visible: false }, { when: { hasItem: 'ITEM_HOOK' }, visible: false }] }),
-    shovel_in_drift: sceneObject({ at: [270, 792], depthY: 796, scale: 0.43, sprite: { texture: 'prop_shovel_in_drift' }, states: [{ when: { not: 'FAIR_SHED_DUG' }, visible: false }] }),
-    lever_up: sceneObject({ at: [618, 568], scale: 0.49, sprite: { texture: 'prop_lever_up' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }] }),
+    // Нижний край сугроба лежит на пороге, за кабелем и между каменными опорами.
+    drift_bulb: sceneObject({ at: [561, 805], scale: 0.5, sprite: { texture: 'ITEM_BULB' }, states: [{ when: 'FAIR_DRIFT_BULB', visible: false }] }),
+    shed_snowdrift: sceneObject({ at: [597, 831], scale: 1.02, sprite: { texture: 'prop_shed_snowdrift' }, states: [{ when: 'FAIR_SHED_DUG', visible: false }] }),
+    shed_snow_left: sceneObject({ at: [350, 873], scale: 0.16, sprite: { texture: 'prop_shed_snowdrift' }, states: [{ when: { not: 'FAIR_SHED_DUG' }, visible: false }] }),
+    shed_snow_right: sceneObject({ at: [813, 829], scale: 0.275, flip: true, sprite: { texture: 'prop_shed_snowdrift' }, states: [{ when: { not: 'FAIR_SHED_DUG' }, visible: false }] }),
+    wall_hook: sceneObject({ at: [1621, 622], scale: 0.94, sprite: { texture: 'ITEM_HOOK', rotation: -41 }, states: [{ when: 'FAIR_HOOK_TAKEN', visible: false }, { when: { hasItem: 'ITEM_HOOK' }, visible: false }] }),
+    shovel_in_drift: sceneObject({ at: [822, 817], scale: 0.53, sprite: { texture: 'prop_shovel_in_drift', rotation: 11 }, states: [{ when: { not: 'FAIR_SHED_DUG' }, visible: false }] }),
+    lever_up: sceneObject({ at: [835, 577], scale: 0.8, sprite: { texture: 'prop_lever_up' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }] }),
     shed: sceneObject({
-      at: [505, 789],
-      click: { shape: [[-289,-15],[-212,-94],[-130,-243],[-59,-284],[41,-236],[102,-159],[214,-90],[289,-13],[21,0]] },
-      approach: { at: [71, 60], face: 'ul' },
+      at: [597, 831],
+      click: { shape: [[-298,-20],[-230,-89],[-185,-178],[-150,-196],[-131,-241],[-76,-288],[-12,-265],[33,-222],[95,-188],[130,-145],[151,-151],[190,-108],[247,-72],[297,-20],[210,-6],[-186,-4]] },
+      approach: { at: [137, 77], face: 'ul' },
       cursor: 'hand',
       hiddenIf: 'FAIR_SHED_DUG',
       highlight: { mode: 'glow', with: ['shed_snowdrift'] },
@@ -37,12 +43,10 @@ export default defineScreen({
       },
     }),
     generator: sceneObject({
-      at: [421, 711],
-      scale: 0.79,
-      sprite: { texture: 'anim_generator' },
-      states: [{ when: { not: 'FAIR_SHED_DUG' }, visible: false }],
-      click: { size: [280, 240], offset: [2, 26] },
-      approach: { at: [22, 186], face: 'ul' },
+      // Генератор и подключённый к нему кабель нарисованы на панораме f05.
+      at: [530, 812],
+      click: { absolute: true, shape: [[348,810],[348,607],[386,555],[420,515],[470,510],[484,468],[530,449],[575,469],[589,517],[658,523],[701,575],[728,801],[638,807],[625,782],[482,789],[478,812]] },
+      approach: { at: [204, 96], face: 'ul' },
       cursor: 'gear',
       enabledIf: 'FAIR_SHED_DUG',
       async onUse(g) {
@@ -63,24 +67,25 @@ export default defineScreen({
       },
     }),
     lever: sceneObject({
-      at: [618, 568],
-      scale: 0.49,
+      at: [835, 577],
+      scale: 0.8,
       sprite: { texture: 'prop_lever_down' },
       states: [{ when: 'FAIR_LIT', visible: false }, { when: { not: 'FAIR_SHED_DUG' }, visible: false }],
-      click: { size: [100, 130], offset: [2, 32] },
-      approach: { at: [42, 322], face: 'ul' },
+      click: { size: [115, 145], offset: [0, 25] },
+      approach: { at: [65, 341], face: 'ul' },
       cursor: 'eye',
       enabledIf: 'FAIR_SHED_DUG',
       highlight: { mode: 'glow', with: ['lever_up'] },
-      onUse: g => g.say('ksyusha', 'fair.lever.plain'),
-      onItem: { async ITEM_LOUPE(g) { g.clue('CLUE_FUR'); await g.say('ksyusha', 'fair.lever.fur'); } },
+      async onInspect(g) {
+        if (!g.hasClue('CLUE_FUR')) { g.clue('CLUE_FUR'); g.checkpoint(); }
+        await g.say('ksyusha', 'fair.lever.fur');
+      },
     }),
     chest: sceneObject({
-      at: [1020, 730],
-      click: { size: [260, 190] },
-      approach: { at: [0, 160], face: 'ur' },
+      at: [1488, 772],
+      click: { absolute: true, shape: [[1352,651],[1363,558],[1580,558],[1565,647],[1620,667],[1620,770],[1388,771],[1354,739]] },
+      approach: { at: [-194, 139], face: 'ur' },
       cursor: 'hand',
-      highlight: { mode: { contour: [[904,636],[912,564],[952,548],[1100,548],[1112,564],[1088,632],[1132,652],[1128,724],[932,728],[928,656]] } },
       async onUse(g) {
         if (g.hasClue('CLUE_COSTUME_TAG')) return g.say('ksyusha', 'fair.chest.empty');
         g.clue('CLUE_COSTUME_TAG');
@@ -88,10 +93,11 @@ export default defineScreen({
       },
     }),
     hook: sceneObject({
-      at: [1112, 602],
-      click: { size: [31, 102], offset: [-0.5, 0] },
-      approach: { at: [-97, 298], face: 'ur' },
+      at: [1584, 622],
+      click: { size: [64, 124] },
+      approach: { at: [-279, 293], face: 'ur' },
       cursor: 'hand',
+      highlight: { mode: 'glow', with: ['wall_hook'] },
       async onUse(g) {
         if (g.has('FAIR_HOOK_TAKEN')) return g.say('ksyusha', 'fair.hook.gone');
         g.set('FAIR_HOOK_TAKEN'); g.give('ITEM_HOOK');
@@ -99,16 +105,15 @@ export default defineScreen({
       },
     }),
     stage: sceneObject({
-      at: [1570, 740],
-      click: { size: [520, 480] },
-      approach: { at: [-10, 150], face: 'ur' },
+      at: [2212, 762],
+      click: { absolute: true, shape: [[1915,745],[1920,363],[1896,325],[1932,270],[1995,276],[2088,221],[2150,185],[2203,125],[2255,187],[2366,239],[2440,272],[2490,259],[2520,322],[2497,390],[2514,744],[2438,768],[1984,767]] },
+      approach: { at: [-96, 145], face: 'ur' },
       cursor: 'eye',
-      highlight: { mode: { contour: [[1304,708],[1328,588],[1300,408],[1316,320],[1368,292],[1416,300],[1496,244],[1564,212],[1620,248],[1680,308],[1744,292],[1804,324],[1812,416],[1788,588],[1860,720],[1800,752],[1348,748]] } },
     }),
     to_entrance: sceneObject({
-      at: [1840, 1020],
-      click: { size: [160, 320] },
-      approach: { at: [-140, -120], face: 'ur' },
+      at: [2905, 751],
+      click: { size: [356, 275] },
+      approach: { at: [-57, 49], face: 'ur' },
       cursor: 'exit',
       exit: { to: { district: 'FAIR', screen: 'entrance' }, side: 'right' },
     }),

@@ -8,7 +8,6 @@ import { backgroundFor } from '../../src/game/systems/spriteRules';
 
 async function playAct2() {
   const sq = harness(SQUARE); await sq.enter();
-  sq.state.addItem('ITEM_LOUPE');
   await sq.click('bench');
   await sq.use('snowman', 'ITEM_CORK');
   expect(sq.state.itemCount('ITEM_BULB')).toBe(1);
@@ -37,9 +36,7 @@ async function playAct2() {
   await h.use('blesk', 'ITEM_HOOK');
   expect(h.state.itemCount('ITEM_BULB')).toBe(3);
   h.setScreen('backyard');
-  await h.click('lever');                              // рубильник как рубильник
-  expect(h.state.hasClue('CLUE_FUR')).toBe(false);
-  await h.use('lever', 'ITEM_LOUPE');
+  await h.click('lever');
   expect(h.state.hasClue('CLUE_FUR')).toBe(true);
   await h.use('generator', 'ITEM_BULB');
   return h;

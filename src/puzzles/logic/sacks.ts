@@ -14,7 +14,7 @@ export interface SacksState {
     placements: Record<SackLabel, SackLabel | null>;
     mistakes: number;
     solved: boolean;
-    error: 'wrong' | null;
+    error: 'wrong' | 'ambiguous' | null;
 }
 
 export function createSacks(reverse = false): SacksState {
@@ -56,6 +56,9 @@ export function canSubmit(state: SacksState): boolean {
 
 export function submit(state: SacksState): SacksState {
     if (!canSubmit(state)) return state;
+    if (state.sample?.sack !== 'mix') {
+        return { ...state, sample: null, mistakes: state.mistakes + 1, error: 'ambiguous' };
+    }
     if (LABELS.every(sack => state.placements[sack] === state.contents[sack])) {
         return { ...state, solved: true, error: null };
     }

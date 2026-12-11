@@ -29,7 +29,7 @@ const SIGHTINGS: readonly ShadowSighting[] = [
     ] },
     { level: 'FAIR', screen: 'backyard', flag: 'FAIR_SHADOW_SEEN', delay: 3400, duration: 2800, spots: [
         // The gap between the stall curtain and the puppet stage.
-        { feet: { x: 1319, y: 724 }, height: 164, fromX: 1359, opening: { left: 1247, right: 1301 } },
+        { feet: { x: 1942, y: 742 }, height: 180, fromX: 1990, opening: { left: 1860, right: 1922 } },
     ] },
     { level: 'FACTORY', screen: 'storage', flag: 'FACTORY_SHADOW_SEEN', delay: 5200, duration: 3300, spots: [
         // The left edge of the timber post between the corridor and the cold-room door.

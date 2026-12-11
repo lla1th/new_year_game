@@ -20,7 +20,7 @@ export default defineScreen({
     guest2: sceneObject({ at: [2202, 932], flip: true, sprite: { texture: 'fair_guest_2_body', anim: 'fair_guest_2_dance' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }] }),
     cocoa_bar: sceneObject({
       at: [520, 760],
-      click: { size: [620, 380] },
+      click: { shape: [[-310, 0], [-310, -110], [-165, -120], [-160, -245], [-85, -315], [10, -330], [10, -410], [80, -465], [144, -440], [185, -370], [190, -330], [270, -290], [320, -235], [305, -195], [308, 0]] },
       approach: { at: [-100, 120], face: 'ur' },
       cursor: 'eye',
       highlight: { mode: { contour: [[210,740],[210,664],[348,644],[372,504],[432,456],[516,436],[534,336],[600,296],[654,308],[714,380],[714,432],[786,468],[846,520],[822,564],[828,740],[756,768],[258,768]] } },
@@ -29,7 +29,7 @@ export default defineScreen({
       at: [486, 795],
       sprite: { texture: 'nika_body', anim: 'nika_pour', ambient: 'ambient.nika_pour' },
       frozen: { until: 'FAIR_LIT' },
-      click: { size: [173, 272], offset: [20, -9] },
+      click: { shape: [[-60, -8], [-60, -189], [-38, -223], [-38, -274], [15, -287], [47, -251], [44, -202], [112, -160], [122, -88], [52, -88], [52, -8]] },
       approach: { at: [129, 21], face: 'ul' },
       cursor: 'talk',
       async onUse(g) { if (g.has('FAIR_LIT')) await g.openTalk('nika'); else await g.say('ksyusha', 'fair.nika.frozen'); },
@@ -42,6 +42,21 @@ export default defineScreen({
       approach: { at: [105, 140], face: 'ur' },
       cursor: 'eye',
       highlight: { mode: { contour: [[840,736],[864,556],[870,472],[936,432],[1050,408],[1086,348],[1128,348],[1170,404],[1266,436],[1332,500],[1308,552],[1320,740],[1248,768],[888,768]] } },
+    }),
+    gift_star: sceneObject({
+      at: [1260, 800], scale: 0.39, sprite: { texture: 'ITEM_GIFT_STAR' },
+      states: [{ when: { not: 'FACTORY_PRYANYA_HEARD' }, visible: false }, { when: 'FAIR_GIFT_STAR_GONE', visible: false }],
+      enabledIf: 'FACTORY_PRYANYA_HEARD', hiddenIf: 'FAIR_GIFT_STAR_GONE',
+      click: { size: [104, 104], offset: [0, 8] },
+      approach: { at: [96, 80], face: 'ul' }, cursor: 'hand',
+      async onUse(g) {
+        if (!g.has('FACTORY_PRYANYA_HEARD') || g.has('FAIR_GIFT_STAR_GONE')) return;
+        g.give('ITEM_GIFT_STAR');
+        if (!g.hasItem('ITEM_GIFT_STAR')) return;
+        g.set('FAIR_GIFT_STAR_GONE');
+        g.checkpoint();
+        await g.say('ksyusha', 'fair.gift_star.take');
+      },
     }),
     vendor: sceneObject({
       at: [991, 757],

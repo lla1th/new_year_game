@@ -116,7 +116,8 @@ describe('compileScreen: сценарии', () => {
   test('onUse / onInspect / onItem запускаются через runner', async () => {
     const { runner, log, state } = fake();
     await runner.run(useSteps('SQUARE', 'snowman', by('snowman'), state));
-    await runner.run(inspectSteps('SQUARE', 'snowman', by('snowman')));
+    state.setFlag('TOWER_LOUPE_GOT');
+    await runner.run(inspectSteps('SQUARE', 'snowman', by('snowman'), state));
     await runner.run(itemSteps(by('snowman'), 'ITEM_CORK', () => 'wrong'));
     expect(log).toEqual(['say:snowman:hi', 'say:ksyusha:look', 'say:snowman:cork']);
   });

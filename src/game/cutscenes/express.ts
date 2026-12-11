@@ -1,9 +1,37 @@
 import { UI_FONT } from '../../ui/canvasTheme';
 import { playVisualOnce } from '../assets/anims';
 import { getGameData } from '../data/gameData';
-import { registerAnim, registerCutscene } from '../scenes/registry';
+import { registerAnim, registerCutscene, registerLevelVisual } from '../scenes/registry';
 import { playVideo } from './video';
 import type { LevelScene } from '../scenes/LevelScene';
+
+const FROZEN_BRYUZGIN = 'bryuzgin_lying_frozen';
+
+// В купе и на тележке применяем ту же цветокоррекцию, что и в
+// tools/cutscenes/render_intro.py → graded(..., 'frozen') для ролика с подарками.
+registerLevelVisual('STATION', scene => {
+    const body = scene.getSprite('bryuzgin') ?? scene.getSprite('bryuzgin_carried');
+    if (!body?.visible || body.texture.key !== 'bryuzgin_lying' || scene.registryState().hasFlag('EXPRESS_BRYUZGIN_THAWED')) return;
+    if (!scene.textures.exists(FROZEN_BRYUZGIN)) {
+        const source = body.texture.getSourceImage();
+        if (!(source instanceof HTMLImageElement || source instanceof HTMLCanvasElement || source instanceof ImageBitmap)) return;
+        const texture = scene.textures.createCanvas(FROZEN_BRYUZGIN, source.width, source.height);
+        if (!texture) return;
+        const ctx = texture.context;
+        ctx.drawImage(source, 0, 0);
+        const pixels = ctx.getImageData(0, 0, source.width, source.height);
+        const rgb = pixels.data;
+        for (let i = 0; i < rgb.length; i += 4) {
+            const lum = 0.3 * rgb[i] + 0.55 * rgb[i + 1] + 0.15 * rgb[i + 2];
+            rgb[i] = Math.floor(0.38 * rgb[i] + 0.62 * (0.86 * lum + 30));
+            rgb[i + 1] = Math.floor(0.38 * rgb[i + 1] + 0.62 * (0.96 * lum + 45));
+            rgb[i + 2] = Math.floor(0.38 * rgb[i + 2] + 0.62 * (1.12 * lum + 70));
+        }
+        ctx.putImageData(pixels, 0, 0);
+        texture.refresh();
+    }
+    body.setTexture(FROZEN_BRYUZGIN).clearTint();
+});
 
 function labelDoors(scene: LevelScene, ids: string[]): void {
     const texts = getGameData()?.texts;

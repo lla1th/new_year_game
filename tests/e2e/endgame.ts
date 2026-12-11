@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { expectNoErrors, hotspotCenter, startNewGame, type Game } from './helpers';
-import { fire, lines, playCage, waitTowerEpisode } from './episode';
+import { fire, lines, playCage, repeatEcho, waitTowerEpisode } from './episode';
 
 interface OverlayControl {
     name: string;
@@ -39,7 +39,7 @@ export async function playEndgame(game: Game) {
     await fire(p, [
         { setFlag: 'HOME_SPITZ_FREED' }, { setFlag: 'HOME_NAME_CHOSEN' }, { setFlag: 'HOME_NOTEBOOK_GOT' }, { setFlag: 'HOME_LEFT' }, { setFlag: 'CHAPEL_BRIEFED' }, { setFlag: 'TOWER_CABINET_OPEN' },
         { setFlag: 'SQUARE_REACHED' }, { setFlag: 'SLEIGH_MOVED' }, { setFlag: 'FACTORY_DONE' }, { setFlag: 'EXPRESS_SOLVED' }, { setFlag: 'SVETA_THAWED' }, { setFlag: 'SQUARE_STAR_LIT' },
-        { giveItem: 'ITEM_LOUPE' },
+        { setFlag: 'TOWER_LOUPE_GOT' },
         { giveClue: 'CLUE_CAT_HAT' }, { giveClue: 'CLUE_PAWS' }, { giveClue: 'CLUE_SVETA' }, { giveClue: 'CLUE_TWO_SPIRITS' },
         { goto: { level: 'CHAPEL' } },
     ]);
@@ -60,6 +60,8 @@ export async function playEndgame(game: Game) {
     await clickDeductionControl(game, 'deduce-card-CLUE_PAWS');
     await clickDeductionControl(game, 'deduce-card-CLUE_CAT_HAT');
     await clickDeductionControl(game, 'deduce-go');
+    for (const i of [2,3,0]) await clickDeductionControl(game, 'deduce-place-' + i);
+    await clickDeductionControl(game, 'deduce-go');
     await game.overlayClosed();
     await game.settle();
     expect((await game.state())?.flags).toContain('DEDUCED');
@@ -69,6 +71,8 @@ export async function playEndgame(game: Game) {
     await game.waitLevel('FOREST', 'path');
     for (const road of ['path_right', 'path_left', 'path_ahead'] as const) {
         await game.act(() => game.click(...hotspotCenter('forest_path', 'call')));   // позвать
+        await repeatEcho(game);
+        await game.settle();
         await game.act(() => game.click(...hotspotCenter('forest_path', road)));      // верная дорога
         if (road !== 'path_ahead') await game.waitLevel('FOREST', 'path');
     }
@@ -84,9 +88,12 @@ export async function playEndgame(game: Game) {
     await game.waitLevel('SQUARE');
     expect((await game.state())?.flags).toEqual(expect.arrayContaining(['CAVE_DONE', 'MIDNIGHT', 'MIDNIGHT_SQUARE']));
 
-    // Окно Курьера: «домой» и «в полночь» уже выбраны.
+    // Окно Курьера: адрес, время и штемпель.
     for (let i = 0; i < 40 && (await game.settle(15_000)) !== 'overlay'; i++) { /* записка М5, диалоги */ }
-    await game.click(960, 645);   // «Вызвать»: центр окна (y 500) + 145, см. CourierScreen
+    await clickDeductionControl(game, 'courier-where-home');
+    await clickDeductionControl(game, 'courier-when-midnight');
+    for (const i of [0,0,1,1,1,2,2,2,2,2]) await clickDeductionControl(game, 'courier-digit-' + i);
+    await clickDeductionControl(game, 'courier-go');
     for (let i = 0; i < 60 && !((await game.state())?.flags ?? []).includes('GAME_COMPLETED'); i++) await lines(p, 500);   // «Курьер спешит», финальная сцена
     expect((await game.state())?.flags).toContain('GAME_COMPLETED');
     expectNoErrors(game.errors);

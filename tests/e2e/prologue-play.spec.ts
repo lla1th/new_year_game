@@ -54,14 +54,15 @@ test('пролог руками: блокнот, колбаса, имя, Час�
         return screen.exposed && !screen.busy;
     });
     await lockReady();
-    for (const ring of [0, 0, 0, 1, 1, 1, 2, 2]) {
+    for (const ring of [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2]) {
         await game.click(1150, 392 + 68 * ring);
         await lockReady();
     }
     await game.click(1132, 826);         // потянуть засов
     await game.overlayClosed();
     await game.settle();
-    expect(await game.inv()).toContain('ITEM_LOUPE');
+    expect(await game.inv()).not.toContain('ITEM_LOUPE');
+    expect((await game.state())?.flags).toContain('TOWER_LOUPE_GOT');
     expect((await game.state())?.flags).toContain('TOWER_CABINET_OPEN');
     await game.act(() => game.click(...hotspotCenter('tower_mechanism', 'to_chapel')));   // вниз в Часовню
     await game.waitLevel('CHAPEL', 'chapel');

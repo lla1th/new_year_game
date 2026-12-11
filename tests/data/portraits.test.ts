@@ -21,6 +21,15 @@ describe('resolvePortrait', () => {
 
 describe('moods in data', () => {
   const read = <T>(f: string): T => JSON.parse(readFileSync(`public/data/${f}`, 'utf-8'));
+  test('для каждой заданной реакции есть файл портрета', () => {
+    const characters = read<CharactersFile>('characters.json');
+    for (const moods of Object.values(characters.moods ?? {})) {
+      for (const path of Object.values(moods)) {
+        expect(readFileSync(`public/assets/${path}`).length, path).toBeGreaterThan(0);
+      }
+    }
+  });
+
   test('moods in characters.json and dialogs.json are known ids', () => {
     const known = new Set<string>(MOOD_IDS);
     const c = read<CharactersFile>('characters.json');

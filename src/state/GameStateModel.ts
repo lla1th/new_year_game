@@ -1,3 +1,5 @@
+import { clampPan, restoreLayout, type Placement } from '../puzzles/logic/expressLayout';
+import { records, type BoardNode, type Thread } from '../puzzles/logic/expressBoard';
 import type { GalleryCourseId } from '../puzzles/logic/gallery';
 import { INVENTORY_SIZE, STACKABLE_ITEMS, type ClueId, type FlagId, type ItemId, type LevelId, type NoteId, type PartId } from '../game/data/types';
 
@@ -9,6 +11,9 @@ export interface SaveData {
     clues: ClueId[]; notes: NoteId[];
     completed: boolean; savedAt: string;
     spitzName: 1 | 2 | null; talksSeen: string[];
+    expressThreads?: Thread[];
+    expressBoard?: Placement[] | (BoardNode | null)[];
+    expressScroll?: number;
     galleryScores?: GalleryScores;
 }
 
@@ -31,6 +36,9 @@ export class GameStateModel {
     spitzName: 1 | 2 | null = null;
     /** Ключи просмотренных разговоров. */
     talksSeen: string[] = [];
+    expressThreads: Thread[] = [];
+    expressBoard: Placement[] = [];
+    expressScroll = 0;
     galleryScores: GalleryScores = {};
 
     hasFlag(f: FlagId): boolean { return this.flags[f] === true; }
@@ -91,6 +99,8 @@ export class GameStateModel {
             inventory: [...this.inventory],
             parts: [...this.parts],
             clues: [...this.clues],
+            ...(this.expressThreads.length ? { expressThreads: this.expressThreads.map(([a, b]): Thread => [a, b]) } : {}),
+            ...(this.expressBoard.length ? { expressBoard: this.expressBoard.map(item => ({ ...item })), expressScroll: this.expressScroll } : {}),
             notes: [...this.notes],
             completed: this.completed,
             savedAt: now.toISOString(),
@@ -107,6 +117,17 @@ export class GameStateModel {
         this.inventory = [...d.inventory];
         this.parts = [...d.parts];
         this.clues = [...d.clues];
+        const available = records(this);
+        this.expressBoard = restoreLayout(d.expressBoard, available);
+        this.expressScroll = clampPan(this.expressBoard, Number.isFinite(d.expressScroll) ? d.expressScroll! : 0);
+        this.expressThreads = [];
+        if (Array.isArray(d.expressThreads)) {
+            for (const pair of d.expressThreads) {
+                if (!Array.isArray(pair) || pair.length !== 2) continue;
+                const [a, b] = pair;
+                if (a !== b && available.includes(a) && available.includes(b)) this.expressThreads.push([a, b]);
+            }
+        }
         this.notes = [...d.notes];
         this.completed = d.completed;
         this.spitzName = d.spitzName;
@@ -122,6 +143,9 @@ export class GameStateModel {
         this.inventory = [];
         this.parts = [];
         this.clues = [];
+        this.expressBoard = [];
+        this.expressScroll = 0;
+        this.expressThreads = [];
         this.notes = [];
         this.completed = false;
         this.spitzName = null;

@@ -8,6 +8,16 @@ async function unlockStorage(g: ScreenGame): Promise<void> {
   await g.goto('FACTORY', 'storage');
 }
 
+function giveStorageKey(g: ScreenGame) {
+  if (!g.has('FACTORY_STORAGE_OPEN')) g.giveOnce('ITEM_STORAGE_KEY');
+}
+
+async function suggestGift(g: ScreenGame, reply: string) {
+  if (!g.has('FACTORY_ORDERS_DONE')) return g.say('konditer', 'factory.konditer.busy');
+  if (!g.has('FACTORY_PRYANYA_HEARD')) return g.say('konditer', 'factory.orders.find_pryanya');
+  await g.say('konditer', reply);
+}
+
 export default defineScreen({
   id: 'hall', district: 'FACTORY',
   background: 'bg_factory_hall', width: 2880, footsteps: 'floor', music: 'mus_town',
@@ -31,6 +41,7 @@ export default defineScreen({
         async ITEM_COCOA(g) {
           await g.dialog('factory_marmeladych_cocoa');
           g.set('FACTORY_MARM_COCOA');
+          giveStorageKey(g);
           g.checkpoint();
         },
       },
@@ -45,7 +56,15 @@ export default defineScreen({
       approach: { at: [-128, 174], face: 'ur' },
       cursor: 'talk',
       enabledIf: 'FACTORY_MARM_COCOA',
-      onUse: g => g.say('marmeladych', 'factory.marmeladych_chew.after'),
+      async onUse(g) {
+        // В старых сохранениях Мармеладыч уже мог выпить какао.
+        if (!g.has('FACTORY_STORAGE_OPEN') && !g.hasItem('ITEM_STORAGE_KEY')) {
+          giveStorageKey(g);
+          g.checkpoint();
+          return g.say('marmeladych', 'factory.marm_cocoa.3');
+        }
+        await g.say('marmeladych', 'factory.marmeladych_chew.after');
+      },
     }),
     konditer: sceneObject({
       at: [742, 870],
@@ -56,15 +75,30 @@ export default defineScreen({
       cursor: 'talk',
       hiddenIf: 'FACTORY_RECONCILED',
       async onUse(g) {
-        if (!g.has('FACTORY_PRYANYA_HEARD')) await g.say('konditer', 'factory.konditer.busy');
+        if (!g.has('FACTORY_ORDERS_DONE')) {
+          await g.say('konditer', 'factory.konditer.busy');
+          if (!g.has('FACTORY_SACKS_DONE')) return g.say('ksyusha', 'factory.orders.sugar');
+          await g.say('ksyusha', 'factory.bake.request');
+          if (!await g.openPuzzle('P-BAKE')) return;
+          g.set('FACTORY_ORDERS_DONE');
+          g.checkpoint();
+          await g.say('konditer', 'factory.orders.thanks');
+        }
+        if (!g.has('FACTORY_PRYANYA_HEARD')) await g.say('konditer', 'factory.orders.find_pryanya');
         else await g.dialog('factory_konditer_notice');
       },
       onItem: {
+        ITEM_GIFT_BELL: g => suggestGift(g, 'factory.gift.bell'),
+        ITEM_GIFT_STAR: g => suggestGift(g, 'factory.gift.star'),
+        ITEM_COCOA: g => suggestGift(g, 'factory.gift.cocoa'),
         async ITEM_SLEIGH_KEY(g) {
+          if (!g.has('FACTORY_ORDERS_DONE')) return g.say('konditer', 'factory.konditer.key_orders');
           if (!g.has('FACTORY_PRYANYA_HEARD')) return g.say('konditer', 'factory.konditer.key_busy');
           await g.dialog('factory_reconcile');
           g.take('ITEM_SLEIGH_KEY'); g.set('FACTORY_RECONCILED');
-          g.give('ITEM_VALVE'); g.give('ITEM_STORAGE_KEY');
+          g.set('SQUARE_GIFT_BELL_GONE'); g.set('FAIR_GIFT_STAR_GONE');
+          g.take('ITEM_GIFT_BELL'); g.take('ITEM_GIFT_STAR');
+          g.give('ITEM_VALVE');
           g.checkpoint();
         },
       },
@@ -98,9 +132,15 @@ export default defineScreen({
         if (g.has('FACTORY_PRYANYA_HEARD')) return g.say('pryanya', 'factory.pryanya.again');
         await g.dialog('factory_pryanya_strike');
         if (g.spitzName() === 1) await g.say('pryanya', 'factory.pryanya.namesake');
+        await g.say('ksyusha', 'factory.pryanya.gift_search');
         g.set('FACTORY_PRYANYA_HEARD');
+        g.checkpoint();
       },
-      onItem: { ITEM_SLEIGH_KEY: g => g.say('pryanya', 'factory.pryanya.key') },
+      onItem: {
+        ITEM_SLEIGH_KEY: g => g.say('pryanya', 'factory.pryanya.key'),
+        ITEM_GIFT_BELL: g => g.say('pryanya', 'factory.pryanya.bell'),
+        ITEM_GIFT_STAR: g => g.say('pryanya', 'factory.pryanya.star'),
+      },
       scale: 0.8,
     }),
     pryanya_ready: sceneObject({

@@ -6,7 +6,7 @@ describe('GameStateModel', () => {
   test('inventory, flags, save round-trip, reset', () => {
     const s = new GameStateModel();
     expect(s.levelId).toBe('HOME');
-    for (const id of ['ITEM_TANGERINE', 'ITEM_SAUSAGE', 'ITEM_LOUPE', 'ITEM_CORK', 'ITEM_HOOK', 'ITEM_COCOA'] as ItemId[]) expect(s.addItem(id)).toBe(true);
+    for (const id of ['ITEM_TANGERINE', 'ITEM_SAUSAGE', 'ITEM_BULB', 'ITEM_CORK', 'ITEM_HOOK', 'ITEM_COCOA'] as ItemId[]) expect(s.addItem(id)).toBe(true);
     expect(s.addItem('ITEM_VALVE')).toBe(false);     // 7th does not fit
     expect(s.addItem('ITEM_TANGERINE')).toBe(false);  // duplicate
     s.removeItem('ITEM_SAUSAGE');

@@ -135,6 +135,21 @@ export default defineScreen({
       onUse: g => g.say('crow', 'square.crow.talk'),
     }),
     // Зоны выходов и скамейка идут после жителей: при наложении клика побеждает более поздняя (как раньше)
+    gift_bell: sceneObject({
+      at: [1082, 772], scale: 0.39, sprite: { texture: 'ITEM_GIFT_BELL' },
+      states: [{ when: { not: 'FACTORY_PRYANYA_HEARD' }, visible: false }, { when: 'SQUARE_GIFT_BELL_GONE', visible: false }],
+      enabledIf: 'FACTORY_PRYANYA_HEARD', hiddenIf: 'SQUARE_GIFT_BELL_GONE',
+      click: { size: [104, 104], offset: [0, 8] },
+      approach: { at: [100, 88], face: 'ul' }, cursor: 'hand',
+      async onUse(g) {
+        if (!g.has('FACTORY_PRYANYA_HEARD') || g.has('SQUARE_GIFT_BELL_GONE')) return;
+        g.give('ITEM_GIFT_BELL');
+        if (!g.hasItem('ITEM_GIFT_BELL')) return;
+        g.set('SQUARE_GIFT_BELL_GONE');
+        g.checkpoint();
+        await g.say('ksyusha', 'square.gift_bell.take');
+      },
+    }),
     bench: sceneObject({
       at: [246, 812], click: { size: [194, 147] }, approach: { at: [-8, 68], face: 'ur' }, cursor: 'hand',
       // Контур по рисунку фона, в пикселях всей панорамы.

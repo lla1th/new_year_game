@@ -10,6 +10,7 @@ import type { ScreenGame } from '../../game/scene/types';
 /** Зов на развилке: мяуканье с нужной стороны (панорама звука), снег осыпается с ветки, подпись читается без звука. */
 async function echo(g: ScreenGame, n: 1 | 2 | 3, side: 'left' | 'ahead' | 'right'): Promise<void> {
   await g.say('ksyusha', `forest.call.${n}`);
+  if (!g.has('FOREST_HEARD') && !await g.openPuzzle(`P-ECHO-${n}`)) return;
   g.sfx('sfx_meow', side === 'left' ? -1 : side === 'right' ? 1 : 0);
   await g.play(`snow_${side}`);
   await g.say('ksyusha', `forest.echo.${n}`);

@@ -126,3 +126,14 @@ export function isSolved(state: WiresState): boolean {
         return (same(first, p.a) && same(last, p.b)) || (same(first, p.b) && same(last, p.a));
     });
 }
+
+/** Обратная цепь гирлянды. Даже соседние красные контакты требуют обхода. */
+export const RETURN_CIRCUIT: WiresLevel = {
+    size: 6, fillAll: true,
+    pairs: [
+        { color: 'red', a: { r: 3, c: 5 }, b: { r: 2, c: 5 } },
+        { color: 'yellow', a: { r: 2, c: 0 }, b: { r: 2, c: 3 } },
+        { color: 'blue', a: { r: 4, c: 4 }, b: { r: 2, c: 1 } },
+    ],
+    blocked: [{ r: 0, c: 3 }, { r: 3, c: 3 }, { r: 5, c: 2 }, { r: 1, c: 1 }],
+};

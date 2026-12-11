@@ -71,3 +71,17 @@ test('тексты, диалоги, хотспоты и точки пролог�
   checkLevelData(HOME, expect);
   checkLevelData(CHAPEL, expect);
 });
+
+test('без лупы можно брать вещи, но осмотр в квартире закрыт', async () => {
+  const h = harness(HOME);
+  await h.inspect('table');
+  expect(h.state.hasFlag('HOME_NOTEBOOK_GOT')).toBe(false);
+  await h.click('wall_clock');
+  await h.click('fridge');
+  expect(h.state.hasItem('ITEM_SAUSAGE')).toBe(true);
+  await h.click('fridge');
+  expect(h.log.filter(line => line === 'say:ksyusha:common.needLoupe')).toHaveLength(3);
+  h.state.setFlag('TOWER_LOUPE_GOT');
+  await h.click('wall_clock');
+  expect(h.log.at(-1)).toBe('say:ksyusha:home.wall_clock.inspect');
+});

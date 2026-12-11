@@ -39,6 +39,17 @@ describe('SaveService', () => {
     expect(loadGame(fake)).toBeNull();
   });
 
+  test('уже полученные украшения не возвращаются на карту после загрузки', () => {
+    const fake = fakeStorage();
+    saveGame({ ...d, inventory: ['ITEM_GIFT_STAR'] }, fake);
+    const loaded = loadGame(fake)!;
+    expect(loaded.flags.FAIR_GIFT_STAR_GONE).toBe(true);
+    expect(loaded.flags.SQUARE_GIFT_BELL_GONE).toBeUndefined();
+    expect(loaded.inventory).toEqual(['ITEM_GIFT_STAR']);
+    saveGame({ ...d, flags: { FACTORY_RECONCILED: true } }, fake);
+    expect(loadGame(fake)?.flags).toMatchObject({ FAIR_GIFT_STAR_GONE: true, SQUARE_GIFT_BELL_GONE: true });
+  });
+
   test('сохранение после старой поездки не возвращает целые сани в переулок', () => {
     const fake = fakeStorage();
     saveGame({ ...d, flags: { ...d.flags, FACTORY_PRYANYA_RODE: true } }, fake);

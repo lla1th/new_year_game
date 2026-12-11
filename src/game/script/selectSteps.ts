@@ -3,7 +3,8 @@ import type { GameStateModel } from '../../state/GameStateModel';
 import type { HotspotScript, Step } from './types';
 
 /** Inspect steps: the script's onInspect or `say ksyusha <lvl>.<hotspot>.inspect`. */
-export function inspectSteps(levelId: LevelId, hotspotId: string, s: HotspotScript | undefined): Step[] {
+export function inspectSteps(levelId: LevelId, hotspotId: string, s: HotspotScript | undefined, state: GameStateModel): Step[] {
+    if (!state.hasFlag('TOWER_LOUPE_GOT')) return [{ say: 'ksyusha', key: 'common.needLoupe' }];
     return s?.onInspect ?? [{ say: 'ksyusha', key: `${levelId.toLowerCase()}.${hotspotId}.inspect` }];
 }
 
@@ -14,9 +15,9 @@ export function inspectSteps(levelId: LevelId, hotspotId: string, s: HotspotScri
  */
 export function useSteps(levelId: LevelId, hotspotId: string, s: HotspotScript | undefined, state: GameStateModel): Step[] {
     const steps = s?.onUse;
-    if (!steps) return inspectSteps(levelId, hotspotId, s);
+    if (!steps) return inspectSteps(levelId, hotspotId, s, state);
     const given = steps.find((st): st is { giveItem: ItemId } => 'giveItem' in st);
-    if (given && !STACKABLE_ITEMS.includes(given.giveItem) && state.hasItem(given.giveItem)) return inspectSteps(levelId, hotspotId, s);
+    if (given && !STACKABLE_ITEMS.includes(given.giveItem) && state.hasItem(given.giveItem)) return inspectSteps(levelId, hotspotId, s, state);
     return steps;
 }
 

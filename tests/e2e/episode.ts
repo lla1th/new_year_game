@@ -52,7 +52,7 @@ export async function toCage(game: Game) {
     await startNewGame(game);
     await fire(game.p, [
         { setFlag: 'HOME_SPITZ_FREED' }, { setFlag: 'HOME_NAME_CHOSEN' }, { setFlag: 'HOME_NOTEBOOK_GOT' }, { setFlag: 'HOME_LEFT' }, { setFlag: 'CHAPEL_BRIEFED' }, { setFlag: 'TOWER_CABINET_OPEN' },
-        { setFlag: 'SQUARE_REACHED' }, { setFlag: 'EXPRESS_SOLVED' }, { setFlag: 'SVETA_THAWED' }, { giveItem: 'ITEM_LOUPE' },
+        { setFlag: 'SQUARE_REACHED' }, { setFlag: 'EXPRESS_SOLVED' }, { setFlag: 'SVETA_THAWED' }, { setFlag: 'TOWER_LOUPE_GOT' },
         { giveClue: 'CLUE_CAT_HAT' }, { giveClue: 'CLUE_FUR' }, { giveClue: 'CLUE_PAWS' }, { giveClue: 'CLUE_SVETA' }, { giveClue: 'CLUE_TWO_SPIRITS' },
         { goto: { level: 'CHAPEL' } },
     ]);
@@ -68,6 +68,22 @@ export async function toCage(game: Game) {
 export async function playCage(game: Game) {
     for (const hotspot of ['cage_latch', 'box_step', 'box_climb', 'twins', 'stopper']) {
         await game.click(...hotspotCenter('tower_mechanism', hotspot));
+        if (hotspot === 'stopper') await repeatEcho(game);
         await turnDone(game.p);
     }
+}
+
+export async function repeatEcho(game: Game) {
+    await game.overlay();
+    const sequence = await game.p.waitForFunction(() => {
+        const level = (window as unknown as { __levelScene: { scene: { get(k: string): {
+            data_: { screen: { showing: boolean; sequence: number[] } }
+        } } } }).__levelScene;
+        const screen = level.scene.get('OverlayScene').data_.screen;
+        return !screen.showing && screen.sequence;
+    });
+    const steps = await sequence.jsonValue();
+    if (!steps) throw new Error('Нет последовательности');
+    for (const i of steps) await game.click(960 + (i - 1) * 320, 521);
+    await game.p.waitForFunction(() => !(window as unknown as { __levelScene: { scene: { isActive(k: string): boolean } } }).__levelScene.scene.isActive('OverlayScene'));
 }

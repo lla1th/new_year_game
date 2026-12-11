@@ -55,14 +55,14 @@ test('GEARS_LEVEL: 1–2 решения, ни одно не использует
 });
 
 
-test('кольца увлекают следующее внутрь, а внутренняя выемка двигается отдельно', () => {
+test('кольца увлекают следующее внутрь, а внутреннее крутит все три', () => {
   expect(turnRing([5, 5, 5], 0)).toEqual([0, 0, 5]);
   expect(turnRing([5, 5, 5], 1)).toEqual([5, 0, 0]);
-  expect(turnRing([5, 5, 5], 2)).toEqual([5, 5, 0]);
+  expect(turnRing([5, 5, 5], 2)).toEqual([0, 0, 0]);
 });
 
 test('засов свободен только при трёх совпавших выемках', () => {
-  const moves: Ring[] = [0, 0, 0, 1, 1, 1, 2, 2];
+  const moves: Ring[] = [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2];
   let offsets = INITIAL_RINGS;
   for (const ring of moves) {
     expect(boltReleased(offsets)).toBe(false);

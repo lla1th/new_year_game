@@ -23,7 +23,8 @@ function showSelection(card: Card, selected: boolean): void {
 export class DeduceScreen extends OverlayScreen {
     private timeline: Timeline = {};
     private activeMoment: typeof MOMENTS[number] = 'earlier';
-    private stage: 'timeline' | 'evidence' | 'solved' = 'timeline';
+    private stage: 'timeline' | 'evidence' | 'route' | 'solved' = 'timeline';
+    private route: number[] = [];
     private picked: ClueId[] = [];
     private board: GameObjects.Container;
     private feedback: GameObjects.Text;
@@ -61,6 +62,7 @@ export class DeduceScreen extends OverlayScreen {
         this.text(0, -294, t(`deduce.${this.stage}.instruction`), 24, '#ffe4b2', 920);
 
         if (this.stage === 'timeline') this.drawTimeline();
+        else if (this.stage === 'route') this.drawRoute();
         else this.drawEvidence();
 
         this.board.add(s.add.rectangle(0, 232, 1040, 94, 0x492921).setStrokeStyle(2, 0xb18a61));
@@ -130,6 +132,21 @@ export class DeduceScreen extends OverlayScreen {
         refresh();
     }
 
+    private drawRoute(): void {
+        const places = ['Ворота', 'Окно купе', 'Склад', 'Ёлка', 'Вагон-ресторан'];
+        this.text(0, -181, 'Мука на лапках появилась до встречи со Светой. У стремянки беглец уже нёс мешок. Куда он побежал дальше?', 26, '#fff3d4', 920);
+        this.text(0, -72, this.route.map(i => places[i]).join('   →   ') || '…   →   …   →   …', 31, UI_GOLD, 1000);
+        places.forEach((place, i) => {
+            const x = i < 3 ? CARD_X[i] : (i - 3.5) * 360;
+            const card = this.card('deduce-place-' + i, x, i < 3 ? 17 : 122, 325, 78, place, () => {
+                if (this.route.includes(i)) this.route = this.route.filter(n => n !== i);
+                else if (this.route.length < 3) this.route.push(i);
+                this.redraw();
+            });
+            showSelection(card, this.route.includes(i));
+        });
+    }
+
     private check(): void {
         if (this.stage === 'timeline') {
             const result = checkTimeline(this.timeline);
@@ -138,8 +155,17 @@ export class DeduceScreen extends OverlayScreen {
             this.redraw();
             return;
         }
-        const result = checkCatEvidence(this.picked);
-        if (result !== 'ok') { this.feedback.setText(t(`deduce.evidence.${result}`)); return; }
+        if (this.stage === 'evidence') {
+            const result = checkCatEvidence(this.picked);
+            if (result !== 'ok') { this.feedback.setText(t(`deduce.evidence.${result}`)); return; }
+            this.stage = 'route';
+            this.redraw();
+            return;
+        }
+        if (this.route.join() !== '2,3,0') {
+            this.feedback.setText(this.route.length < 3 ? 'Выбери три места.' : 'Сверь следы в муке и рассказ Светы. У окна купе была другая тень.');
+            return;
+        }
         this.stage = 'solved';
         this.services.sfx('sfx_solve');
         this.solve();

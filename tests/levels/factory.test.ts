@@ -1,7 +1,11 @@
 import { test, expect } from 'vitest';
 import { harness, checkLevelData, readJson } from './harness';
+import { FAIR } from '../../src/game/levels/FAIR';
 import { FACTORY } from '../../src/game/levels/FACTORY';
 import { SQUARE } from '../../src/game/levels/SQUARE';
+import { screenMap } from '../../src/game/script/screenMap';
+import { isSpriteShown } from '../../src/game/systems/spriteRules';
+import { isHotspotActive } from '../../src/game/systems/hotspots';
 import { parseTiledMap } from '../../src/game/map/parseTiledMap';
 
 test('сани: ключ от саней открывает переулок и остаётся у Ксюши', async () => {
@@ -18,6 +22,45 @@ test('сани: ключ от саней открывает переулок и 
   expect(h.log).toContain('goto:FACTORY:');
 });
 
+test.each([
+  [FAIR, 'gift_star', 'ITEM_GIFT_STAR', 'FAIR_GIFT_STAR_GONE'],
+  [SQUARE, 'gift_bell', 'ITEM_GIFT_BELL', 'SQUARE_GIFT_BELL_GONE'],
+] as const)('находка %s / %s видна и доступна только после разговора с Пряней', async (level, id, item, flag) => {
+  const h = harness(level);
+  const map = screenMap(level.screens[level.firstScreen], readJson);
+  const sprite = map.sprites.find(s => s.name === id)!;
+  const hotspot = map.hotspots.find(s => s.id === id)!;
+  const has = h.state.hasFlag.bind(h.state);
+  function expectAvailable(available: boolean) {
+    expect(isSpriteShown(sprite, has)).toBe(available);
+    expect(isHotspotActive(hotspot, has)).toBe(available);
+  }
+  h.state.setFlag('FAIR_LIT');
+  h.state.setFlag('FACTORY_ORDERS_DONE');
+  expectAvailable(false);
+  await h.click(id);
+  expect(h.state.hasItem(item)).toBe(false);
+  h.state.setFlag('FACTORY_PRYANYA_HEARD');
+  expectAvailable(true);
+  await h.click(id);
+  expectAvailable(false);
+  expect(h.count(item)).toBe(1);
+  expect(h.state.hasFlag(flag)).toBe(true);
+  expect(h.log).toContain('checkpoint');
+  h.state.removeItem(item);
+  await h.click(id);
+  expect(h.count(item)).toBe(0);
+});
+
+test('первый разговор с Пряней объясняет поиск подарка и сохраняет прогресс', async () => {
+  const h = inHall();
+  await h.click('pryanya');
+  expect(h.state.hasFlag('FACTORY_PRYANYA_HEARD')).toBe(true);
+  expect(h.log.slice(-2)).toEqual(['say:ksyusha:factory.pryanya.gift_search', 'checkpoint']);
+  await h.click('pryanya');
+  expect(h.log.filter(line => line === 'say:ksyusha:factory.pryanya.gift_search')).toHaveLength(1);
+});
+
 function inHall() {
   const h = harness(FACTORY);
   h.state.addItem('ITEM_COCOA'); h.state.addItem('ITEM_SLEIGH_KEY'); h.state.setFlag('SLEIGH_MOVED');
@@ -29,25 +72,15 @@ test('акт 3 целиком: Пряня, Кондитер, вентиль, с�
   await h.click('to_storage');                                   // склад заперт
   expect(h.log.some(l => l === 'goto:FACTORY:storage')).toBe(false);
 
-  await h.use('konditer', 'ITEM_SLEIGH_KEY');                         // пока не знает про Пряню — ключ не берёт
-  expect(h.state.hasItem('ITEM_SLEIGH_KEY')).toBe(true);
   await h.click('pryanya');
-  expect(h.state.hasFlag('FACTORY_PRYANYA_HEARD')).toBe(true);
-  await h.use('pryanya', 'ITEM_SLEIGH_KEY');                          // напрямую Пряне — вежливый отказ
-  expect(h.state.hasItem('ITEM_SLEIGH_KEY')).toBe(true);
-  expect(h.state.hasFlag('FACTORY_RECONCILED')).toBe(false);
-
   await h.use('konditer', 'ITEM_SLEIGH_KEY');
-  expect(h.state.hasItem('ITEM_SLEIGH_KEY')).toBe(false);   // подарок Пряне через Кондитера: ключа больше нет
-  expect(h.state.hasFlag('FACTORY_RECONCILED')).toBe(true);
-  expect(h.state.hasItem('ITEM_VALVE')).toBe(true);
+  await h.click('konditer');
+  expect(h.log).not.toContain('puzzle:P-BAKE');
+  expect(h.log).not.toContain('dialog:factory_konditer_notice');
+  expect(h.state.hasItem('ITEM_SLEIGH_KEY')).toBe(true);
+  expect(h.state.hasItem('ITEM_STORAGE_KEY')).toBe(false);
+  await h.use('marmeladych', 'ITEM_COCOA');
   expect(h.state.hasItem('ITEM_STORAGE_KEY')).toBe(true);
-  expect(h.log).toContain('dialog:factory_reconcile');
-
-  await h.use('vat', 'ITEM_VALVE');
-  expect(h.state.hasFlag('FACTORY_VALVE_ON')).toBe(true);
-  expect(h.state.hasFlag('FACTORY_DONE')).toBe(false);
-
   await h.click('to_storage');
   expect(h.log).toContain('goto:FACTORY:storage');
   expect(h.state.hasItem('ITEM_STORAGE_KEY')).toBe(false);
@@ -59,8 +92,30 @@ test('акт 3 целиком: Пряня, Кондитер, вентиль, с�
   expect(h.state.hasFlag('FACTORY_DONE')).toBe(false);
   expect(h.state.hasItem('ITEM_TRAIN_TICKET')).toBe(false);
   await h.click('to_hall');
+  await h.click('konditer');
+  expect(h.log).toContain('dialog:factory_konditer_notice');
+  expect(h.state.hasFlag('FACTORY_ORDERS_DONE')).toBe(true);
+  for (const gift of ['ITEM_GIFT_BELL', 'ITEM_GIFT_STAR'] as const) {
+    expect(h.state.hasItem(gift)).toBe(false);
+    h.state.addItem(gift);
+    await h.use('pryanya', gift);
+    await h.use('konditer', gift);
+    expect(h.state.hasItem(gift)).toBe(true);
+    expect(h.state.hasFlag('FACTORY_RECONCILED')).toBe(false);
+  }
+  await h.use('pryanya', 'ITEM_SLEIGH_KEY');
+  expect(h.state.hasItem('ITEM_SLEIGH_KEY')).toBe(true);
+  await h.use('konditer', 'ITEM_SLEIGH_KEY');
+  expect(h.log).toContain('dialog:factory_reconcile');
+  expect(h.state.hasFlag('FACTORY_RECONCILED')).toBe(true);
+  for (const item of ['ITEM_SLEIGH_KEY', 'ITEM_GIFT_STAR', 'ITEM_GIFT_BELL', 'ITEM_STORAGE_KEY'] as const)
+    expect(h.state.hasItem(item)).toBe(false);
+  expect(h.state.hasItem('ITEM_VALVE')).toBe(true);
   await h.click('konditer_calm');
-  expect(h.log).toContain('puzzle:P-BAKE');
+  expect(h.state.hasFlag('FACTORY_DONE')).toBe(false);
+  await h.use('vat', 'ITEM_VALVE');
+  await h.click('konditer_calm');
+  expect(h.log.filter(l => l === 'puzzle:P-BAKE')).toHaveLength(1);
   expect(h.state.hasFlag('FACTORY_DONE')).toBe(true);
   expect(h.log).toContain('say:konditer:factory.konditer.ticket');
   expect(h.state.hasItem('ITEM_TRAIN_TICKET')).toBe(true);
@@ -71,6 +126,40 @@ test('акт 3 целиком: Пряня, Кондитер, вентиль, с�
   await h.click('to_square');
   expect(h.log).toContain('goto:SQUARE:');
   expect(h.log.some(l => l.startsWith('goto:STATION'))).toBe(false);
+});
+
+test('отмена заказов и пропущенный разговор с Пряней не открывают примирение', async () => {
+  const puzzles = { 'P-BAKE': false };
+  const h = harness(FACTORY, { puzzles });
+  h.state.addItem('ITEM_SLEIGH_KEY');
+  h.state.setFlag('FACTORY_SACKS_DONE');
+  await h.click('konditer');
+  expect(h.state.hasFlag('FACTORY_ORDERS_DONE')).toBe(false);
+  expect(h.state.hasItem('ITEM_GIFT_STAR')).toBe(false);
+  puzzles['P-BAKE'] = true;
+  await h.click('konditer');
+  await h.use('konditer', 'ITEM_SLEIGH_KEY');
+  expect(h.state.hasItem('ITEM_SLEIGH_KEY')).toBe(true);
+  expect(h.state.hasFlag('FACTORY_RECONCILED')).toBe(false);
+  await h.click('pryanya');
+  await h.click('konditer');
+  expect(h.log.filter(l => l === 'puzzle:P-BAKE')).toHaveLength(2);
+  await h.use('konditer', 'ITEM_SLEIGH_KEY');
+  expect(h.state.hasFlag('FACTORY_RECONCILED')).toBe(true);
+  expect(h.state.hasFlag('FAIR_GIFT_STAR_GONE')).toBe(true);
+  expect(h.state.hasFlag('SQUARE_GIFT_BELL_GONE')).toBe(true);
+});
+
+test('старое сохранение после какао: кладовщик восстанавливает ключ только до открытия склада', async () => {
+  const h = inHall();
+  h.state.setFlag('FACTORY_MARM_COCOA');
+  await h.click('marmeladych_chew');
+  await h.click('marmeladych_chew');
+  expect(h.count('ITEM_STORAGE_KEY')).toBe(1);
+  await h.click('to_storage');
+  await h.click('to_hall');
+  await h.click('marmeladych_chew');
+  expect(h.count('ITEM_STORAGE_KEY')).toBe(0);
 });
 
 test('мешки до вентиля: Кондитер ждёт глазурь и пробную партию', async () => {
