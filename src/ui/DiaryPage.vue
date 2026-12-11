@@ -8,7 +8,7 @@ defineProps<{
 }>();
 
 const t = (key: string) => getGameData()!.texts.t(key);
-const imageRoot = `${import.meta.env.BASE_URL}assets/img/backgrounds/`;
+const imageRoot = `${import.meta.env.BASE_URL}assets/img/diary/`;
 </script>
 
 <template>

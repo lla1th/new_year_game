@@ -41,10 +41,10 @@
 |---|---|---|
 | `{KSYUSHA}` | `docs/refs/ref_ksyusha_sheet.webp`, `public/assets/img/characters/ksyusha_sleigh_drive.png` (сидит за штурвалом) | см. `PILOT_PROMPTS.md` §A.4 |
 | `{SPITZ}` | `docs/refs/ref_spitz_sheet.png`, `docs/refs/spitz_assembled.png`, `public/assets/img/characters/spitz_head_panic.png` | см. `PILOT_PROMPTS.md` §A.4 |
-| сани Ники | `public/assets/img/props/prop_nika_sleigh_front.png`, `prop_nika_sleigh_back.png`, `docs/refs/square_sleigh_t23_states.webp` | `a small fairy-tale self-driving sleigh made of polished caramel-brown wood with carved spiral scrolls at the front and back, cream icing-like trim along the sides, a padded brown leather seat, a small wooden ship's steering wheel on a post at the front, a few wrapped presents and two thermoses behind the seat, curved steel runners` |
+| сани Ники | `public/assets/img/props/prop_nika_sleigh_front.webp`, `prop_nika_sleigh_back.png`, `docs/refs/square_sleigh_t23_states.webp` | `a small fairy-tale self-driving sleigh made of polished caramel-brown wood with carved spiral scrolls at the front and back, cream icing-like trim along the sides, a padded brown leather seat, a small wooden ship's steering wheel on a post at the front, a few wrapped presents and two thermoses behind the seat, curved steel runners` |
 | ключ | `public/assets/img/items/inventory/item_sleigh_key.png` | `an old brass key with an ornate bow and a little brass jingle bell hanging from it` |
 
-**Место — то же, что в игре:** `public/assets/img/backgrounds/bg_square_sleigh_t23.png`; где стоят сани до и после —
+**Место — то же, что в игре:** `public/assets/img/backgrounds/bg_square_sleigh_t23.webp`; где стоят сани до и после —
 `docs/refs/square_sleigh_t23_states.webp` (до: поперёк переулка в центре; после: в «кармане» у каменной стенки справа).
 
 ---

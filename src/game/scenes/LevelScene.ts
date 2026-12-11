@@ -8,6 +8,7 @@ import { getGameData } from '../data/gameData';
 import { isDebug } from '../debug';
 import { screenMap } from '../script/screenMap';
 import { isEditorMode } from '../../editor/flag';
+import { ScriptAbortedError } from '../scene/game';
 import { ActiveHighlights, resolveHighlight, type ResolvedMode, type ResolvedObject } from '../scene/highlight';
 import type { HotspotDef, LevelMap, SpriteDef } from '../map/parseTiledMap';
 import { NavGrid } from '../nav/NavGrid';
@@ -761,6 +762,12 @@ export class LevelScene extends Scene
         this.actionHotspot = null;
         this.pendingTalk = new Set();
         this.shadowEncounter = null;
+        // Сцена — один объект на всю игру: выход в меню из открытой головоломки оставлял камеру «запертой»,
+        // и после «Продолжить» она переставала ехать за Ксюшей по панораме.
+        this.cameraLocked = false;
+        this.itemDragging = false;
+        this.touch = null;
+        this.walkers.clear();
     }
 
     create ()
@@ -1329,7 +1336,7 @@ export class LevelScene extends Scene
         try {
             await this.runner.run(steps, () => life.gen === this.levelGeneration);
         } catch (e) {
-            console.error('[LevelScene] script failed', e);
+            if (!(e instanceof ScriptAbortedError)) console.error('[LevelScene] script failed', e);
         } finally {
             this.scriptLives.splice(this.scriptLives.indexOf(life), 1);
             if (life.gen === this.levelGeneration) this.scriptPhase = false;

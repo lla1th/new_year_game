@@ -1,7 +1,7 @@
 import { defineScreen, sceneObject, rect } from '../../game/scene/define';
 
 /*
- * Улица у дома. Фон `bg_street_home_t23.png` + передний план. Дорога идёт вглубь по диагонали.
+ * Улица у дома. Фон `bg_street_home_t23.webp` + передний план. Дорога идёт вглубь по диагонали.
  * `at` — подошвы в пикселях; `click`, `approach` — смещения от `at`.
  */
 export default defineScreen({
