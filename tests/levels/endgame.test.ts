@@ -1,5 +1,6 @@
 import { test, expect } from 'vitest';
-import { harness, checkLevelData, ru } from './harness';
+import { harness, checkLevelData, ru, readJson } from './harness';
+import { screenMap } from '../../src/game/script/screenMap';
 import { CHAPEL } from '../../src/game/levels/CHAPEL';
 import { SQUARE } from '../../src/game/levels/SQUARE';
 import { FOREST } from '../../src/game/levels/FOREST';
@@ -233,4 +234,44 @@ test.each([['midnight', 'до конца'], ['midnight', 'пропуск'], ['ho
     offStop();
   }
   expect(events).toEqual(mode === 'до конца' ? [`play:${id}`] : [`play:${id}`, 'stop']);
+});
+
+test.each(['до конца', 'пропуск'])('слёзы Ксюши — ролик vasilisa_thaw: %s', async mode => {
+  const map = screenMap(CAVE.screens.cave, readJson);
+  const ksyusha = { x: 0, y: 0, active: true, visible: false, setVisible(v: boolean) { this.visible = v; return this; } };
+  const cat = {
+    x: 0, y: 0, depth: 0, flipX: false, active: true, visible: false,
+    setPosition(x: number, y: number) { this.x = x; this.y = y; return this; },
+    setDepth(d: number) { this.depth = d; return this; },
+    setFlipX(f: boolean) { this.flipX = f; return this; },
+    setVisible(v: boolean) { this.visible = v; return this; },
+  };
+  const facing: string[] = [];
+  const events: string[] = [];
+  let skip!: () => void;
+  const skipped = new Promise<void>(resolve => { skip = resolve; });
+  const offPlay = bus.on('video:play', ({ id }) => {
+    events.push(`play:${id}`);
+    if (mode === 'до конца') bus.emit('video:done');
+    else skip();
+  });
+  const offStop = bus.on('video:stop', () => events.push('stop'));
+  const scene = {
+    map, ksyusha,
+    getSprite: (name: string) => (name === 'vasilisa' ? cat : undefined),
+    anims: { exists: () => false },
+    placeKsyusha: ({ x, y }: { x: number; y: number }) => Object.assign(ksyusha, { x, y }),
+    setFacing: (...dirs: string[]) => facing.push(...dirs),
+  };
+  try {
+    await getCutscene('vasilisa_thaw')!(scene as unknown as LevelScene, skipped);
+  } finally {
+    offPlay();
+    offStop();
+  }
+  expect(events).toEqual(mode === 'до конца' ? ['play:vasilisa_thaw'] : ['play:vasilisa_thaw', 'stop']);
+  // после ролика — мизансцена игры: Ксюша у пледа, Василиса живая рядом справа
+  expect(ksyusha).toMatchObject({ ...map.points.hug_floor, visible: true });
+  expect(facing).toEqual(['dr', 'r']);
+  expect(cat).toMatchObject({ ...map.points.vasilisa_after_hug, visible: true, flipX: true });
 });
