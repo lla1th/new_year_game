@@ -39,7 +39,7 @@ export default defineScreen({
     gallery: sceneObject({
       at: [995, 760],
       click: { size: [504, 327], offset: [90, -13] },
-      approach: { at: [105, 140], face: 'ur' },
+      approach: { at: [105, 140], face: 'ul' },
       cursor: 'eye',
       highlight: { mode: { contour: [[840,736],[864,556],[870,472],[936,432],[1050,408],[1086,348],[1128,348],[1170,404],[1266,436],[1332,500],[1308,552],[1320,740],[1248,768],[888,768]] } },
     }),
