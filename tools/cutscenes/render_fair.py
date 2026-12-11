@@ -442,21 +442,31 @@ def s05_nika(f, t):
     f.alpha_composite(vignette(W, H, 0.4))
 
 
-# 6. Стоп-кадр: Ника видит Ксюшу и шпица, пузырь с сердечком
+# 6. Стоп-кадр «через плечо»: Ксюша со шпицем (со спины) идут вглубь к какао-бару и машут, Ника за стойкой
+#    улыбается им навстречу, пузырь с сердечком
+COUNTER = (190, 652, 860, 800)   # f07: низкая стойка какао-бара — перекрывает Нику по пояс
+
+
 @shot(18.0, 3.0)
 def s06_meet(f, t):
-    cam = Cam(f, 'f07_entrance_lit', 0.36, 0.5, 1.08)
+    cam = Cam(f, 'f07_entrance_lit', 0.214, 0.5, lerp(1.26, 1.32, ease_io(seg(t, 0, 3))))
     cam.draw_bg()
+    # Ника за стойкой, лицом к Ксюше; стойку перерисовываем поверх
+    nx, ny = cam.pt(330, COUNTER[1] + 4)
+    blit(f, 'f09_nika_smile', nx, ny, 0.34 * cam.s, anchor=(0.5, 0.8))
+    if '__counter' not in R._IMGS:
+        R._IMGS['__counter'] = R.src('f07_entrance_lit').crop(COUNTER)
+    blit(f, '__counter', *cam.pt(COUNTER[0], COUNTER[1]), cam.s, anchor=(0, 0))
     falling_snow(f, t + 8, 80, 13, start=0)
-    # Ксюша со шпицем входят справа и идут к Нике (на картинке идут вправо — отражаем)
-    k = ease_out(seg(t, 0, 1.1))
-    x = lerp(W + 380, 1390, k)
-    bob = -abs(math.sin(t * 9)) * 10 * (1 - seg(t, 0.9, 1.2))
-    blit(f, 'f10_ksyusha_spitz_back', x, H - 40 + bob, 0.66, anchor=(0.5, 1.0), flip=True)
-    # Ника в тёплом свете слева, на переднем плане
-    blit(f, 'f09_nika_smile', 520, H + 30, 0.78, anchor=(0.5, 1.0), flip=False)
-    sc, al = pop(t, 1.15, 9)
-    put_img(f, heart_balloon(), 840, 215 + math.sin(t * 3) * 6, sc * 1.05, alpha=al)
+    # Ксюша со шпицем на переднем плане спиной к нам идут вглубь, к Нике (картинка 10 отражена)
+    k = ease_out(seg(t, 0, 1.4))
+    x = lerp(W + 260, 1330, k)
+    sc = lerp(0.84, 0.74, k)
+    bob = -abs(math.sin(t * 8)) * 10 * (1 - seg(t, 1.2, 1.5))
+    blit(f, 'f10_ksyusha_spitz_back', x, H + 60 + bob, sc, anchor=(0.5, 1.0), flip=True)
+    hx, hy = cam.pt(330, 330)
+    sc2, al = pop(t, 1.15, 9)
+    put_img(f, heart_balloon(), hx + 150, hy - 70 + math.sin(t * 3) * 6, sc2 * 0.95, alpha=al)
     f.alpha_composite(vignette(W, H, 0.35))
     tint(f, (0, 0, 0), seg(t, 2.65, 3.0))
 
