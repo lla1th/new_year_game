@@ -122,6 +122,11 @@ defineExpose({ sayLocal });
 .box { --dialog-top: max(96px, calc(var(--ui-edge) + 52px)); position: absolute; left: 50%; top: var(--dialog-top); transform: translateX(-50%); width: 1600px; height: 504px; box-sizing: border-box; display: flex; align-items: center; gap: var(--ui-space-32); padding: 162px 134px 134px 124px; background: url('/assets/img/ui/ui_dialog_frame.png') center / 100% 100% no-repeat; filter: drop-shadow(0 7px 12px #1c102078); color: var(--ui-ink); }
 .box.with-choices { --choice-frame-height: clamp(650px, calc(580px + 2 * var(--min-touch)), calc(1080px - var(--dialog-top) - var(--ui-edge))); height: var(--choice-frame-height); padding-block: calc(.32 * var(--choice-frame-height)) calc(.255 * var(--choice-frame-height)); }
 .portrait { width: 164px; height: 164px; flex: none; border: 2px solid #a87a49; border-radius: 12px; overflow: hidden; background: #b3804e26; }
+/* В кадрах из роликов оставляем в окне портрета лицо и плечи. */
+.portrait :deep(img[src$=".webp"]) { object-fit: cover; object-position: center top; }
+.portrait :deep(img[src$="ksyusha_angry.webp"]) { transform: scale(2.15); transform-origin: 50% 0; }
+.portrait :deep(img[src$="nika_happy.webp"]), .portrait :deep(img[src$="nika_scared.webp"]) { transform: scale(1.48); transform-origin: 50% 0; }
+.portrait :deep(img[src$="spitz_happy.webp"]) { object-position: 76% center; }
 .body { flex: 1; align-self: stretch; display: flex; flex-direction: column; min-width: 0; }
 .name { font-size: 35px; font-weight: bold; color: var(--ui-wine-ink); margin-bottom: var(--ui-space-12); }
 .text { font: 500 38px/1.23 var(--ui-font); white-space: pre-wrap; overflow-y: auto; scrollbar-color: #b7814c transparent; padding: 0 max(120px, calc(var(--min-touch) + 8px)) 5px 0; }

@@ -106,8 +106,8 @@ export default defineScreen({
     }),
     // Зона осмотра покрывает стоячую и сидячую позы Светы.
     sveta: sceneObject({
-      at: [484, 834], sprite: { texture: 'sveta_frozen' }, frozen: { until: 'SVETA_THAWED', thawed: 'sveta_frozen' }, states: [{ when: 'SVETA_THAWED', visible: false }],
-      click: { shape: [[-58, -340], [66, -340], [148, -289], [148, -89], [83, 12], [-58, 12]] },
+      at: [484, 839], scale: 0.68, sprite: { texture: 'sveta_frozen' }, frozen: { until: 'SVETA_THAWED', thawed: 'sveta_frozen' }, states: [{ when: 'SVETA_THAWED', visible: false }],
+      click: { shape: [[-60, -340], [86, -340], [148, -289], [148, -89], [83, 12], [-88, 12], [-88, -255]] },
       approach: { at: [-56, 60], face: 'ur' }, cursor: 'eye',
       highlight: { mode: 'glow', with: ['sveta_thawed'] },
       async onUse(g) { await talkSveta(g); },

@@ -921,6 +921,18 @@
    ]
   },
   {
+   "key": "street_statues",
+   "path": "img/characters/street_statues.webp",
+   "kind": "image",
+   "levels": ["HOME"]
+  },
+  {
+   "key": "street_crow",
+   "path": "img/characters/street_crow.webp",
+   "kind": "image",
+   "levels": ["HOME"]
+  },
+  {
    "key": "bg_street_home",
    "path": "img/backgrounds/bg_street_home_t23.png",
    "kind": "image",
@@ -2302,7 +2314,7 @@
   },
   {
    "key": "bg_fair_entrance",
-   "path": "img/backgrounds/bg_fair_entrance_t23.png",
+   "path": "img/backgrounds/fair_dark.webp",
    "kind": "image",
    "levels": [
     "FAIR"
@@ -2310,7 +2322,7 @@
   },
   {
    "key": "bg_fair_entrance_lit",
-   "path": "img/backgrounds/bg_fair_entrance_lit_t23.png",
+   "path": "img/backgrounds/fair_lit.webp",
    "kind": "image",
    "levels": [
     "FAIR"
@@ -4611,7 +4623,7 @@
   },
   {
    "key": "sveta_frozen",
-   "path": "img/characters/sveta_frozen.png",
+   "path": "img/characters/sveta_garland.webp",
    "kind": "image",
    "levels": [
     "SQUARE"

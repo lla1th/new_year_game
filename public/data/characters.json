@@ -55,5 +55,22 @@
   "ledenchik": "img/portraits/portrait_ledenchik.png",
   "walrus": "img/portraits/portrait_walrus.png"
  },
- "moods": {}
+ "moods": {
+  "ksyusha": {
+   "surprised": "img/portraits/ksyusha_surprised.webp",
+   "happy": "img/portraits/ksyusha_happy.webp",
+   "angry": "img/portraits/ksyusha_angry.webp"
+  },
+  "spitz": {
+   "scared": "img/portraits/spitz_scared.webp",
+   "happy": "img/portraits/spitz_happy.webp"
+  },
+  "nika": {
+   "scared": "img/portraits/nika_scared.webp",
+   "happy": "img/portraits/nika_happy.webp"
+  },
+  "bryuzgin": {
+   "sad": "img/portraits/bryuzgin_sad.webp"
+  }
+ }
 }

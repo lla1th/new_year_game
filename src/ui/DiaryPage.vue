@@ -22,7 +22,7 @@ const imageRoot = `${import.meta.env.BASE_URL}assets/img/backgrounds/`;
     </article>
     <div v-else class="page illustrated">
         <figure v-if="entry" class="picture">
-            <img :src="`${imageRoot}${entry.image}.png`" alt="" />
+            <img :src="`${imageRoot}${entry.image}`" alt="" />
         </figure>
     </div>
 </template>

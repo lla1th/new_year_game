@@ -41,6 +41,7 @@ import { getAnim, getCutscene, getLevelVisual } from './registry';
 import { createScreen, type OverlayScreen, type OverlaySceneData } from './OverlayScene';
 import { openShortcut } from './overlayClose';
 import { backgroundContour } from './interactionContours';
+import { buildAtmosphere } from './sceneAtmosphere';
 import { characterLighting, createContactShadow } from './characterGrounding';
 import { applyNameChoice, applySpitzName } from '../data/names';
 import { getAudio } from '../audio/AudioManager';
@@ -195,6 +196,7 @@ export class LevelScene extends Scene
     /** Frozen state of sprites with `frozenUntil` (name → frozen), to play the thaw once when the flag appears. */
     private frozen = new Map<string, boolean>();
     private bgImage: GameObjects.Image | null = null;
+    private syncAtmosphere?: ReturnType<typeof buildAtmosphere>;
     private hasWalkFrames = false;
     private readonly walkDirections = new Set<MoveDir>();
     private runner: ScriptRunner;
@@ -506,6 +508,7 @@ export class LevelScene extends Scene
             this.snailSmokeCues.length = 0;
             this.snailHasExhaled = false;
             this.bgImage = null;
+            this.syncAtmosphere = undefined;
             this.movingHotspots.clear();
             this.walkers.clear();
             if (this.script?.levelId !== script.levelId) this.screens.clear();   // puzzle state lives until the level ends
@@ -614,6 +617,7 @@ export class LevelScene extends Scene
         this.applyFrost();
         this.applySpriteRules();
         this.applyBackground();
+        this.syncAtmosphere?.(gameState.hasFlag('MIDNIGHT'), gameState.hasFlag('FAIR_LIT'));
         if (this.script) getLevelVisual(this.script.levelId)?.(this);
     }
 
@@ -875,6 +879,7 @@ export class LevelScene extends Scene
             }
         }
         this.lighting = characterLighting(this.map);
+        if (!this.editorMode) this.syncAtmosphere = buildAtmosphere(this, this.map);
         for (const s of this.map.sprites) {
             const idle = npcAnimKey(s, 'idle');
             const framedNpc = this.anims.exists(idle) ? animOwner(idle) : undefined;

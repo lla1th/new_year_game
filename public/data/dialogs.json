@@ -2,7 +2,8 @@
  "home_intro_a": [
   {
    "speaker": "ksyusha",
-   "key": "home.intro.1"
+   "key": "home.intro.1",
+   "mood": "surprised"
   },
   {
    "speaker": "spitz",
@@ -26,7 +27,8 @@
   },
   {
    "speaker": "ksyusha",
-   "key": "home.intro.6"
+   "key": "home.intro.6",
+   "mood": "happy"
   }
  ],
  "chapel_brief": [
@@ -101,11 +103,13 @@
   },
   {
    "speaker": "nika",
-   "key": "fair.nika_thaw.3"
+   "key": "fair.nika_thaw.3",
+   "mood": "happy"
   },
   {
    "speaker": "ksyusha",
-   "key": "fair.nika_thaw.4"
+   "key": "fair.nika_thaw.4",
+   "mood": "happy"
   }
  ],
  "talk_nika_worry": [
@@ -366,15 +370,18 @@
  "express_thaw": [
   {
    "speaker": "bryuzgin",
-   "key": "express_thaw.1"
+   "key": "express_thaw.1",
+   "mood": "sad"
   },
   {
    "speaker": "bryuzgin",
-   "key": "express_thaw.2"
+   "key": "express_thaw.2",
+   "mood": "sad"
   },
   {
    "speaker": "ksyusha",
-   "key": "express_thaw.3"
+   "key": "express_thaw.3",
+   "mood": "happy"
   },
   {
    "speaker": "bryuzgin",
@@ -420,17 +427,20 @@
  "chapel_cage_trap": [
   {
    "speaker": "ksyusha",
-   "key": "chapel_cage_intro.5"
+   "key": "chapel_cage_intro.5",
+   "mood": "angry"
   },
   {
    "speaker": "spitz",
-   "key": "chapel_cage_intro.7"
+   "key": "chapel_cage_intro.7",
+   "mood": "scared"
   }
  ],
  "chapel_cage_free": [
   {
    "speaker": "ksyusha",
-   "key": "chapel_cage_free.1"
+   "key": "chapel_cage_free.1",
+   "mood": "happy"
   },
   {
    "speaker": "ksyusha",
