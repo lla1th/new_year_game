@@ -1,7 +1,7 @@
 // Запуск: node --experimental-strip-types tools/build-maps.ts
 // Собирает Tiled JSON (`public/assets/maps/*.json`) из ЖИВЫХ экранов `src/scenes`: одна правда — экран.
 // Раньше JSON собирался из ручных спецификаций `tools/maps/*.ts`; они отстали от экранов (положения, масштабы),
-// поэтому тесты эквивалентности `tests/scene` падали. `tools/maps` оставлены как справка и источник двух тестов.
+// поэтому тесты эквивалентности `tests/scene` падали. Спецификации `tools/maps` удалены; остались `tower_mechanism.ts` и `fair_backyard.ts` — их импортируют тесты.
 // Модули грузятся через Vite (ssrLoadModule): исходники игры импортируют друг друга без расширений.
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
