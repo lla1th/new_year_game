@@ -25,8 +25,10 @@ export async function waitTowerEpisode(p: Page) {
         return s?.currentLevel?.levelId === 'CHAPEL' && s.currentScreenId === 'tower' && !!s.ksyusha;
     });
     const t0 = Date.now();
+    const skipVideo = p.locator('[data-test=video-skip]');
     while (!(await inTower())) {   // реплики Улитки перед клеткой прокликиваем, как это делал settle()
         if (Date.now() - t0 > 180_000) throw new Error('башня с клеткой не открылась');
+        if (await skipVideo.count()) await skipVideo.click().catch(() => {});   // ролик cage_trap: пропуск только кнопкой
         await lines(p, 300);
     }
 }
@@ -45,7 +47,7 @@ export async function turnDone(p: Page) {
     throw new Error('episode turn did not finish');
 }
 
-/** Игра до клетки: флаги через ?debug, затем Улитка → «Посиди на её месте» → эпизод за шпица. */
+/** Игра до клетки: флаги через ?debug, затем Улитка → ролик «План Тика и Така» → эпизод за шпица. */
 export async function toCage(game: Game) {
     await startNewGame(game);
     await fire(game.p, [

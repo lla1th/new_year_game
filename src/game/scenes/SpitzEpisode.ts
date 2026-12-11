@@ -23,22 +23,6 @@ const SPEAKERS: Partial<Record<CageLine, 'spitz' | 'tik'>> = {
     'chapel.cage.pull_denied': 'tik',
 };
 
-const CAGE_ASSEMBLY = ['cage_back', 'cage_front', 'tik_cage', 'tak_cage', 'stopper'];
-
-function cageAssembly (scene: LevelScene)
-{
-    const rest = scene.map.points.cage_settled;
-    return scene.map.sprites.flatMap(({ name, pos }) => {
-        const sprite = CAGE_ASSEMBLY.includes(name) && scene.getSprite(name);
-        return sprite ? [{ sprite, dx: pos.x - rest.x, dy: pos.y - rest.y }] : [];
-    });
-}
-
-function placeAssembly (pieces: ReturnType<typeof cageAssembly>, base: Vec2): void
-{
-    for (const { sprite, dx, dy } of pieces) sprite.setPosition(base.x + dx, base.y + dy);
-}
-
 /** У шпица те же подходы, клики и ходьба, что у Ксюши. Меняются доступные действия. */
 export class SpitzEpisode {
     private state = CAGE_START;
@@ -55,14 +39,11 @@ export class SpitzEpisode {
     {
         if (!gameState.hasFlag('CHAPEL_CAGED') || gameState.hasFlag('CAGE_DONE') ||
             gameState.hasFlag('CHAPEL_CAGE_INTRO_SEEN')) return;
-        // Первый кадр виден уже на проявлении экрана башни.
+        // Падение клетки показал ролик cage_trap: экран башни проявляется уже с Ксюшей в клетке на полу.
         scene.setKsyushaHidden(true);
         scene.getSprite('cage_hung')?.setVisible(false);
-        scene.getSprite('ksyusha_caged')?.setVisible(false);
-        scene.getSprite('cage_reaction')?.setOrigin(0.5, 376 / 384).setVisible(true);
-        const pieces = cageAssembly(scene);
-        placeAssembly(pieces, scene.map.points.cage_suspended);
-        for (const { sprite } of pieces) sprite.setVisible(true);
+        scene.getSprite('cage_reaction')?.setVisible(false);
+        scene.getSprite('ksyusha_caged')?.setVisible(true);
     }
 
     async run (): Promise<boolean>
@@ -73,8 +54,6 @@ export class SpitzEpisode {
         this.busy = true;
         try {
             if (!gameState.hasFlag('CHAPEL_CAGE_INTRO_SEEN')) {
-                await this.playTrap();
-                if (!this.active) return completion;
                 await this.scene.dialog('chapel_cage_trap');
                 if (!this.active) return completion;
                 gameState.setFlag('CHAPEL_CAGE_INTRO_SEEN');
@@ -88,61 +67,6 @@ export class SpitzEpisode {
         });
         bus.emit('spitz:mode', { on: true, canReset: false });
         return completion;
-    }
-
-    private async playTrap (): Promise<void>
-    {
-        const scene = this.scene;
-        const points = scene.map.points;
-        const base = { ...points.cage_suspended };
-        const rest = points.cage_settled;
-        const pieces = cageAssembly(scene);
-        const reaction = scene.getSprite('cage_reaction');
-        const seated = scene.getSprite('ksyusha_caged');
-        const stopper = scene.getSprite('stopper');
-        const hook = points.cage_hook;
-        const tether = scene.add.graphics().setDepth(499);
-        const pose = () => placeAssembly(pieces, base);
-        const hang = () => {
-            pose();
-            const crownY = base.y - (points.cage_suspended.y - hook.y) + 10;
-            tether.clear().lineStyle(6, 0x5c361b).lineBetween(hook.x, hook.y, base.x, crownY)
-                .lineStyle(2, 0xd7a354).lineBetween(hook.x, hook.y, base.x, crownY);
-        };
-        const move = (to: Vec2, ms: number, render: () => void, ease = 'Sine.easeInOut') =>
-            this.tween(base, to, ms, ease, render);
-        const hold = (ms: number) => new Promise<void>(resolve => scene.time.delayedCall(ms, resolve));
-
-        hang();
-        try {
-            await hold(280);
-            if (!this.active) return;
-            await move(points.cage_lowered, 510, hang);
-            if (!this.active) return;
-            await Promise.all([
-                move(points.cage_jammed, 100, hang),
-                stopper && this.tween(stopper, { angle: 12 }, 100),
-            ]);
-            if (!this.active) return;
-            scene.playSfx('sfx_click');
-            await hold(140);
-            if (!this.active) return;
-            tether.clear();
-            await move(rest, 260, pose, 'Quad.easeIn');
-            if (!this.active) return;
-            reaction?.setVisible(false);
-            seated?.setVisible(true);
-            scene.playSfx('sfx_crate_hit', 0.6);
-            await move(points.cage_rebound, 65, pose, 'Quad.easeOut');
-            if (!this.active) return;
-            await Promise.all([
-                move(rest, 105, pose, 'Quad.easeIn'),
-                stopper && this.tween(stopper, { angle: 0 }, 105),
-            ]);
-            if (this.active) await hold(160);
-        } finally {
-            tether.destroy();
-        }
     }
 
     supportsHotspot (id: string): boolean

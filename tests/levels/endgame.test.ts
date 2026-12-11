@@ -20,7 +20,8 @@ test('клетка: Улитка запирает Ксюшу только пос
   for (const c of MAIN) h.state.addClue(c);
   await h.click('snail');
   expect(h.log).toContain('dialog:chapel_cage_intro');
-  expect(h.log).toContain('goto:CHAPEL:tower');   // клетка падает на втором этаже башни
+  expect(h.log.indexOf('dialog:chapel_cage_intro')).toBeLessThan(h.log.indexOf('cutscene:cage_trap'));
+  expect(h.log.indexOf('cutscene:cage_trap')).toBeLessThan(h.log.indexOf('goto:CHAPEL:tower'));   // ролик: клетка падает в башне
   await h.enter('tower');
   expect(h.log).toContain('puzzle:P-CAGE');
   expect(h.state.hasClue('CLUE_CAGE')).toBe(true);
@@ -40,6 +41,7 @@ test('клетка закрыта недорешённой: можно верн�
   await h.click('snail');          // Улитка отправляет обратно в башню, без повторной сцены
   await h.enter('tower');
   expect(h.log.filter(l => l === 'dialog:chapel_cage_intro')).toHaveLength(1);
+  expect(h.log.filter(l => l === 'cutscene:cage_trap')).toHaveLength(1);
   expect(h.log.filter(l => l === 'puzzle:P-CAGE')).toHaveLength(3);
   expect(h.state.hasFlag('CAGE_DONE')).toBe(false);
 });
