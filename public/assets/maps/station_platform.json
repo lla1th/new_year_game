@@ -810,14 +810,14 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 774,
-          "y": 963,
+          "x": 1906,
+          "y": 798,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 963,
+              "value": 798,
               "type": "int"
             },
             {
@@ -834,6 +834,74 @@
         },
         {
           "id": 23,
+          "name": "walrus",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 960,
+          "y": 877,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 877,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "walrus_inspector_body",
+              "type": "string"
+            },
+            {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "anim",
+              "value": "walrus_tickets",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.walrus_tickets",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "name": "bin",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1244,
+          "y": 900,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 900,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_trash_bin",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.53
+            }
+          ]
+        },
+        {
+          "id": 25,
           "name": "crow",
           "type": "",
           "rotation": 0,
@@ -872,74 +940,6 @@
             {
               "name": "ambient",
               "value": "ambient.crow_station",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 24,
-          "name": "bin",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 1244,
-          "y": 900,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 900,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "prop_trash_bin",
-              "type": "string"
-            },
-            {
-              "name": "scale",
-              "type": "float",
-              "value": 0.53
-            }
-          ]
-        },
-        {
-          "id": 25,
-          "name": "walrus",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 960,
-          "y": 877,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 877,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "walrus_inspector_body",
-              "type": "string"
-            },
-            {
-              "name": "flip",
-              "value": true,
-              "type": "bool"
-            },
-            {
-              "name": "anim",
-              "value": "walrus_tickets",
-              "type": "string"
-            },
-            {
-              "name": "ambient",
-              "value": "ambient.walrus_tickets",
               "type": "string"
             }
           ]
