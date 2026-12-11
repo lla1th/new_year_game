@@ -1,7 +1,8 @@
 import { UI_FONT } from '../../ui/canvasTheme';
 import { playVisualOnce } from '../assets/anims';
 import { getGameData } from '../data/gameData';
-import { registerAnim } from '../scenes/registry';
+import { registerAnim, registerCutscene } from '../scenes/registry';
+import { playVideo } from './video';
 import type { LevelScene } from '../scenes/LevelScene';
 
 function labelDoors(scene: LevelScene, ids: string[]): void {
@@ -88,154 +89,15 @@ registerAnim('express_compartment_intro', async scene => {
     }
 });
 
-registerAnim('express_move_bryuzgin', async scene => {
-    const cart = scene.getSprite('bryuzgin_stretcher');
-    const body = scene.getSprite('bryuzgin_carried');
-    const guide = scene.getSprite('samovarova_finale');
-    if (!cart || !body || !guide) return;
-
-    const stop = { x: cart.x, y: cart.y, depth: cart.depth };
-    const load = { x: body.x - stop.x, y: body.y - stop.y, depth: body.depth - stop.depth };
-    const guideHome = { x: guide.x, y: guide.y, depth: guide.depth, flip: guide.flipX };
-    const gripFrame = 'samovarova_pour_walk';
-    const halfCart = cart.displayWidth / 2;
-    const camera = scene.cameras.main;
-    const cameraStart = camera.scrollX;
-    // После разговора у доски камера может оставаться справа от первого столика.
-    const cameraLeft = Math.min(cameraStart, 650);
-    const start = Math.min(cameraLeft - halfCart, 535);
-    const handle = scene.add.graphics();
-    // У тележки цельный спрайт с колёсами. Поднос в кадре 0 служит поперечиной:
-    // кисти (214, 303) и (300, 303), пятки (192, 378) в кадре 384×384.
-    handle.lineStyle(9, 0x613219).lineBetween(0, 0, 24, 6);
-    handle.lineStyle(3, 0xe9a64a).lineBetween(0, -2, 24, 4);
-    const positionParty = (t: number) => {
-        const x = start + (stop.x - start) * t;
-        const floor = stop.y - 42 * (1 - t);
-        const depth = stop.depth + floor - stop.y;
-        const gripX = x - halfCart - 22;
-        const gripY = floor - 94;
-        // Проход перед первым столиком (салфетка x≈770, основание y≈755).
-        // Вся группа сортируется по колёсам. Передний столик у доски имеет глубину 1055.
-        cart.setPosition(x, floor).setDepth(depth);
-        body.setPosition(x + load.x, floor + load.y).setDepth(depth + load.depth);
-        handle.setPosition(gripX, gripY).setDepth(depth + 2);
-        guide.setPosition(gripX - 108 * guide.scaleX, gripY + 75 * guide.scaleY).setDepth(depth + 3);
-    };
-
-    scene.setFacing('ur', 'r');
-    scene.getSprite('samovarova')?.setVisible(false);
-    guide.anims.stop();
-    guide.setTexture(gripFrame, 0).setFlipX(false);
-    positionParty(0);
-    cart.setVisible(true);
-    body.setVisible(true);
-    guide.setVisible(true);
-    try {
-        await new Promise<void>(resolve => scene.tweens.addCounter({
-            from: 0, to: 1, duration: 2450, ease: 'Sine.easeInOut',
-            onUpdate: tween => {
-                const t = tween.getValue() ?? 1;
-                camera.scrollX = cameraStart + (cameraLeft - cameraStart) * Math.min(t / 0.23, 1);
-                positionParty(t);
-            },
-            onComplete: () => resolve(), onStop: () => resolve(),
-        }));
-        if (!guide.active || !cart.active || !body.active) return;
-        positionParty(1);
-        handle.setVisible(false);
-        guide.setFlipX(true).play('samovarova_pour_walk_loop');
-        await new Promise<void>(resolve => scene.tweens.add({
-            targets: guide, x: guideHome.x, y: guideHome.y, duration: 950, ease: 'Sine.easeInOut',
-            onUpdate: () => guide.setDepth(guide.y),
-            onComplete: () => resolve(), onStop: () => resolve(),
-        }));
-    } finally {
-        handle.destroy();
-        if (cart.active) cart.setPosition(stop.x, stop.y).setDepth(stop.depth);
-        if (body.active) body.setPosition(stop.x + load.x, stop.y + load.y).setDepth(stop.depth + load.depth);
-        if (guide.active) guide.setPosition(guideHome.x, guideHome.y).setDepth(guideHome.depth)
-            .setFlipX(guideHome.flip).play('samovarova_pour_idle_loop');
-    }
-});
-
-registerAnim('express_thaw_staging', async scene => {
-    const body = scene.getSprite('bryuzgin_carried');
-    const cart = scene.getSprite('bryuzgin_stretcher');
-    const chair = scene.getSprite('bryuzgin_chair');
-    const seated = scene.getSprite('bryuzgin_thawed');
-    if (!body?.visible || !cart || !chair || !seated) return;
-
-    const lying = { x: body.x, y: body.y, angle: body.angle, scaleX: body.scaleX, tint: body.tintTopLeft };
-    const sitting = { x: seated.x, y: seated.y };
-    // Для листа посадки: опора таза на матрасе (2052, 828), на передней части сиденья
-    // (2116, 751), носки под коленями около (2047, 816). Сохранить ракурс влево и высоту кресла.
-    const mattress = { x: lying.x + 2, y: lying.y - 9 };
-    const seat = { x: sitting.x + 54, y: sitting.y - 67 };
-    const warmTint = seated.tintTopLeft;
-    scene.setFacing('ur', 'r');
-
-    // Один тёплый отклик у груди, одинаковый для свежего чая и термоса.
-    const glow = scene.add.ellipse(body.x + 86, body.y - 66, 54, 27, 0xffd68d, 0)
-        .setDepth(body.depth + 1);
-    try {
-        await new Promise<void>(resolve => scene.tweens.addCounter({
-            from: 0, to: 1, duration: 650,
-            onUpdate: tween => {
-                const t = tween.getValue() ?? 1;
-                glow.setScale(0.65 + 0.55 * t).setFillStyle(0xffd68d, 0.37 * Math.sin(Math.PI * t));
-                const channel = (shift: number) => {
-                    const frost = (lying.tint >> shift) & 0xff;
-                    return Math.round(frost + (((warmTint >> shift) & 0xff) - frost) * t);
-                };
-                body.setTint((channel(16) << 16) | (channel(8) << 8) | channel(0));
-            },
-            onComplete: () => resolve(), onStop: () => resolve(),
-        }));
-        if (!body.active || !seated.active || !chair.active || !cart.active) return;
-        glow.setVisible(false);
-        chair.setVisible(true).setAlpha(0);
-        seated.setVisible(true).setAlpha(0);
-        await new Promise<void>(resolve => scene.tweens.addCounter({
-            from: 0, to: 1, duration: 800, ease: 'Sine.easeInOut',
-            onUpdate: tween => {
-                const t = tween.getValue() ?? 1;
-                const mix = Math.max(0, Math.min(1, (t - 0.52) / 0.14));
-                const supportX = mattress.x + (seat.x - mattress.x) * t;
-                const supportY = mattress.y + (seat.y - mattress.y) * t;
-                const lift = Math.sin(Math.PI * t) * 12;
-                const rise = Math.min(t / 0.58, 1);
-                const tilt = -68 * rise;
-                const radians = tilt * Math.PI / 180;
-                const foreshortening = 1 - 0.14 * rise;
-                const dx = (lying.x - mattress.x) * foreshortening;
-                const dy = lying.y - mattress.y;
-                body.setPosition(supportX + dx * Math.cos(radians) - dy * Math.sin(radians),
-                    supportY - lift + dx * Math.sin(radians) + dy * Math.cos(radians))
-                    .setAngle(lying.angle + tilt).setScale(lying.scaleX * foreshortening, body.scaleY).setAlpha(1 - mix);
-                seated.setPosition(supportX + sitting.x - seat.x, supportY - lift + sitting.y - seat.y)
-                    .setAlpha(mix);
-                chair.setAlpha(Math.min(t / 0.36, 1));
-                cart.setAlpha(1 - mix);
-            },
-            onComplete: () => resolve(), onStop: () => resolve(),
-        }));
-        if (!body.active || !seated.active || !chair.active || !cart.active) return;
-
-        // Этот клип уже снял иней. В копии карты текущего экрана отключаем общий
-        // выброс частиц для лежащей позы при следующем шаге FINISH_CASE (установка флага).
-        scene.map = { ...scene.map, sprites: scene.map.sprites.map(def => def.name === 'bryuzgin_carried'
-            ? { ...def, frozenUntil: undefined } : def) };
-        body.setVisible(false);
-        cart.setVisible(false);
-    } finally {
-        glow.destroy();
-        if (body.active) body.setPosition(lying.x, lying.y).setAngle(lying.angle)
-            .setScale(lying.scaleX, body.scaleY).setAlpha(1).setTint(lying.tint);
-        if (cart.active) cart.setAlpha(1);
-        if (chair.active) chair.setAlpha(1);
-        if (seated.active) seated.setPosition(sitting.x, sitting.y).setAlpha(1);
-    }
+/**
+ * Ролик «Подарки Брюзгину» (`docs/cutscenes/CUTSCENES.md` §5, `public/assets/video/bryuzgin_gifts.mp4`,
+ * собирается `tools/cutscenes/render_bryuzgin.py`): тележка, кресло, подарки, какао, Брюзгин оттаивает.
+ */
+registerCutscene('bryuzgin_gifts', async (scene, skipped) => {
+    await playVideo('bryuzgin_gifts', skipped);
+    // Иней растаял в ролике: следующий шаг FINISH_CASE (флаг) не должен повторять таяние лежащей позы.
+    scene.map = { ...scene.map, sprites: scene.map.sprites.map(def => def.name === 'bryuzgin_carried'
+        ? { ...def, frozenUntil: undefined } : def) };
 });
 
 registerAnim('express_fifa_apology', async scene => {
