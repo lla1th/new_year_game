@@ -7,9 +7,10 @@ import { deduce } from './steps';
  * `at` — подошвы в пикселях; `click`, `approach` — смещения от `at`.
  */
 
-/** Улитка отправляет проверить щеколду. Захлопывают её уже на втором этаже. */
+/** Улитка отправляет проверить щеколду; ролик «План Тика и Така» — как клетка захлопнулась на втором этаже. */
 async function cageScene(g: ScreenGame): Promise<void> {
   await g.dialog('chapel_cage_intro');
+  await g.cutscene('cage_trap');
   g.set('CHAPEL_CAGED');
   await g.goto('CHAPEL', 'tower');
 }

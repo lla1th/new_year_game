@@ -67,19 +67,20 @@ function makeEpisode () {
     return { episode: new SpitzEpisode(level), scene, frames, moves, sprites };
 }
 
-test('вступление держит слои клетки вместе и сажает Ксюшу внутрь на ударе', async () => {
+test('вступление начинается с клетки уже на полу: падение показал ролик', async () => {
     gameState.setFlag('CHAPEL_CAGED');
-    const { episode, scene, frames } = makeEpisode();
+    const { episode, scene, frames, sprites } = makeEpisode();
+    const settled = tower.spec.points.cage_settled;
+    expect(sprites.get('cage_front')).toMatchObject({ y: settled.y });
+    expect(sprites.get('cage_back')).toMatchObject({ y: settled.y });
+    expect(sprites.get('ksyusha_caged')!.visible).toBe(true);
+    expect(sprites.get('cage_reaction')!.visible).toBe(false);
     const completion = episode.run();
     try {
         await vi.waitFor(() => expect(scene.checkpoint).toHaveBeenCalledOnce());
-        const heights = frames.filter((frame, i) => frame.front !== frames[i - 1]?.front).map(frame => frame.front);
-        expect(heights).toEqual([645, 815, 827, 938, 930, 938]);
-        expect(frames.every(f => f.front === f.back)).toBe(true);
-        expect(frames.find(f => f.front === 815)?.seated).toBe(false);
-        expect(frames.find(f => f.front === 930)?.seated).toBe(true);
-        expect(frames.at(-1)).toEqual({ front: 938, back: 938, seated: true });
-        expect(scene.playSfx.mock.calls.map(([key]) => key)).toEqual(['sfx_click', 'sfx_crate_hit']);
+        expect(frames).toEqual([]);
+        expect(scene.playSfx).not.toHaveBeenCalled();
+        expect(scene.dialog.mock.calls).toEqual([['chapel_cage_trap']]);
         expect(gameState.hasFlag('CHAPEL_CAGE_INTRO_SEEN')).toBe(true);
     } finally {
         episode.abort();

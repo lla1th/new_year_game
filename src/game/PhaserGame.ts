@@ -10,6 +10,7 @@ import './cutscenes/fair';
 import './cutscenes/express';
 import './cutscenes/finale';
 import './cutscenes/forest';
+import './cutscenes/chapel';
 import '../puzzles/screens';
 import { isDebug } from './debug';
 import { AudioManager, setAudio, type SoundManagerLike } from './audio/AudioManager';

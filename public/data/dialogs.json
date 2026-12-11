@@ -419,14 +419,6 @@
  ],
  "chapel_cage_trap": [
   {
-   "speaker": "tik",
-   "key": "chapel_cage_intro.3"
-  },
-  {
-   "speaker": "tak",
-   "key": "chapel_cage_intro.4"
-  },
-  {
    "speaker": "ksyusha",
    "key": "chapel_cage_intro.5"
   },
