@@ -69,9 +69,9 @@ _load('__stopper', 'props/prop_cage_stopper.png')
 HOOK = (497, 283)                       # c01: низ крюка
 CAGE_U = 497                            # c01: клетка висит под крюком
 CAGE_K = 0.7                            # c01: пикселей фона на пиксель клетки (клетка ~420 px высотой)
-V_HUNG, V_LOWERED, V_FLOOR = 700, 800, 880   # c01: низ клетки на крюке / опущенной / на полу
+V_HUNG, V_LOWERED, V_FLOOR = 700, 850, 905   # c01: низ клетки на крюке / опущенной / на полу (там, где стоит Ксюша)
 SOCKET = (942, 658)                     # c01: гнездо-шестерёнка привода
-LEVER = (1098, 610)                     # c01: ось нарисованного рычага справа от гнезда
+SLOT = (1076, 632, 678)                 # c01: правая прорезь на панели привода (x, верх, низ) — по ней едет ручка
 TWINS_C01 = ((770, 262), (1152, 442))   # c01: шестерёнки механизма, на которых крутятся близнецы
 
 # клетка: всё в координатах prop_golden_cage_open; спрайты башни лежат в ней со сдвигом (29, 7)
@@ -194,7 +194,7 @@ def blurred(name: str, radius: int, dim: float) -> str:
     return key
 
 
-def dust(f, x, y, t, t0, s, n=14, spread=260, color=(214, 190, 160), seed=1):
+def dust(f, x, y, t, t0, s, n=14, spread=260, color=(176, 132, 96), seed=1):
     """Клубы пыли от удара: разлетаются в стороны и тают."""
     k = (t - t0) / 1.6
     if k <= 0 or k >= 1:
@@ -206,8 +206,8 @@ def dust(f, x, y, t, t0, s, n=14, spread=260, color=(214, 190, 160), seed=1):
         e = ease_out(k)
         px = x + side * (0.2 + 0.8 * hashf(seed + i)) * spread * s * e
         py = y - (10 + 90 * hashf(seed + i * 2.3)) * s * e
-        r = (28 + 50 * hashf(seed + i * 1.7)) * s * (0.6 + 0.8 * e)
-        al = int(200 * (1 - k) ** 1.3)
+        r = (20 + 34 * hashf(seed + i * 1.7)) * s * (0.6 + 0.8 * e)
+        al = int(150 * (1 - k) ** 1.3)
         d.ellipse((px - r, py - r * 0.8, px + r, py + r * 0.8), fill=(*color, al))
     f.alpha_composite(layer.filter(ImageFilter.GaussianBlur(9)))
 
@@ -342,17 +342,18 @@ def peek_panel(img, tl):
 
 
 def stairs_panel(img, tl):
-    cam = Cam(img, 'c01_tower_bg', 0.07, 0.6, 2.5)
+    cam = Cam(img, 'c01_tower_bg', 0.07, 0.62, 2.1)
     cam.draw_bg()
-    # шапка поднимается из-за нижнего края панели — кто-то идёт по лестнице
-    k = ease_io(seg(tl, 0.6, 2.4))
-    hat = R.src('__hat')
-    s = img.width * 0.62 / hat.width
-    y = img.height + 10 - k * hat.height * s * 0.82
-    wig = math.sin(tl * 7) * 2.5 * (1 - seg(tl, 2.4, 2.8))
-    blit(img, '__hat', img.width * 0.52, y, s, anchor=(0.5, 0.0), rot=wig)
-    sc, al = pop(tl, 1.0, 3.0)
-    put_img(img, sfx_word('топ… топ…', 48, fill=(240, 225, 255)), img.width * 0.5, img.height * 0.16, sc * 0.9, rot=-6,
+    # Ксюша поднимается по лестнице: шаг за шагом показывается из-за нижнего края панели, к концу — по пояс
+    k = ease_out(seg(tl, 0.15, 1.6))
+    step = abs(math.sin(tl * 6.5)) * 14 * (1 - seg(tl, 1.4, 1.7))
+    bb = R.bbox('c06_ksyusha_look_up')
+    s = img.height * 1.55 / (bb[3] - bb[1])
+    top = lerp(img.height + 20, img.height * 0.08, k) + step
+    blit(img, 'c06_ksyusha_look_up', img.width * 0.5, top, s, anchor=R.banchor('c06_ksyusha_look_up', 0.5, 0.0),
+         rot=math.sin(tl * 2.0) * 1.0)
+    sc, al = pop(tl, 0.3, 3.0)
+    put_img(img, sfx_word('топ… топ…', 48, fill=(240, 225, 255)), img.width * 0.3, img.height * 0.06, sc * 0.9, rot=-6,
             alpha=al)
 
 
@@ -360,7 +361,7 @@ def stairs_panel(img, tl):
 def s01_peek(f, t):
     f.alpha_composite(page_bg('warm'))
     panel(f, (40, 40, 1120, 1000), t, 0.0, peek_panel, frm=(-1, 0))
-    panel(f, (1200, 40, 680, 1000), t, 0.45, stairs_panel, frm=(1, 0))
+    panel(f, (1200, 40, 680, 1000), t, 0.25, stairs_panel, frm=(1, 0))
     tint(f, (255, 246, 220), seg(t, 3.7, 4.0))
 
 
@@ -476,29 +477,34 @@ def twins_cranking(f, cam, t, spin):
 
 @shot(18.0, 4.0)
 def s04_lower(f, t):
-    cam = wide_cam(f, lerp(1.15, 1.2, seg(t, 0, 4)))
+    cam = wide_cam(f, lerp(1.45, 1.5, seg(t, 0, 4)), 0.42, 0.62)
     cam.draw_bg()
     tint(f, (0, 0, 0), 1 - seg(t, 0, 0.25))
-    k = ease_io(seg(t, 0.3, 3.2))
+    k = ease_io(seg(t, 0.2, 2.4))
     v = lerp(V_HUNG, V_LOWERED, k)
     x, y = cam.pt(CAGE_U, v)
     s = cam.s * CAGE_K
     chain(f, cam.pt(*HOOK), cage_pt(x, y, s, *CAGE_TOP), s, t=t)
     draw_cage(f, x, y, s, closed=False)
-    twins_cranking(f, cam, t, 140 * t * (1 - seg(t, 3.2, 3.6)) + 140 * 3.4 * seg(t, 3.2, 3.6))
-    # Ксюша снизу смотрит на клетку и поправляет шапку
-    cam.put('c06_ksyusha_look_up', 300, 905, 280, anchor=(0.5, 1.0), rot=math.sin(t * 2.2) * 1.2)
-    for a in (0.5, 2.0):
-        sc, al = pop(t, a, 1.2)
-        cx, cy = cam.pt(CAGE_U + 120, HOOK[1] + 40)
-        put_img(f, sfx_word('скри-и-ип', 54), cx + 120, cy + (a - 0.5) * 40, sc, rot=8, alpha=al)
+    twins_cranking(f, cam, t, 140 * t * (1 - seg(t, 2.4, 2.8)) + 140 * 2.6 * seg(t, 2.4, 2.8))
+    # Ксюша справа от клетки смотрит вверх, как клетка опускается (картинка отражена: на ней она смотрит вправо),
+    # потом идёт к открытой дверце
+    w = ease_io(seg(t, 2.5, 3.9))
+    u = lerp(790, 640, w)
+    bob = abs(math.sin(t * 9)) * 8 * (w > 0) * (w < 1)
+    cam.put('c06_ksyusha_look_up', u, 922 - bob, 300, anchor=(0.5, 1.0), flip=True,
+            rot=math.sin(t * 2.2) * 1.2 * (1 - w))
+    for a in (0.4, 1.6):
+        sc, al = pop(t, a, 1.1)
+        cx, cy = cam.pt(CAGE_U - 150, HOOK[1] + 120)
+        put_img(f, sfx_word('скри-и-ип', 54), cx, cy + (a - 0.4) * 50, sc, rot=-8, alpha=al)
     f.alpha_composite(vignette(W, H, 0.4))
 
 
 # 5. Ксюша в клетке разглядывает щеколду изнутри; над прутьями начинает качаться Маятник
 @shot(22.0, 4.0)
 def s05_inside(f, t):
-    cam = Cam(f, blurred('c01_tower_bg', 3, 0.85), CAGE_U / 1536, 610 / 1024, 1.75)
+    cam = Cam(f, blurred('c01_tower_bg', 3, 0.85), CAGE_U / 1536, 665 / 1024, 1.75)
     cam.draw_bg()
     x, y = cam.pt(CAGE_U, V_LOWERED)
     s = cam.s * CAGE_K
@@ -523,47 +529,48 @@ def s05_inside(f, t):
     f.alpha_composite(vignette(W, H, 0.42))
 
 
-# 6. Крупно: Так втыкает стопор в привод, Тик дёргает рычаг — «ЩЁЛК!»
-def lever(f, cam, ang):
-    px, py = cam.pt(*LEVER)
-    L = 140 * cam.s
-    ex, ey = px + math.sin(math.radians(ang)) * L, py - math.cos(math.radians(ang)) * L
+# 6. Крупно: привод. Так держит наготове стопор, Тик повисает на ручке в прорези и тянет её вниз — «ЩЁЛК!»
+def slot_handle(f, cam, k):
+    """Ручка в правой прорези панели: k = 0 вверху, 1 внизу."""
+    x, y = cam.pt(SLOT[0], lerp(SLOT[1], SLOT[2], k))
     d = ImageDraw.Draw(f)
-    d.line((px, py, ex, ey), fill=(50, 24, 12, 255), width=int(16 * cam.s))
-    d.line((px, py, ex, ey), fill=(214, 150, 60, 255), width=int(10 * cam.s))
-    r = 14 * cam.s
-    d.ellipse((ex - r - 3, ey - r - 3, ex + r + 3, ey + r + 3), fill=(50, 24, 12, 255))
-    d.ellipse((ex - r, ey - r, ex + r, ey + r), fill=(200, 60, 50, 255))
-    d.ellipse((px - 9 * cam.s, py - 9 * cam.s, px + 9 * cam.s, py + 9 * cam.s), fill=(120, 70, 30, 255))
-    return ex, ey
+    sw, r = 7 * cam.s, 11 * cam.s
+    d.rectangle((x - sw / 2 - 2, y - 2, x + sw / 2 + 2, y + 26 * cam.s), fill=(50, 24, 12, 255))
+    d.rectangle((x - sw / 2, y, x + sw / 2, y + 24 * cam.s), fill=(214, 150, 60, 255))
+    d.ellipse((x - r - 3, y - r - 3, x + r + 3, y + r + 3), fill=(50, 24, 12, 255))
+    d.ellipse((x - r, y - r, x + r, y + r), fill=(205, 62, 50, 255))
+    d.ellipse((x - r * 0.45, y - r * 0.6, x - r * 0.05, y - r * 0.2), fill=(255, 190, 170, 255))
+    return x, y
 
 
 @shot(26.0, 3.0)
 def s06_click(f, t):
-    sh = shake(t, 1.75, 0.45, 18)
-    cam = Cam(f, blurred('c01_tower_bg', 1, 0.95), 0.62, 0.63, 2.0, shake=sh)
+    sh = shake(t, 1.6, 0.45, 16)
+    cam = Cam(f, blurred('c01_tower_bg', 1, 0.95), 1000 / 1536, 630 / 1024, 2.1, shake=sh)
     cam.draw_bg()
     tint(f, (0, 0, 0), 1 - seg(t, 0, 0.2))
-    # Так подносит стопор слева и втыкает в гнездо
-    k = ease_out(seg(t, 0.1, 0.85))
-    sx, sy = cam.pt(*SOCKET)
-    st = R.src('__stopper')
-    ss = cam.s * 120 / st.width
-    tip = lerp(-260 * cam.s, 0, k) + (6 * cam.s if 0.85 < t < 1.0 else 0)
-    blit(f, '__stopper', sx + tip, sy, ss, anchor=(0.97, 0.55))
-    tx = sx + tip - st.width * ss * 0.8 - 62 * cam.s
-    blit(f, '__tak', tx, sy + 10 * cam.s + math.sin(t * 12) * 4 * (1 - k), cam.s * 120 / 325,
-         rot=-8 + 8 * k)
-    if 0.8 < t < 1.3:
-        sparks(f, sx, sy, t, 0.85, s=0.6, n=8)
-    # Тик повисает на рычаге и тянет вниз
-    pk = ease_in(seg(t, 1.3, 1.75))
-    ang = lerp(-40, 70, pk) + (math.sin((t - 1.75) * 30) * 6 * (1 - seg(t, 1.75, 2.3)) if t > 1.75 else 0)
-    ex, ey = lever(f, cam, ang)
-    blit(f, '__tik', ex, ey + 4 * cam.s, cam.s * 115 / 325, anchor=(0.45, 0.02), flip=True, rot=ang * 0.3)
-    sparks(f, ex, ey, t, 1.75, s=0.8, n=12)
-    sc, al = pop(t, 1.75, 1.2)
-    put_img(f, sfx_word('ЩЁЛК!', 120), W * 0.5, H * 0.18, sc, rot=-6, alpha=al)
+    # Так у гнезда-шестерёнки держит стопор над головой — наготове для щеколды
+    tx, ty = cam.pt(SOCKET[0] - 10, SOCKET[1] + 12)
+    hop = abs(math.sin(t * 5)) * 10 * cam.s / 2.6
+    ts = cam.s * 120 / 325
+    blit(f, '__tak', tx, ty - hop, ts, rot=math.sin(t * 5) * 4)
+    blit(f, '__stopper', tx + 40 * cam.s, ty - hop - 70 * cam.s, cam.s * 70 / 102, rot=-25 + math.sin(t * 5) * 6)
+    # Тик запрыгивает на ручку и повисает на ней: ручка уезжает вниз по прорези
+    j = ease_out(seg(t, 0.2, 0.8))
+    pull = ease_in(seg(t, 1.1, 1.6))
+    hx, hy = cam.pt(SLOT[0], lerp(SLOT[1], SLOT[2], pull))
+    jx, jy = cam.pt(SLOT[0] + 110, SLOT[2] + 40)
+    px = lerp(jx, hx, j)
+    py = lerp(jy, hy, j) - math.sin(math.pi * j) * 60 * cam.s
+    dangle = math.sin((t - 1.6) * 14) * 8 * (1 - seg(t, 1.6, 2.4)) if t > 1.6 else 0
+    blit(f, '__tik', px, py + 6 * cam.s, cam.s * 105 / 325, anchor=(0.5, 0.05), flip=True, rot=dangle)
+    slot_handle(f, cam, pull)                                 # ручка поверх Тика: он висит, держась за неё
+    if t > 0.8:
+        sc, al = pop(t, 0.85, 0.8)
+        put_img(f, sfx_word('хоп!', 50), hx + 90 * cam.s, hy - 40 * cam.s, sc, rot=10, alpha=al)
+    sparks(f, hx, hy + 30 * cam.s, t, 1.6, s=0.8, n=12)
+    sc, al = pop(t, 1.6, 1.3)
+    put_img(f, sfx_word('ЩЁЛК!', 120), W * 0.5, H * 0.15, sc, rot=-6, alpha=al)
     f.alpha_composite(vignette(W, H, 0.45))
 
 
@@ -586,7 +593,7 @@ def cage_fall(t):
 @shot(29.0, 3.0)
 def s07_fall(f, t):
     sh = shake(t, T_HIT, 0.6, 26)
-    cam = wide_cam(f, 1.5, CAGE_U / 1536, 0.6, sh)
+    cam = wide_cam(f, 1.5, CAGE_U / 1536, 0.64, sh)
     cam.draw_bg()
     v, sq, closed = cage_fall(t)
     x, y = cam.pt(CAGE_U, v)
@@ -610,6 +617,20 @@ def s07_fall(f, t):
     if T_SNAP <= t < T_SNAP + 0.6:
         sc, al = pop(t, T_SNAP, 0.6)
         put_img(f, sfx_word('дзынь', 50), hook[0] + 110, hook[1] + 40, sc, rot=10, alpha=al)
+    # близнецы прыгают справа на захлопнутую дверцу: Так вставляет стопор в щеколду — «щёлк»
+    for i, (name, dx, dy, h_, t0) in enumerate((('__tak', 45, 20, 110, T_HIT + 0.45), ('__tik', -45, 10, 105, T_HIT + 0.7))):
+        j = ease_out(seg(t, t0, t0 + 0.5))
+        if j <= 0:
+            continue
+        lx, ly = cage_pt(x, y, s, CAGE_LATCH[0] + dx, CAGE_LATCH[1] + dy, sq)
+        sx0, sy0 = cam.pt(1000, 700)
+        px, py = lerp(sx0, lx, j), lerp(sy0, ly, j) - math.sin(math.pi * j) * 120 * cam.s
+        blit(f, name, px, py, s * h_ / 325, rot=(1 - j) * 360 * (1 if i else -1))
+        if name == '__tak':
+            blit(f, '__stopper', px - 30 * s, py + 10 * s, s * 60 / 102, rot=-20 * (1 - j))
+    sc, al = pop(t, T_HIT + 0.95, 1.0)
+    lx, ly = cage_pt(x, y, s, *CAGE_LATCH)
+    put_img(f, sfx_word('щёлк', 54), lx + 160, ly - 120, sc, rot=8, alpha=al)
     fx_, fy_ = cam.pt(CAGE_U, V_FLOOR)
     dust(f, fx_, fy_ - 10 * cam.s, t, T_HIT, cam.s, spread=300)
     sc, al = pop(t, T_HIT, 1.6)
@@ -617,7 +638,7 @@ def s07_fall(f, t):
     sc, al = pop(t, T_HIT + 0.15, 1.4)
     put_img(f, sfx_word('хлоп!', 64), W * 0.26, H * 0.36, sc, rot=-10, alpha=al)
     f.alpha_composite(vignette(W, H, 0.42))
-    tint(f, (255, 250, 235), 0.55 * (1 - seg(t, T_HIT, T_HIT + 0.15)) * (t >= T_HIT))
+    tint(f, (255, 250, 235), 0.25 * (1 - seg(t, T_HIT, T_HIT + 0.15)) * (t >= T_HIT))
 
 
 # 8. Крупно: щеколда — близнецы висят на стопоре снаружи и пляшут, как на чертеже
@@ -690,8 +711,8 @@ def s10_spitz(f, t):
     k = ease_out(seg(t, 0.0, 0.7))
     u = lerp(-180, 255, k)
     bristle = math.sin(math.pi * seg(t, 0.75, 1.05))
-    cam.put('c10_spitz_burst', u, 908, 175, anchor=(0.6, 1.0), sx=1 + 0.06 * bristle, sy=1 + 0.1 * bristle)
-    fx_, fy_ = cam.pt(u + 40, 905)
+    cam.put('c10_spitz_burst', u, 935, 175, anchor=(0.6, 1.0), sx=1 + 0.06 * bristle, sy=1 + 0.1 * bristle)
+    fx_, fy_ = cam.pt(u + 40, 932)
     if 0.35 < t < 1.6:
         dust(f, fx_, fy_, t, 0.4, cam.s * 0.6, n=8, spread=160, seed=7)
     sc, al = pop(t, 0.85, 2.0)
@@ -826,11 +847,10 @@ def build_audio(path: Path):
     for a in (0.5, 1.4, 2.1, 2.6, 3.0, 3.3, 3.55, 3.8):
         click(fx, 22 + a, 0.1, 2200)
     # 26–29: стопор входит в гнездо, рычаг — ЩЁЛК
-    burst(fx, 26.4, 0.4, 0.05, lp=0.3)
-    click(fx, 26.86, 0.2, 1400)
-    creak(fx, 27.3, 0.45, 0.05)
-    click(fx, 27.75, 0.35, 1100)
-    thump(fx, 27.75, 0.2)
+    burst(fx, 26.85, 0.08, 0.12, lp=0.4)                       # хоп — Тик на ручке
+    creak(fx, 27.1, 0.5, 0.05)
+    click(fx, 27.6, 0.35, 1100)
+    thump(fx, 27.6, 0.2)
     # 29–32: цепь рвётся, БДЫЩ, звон прутьев, хлоп дверцы
     for k in range(5):
         mb(fx, 29 + T_SNAP + k * 0.05, 96 - k, 0.05, tau=0.2)
@@ -839,6 +859,7 @@ def build_audio(path: Path):
     for m_, g in ((74, 0.12), (81, 0.09), (86, 0.07), (91, 0.05)):
         bell(fx, 29 + T_HIT + 0.02, m_, g)
     click(fx, 29 + T_HIT + 0.15, 0.3, 700)
+    click(fx, 29 + T_HIT + 0.95, 0.25, 1500)                    # стопор в щеколде
     # 32–35: «тик-тик-так!» дразнилкой
     for j, m_ in enumerate((84, 84, 79, 84, 84, 79)):
         mb(fx, 32.2 + j * 0.42, m_, 0.13, tau=0.25)
