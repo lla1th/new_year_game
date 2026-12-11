@@ -205,15 +205,18 @@ test('праздник дома завершает игру и при повто
   const h = harness(HOME);
   await h.enter('party');
   expect(h.log).toContain('dialog:finale_party');
+  expect(h.log.indexOf('cutscene:home_party')).toBeLessThan(h.log.indexOf('dialog:finale_party'));
   expect(h.state.hasFlag('GAME_COMPLETED')).toBe(true);
   expect(h.log).toContain('anim:finale_ending');
 
   await h.enter('party');
   expect(h.log.filter(line => line === 'dialog:finale_party')).toHaveLength(1);
+  expect(h.log.filter(line => line === 'cutscene:home_party')).toHaveLength(1);
   expect(h.log.filter(line => line === 'anim:finale_ending')).toHaveLength(2);
 });
 
-test.each(['до конца', 'пропуск'])('полночь — ролик midnight: %s', async mode => {
+test.each([['midnight', 'до конца'], ['midnight', 'пропуск'], ['home_party', 'до конца'], ['home_party', 'пропуск']])(
+  'ролик финала %s: %s', async (id, mode) => {
   const events: string[] = [];
   let skip!: () => void;
   const skipped = new Promise<void>(resolve => { skip = resolve; });
@@ -224,10 +227,10 @@ test.each(['до конца', 'пропуск'])('полночь — ролик 
   });
   const offStop = bus.on('video:stop', () => events.push('stop'));
   try {
-    await getCutscene('midnight')!({} as LevelScene, skipped);
+    await getCutscene(id)!({} as LevelScene, skipped);
   } finally {
     offPlay();
     offStop();
   }
-  expect(events).toEqual(mode === 'до конца' ? ['play:midnight'] : ['play:midnight', 'stop']);
+  expect(events).toEqual(mode === 'до конца' ? [`play:${id}`] : [`play:${id}`, 'stop']);
 });

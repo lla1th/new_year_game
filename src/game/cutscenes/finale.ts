@@ -60,3 +60,6 @@ registerAnim('finale_ending', async () => {
 // «Полночь» (docs/cutscenes/CUTSCENES.md §10): последний кадр — площадь в полночь в том окне, которое игра покажет
 // сразу после перехода (Ксюша у башни).
 registerCutscene('midnight', async (_scene, skipped) => playVideo('midnight', skipped));
+
+// «Все дома» (docs/cutscenes/CUTSCENES.md §11): эпилог в квартире, последний кадр — bg_apartment_finale_t23.
+registerCutscene('home_party', async (_scene, skipped) => playVideo('home_party', skipped));
