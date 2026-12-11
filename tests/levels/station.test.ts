@@ -193,7 +193,8 @@ test('верный вердикт: перенос и оттаивание Брю
   expect(h.screen).toBe('dining');
   expect(h.log).toContain('puzzle:P-VERDICT');
   for (const d of ['express_verdict', 'express_gifts', 'express_thaw']) expect(h.log).toContain(`dialog:${d}`);
-  expect(h.log.indexOf('anim:express_move_bryuzgin')).toBeLessThan(h.log.indexOf('anim:express_thaw_staging'));
+  expect(h.log.indexOf('dialog:express_gifts')).toBeLessThan(h.log.indexOf('cutscene:bryuzgin_gifts'));
+  expect(h.log.indexOf('cutscene:bryuzgin_gifts')).toBeLessThan(h.log.indexOf('dialog:express_thaw'));
   expect(h.state.hasFlag('EXPRESS_BODY_MOVED')).toBe(true);
   expect(h.state.hasFlag('EXPRESS_SOLVED')).toBe(false);
   expect(h.state.hasFlag('EXPRESS_BRYUZGIN_THAWED')).toBe(true);
@@ -220,7 +221,7 @@ test('верный вердикт: перенос и оттаивание Брю
   expect(h.state.itemCount('ITEM_STAR')).toBe(1);
 });
 
-test('старое сохранение после вердикта в купе продолжает финал в ресторане без термоса', async () => {
+test('старое сохранение после вердикта в купе продолжает финал в ресторане роликом и без термоса', async () => {
   const h = harness(STATION);
   h.state.setFlag('EXPRESS_VERDICT');
   await h.enter('compartment');
@@ -229,7 +230,7 @@ test('старое сохранение после вердикта в купе 
   expect(h.log).toContain('dialog:express_verdict');
   expect(h.log).toContain('dialog:express_lekha_correction');
   expect(h.log.indexOf('dialog:express_lekha_correction')).toBeLessThan(h.log.indexOf('dialog:express_gifts'));
-  expect(h.log).toContain('say:ksyusha:express.gifts.tea');
+  expect(h.log).toContain('cutscene:bryuzgin_gifts');
   await h.click('fifa_finale');
   expect(h.log).toContain('say:ksyusha:express.fifa.ask_star');
   expect(h.log).toContain('anim:express_fifa_apology');

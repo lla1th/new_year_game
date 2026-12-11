@@ -30,18 +30,9 @@ export const FINISH_CASE: Step[] = [
     ] },
     { ifFlag: 'EXPRESS_BRYUZGIN_THAWED', then: [], else: [
         { walkTo: 'gifts_lookout' },
-        { ifFlag: 'EXPRESS_BODY_MOVED', then: [], else: [
-            { anim: 'express_move_bryuzgin' },
-            { setFlag: 'EXPRESS_BODY_MOVED' },
-            { checkpoint: true },
-        ] },
-        { say: 'samovarova', key: 'express.gifts.arrive' },
-        { ifItem: 'ITEM_COCOA',
-            then: [{ say: 'ksyusha', key: 'express_gifts.6' }],
-            else: [{ say: 'ksyusha', key: 'express.gifts.tea' }],
-        },
-        { anim: 'express_thaw_staging' },
-        { sfx: 'sfx_chime' },
+        // Ролик: тележка, кресло, подарки, какао, Брюзгин оттаивает (`docs/cutscenes/CUTSCENES.md` §5).
+        { cutscene: 'bryuzgin_gifts' },
+        { setFlag: 'EXPRESS_BODY_MOVED' },
         { setFlag: 'EXPRESS_BRYUZGIN_THAWED' },
         { checkpoint: true },
     ] },

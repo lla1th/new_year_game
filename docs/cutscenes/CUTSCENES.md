@@ -182,6 +182,13 @@
 
 ## 5. «Подарки Брюзгину» — после раскрытия «убийства»
 
+> **Сделано 11.12.2026:** `public/assets/video/bryuzgin_gifts.mp4` (41 с), рендерер `tools/cutscenes/render_bryuzgin.py`,
+> в игре — катсцена `bryuzgin_gifts` в `FINISH_CASE` (`src/scenes/station/steps.ts`) вместо `express_move_bryuzgin`,
+> реплик о какао и `express_thaw_staging` (анимации и реплики `express.gifts.arrive`, `express_gifts.6`,
+> `express.gifts.tea` удалены). Диалог-обещание `express_gifts` оставлен перед роликом: ролик без слов, а в диалоге
+> сказано, что значит каждый подарок. Брюзгин во всех кадрах справа лицом влево (как на картинке 11 и в игре), поэтому
+> дарители и Ксюша с картинок 6–8 отражены.
+
 **Место в игре.** Вагон-ресторан, верный вердикт принят, Лёха извинилась перед Белопером
 (`src/scenes/station/steps.ts`, `FINISH_CASE`). Сейчас: диалог с обещаниями подарков, Самоварова везёт Брюзгина на
 багажной тележке (`express_move_bryuzgin`), Ксюша наливает какао, разморозка (`express_thaw_staging`).
