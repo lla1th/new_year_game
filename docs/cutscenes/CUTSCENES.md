@@ -178,6 +178,13 @@
 **В игре.** `sleigh.ts`: `pryanya_sleigh_ride` → `playVideo('pryanya_ride')`, затем сразу `goto('SQUARE','tree')`
 и установка `FACTORY_PRYANYA_RODE` + диалог у ёлки. Катсцена `pryanya_sleigh_crash` больше не вызывается.
 
+**Сделано 11.12.2026.** `pryanya_ride.mp4` (35 с, `tools/cutscenes/render_pryanya.py`, кадры `pryanya_ride/r01–r12`).
+Один ролик заменил обе катсцены на движке (`pryanya_sleigh_ride`, `pryanya_sleigh_crash` удалены из
+`src/game/cutscenes/square.ts`); `sleigh.ts` вызывает `g.cutscene('pryanya_ride')`, а `tree.ts` при входе только
+ставит `FACTORY_PRYANYA_RODE` и чекпойнт. Подписи `square.sleigh.pryanya.walk/board/bump/landed` удалены из `ru.json`.
+Кондитер на странице «выезд из переулка» вырезан из r03 (Пряня стёрт), гости ярмарки — из r08 поверх `fair_lights/f07`.
+Расхождение: в ролике фонарь в конце погнут, а спрайт фонаря на площади в игре — прямой.
+
 ---
 
 ## 5. «Подарки Брюзгину» — после раскрытия «убийства»

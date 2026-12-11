@@ -22,7 +22,7 @@ export default defineScreen({
   async onEnter(g) {
     if (!g.has('FACTORY_RECONCILED') || g.has('FACTORY_PRYANYA_RODE') || g.has('MIDNIGHT')) return;
     g.set('FACTORY_SLEIGH_DEPARTED');
-    await g.cutscene('pryanya_sleigh_ride');
+    await g.cutscene('pryanya_ride');   // ролик: поездка и удар о фонарь у ёлки
     await g.goto('SQUARE', 'tree');
   },
   objects: {
