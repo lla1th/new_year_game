@@ -51,6 +51,8 @@ test('экспресс: шесть купе, проверка нитей, сох
     await spot('train_compartment', 'tea');
     await playFrost(game);
     await spot('train_compartment', 'pillow');
+    await spot('train_compartment', 'bryuzgin');
+    expect(await clues()).toContain('CLUE_SNOWFLAKE');
     await spot('train_compartment', 'to_corridor');
     await spot('train_corridor', 'to_platform');
     await expectScreen('platform');
@@ -161,12 +163,10 @@ test('экспресс: шесть купе, проверка нитей, сох
     await hit('verdict-right');
     const pairs = [
         ['SAMPLE', 'CLUE_STAIN', 'CLUE_NAPKIN'], ['STAIN', 'CLUE_NAPKIN', 'CLUE_HOTDOG'],
-        ['TIME', 'CLUE_WATCH_HAT', 'CLUE_STATION_TIME'], ['TEA', 'CLUE_TEA', 'TIME_STOPPED'],
-        ['POUR', 'POUR', 'CLUE_TEA'], ['SALT', 'CLUE_SALT', 'CLUE_TEA_ORDER'], ['ORDER', 'SALT', 'CLUE_TEA_ORDER'],
-        ['FIFA', 'CLUE_WATCH_HAT', 'CLUE_WATCH_CASE'], ['THEFT', 'THEFT', 'CLUE_WATCH_CASE'],
-        ['PEACOCK', 'CLUE_PEACOCK_PROGRAM', 'TIME_STOPPED'], ['CRY', 'REHEARSAL', 'CLUE_CRY_STATEMENT'],
-        ['PLOMBIR', 'CLUE_SANDAL', 'CLUE_SLIPPERS'], ['SNOW', 'SNOW', 'CLUE_SLIPPERS'],
-        ['LEDENCHIK', 'CLUE_WRAPPER', 'CLUE_CRACKER'], ['PRANK', 'PRANK', 'CLUE_CRACKER'],
+        ['TIME', 'CLUE_WATCH_HAT', 'CLUE_STATION_TIME'], ['POUR', 'POUR', 'CLUE_TEA'],
+        ['FROZEN', 'CLUE_SNOWFLAKE', 'POUR'], ['ORDER', 'SALT', 'CLUE_TEA_ORDER'],
+        ['THEFT', 'THEFT', 'CLUE_WATCH_CASE'], ['CRY', 'REHEARSAL', 'CLUE_CRY_STATEMENT'],
+        ['SNOW', 'SNOW', 'CLUE_SLIPPERS'], ['PRANK', 'PRANK', 'CLUE_CRACKER'],
     ];
     const placed = new Map<string, number>();
     let group = 0;
