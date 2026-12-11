@@ -52,6 +52,7 @@ test('акт 2 целиком: три лампочки, P-GEN, свет, Ник�
   expect(h.state.hasFlag('FAIR_LIT')).toBe(true);
   expect(h.state.hasItem('ITEM_COCOA')).toBe(true);
   expect(h.state.hasItem('ITEM_SLEIGH_KEY')).toBe(true);
+  expect(h.log).toContain('cutscene:fair_lights');
   expect(h.log).toContain('dialog:fair_nika_thaw');
 });
 

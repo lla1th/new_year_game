@@ -1,7 +1,8 @@
 import type { GameObjects } from 'phaser';
 import { isPlaceholder } from '../assets/placeholder';
 import type { LevelScene } from '../scenes/LevelScene';
-import { registerAnim } from '../scenes/registry';
+import { registerAnim, registerCutscene } from '../scenes/registry';
+import { playVideo } from './video';
 
 const SCOOP_MS = 420;
 
@@ -61,4 +62,12 @@ registerAnim('fair_dig_shed', async scene => {
             onComplete: finish,
         });
     });
+});
+
+/**
+ * Ролик «Свет на ярмарке» (`docs/cutscenes/CUTSCENES.md` §2, `public/assets/video/fair_lights.mp4`,
+ * собирается `tools/cutscenes/render_fair.py`): рубильник, генератор, свет по проводу, ярмарка загорается, Ника оттаивает.
+ */
+registerCutscene('fair_lights', async (_scene, skipped) => {
+    await playVideo('fair_lights', skipped);
 });
