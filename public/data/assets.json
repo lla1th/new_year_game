@@ -441,6 +441,30 @@
    ]
   },
   {
+   "key": "amb_station",
+   "path": "audio/ambient/amb_station",
+   "kind": "audio",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "amb_forest",
+   "path": "audio/ambient/amb_forest",
+   "kind": "audio",
+   "levels": [
+    "FOREST"
+   ]
+  },
+  {
+   "key": "sfx_thaw",
+   "path": "audio/sfx/sfx_thaw",
+   "kind": "audio",
+   "levels": [
+    "common"
+   ]
+  },
+  {
    "key": "bg_stub",
    "path": "img/backgrounds/bg_stub.png",
    "kind": "image",
