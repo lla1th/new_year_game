@@ -56,7 +56,9 @@ SPOKES_R = 92                            # e02: радиус спиц (обод 
 LYING_CUT = (470, 598)                   # e02: Брюзгин — правее x и выше y (остальное — тележка и Самоварова)
 SAM_LID = (215, 220)                     # e02: верх крышки Самоваровой — отсюда пар
 HANDS = (212, 738)                       # e05: середина сложенных ковшиком ладоней
-MUG_BOX = (350, 908, 528, 1085)          # e08: кружка (без руки и ручки)
+MUG_HALF = (350, 898, 439, 1097)         # e08: левая половина кружки до её середины (x=439)
+MUG_OUTLINE = ((354, 898), (439, 898), (439, 1097), (372, 1097), (358, 1085), (354, 1040))   # e08: контур половины
+STREAM = (424, 439, 932)                 # e08: струя какао над краем кружки (x0, x1, низ)
 CUP_TOP = (440, 915)                     # e08: середина края кружки
 TEAR = ((515, 585), (548, 668))          # e10: дорожка слезы
 E11_MUG = (2046, 588)                    # e11: кружка в руках Брюзгина
@@ -113,7 +115,23 @@ def _split_trolley():
 
 
 _split_trolley()
-R._IMGS['__mug'] = R.src('e08_ksyusha_cocoa').crop(MUG_BOX)
+
+
+def _mug() -> Image.Image:
+    """Целая кружка из картинки 8: правую сторону там закрывает рука Ксюши, поэтому берём левую половину (до середины
+    кружки), закрашиваем струю какао и дорисовываем правую половину зеркалом. Ручка остаётся «за ладонями»."""
+    x0, y0, cx, y1 = MUG_HALF
+    a = np.array(R.src('e08_ksyusha_cocoa').crop((x0, y0, cx, y1)))
+    m = Image.new('L', (cx - x0, y1 - y0), 0)
+    ImageDraw.Draw(m).polygon([(p[0] - x0, p[1] - y0) for p in MUG_OUTLINE], fill=255)
+    a[..., 3] = np.minimum(a[..., 3], np.array(m))
+    sx0, sx1, sy1 = STREAM
+    a[:sy1 - y0, sx0 - x0:sx1 - x0, :3] = a[:sy1 - y0, sx0 - x0 - 18:sx1 - x0 - 18, :3]
+    full = np.concatenate([a, a[:, ::-1]], axis=1)
+    return Image.fromarray(full)
+
+
+R._IMGS['__mug'] = _mug()
 
 
 def img_pt(name, px, py, x, y, s, anchor, flip=False):
@@ -317,13 +335,14 @@ def s02_chair(f, t):
     cam = Cam(f, 'e04_dining_table', 0.72, 0.62, lerp(1.15, 1.2, ease_io(seg(t, 0, 3))))
     cam.draw_bg()
     tint(f, (0, 0, 0), 1 - seg(t, 0, 0.25))
-    k = seg(t, 0.2, 1.3)
-    drop = (1 - ease_out(k)) * -420 + math.sin(math.pi * seg(t, 1.3, 1.55)) * 10
-    sq = 1 - 0.04 * math.sin(math.pi * seg(t, 1.3, 1.55))
-    cam.put('__samovarova', 560, 990, 360, anchor=(0.5, 1.0), flip=True)
-    cam.put('__beloper', 860, 990, 300, anchor=(0.5, 1.0), flip=True, rot=-3 * math.sin(math.pi * k))
-    cam.put('e05_bryuzgin_sit_frozen', CHAIR[0], CHAIR[1] + drop, CHAIR_H, anchor=(0.5, 1.0), mode='frozen', sy=sq)
-    sc, al = pop(t, 1.32, 1.4)
+    # Брюзгина только что усадили: он оседает в кресле, помощники отходят на шаг
+    k = ease_out(seg(t, 0.25, 0.9))
+    settle = math.sin(math.pi * seg(t, 0.25, 0.6))
+    sq = 1 - 0.035 * settle
+    cam.put('__samovarova', lerp(640, 560, k), 990, 360, anchor=(0.5, 1.0), flip=True)
+    cam.put('__beloper', lerp(930, 860, k), 990, 300, anchor=(0.5, 1.0), flip=True, rot=-4 * (1 - k))
+    cam.put('e05_bryuzgin_sit_frozen', CHAIR[0], CHAIR[1], CHAIR_H, anchor=(0.5, 1.0), mode='frozen', sy=sq)
+    sc, al = pop(t, 0.35, 1.6)
     x, y = cam.pt(CHAIR[0] + 60, CHAIR[1] - 560)
     put_img(f, sfx_word('скри-и-ип', 78), x, y, sc, rot=8, alpha=al)
     f.alpha_composite(vignette(W, H, 0.42))
@@ -435,8 +454,10 @@ def s04_cocoa(f, t):
         blit(f, 'e05_bryuzgin_sit_frozen', bx, by, s, anchor=(HANDS[0] / 1024, HANDS[1] / 1536), mode='frozen')
         k = ease_out(seg(tl, 0.2, 0.9))
         mug_s = s * 0.92
-        my = lerp(-200, by + 12, k)
-        blit(f, '__mug', bx + 6, my, mug_s, anchor=(0.5, 0.95))
+        # кружку подносят слева (оттуда, где стоит Ксюша) и бережно ставят в ладони
+        mx = lerp(bx - 330, bx + 6, k)
+        my = lerp(by - 30, by + 12, k) - math.sin(math.pi * k) * 18
+        blit(f, '__mug', mx, my, mug_s, anchor=(0.5, 0.95), alpha=min(1.0, k * 4))
         if k >= 1:
             steam(f, bx + 6, by - 160 * mug_s, tl, 11, n=5, scale=1.0)
         sc, al = pop(tl, 0.9, 1.2)
