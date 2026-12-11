@@ -22,9 +22,9 @@ export const FINALE_CLOCK: Step[] = [
     { say: 'ksyusha', key: 'finale_clock.start' },
     { dialog: 'finale_clock' },
     { removePart: 'PART_SPRING' }, { removePart: 'PART_GEAR' }, { removePart: 'PART_HANDS' },
-    { sfx: 'sfx_chime' },
+    // ролик «Полночь» (docs/cutscenes/CUTSCENES.md §10): детали, ключ, бой часов, город оживает, салют
+    { cutscene: 'midnight' },
     { setFlag: 'MIDNIGHT' },
-    { wait: 1200 },
     { goto: { level: 'SQUARE' } },
 ];
 

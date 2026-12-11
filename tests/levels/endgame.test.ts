@@ -6,6 +6,10 @@ import { FOREST } from '../../src/game/levels/FOREST';
 import { HOME } from '../../src/game/levels/HOME';
 import { CAVE } from '../../src/game/levels/CAVE';
 import { loadGame } from '../../src/state/SaveService';
+import '../../src/game/cutscenes/finale';
+import { getCutscene } from '../../src/game/scenes/registry';
+import { bus } from '../../src/events';
+import type { LevelScene } from '../../src/game/scenes/LevelScene';
 
 const MAIN = ['CLUE_CAT_HAT', 'CLUE_FUR', 'CLUE_PAWS', 'CLUE_SVETA', 'CLUE_TWO_SPIRITS'] as const;
 
@@ -110,7 +114,8 @@ test('финал в башне: детали в механизм, полночь
   expect(t.log).toContain('dialog:finale_clock');
   expect(t.state.parts).toHaveLength(0);
   expect(t.state.hasFlag('MIDNIGHT')).toBe(true);
-  expect(t.log).toContain('sfx:sfx_chime');
+  expect(t.log).toContain('cutscene:midnight');
+  expect(t.log.indexOf('cutscene:midnight')).toBeLessThan(t.log.indexOf('goto:SQUARE:'));
   expect(t.log).toContain('goto:SQUARE:');
   expect(t.log).not.toContain('note:NOTE_M5');          // праздник — уже на площади
   await t.enter('tower');                                 // повторный вход в башню сцену не повторяет
@@ -206,4 +211,23 @@ test('праздник дома завершает игру и при повто
   await h.enter('party');
   expect(h.log.filter(line => line === 'dialog:finale_party')).toHaveLength(1);
   expect(h.log.filter(line => line === 'anim:finale_ending')).toHaveLength(2);
+});
+
+test.each(['до конца', 'пропуск'])('полночь — ролик midnight: %s', async mode => {
+  const events: string[] = [];
+  let skip!: () => void;
+  const skipped = new Promise<void>(resolve => { skip = resolve; });
+  const offPlay = bus.on('video:play', ({ id }) => {
+    events.push(`play:${id}`);
+    if (mode === 'до конца') bus.emit('video:done');
+    else skip();
+  });
+  const offStop = bus.on('video:stop', () => events.push('stop'));
+  try {
+    await getCutscene('midnight')!({} as LevelScene, skipped);
+  } finally {
+    offPlay();
+    offStop();
+  }
+  expect(events).toEqual(mode === 'до конца' ? ['play:midnight'] : ['play:midnight', 'stop']);
 });

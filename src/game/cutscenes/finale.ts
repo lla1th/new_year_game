@@ -2,6 +2,7 @@ import { bus } from '../../events';
 import { playVisualOnce, showVisual } from '../assets/anims';
 import { characterLighting, createContactShadow } from '../scenes/characterGrounding';
 import { registerAnim, registerCutscene } from '../scenes/registry';
+import { playVideo } from './video';
 
 /** Ксюша берёт Василису на руки — слёзы размораживают её (кадры vasilisa_in_arms, `docs/CASE_FILE.md` §7). */
 registerCutscene('vasilisa_thaw', async (scene, skipped) => {
@@ -55,3 +56,7 @@ registerAnim('finale_ending', async () => {
     const off = bus.on('ending:post', () => { off(); bus.emit('ending:done'); });
     bus.emit('ending:card');
 });
+
+// «Полночь» (docs/cutscenes/CUTSCENES.md §10): последний кадр — площадь в полночь в том окне, которое игра покажет
+// сразу после перехода (Ксюша у башни).
+registerCutscene('midnight', async (_scene, skipped) => playVideo('midnight', skipped));
