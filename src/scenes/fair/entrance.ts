@@ -6,7 +6,7 @@ export default defineScreen({
   backgroundIf: { flag: 'FAIR_LIT', key: 'bg_fair_entrance_lit' },
   depthScale: { stops: [[700,0.7],[930,0.96],[1060,1.03]] },
   walkable: [[[100, 790], [2780, 790], [2780, 1060], [100, 1060]], [[2600, 690], [2780, 690], [2780, 805], [2600, 805]]],
-  blockers: [[[1460, 787], [1653, 787], [1653, 836], [1460, 836]], [[1880, 778], [2355, 778], [2355, 810], [1880, 810]], [[1218, 970], [1266, 970], [1266, 993], [1218, 993]], [[1708, 970], [1756, 970], [1756, 993], [1708, 993]]],
+  blockers: [[[1455, 862], [1665, 862], [1665, 912], [1455, 912]], [[1880, 778], [2355, 778], [2355, 810], [1880, 810]], [[1354, 790], [1384, 790], [1384, 806], [1354, 806]], [[1706, 790], [1736, 790], [1736, 806], [1706, 806]]],
   points: { spawn: [380, 930], spitz_spawn: [290, 970] },
   arrivals: {
     square: { ksyusha: [220, 875], spitz: [280, 910] },
@@ -14,8 +14,8 @@ export default defineScreen({
     backyard: { ksyusha: [2698, 778], spitz: [2635, 830] },
   },
   objects: {
-    fair_string_lights: sceneObject({ at: [1490, 1000], depthY: 985, sprite: { texture: 'prop_fair_string_lights' }, states: [{ when: 'FAIR_LIT', visible: false }] }),
-    fair_string_lights_lit: sceneObject({ at: [1490, 1000], depthY: 985, sprite: { texture: 'prop_fair_string_lights_lit' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }] }),
+    fair_string_lights: sceneObject({ at: [1545, 795], depthY: 790, scale: 0.72, sprite: { texture: 'prop_fair_string_lights' }, states: [{ when: 'FAIR_LIT', visible: false }] }),
+    fair_string_lights_lit: sceneObject({ at: [1545, 795], depthY: 790, scale: 0.72, sprite: { texture: 'prop_fair_string_lights_lit' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }] }),
     guest1: sceneObject({ at: [1922, 851], sprite: { texture: 'fair_guest_1_body', anim: 'fair_guest_1_cocoa' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }] }),
     guest2: sceneObject({ at: [2202, 932], flip: true, sprite: { texture: 'fair_guest_2_body', anim: 'fair_guest_2_dance' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }] }),
     cocoa_bar: sceneObject({
@@ -71,8 +71,9 @@ export default defineScreen({
         else await g.say('vendor', 'fair.vendor.dark');
       },
     }),
+    // Ящик стоит ниже и впереди крюка: пустой крюк на цепи читается как «сюда его и повесить».
     blesk: sceneObject({
-      at: [1588, 826],
+      at: [1560, 905],
       sprite: { texture: 'blesk_body', anim: 'blesk_sulk', speaker: 'ball', ambient: 'ambient.blesk_sulk' },
       states: [{ when: 'FAIR_BLESK_HUNG', visible: false }],
       click: { size: [170, 180], offset: [-3, 4] },

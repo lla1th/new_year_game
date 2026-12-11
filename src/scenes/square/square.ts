@@ -127,9 +127,9 @@ export default defineScreen({
       click: { size: [175, 190], offset: [-2.5, 14] }, approach: { at: [83, 53], face: 'ul' }, cursor: 'talk',
       onUse: g => g.openTalk('penguin'),
     }),
-    // Ворона на фонаре
+    // Ворона на фонаре; с открытия турникета она кричит новости на перроне (`station/platform.ts`)
     crow: sceneObject({
-      at: [2933, 492], scale: 0.93, flip: true,
+      at: [2933, 492], scale: 0.93, flip: true, states: [{ when: 'STATION_TURNSTILE_OPEN', visible: false }], hiddenIf: 'STATION_TURNSTILE_OPEN',
       sprite: { texture: 'crow_body', anim: 'crow_shout', ambient: 'ambient.crow_shout', canTurn: true },
       click: { size: [100, 125], offset: [0, 30] }, approach: { at: [-106, 290], face: 'ur' }, cursor: 'talk',
       onUse: g => g.say('crow', 'square.crow.talk'),

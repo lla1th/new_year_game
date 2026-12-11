@@ -48,14 +48,14 @@ const spec: MapSpec = {
       approach: { x: 650, y: 911 }, facing: 'ur', cursor: 'eye',
     },
     { id: 'pillow', shape: rect(1744, 482, 101, 135), approach: { x: 1720, y: 911 }, facing: 'ur', cursor: 'hand' },
-    { id: 'bryuzgin', shape: rect(1114, 450, 628, 184), approach: { x: 1035, y: 920 }, facing: 'ur', cursor: 'talk', hiddenIf: 'EXPRESS_VERDICT' },
+    { id: 'bryuzgin', shape: rect(1114, 490, 628, 184), approach: { x: 1035, y: 920 }, facing: 'ur', cursor: 'talk', hiddenIf: 'EXPRESS_VERDICT' },
     { id: 'stain', shape: rect(1471, 494, 105, 61), approach: { x: 1500, y: 911 }, facing: 'ur', cursor: 'eye', hiddenIf: 'EXPRESS_VERDICT' },
     { id: 'to_corridor', shape: rect(49, 200, 257, 650), approach: { x: 125, y: 854 }, facing: 'ul', cursor: 'exit' },
   ],
   points: { spawn: { x: 357, y: 980 }, spitz_spawn: { x: 253, y: 1014 }, discovery_guide: { x: 843, y: 899 } },
   sprites: [
     // Брюзгин (лежит)
-    { name: 'bryuzgin', texture: 'bryuzgin_lying', pos: { x: 1430, y: 635 }, depthY: 858, frozenUntil: 'EXPRESS_BRYUZGIN_THAWED', hideIf: 'EXPRESS_VERDICT' },
+    { name: 'bryuzgin', texture: 'bryuzgin_lying', pos: { x: 1430, y: 675 }, depthY: 858, frozenUntil: 'EXPRESS_BRYUZGIN_THAWED', hideIf: 'EXPRESS_VERDICT' },
   ],
 };
 export default { file: 'train_compartment', spec };

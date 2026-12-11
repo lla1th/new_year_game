@@ -103,12 +103,14 @@ export default defineScreen({
         },
       },
     }),
+    // После примирения стоит справа от Пряни и смотрит на неё: мир виден в одном кадре.
     konditer_calm: sceneObject({
-      at: [997, 853],
+      at: [2445, 845],
+      flip: true,
       sprite: { texture: 'konditer_body', anim: 'konditer_calm', speaker: 'konditer', canTurn: true, ambient: 'ambient.konditer_calm' },
       states: [{ when: { not: 'FACTORY_RECONCILED' }, visible: false }],
       click: { size: [168, 327], offset: [1, 4] },
-      approach: { at: [-174, 75], face: 'ur' },
+      approach: { at: [170, 75], face: 'ul' },
       cursor: 'talk',
       enabledIf: 'FACTORY_RECONCILED',
       onInspect: g => g.say('ksyusha', 'factory.konditer_calm.inspect'),
