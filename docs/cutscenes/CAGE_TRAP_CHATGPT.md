@@ -33,23 +33,23 @@
 
 | Метка | Эталоны | Описание для промпта |
 |---|---|---|
-| `{KSYUSHA}` | `docs/refs/ref_ksyusha_sheet.webp`, `public/assets/img/characters/ksyusha_full_loupe.png` (лупа), `public/assets/img/characters/ksyusha_caged_sheet.png` (в клетке) | см. `PILOT_PROMPTS.md` §A.4 |
+| `{KSYUSHA}` | `docs/refs/ref_ksyusha_sheet.webp`, `public/assets/img/characters/ksyusha_full_loupe.png` (лупа), `public/assets/img/characters/ksyusha_caged_sheet.webp` (в клетке) | см. `PILOT_PROMPTS.md` §A.4 |
 | `{SPITZ}` | `docs/refs/ref_spitz_sheet.png`, `docs/refs/cage_boxes_t24_scale.webp` (в шапке с бубенцом) | см. `PILOT_PROMPTS.md` §A.4; **в этом ролике на шпице красный колпачок с золотым бубенцом**, как на втором эталоне |
-| `{TIK}` | `public/assets/img/characters/tik.png`, `public/assets/img/characters/tik_shelf_sheet.png`, `public/assets/img/characters/tik_panic_sheet.png` | `Tik, a living brass-copper cogwheel with twelve square teeth, a darker bronze rim ring with round rivets, and a round warm-yellow face in the center: big brown eyes, thick dark eyebrows, a small round nose, rosy cheeks, a cheeky wide smile. All teeth intact. Thin jointed brass stick legs with small round brass shoes, and thin brass stick arms with little four-fingered brass gloves (the arms are often hidden behind the gear and appear when he gestures)` |
-| `{TAK}` | `public/assets/img/characters/tak.png`, `public/assets/img/characters/tak_shelf_sheet.png`, `public/assets/img/characters/tak_panic_sheet.png` | `Tak, the twin of Tik: the same brass-copper cogwheel with twelve teeth, rivets and a round warm-yellow face, but with ONE CHIPPED TOOTH at the upper right (a bite-like notch), half-closed sly eyes looking sideways, a smug smirk. The same thin brass stick legs with round shoes and stick arms with little gloves as Tik` |
-| `{PENDULUM}` | `public/assets/img/characters/pendulum.png`, `public/assets/img/characters/pendulum_swing_talk_sheet.png` | `the Pendulum, a long brass clock pendulum: a thin rod with a round finial on top and a round brass bob at the bottom; the bob has a face — heavy-lidded self-important eyes, a big curled brown moustache, a pompous expression` |
+| `{TIK}` | `public/assets/img/characters/tik.png`, `public/assets/img/characters/tik_shelf_sheet.webp`, `public/assets/img/characters/tik_panic_sheet.png` | `Tik, a living brass-copper cogwheel with twelve square teeth, a darker bronze rim ring with round rivets, and a round warm-yellow face in the center: big brown eyes, thick dark eyebrows, a small round nose, rosy cheeks, a cheeky wide smile. All teeth intact. Thin jointed brass stick legs with small round brass shoes, and thin brass stick arms with little four-fingered brass gloves (the arms are often hidden behind the gear and appear when he gestures)` |
+| `{TAK}` | `public/assets/img/characters/tak.png`, `public/assets/img/characters/tak_shelf_sheet.webp`, `public/assets/img/characters/tak_panic_sheet.png` | `Tak, the twin of Tik: the same brass-copper cogwheel with twelve teeth, rivets and a round warm-yellow face, but with ONE CHIPPED TOOTH at the upper right (a bite-like notch), half-closed sly eyes looking sideways, a smug smirk. The same thin brass stick legs with round shoes and stick arms with little gloves as Tik` |
+| `{PENDULUM}` | `public/assets/img/characters/pendulum.png`, `public/assets/img/characters/pendulum_swing_talk_sheet.webp` | `the Pendulum, a long brass clock pendulum: a thin rod with a round finial on top and a round brass bob at the bottom; the bob has a face — heavy-lidded self-important eyes, a big curled brown moustache, a pompous expression` |
 
 **Отличать Тика от Така — главное.** У Така **выщерблен один зуб справа вверху** и прищур; у Тика все зубы целые и глаза
 круглые. В каждой картинке, где они оба, это должно читаться с первого взгляда. В самопроверке отдельной строкой:
 «у Така выщерблен зуб — да/нет; у Тика все зубы целые — да/нет».
 
 **Предметы из игры:**
-- **клетка** — `public/assets/img/props/prop_tower_cage_closed.png`, `prop_tower_cage_back.png`, `prop_tower_cage_front.png`,
+- **клетка** — `public/assets/img/props/prop_tower_cage_closed.webp`, `prop_tower_cage_back.png`, `prop_tower_cage_front.png`,
   `prop_golden_cage_open.png`: круглая латунная клетка с куполом, шишечкой-навершием и кольцом сверху, вертикальные
   прутья, низкий круглый поддон с заклёпками, дверца справа с щеколдой;
 - **шестерёнка-стопор** — `public/assets/img/props/prop_cage_stopper.png`: маленькая латунная шестерёнка на конусном
   штифте. В этом ролике она **новенькая, блестит**;
-- **фон** — `public/assets/img/backgrounds/bg_tower_mechanism_t23.png` и `docs/refs/tower_mechanism_t23_scale.webp`
+- **фон** — `public/assets/img/backgrounds/bg_tower_mechanism_t23.webp` и `docs/refs/tower_mechanism_t23_scale.webp`
   (там же видно, где висит клетка и какого она размера рядом с Ксюшей и шпицем).
 
 ---
@@ -61,7 +61,7 @@
 
 ### 1. `c01_tower_bg.png` — `[PANEL_BG]`
 
-Эталоны: `public/assets/img/backgrounds/bg_tower_mechanism_t23.png`, `docs/refs/tower_mechanism_t23_scale.webp`.
+Эталоны: `public/assets/img/backgrounds/bg_tower_mechanism_t23.webp`, `docs/refs/tower_mechanism_t23_scale.webp`.
 **Тот же зал и тот же ракурс, что в игре** (последний кадр ролика стыкуется с игрой), но **без клетки, без персонажей
 и без совы на полке** — клетку и всех героев Claude ставит слоями.
 ```

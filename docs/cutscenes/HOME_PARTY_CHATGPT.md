@@ -21,7 +21,7 @@
 только упоминай. Ко всем картинкам дополнительно — эталоны манеры: `docs/refs/PREVIEW_SCREENSHOT7_493907.png` и
 `docs/refs/darkestville-castle-screenshot-file-c4eb7ea2.jpg.webp`.
 
-**Квартира** — пустая комната игры `public/assets/img/backgrounds/bg_apartment_t23.png`. Старую иллюстрацию праздника
+**Квартира** — пустая комната игры `public/assets/img/backgrounds/bg_apartment_t23.webp`. Старую иллюстрацию праздника
 `bg_apartment_finale_t23.png` **не используй как образ гостей**: на ней устаревшие персонажи (Лёха там пекарь). Ролик
 заканчивается на новой общей картинке 9 (`h09_party_final.png`), она же станет фоном игры после ролика.
 
@@ -50,7 +50,7 @@
 | `{BRYUZGIN}` | `public/assets/img/characters/bryuzgin_head.png`, `public/assets/img/characters/bryuzgin_body.png` | `an old gentleman with wild grey hair, big bushy grey eyebrows and a thick grey moustache, a big red nose, a brown tweed jacket with elbow patches, a dark waistcoat with a watch chain, brown trousers` |
 | `{FIFA}` | `public/assets/img/characters/fifa_head.png`, `public/assets/img/characters/fifa_stand.png` | `a small slim ginger monkey with a curly tail, cream face and belly fur, big amber eyes, a small teal cap decorated with shiny jewels` |
 | `{PRYANYA}` | `public/assets/img/characters/pryanya_head_happy.png`, `public/assets/img/characters/pryanya_body_happy.png` | `a small gingerbread man with cream icing swirls on his head, icing trim on arms and legs, red candy buttons on his chest, a round head with a big cheerful face` |
-| `{SNAIL}` | `public/assets/img/characters/snail_head.png`, `public/assets/img/characters/snail_body.png`, `docs/refs/chapel_snail_flower_preview.webp` | `a wise green snail with a brass monocle on one eye and two long feelers, her shell is a golden pocket watch with a clock face` |
+| `{SNAIL}` | `public/assets/img/characters/snail_head.png`, `public/assets/img/characters/snail_body.webp`, `docs/refs/chapel_snail_flower_preview.webp` | `a wise green snail with a brass monocle on one eye and two long feelers, her shell is a golden pocket watch with a clock face` |
 
 Каждый эталон, где голова и тело — отдельные файлы, открывай **оба** и собирай персонажа целиком.
 
@@ -63,7 +63,7 @@
 ### Кадр 1 — идут домой
 
 **1. `h01_street_home.png`** — `[PANEL_BG]`, **широкая 8:3** (если не выходит — 3:2 с запасом по краям, скажи в отчёте).
-Эталоны: `public/assets/img/backgrounds/bg_street_home_t23.png`, `docs/refs/street_home_t23_scale.webp`.
+Эталоны: `public/assets/img/backgrounds/bg_street_home_t23.webp`, `docs/refs/street_home_t23_scale.webp`.
 ```
 The same snowy street in front of Ksyusha's house as the reference, a wide side view at night: the house with the
 entrance door on the right, one window on an upper floor glowing especially warm and bright (Ksyusha's apartment),
@@ -85,7 +85,7 @@ black silhouettes without any inner details, on a transparent background.
 ### Кадр 3 — страница из шести панелей (по одному гостю)
 
 Каждая картинка 3–8 — `[PANEL_CHAR]` на прозрачном фоне: программист сам кладёт их в панели комикса на фон квартиры.
-Эталон квартиры для всех: `public/assets/img/backgrounds/bg_apartment_t23.png`.
+Эталон квартиры для всех: `public/assets/img/backgrounds/bg_apartment_t23.webp`.
 
 **3. `h03_fifa_ornament.png`** — `{FIFA}`. Эталоны: `fifa_head.png`, `fifa_stand.png`, `bg_apartment_t23.png`.
 ```
@@ -135,7 +135,7 @@ keeper's cap with the bell has slipped onto her head. Both smiling in their slee
 ### Кадр 5 — все дома (общий план, последний кадр ролика и фон игры)
 
 **9. `h09_party_final.png`** — `[PANEL_BG]` с персонажами, **ровно 16:9, 1920×1080** (если выходит другой размер —
-скажи в отчёте). **Сделай её правкой** пустой квартиры `public/assets/img/backgrounds/bg_apartment_t23.png`: стены,
+скажи в отчёте). **Сделай её правкой** пустой квартиры `public/assets/img/backgrounds/bg_apartment_t23.webp`: стены,
 окно, мебель, ёлка, часы, дверь, ковёр остаются на своих местах до пикселя — меняется только то, что сказано. Эталоны:
 `bg_apartment_t23.png`, все эталоны персонажей из таблицы, одобренные `h03…h08` этого ролика.
 
@@ -165,7 +165,7 @@ Leave the floor in the lower part of the image mostly free in front of the chara
 
 - `docs/cutscenes/intro/p4_window.png` — окно квартиры (кадр 2: снег теперь падает, в стекле салют — кодом);
 - `docs/cutscenes/intro/p2_clock.png` — часы квартиры (кадр 4: стрелки за полночь — кодом);
-- `public/assets/img/backgrounds/bg_apartment_t23.png` — пустая квартира, основа для картинки 9.
+- `public/assets/img/backgrounds/bg_apartment_t23.webp` — пустая квартира, основа для картинки 9.
 
 ## Как Claude соберёт ролик (для автора)
 

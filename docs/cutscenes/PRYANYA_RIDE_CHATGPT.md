@@ -39,12 +39,12 @@
 |---|---|---|
 | `{PRYANYA}` | `public/assets/img/characters/pryanya_head_happy.png`, `pryanya_head.png`, `pryanya_body_happy.png`, `pryanya_big_sleigh_poses.png`, `pryanya_sleigh_sheet.png` | `Pryanya, a small gingerbread man, a gingerbread factory worker: warm golden-brown baked gingerbread body with a slightly rough cookie texture, a round head with a white icing swirl on top like a curl, white icing eyebrows and a white icing smile, big glossy dark eyes, white icing zigzag trim at his wrists and ankles, a few round icing buttons on the chest; short chunky arms and legs. He is about knee-high to an adult` |
 | `{KONDITER}` | `public/assets/img/characters/konditer_head.png`, `konditer_body.png`, `konditer_walk_side_sheet.png` | `the Konditer, chief confectioner of the gingerbread factory: a plump, kind, fussy man with a tall white chef's hat, wavy brown hair, a big curled brown moustache, rosy cheeks, a dark green shirt with rolled-up sleeves, a cream apron dusted with flour, brown trousers and brown boots. In this film his hands are FREE — no papers` |
-| сани Ники | `public/assets/img/props/prop_nika_sleigh_front.png`, `prop_nika_sleigh_back.png`, `prop_nika_sleigh_wreck.png`, `docs/refs/square_sleigh_t23_states.webp` | `a small fairy-tale self-driving sleigh made of polished caramel-brown wood with carved spiral scrolls at the front and back, cream icing-like trim along the sides, a padded brown leather seat, a small wooden ship's steering wheel on a post at the front, a few wrapped presents behind the seat, curved steel runners` |
+| сани Ники | `public/assets/img/props/prop_nika_sleigh_front.webp`, `prop_nika_sleigh_back.png`, `prop_nika_sleigh_wreck.png`, `docs/refs/square_sleigh_t23_states.webp` | `a small fairy-tale self-driving sleigh made of polished caramel-brown wood with carved spiral scrolls at the front and back, cream icing-like trim along the sides, a padded brown leather seat, a small wooden ship's steering wheel on a post at the front, a few wrapped presents behind the seat, curved steel runners` |
 | ключ | `public/assets/img/items/inventory/item_sleigh_key.png` | `an old brass key with an ornate bow and a little brass jingle bell hanging from it` |
 | фонарь | `public/assets/img/props/prop_sleigh_streetlamp.png` | `a tall slim black cast-iron street lamp with a curled bracket arm and a glass lantern glowing warm yellow` |
 
-**Места — те же, что в игре:** переулок с санями `public/assets/img/backgrounds/bg_square_sleigh_t23.png` (пекарня
-слева, арка фабрики в глубине, каменная стенка справа), площадь с ёлкой `public/assets/img/backgrounds/bg_square_tree_t23.png`,
+**Места — те же, что в игре:** переулок с санями `public/assets/img/backgrounds/bg_square_sleigh_t23.webp` (пекарня
+слева, арка фабрики в глубине, каменная стенка справа), площадь с ёлкой `public/assets/img/backgrounds/bg_square_tree_t23.webp`,
 вход ярмарки со светом `public/assets/img/backgrounds/bg_fair_entrance_lit_t23.png`.
 
 ---

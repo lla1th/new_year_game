@@ -3,7 +3,7 @@ import { AUTO_COURIER, COURIER, FINALE_SQUARE } from '../../game/levels/finale';
 import { FIRST_VISIT, HANG_STAR_FROM_SQUARE } from '../../game/levels/squareSteps';
 
 /*
- * Центральная площадь — хаб. Панорама 4320×1080: `bg_square_t23.png`, после полуночи — `bg_square_midnight_t23.png`.
+ * Центральная площадь — хаб. Панорама 4320×1080: `bg_square_t23.webp`, после полуночи — `bg_square_midnight_t23.webp`.
  * Ёлка (со Светой), ворота и сани открываются отдельными экранами: `tree`, `gate`, `sleigh` (старый формат).
  * `at` — подошвы в пикселях всей панорамы; `click`, `approach` — смещения от `at`.
  * Размер клика — коробка по центру над подошвами (`offset` двигает её).

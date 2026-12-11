@@ -28,7 +28,7 @@ const done = computed(() => shown.value.length >= text.length);
 </template>
 
 <style scoped>
-.card { width: 1160px; min-height: 750px; box-sizing: border-box; padding: 146px 148px 128px; background: url('/assets/img/ui/ui_courier_window.png') center / 100% 100% no-repeat; filter: drop-shadow(0 10px 24px #100c19ad); display: flex; flex-direction: column; gap: var(--ui-space-32); color: var(--ui-ink); }
+.card { width: 1160px; min-height: 750px; box-sizing: border-box; padding: 146px 148px 128px; background: url('/assets/img/ui/ui_courier_window.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 10px 24px #100c19ad); display: flex; flex-direction: column; gap: var(--ui-space-32); color: var(--ui-ink); }
 .text { font: 500 45px/1.3 var(--ui-font); white-space: pre-wrap; min-height: 240px; }
 .gift { font: 650 38px/1.25 var(--ui-font); color: var(--ui-wine-ink); }
 .next { align-self: flex-end; margin-top: auto; font-size: 31px; padding-inline: var(--ui-space-32); }

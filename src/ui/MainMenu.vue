@@ -24,7 +24,7 @@ function onStart () {
 </script>
 
 <template>
-    <div class="menu" data-test="main-menu">
+    <div class="menu full-bleed" data-test="main-menu">
         <div class="snow" aria-hidden="true"><i v-for="(f, i) in flakes" :key="i" :style="{ left: f.left, animationDelay: f.delay, animationDuration: f.duration, width: f.size, height: f.size }" /></div>
         <div class="main" :class="{ dimmed: view !== 'main' }" :inert="view !== 'main'">
             <h1 :aria-label="t('ui.title')"><span>{{ titlePrefix }}:</span>{{ title }}</h1>
@@ -59,7 +59,7 @@ function onStart () {
 .snow i { position: absolute; top: -20px; border-radius: 50%; background: #fff6db; opacity: .45; animation: fall linear infinite; }
 @keyframes fall { to { transform: translateY(1120px); } }
 @media (prefers-reduced-motion: reduce) { .snow { display: none; } }
-.main { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 186px var(--ui-edge) var(--ui-edge); gap: var(--ui-space-64); overflow-y: auto; }
+.main { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: calc(186px + var(--oy, 0px)) var(--ui-edge) var(--ui-edge); gap: var(--ui-space-64); overflow-y: auto; }
 .main.dimmed { visibility: hidden; }
 h1 { margin: 0; font-size: 146px; font-weight: 800; font-variation-settings: var(--ui-display-style); line-height: 1.08; letter-spacing: -.025em; text-align: center; color: var(--ui-cream); text-shadow: 0 4px #78472f, 0 9px 22px #080f24; }
 h1 span { display: flex; align-items: center; justify-content: center; gap: 26px; margin: 0 0 10px; color: var(--ui-gold); font-size: 44px; font-weight: 650; font-variation-settings: normal; letter-spacing: 0; }

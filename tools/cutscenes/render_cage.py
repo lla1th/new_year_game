@@ -56,9 +56,9 @@ def _load(key, rel, box=None):
     R._IMGS[key] = im.crop(box) if box else im
 
 
-_load('__golden', 'props/prop_golden_cage_open.png')
-_load('__tback', 'props/prop_tower_cage_back.png')
-_load('__tfront', 'props/prop_tower_cage_front.png')
+_load('__golden', 'props/prop_golden_cage_open.webp')
+_load('__tback', 'props/prop_tower_cage_back.webp')
+_load('__tfront', 'props/prop_tower_cage_front.webp')
 _load('__react', 'characters/ksyusha_cage_react.png')
 _load('__pend', 'characters/pendulum.png')
 _load('__tik', 'characters/tik.png')
