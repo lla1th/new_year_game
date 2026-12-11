@@ -263,14 +263,18 @@ SLEIGH_H = 200                          # r01: высота саней в кар
 def s01_alley(f, t):
     cam = Cam(f, 'r01_alley', 0.56, 0.55, lerp(1.12, 1.16, seg(t, 0, 4)))
     cam.draw_bg()
-    tint(f, (0, 0, 0), 1 - seg(t, 0, 0.4))
-    cam.put('r02_sleigh_side', *POCKET, SLEIGH_H, anchor=(0.5, 1.0))
     # идут из арки к саням: к концу кадра стоят слева от них
     k = ease_io(seg(t, 0.0, 3.6))
     u, v = lerp(ARCH[0], 960, k), lerp(ARCH[1] + 40, 790, k)
     h = lerp(150, 440, k)
     bob = abs(math.sin(t * 7.5)) * 10 * (1 - seg(t, 3.3, 3.6))
+    # порядок по глубине: пока герои дальше саней (выше по кадру), сани рисуются поверх них
+    sleigh = lambda: cam.put('r02_sleigh_side', *POCKET, SLEIGH_H, anchor=(0.5, 1.0))
+    if v >= POCKET[1]:
+        sleigh()
     cam.put('r03_konditer_pryanya_walk', u, v - bob / cam.s, h, anchor=(0.5, 1.0))
+    if v < POCKET[1]:
+        sleigh()
     # Пряня не верит своему счастью: искорки над ним
     px, py = cam.pt(u - h * 0.36, v - h * 0.38)
     for i in range(3):
@@ -285,7 +289,6 @@ def s01_alley(f, t):
 @shot(4.0, 3.0)
 def s02_key(f, t):
     Cam(f, blurred('r01_alley', 14, 0.7), 0.7, 0.55, 1.4).draw_bg()
-    tint(f, (0, 0, 0), 1 - seg(t, 0, 0.2))
     s = H * 1.05 / 1024 * lerp(1.0, 1.06, ease_io(seg(t, 0, 3)))
     x, y = W * 0.5, H * 0.5 + lerp(-60, 0, ease_out(seg(t, 0, 0.9)))
     blit(f, '__hands', x, y, s)
@@ -310,7 +313,6 @@ def s02_key(f, t):
 @shot(7.0, 3.0)
 def s03_board(f, t):
     Cam(f, blurred('r01_alley', 6, 0.85), POCKET[0] / 1536, 0.5, 1.6).draw_bg()
-    tint(f, (0, 0, 0), 1 - seg(t, 0, 0.2))
     heave = math.sin(math.pi * seg(t, 0.4, 1.0)) + math.sin(math.pi * seg(t, 1.3, 1.9)) * 1.3
     s = W * 0.82 / 1610
     blit(f, 'r05_boarding', W * 0.5, H * 0.96 + heave * 6, s, anchor=(0.5, 905 / 977), sy=1 - 0.015 * heave)
@@ -330,7 +332,6 @@ def s03_board(f, t):
 @shot(10.0, 3.0)
 def s04_turn(f, t):
     Cam(f, blurred('r01_alley', 12, 0.75), POCKET[0] / 1536, 0.45, 1.8).draw_bg()
-    tint(f, (0, 0, 0), 1 - seg(t, 0, 0.2))
     sh = shake(t, 1.3, 0.5, 14)
     s = H * 1.08 / 1024 * lerp(1.0, 1.08, ease_io(seg(t, 0, 3)))
     x, y = W * 0.52 + sh[0], H * 0.54 + sh[1]
@@ -464,7 +465,6 @@ def s06_lamp(f, t):
     sh = (math.sin(t * 40) * 4, math.cos(t * 33) * 3)
     cam = Cam(f, 'r09_square_run', 0.62, 0.52, lerp(1.0, 1.22, ease_in(seg(t, 0, 3))), shake=sh)
     cam.draw_bg()
-    tint(f, (0, 0, 0), 1 - seg(t, 0, 0.2))
     x, y, h = lamp_at(cam, approach(t))
     blit(f, '__lamp0', x, y, h / R.src('__lamp0').height, anchor=(0.5, 1.0))
     add_glow(f, (255, 220, 140), x + h * 0.15, y - h * 0.8, h * 0.25, 0.7)
@@ -554,7 +554,6 @@ def s08_drift(f, t):
 def s09_final(f, t):
     cam = Cam(f, 'r12_tree_final', 0.5, 0.5, lerp(1.12, 1.0, ease_out(seg(t, 0, 2.5))))
     cam.draw_bg()
-    tint(f, (0, 0, 0), 1 - seg(t, 0, 0.3))
     px, py = cam.pt(*PRYANYA_R12)
     for i in range(4):
         ph = (t * 0.7 + i / 4) % 1
