@@ -266,9 +266,9 @@
 - В картинке 7 все окна **тёмные**; в 8 ничего не сдвинулось, только зажёгся свет.
 - Салют и снег не рисуй.
 
-### 4.10 «Все дома» — `docs/cutscenes/HOME_PARTY_CHATGPT.md`, §11, папка `home_party/`, 8 картинок
+### 4.10 «Все дома» — `docs/cutscenes/HOME_PARTY_CHATGPT.md`, §11, папка `home_party/`, 9 картинок
 
-**Держи открытыми весь ролик:** `docs/cutscenes/HOME_PARTY_CHATGPT.md`, `public/assets/img/backgrounds/bg_apartment_finale_t23.png` (**главный эталон**: как гости выглядят в финале), `docs/refs/ref_ksyusha_sheet.webp`.
+**Держи открытыми весь ролик:** `docs/cutscenes/HOME_PARTY_CHATGPT.md`, `public/assets/img/backgrounds/bg_apartment_t23.png` (пустая квартира), `docs/refs/ref_ksyusha_sheet.webp`. Старую иллюстрацию `bg_apartment_finale_t23.png` как образ гостей **не бери**: персонажи там устарели. Лёха — **детектив** (фетровая шляпа, тренч), как на `docs/cutscenes/home_party/h07_friends_toast.png`.
 
 | # | Картинка | Эталоны (открой перед рисованием) |
 |---|---|---|
@@ -278,12 +278,14 @@
 | 4 | `h04_bryuzgin_cocoa` | `public/assets/img/characters/bryuzgin_head.png`, `public/assets/img/characters/bryuzgin_body.png` |
 | 5 | `h05_pryanya_gift` | `public/assets/img/characters/pryanya_head_happy.png`, `public/assets/img/characters/pryanya_body_happy.png` |
 | 6 | `h06_snail_table` | `public/assets/img/characters/snail_head.png`, `public/assets/img/characters/snail_body.png`, `docs/refs/chapel_snail_flower_preview.webp` |
-| 7 | `h07_friends_toast` | `docs/refs/nika_assembled.png`, `docs/refs/sveta_assembled.png`, `docs/refs/lekha_assembled.png` |
+| 7 | `h07_friends_toast` | `docs/refs/nika_assembled.png`, `docs/refs/sveta_assembled.png`, Лёха-детектив — `docs/cutscenes/midnight/m09_friends_run.png` |
+| 9 | `h09_party_final` (16:9, ✎ правка `bg_apartment_t23.png`) | `public/assets/img/backgrounds/bg_apartment_t23.png`, все эталоны гостей из таблицы задания, одобренные `docs/cutscenes/home_party/h03…h08`, `docs/cutscenes/home_party/h07_friends_toast.png` (Лёха) |
 | 8 | `h08_spitz_vasilisa` | `docs/refs/ref_spitz_sheet.png`, `docs/refs/ref_vasilisa_sheet.png`, `public/assets/img/characters/vasilisa_curled.png` |
 
 **Новый чат:** предложи автору после 4.
 **Следи (самопроверка ролика):**
-- Внешность и одежда гостей — **как на `bg_apartment_finale_t23.png`**.
+- Внешность и одежда гостей — по эталонам из таблицы задания и одобренным `h03…h08`; Лёха — детектив.
+- Картинка 9: комната — как `bg_apartment_t23.png` до пикселя, 16:9; все десять героев целиком, группой, а не в шеренгу.
 - Голова и тело гостей — отдельные файлы: открывай оба.
 - Картинка 2 — только чёрные силуэты без деталей, но каждого гостя узнать по контуру.
 
