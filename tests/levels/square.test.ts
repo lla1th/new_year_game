@@ -75,76 +75,29 @@ test('Ксюша вешает возвращённую звезду и узна�
   expect(h.log.filter(line => line === 'cutscene:ksyusha_hang_star')).toHaveLength(1);
 });
 
-test.each(['до конца', 'пропуск на подъёме', 'пропуск после контакта'])('установка звезды: %s', async mode => {
+test.each(['до конца', 'пропуск'])('установка звезды — ролик star_tree: %s', async mode => {
   const tree = screenMap(SQUARE.screens.tree, readJson);
-  class Image {
-    name = '';
-    scale = 1;
-    depth = 858;
-    active = true;
-    visible = true;
-    constructor(public x: number, public y: number, public texture: string) {}
-    setName(name: string) { this.name = name; return this; }
-    setScale(scale: number) { this.scale = scale; return this; }
-    setVisible(visible: boolean) { this.visible = visible; return this; }
-    setTexture(texture: string) { this.texture = texture; return this; }
-    setPosition(x: number, y: number) { this.x = x; this.y = y; return this; }
-    setOrigin() { return this; }
-    setDisplayOrigin() { return this; }
-    setDisplaySize() { return this; }
-    setDepth() { return this; }
-    setTint() { return this; }
-    destroy() { this.active = false; }
-  }
-  const hero = new Image(1008, 901, 'ksyusha');
-  const props = new Image(0, 0, '');
-  const images: Image[] = [];
+  const ksyusha = { x: 0, y: 0, active: true };
+  const facing: string[] = [];
+  const events: string[] = [];
   const saves: ReturnType<typeof gameState.toSaveData>[] = [];
+  let refreshed = 0;
   let skip!: () => void;
   const skipped = new Promise<void>(resolve => { skip = resolve; });
-  let tweens = 0;
+  const offPlay = bus.on('video:play', ({ id }) => {
+    events.push(`play:${id}`);
+    // пока идёт ролик, звезда ещё у Ксюши
+    expect(gameState.hasItem('ITEM_STAR')).toBe(true);
+    if (mode === 'до конца') bus.emit('video:done');
+    else skip();
+  });
+  const offStop = bus.on('video:stop', () => events.push('stop'));
   const scene = {
-    map: tree, ksyusha: hero, spitzFollows: true,
-    textures: { exists: () => true },
-    getSprite: () => props,
-    add: { image: (x: number, y: number, texture: string) => {
-      const image = new Image(x, y, texture);
-      images.push(image);
-      return image;
-    } },
-    tweens: {
-      add: ({ targets, x, y, onUpdate }: { targets: Image; x?: number; y?: number; onUpdate?: () => void }) => {
-        tweens++;
-        expect(scene.spitzFollows).toBe(false);
-        if (mode === 'пропуск на подъёме' && tweens === 2) skip();
-        return {
-          once(event: string, resolve: () => void) {
-            if (event !== 'complete') return;
-            if (mode === 'пропуск на подъёме' && tweens === 2) return;
-            queueMicrotask(() => {
-              targets.setPosition(x ?? targets.x, y ?? targets.y);
-              onUpdate?.();
-              resolve();
-            });
-          },
-          stop() {},
-        };
-      },
-      killTweensOf() {},
-    },
-    stopSpitzWalk() {},
-    setFacing() {},
-    playSfx() {},
-    refreshVisuals() {},
-    checkpoint() {
-      saves.push(gameState.toSaveData());
-      const [actor, held] = images;
-      if (mode !== 'пропуск на подъёме') {
-        expect(actor).toMatchObject({ ...tree.points.star_ladder_step, texture: 'ksyusha_ladder_hang' });
-        expect(held).toMatchObject({ ...tree.points.star_mount, visible: false });
-      }
-      if (mode === 'пропуск после контакта') skip();
-    },
+    map: tree, ksyusha,
+    placeKsyusha: ({ x, y }: { x: number; y: number }) => Object.assign(ksyusha, { x, y }),
+    setFacing: (...dirs: string[]) => facing.push(...dirs),
+    refreshVisuals: () => { refreshed++; },
+    checkpoint: () => { saves.push(gameState.toSaveData()); },
   };
   const previous = gameState.toSaveData();
   try {
@@ -154,11 +107,17 @@ test.each(['до конца', 'пропуск на подъёме', 'пропу�
     gameState.setFlag('SVETA_THAWED');
     gameState.addItem('ITEM_STAR');
     await getCutscene('ksyusha_hang_star')!(scene as unknown as LevelScene, skipped);
+    expect(events).toEqual(mode === 'до конца' ? ['play:star_tree'] : ['play:star_tree', 'stop']);
+    // после ролика — мизансцена игры: звезда на шпиле, Ксюша у стремянки
+    expect(gameState.hasFlag('SQUARE_STAR_LIT')).toBe(true);
+    expect(gameState.hasItem('ITEM_STAR')).toBe(false);
+    expect(refreshed).toBe(1);
     expect(saves).toHaveLength(1);
-    expect(images.every(image => !image.active)).toBe(true);
-    expect(hero.visible).toBe(true);
-    expect(scene.spitzFollows).toBe(true);
+    expect(ksyusha).toMatchObject(tree.points.star_ladder_start);
+    expect(facing).toEqual(['ul', 'l']);
   } finally {
+    offPlay();
+    offStop();
     gameState.loadFrom(previous);
   }
 
