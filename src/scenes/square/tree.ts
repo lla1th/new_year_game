@@ -24,7 +24,7 @@ export default defineScreen({
   blockers: [rect(490, 748, 545, 65), rect(794, 826, 162, 47), rect(453, 811, 62, 42), rect(1120, 765, 68, 42)],
   points: {
     spawn: [1350, 905], spitz_spawn: [1430, 912],
-    star_ladder_start: [1008, 901], star_ladder_foot: [912, 889], star_ladder_lower: [864, 787],
+    star_ladder_start: [925, 890], star_ladder_foot: [912, 889], star_ladder_lower: [864, 787],
     star_ladder_rung: [873, 742], star_ladder_step: [896, 649], star_mount: [788, 277], star_ladder_clear: [1255, 911],
     pryanya_sleigh_arrival: [2150, 940], pryanya_sleigh_impact: [1556, 828], pryanya_sleigh_landing: [1765, 928],
   },
@@ -91,7 +91,7 @@ export default defineScreen({
       },
     }),
     tree_star: sceneObject({ at: [788, 289], scale: 0.33, sprite: { texture: 'prop_tree_star_lit' }, states: [{ when: { not: 'SQUARE_STAR_LIT' }, visible: false }] }),
-    stepladder: sceneObject({ at: [875, 865], depthY: 858, scale: 0.52, flip: false, sprite: { texture: 'prop_stepladder' } }),
+    stepladder: sceneObject({ at: [733, 865], depthY: 858, scale: 0.52, flip: false, sprite: { texture: 'prop_stepladder' } }),
     star_hair: sceneObject({
       at: [831, 820], depthY: 859, scale: 0.38, sprite: { texture: 'clue_star_hair' },
       click: { size: [93, 61], offset: [4.5, 26] }, approach: { at: [197, 82], face: 'ul' }, cursor: 'eye',

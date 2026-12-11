@@ -85,7 +85,7 @@ const spec: MapSpec = {
   points: {
     spawn: { x: 1350, y: 905 }, spitz_spawn: { x: 1430, y: 912 },
     spawn_from_square: { x: 1600, y: 980 }, spitz_from_square: { x: 1525, y: 970 },
-    star_ladder_start: { x: 1008, y: 901 }, star_ladder_foot: { x: 891, y: 872 },
+    star_ladder_start: { x: 925, y: 890 }, star_ladder_foot: { x: 891, y: 872 },
     star_ladder_lower: { x: 864, y: 787 }, star_ladder_rung: { x: 873, y: 742 },
     star_ladder_step: { x: 896, y: 649 }, star_mount: { x: 788, y: 277 },
     star_ladder_clear: { x: 1255, y: 911 },
@@ -112,7 +112,7 @@ const spec: MapSpec = {
     // Звезда на ёлке
     { name: 'tree_star', texture: 'prop_tree_star_lit', pos: { x: 788, y: 289 }, scale: 0.33, showIf: 'SQUARE_STAR_LIT' },
     // Стремянка
-    { name: 'stepladder', texture: 'prop_stepladder', pos: { x: 875, y: 865 }, depthY: 858, scale: 0.52, flip: true },
+    { name: 'stepladder', texture: 'prop_stepladder', pos: { x: 733, y: 865 }, depthY: 858, scale: 0.52, flip: true },
     // Улика: волос у звезды
     { name: 'star_hair', texture: 'clue_star_hair', pos: { x: 831, y: 820 }, depthY: 859, scale: 0.38 },
     // Улика: мишура на стремянке

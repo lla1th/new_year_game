@@ -55,7 +55,8 @@ const spec: MapSpec = {
   ],
   points: {
     spawn: { x: 320, y: 900 }, spitz_spawn: { x: 240, y: 930 },
-    hug_floor: hugFloor, vasilisa_after_hug: { x: 1040, y: 875 },
+    // после ролика «Слёзы Ксюши» — как на его последнем кадре v08
+    hug_floor: { x: 865, y: 945 }, vasilisa_after_hug: { x: 1049, y: 945 },
   },
   sprites: [
     // Мешок с деталями часов

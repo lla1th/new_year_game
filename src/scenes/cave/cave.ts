@@ -24,7 +24,7 @@ export default defineScreen({
   depthScale: { stops: [[740, 0.7], [930, 0.96], [1060, 1.02]] },
   walkable: [[[100, 740], [280, 750], [415, 838], [1730, 838], [1720, 1060], [100, 1060]]],
   blockers: [[[790, 760], [1220, 760], [1220, 859], [790, 859]]],
-  points: { spawn: [320, 900], spitz_spawn: [240, 930], hug_floor: [960, 875], vasilisa_after_hug: [1040, 875] },
+  points: { spawn: [320, 900], spitz_spawn: [240, 930], hug_floor: [865, 945], vasilisa_after_hug: [1049, 945] },
   objects: {
     sack: sceneObject({
       at: [542, 754], sprite: { texture: 'prop_clock_parts_sack' },
