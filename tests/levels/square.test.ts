@@ -342,29 +342,28 @@ test('после сохранения первой парковки ключ, с
   expect(after.log).not.toContain('cutscene:nika_sleigh_park');
 });
 
-test('Пряня уезжает из переулка после примирения и один раз врезается на площади у ёлки', async () => {
+test('Пряня уезжает из переулка после примирения: один ролик, на площади у ёлки уже последствия', async () => {
   const h = harness(SQUARE);
   await h.enter('sleigh');
-  expect(h.log).not.toContain('cutscene:pryanya_sleigh_ride');
+  expect(h.log).not.toContain('cutscene:pryanya_ride');
 
   h.state.setFlag('SLEIGH_MOVED');
   h.state.setFlag('FACTORY_RECONCILED');
   await h.enter('tree');
-  expect(h.log).not.toContain('cutscene:pryanya_sleigh_crash');
-  await h.enter('sleigh');
-  expect(h.log).toContain('cutscene:pryanya_sleigh_ride');
   expect(h.state.hasFlag('FACTORY_PRYANYA_RODE')).toBe(false);
+  await h.enter('sleigh');
+  expect(h.log).toContain('cutscene:pryanya_ride');
+  expect(h.log.indexOf('cutscene:pryanya_ride')).toBeLessThan(h.log.lastIndexOf('goto:SQUARE:tree'));
   expect(h.screen).toBe('tree');
   await h.enter();
-  expect(h.log).toContain('cutscene:pryanya_sleigh_crash');
   expect(h.state.hasFlag('FACTORY_PRYANYA_RODE')).toBe(true);
   h.setScreen('square');
   await h.click('to_factory');
   expect(h.screen).toBe('sleigh');
   await h.enter('sleigh');
   await h.enter('tree');
-  expect(h.log.filter(line => line === 'cutscene:pryanya_sleigh_ride')).toHaveLength(1);
-  expect(h.log.filter(line => line === 'cutscene:pryanya_sleigh_crash')).toHaveLength(1);
+  expect(h.log.filter(line => line === 'cutscene:pryanya_ride')).toHaveLength(1);
+  expect(h.log.some(line => line.startsWith('cutscene:pryanya_sleigh'))).toBe(false);
 });
 
 test('дорога с площади на вокзал открывается после восстановления фабрики', async () => {

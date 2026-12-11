@@ -33,8 +33,8 @@ export default defineScreen({
     sleigh: { ksyusha: [1110, 954], spitz: [1020, 987] },
   },
   async onEnter(g) {
+    // Удар о фонарь показал ролик pryanya_ride из переулка: здесь уже последствия — сани на боку, Пряня в снегу.
     if (!g.has('FACTORY_SLEIGH_DEPARTED') || g.has('FACTORY_PRYANYA_RODE') || g.has('MIDNIGHT')) return;
-    await g.cutscene('pryanya_sleigh_crash');
     g.set('FACTORY_PRYANYA_RODE');
     g.checkpoint();
   },
