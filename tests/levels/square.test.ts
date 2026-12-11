@@ -7,6 +7,7 @@ import { isSpriteShown } from '../../src/game/systems/spriteRules';
 import { gameState } from '../../src/state/gameState';
 import '../../src/game/cutscenes/square';
 import { getCutscene } from '../../src/game/scenes/registry';
+import { bus } from '../../src/events';
 import type { LevelScene } from '../../src/game/scenes/LevelScene';
 
 test('первый вход: SQUARE_REACHED и записка М1 один раз', async () => {
@@ -238,86 +239,43 @@ test('переулок к фабрике закрыт до SLEIGH_MOVED', async 
   expect(h.log).toContain('goto:FACTORY:');
 });
 
-test.each(['до конца', 'пропуск на посадке', 'пропуск в движении'])('первая парковка: %s', async mode => {
+test.each(['до конца', 'пропуск'])('первая парковка — ролик sleigh_park: %s', async mode => {
   const map = screenMap(SQUARE.screens.sleigh, readJson);
-  const actor = (x: number, y: number, texture: string, scale = 1) => ({
-    x, y, scale, texture: { key: texture }, name: '', visible: true, active: true,
-    setName(name: string) { this.name = name; return this; },
-    setOrigin() { return this; },
-    setPosition(x: number, y: number) { this.x = x; this.y = y; return this; },
+  const actor = (x: number, y: number) => ({
+    x, y, scale: 1, visible: true, active: true,
     setScale(value: number) { this.scale = value; return this; },
-    setAngle() { return this; },
-    setTint() { return this; },
-    setDepth() { return this; },
-    setFlipX() { return this; },
-    setVisible(value: boolean) { this.visible = value; return this; },
-    destroy() { this.active = false; },
   });
-  const sprites = new Map(map.sprites.map(({ name, pos, texture, scale }) =>
-    [name, actor(pos.x, pos.y, texture, scale).setName(name)] as const));
-  const approach = map.hotspots.find(h => h.id === 'sleigh')!.approach;
-  const ksyusha = actor(approach.x, approach.y, 'ksyusha', 0.6);
-  const spitz = actor(940, 730, 'spitz');
-  const rigs: ReturnType<typeof actor>[] = [];
-  const effects: string[] = [];
+  const ksyusha = actor(0, 0);
+  const spitz = actor(940, 730);
+  const facing: string[] = [];
+  const events: string[] = [];
   let skip!: () => void;
   const skipped = new Promise<void>(resolve => { skip = resolve; });
+  const offPlay = bus.on('video:play', ({ id }) => {
+    events.push(`play:${id}`);
+    if (mode === 'до конца') bus.emit('video:done');
+    else skip();
+  });
+  const offStop = bus.on('video:stop', () => events.push('stop'));
   const scene = {
     map, ksyusha, spitz, spitzFollows: true,
-    getSprite: (name: string) => sprites.get(name),
-    textures: { exists: () => true },
-    add: {
-      image: actor,
-      container: (x: number, y: number, layers: ReturnType<typeof actor>[]) => {
-        expect(layers.slice(0, 3).map(layer => layer.texture.key)).toEqual([
-          'prop_nika_sleigh_back', 'ksyusha_sleigh_drive', 'prop_nika_sleigh_front',
-        ]);
-        const rig = actor(x, y, '');
-        rigs.push(rig);
-        return rig;
-      },
-    },
-    tweens: {
-      add: ({ targets, x, y, scale, onUpdate }: {
-        targets: ReturnType<typeof actor>; x?: number; y?: number; scale?: number; onUpdate?: () => void;
-      }) => ({
-        once(event: string, callback: () => void) {
-          if (event !== 'complete') return;
-          const riding = targets.name === 'nika_sleigh_driving';
-          if (mode === (riding ? 'пропуск в движении' : 'пропуск на посадке')) {
-            targets.x = (targets.x + (x ?? targets.x)) / 2;
-            targets.y = (targets.y + (y ?? targets.y)) / 2;
-            onUpdate?.();
-            skip();
-            return;
-          }
-          targets.x = x ?? targets.x;
-          targets.y = y ?? targets.y;
-          targets.scale = scale ?? targets.scale;
-          onUpdate?.();
-          callback();
-        },
-        stop() { effects.push('tween stopped'); },
-      }),
-    },
     placeKsyusha: ({ x, y }: { x: number; y: number }) => Object.assign(ksyusha, { x, y }),
-    setFacing() {},
-    walkSpitzTo: async () => {},
+    setFacing: (...dirs: string[]) => facing.push(...dirs),
     stopSpitzWalk() {},
     showSpitz: ({ x, y }: { x: number; y: number }) => Object.assign(spitz, { x, y }),
-    playSfx: (key: string) => effects.push(key),
   };
-  await getCutscene('nika_sleigh_park')!(scene as unknown as LevelScene, skipped);
-  expect(rigs.map(rig => rig.active)).toEqual([false]);
-  if (mode === 'до конца') {
-    const { x, y, scale } = sprites.get('sleigh_parked_back')!;
-    expect(rigs[0]).toMatchObject({ x, y, scale });
+  try {
+    await getCutscene('nika_sleigh_park')!(scene as unknown as LevelScene, skipped);
+  } finally {
+    offPlay();
+    offStop();
   }
+  expect(events).toEqual(mode === 'до конца' ? ['play:sleigh_park'] : ['play:sleigh_park', 'stop']);
+  // после ролика — мизансцена игры: Ксюша вышла из саней, шпиц ждёт рядом и по-прежнему ходит за ней
   expect(ksyusha).toMatchObject({ ...map.points.sleigh_disembark, visible: true });
+  expect(facing).toEqual(['ur', 'r']);
   expect(spitz).toMatchObject(map.points.spitz_sleigh_wait);
   expect(scene.spitzFollows).toBe(true);
-  expect(effects).toEqual(mode === 'до конца' ? ['sfx_ice_slide']
-    : mode === 'пропуск в движении' ? ['sfx_ice_slide', 'tween stopped'] : ['tween stopped']);
 });
 
 test('после сохранения первой парковки ключ, сани и проход восстанавливаются', async () => {

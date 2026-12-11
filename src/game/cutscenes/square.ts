@@ -118,88 +118,19 @@ registerCutscene('ksyusha_hang_star', async (scene, skipped) => {
     }
 });
 
+// «Ксюша паркует сани» (docs/cutscenes/CUTSCENES.md §3): ролик, затем мизансцена игры — сани в кармане,
+// Ксюша вышла и стоит у саней, шпиц ждёт рядом.
 registerCutscene('nika_sleigh_park', async (scene, skipped) => {
-    const back = scene.getSprite('sleigh_back');
-    const front = scene.getSprite('sleigh_front');
-    const parked = scene.getSprite('sleigh_parked_back');
-    const {
-        sleigh_step: step, sleigh_seat: seat, sleigh_disembark: disembark,
-        spitz_sleigh_wait: dogMark,
-    } = scene.map.points;
-    const seatedPose = 'ksyusha_sleigh_drive';
-    const climbPose = 'ksyusha_ladder_climb';
-    if (!back || !front || !parked || !step || !seat || !disembark || !dogMark
-        || ![seatedPose, climbPose].every(key => scene.textures.exists(key))) return;
-
+    await playVideo('sleigh_park', skipped);
+    const { sleigh_disembark: disembark, spitz_sleigh_wait: dogMark } = scene.map.points;
     const heroine = scene.ksyusha;
-    const wasVisible = heroine.visible;
-    const dogFollowed = scene.spitzFollows;
-    const dogPresent = scene.spitz?.visible;
-    const { tint } = characterLighting(scene.map);
-    const local = (p: Vec2, body = back): Vec2 => ({
-        x: (p.x - body.x) / body.scale,
-        y: (p.y - body.y) / body.scale,
-    });
-    const seatOnBody = local(seat);
-    const stepOnBody = local(step);
-    // Pivot at the underside of the pelvis in the driver's PNG. The front board masks the boots.
-    const driver = scene.add.image(seatOnBody.x, seatOnBody.y, seatedPose)
-        .setOrigin(155 / 384, 293 / 384).setScale(1.65).setAngle(22).setTint(tint).setVisible(false);
-    const ground = local(heroine);
-    const boardingScale = heroine.scale / back.scale;
-    const climb = scene.add.image(ground.x, ground.y, climbPose)
-        .setOrigin(0.5, 1).setScale(boardingScale).setTint(tint).setFlipX(true);
-    const rig = scene.add.container(back.x, back.y, [
-        scene.add.image(0, 0, back.texture.key).setOrigin(0.5, 1), driver,
-        scene.add.image(0, 0, front.texture.key).setOrigin(0.5, 1), climb,
-    ]).setName('nika_sleigh_driving').setScale(back.scale).setDepth(back.y);
-    // Raised boot (146, 363) and pelvis (194, 297) in the unflipped 384×464 climb PNG.
-    const bootOffset = { x: -46, y: -101 };
-    const pelvisOffset = { x: 2, y: -167 };
-    const alignClimb = (support: Vec2, offset: Vec2, scale: number, flip: boolean) => ({
-        x: support.x - (flip ? -offset.x : offset.x) * scale,
-        y: support.y - offset.y * scale,
-    });
-    const moveClimb = (point: Vec2, scale: number, duration: number) => playUntilSkipped(scene, {
-        targets: climb, ...point, scale, duration, ease: 'Sine.easeInOut',
-    }, skipped);
-
-    back.setVisible(false);
-    front.setVisible(false);
-    heroine.setVisible(false);
-    scene.spitzFollows = false;
-    try {
-        const dogWalk = dogPresent ? scene.walkSpitzTo(dogMark) : Promise.resolve();
-        if (!await moveClimb(alignClimb(stepOnBody, bootOffset, boardingScale, true), boardingScale, 260)) return;
-        if (!await moveClimb(alignClimb(seatOnBody, pelvisOffset, boardingScale, true), boardingScale, 240)) return;
-        climb.setVisible(false);
-        driver.setVisible(true);
-        if (!await playUntilSkipped(scene, { targets: driver, angle: 23, duration: 200 }, skipped)) return;
-        scene.playSfx('sfx_ice_slide');
-        if (!await playUntilSkipped(scene, {
-            targets: rig, x: parked.x, y: parked.y, scale: parked.scale, duration: 1550, ease: 'Sine.easeInOut',
-            onUpdate: () => { rig.setDepth(rig.y); },
-        }, skipped)) return;
-
-        const exitScale = depthScaleAt(scene.map.depthScale, disembark) / parked.scale;
-        const exitSeat = alignClimb(seatOnBody, pelvisOffset, exitScale, false);
-        driver.setVisible(false);
-        climb.setFlipX(false).setPosition(exitSeat.x, exitSeat.y).setScale(exitScale).setVisible(true);
-        if (!await moveClimb(alignClimb(stepOnBody, bootOffset, exitScale, false), exitScale, 230)) return;
-        if (!await moveClimb(local(disembark, parked), exitScale, 270)) return;
-        await Promise.race([dogWalk, skipped]);
-    } finally {
-        rig.destroy();
-        if (heroine.active && scene.ksyusha === heroine) {
-            scene.placeKsyusha(disembark);
-            scene.setFacing('ur', 'r');
-            heroine.setVisible(wasVisible);
-            if (dogPresent) {
-                scene.stopSpitzWalk();
-                scene.showSpitz(dogMark).setScale(depthScaleAt(scene.map.depthScale, dogMark));
-            }
-            scene.spitzFollows = dogFollowed;
-        }
+    if (disembark && heroine.active) {
+        scene.placeKsyusha(disembark);
+        scene.setFacing('ur', 'r');
+    }
+    if (dogMark && scene.spitz?.visible) {
+        scene.stopSpitzWalk();
+        scene.showSpitz(dogMark).setScale(depthScaleAt(scene.map.depthScale, dogMark));
     }
 });
 

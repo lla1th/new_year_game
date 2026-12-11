@@ -72,6 +72,14 @@ export async function openGame(p: Page, query = '?debug=1'): Promise<Game> {
                 await p.waitForTimeout(300);
                 continue;
             }
+            // Ролик-катсцена: пропускаем кнопкой (ролик смотрит человек, тест проверяет игру после него).
+            const skipVideo = p.locator('[data-test=video-skip]');
+            if (await skipVideo.count()) {
+                quiet = 0;
+                await skipVideo.click({ force: true, timeout: 1000 }).catch(() => {});
+                await p.waitForTimeout(200);
+                continue;
+            }
             // A note from «М.»: let it land, then close it.
             const note = p.locator('[data-test=note]');
             if (!(await p.locator('[data-test=dialog]').count()) && await note.count()) {
