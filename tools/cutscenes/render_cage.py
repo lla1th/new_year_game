@@ -437,7 +437,6 @@ def s02_plan(f, t):
 @shot(14.0, 4.0)
 def s03_deal(f, t):
     Cam(f, blurred('c01_tower_bg', 9, 0.8), 0.62, 0.4, 1.6).draw_bg()
-    tint(f, (0, 0, 0), 1 - seg(t, 0, 0.25))
     shakehand = abs(math.sin(t * 10)) * 12 * (seg(t, 0.2, 0.4) - seg(t, 1.3, 1.5))
     s = H * 0.92 / 1024
     x, y = W * 0.5, H * 0.52 - shakehand
@@ -460,6 +459,7 @@ def s03_deal(f, t):
     sc, al = pop(t, 2.65, 1.2)
     put_img(f, sfx_word('тинь!', 60, fill=(255, 250, 220)), sx + 60, sy - 190, sc, rot=6, alpha=al)
     f.alpha_composite(vignette(W, H, 0.45))
+    tint(f, (0, 0, 0), 1 - seg(t, 0, 0.25))   # выход из затемнения — весь кадр целиком
     tint(f, (0, 0, 0), seg(t, 3.75, 4.0))
 
 
@@ -479,7 +479,6 @@ def twins_cranking(f, cam, t, spin):
 def s04_lower(f, t):
     cam = wide_cam(f, lerp(1.45, 1.5, seg(t, 0, 4)), 0.42, 0.62)
     cam.draw_bg()
-    tint(f, (0, 0, 0), 1 - seg(t, 0, 0.25))
     k = ease_io(seg(t, 0.2, 2.4))
     v = lerp(V_HUNG, V_LOWERED, k)
     x, y = cam.pt(CAGE_U, v)
@@ -499,6 +498,7 @@ def s04_lower(f, t):
         cx, cy = cam.pt(CAGE_U - 150, HOOK[1] + 120)
         put_img(f, sfx_word('скри-и-ип', 54), cx, cy + (a - 0.4) * 50, sc, rot=-8, alpha=al)
     f.alpha_composite(vignette(W, H, 0.4))
+    tint(f, (0, 0, 0), 1 - seg(t, 0, 0.25))   # выход из затемнения — весь кадр целиком
 
 
 # 5. Ксюша в клетке разглядывает щеколду изнутри; над прутьями начинает качаться Маятник
@@ -548,7 +548,6 @@ def s06_click(f, t):
     sh = shake(t, 1.6, 0.45, 16)
     cam = Cam(f, blurred('c01_tower_bg', 1, 0.95), 1000 / 1536, 630 / 1024, 2.1, shake=sh)
     cam.draw_bg()
-    tint(f, (0, 0, 0), 1 - seg(t, 0, 0.2))
     # Так у гнезда-шестерёнки держит стопор над головой — наготове для щеколды
     tx, ty = cam.pt(SOCKET[0] - 10, SOCKET[1] + 12)
     hop = abs(math.sin(t * 5)) * 10 * cam.s / 2.6
@@ -647,7 +646,6 @@ def s08_latch(f, t):
     pulse = abs(math.sin(t * math.pi / 0.375)) ** 4
     cam = Cam(f, 'c08_latch_closeup', 0.5, 0.48, 1.0 + 0.025 * pulse + 0.03 * seg(t, 0, 3), shake=(0, -pulse * 6))
     cam.draw_bg()
-    tint(f, (0, 0, 0), 1 - seg(t, 0, 0.2))
     lx, ly = cam.pt(*LATCH_C08)
     sparkle(f, lx + 60, ly - 80, 30 * (0.5 + 0.5 * pulse), 0.5 + 0.5 * pulse)
     words = (('тик!', -1), ('тик!', 1), ('так!', -1), ('тик!', 1), ('тик!', -1), ('так!', 1))
@@ -667,7 +665,6 @@ def s08_latch(f, t):
 @shot(35.0, 3.0)
 def s09_doubt(f, t):
     Cam(f, blurred('c01_tower_bg', 12, 0.55), CAGE_U / 1536, 0.62, 2.2).draw_bg()
-    tint(f, (0, 0, 0), 1 - seg(t, 0, 0.2))
     bb = R.bbox('c09_ksyusha_hands_on_hips')
     ks = H * 1.08 / (bb[3] - bb[1])
     blit(f, 'c09_ksyusha_hands_on_hips', W * 0.5, H + 160, ks * lerp(1.0, 1.03, seg(t, 0, 3)),

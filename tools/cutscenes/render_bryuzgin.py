@@ -334,7 +334,6 @@ CHAIR_H = 520
 def s02_chair(f, t):
     cam = Cam(f, 'e04_dining_table', 0.72, 0.62, lerp(1.15, 1.2, ease_io(seg(t, 0, 3))))
     cam.draw_bg()
-    tint(f, (0, 0, 0), 1 - seg(t, 0, 0.25))
     # Брюзгина только что усадили: он оседает в кресле, помощники отходят на шаг
     k = ease_out(seg(t, 0.25, 0.9))
     settle = math.sin(math.pi * seg(t, 0.25, 0.6))
@@ -436,7 +435,6 @@ def s03_page(f, t):
 def s04_cocoa(f, t):
     if t < 3.4:
         blur_bg(f, 'e04_dining_table', 12, 0.8, 0.62, 0.55, 1.5)
-        tint(f, (0, 0, 0), 1 - seg(t, 0, 0.3))
         s = 1.25 * H / 1536 * lerp(1.0, 1.04, seg(t, 0, 3.4))
         x, y = W * 0.42, H + 260
         blit(f, 'e08_ksyusha_cocoa', x, y, s, anchor=(0.5, 1.0), flip=True)
@@ -464,6 +462,7 @@ def s04_cocoa(f, t):
         put_img(f, sfx_word('тук', 64), bx - 230, by - 120, sc, rot=-10, alpha=al)
         frost_rim(f, 0.4)
     f.alpha_composite(vignette(W, H, 0.42))
+    tint(f, (0, 0, 0), 1 - seg(t, 0, 0.3))   # выход из затемнения страницы — весь кадр целиком
 
 
 # 5–6. Крупно: лицо Брюзгина. Иней тает каплями, глаза оживают, слеза, первая улыбка
@@ -487,7 +486,6 @@ def s05_face(f, t):
     melt = ease_io(seg(t, 0.8, 3.8))
     z = lerp(1.0, 1.05, ease_io(seg(t, 0, 5)))
     x, y, anc = face(f, t, z, 0.0, melt)
-    tint(f, (0, 0, 0), 1 - seg(t, 0, 0.3))
     steam(f, W * 0.25, H + 40, t, 21, n=6, scale=1.6, alpha=0.8)
     drips(f, (x - 380, y - 380, x + 320, y + 100), t, math.sin(math.pi * melt), seed=4)
     frost_rim(f, 0.55 * (1 - melt))
@@ -518,10 +516,10 @@ def s06_tear(f, t):
 def s07_all(f, t):
     cam = Cam(f, 'e11_dining_all', 0.66, 0.5, lerp(1.0, 1.05, ease_io(seg(t, 0, 3))))
     cam.draw_bg()
-    tint(f, (255, 245, 225), 0.6 * (1 - seg(t, 0, 0.3)))
     mx, my = cam.pt(*E11_MUG)
     steam(f, mx, my, t, 31, n=4, scale=0.55)
     f.alpha_composite(vignette(W, H, 0.35))
+    tint(f, (255, 245, 225), 0.6 * (1 - seg(t, 0, 0.3)))   # продолжение вспышки из s06 — весь кадр
     tint(f, (0, 0, 0), seg(t, 2.6, 3.0))
 
 
