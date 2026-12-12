@@ -17,7 +17,7 @@ import { distance, type Vec2 } from '../nav/geometry';
 import { advanceWalk, continuingSpeed, crossedHeelContact, walkFrameForSpeed, WALK_FRAME_COUNT, WALK_START_PHASE, WALK_TRANSITION_FRAMES } from '../nav/walkMotion';
 import { ScriptRunner, type ScriptContext } from '../script/ScriptRunner';
 import type { HotspotScript, LevelScript, ScreenScript, Step } from '../script/types';
-import { inspectSteps, itemSteps, leadsAway, useSteps } from '../script/selectSteps';
+import { inspectSteps, itemSteps, leadsAway, needsLoupe, useSteps } from '../script/selectSteps';
 import { HintSystem } from '../systems/HintSystem';
 import { FROST_TINT, isFrozen } from '../systems/frozen';
 import { SpitzEpisode } from './SpitzEpisode';
@@ -1290,6 +1290,7 @@ export class LevelScene extends Scene
         const gen = this.levelGeneration;
         try {
             const s = this.scriptFor(h);
+            const lvlId = this.script?.levelId ?? 'HOME';
             if (a.kind !== 'inspect') {
                 try {
                     await this.walkTo(h.approach);
@@ -1299,13 +1300,16 @@ export class LevelScene extends Scene
                 }
                 if (gen !== this.levelGeneration) return;
                 this.setFacing(h.facing);
-                const lookWithLoupe = a.kind === 'use' && h.cursor === 'eye' && gameState.hasFlag('TOWER_LOUPE_GOT') && this.hasWalkFrames && this.textures.exists(LOUPE_POSE);
-                await (lookWithLoupe ? this.showPose('loupe', LOUPE_POSE_MS) : this.showPose('use', USE_POSE_MS));
+                // Осмотр: дома и в Часовне внизу Ксюша просто смотрит (без жеста), в остальных местах — через лупу.
+                const look = a.kind === 'use' && h.cursor === 'eye';
+                const plainLook = look && !needsLoupe(lvlId, this.screenId);
+                const lookWithLoupe = look && !plainLook
+                    && gameState.hasFlag('TOWER_LOUPE_GOT') && this.hasWalkFrames && this.textures.exists(LOUPE_POSE);
+                if (!plainLook) await (lookWithLoupe ? this.showPose('loupe', LOUPE_POSE_MS) : this.showPose('use', USE_POSE_MS));
                 if (gen !== this.levelGeneration) return;
             }
-            const lvl = this.script?.levelId ?? 'HOME';
-            const steps = a.kind === 'inspect' ? inspectSteps(lvl, h.id, s, gameState)
-                : a.kind === 'use' ? useSteps(lvl, h.id, s, gameState)
+            const steps = a.kind === 'inspect' ? inspectSteps(lvlId, h.id, s, gameState, this.screenId)
+                : a.kind === 'use' ? useSteps(lvlId, h.id, s, gameState, this.screenId)
                     : itemSteps(s, a.itemId, () => this.pickWrongKey(), this.reactFor(h));
             await this.runScript(steps);
         } finally {

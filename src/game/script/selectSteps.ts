@@ -2,9 +2,23 @@ import { STACKABLE_ITEMS, type ItemId, type LevelId, type SpeakerId } from '../d
 import type { GameStateModel } from '../../state/GameStateModel';
 import type { HotspotScript, Step } from './types';
 
+/**
+ * Экраны, где всё видно и без лупы: дома и в Часовне внизу (до лестницы в башню).
+ * `null` — первый экран района (квартира, зал Часовни).
+ */
+const PLAIN_LOOK_SCREENS: Partial<Record<LevelId, readonly (string | null)[]>> = {
+    HOME: [null, 'apartment', 'party'],
+    CHAPEL: [null, 'chapel'],
+};
+
+/** Нужна ли лупа, чтобы осматривать на этом экране. */
+export function needsLoupe(levelId: LevelId, screenId: string | null): boolean {
+    return !PLAIN_LOOK_SCREENS[levelId]?.includes(screenId);
+}
+
 /** Inspect steps: the script's onInspect or `say ksyusha <lvl>.<hotspot>.inspect`. */
-export function inspectSteps(levelId: LevelId, hotspotId: string, s: HotspotScript | undefined, state: GameStateModel): Step[] {
-    if (!state.hasFlag('TOWER_LOUPE_GOT')) return [{ say: 'ksyusha', key: 'common.needLoupe' }];
+export function inspectSteps(levelId: LevelId, hotspotId: string, s: HotspotScript | undefined, state: GameStateModel, screenId: string | null = null): Step[] {
+    if (needsLoupe(levelId, screenId) && !state.hasFlag('TOWER_LOUPE_GOT')) return [{ say: 'ksyusha', key: 'common.needLoupe' }];
     return s?.onInspect ?? [{ say: 'ksyusha', key: `${levelId.toLowerCase()}.${hotspotId}.inspect` }];
 }
 
@@ -13,11 +27,11 @@ export function inspectSteps(levelId: LevelId, hotspotId: string, s: HotspotScri
  * An item source works once: if onUse gives an item that is already in the inventory, only the inspect text remains.
  * Stackable items (bulbs) are exempt: several sources give the same item, and each source guards itself with a flag.
  */
-export function useSteps(levelId: LevelId, hotspotId: string, s: HotspotScript | undefined, state: GameStateModel): Step[] {
+export function useSteps(levelId: LevelId, hotspotId: string, s: HotspotScript | undefined, state: GameStateModel, screenId: string | null = null): Step[] {
     const steps = s?.onUse;
-    if (!steps) return inspectSteps(levelId, hotspotId, s, state);
+    if (!steps) return inspectSteps(levelId, hotspotId, s, state, screenId);
     const given = steps.find((st): st is { giveItem: ItemId } => 'giveItem' in st);
-    if (given && !STACKABLE_ITEMS.includes(given.giveItem) && state.hasItem(given.giveItem)) return inspectSteps(levelId, hotspotId, s, state);
+    if (given && !STACKABLE_ITEMS.includes(given.giveItem) && state.hasItem(given.giveItem)) return inspectSteps(levelId, hotspotId, s, state, screenId);
     return steps;
 }
 
