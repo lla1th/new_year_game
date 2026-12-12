@@ -4,7 +4,7 @@ import { bus } from '../events';
 import { gameState } from '../state/gameState';
 import type { PartId } from '../game/data/types';
 import { clientToGame } from './coords';
-import { canvasRect } from './stage';
+import { canvasRect, stageRect } from './stage';
 
 const SOCKETS: PartId[] = ['PART_SPRING', 'PART_GEAR', 'PART_HANDS'];
 const icon = (part: PartId) => `${import.meta.env.BASE_URL}assets/img/items/${part}.png`;
@@ -59,7 +59,7 @@ onUnmounted(reset);
 </script>
 
 <template>
-    <div class="clock hud-tray" data-test="clock">
+    <div class="clock hud-tray" :class="{ rails: stageRect.rails }" data-test="clock">
         <div
             v-for="(f, i) in filled" :key="SOCKETS[i]" class="socket" :class="{ filled: f, dragging: drag.part === SOCKETS[i] }"
             :data-part="SOCKETS[i]" @pointerdown="onDown($event, SOCKETS[i])"
@@ -68,7 +68,7 @@ onUnmounted(reset);
         </div>
         <div class="count">{{ count }}/3</div>
     </div>
-    <div v-if="drag.part && drag.moved" class="ghost" :style="{ left: `${drag.gx - 40}px`, top: `${drag.gy - 40}px` }"><img :src="icon(drag.part)" alt="" /></div>
+    <div v-if="drag.part && drag.moved" class="ghost" :style="{ left: `${drag.gx + stageRect.offsetX - 40}px`, top: `${drag.gy + stageRect.offsetY - 40}px` }"><img :src="icon(drag.part)" alt="" /></div>
 </template>
 
 <style scoped>
@@ -76,6 +76,10 @@ onUnmounted(reset);
 .socket { width: max(62px, var(--min-touch, 0px)); height: max(62px, var(--min-touch, 0px)); box-sizing: border-box; border-radius: 50%; border: 2px solid #a47746; background: radial-gradient(circle, #4a2530, #24121b); box-shadow: inset 0 2px 6px #160e1b; display: grid; place-items: center; touch-action: none; }
 .socket.filled { border-color: #efc880; cursor: var(--cursor-grab); }
 .socket.dragging { opacity: .35; cursor: var(--cursor-grabbing); }
+/* Широкий телефон: компактно внизу правого поля, под кнопками; детали отсюда не тащат (во время головоломок индикатор скрыт). */
+.clock.rails { left: auto; top: auto; right: calc((var(--ox) - 2 * var(--ui-space-12) - 3 * 52px - 2 * 4px) / 2); bottom: var(--ui-edge); gap: 4px; padding: var(--ui-space-12); }
+.clock.rails .socket { width: 52px; height: 52px; border-width: 1px; }
+.clock.rails .count { display: none; }
 .count { color: var(--ui-cream); font-size: 30px; font-weight: bold; font-variant-numeric: tabular-nums; margin-left: 6px; }
 .socket img { width: 85%; height: 85%; object-fit: contain; pointer-events: none; }
 .ghost { position: absolute; width: 80px; height: 80px; pointer-events: none; z-index: 10; filter: drop-shadow(0 3px 4px #190e1c); }

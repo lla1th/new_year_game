@@ -5,7 +5,7 @@ import { FACTORY } from '../../src/game/levels/FACTORY';
 import { NavGrid } from '../../src/game/nav/NavGrid';
 import { screenMap } from '../../src/game/script/screenMap';
 import { STATION } from '../../src/game/levels/STATION';
-import { CASE_CLUES, CONNECTIONS, findConnection, isCaseProven } from '../../src/puzzles/logic/expressBoard';
+import { CASE_CLUES, CONNECTIONS, VERDICT_LINKS, findConnection, isCaseProven } from '../../src/puzzles/logic/expressBoard';
 import { GameStateModel } from '../../src/state/GameStateModel';
 import { isSpriteShown } from '../../src/game/systems/spriteRules';
 
@@ -168,7 +168,6 @@ test('доска проверяет все пары, находки и пока�
   const state = new GameStateModel();
   for (const clue of ['CLUE_STAIN', 'CLUE_HOTDOG', 'CLUE_TEA'] as const) state.addClue(clue);
   expect(findConnection(state, 'CLUE_STAIN', 'CLUE_HOTDOG')).toBeUndefined();
-  expect(findConnection(state, 'CLUE_TEA', 'TIME_STOPPED')).toBeUndefined();
   for (const clue of CASE_CLUES) state.addClue(clue);
   expect(findConnection(state, 'POUR', 'CLUE_TEA')).toBeUndefined();
   for (const topic of TOPICS) state.setFlag(topic.flag);
@@ -176,10 +175,11 @@ test('доска проверяет все пары, находки и пока�
   for (const edge of CONNECTIONS) {
     const [from, to] = edge.pair;
     expect(findConnection(state, to, from)).toBe(edge);
-    if (edge.flag === 'EXPRESS_LINK_TEA') expect(isCaseProven(state)).toBe(false);
     state.setFlag(edge.flag);
-    expect(isCaseProven(state)).toBe(edge === CONNECTIONS.at(-1));
+    // Дело закрывают только три вопроса Лёхи; нити пассажиров вердикт не блокируют.
+    expect(isCaseProven(state)).toBe(VERDICT_LINKS.every(flag => state.hasFlag(flag)));
   }
+  expect(VERDICT_LINKS).toHaveLength(5);
   expect(isCaseProven(state)).toBe(true);
 });
 

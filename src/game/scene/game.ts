@@ -4,8 +4,36 @@ import { bus } from '../../events';
 import type { GameStateModel } from '../../state/GameStateModel';
 import type { Condition, Pt, ScreenGame } from './types';
 
-/** API действий объектов сцены: обёртка над ScriptContext. Изменения состояния сами сообщают о прогрессе. */
-export function makeScreenGame(ctx: ScriptContext, runSteps: (steps: Step[]) => Promise<void>): ScreenGame {
+/** Сцена остановлена или экран сменился: действие-функция обрывается на следующем вызове `g`. */
+export class ScriptAbortedError extends Error {
+    constructor() {
+        super('script aborted');
+        this.name = 'ScriptAbortedError';
+    }
+}
+
+/** Чтение состояния после остановки безопасно; всё остальное — нет. */
+const READS = new Set<keyof ScreenGame>(['has', 'hasItem', 'count', 'hasClue', 'hasNote', 'spitzName']);
+
+/**
+ * API действий объектов сцены: обёртка над ScriptContext. Изменения состояния сами сообщают о прогрессе.
+ * `alive` — тот же признак, что у ScriptRunner.run: когда он ложен (игрок ушёл в меню, экран сменился),
+ * любое действие бросает ScriptAbortedError, и остаток функции не меняет игру и не пишет сохранение.
+ */
+export function makeScreenGame(ctx: ScriptContext, runSteps: (steps: Step[]) => Promise<void>, alive: () => boolean = () => true): ScreenGame {
+    const g = screenGame(ctx, runSteps);
+    for (const key of Object.keys(g) as (keyof ScreenGame)[]) {
+        if (READS.has(key)) continue;
+        const fn = g[key] as (...args: unknown[]) => unknown;
+        (g as unknown as Record<string, unknown>)[key] = (...args: unknown[]) => {
+            if (!alive()) throw new ScriptAbortedError();
+            return fn(...args);
+        };
+    }
+    return g;
+}
+
+function screenGame(ctx: ScriptContext, runSteps: (steps: Step[]) => Promise<void>): ScreenGame {
     const s = ctx.state;
     return {
         has: f => s.hasFlag(f),

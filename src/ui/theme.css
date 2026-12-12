@@ -35,7 +35,13 @@
     --cursor-aim: url('/assets/img/ui/cursor_aim.svg') 16 16, crosshair;
 }
 
-.stage { --ui-edge: max(var(--ui-space-32), calc(var(--min-touch, 0px) / 3)); }
+.frame { --ui-edge: max(var(--ui-space-32), calc(var(--min-touch, 0px) / 3)); }
+
+/*
+ * Слои «на весь экран» (затемнение, загрузка, ролик, титры, фон меню) живут в сцене 1920×1080, но
+ * растягиваются на поля по бокам/сверху (`--ox/--oy` — сдвиг сцены внутри экрана, задаёт App.vue).
+ */
+.full-bleed { inset: calc(-1 * var(--oy, 0px)) calc(-1 * var(--ox, 0px)) !important; }
 
 :where(.root) :where(button, input) { font: inherit; }
 .root button, .root input[type='range'] { cursor: var(--cursor-action); }
@@ -139,11 +145,11 @@
 
 .ui-scrim {
     position: absolute;
-    inset: 0;
     display: grid;
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     place-items: center;
-    padding: var(--ui-edge);
+    inset: calc(-1 * var(--oy, 0px)) calc(-1 * var(--ox, 0px));
+    padding: calc(var(--ui-edge) + var(--oy, 0px)) calc(var(--ui-edge) + var(--ox, 0px));
     background: var(--ui-shade);
     pointer-events: auto;
 }

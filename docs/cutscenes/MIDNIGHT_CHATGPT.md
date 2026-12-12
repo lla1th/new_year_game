@@ -43,9 +43,9 @@
 | `{SVETA}` | `docs/refs/sveta_assembled.png`, `public/assets/img/characters/sveta_head_delight.png` | `a young woman with shoulder-length wavy chestnut-brown hair, warm brown eyes, a long plum-purple winter coat with a fluffy grey fur collar and a red bow at the waist, dark tights, brown fur-trimmed winter boots` |
 | детали Часов | `public/assets/img/items/PART_SPRING.png`, `public/assets/img/items/PART_GEAR.png`, `public/assets/img/items/PART_HANDS.png` | пружина, латунная шестерёнка, пара стрелок |
 
-**Место — то же, что в игре:** башня — `public/assets/img/backgrounds/bg_tower_mechanism_t23.png`,
+**Место — то же, что в игре:** башня — `public/assets/img/backgrounds/bg_tower_mechanism_t23.webp`,
 `docs/refs/tower_mechanism_t23_scale.webp`, `docs/refs/gears_t24_scale.webp`; площадь в полночь —
-`public/assets/img/backgrounds/bg_square_midnight_t23.png` (её программист берёт как есть, рисовать не нужно).
+`public/assets/img/backgrounds/bg_square_midnight_t23.webp` (её программист берёт как есть, рисовать не нужно).
 
 ---
 

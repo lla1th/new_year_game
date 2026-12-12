@@ -41,8 +41,10 @@ export default defineScreen({
     }),
     kitten_drawing: sceneObject({ at: [1678, 720], scale: 0.36, sprite: { texture: 'vasilisa_kitten_drawing' } }),
     vasilisa: sceneObject({
-      at: [1040, 777], sprite: { texture: 'vasilisa_frozen', ambient: 'ambient.vasilisa' }, frozen: { until: 'CAVE_DONE' },
-      click: { size: [124, 89], offset: [3, 7] }, approach: { at: [-80, 98], face: 'ur' }, cursor: 'talk',
+      // Крупнее рисунка: замёрзший клубок — главная цель главы, его должно быть видно с порога. Проснувшись,
+      // кошка остаётся в той же пропорции к Ксюше, что на общем кадре праздника.
+      at: [1040, 777], scale: 1.35, sprite: { texture: 'vasilisa_frozen', ambient: 'ambient.vasilisa' }, frozen: { until: 'CAVE_DONE' },
+      click: { size: [168, 120], offset: [4, 9] }, approach: { at: [-100, 98], face: 'ur' }, cursor: 'talk',
       async onUse(g) {
         if (g.has('CAVE_DONE')) await g.say('vasilisa', 'cave.vasilisa.after');
         else await hug(g);

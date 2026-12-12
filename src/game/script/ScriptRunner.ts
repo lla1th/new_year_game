@@ -75,7 +75,7 @@ export class ScriptRunner {
             if (solved && step.onSolved) await this.run(step.onSolved, alive);
             return;
         }
-        if ('run' in step) return step.run(makeScreenGame(c, steps => this.run(steps, alive)));
+        if ('run' in step) return step.run(makeScreenGame(c, steps => this.run(steps, alive), alive));
         if ('then' in step) return this.run(conditionalSteps(step, c.state), alive);
         if ('goto' in step) return c.goto(step.goto.level, step.goto.screen);
         if ('cutscene' in step) return c.cutscene(step.cutscene);

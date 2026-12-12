@@ -280,7 +280,7 @@
           "rotation": 0,
           "visible": true,
           "x": 1114,
-          "y": 450,
+          "y": 490,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -504,7 +504,7 @@
           "visible": true,
           "point": true,
           "x": 1430,
-          "y": 635,
+          "y": 675,
           "width": 0,
           "height": 0,
           "properties": [

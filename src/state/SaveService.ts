@@ -4,6 +4,8 @@ import type { SaveData } from './GameStateModel';
 
 export const SAVE_KEY = 'onye-save-v1';
 export const SETTINGS_KEY = 'onye-settings-v1';
+/** Открытые ачивки живут отдельно от сохранения: новая игра не закрывает Альбом. */
+export const ACHIEVEMENTS_KEY = 'onye-achievements-v1';
 
 export interface Settings { musicVolume: number; sfxVolume: number; textSpeed: 'slow' | 'normal' | 'fast'; fullscreen: boolean }
 export const DEFAULT_SETTINGS: Settings = { musicVolume: 70, sfxVolume: 80, textSpeed: 'normal', fullscreen: false };
@@ -146,4 +148,14 @@ export function loadSettings(storage: Storage | undefined = defaultStorage()): S
 
 export function saveSettings(s: Settings, storage: Storage | undefined = defaultStorage()): void {
     write(storage, SETTINGS_KEY, s);
+}
+
+/** Id открытых ачивок; мусор и незнакомые значения отбрасываются. */
+export function loadAchievements(known: readonly string[], storage: Storage | undefined = defaultStorage()): string[] {
+    const v = read(storage, ACHIEVEMENTS_KEY);
+    return Array.isArray(v) ? known.filter(id => v.includes(id)) : [];
+}
+
+export function saveAchievements(ids: readonly string[], storage: Storage | undefined = defaultStorage()): void {
+    write(storage, ACHIEVEMENTS_KEY, [...ids]);
 }

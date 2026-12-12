@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { ScriptRunner, type ScriptContext } from '../../src/game/script/ScriptRunner';
 import { leadsAway, useSteps, inspectSteps, itemSteps } from '../../src/game/script/selectSteps';
 import { GameStateModel } from '../../src/state/GameStateModel';
-import { makeScreenGame } from '../../src/game/scene/game';
+import { makeScreenGame, ScriptAbortedError } from '../../src/game/scene/game';
 import { compileScreen } from '../../src/game/scene/compile';
 import { defineScreen, sceneObject, rect } from '../../src/game/scene/define';
 
@@ -176,5 +176,29 @@ describe('условные выходы и запасной ответ на пр
     const { script } = compileScreen(def);
     const st = new GameStateModel();
     expect(() => leadsAway(script.hotspots[0].onUse!, st)).toThrow(/менять/);
+  });
+});
+
+describe('ScreenGame после остановки сцены', () => {
+  test('действие-функция обрывается: флаги не ставятся, сохранение не пишется', async () => {
+    const { runner, state, log } = fake();
+    let alive = true;
+    const run = runner.run([{ run: async g => {
+      await g.say('ksyusha', 'a');
+      alive = false;   // игрок ушёл в меню посреди реплики
+      await g.say('ksyusha', 'b');
+      g.set('SQUARE_REACHED');
+      g.checkpoint();
+    } }], () => alive);
+    await expect(run).rejects.toBeInstanceOf(ScriptAbortedError);
+    expect(log).toEqual(['say:ksyusha:a']);
+    expect(state.hasFlag('SQUARE_REACHED')).toBe(false);
+  });
+
+  test('чтение состояния после остановки не падает', async () => {
+    const { runner } = fake();
+    let seen: boolean | undefined;
+    await runner.run([{ run: async g => { seen = g.has('SQUARE_REACHED'); } }], () => false).catch(() => {});
+    expect(seen).toBeUndefined();   // шаг не начался: сцена уже стоит
   });
 });
