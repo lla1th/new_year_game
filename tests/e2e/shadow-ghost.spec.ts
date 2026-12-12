@@ -9,7 +9,8 @@ test('Призрак М. выглядывает крупно на 10 секун�
     const game = await openGame(page);
     await startNewGame(game);
     await page.evaluate(async () => {
-        const { startLevel } = await import('/new_year_game/src/game/controller.ts');
+        const controller = '/new_year_game/src/game/controller.ts';   // модуль dev-сервера Vite
+        const { startLevel } = await import(/* @vite-ignore */ controller) as { startLevel(level: string, screen: string): void };
         startLevel('FOREST', 'path');
     });
     await page.waitForFunction(() => (window as unknown as { __levelScene?: { currentScreenId?: string } }).__levelScene?.currentScreenId === 'path', null, { timeout: 60_000 });
