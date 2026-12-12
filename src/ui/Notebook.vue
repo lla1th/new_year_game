@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { getGameData } from '../game/data/gameData';
-import { noteText } from '../game/notebook/noteText';
 import { SHADOW_FLAGS, shadowCount } from '../game/systems/shadowSightings';
 import { notebookView } from '../game/notebook/view';
 import type { ClueId } from '../game/data/types';
@@ -12,8 +11,7 @@ import ComicAlbum from './ComicAlbum.vue';
 import { album } from '../game/achievements/album';
 
 const t = (k: string) => getGameData()!.texts.t(k);
-const tabs = ['diary', 'goals', 'clues', 'notes', 'album'] as const;
-type Tab = typeof tabs[number];
+type Tab = 'diary' | 'clues' | 'murder' | 'album';
 const clueArt: Partial<Record<ClueId, string>> = {
     CLUE_SVETA: `${import.meta.env.BASE_URL}assets/img/items/clue_tinsel.png`,
     CLUE_STAR_HAIR: `${import.meta.env.BASE_URL}assets/img/items/clue_star_hair.png`,
@@ -27,6 +25,8 @@ const tab = ref<Tab>('diary');
 const sightings = computed(() => shadowCount(gameState));
 const book = ref<HTMLElement | null>(null);
 const view = computed(() => notebookView(gameState));
+// «Убийство?» есть только пока идёт расследование в экспрессе.
+const tabs = computed<Tab[]>(() => ['diary', 'clues', ...(view.value.murderOpen ? ['murder' as const] : []), 'album']);
 const page = ref(Math.max(0, view.value.diary.length - 1));
 const entry = computed(() => view.value.diary[page.value]);
 const flipping = ref<{ to: number; direction: -1 | 1 } | null>(null);
@@ -52,7 +52,7 @@ function turn (direction: -1 | 1) {
     }
     flipping.value = { to, direction };
 }
-// Обучение: при самом первом открытии подписываем вкладки «Цели» и «Улики», дальше — без подписей.
+// Обучение: при самом первом открытии подписываем вкладку «Улики», дальше — без подписи.
 const tutorial = ref(!gameState.hasFlag('NOTEBOOK_TUTORIAL_SEEN'));
 onMounted(() => {
     book.value?.focus();
@@ -85,11 +85,9 @@ function close () { uiState.notebookOpen = false; }
                 </nav>
             </div>
             <div v-else class="index-page">
-                <p v-if="tutorial && (tab === 'goals' || tab === 'clues')" class="tutorial" data-test="nb-tutorial">{{ t(`ui.notebook.tutorial.${tab}`) }}</p>
-                <ul v-if="tab === 'goals'" class="goals">
-                    <li v-for="g in view.goals" :key="g.key" :class="{ done: g.done }">{{ t(g.key) }}</li>
-                </ul>
-                <div v-else-if="tab === 'clues'" class="clues">
+                <p v-if="tutorial && tab === 'clues'" class="tutorial" data-test="nb-tutorial">{{ t(`ui.notebook.tutorial.${tab}`) }}</p>
+                <div v-if="tab === 'clues'" class="clues">
+                    <p v-if="sightings" class="shadow-count" data-test="shadow-count">{{ t('shadow.count') }} {{ sightings }} / {{ SHADOW_FLAGS.length }}</p>
                     <div v-for="(c, i) in view.clues" :key="i" class="clue" :data-test="`nb-clue-${i}`">
                         <template v-if="c.id">
                             <img v-if="clueArt[c.id]" class="clue-art" :src="clueArt[c.id]" alt="" />
@@ -98,19 +96,15 @@ function close () { uiState.notebookOpen = false; }
                         </template>
                         <span v-else class="unknown">{{ t('notebook.clue.unknown') }}</span>
                     </div>
-                    <template v-if="view.express.length">
-                        <h3 class="express-title">{{ t('notebook.express.title') }}</h3>
-                        <div v-for="c in view.express" :key="c" class="clue express" :data-test="`nb-express-${c}`">
-                            <b>{{ t(`clue.${c}.title`) }}</b><p>{{ t(`clue.${c}.text`) }}</p>
-                        </div>
-                    </template>
+                </div>
+                <div v-else-if="tab === 'murder'" class="clues">
+                    <h3 class="express-title">{{ t('notebook.express.title') }}</h3>
+                    <p v-if="!view.express.length" class="express-empty">{{ t('notebook.empty.murder') }}</p>
+                    <div v-for="c in view.express" :key="c" class="clue express" :data-test="`nb-express-${c}`">
+                        <b>{{ t(`clue.${c}.title`) }}</b><p>{{ t(`clue.${c}.text`) }}</p>
+                    </div>
                 </div>
                 <ComicAlbum v-else-if="tab === 'album'" />
-                <div v-else class="notes">
-                    <p v-if="sightings" data-test="shadow-count">{{ t('shadow.count') }} {{ sightings }} / {{ SHADOW_FLAGS.length }}</p>
-                    <p v-if="!view.notes.length">{{ t('notebook.empty.notes') }}</p>
-                    <p v-for="n in view.notes" :key="n" class="note">«{{ noteText(n, gameState, t) }}» — М.</p>
-                </div>
             </div>
         </section>
     </div>
@@ -143,16 +137,11 @@ function close () { uiState.notebookOpen = false; }
 .book button:focus-visible { outline: 3px solid #a35369; outline-offset: -5px; }
 .index-page { padding: var(--ui-space-48); overflow: auto; }
 .tutorial { font: 500 34px/1.2 var(--ui-font); color: var(--ui-wine-ink); margin: 0 0 var(--ui-space-32); }
-.goals { font-size: 36px; line-height: 1.45; margin: 0; padding-inline-start: var(--ui-space-32); }
-.goals li + li { margin-top: var(--ui-space-12); }
-.goals .done { text-decoration: line-through; opacity: .6; }
 .clues { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ui-space-20); }
 .clue { min-height: 220px; padding: var(--ui-space-20); background: #fff5dc; border: 3px dashed #b08d57; border-radius: 10px; font-size: 28px; line-height: 1.28; overflow-wrap: anywhere; }
 .clue-art { float: right; width: 76px; height: 76px; object-fit: contain; margin: -4px 0 2px 6px; }
 .clue p { margin: var(--ui-space-12) 0 0; }
-.express-title { grid-column: 1 / -1; margin: 12px 0 0; font-size: 36px; }
+.express-title { grid-column: 1 / -1; margin: 0; font-size: 36px; }
+.shadow-count, .express-empty { grid-column: 1 / -1; margin: 0; font-size: 32px; }
 .unknown { display: flex; height: 100%; align-items: center; justify-content: center; font-size: 96px; opacity: .4; }
-.notes { display: grid; gap: var(--ui-space-32); font-size: 36px; line-height: 1.35; }
-.notes p { margin: 0; }
-.note { font-variation-settings: 'INFM' 45; white-space: pre-wrap; }
 </style>

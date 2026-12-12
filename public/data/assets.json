@@ -25,19 +25,75 @@
    ]
   },
   {
-   "key": "mus_town",
-   "path": "audio/music/mus_town",
+   "key": "mus_home",
+   "path": "audio/music/mus_home",
    "kind": "audio",
    "levels": [
-    "common"
+    "HOME"
    ]
   },
   {
-   "key": "mus_mystery",
-   "path": "audio/music/mus_mystery",
+   "key": "mus_chapel",
+   "path": "audio/music/mus_chapel",
    "kind": "audio",
    "levels": [
-    "common"
+    "CHAPEL"
+   ]
+  },
+  {
+   "key": "mus_square",
+   "path": "audio/music/mus_square",
+   "kind": "audio",
+   "levels": [
+    "SQUARE"
+   ]
+  },
+  {
+   "key": "mus_fair",
+   "path": "audio/music/mus_fair",
+   "kind": "audio",
+   "levels": [
+    "FAIR"
+   ]
+  },
+  {
+   "key": "mus_factory",
+   "path": "audio/music/mus_factory",
+   "kind": "audio",
+   "levels": [
+    "FACTORY"
+   ]
+  },
+  {
+   "key": "mus_station",
+   "path": "audio/music/mus_station",
+   "kind": "audio",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "mus_express",
+   "path": "audio/music/mus_express",
+   "kind": "audio",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "mus_forest",
+   "path": "audio/music/mus_forest",
+   "kind": "audio",
+   "levels": [
+    "FOREST"
+   ]
+  },
+  {
+   "key": "mus_cave",
+   "path": "audio/music/mus_cave",
+   "kind": "audio",
+   "levels": [
+    "CAVE"
    ]
   },
   {
@@ -45,7 +101,8 @@
    "path": "audio/music/mus_finale",
    "kind": "audio",
    "levels": [
-    "common"
+    "SQUARE",
+    "HOME"
    ]
   },
   {

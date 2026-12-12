@@ -361,7 +361,7 @@ def ride_alley(img, tl):
     s = cam.s * SLEIGH_H * 1.12 / 899
     blit(img, 'r07_sleigh_ride', x, y + math.sin(tl * 30) * 3, s, anchor=(0.5, 908 / 977), rot=3 * k)
     snow_spray(img, x + 380 * s, y - 20 * s, tl, 0.3, s=cam.s * 0.4, amount=seg(tl, 0.3, 0.6))
-    speed_lines(img, tl, seg(tl, 0.6, 1.0), 0, img.height, n=14)
+    speed_lines(img, tl, seg(tl, 0.6, 1.0) * (1 - seg(tl, 2.0, 2.6)), 0, img.height, n=14)  # гаснут, когда сани скрылись
     # Кондитер бежит следом и машет
     kk = ease_out(seg(tl, 0.9, 2.6))
     ku = lerp(1500, 1180, kk)
@@ -385,7 +385,7 @@ def ride_fair(img, tl):
     s = img.height * 0.62 / 899
     blit(img, 'r07_sleigh_ride', x, img.height + 30 + math.sin(tl * 30) * 3, s, anchor=(0.5, 908 / 977))
     snow_spray(img, x + 360 * s, img.height - 20, tl, 0.3, s=0.5, amount=1.0)
-    speed_lines(img, tl, 0.7, img.height * 0.55, img.height, n=10, seed=4)
+    speed_lines(img, tl, 0.7 * (1 - seg(tl, 2.7, 3.2)), img.height * 0.55, img.height, n=10, seed=4)
     for i in range(3):
         sc, al = pop(tl, 0.9 + i * 0.35, 1.0)
         put_img(img, sfx_word('динь!', 40, fill=(255, 236, 160)), x + (i - 1) * 90, img.height * 0.3 - i * 20, sc,

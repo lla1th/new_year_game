@@ -39,7 +39,7 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  */
 const hugFloor = { x: 960, y: 875 };
 const spec: MapSpec = {
-  levelId: 'CAVE', background: 'bg_cave', pixelArt: false, footsteps: 'floor', music: 'mus_mystery',
+  levelId: 'CAVE', background: 'bg_cave', pixelArt: false, footsteps: 'floor', music: 'mus_cave',
   depthScale: { stops: [[740, 0.7], [930, 0.96], [1060, 1.02]] },
   walkable: [[
     { x: 100, y: 740 }, { x: 280, y: 750 }, { x: 415, y: 838 }, { x: 1730, y: 838 },

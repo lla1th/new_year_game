@@ -35,7 +35,7 @@ import { rect, type MapSpec } from '../mapSpec.ts';
 
 /** Экспресс: спальное купе Брюзгина. Проход вдоль кровати и порог слева. */
 const spec: MapSpec = {
-  levelId: 'STATION', background: 'close_compartment', pixelArt: false, footsteps: 'floor', music: 'mus_mystery',
+  levelId: 'STATION', background: 'close_compartment', pixelArt: false, footsteps: 'floor', music: 'mus_express',
   depthScale: { stops: [[850, 0.96], [930, 1.14], [1050, 1.27]] },
   walkable: [rect(70, 870, 1770, 180), rect(60, 827, 125, 70)],
   hotspots: [

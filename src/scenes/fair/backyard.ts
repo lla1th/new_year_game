@@ -3,7 +3,7 @@ import { lightsOn } from './steps';
 
 export default defineScreen({
   id: 'backyard', district: 'FAIR',
-  background: 'bg_fair_backyard', width: 3240, footsteps: 'snow', music: 'mus_town',
+  background: 'bg_fair_backyard', width: 3240, footsteps: 'snow', music: 'mus_fair',
   depthScale: { stops: [[700, 0.62], [825, 0.81], [920, 0.94], [1050, 1.04]] },
   // Дорожка идёт перед кабелем и огибает крайний столбик у прохода на ярмарку.
   walkable: [

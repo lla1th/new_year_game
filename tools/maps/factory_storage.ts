@@ -30,7 +30,7 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  * основания мешков (1468, 756), (1634, 762), (1811, 765); проход Ксюши Y≈915; выход в цех — слева за бочкой.
  */
 const spec: MapSpec = {
-  levelId: 'FACTORY', background: 'bg_factory_storage', pixelArt: false, footsteps: 'floor', music: 'mus_town',
+  levelId: 'FACTORY', background: 'bg_factory_storage', pixelArt: false, footsteps: 'floor', music: 'mus_factory',
   depthScale: { stops: [[760, 0.8], [930, 0.96], [1060, 1.02]] },
   walkable: [rect(150, 800, 1730, 260), rect(175, 750, 105, 78), rect(440, 766, 290, 65), rect(870, 770, 340, 60)],
   blockers: [rect(0, 760, 172, 125), rect(1370, 750, 520, 66)],

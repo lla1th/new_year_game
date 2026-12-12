@@ -47,7 +47,7 @@ const downArrow = (h: number) => ({ mode: { arrow: [0, -h / 2] as [number, numbe
 
 export default defineScreen({
   id: 'path', district: 'FOREST',
-  background: 'bg_forest', footsteps: 'snow', music: 'mus_mystery',
+  background: 'bg_forest', footsteps: 'snow', music: 'mus_forest',
   depthScale: { stops: [[650, 0.48], [900, 0.86], [1060, 1.02]] },
   walkable: [
     [[100, 880], [1810, 880], [1810, 932], [1580, 1060], [100, 1060]],

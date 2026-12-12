@@ -51,7 +51,7 @@ const sleighAnchor = (x: number, y: number) => ({
 const sleighDisembark = { x: 1385, y: 802 };
 
 const spec: MapSpec = {
-  levelId: 'SQUARE', background: 'bg_square_sleigh', pixelArt: false, footsteps: 'snow', music: 'mus_town',
+  levelId: 'SQUARE', background: 'bg_square_sleigh', pixelArt: false, footsteps: 'snow', music: 'mus_square',
   depthScale: { stops: [[560, 0.4], [760, 0.7], [917, 0.96], [1060, 1.04]] },
   walkable: [[
     { x: 100, y: 1060 }, { x: 100, y: 900 }, { x: 650, y: 780 }, { x: 1000, y: 600 }, { x: 1300, y: 560 },

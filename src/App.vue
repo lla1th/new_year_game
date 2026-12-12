@@ -13,6 +13,7 @@ import { loadGame } from './state/SaveService';
 import { startScreen } from './game/levels';
 import { applySpitzName } from './game/data/names';
 import { PUZZLES_WITH_ITEMS } from './game/data/puzzles';
+import { needsLoupe } from './game/script/selectSteps';
 import PhaserGame from './PhaserGame.vue';
 import Credits from './ui/Credits.vue';
 import DebugPanel from './ui/DebugPanel.vue';
@@ -80,7 +81,9 @@ const stageStyle = computed(() => ({
 
 function inspectItem (id: ItemId) {
     const def = getGameData()?.items[id];
-    if (def) dialogBox.value?.sayLocal('ksyusha', gameState.hasFlag('TOWER_LOUPE_GOT') ? def.inspectKey : 'common.needLoupe');
+    if (!def) return;
+    const canSee = !needsLoupe(gameState.levelId, gameState.screenId) || gameState.hasFlag('TOWER_LOUPE_GOT');
+    dialogBox.value?.sayLocal('ksyusha', canSee ? def.inspectKey : 'common.needLoupe');
 }
 
 function play (level: LevelId, screen?: string | null) {

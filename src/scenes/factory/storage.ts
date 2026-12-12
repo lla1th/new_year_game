@@ -2,7 +2,7 @@ import { defineScreen, sceneObject } from '../../game/scene/define';
 
 export default defineScreen({
   id: 'storage', district: 'FACTORY',
-  background: 'bg_factory_storage', footsteps: 'floor', music: 'mus_town',
+  background: 'bg_factory_storage', footsteps: 'floor', music: 'mus_factory',
   depthScale: { stops: [[760,0.8],[930,0.96],[1060,1.02]] },
   walkable: [[[150, 800], [1880, 800], [1880, 1060], [150, 1060]], [[175, 750], [280, 750], [280, 828], [175, 828]], [[440, 766], [730, 766], [730, 831], [440, 831]], [[870, 770], [1210, 770], [1210, 830], [870, 830]]],
   blockers: [[[0, 760], [172, 760], [172, 885], [0, 885]], [[1370, 750], [1890, 750], [1890, 816], [1370, 816]]],

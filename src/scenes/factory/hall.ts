@@ -12,6 +12,25 @@ function giveStorageKey(g: ScreenGame) {
   if (!g.has('FACTORY_STORAGE_OPEN')) g.giveOnce('ITEM_STORAGE_KEY');
 }
 
+/** Старые сохранения: цех уже начат — вступление и прятки не повторяем. */
+function migrateOldSave(g: ScreenGame) {
+  const started = (['FACTORY_ORDERS_DONE', 'FACTORY_MARM_COCOA', 'FACTORY_STORAGE_OPEN', 'FACTORY_SACKS_DONE',
+    'FACTORY_PRYANYA_HEARD', 'FACTORY_RECONCILED', 'FACTORY_DONE'] as const).some(f => g.has(f));
+  if (started && !g.has('FACTORY_INTRO')) g.set('FACTORY_INTRO');
+  if ((g.has('FACTORY_PRYANYA_HEARD') || g.has('FACTORY_RECONCILED')) && !g.has('FACTORY_PRYANYA_FOUND')) g.set('FACTORY_PRYANYA_FOUND');
+}
+
+/** Прятки на конвейере: Пряня притворяется пряником. Найден — знакомится с Ксюшей, но о подарке пока молчит. */
+async function findPryanya(g: ScreenGame) {
+  await g.say('ksyusha', 'factory.conveyor.suspect');
+  if (!await g.openPuzzle('P-HIDE')) return;
+  g.set('FACTORY_PRYANYA_FOUND');
+  await g.dialog('factory_pryanya_meet');
+  if (g.spitzName() === 1) await g.say('pryanya', 'factory.pryanya.namesake');
+  await g.say('ksyusha', 'factory.pryanya.met');
+  g.checkpoint();
+}
+
 async function suggestGift(g: ScreenGame, reply: string) {
   if (!g.has('FACTORY_ORDERS_DONE')) return g.say('konditer', 'factory.konditer.busy');
   if (!g.has('FACTORY_PRYANYA_HEARD')) return g.say('konditer', 'factory.orders.find_pryanya');
@@ -20,9 +39,17 @@ async function suggestGift(g: ScreenGame, reply: string) {
 
 export default defineScreen({
   id: 'hall', district: 'FACTORY',
-  background: 'bg_factory_hall', width: 2880, footsteps: 'floor', music: 'mus_town',
+  background: 'bg_factory_hall', width: 2880, footsteps: 'floor', music: 'mus_factory',
   depthScale: { stops: [[735,0.76],[950,0.96],[1060,1.02]] },
   walkable: [[[100, 800], [2780, 800], [2780, 1060], [100, 1060]], [[100, 725], [240, 725], [240, 835], [100, 835]], [[2610, 725], [2780, 725], [2780, 835], [2610, 835]]],
+  async onEnter(g) {
+    migrateOldSave(g);
+    if (g.has('FACTORY_INTRO')) return;
+    // Ксюша сразу узнаёт, почему цех встал и почему Кондитер мечется: три беды разом.
+    await g.dialog('factory_arrival');
+    g.set('FACTORY_INTRO');
+    g.checkpoint();
+  },
   points: { spawn: [1440, 960], spitz_spawn: [1360, 990], konditer_oven: [742, 870], konditer_desk: [997, 853] },
   arrivals: {
     storage: { ksyusha: [265, 822], spitz: [353, 881] },
@@ -63,7 +90,7 @@ export default defineScreen({
           g.checkpoint();
           return g.say('marmeladych', 'factory.marm_cocoa.3');
         }
-        await g.say('marmeladych', 'factory.marmeladych_chew.after');
+        await g.say('marmeladych', g.has('FACTORY_PRYANYA_FOUND') ? 'factory.marmeladych_chew.after' : 'factory.marmeladych_chew.pryanya');
       },
     }),
     konditer: sceneObject({
@@ -84,7 +111,8 @@ export default defineScreen({
           g.checkpoint();
           await g.say('konditer', 'factory.orders.thanks');
         }
-        if (!g.has('FACTORY_PRYANYA_HEARD')) await g.say('konditer', 'factory.orders.find_pryanya');
+        if (!g.has('FACTORY_PRYANYA_FOUND')) await g.say('konditer', 'factory.orders.find_pryanya_lost');
+        else if (!g.has('FACTORY_PRYANYA_HEARD')) await g.say('konditer', 'factory.orders.find_pryanya');
         else await g.dialog('factory_konditer_notice');
       },
       onItem: {
@@ -124,16 +152,18 @@ export default defineScreen({
       at: [2263, 760],
       flip: true,
       sprite: { texture: 'pryanya_body_strike', anim: 'pryanya_strike', canTurn: true, ambient: 'ambient.pryanya_strike' },
-      states: [{ when: 'FACTORY_RECONCILED', visible: false }],
+      // До пряток Пряня сидит на конвейере, притворяясь пряником (P-HIDE).
+      states: [{ when: { not: 'FACTORY_PRYANYA_FOUND' }, visible: false }, { when: 'FACTORY_RECONCILED', visible: false }],
       click: { size: [190, 290], offset: [-7, 13] },
       approach: { at: [-212, 104], face: 'ur' },
       cursor: 'talk',
+      enabledIf: 'FACTORY_PRYANYA_FOUND',
       hiddenIf: 'FACTORY_RECONCILED',
-      // Пряня: забастовка → после мира счастлив. Руль напрямую не берёт — ему важно, чтобы заметил Кондитер.
+      // Пряня: знакомство → откровенность только после того, как Ксюша помогла цеху и Кондитер о нём спросил.
       async onUse(g) {
         if (g.has('FACTORY_PRYANYA_HEARD')) return g.say('pryanya', 'factory.pryanya.again');
+        if (!g.has('FACTORY_ORDERS_DONE')) return g.say('pryanya', 'factory.pryanya.wait');
         await g.dialog('factory_pryanya_strike');
-        if (g.spitzName() === 1) await g.say('pryanya', 'factory.pryanya.namesake');
         await g.say('ksyusha', 'factory.pryanya.gift_search');
         g.set('FACTORY_PRYANYA_HEARD');
         g.checkpoint();
@@ -190,6 +220,10 @@ export default defineScreen({
       click: { size: [835, 163], offset: [-207, 0] },
       approach: { at: [-91, 74], face: 'ur' },
       cursor: 'eye',
+      async onUse(g) {
+        if (g.has('FACTORY_INTRO') && !g.has('FACTORY_PRYANYA_FOUND')) return findPryanya(g);
+        await g.say('ksyusha', 'factory.conveyor.inspect');
+      },
       highlight: { mode: { contour: [[1266,600],[2070,592],[2118,624],[2118,672],[2082,688],[2082,724],[2034,724],[2022,696],[1356,700],[1350,728],[1302,720],[1296,692],[1260,676],[1242,636]] } },
     }),
     to_storage: sceneObject({

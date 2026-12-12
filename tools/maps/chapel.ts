@@ -39,7 +39,7 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  * крюком (816, 626); Улитка — низ подушки (1130, 875), масштаб 86%; дверь слева (143, 805), лестница справа (1783, 804).
  */
 const spec: MapSpec = {
-  levelId: 'CHAPEL', background: 'bg_chapel', pixelArt: false, footsteps: 'floor', music: 'mus_town',
+  levelId: 'CHAPEL', background: 'bg_chapel', pixelArt: false, footsteps: 'floor', music: 'mus_chapel',
   depthScale: { stops: [[805, 0.81], [950, 0.96], [1060, 1.02]] },
   walkable: [rect(40, 825, 1840, 235), rect(78, 802, 155, 40), rect(1725, 801, 135, 47)],
   blockers: [rect(355, 797, 415, 45), rect(1030, 834, 200, 49)],
