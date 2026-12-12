@@ -40,3 +40,6 @@ registerScreen('P-SIGNALS', () => new SignalScreen());
 import { EchoScreen } from './EchoScreen';
 registerScreen('P-LATCH', () => new EchoScreen(0));
 for (const n of [1, 2, 3] as const) registerScreen(`P-ECHO-${n}`, () => new EchoScreen(n));
+
+import { FifteenScreen } from './FifteenScreen';
+registerScreen('P-LOCK15', () => new FifteenScreen());

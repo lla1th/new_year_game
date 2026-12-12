@@ -73,7 +73,7 @@ export type FlagId = typeof FLAG_IDS[number];
 
 /** Приближённые экраны (головоломки и крупные планы). Регистрируются планами 2–4. */
 export type PuzzleId = 'P-LATCH' | `P-ECHO-${1 | 2 | 3}` | 'P-FROST' | 'P-SIGNALS'
-  | 'fridge' | 'P-GEN' | 'X1-GALLERY' | 'P-SACKS' | 'P-HIDE' | 'P-BAKE' | 'P-VERDICT' | 'P-CAGE' | 'P-DEDUCE' | 'P-COURIER' | 'P-GEARS'
+  | 'fridge' | 'P-GEN' | 'X1-GALLERY' | 'P-SACKS' | 'P-HIDE' | 'P-BAKE' | 'P-VERDICT' | 'P-CAGE' | 'P-LOCK15' | 'P-DEDUCE' | 'P-COURIER' | 'P-GEARS'
   | 'P-ASK-SAMOVAROVA' | 'P-ASK-FIFA' | 'P-ASK-PEACOCK' | 'P-ASK-PLOMBIR' | 'P-ASK-LEDENCHIK';
 
 export type SpeakerId = 'ksyusha' | 'spitz' | 'snail' | 'vasilisa' | 'nika' | 'lekha' | 'sveta' | 'snowman' | 'owl'

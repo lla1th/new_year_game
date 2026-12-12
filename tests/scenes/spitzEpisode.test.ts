@@ -61,15 +61,17 @@ function makeEpisode () {
         say: vi.fn(async () => {}),
         dialog: vi.fn(async (_key: string) => {}),
         checkpoint: vi.fn(() => gameState.toSaveData()),
+        walkSpitzTo: vi.fn(async () => {}),
+        openPuzzle: vi.fn(async (_id: string) => false),
     };
     const level = scene as unknown as LevelScene;
     SpitzEpisode.stageIntro(level);
     return { episode: new SpitzEpisode(level), scene, frames, moves, sprites };
 }
 
-test('вступление начинается с клетки уже на полу: падение показал ролик', async () => {
+test('вступление начинается с клетки уже на полу, после него шпиц прогоняет близнецов', async () => {
     gameState.setFlag('CHAPEL_CAGED');
-    const { episode, scene, frames, sprites } = makeEpisode();
+    const { episode, scene, sprites, moves } = makeEpisode();
     const settled = tower.spec.points.cage_settled;
     expect(sprites.get('cage_front')).toMatchObject({ y: settled.y });
     expect(sprites.get('cage_back')).toMatchObject({ y: settled.y });
@@ -77,11 +79,16 @@ test('вступление начинается с клетки уже на по
     expect(sprites.get('cage_reaction')!.visible).toBe(false);
     const completion = episode.run();
     try {
-        await vi.waitFor(() => expect(scene.checkpoint).toHaveBeenCalledOnce());
-        expect(frames).toEqual([]);
-        expect(scene.playSfx).not.toHaveBeenCalled();
+        await vi.waitFor(() => expect(episode['state'].twinsGone).toBe(true));
+        expect(scene.checkpoint).toHaveBeenCalledOnce();
         expect(scene.dialog.mock.calls).toEqual([['chapel_cage_trap']]);
+        expect(scene.playSfx).toHaveBeenCalledWith('sfx_spitz_bark');
+        expect(scene.say).toHaveBeenCalledWith('tak', 'chapel.cage.tictac_flee');
+        expect(moves.map(move => move.name)).toEqual(['stopper', 'tak_cage', 'tak_cage', 'tik_cage', 'tik_cage']);
+        expect(moves[3]).toMatchObject({ takVisible: false, ...tower.spec.points.cage_twins_run });
+        expect(sprites.get('tik_cage')!.visible).toBe(false);
         expect(gameState.hasFlag('CHAPEL_CAGE_INTRO_SEEN')).toBe(true);
+        expect(episode.isInputBusy).toBe(false);
     } finally {
         episode.abort();
         await completion;
@@ -91,31 +98,29 @@ test('вступление начинается с клетки уже на по
     const reloaded = makeEpisode();
     const resumed = reloaded.episode.run();
     try {
-        expect(reloaded.episode.isInputBusy).toBe(false);
-        expect(reloaded.frames).toEqual([]);
+        await vi.waitFor(() => expect(reloaded.episode['state']).toEqual({ ...CAGE_START, twinsGone: true }));
         expect(reloaded.scene.dialog).not.toHaveBeenCalled();
         expect(reloaded.scene.showSpitz).toHaveBeenCalledWith(tower.spec.points.spitz_spawn);
-        expect(reloaded.episode['state']).toEqual(CAGE_START);
     } finally {
         reloaded.episode.abort();
         await resumed;
     }
 });
 
-test('после лая стопор остаётся в петле, а Так уходит раньше Тика', async () => {
+test('у шпица одна цель — замок внизу дверцы: он открывает пятнашки', async () => {
     gameState.setFlag('CHAPEL_CAGED');
     gameState.setFlag('CHAPEL_CAGE_INTRO_SEEN');
-    const { episode, moves, sprites } = makeEpisode();
+    const { episode, scene } = makeEpisode();
     const completion = episode.run();
     try {
-        episode['state'] = { ...CAGE_START, sniffed: true, boxMoved: true, onTop: true };
-        await episode.onClick({ x: 650, y: 596 });
-        expect(moves.map(move => move.name)).toEqual(['stopper', 'tak_cage', 'tak_cage', 'tik_cage', 'tik_cage']);
-        expect(moves[1]).toMatchObject({ tikVisible: true, ...tower.spec.points.cage_twins_run });
-        expect(moves[3]).toMatchObject({ takVisible: false, ...tower.spec.points.cage_twins_run });
-        expect(sprites.get('stopper')).toMatchObject({ visible: true, ...tower.spec.points.cage_stopper_released });
-        expect(episode.supportsHotspot('stopper')).toBe(true);
-        expect(episode.supportsHotspot('twins')).toBe(false);
+        await vi.waitFor(() => expect(episode.isInputBusy).toBe(false));
+        expect(episode.supportsHotspot('cage_latch')).toBe(true);
+        for (const id of ['twins', 'box_step', 'box_climb', 'stopper']) expect(episode.supportsHotspot(id)).toBe(false);
+        const latch = tower.spec.hotspots.find(h => h.id === 'cage_latch')!;
+        await episode.onClick({ x: 620, y: 800 });   // внутри rect(490, 643, 267, 290)
+        expect(scene.walkSpitzTo).toHaveBeenCalledWith(latch.approach);
+        expect(scene.openPuzzle).toHaveBeenCalledWith('P-LOCK15');
+        expect(episode['state'].free).toBe(false);   // замок закрыли несобранным — Ксюша ещё в клетке
     } finally {
         episode.abort();
         await completion;

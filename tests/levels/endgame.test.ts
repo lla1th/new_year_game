@@ -199,7 +199,7 @@ test('тексты всех реплик эпизода за шпица есть
   const { CAGE_TEXT_KEYS } = await import('../../src/puzzles/logic/cage');
   for (const k of CAGE_TEXT_KEYS) expect(ru[k], k).toBeDefined();
   for (const n of [1, 2, 3]) expect(ru[`hint.CAGE_DONE.${n}`], `hint ${n}`).toBeDefined();
-  expect(ru['hint.CAGE_DONE.3']).toMatch(/гавкни|Гав/i);
+  expect(ru['hint.CAGE_DONE.3']).toMatch(/пятнашки|1–15/i);
 });
 
 test('праздник дома завершает игру и при повторном входе открывает титры', async () => {
