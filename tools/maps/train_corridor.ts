@@ -30,7 +30,7 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  * мокрые следы от (950, 983) до (914, 763); выход на перрон (105, 760), в ресторан (1760, 758); Ксюша идёт по Y≈930.
  */
 const spec: MapSpec = {
-  levelId: 'STATION', background: 'bg_train_corridor', pixelArt: false, footsteps: 'floor', music: 'mus_mystery',
+  levelId: 'STATION', background: 'bg_train_corridor', pixelArt: false, footsteps: 'floor', music: 'mus_express',
   depthScale: { stops: [[765, 0.77], [935, 0.96], [1060, 1.03]] },
   // Нижняя кромка деревянной стены под дверьми и свободные торцевые проёмы.
   walkable: [[

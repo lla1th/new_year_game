@@ -39,7 +39,7 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  * Как менять: прямоугольники `hotspots` — область клика, `approach` — куда подойдёт Ксюша, `facing` — куда смотрит.
  */
 const spec: MapSpec = {
-  levelId: 'HOME', background: 'bg_apartment', pixelArt: false, footsteps: 'floor', music: 'mus_town',
+  levelId: 'HOME', background: 'bg_apartment', pixelArt: false, footsteps: 'floor', music: 'mus_home',
   depthScale: { stops: [[880, 0.89], [992, 1], [1060, 1.04]] },
   walkable: [rect(40, 900, 1840, 160), rect(1630, 875, 250, 45)],
   // Подлокотник и ножки дивана у края ковра; просвет для шпица справа свободен.

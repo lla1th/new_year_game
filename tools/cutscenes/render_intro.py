@@ -792,8 +792,9 @@ def s08_clock(f, t):
     blit(f, second_hand(), *cam.pt(778, 521), cam.s * 330 / 395, rot=ang, anchor=(0.5, 0.76))
     for i, tk in enumerate(ticks):
         s, a = pop(t, tk, 0.8)
-        put_img(f, sfx_word('ТИК', 110 - i * 10), W * (0.2 + 0.28 * i), H * (0.18 + 0.08 * (i % 2)), s,
-                rot=(-10, 8, -6)[i], alpha=a)
+        # по краям, мимо циферблата: в середине слово закрывало стрелки
+        tx, ty = ((0.14, 0.2), (0.86, 0.32), (0.14, 0.62))[i]
+        put_img(f, sfx_word('ТИК', 110 - i * 10), W * tx, H * ty, s, rot=(-10, 8, -6)[i], alpha=a)
     s, a = pop(t, 3.0, 0.9)
     put_img(f, sfx_word('…тик', 70, fill=(210, 220, 240)), W * 0.8, H * 0.78, s, rot=5, alpha=a * 0.9)
     fr = ease_io(seg(t, 3.25, 4.0))

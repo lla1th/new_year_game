@@ -6,7 +6,7 @@ import { defineScreen, sceneObject } from '../../game/scene/define';
  */
 export default defineScreen({
   id: 'apartment', district: 'HOME',
-  background: 'bg_apartment', footsteps: 'floor', music: 'mus_town',
+  background: 'bg_apartment', footsteps: 'floor', music: 'mus_home',
   depthScale: { stops: [[880, 0.89], [992, 1], [1060, 1.04]] },
   walkable: [[[40, 900], [1880, 900], [1880, 1060], [40, 1060]], [[1630, 875], [1880, 875], [1880, 920], [1630, 920]]],
   // Подлокотник и ножки дивана у края ковра; просвет для шпица справа свободен.

@@ -24,7 +24,7 @@ const suspect = (id: SuspectId) => async (g: ScreenGame) => {
 
 export default defineScreen({
   id: 'dining', district: 'STATION',
-  background: 'bg_train_dining', width: 2880, footsteps: 'floor', music: 'mus_mystery',
+  background: 'bg_train_dining', width: 2880, footsteps: 'floor', music: 'mus_express',
   depthScale: { stops: [[750,0.76],[940,0.96],[1060,1.02]] },
   walkable: [[[120, 860], [2760, 860], [2760, 1060], [120, 1060]], [[120, 740], [320, 740], [320, 890], [120, 890]], [[2220, 745], [2430, 745], [2430, 890], [2220, 890]]],
   blockers: [[[2640, 952], [2880, 905], [2880, 1080], [2530, 1080]]],

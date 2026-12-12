@@ -44,7 +44,7 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  * Сова на снегу левого столба (936, 456), 90%; Ксюша и шпиц перед воротами Y≈960, 96%; дорога назад — слева.
  */
 const spec: MapSpec = {
-  levelId: 'SQUARE', background: 'bg_square_gate', pixelArt: false, footsteps: 'snow', music: 'mus_town',
+  levelId: 'SQUARE', background: 'bg_square_gate', pixelArt: false, footsteps: 'snow', music: 'mus_square',
   depthScale: { stops: [[780, 0.7], [960, 0.96], [1060, 1.02]] },
   walkable: [rect(40, 880, 1840, 180), rect(1110, 840, 420, 72),
     [{ x: 420, y: 765 }, { x: 585, y: 765 }, { x: 700, y: 895 }, { x: 400, y: 895 }],
