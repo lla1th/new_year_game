@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { VOICES, blipFreq, shouldBlip } from '../../src/game/audio/talkBlips';
+import { INSTRUMENTS, VOICES, blipFreq, shouldBlip } from '../../src/game/audio/talkBlips';
 
 describe('голоса персонажей', () => {
     it('у каждого говорящего свой голос, двух одинаковых нет', () => {
-        const sig = Object.values(VOICES).map(v => `${v.wave}|${v.freq}|${v.every}|${v.slide ?? 1}`);
+        const sig = Object.values(VOICES).map(v => `${v.instrument}|${v.freq}`);
         expect(new Set(sig).size).toBe(sig.length);
+    });
+
+    it('голоса звучат инструментами игры', () => {
+        for (const v of Object.values(VOICES)) expect(INSTRUMENTS[v.instrument]).toBeDefined();
     });
 
     it('на пробелах и знаках препинания не пищит', () => {
