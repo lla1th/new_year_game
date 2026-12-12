@@ -15,6 +15,8 @@ export default defineScreen({
   points: {
     spawn: [760, 992], spitz_spawn: [405, 942],
     sofa_spitz_hidden: [410, 885], sofa_spitz_edge: [422, 898], sofa_spitz_rug: [405, 941],
+    // Где шпиц стоит перед Ксюшей (она у дивана в [610, 968]) во время знакомства.
+    spitz_intro: [455, 1000],
   },
   async onEnter(g) {
     if (!g.has('HOME_SPITZ_FREED')) await g.cutscene('prologue_clock');
