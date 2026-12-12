@@ -96,7 +96,8 @@ export default defineScreen({
     konditer: sceneObject({
       at: [742, 870],
       sprite: { texture: 'konditer_body', anim: 'konditer_papers', ambient: 'ambient.konditer_papers', route: ['konditer_oven', 'konditer_desk'] },
-      states: [{ when: 'FACTORY_RECONCILED', visible: false }],
+      // Во вступлении (`factory_arrival`) вместо него мечется `konditer_panic`.
+      states: [{ when: 'FACTORY_RECONCILED', visible: false }, { when: { not: 'FACTORY_INTRO' }, visible: false }],
       click: { size: [210, 320], offset: [63, 10] },
       approach: { at: [160, 70], face: 'ul' },
       cursor: 'talk',
@@ -130,6 +131,23 @@ export default defineScreen({
           g.checkpoint();
         },
       },
+    }),
+    // Паника на время вступительного разговора: «Соль! Опять соль!» — бумаги летят из рук.
+    konditer_panic: sceneObject({
+      at: [742, 870],
+      sprite: { texture: 'konditer_body', anim: 'konditer_panic', speaker: 'konditer' },
+      states: [{ when: 'FACTORY_INTRO', visible: false }],
+    }),
+    // Пряники на ленте: среди них прячется Пряня (P-HIDE). Левее бака, чтобы не закрыть гнездо вентиля.
+    cookie_rows: sceneObject({ at: [1500, 604], depthY: 700, scale: 0.5, sprite: { texture: 'prop_factory_cookie_rows' } }),
+    // Вентиль в гнезде бака и струя глазури на ленту — видно, что бак ожил.
+    glaze_flow: sceneObject({
+      at: [1807, 604], depthY: 701, scale: 0.35, sprite: { texture: 'prop_factory_glaze_flow' },
+      states: [{ when: { not: 'FACTORY_VALVE_ON' }, visible: false }],
+    }),
+    valve_on: sceneObject({
+      at: [1807, 566], depthY: 702, scale: 0.55, sprite: { texture: 'prop_factory_valve_on' },
+      states: [{ when: { not: 'FACTORY_VALVE_ON' }, visible: false }],
     }),
     // После примирения стоит справа от Пряни и смотрит на неё: мир виден в одном кадре.
     konditer_calm: sceneObject({
