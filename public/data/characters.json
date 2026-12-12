@@ -70,10 +70,20 @@
    "happy": "img/portraits/nika_happy.webp"
   },
   "pryanya": {
-   "happy": "img/portraits/pryanya_happy.webp"
+   "happy": "img/portraits/pryanya_happy.webp",
+   "embarrassed": "img/portraits/pryanya_embarrassed.webp",
+   "sad": "img/portraits/pryanya_sad.webp",
+   "angry": "img/portraits/pryanya_angry.webp",
+   "surprised": "img/portraits/pryanya_surprised.webp"
   },
   "bryuzgin": {
    "sad": "img/portraits/bryuzgin_sad.webp"
+  },
+  "konditer": {
+   "scared": "img/portraits/konditer_scared.webp",
+   "surprised": "img/portraits/konditer_surprised.webp",
+   "sad": "img/portraits/konditer_sad.webp",
+   "happy": "img/portraits/konditer_happy.webp"
   }
  }
 }

@@ -142,6 +142,9 @@ Front view, full body, symmetric. Nothing in his hands. No shadow, no text.`
 
 ## 4. Для автора: куда положить и как включить
 
+> **12.12.2026: всё из §1–§3 пришло и подключено** (манифест, `src/scenes/factory/hall.ts`: `cookie_rows`, `valve_on`,
+> `glaze_flow`, `konditer_panic`; эмоции — `characters.json → moods`).
+
 | Файл | Куда | Запись в `public/data/assets.json` |
 |---|---|---|
 | `close_hide.png` | `public/assets/img/backgrounds/` | `{ "key": "close_hide", "path": "img/backgrounds/close_hide.png", "kind": "image", "levels": ["FACTORY"] }` |

@@ -3120,6 +3120,14 @@
     }
    }
   },
+  {"key": "close_hide", "path": "img/backgrounds/close_hide.webp", "kind": "image", "levels": ["FACTORY"]},
+  {"key": "hide_cookie", "path": "img/props/hide_cookie.webp", "kind": "image", "levels": ["FACTORY"]},
+  {"key": "hide_pryanya_blink", "path": "img/props/hide_pryanya_blink.webp", "kind": "image", "levels": ["FACTORY"]},
+  {"key": "hide_pryanya_peek", "path": "img/props/hide_pryanya_peek.webp", "kind": "image", "levels": ["FACTORY"]},
+  {"key": "prop_factory_cookie_rows", "path": "img/props/prop_factory_cookie_rows.webp", "kind": "image", "levels": ["FACTORY"]},
+  {"key": "prop_factory_valve_on", "path": "img/props/prop_factory_valve_on.png", "kind": "image", "levels": ["FACTORY"]},
+  {"key": "prop_factory_glaze_flow", "path": "img/props/prop_factory_glaze_flow.png", "kind": "image", "levels": ["FACTORY"]},
+  {"key": "konditer_panic_idle", "path": "img/characters/konditer_panic_sheet.webp", "kind": "spritesheet", "levels": ["FACTORY"], "frameWidth": 384, "frameHeight": 384, "anims": {"loop": {"frames": {"start": 0, "end": 7}, "frameRate": 8, "repeat": -1}}},
   {
    "key": "konditer_papers_idle",
    "path": "img/characters/konditer_papers_sheet.webp",

@@ -33,5 +33,5 @@ registerAnim('finale_ending', async () => {
 // сразу после перехода (Ксюша у башни).
 registerCutscene('midnight', async (_scene, skipped) => playVideo('midnight', skipped));
 
-// «Все дома» (docs/cutscenes/CUTSCENES.md §11): эпилог в квартире, последний кадр — bg_apartment_finale_t23.
+// «Все дома» (docs/cutscenes/CUTSCENES.md §11): эпилог в квартире, последний кадр — bg_apartment_finale_t23 (с 12.12.2026 это h09_party_final).
 registerCutscene('home_party', async (_scene, skipped) => playVideo('home_party', skipped));
