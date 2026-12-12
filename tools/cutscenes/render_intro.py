@@ -214,7 +214,9 @@ def font_path() -> str:
         from fontTools.ttLib import TTFont
         f = TTFont(str(FONT_WOFF2))
         f.flavor = None
-        f.save(str(cache))
+        tmp = cache.with_suffix(f'.{os.getpid()}.tmp')  # параллельные процессы рендера не читают недописанный файл
+        f.save(str(tmp))
+        os.replace(tmp, cache)
         return str(cache)
     except Exception as e:                                   # noqa: BLE001
         print(f'[intro] Shantell Sans недоступен ({e}), беру Pangolin', file=sys.stderr)
