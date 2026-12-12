@@ -54,7 +54,7 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  * створки ворот (3682, 673), звезда (2017, 76). Все координаты — на всей панораме.
  */
 const spec: MapSpec = {
-  levelId: 'SQUARE', background: 'bg_square', pixelArt: false, width: 4320, footsteps: 'snow', music: 'mus_town',
+  levelId: 'SQUARE', background: 'bg_square', pixelArt: false, width: 4320, footsteps: 'snow', music: 'mus_square',
   backgroundIf: { flag: 'MIDNIGHT', key: 'bg_square_midnight' },
   depthScale: { stops: [[600, 0.44], [690, 0.64], [850, 0.93], [1060, 1.03]] },
   walkable: [

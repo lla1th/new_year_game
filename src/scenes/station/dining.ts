@@ -24,7 +24,7 @@ const suspect = (id: SuspectId) => async (g: ScreenGame) => {
 
 export default defineScreen({
   id: 'dining', district: 'STATION',
-  background: 'bg_train_dining', width: 2880, footsteps: 'floor', music: 'mus_mystery',
+  background: 'bg_train_dining', width: 2880, footsteps: 'floor', music: 'mus_express',
   depthScale: { stops: [[750,0.76],[940,0.96],[1060,1.02]] },
   walkable: [[[120, 860], [2760, 860], [2760, 1060], [120, 1060]], [[120, 740], [320, 740], [320, 890], [120, 890]], [[2220, 745], [2430, 745], [2430, 890], [2220, 890]]],
   blockers: [[[2640, 952], [2880, 905], [2880, 1080], [2530, 1080]]],
@@ -52,7 +52,6 @@ export default defineScreen({
     fifa_standing: sceneObject({ at: [961, 833], sprite: { texture: 'fifa_stand', speaker: 'fifa', canTurn: true, ambient: 'ambient.fifa_guest' }, states: [{ when: { not: 'EXPRESS_FIFA_STOOD' }, visible: false }] }),
     bryuzgin_stretcher: sceneObject({ at: [2050, 937], sprite: { texture: 'express_stretcher' }, states: [{ when: 'EXPRESS_BRYUZGIN_THAWED', visible: false }, { when: { not: 'EXPRESS_BODY_MOVED' }, visible: false }] }),
     bryuzgin_carried: sceneObject({ at: [2050, 837], depthY: 938, scale: 0.62, sprite: { texture: 'bryuzgin_lying' }, frozen: { until: 'EXPRESS_BRYUZGIN_THAWED' }, states: [{ when: 'EXPRESS_BRYUZGIN_THAWED', visible: false }, { when: { not: 'EXPRESS_BODY_MOVED' }, visible: false }] }),
-    bryuzgin_chair: sceneObject({ at: [2116, 816], depthY: 815, sprite: { texture: 'express_dining_chair' }, states: [{ when: { not: 'EXPRESS_BRYUZGIN_THAWED' }, visible: false }] }),
     napkin: sceneObject({
       at: [760, 623],
       scale: 0.5,
@@ -190,12 +189,12 @@ export default defineScreen({
       onInspect: g => g.say('ksyusha', 'station.fifa.inspect'),
     }),
     bryuzgin_thawed: sceneObject({
-      at: [2062, 818],
+      at: [2045, 748],
       flip: true,
       sprite: { texture: 'bryuzgin_body_gifts', anim: 'bryuzgin_gifts_sit', speaker: 'bryuzgin', ambient: 'ambient.bryuzgin_gifts_sit' },
       states: [{ when: { not: 'EXPRESS_BRYUZGIN_THAWED' }, visible: false }],
       click: { size: [172, 261], offset: [29, 4] },
-      approach: { at: [-177, 144], face: 'ur' },
+      approach: { at: [-160, 214], face: 'ur' },
       cursor: 'talk',
       enabledIf: 'EXPRESS_BRYUZGIN_THAWED',
       onUse: g => g.say('bryuzgin', 'express.bryuzgin.thawed'),

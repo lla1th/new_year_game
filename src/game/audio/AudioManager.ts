@@ -48,6 +48,11 @@ export class AudioManager {
         this.startWanted();
     }
 
+    /** The track is wanted, playing or still fading out: its file must stay loaded. */
+    isUsing(key: string): boolean {
+        return this.wanted === key || this.music?.key === key || this.fading.some(f => f.key === key);
+    }
+
     playSfx(key: string, gain = 1, pan = 0): void {
         const v = effectiveVolume(this.settings.sfxVolume, false, false) * gain;
         if (!this.unlocked || v === 0 || !this.has(key)) return;

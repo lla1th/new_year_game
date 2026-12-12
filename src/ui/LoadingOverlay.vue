@@ -27,7 +27,7 @@ onUnmounted(() => { off?.(); if (timer) clearTimeout(timer); });
 </script>
 
 <template>
-    <div v-if="visible" class="loading" data-test="loading" role="progressbar" :aria-label="label" :aria-valuenow="Math.round((progress ?? 0) * 100)">
+    <div v-if="visible" class="loading full-bleed" data-test="loading" role="progressbar" :aria-label="label" :aria-valuenow="Math.round((progress ?? 0) * 100)">
         <div class="flake" aria-hidden="true">❄</div>
         <div class="pct" data-test="loading-pct">{{ Math.round((progress ?? 0) * 100) }}%</div>
     </div>

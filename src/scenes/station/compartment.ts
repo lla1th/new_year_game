@@ -3,10 +3,11 @@ import { clueActions } from './steps';
 
 
 const teaClue = clueActions('CLUE_TEA');
+const frostClue = clueActions('CLUE_SNOWFLAKE');
 
 export default defineScreen({
   id: 'compartment', district: 'STATION',
-  background: 'close_compartment', footsteps: 'floor', music: 'mus_mystery',
+  background: 'close_compartment', footsteps: 'floor', music: 'mus_express',
   depthScale: { stops: [[850,0.96],[930,1.14],[1050,1.27]] },
   walkable: [[[70, 870], [1840, 870], [1840, 1050], [70, 1050]], [[60, 827], [185, 827], [185, 897], [60, 897]]],
   points: { spawn: [357, 980], spitz_spawn: [253, 1014], discovery_guide: [843, 899] },
@@ -40,16 +41,17 @@ export default defineScreen({
       ...clueActions('CLUE_CRACKER'),
     }),
     bryuzgin: sceneObject({
-      at: [1430, 635],
+      at: [1430, 675],
       depthY: 858,
       sprite: { texture: 'bryuzgin_lying' },
       frozen: { until: 'EXPRESS_BRYUZGIN_THAWED' },
       states: [{ when: 'EXPRESS_VERDICT', visible: false }],
       click: { size: [628, 184], offset: [-2, -1] },
-      approach: { at: [-395, 285], face: 'ur' },
+      approach: { at: [-395, 245], face: 'ur' },
       cursor: 'talk',
       hiddenIf: 'EXPRESS_VERDICT',
-      onUse: g => g.say('ksyusha', 'express.bryuzgin.frozen'),
+      onUse: async g => { await g.say('ksyusha', 'express.bryuzgin.frozen'); await frostClue.onInspect(g); },
+      onInspect: frostClue.onInspect,
     }),
     stain: sceneObject({
       at: [1524, 555],

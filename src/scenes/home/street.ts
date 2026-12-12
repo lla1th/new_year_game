@@ -1,12 +1,12 @@
 import { defineScreen, sceneObject, rect } from '../../game/scene/define';
 
 /*
- * Улица у дома. Фон `bg_street_home_t23.png` + передний план. Дорога идёт вглубь по диагонали.
+ * Улица у дома. Фон `bg_street_home_t23.webp` + передний план. Дорога идёт вглубь по диагонали.
  * `at` — подошвы в пикселях; `click`, `approach` — смещения от `at`.
  */
 export default defineScreen({
   id: 'street', district: 'HOME',
-  background: 'bg_street_home', footsteps: 'snow', music: 'mus_town',
+  background: 'bg_street_home', footsteps: 'snow', music: 'mus_home',
   // Дорога уходит вглубь: подошвы (414, 918) → 96%, (979, 841) → 80%, перед аркой (1556, 667) → 32%
   depthScale: { stops: [[667, 0.32], [841, 0.8], [918, 0.96], [1060, 1]] },
   walkable: [[[40, 1060], [40, 900], [500, 880], [900, 800], [1250, 730], [1500, 680], [1640, 680], [1700, 740], [1880, 820], [1880, 1060]]],

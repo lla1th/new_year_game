@@ -29,7 +29,7 @@
     },
     {
       "name": "music",
-      "value": "mus_town",
+      "value": "mus_fair",
       "type": "string"
     },
     {
@@ -472,8 +472,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1500,
-          "y": 650,
+          "x": 1472,
+          "y": 729,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -497,12 +497,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1430,
+              "value": 1402,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 900,
+              "value": 979,
               "type": "int"
             },
             {
@@ -994,14 +994,14 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1588,
-          "y": 826,
+          "x": 1560,
+          "y": 905,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 826,
+              "value": 905,
               "type": "int"
             },
             {

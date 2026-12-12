@@ -70,7 +70,10 @@ export async function loadLevelAssets(
         !failed.has(e.key) && (isPicture(e.kind) ? !scene.textures.exists(e.key) : !scene.cache.audio.exists(e.key)));
     if (wanted.length === 0) return { missing: [] };
     const base = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env.BASE_URL : '/';
-    const check = probe ?? ((url: string, kind: ProbeKind) => httpProbe(kind)(url));
+    // Сборка: картинки и JSON есть всегда (проверяет tests/assets/manifestFiles.test.ts), лишний HEAD на каждый файл
+    // только удваивает число запросов. Звук проверяется: файлов музыки пока нет, а форматов два.
+    const prod = typeof import.meta !== 'undefined' && import.meta.env?.PROD === true;
+    const check = probe ?? ((url: string, kind: ProbeKind) => (prod && kind !== 'audio' ? Promise.resolve(true) : httpProbe(kind)(url)));
     const missing: string[] = [];
     const queue: { e: AssetEntry; urls: string[] }[] = [];
     let checked = 0;
@@ -146,6 +149,29 @@ export function evictOtherLevelBackdrops(
         if (!BACKDROP.test(e.key) || !isPicture(e.kind) || e.levels.includes(level) || e.levels.includes('common')) continue;
         if (!textures.exists(e.key)) continue;
         textures.remove(e.key);
+        removed.push(e.key);
+    }
+    return removed;
+}
+
+/** A district's music theme (`mus_*` not shared by all levels): loaded with its district, not at start. */
+export function isDistrictMusic(e: AssetEntry): boolean {
+    return e.kind === 'audio' && e.key.startsWith('mus_') && !e.levels.includes('common');
+}
+
+/**
+ * Frees the decoded music of other districts (a decoded 2-minute track takes ~40 MB of memory on a phone).
+ * `inUse` keeps tracks that still sound (the previous district's theme fades out during the level change).
+ * Coming back reloads them from the HTTP cache.
+ */
+export function evictOtherLevelMusic(
+    audio: { exists(key: string): boolean; remove(key: string): unknown }, level: LevelId, manifest: Manifest,
+    inUse: (key: string) => boolean,
+): string[] {
+    const removed: string[] = [];
+    for (const e of manifest.entries) {
+        if (!isDistrictMusic(e) || e.levels.includes(level) || inUse(e.key) || !audio.exists(e.key)) continue;
+        audio.remove(e.key);
         removed.push(e.key);
     }
     return removed;

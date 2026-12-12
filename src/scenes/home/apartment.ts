@@ -6,7 +6,7 @@ import { defineScreen, sceneObject } from '../../game/scene/define';
  */
 export default defineScreen({
   id: 'apartment', district: 'HOME',
-  background: 'bg_apartment', footsteps: 'floor', music: 'mus_town',
+  background: 'bg_apartment', footsteps: 'floor', music: 'mus_home',
   depthScale: { stops: [[880, 0.89], [992, 1], [1060, 1.04]] },
   walkable: [[[40, 900], [1880, 900], [1880, 1060], [40, 1060]], [[1630, 875], [1880, 875], [1880, 920], [1630, 920]]],
   // Подлокотник и ножки дивана у края ковра; просвет для шпица справа свободен.
@@ -20,16 +20,12 @@ export default defineScreen({
     if (!g.has('HOME_SPITZ_FREED')) await g.cutscene('prologue_clock');
   },
   objects: {
-    // Сладости, блокнот, мандарин на столе; открытый холодильник с колбасой
+    // Сладости, блокнот, мандарин на столе. Холодильник всегда закрыт (он часть фона).
     table_sweets: sceneObject({ at: [942, 725], sprite: { texture: 'prop_home_sweets' } }),
     table_notebook: sceneObject({ at: [1132, 722], scale: 0.53, sprite: { texture: 'prop_ksyusha_notebook' }, states: [{ when: 'HOME_NOTEBOOK_GOT', visible: false }] }),
     table_tangerine: sceneObject({
       at: [1040, 704], scale: 0.46, sprite: { texture: 'ITEM_TANGERINE' },
       states: [{ when: 'HOME_TANGERINE_EATEN', visible: false }, { when: { hasItem: 'ITEM_TANGERINE' }, visible: false }],
-    }),
-    fridge_sausage: sceneObject({
-      at: [1500, 892], depthY: 864, scale: 0.39, sprite: { texture: 'prop_fridge_open' },
-      states: [{ when: 'HOME_SPITZ_FREED', visible: false }, { when: { hasItem: 'ITEM_SAUSAGE' }, visible: false }],
     }),
     wall_clock: sceneObject({ at: [248, 625], click: { size: [165, 320], offset: [-0.5, 0] }, approach: { at: [82, 335], face: 'ul' }, cursor: 'eye',
       // Контур по рисунку фона, в пикселях экрана.
@@ -46,7 +42,7 @@ export default defineScreen({
       // Контур по рисунку фона, в пикселях экрана.
       highlight: { mode: { contour: [[28, 712], [40, 672], [88, 644], [168, 632], [276, 648], [352, 644], [428, 660], [448, 692], [516, 700], [560, 720], [572, 752], [556, 780], [548, 848], [516, 888], [476, 888], [188, 912], [156, 932], [124, 928], [112, 912], [36, 896]] } },
       async onUse(g) {
-        await g.say('ksyusha', !g.has('HOME_SPITZ_FREED') ? 'home.sofa.use' : g.has('TOWER_LOUPE_GOT') ? 'home.sofa.freed.inspect' : 'common.needLoupe');
+        await g.say('ksyusha', !g.has('HOME_SPITZ_FREED') ? 'home.sofa.use' : 'home.sofa.freed.inspect');
       },
       async onInspect(g) {
         await g.say('ksyusha', g.has('HOME_SPITZ_FREED') ? 'home.sofa.freed.inspect' : 'home.sofa.inspect');
@@ -79,7 +75,7 @@ export default defineScreen({
     table: sceneObject({
       at: [1132, 728], click: { size: [104, 83] }, approach: { at: [-102, 232], face: 'ur' }, cursor: 'hand',
       async onUse(g) {
-        if (g.has('HOME_NOTEBOOK_GOT')) return g.say('ksyusha', g.has('TOWER_LOUPE_GOT') ? 'home.table.inspect' : 'common.needLoupe');
+        if (g.has('HOME_NOTEBOOK_GOT')) return g.say('ksyusha', 'home.table.inspect');
         g.set('HOME_NOTEBOOK_GOT');
         await g.notebookArrive();
         await g.say('ksyusha', 'home.table.notebook');
@@ -96,7 +92,7 @@ export default defineScreen({
       // Контур по рисунку фона, в пикселях экрана.
       highlight: { mode: { contour: [[1336, 584], [1348, 540], [1376, 520], [1424, 508], [1476, 512], [1516, 536], [1536, 572], [1540, 828], [1524, 856], [1492, 868], [1368, 864], [1344, 848]] } },
       async onUse(g) {
-        if (g.has('HOME_SPITZ_FREED') || g.hasItem('ITEM_SAUSAGE')) return g.say('ksyusha', g.has('TOWER_LOUPE_GOT') ? 'home.fridge.inspect' : 'common.needLoupe');
+        if (g.has('HOME_SPITZ_FREED') || g.hasItem('ITEM_SAUSAGE')) return g.say('ksyusha', 'home.fridge.inspect');
         g.sfx('sfx_fridge');
         g.give('ITEM_SAUSAGE');
         await g.say('ksyusha', 'home.fridge.take');

@@ -102,7 +102,7 @@ defineExpose({ sayLocal });
 </script>
 
 <template>
-    <div v-if="line" class="catcher" data-test="dialog" @click="onClick" @contextmenu.prevent>
+    <div v-if="line" class="catcher full-bleed" data-test="dialog" @click="onClick" @contextmenu.prevent>
         <div class="box" :class="{ 'with-choices': line.choices?.length }">
             <div class="portrait"><Placeholder :src="portrait" :color-key="`portrait_${line.speaker}_${line.mood ?? ''}`" :label="name" /></div>
             <div class="body">

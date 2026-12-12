@@ -39,9 +39,9 @@
 | `{SPITZ}` | `docs/refs/ref_spitz_sheet.png`, `docs/refs/spitz_assembled.png` | см. `PILOT_PROMPTS.md` §A.4 |
 | `{SVETA}` | `docs/refs/sveta_assembled.png`, `public/assets/img/characters/sveta_head_delight.png` | `a young woman with shoulder-length wavy chestnut-brown hair, warm brown eyes, a long plum-purple winter coat with a fluffy grey fur collar and a red bow at the waist, dark tights, brown fur-trimmed winter boots, a canvas tote bag with Christmas ornaments` |
 | звезда | `public/assets/img/items/ITEM_STAR.png`, `public/assets/img/props/prop_tree_star_lit.png` | `a big five-pointed golden Christmas tree topper star with a short hollow tube at the bottom to slip onto the tree spire` |
-| стремянка | `public/assets/img/props/prop_stepladder.png` | `a tall old wooden stepladder painted red-brown` |
+| стремянка | `public/assets/img/props/prop_stepladder.webp` | `a tall old wooden stepladder painted red-brown` |
 
-**Место — то же, что в игре:** `public/assets/img/backgrounds/bg_square_tree_t23.png` (ёлка на круглом каменном
+**Место — то же, что в игре:** `public/assets/img/backgrounds/bg_square_tree_t23.webp` (ёлка на круглом каменном
 бортике посреди площади), `docs/refs/square_tree_t23_approach.webp`.
 
 ---

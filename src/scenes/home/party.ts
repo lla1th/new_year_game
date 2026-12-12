@@ -3,7 +3,7 @@ import { defineScreen, rect } from '../../game/scene/define';
 /** Финальный кадр праздника дома после вызова Курьера. Персонажи уже расставлены на иллюстрации. */
 export default defineScreen({
   id: 'party', district: 'HOME',
-  background: 'bg_apartment_party', footsteps: 'floor', music: 'mus_town',
+  background: 'bg_apartment_party', footsteps: 'floor', music: 'mus_finale',
   walkable: [rect(40, 900, 1840, 160)],
   points: { spawn: [760, 992] },
   async onEnter(g) {

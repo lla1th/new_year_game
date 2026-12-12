@@ -35,6 +35,7 @@ export type GameEvents = {
     'notebook:arrive': void;                  // журнал летит на кнопку 📓 (Phaser → Vue)
     'notebook:arrived': void;                 // анимация закончилась (Vue → Phaser)
     'item:dragging': { on: boolean };         // игрок тащит предмет из инвентаря: ходячие жители замирают (Vue → Phaser)
+    'item:hover': { x: number; y: number } | null;   // тащимый предмет над сценой (экранные координаты 1920×1080) — подсветить цель
     'clue:new': { clueId: ClueId };           // новая улика в Блокноте
     'map:travel': { level: LevelId };         // карта города: перейти в район (Vue → Phaser)
     'video:play': { id: string };             // показать ролик public/assets/video/<id>.mp4 (Phaser → Vue)

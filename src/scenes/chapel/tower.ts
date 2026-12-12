@@ -15,7 +15,7 @@ const NEAR_CAGE: [number, number] = [863, 966];
 
 export default defineScreen({
   id: 'tower', district: 'CHAPEL',
-  background: 'bg_tower_mechanism', footsteps: 'floor', music: 'mus_town',
+  background: 'bg_tower_mechanism', footsteps: 'floor', music: 'mus_chapel',
   depthScale: { stops: [[810, 0.72], [930, 0.82], [1060, 0.88]] },
   walkable: [rect(100, 870, 1700, 190), rect(125, 800, 205, 88)],
   blockers: [rect(1590, 830, 230, 56)],
@@ -49,8 +49,6 @@ export default defineScreen({
     tik_cage: sceneObject({ at: [597, 635], depthY: 940, scale: 0.72, sprite: { texture: 'tik', anim: 'tik_shelf', speaker: 'tik', ambient: 'ambient.tik_shelf' }, states: [...CAGED] }),
     tak_cage: sceneObject({ at: [703, 647], depthY: 941, scale: 0.76, sprite: { texture: 'tak', anim: 'tak_shelf', speaker: 'tak', ambient: 'ambient.tak_shelf' }, states: [...CAGED] }),
     box_l: sceneObject({ at: [1015, 979], sprite: { texture: 'prop_box_l' }, states: [...CAGED] }),
-    // Сова-бабушка вяжет на правой полке
-    owl: sceneObject({ at: [1567, 640], scale: 0.82, sprite: { texture: 'owl_body', anim: 'owl_knit', ambient: 'ambient.owl_knit' }, flip: true }),
 
     mechanism: sceneObject({
       at: [1225, 622], click: { size: [611, 469], offset: [-34, -51] }, approach: { at: [-68, 278], face: 'ur' }, cursor: 'eye',

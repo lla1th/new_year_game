@@ -1,7 +1,7 @@
 import { canPlace, fanPosition, HAND_SIZE, panRange, positionAt, STEP } from '../../src/puzzles/logic/expressLayout';
 import { test, expect } from 'vitest';
 import { noteFor, questionsFor, TOPICS } from '../../src/puzzles/logic/case';
-import { records, toggleThread, isCaseProven } from '../../src/puzzles/logic/expressBoard';
+import { CONNECTIONS, records, toggleThread, isCaseProven } from '../../src/puzzles/logic/expressBoard';
 import { GameStateModel } from '../../src/state/GameStateModel';
 
 test('вопросы открывает находка, показания открывает только ответ нужного пассажира', () => {
@@ -10,7 +10,9 @@ test('вопросы открывает находка, показания от�
     expect(questionsFor(state, topic.who)).toEqual([]);
     state.addClue(topic.clue);
     for (const { who } of TOPICS) expect(questionsFor(state, who)).toEqual(who === topic.who ? [topic] : []);
-    expect(records(state)).toEqual([topic.clue]);
+    // На доске только карточки, которые участвуют в нитях; остальные находки остаются для допроса.
+    const onBoard = CONNECTIONS.some(edge => (edge.pair as readonly string[]).includes(topic.clue));
+    expect(records(state)).toEqual(onBoard ? [topic.clue] : []);
     state.setFlag(topic.flag);
     expect(records(state)).toContain(topic.record);
   }

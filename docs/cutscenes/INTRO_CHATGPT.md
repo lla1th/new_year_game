@@ -35,7 +35,7 @@
 | `{SNAIL}` | `public/assets/img/characters/snail_idle_sheet.png`, `public/assets/img/characters/snail_puff_sheet.png` | `the Wise Snail, a clockmaker snail whose shell is a brass clock dial, a watchmaker's loupe on one eye, a sly half-smile and squint, a small brass hookah made of clock parts` |
 | `{SVETA}` | `docs/refs/sveta_assembled.png`, `public/assets/img/characters/sveta_frozen.png` | `a stylish young woman who loves decorating: a tinsel scarf, a garland worn across her shoulder like a bandolier, a bag of Christmas ornaments, a ribbon bow on her wrist` |
 | `{NIKA}` | `docs/refs/nika_assembled.png`, `public/assets/img/characters/nika_frozen.png` | `a young woman, the fair hostess: an apron with cocoa mugs over her coat, mittens, a big thermos, eyebrows raised in a worried "little house" shape, a long rolled-up list sticking out of her pocket` |
-| `{SPIRIT}` | `public/assets/img/characters/vasilisa_costume_run_sheet.png` — **только форма костюма** | `a small figure in a children's "evil New Year spirit" costume: a dark hooded robe too long for it, a tail sticking out from under the robe` |
+| `{SPIRIT}` | `public/assets/img/characters/vasilisa_costume_run_sheet.webp` — **только форма костюма** | `a small figure in a children's "evil New Year spirit" costume: a dark hooded robe too long for it, a tail sticking out from under the robe` |
 
 **Важно про `{SPIRIT}`.** Зритель не должен узнать, кто под костюмом. Фигура — **тёмный силуэт** в контровом свете:
 не видно морды, полосок, цвета шерсти, глаз. Только форма костюма и хвост.
@@ -49,7 +49,7 @@
 ### Кадр 1 — городок сверху
 
 **11. `i01_town_top.png`** — `[PANEL_BG]`, **но формат вертикальный 2:3** (камера едет сверху вниз).
-Эталоны: `public/assets/img/backgrounds/bg_square_t23.png`, `public/assets/img/backgrounds/bg_street_home_t23.png`.
+Эталоны: `public/assets/img/backgrounds/bg_square_t23.webp`, `public/assets/img/backgrounds/bg_street_home_t23.webp`.
 ```
 High bird's-eye view of the whole small snowy fairy-tale town at night, the camera looking down at an angle:
 crooked roofs with snow caps, warm glowing windows, chimneys, garlands across narrow streets, a big decorated tree
@@ -59,7 +59,7 @@ At the top of the frame — the deep blue starry sky over a dark forest. Portrai
 
 ### Кадр 2 — Улитка в башне
 
-**12. `i02_tower_inside.png`** — `[PANEL_BG]`. Эталоны: `public/assets/img/backgrounds/bg_tower_mechanism_t23.png`, `public/assets/img/backgrounds/bg_chapel_t23.png`.
+**12. `i02_tower_inside.png`** — `[PANEL_BG]`. Эталоны: `public/assets/img/backgrounds/bg_tower_mechanism_t23.webp`, `public/assets/img/backgrounds/bg_chapel_t23.webp`.
 ```
 Inside the Clock Tower: a huge warm brass clockwork mechanism, big and small gears, a coiled main spring, the back
 of the glowing clock face with its hands seen from inside. In the center, a large flat gear at waist height
@@ -102,13 +102,13 @@ colorful light bulbs overhead, a booth with gingerbread and toys, a carousel roo
 awnings. Warm, festive, lively. No people.
 ```
 
-**18. `i04_factory.png`** — `[PANEL_BG]`. Эталон: `public/assets/img/backgrounds/bg_factory_hall_t23.png`.
+**18. `i04_factory.png`** — `[PANEL_BG]`. Эталон: `public/assets/img/backgrounds/bg_factory_hall_t23.webp`.
 ```
 Inside the gingerbread factory: a conveyor belt running diagonally across the frame, full of fresh gingerbread
 cookies, a big copper oven glowing orange, pipes, steam valves, sacks of flour. Cozy and busy. No people.
 ```
 
-**19. `i04_station.png`** — `[PANEL_BG]`. Эталон: `public/assets/img/backgrounds/bg_station_t23.png`.
+**19. `i04_station.png`** — `[PANEL_BG]`. Эталон: `public/assets/img/backgrounds/bg_station_t23.webp`.
 ```
 The snowy railway station at night: the festive New Year Express train arriving at the platform, decorated with
 garlands and a wreath on the locomotive, warm light in the carriage windows, big clouds of white steam, the
@@ -157,7 +157,7 @@ background. The paw is a dark silhouette: no stripes, no fur color.
 
 ### Кадр 9 — замерший город
 
-**25. `i09_square_tree.png`** — `[PANEL_BG]`. Эталон: `public/assets/img/backgrounds/bg_square_tree_t23.png`.
+**25. `i09_square_tree.png`** — `[PANEL_BG]`. Эталон: `public/assets/img/backgrounds/bg_square_tree_t23.webp`.
 ```
 The big New Year tree on the town square at night, seen from below at a dramatic angle: fully decorated, but the
 very top is empty (no star). A tall wooden stepladder leans against it. Snowy square, lanterns. No people.

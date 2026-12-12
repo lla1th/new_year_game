@@ -53,7 +53,7 @@ def shot(start: float, dur: float):
 
 # ------------------------------------------------------------------ картинки и разметка (пиксели исходников)
 PANO = 'bg_mid'
-R._IMGS[PANO] = Image.open(ROOT / 'public/assets/img/backgrounds/bg_square_midnight_t23.png').convert('RGBA')
+R._IMGS[PANO] = Image.open(ROOT / 'public/assets/img/backgrounds/bg_square_midnight_t23.webp').convert('RGBA')
 GAME_CX = 2125                 # панорама: центр окна игры после ролика (scrollX 1165 + 960)
 TREE_X = 2010                  # панорама: ёлка
 

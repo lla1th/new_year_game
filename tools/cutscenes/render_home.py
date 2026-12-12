@@ -53,7 +53,7 @@ def shot(start: float, dur: float):
 for _name in ('p2_clock', 'p4_window'):
     R._IMGS[_name] = Image.open(ROOT / f'docs/cutscenes/intro/{_name}.png').convert('RGBA')
 FLAT = 'bg_flat'
-R._IMGS[FLAT] = Image.open(ROOT / 'public/assets/img/backgrounds/bg_apartment_finale_t23.png').convert('RGBA')
+R._IMGS[FLAT] = Image.open(ROOT / 'public/assets/img/backgrounds/bg_apartment_finale_t23.webp').convert('RGBA')
 
 # ------------------------------------------------------------------ разметка (пиксели исходников)
 DOOR_X, WALK_Y = 1690, 738     # h01: середина двери, линия шагов по тротуару

@@ -3,7 +3,7 @@ import { AUTO_COURIER, COURIER, FINALE_SQUARE } from '../../game/levels/finale';
 import { FIRST_VISIT, HANG_STAR_FROM_SQUARE } from '../../game/levels/squareSteps';
 
 /*
- * Центральная площадь — хаб. Панорама 4320×1080: `bg_square_t23.png`, после полуночи — `bg_square_midnight_t23.png`.
+ * Центральная площадь — хаб. Панорама 4320×1080: `bg_square_t23.webp`, после полуночи — `bg_square_midnight_t23.webp`.
  * Ёлка (со Светой), ворота и сани открываются отдельными экранами: `tree`, `gate`, `sleigh` (старый формат).
  * `at` — подошвы в пикселях всей панорамы; `click`, `approach` — смещения от `at`.
  * Размер клика — коробка по центру над подошвами (`offset` двигает её).
@@ -14,7 +14,7 @@ const courierTime = (g: { has(f: 'MIDNIGHT' | 'GAME_COMPLETED'): boolean }) => g
 
 export default defineScreen({
   id: 'square', district: 'SQUARE',
-  background: 'bg_square', width: 4320, footsteps: 'snow', music: 'mus_town',
+  background: 'bg_square', width: 4320, footsteps: 'snow', music: 'mus_square',
   backgroundIf: { flag: 'MIDNIGHT', key: 'bg_square_midnight' },
   depthScale: { stops: [[600, 0.44], [690, 0.64], [850, 0.93], [1060, 1.03]] },
   walkable: [
@@ -30,7 +30,7 @@ export default defineScreen({
   ],
   // Основания реквизита и опоры стоящих жителей на мостовой.
   blockers: [rect(1850, 745, 360, 42), rect(153, 750, 173, 53), rect(2940, 725, 115, 42),
-    rect(2220, 920, 80, 26), rect(48, 952, 90, 51), rect(4058, 976, 262, 83)],
+    rect(2222, 778, 76, 20), rect(48, 952, 90, 51), rect(4058, 976, 262, 83)],
   points: { spawn: [300, 900], spitz_spawn: [380, 940] },
   // Куда встают Ксюша и шпиц, придя с другого экрана (бывшие spawn_from_* / spitz_from_*).
   arrivals: {
@@ -90,7 +90,7 @@ export default defineScreen({
       states: [{ when: 'FAIR_SNOWMAN_NOSE', visible: false }, { when: { hasItem: 'ITEM_CORK' }, visible: false }],
     }),
     // Стремянка под ёлкой
-    stepladder: sceneObject({ at: [2260, 937], depthY: 931, scale: 0.3, flip: true, sprite: { texture: 'prop_stepladder' } }),
+    stepladder: sceneObject({ at: [2262, 792], depthY: 788, scale: 0.26, flip: true, sprite: { texture: 'prop_stepladder' } }),
 
     // Снеговик подметает; с пробкой вместо носа — любуется ею (спрайт `snowman_cork`)
     snowman: sceneObject({
@@ -124,14 +124,14 @@ export default defineScreen({
     penguin: sceneObject({
       at: [2784, 726], scale: 0.94, flip: false,
       sprite: { texture: 'penguin_body', anim: 'penguin_sort', ambient: 'ambient.penguin_sort', canTurn: true },
-      click: { size: [175, 190], offset: [-2.5, 14] }, approach: { at: [83, 53], face: 'ur' }, cursor: 'talk',
+      click: { size: [175, 190], offset: [-2.5, 14] }, approach: { at: [83, 53], face: 'ul' }, cursor: 'talk',
       onUse: g => g.openTalk('penguin'),
     }),
-    // Ворона на фонаре
+    // Ворона на фонаре; с открытия турникета она кричит новости на перроне (`station/platform.ts`)
     crow: sceneObject({
-      at: [2933, 492], scale: 0.93, flip: true,
+      at: [2933, 492], scale: 0.93, flip: true, states: [{ when: 'STATION_TURNSTILE_OPEN', visible: false }], hiddenIf: 'STATION_TURNSTILE_OPEN',
       sprite: { texture: 'crow_body', anim: 'crow_shout', ambient: 'ambient.crow_shout', canTurn: true },
-      click: { size: [100, 125], offset: [0, 30] }, approach: { at: [-106, 290], face: 'ul' }, cursor: 'talk',
+      click: { size: [100, 125], offset: [0, 30] }, approach: { at: [-106, 290], face: 'ur' }, cursor: 'talk',
       onUse: g => g.say('crow', 'square.crow.talk'),
     }),
     // Зоны выходов и скамейка идут после жителей: при наложении клика побеждает более поздняя (как раньше)

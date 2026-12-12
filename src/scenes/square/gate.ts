@@ -26,7 +26,7 @@ const inspectGate = (g: ScreenGame) => g.say('ksyusha', 'square.gate.inspect');
 
 export default defineScreen({
   id: 'gate', district: 'SQUARE',
-  background: 'bg_square_gate', footsteps: 'snow', music: 'mus_town',
+  background: 'bg_square_gate', footsteps: 'snow', music: 'mus_square',
   depthScale: { stops: [[780, 0.7], [960, 0.96], [1060, 1.02]] },
   walkable: [
     [[40, 880], [1880, 880], [1880, 1060], [40, 1060]],
@@ -41,12 +41,12 @@ export default defineScreen({
   objects: {
     gate_closed: sceneObject({ at: [1316, 842], scale: 1.45, sprite: { texture: 'prop_town_gate_closed' }, states: [{ when: 'GATES_OPEN', visible: false }] }),
     gate_open: sceneObject({ at: [1316, 842], scale: 1.45, sprite: { texture: 'prop_town_gate_open' }, states: [{ when: { not: 'GATES_OPEN' }, visible: false }] }),
-    // Сова спит, пока не открыта дедукция; зона клика — только после неё
+    // Сова спит на левом столбе с первого прихода: игрок сразу видит сторожа. Будить её — после звезды и озарения (tryGate).
     owl: sceneObject({
-      at: [935, 410], scale: 0.9,
+      at: [935, 472], scale: 0.9,
       sprite: { texture: 'owl_body', anim: 'owl_sleep', ambient: 'ambient.owl_sleep' },
-      states: [{ when: 'GATES_OPEN', visible: false }, { when: { not: 'DEDUCED' }, visible: false }],
-      click: { size: [180, 240], offset: [4, 84] }, approach: { at: [380, 471], face: 'ul' }, cursor: 'talk', enabledIf: 'DEDUCED',
+      states: [{ when: 'GATES_OPEN', visible: false }],
+      click: { size: [180, 240], offset: [4, 22] }, approach: { at: [380, 409], face: 'ul' }, cursor: 'talk',
       highlight: { mode: 'glow', with: ['owl_awake'] },
       async onUse(g) {
         if (g.has('GATES_OPEN')) await g.say('owl', 'square.owl.after');

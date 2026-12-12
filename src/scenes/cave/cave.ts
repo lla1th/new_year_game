@@ -20,7 +20,7 @@ async function hug(g: ScreenGame): Promise<void> {
 
 export default defineScreen({
   id: 'cave', district: 'CAVE',
-  background: 'bg_cave', footsteps: 'floor', music: 'mus_mystery',
+  background: 'bg_cave', footsteps: 'floor', music: 'mus_cave',
   depthScale: { stops: [[740, 0.7], [930, 0.96], [1060, 1.02]] },
   walkable: [[[100, 740], [280, 750], [415, 838], [1730, 838], [1720, 1060], [100, 1060]]],
   blockers: [[[790, 760], [1220, 760], [1220, 859], [790, 859]]],
@@ -41,8 +41,10 @@ export default defineScreen({
     }),
     kitten_drawing: sceneObject({ at: [1678, 720], scale: 0.36, sprite: { texture: 'vasilisa_kitten_drawing' } }),
     vasilisa: sceneObject({
-      at: [1040, 777], sprite: { texture: 'vasilisa_frozen', ambient: 'ambient.vasilisa' }, frozen: { until: 'CAVE_DONE' },
-      click: { size: [124, 89], offset: [3, 7] }, approach: { at: [-80, 98], face: 'ur' }, cursor: 'talk',
+      // Крупнее рисунка: замёрзший клубок — главная цель главы, его должно быть видно с порога. Проснувшись,
+      // кошка остаётся в той же пропорции к Ксюше, что на общем кадре праздника.
+      at: [1040, 777], scale: 1.35, sprite: { texture: 'vasilisa_frozen', ambient: 'ambient.vasilisa' }, frozen: { until: 'CAVE_DONE' },
+      click: { size: [168, 120], offset: [4, 9] }, approach: { at: [-100, 98], face: 'ur' }, cursor: 'talk',
       async onUse(g) {
         if (g.has('CAVE_DONE')) await g.say('vasilisa', 'cave.vasilisa.after');
         else await hug(g);
