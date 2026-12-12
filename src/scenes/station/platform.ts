@@ -24,7 +24,7 @@ async function findHotdog(g: ScreenGame): Promise<void> {
 
 export default defineScreen({
   id: 'platform', district: 'STATION',
-  background: 'bg_station', width: 2880, footsteps: 'floor', music: 'mus_mystery',
+  background: 'bg_station', width: 2880, footsteps: 'floor', music: 'mus_station',
   depthScale: { stops: [[745,0.74],[950,0.96],[1060,1.02]] },
   walkable: [[[100, 860], [2780, 860], [2780, 1060], [100, 1060]], [[120, 770], [250, 770], [250, 880], [120, 880]], [[2300, 735], [2450, 735], [2450, 880], [2300, 880]]],
   blockers: [[[1450, 815], [1940, 815], [1940, 859], [1450, 859]], [[757, 883], [832, 883], [858, 900], [844, 910], [764, 910], [746, 900]], [[1205, 867], [1283, 867], [1283, 909], [1205, 909]], [[783, 1008], [824, 1008], [789, 1080], [733, 1080]]],

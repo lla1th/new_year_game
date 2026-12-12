@@ -2,7 +2,7 @@ import { Scene, type GameObjects, type Input, type Tweens, type Types } from 'ph
 import { bus, type GameEvents, type SceneCursor } from '../../events';
 import { GAME_HEIGHT, GAME_WIDTH, type NoteId, type Facing, type ItemId, type LevelId, type MoodId, type PuzzleId, type SpeakerId } from '../data/types';
 import { colorFromKey, ensureTexture, isPlaceholder } from '../assets/placeholder';
-import { evictOtherLevelBackdrops, loadLevelAssets } from '../assets/loadLevelAssets';
+import { evictOtherLevelBackdrops, evictOtherLevelMusic, loadLevelAssets } from '../assets/loadLevelAssets';
 import { animOwner, firstAnimated, playVisualOnce, showVisual, walkAnimChoices, type WalkChoice } from '../assets/anims';
 import { getGameData } from '../data/gameData';
 import { isDebug } from '../debug';
@@ -45,7 +45,7 @@ import { buildAtmosphere } from './sceneAtmosphere';
 import { characterLighting, createContactShadow } from './characterGrounding';
 import { applyNameChoice, applySpitzName } from '../data/names';
 import { getAudio } from '../audio/AudioManager';
-import { ambientForLevel, musicForLevel } from '../audio/volume';
+import { ambientForLevel, musicForScreen } from '../audio/volume';
 import { releaseAction, DRAG_THRESHOLD_PX, LONG_PRESS_MS } from '../../ui/input/press';
 
 /** Rejection reason of walkTo() when the walk is replaced by a new one. */
@@ -542,6 +542,7 @@ export class LevelScene extends Scene
             // The old screen is destroyed above: other levels' backdrops can go before the new ones arrive (GPU memory).
             if (manifest && this.script?.levelId !== script.levelId && !this.scene.isActive('OverlayScene')) {
                 evictOtherLevelBackdrops(this.textures, script.levelId, manifest);
+                evictOtherLevelMusic(this.cache.audio, script.levelId, manifest, k => getAudio()?.isUsing(k) ?? false);
             }
             if (manifest) await loadLevelAssets(this, script.levelId, manifest, undefined, p => bus.emit('loading', { progress: p }));
 
@@ -575,13 +576,13 @@ export class LevelScene extends Scene
         getAudio()?.playSfx(name, gain, pan);
     }
 
-    /** Music of the district and its background noise. */
+    /** Music of the screen (or its district) and the district's background noise. */
     updateMusic (): void
     {
         if (!this.script || this.transitioning) return;
         const lvl = this.script.levelId;
         const audio = getAudio();
-        audio?.playMusic(musicForLevel(lvl));
+        audio?.playMusic(musicForScreen(lvl, this.map?.music, gameState.hasFlag('MIDNIGHT')));
         audio?.playAmbient(ambientForLevel(lvl));
     }
 

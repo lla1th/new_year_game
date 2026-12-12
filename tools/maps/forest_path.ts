@@ -29,7 +29,7 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  * ветки, с которых осыпается снег, — (300, 260), (950, 257), (1660, 280); общая поляна (899, 970); дорога назад (115, 770).
  */
 const spec: MapSpec = {
-  levelId: 'FOREST', background: 'bg_forest', pixelArt: false, footsteps: 'snow', music: 'mus_mystery',
+  levelId: 'FOREST', background: 'bg_forest', pixelArt: false, footsteps: 'snow', music: 'mus_forest',
   depthScale: { stops: [[650, 0.48], [900, 0.86], [1060, 1.02]] },
   walkable: [
     [{ x: 100, y: 880 }, { x: 1810, y: 880 }, { x: 1810, y: 932 },

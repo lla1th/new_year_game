@@ -26,7 +26,7 @@ const inspectGate = (g: ScreenGame) => g.say('ksyusha', 'square.gate.inspect');
 
 export default defineScreen({
   id: 'gate', district: 'SQUARE',
-  background: 'bg_square_gate', footsteps: 'snow', music: 'mus_town',
+  background: 'bg_square_gate', footsteps: 'snow', music: 'mus_square',
   depthScale: { stops: [[780, 0.7], [960, 0.96], [1060, 1.02]] },
   walkable: [
     [[40, 880], [1880, 880], [1880, 1060], [40, 1060]],

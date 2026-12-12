@@ -42,7 +42,7 @@ const sprite = (texture: string, anim: string): SpriteSpec => ({ texture, anim, 
 
 export default defineScreen({
   id: 'chapel', district: 'CHAPEL',
-  background: 'bg_chapel', footsteps: 'floor', music: 'mus_town',
+  background: 'bg_chapel', footsteps: 'floor', music: 'mus_chapel',
   depthScale: { stops: [[805, 0.81], [950, 0.96], [1060, 1.02]] },
   walkable: [
     [[40, 825], [1880, 825], [1880, 1060], [40, 1060]],

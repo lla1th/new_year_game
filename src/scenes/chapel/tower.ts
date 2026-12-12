@@ -15,7 +15,7 @@ const NEAR_CAGE: [number, number] = [863, 966];
 
 export default defineScreen({
   id: 'tower', district: 'CHAPEL',
-  background: 'bg_tower_mechanism', footsteps: 'floor', music: 'mus_town',
+  background: 'bg_tower_mechanism', footsteps: 'floor', music: 'mus_chapel',
   depthScale: { stops: [[810, 0.72], [930, 0.82], [1060, 0.88]] },
   walkable: [rect(100, 870, 1700, 190), rect(125, 800, 205, 88)],
   blockers: [rect(1590, 830, 230, 56)],

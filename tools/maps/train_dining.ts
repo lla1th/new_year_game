@@ -53,7 +53,7 @@ const fifaSeat = { x: 900, y: 729 };
 const fifaSeatContact = { x: 928, y: 677 };
 
 const spec: MapSpec = {
-  levelId: 'STATION', background: 'bg_train_dining', pixelArt: false, width: 2880, footsteps: 'floor', music: 'mus_mystery',
+  levelId: 'STATION', background: 'bg_train_dining', pixelArt: false, width: 2880, footsteps: 'floor', music: 'mus_express',
   depthScale: { stops: [[750, 0.76], [940, 0.96], [1060, 1.02]] },
   walkable: [rect(120, 860, 2640, 200), rect(120, 740, 200, 150), rect(2220, 745, 210, 145)],
   // Столик переднего плана у доски улик.

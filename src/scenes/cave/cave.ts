@@ -20,7 +20,7 @@ async function hug(g: ScreenGame): Promise<void> {
 
 export default defineScreen({
   id: 'cave', district: 'CAVE',
-  background: 'bg_cave', footsteps: 'floor', music: 'mus_mystery',
+  background: 'bg_cave', footsteps: 'floor', music: 'mus_cave',
   depthScale: { stops: [[740, 0.7], [930, 0.96], [1060, 1.02]] },
   walkable: [[[100, 740], [280, 750], [415, 838], [1730, 838], [1720, 1060], [100, 1060]]],
   blockers: [[[790, 760], [1220, 760], [1220, 859], [790, 859]]],

@@ -55,7 +55,7 @@ const cageSettled = { x: 648, y: 938 };
  * Масштаб Ксюши и шпица на основном проходе — около 82%.
  */
 const spec: MapSpec = {
-  levelId: 'CHAPEL', background: 'bg_tower_mechanism', pixelArt: false, footsteps: 'floor', music: 'mus_town',
+  levelId: 'CHAPEL', background: 'bg_tower_mechanism', pixelArt: false, footsteps: 'floor', music: 'mus_chapel',
   depthScale: { stops: [[810, 0.72], [930, 0.82], [1060, 0.88]] },
   walkable: [rect(100, 870, 1700, 190), rect(125, 800, 205, 88)],
   blockers: [rect(1590, 830, 230, 56)],

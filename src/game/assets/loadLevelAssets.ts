@@ -151,6 +151,29 @@ export function evictOtherLevelBackdrops(
     return removed;
 }
 
+/** A district's music theme (`mus_*` not shared by all levels): loaded with its district, not at start. */
+export function isDistrictMusic(e: AssetEntry): boolean {
+    return e.kind === 'audio' && e.key.startsWith('mus_') && !e.levels.includes('common');
+}
+
+/**
+ * Frees the decoded music of other districts (a decoded 2-minute track takes ~40 MB of memory on a phone).
+ * `inUse` keeps tracks that still sound (the previous district's theme fades out during the level change).
+ * Coming back reloads them from the HTTP cache.
+ */
+export function evictOtherLevelMusic(
+    audio: { exists(key: string): boolean; remove(key: string): unknown }, level: LevelId, manifest: Manifest,
+    inUse: (key: string) => boolean,
+): string[] {
+    const removed: string[] = [];
+    for (const e of manifest.entries) {
+        if (!isDistrictMusic(e) || e.levels.includes(level) || inUse(e.key) || !audio.exists(e.key)) continue;
+        audio.remove(e.key);
+        removed.push(e.key);
+    }
+    return removed;
+}
+
 /** Test helper: forget what failed before. */
 export function resetAssetFailures(): void {
     failed.clear();

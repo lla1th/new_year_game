@@ -50,7 +50,7 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  * гость с какао (1922, 851), танцующий гость (2202, 932), выход на площадь (83, 798), на задворки (2698, 706).
  */
 const spec: MapSpec = {
-  levelId: 'FAIR', background: 'bg_fair_entrance', pixelArt: false, width: 2880, footsteps: 'snow', music: 'mus_town',
+  levelId: 'FAIR', background: 'bg_fair_entrance', pixelArt: false, width: 2880, footsteps: 'snow', music: 'mus_fair',
   backgroundIf: { flag: 'FAIR_LIT', key: 'bg_fair_entrance_lit' },
   depthScale: { stops: [[700, 0.7], [930, 0.96], [1060, 1.03]] },
   walkable: [rect(100, 790, 2680, 270), rect(2600, 690, 180, 115)],

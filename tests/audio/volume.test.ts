@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { effectiveVolume, musicForLevel } from '../../src/game/audio/volume';
+import { effectiveVolume, musicForScreen } from '../../src/game/audio/volume';
 import { AudioManager, CROSSFADE_MS, type SoundManagerLike, type SoundLike } from '../../src/game/audio/AudioManager';
 import { DEFAULT_SETTINGS } from '../../src/state/SaveService';
 
@@ -11,10 +11,14 @@ describe('volume', () => {
     expect(effectiveVolume(0, false, true)).toBe(0);
     expect(effectiveVolume(150, false, false)).toBe(1);
   });
-  test('music per district', () => {
-    expect(musicForLevel('HOME')).toBe('mus_town'); expect(musicForLevel('FAIR')).toBe('mus_town');
-    expect(musicForLevel('STATION')).toBe('mus_mystery'); expect(musicForLevel('FOREST')).toBe('mus_mystery');
-    expect(musicForLevel('CAVE')).toBe('mus_mystery');
+  test('music of the screen, else the district theme; after midnight the square and home celebrate', () => {
+    expect(musicForScreen('STATION', 'mus_express', false)).toBe('mus_express');
+    expect(musicForScreen('STATION', undefined, false)).toBe('mus_station');
+    expect(musicForScreen('FAIR', 'mus_unknown', false)).toBe('mus_fair');
+    expect(musicForScreen('CAVE', 'mus_cave', true)).toBe('mus_cave');
+    expect(musicForScreen('SQUARE', 'mus_square', false)).toBe('mus_square');
+    expect(musicForScreen('SQUARE', 'mus_square', true)).toBe('mus_finale');
+    expect(musicForScreen('HOME', 'mus_home', true)).toBe('mus_finale');
   });
 });
 

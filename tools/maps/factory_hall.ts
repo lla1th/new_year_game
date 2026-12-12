@@ -47,7 +47,7 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  * Пряня (2292, 797) отражён влево; склад (165, 737), выход из цеха — правые ворота (2696, 733).
  */
 const spec: MapSpec = {
-  levelId: 'FACTORY', background: 'bg_factory_hall', pixelArt: false, width: 2880, footsteps: 'floor', music: 'mus_town',
+  levelId: 'FACTORY', background: 'bg_factory_hall', pixelArt: false, width: 2880, footsteps: 'floor', music: 'mus_factory',
   depthScale: { stops: [[735, 0.76], [950, 0.96], [1060, 1.02]] },
   walkable: [rect(100, 800, 2680, 260), rect(100, 725, 140, 110), rect(2610, 725, 170, 110)],
   hotspots: [
