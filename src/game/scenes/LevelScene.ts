@@ -1300,7 +1300,7 @@ export class LevelScene extends Scene
                 }
                 if (gen !== this.levelGeneration) return;
                 this.setFacing(h.facing);
-                // Осмотр: дома и в Часовне внизу Ксюша просто смотрит (без жеста), в остальных местах — через лупу.
+                // Осмотр: дома, на улице у дома и в Часовне внизу Ксюша просто смотрит (без жеста), в остальных местах — через лупу.
                 const look = a.kind === 'use' && h.cursor === 'eye';
                 const plainLook = look && !needsLoupe(lvlId, this.screenId);
                 const lookWithLoupe = look && !plainLook

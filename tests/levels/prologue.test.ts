@@ -86,11 +86,11 @@ test('дома осмотр работает без лупы', async () => {
   expect(h.log).not.toContain('say:ksyusha:common.needLoupe');
 });
 
-test('лупа нужна на улице и в башне, но не в зале Часовни', async () => {
+test('лупа нужна в башне, но не на улице у дома и не в зале Часовни', async () => {
   const street = harness(HOME);
   street.setScreen('street');
   await street.inspect('to_square');
-  expect(street.log.at(-1)).toBe('say:ksyusha:common.needLoupe');
+  expect(street.log).not.toContain('say:ksyusha:common.needLoupe');
   const chapel = harness(CHAPEL);
   await chapel.inspect('bench');
   expect(chapel.log).not.toContain('say:ksyusha:common.needLoupe');

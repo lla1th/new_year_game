@@ -3,11 +3,11 @@ import type { GameStateModel } from '../../state/GameStateModel';
 import type { HotspotScript, Step } from './types';
 
 /**
- * Экраны, где всё видно и без лупы: дома и в Часовне внизу (до лестницы в башню).
+ * Экраны, где всё видно и без лупы: дома, на улице у дома и в Часовне внизу (до лестницы в башню).
  * `null` — первый экран района (квартира, зал Часовни).
  */
 const PLAIN_LOOK_SCREENS: Partial<Record<LevelId, readonly (string | null)[]>> = {
-    HOME: [null, 'apartment', 'party'],
+    HOME: [null, 'apartment', 'party', 'street'],
     CHAPEL: [null, 'chapel'],
 };
 
