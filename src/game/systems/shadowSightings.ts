@@ -3,46 +3,58 @@ import type { Vec2 } from '../nav/geometry';
 
 export const SHADOW_FLAGS = ['SQUARE_SHADOW_SEEN', 'FAIR_SHADOW_SEEN', 'FACTORY_SHADOW_SEEN', 'STATION_SHADOW_SEEN', 'FOREST_SHADOW_SEEN'] as const;
 
+/**
+ * «Призрак М.» — тень Марата. На каждом из пяти экранов он один раз за визит выглядывает из-за укрытия во весь
+ * рост (чуть выше Ксюши на той же глубине) и стоит так `SHADOW_WINDOW_MS` — столько у игрока есть, чтобы кликнуть.
+ * Не успела — он прячется и выглянет снова, когда Ксюша вернётся на этот экран. Пять пойманных — секретная ачивка
+ * `shadow` и комикс о том, как М. сам расследовал заморозку (`docs/COMICS.md` §10).
+ */
+export const SHADOW_WINDOW_MS = 10_000;
+/** Высота текстуры М. (432 px, фигура ≈ 410) при масштабе глубины 1: Ксюша (кадр 384) ему примерно по плечо. */
+export const SHADOW_HEIGHT = 440;
+
 export interface ShadowSighting {
     level: LevelId;
     screen: string;
     flag: FlagId;
+    /** Через сколько мс после того, как укрытие попало в кадр, он выглядывает. */
     delay: number;
-    duration: number;
     spots: readonly ShadowSpot[];
 }
 
 export interface ShadowSpot {
+    /** Подошвы в позе «выглянул». Масштаб — по таблице глубины экрана, как у Ксюши. */
     feet: Vec2;
-    height: number;
+    /** Откуда выходит: X подошв, пока он целиком за укрытием. */
     fromX: number;
     opacity?: number;
-    /** The part of the background visible past the edge of the cover. */
-    opening: { left: number; right: number; bottom?: number };
+    /** Край укрытия: всё, что дальше `cover` в сторону `fromX`, спрятано. */
+    cover: number;
+    /** Ниже этой линии его заслоняет передний план (бордюр, сугроб). */
+    bottom?: number;
 }
 
 const SIGHTINGS: readonly ShadowSighting[] = [
-    { level: 'SQUARE', screen: 'square', flag: 'SQUARE_SHADOW_SEEN', delay: 4700, duration: 2450, spots: [
-        // The house at the bend in the alley and the red post box.
-        { feet: { x: 924, y: 658 }, height: 98, fromX: 949, opacity: 0.82, opening: { left: 862, right: 914 } },
-        { feet: { x: 2585, y: 715 }, height: 94, fromX: 2610, opacity: 0.82, opening: { left: 2524, right: 2575 } },
+    { level: 'SQUARE', screen: 'square', flag: 'SQUARE_SHADOW_SEEN', delay: 3500, spots: [
+        // Из-за дома справа от арки на вокзал; красный почтовый ящик у лавочки Пингвина.
+        { feet: { x: 1262, y: 722 }, fromX: 1470, cover: 1346 },
+        { feet: { x: 2498, y: 742 }, fromX: 2700, cover: 2574 },
     ] },
-    { level: 'FAIR', screen: 'backyard', flag: 'FAIR_SHADOW_SEEN', delay: 3400, duration: 2800, spots: [
-        // The gap between the stall curtain and the puppet stage.
-        { feet: { x: 1942, y: 742 }, height: 180, fromX: 1990, opening: { left: 1860, right: 1922 } },
+    { level: 'FAIR', screen: 'backyard', flag: 'FAIR_SHADOW_SEEN', delay: 3000, spots: [
+        // Из-за правой шторы шатра, над сундуком.
+        { feet: { x: 1612, y: 778 }, fromX: 1830, cover: 1702 },
     ] },
-    { level: 'FACTORY', screen: 'storage', flag: 'FACTORY_SHADOW_SEEN', delay: 5200, duration: 3300, spots: [
-        // The left edge of the timber post between the corridor and the cold-room door.
-        { feet: { x: 236, y: 735 }, height: 160, fromX: 278, opening: { left: 149, right: 222 } },
+    { level: 'FACTORY', screen: 'storage', flag: 'FACTORY_SHADOW_SEEN', delay: 3500, spots: [
+        // Из-за правого косяка морозильной двери, в проходе к окну.
+        { feet: { x: 900, y: 772 }, fromX: 670, cover: 800 },
     ] },
-    { level: 'STATION', screen: 'platform', flag: 'STATION_SHADOW_SEEN', delay: 3850, duration: 2100, spots: [
-        // Left edge of the ticket booth, right edge of the newspaper kiosk.
-        { feet: { x: 350, y: 817 }, height: 166, fromX: 396, opening: { left: 275, right: 336 } },
-        { feet: { x: 1890, y: 788 }, height: 172, fromX: 1840, opening: { left: 1901, right: 1970, bottom: 777 } },
+    { level: 'STATION', screen: 'platform', flag: 'STATION_SHADOW_SEEN', delay: 3000, spots: [
+        // Из-за кассы — в просвет между ней и столбом навеса.
+        { feet: { x: 236, y: 830 }, fromX: 470, cover: 330 },
     ] },
-    { level: 'FOREST', screen: 'path', flag: 'FOREST_SHADOW_SEEN', delay: 2900, duration: 3000, spots: [
-        // The left edge of the trunk against the distant lights.
-        { feet: { x: 91, y: 620 }, height: 148, fromX: 135, opening: { left: 23, right: 82 } },
+    { level: 'FOREST', screen: 'path', flag: 'FOREST_SHADOW_SEEN', delay: 2500, spots: [
+        // Из-за толстого ствола на развилке, справа.
+        { feet: { x: 1292, y: 700 }, fromX: 1500, cover: 1374 },
     ] },
 ];
 

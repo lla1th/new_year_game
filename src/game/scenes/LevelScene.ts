@@ -571,7 +571,7 @@ export class LevelScene extends Scene
             this.buildScene(bgKey);
             const sighting = shadowSighting(script.levelId, screenId);
             if (!this.editorMode && sighting && !gameState.hasFlag(sighting.flag) && !gameState.hasFlag('MIDNIGHT')) {
-                this.shadowEncounter = new ShadowEncounter(this, sighting);
+                this.shadowEncounter = new ShadowEncounter(this, sighting, p => this.depthFactor(p));
             }
             this.hints ??= new HintSystem(GOALS, f => gameState.hasFlag(f));   // one goal list for the whole town
         } finally {
