@@ -1,5 +1,6 @@
 import { DEFAULT_SETTINGS, type Settings } from '../../state/SaveService';
 import { effectiveVolume } from './volume';
+import { playBlip, type Voice } from './talkBlips';
 
 export const CROSSFADE_MS = 1500;
 const AMBIENT_FACTOR = 0.25;   // background noise stays quiet
@@ -32,6 +33,8 @@ export class AudioManager {
         private readonly mgr: SoundManagerLike,
         private readonly has: (key: string) => boolean,
         private readonly now: () => number,
+        /** Web Audio для синтеза «голосов» (null — нет Web Audio, голоса молчат). */
+        private readonly synth: () => { ctx: AudioContext; out: AudioNode } | null = () => null,
     ) {}
 
     /** Call on the first pointerdown/keydown. */
@@ -57,6 +60,15 @@ export class AudioManager {
         const v = effectiveVolume(this.settings.sfxVolume, false, false) * gain;
         if (!this.unlocked || v === 0 || !this.has(key)) return;
         this.mgr.play(key, pan ? { volume: v, pan } : { volume: v });
+    }
+
+    /** Писк «голоса» персонажа под печать реплики (громкость — как у эффектов). */
+    playVoice(voice: Voice, ch: string): boolean {
+        const v = effectiveVolume(this.settings.sfxVolume, false, false);
+        const s = this.synth();
+        if (!this.unlocked || v === 0 || !s || s.ctx.state !== 'running') return false;
+        playBlip(s.ctx, s.out, voice, ch, v);
+        return true;
     }
 
     /** New files were loaded: start the wanted music / ambience if they were missing before. */

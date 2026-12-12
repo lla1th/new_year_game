@@ -1,4 +1,4 @@
-import { AUTO, Game, Scale, Types } from 'phaser';
+import { AUTO, Game, Scale, Types, type Sound } from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from './data/types';
 import { BootScene } from './scenes/BootScene';
 import { LevelScene } from './scenes/LevelScene';
@@ -32,7 +32,11 @@ const config: Types.Core.GameConfig = {
 
 const StartGame = (parent: string): Game => {
     const game = new Game({ ...config, scale: { ...config.scale, parent } });
-    const audio = new AudioManager(game.sound as unknown as SoundManagerLike, key => game.cache.audio.exists(key), () => performance.now());
+    const synth = () => {
+        const s = game.sound as Partial<Sound.WebAudioSoundManager>;
+        return s.context && s.destination ? { ctx: s.context, out: s.destination } : null;
+    };
+    const audio = new AudioManager(game.sound as unknown as SoundManagerLike, key => game.cache.audio.exists(key), () => performance.now(), synth);
     setAudio(audio);
     if (isDebug()) (window as unknown as { __audio?: AudioManager }).__audio = audio;   // debug-only handle for checks
     game.events.on('step', () => audio.update());
