@@ -16,7 +16,7 @@
 `docs/refs/PREVIEW_SCREENSHOT7_493907.png`, `docs/refs/darkestville-castle-screenshot-file-c4eb7ea2.jpg.webp`.
 
 **Куда класть.** `docs/comics/pages/<id>.png` (имя — из заголовка страницы). Нельзя писать в репозиторий — отдай PNG
-в чате с этим именем, автор сохранит сам.
+в чате с этим именем, автор сохранит сам. Как картинка попадает в игру — `docs/COMICS.md` §5.
 
 ## 1. Блок промпта для каждой страницы
 
