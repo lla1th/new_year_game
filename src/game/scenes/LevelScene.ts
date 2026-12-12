@@ -2494,6 +2494,7 @@ const CLOSEUP_BG: Partial<Record<PuzzleId, string>> = {
     'P-HIDE': 'close_hide',
     'P-BAKE': 'close_bake',
     'P-GEARS': 'close_gears',
+    'P-LOCK15': 'close_lock15',   // docs/fix/LOCK15_CHATGPT.md
     'P-DEDUCE': 'close_clue_board',
     'P-VERDICT': 'close_clue_board',
 };

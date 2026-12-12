@@ -194,7 +194,8 @@
    новый расклад.
 
 Код: логика и решатель — `src/puzzles/logic/fifteen.ts`, экран и выбор реплик — `src/puzzles/screens/FifteenScreen.ts`,
-эпизод — `src/game/scenes/SpitzEpisode.ts`.
+эпизод — `src/game/scenes/SpitzEpisode.ts`. Картинки (фон, пластина, плашка) — задание `docs/fix/LOCK15_CHATGPT.md`;
+пока их нет, всё рисуется кодом.
 
 **Шпиц комментирует, как решает лапками** (реплики `chapel.cage.p15.*`, PROPOSED):
 

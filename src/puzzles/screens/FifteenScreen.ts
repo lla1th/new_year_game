@@ -1,4 +1,5 @@
 import type { GameObjects } from 'phaser';
+import { isPlaceholder } from '../../game/assets/placeholder';
 import { getGameData } from '../../game/data/gameData';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
 import { UI_GOLD } from '../../ui/canvasTheme';
@@ -9,14 +10,20 @@ import { puzzleButton, puzzleLabel } from './puzzleStyle';
 
 const t = (id: string) => getGameData()?.texts.t(id) ?? id;
 
-const TILE = 118;
+const TILE = 112;
 const GAP = 8;
 const STEP = TILE + GAP;
 const BOARD = SIZE * STEP - GAP;
 const BOARD_X = -120;
-const BOARD_Y = 20;
+const BOARD_Y = 60;
 const SIDE_X = 400;
 const SLIDE_MS = 110;
+
+// Картинки по заданию docs/fix/LOCK15_CHATGPT.md. Пока их нет — пластина и плашки рисуются кодом.
+const ART = { plate: 'lock15_plate', tile: 'lock15_tile' } as const;
+/** У `lock15_plate` (1024×1024) углубление под плашки — центральный квадрат 860×860. */
+const PLATE_ART_SIZE = 1024;
+const PLATE_ART_WELL = 860;
 
 /** После третьей подсказки и стольких ходов Ксюша предлагает вести до конца. */
 export const GUIDE_AFTER_MOVES = 150;
@@ -48,7 +55,7 @@ export function beatAfterMove(input: {
     return null;
 }
 
-interface Tile { box: GameObjects.Container; face: GameObjects.Graphics; value: number }
+interface Tile { box: GameObjects.Container; face: GameObjects.Graphics; art: GameObjects.Image | null; value: number }
 
 export class FifteenScreen extends OverlayScreen {
     private start: Board;
@@ -77,6 +84,10 @@ export class FifteenScreen extends OverlayScreen {
 
     isSolved(): boolean { return this.solved; }
 
+    private hasArt(key: string): boolean {
+        return this.scene.textures.exists(key) && !isPlaceholder(key);
+    }
+
     create(container: GameObjects.Container): void {
         const { scene } = this;
         this.root = container;
@@ -86,19 +97,25 @@ export class FifteenScreen extends OverlayScreen {
         container.add(puzzleLabel(scene, 0, -350, t('chapel.lock.title'), 42, { color: UI_GOLD }));
         container.add(puzzleLabel(scene, 0, -296, t('chapel.lock.rule'), 24, { wordWrap: { width: 1080 } }));
 
-        // Медная пластина замка и прорезь стопора в правом нижнем углу.
-        const plate = scene.add.graphics({ x: BOARD_X, y: BOARD_Y });
+        // Медная пластина замка: картинка, если есть, иначе рамка кодом. Прорезь стопора — всегда кодом поверх.
         const half = BOARD / 2;
-        plate.fillStyle(0x2a1710).fillRoundedRect(-half - 30, -half - 30, BOARD + 60, BOARD + 60, 26);
-        plate.fillStyle(0x8a5a26).fillRoundedRect(-half - 22, -half - 22, BOARD + 44, BOARD + 44, 22);
-        plate.fillStyle(0x3a2216).fillRoundedRect(-half - 8, -half - 8, BOARD + 16, BOARD + 16, 14);
-        plate.fillStyle(0xd9a650);
-        for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) plate.fillCircle(x * (half + 11), y * (half + 11), 6);
+        if (this.hasArt(ART.plate)) {
+            const size = (BOARD + 16) * PLATE_ART_SIZE / PLATE_ART_WELL;
+            container.add(scene.add.image(BOARD_X, BOARD_Y, ART.plate).setDisplaySize(size, size));
+        } else {
+            const frame = scene.add.graphics({ x: BOARD_X, y: BOARD_Y });
+            frame.fillStyle(0x2a1710).fillRoundedRect(-half - 30, -half - 30, BOARD + 60, BOARD + 60, 26);
+            frame.fillStyle(0x8a5a26).fillRoundedRect(-half - 22, -half - 22, BOARD + 44, BOARD + 44, 22);
+            frame.fillStyle(0x3a2216).fillRoundedRect(-half - 8, -half - 8, BOARD + 16, BOARD + 16, 14);
+            frame.fillStyle(0xd9a650);
+            for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) frame.fillCircle(x * (half + 11), y * (half + 11), 6);
+            container.add(frame);
+        }
         const slot = this.cellPos(CELLS - 1);
-        plate.fillStyle(0x150b08).fillRoundedRect(slot.x - BOARD_X - TILE / 2 + 6, slot.y - BOARD_Y - TILE / 2 + 6, TILE - 12, TILE - 12, 12);
-        plate.fillStyle(0xd9a650).fillCircle(slot.x - BOARD_X, slot.y - BOARD_Y - 12, 13)
-            .fillTriangle(slot.x - BOARD_X - 9, slot.y - BOARD_Y - 4, slot.x - BOARD_X + 9, slot.y - BOARD_Y - 4, slot.x - BOARD_X, slot.y - BOARD_Y + 28);
-        container.add(plate);
+        const bolt = scene.add.graphics({ x: slot.x, y: slot.y });
+        bolt.fillStyle(0x150b08).fillRoundedRect(-TILE / 2 + 6, -TILE / 2 + 6, TILE - 12, TILE - 12, 12);
+        bolt.fillStyle(0xd9a650).fillCircle(0, -12, 13).fillTriangle(-9, -4, 9, -4, 0, 28);
+        container.add(bolt);
 
         this.glow = scene.add.graphics();
         container.add(this.glow);
@@ -130,20 +147,29 @@ export class FifteenScreen extends OverlayScreen {
     private makeTile(value: number, index: number): Tile {
         const { scene } = this;
         const { x, y } = this.cellPos(index);
+        const art = this.hasArt(ART.tile) ? scene.add.image(0, 0, ART.tile).setDisplaySize(TILE, TILE) : null;
         const face = scene.add.graphics();
         const label = puzzleLabel(scene, 0, -2, String(value), 54, { color: '#3b2112', stroke: '#f6d792', strokeThickness: 3 });
         const hit = scene.add.rectangle(0, 0, TILE, TILE).setName(`lock-tile-${value}`)
             .setInteractive({ cursor: 'var(--cursor-action)' });
         hit.on('pointerdown', () => this.tap(value));
-        const box = scene.add.container(x, y, [face, label, hit]);
+        const box = scene.add.container(x, y, art ? [art, face, label, hit] : [face, label, hit]);
         this.root.add(box);
-        return { box, face, value };
+        return { box, face, art, value };
     }
 
     private drawTile(tile: Tile): void {
         const placed = inPlace(this.board, tile.value);
         const g = tile.face.clear();
         const h = TILE / 2;
+        if (tile.art) {
+            // Плашка из картинки: «на месте» — тёплый отсвет и золотая кромка поверх.
+            if (placed) {
+                g.fillStyle(0xffe08a, 0.18).fillRoundedRect(-h, -h, TILE, TILE, 16);
+                g.lineStyle(4, 0xfff0b8, 0.95).strokeRoundedRect(-h + 3, -h + 3, TILE - 6, TILE - 6, 14);
+            }
+            return;
+        }
         g.fillStyle(0x4a2a14).fillRoundedRect(-h, -h + 5, TILE, TILE, 16);
         g.fillStyle(placed ? 0xf0c66a : 0xc99446).fillRoundedRect(-h, -h, TILE, TILE, 16);
         g.lineStyle(3, placed ? 0xfff0b8 : 0x8a5a26).strokeRoundedRect(-h + 4, -h + 4, TILE - 8, TILE - 8, 12);
