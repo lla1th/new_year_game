@@ -1,128 +1,92 @@
 import type { SpeakerId } from '../data/types';
 
 /**
- * «Голоса» персонажей: не речь, а ноты зимнего игрушечного оркестра под печать реплики —
- * шкатулка, игрушечное пианино, бубенцы, челеста, колокола, ксилофон, туба (те же тембры, что в музыке игры).
- * У каждого героя свой инструмент и регистр, чтобы на слух было понятно, кто говорит.
- * Звук синтезируется на лету (Web Audio), файлов не нужно.
+ * «Голоса» персонажей: не речь, а один короткий характерный звук в начале реплики — чтобы на слух
+ * было понятно, кто говорит, и уши не уставали. Звери звучат записями (лай, мяу, карканье, ворчание),
+ * остальные — мягкими звуками своего «дела»: Тик тикает, Самоварова пыхтит паром, Сплетников шепчет,
+ * Морж щёлкает компостером. Записи — файлы `voice_*` (см. assets.json), остальное синтезируется на лету.
  */
 
-/** Обертон: [кратность частоты, громкость, доля общего затухания]. */
-type Partial = readonly [ratio: number, amp: number, decay: number];
+/** Тон: синус/треугольник с glide f0→f1, мягкой атакой и затуханием. */
+export interface ToneEv { tone: true; at: number; dur: number; f0: number; f1?: number; wave?: OscillatorType; amp: number; vibrato?: [rate: number, depth: number]; attack?: number }
+/** Шум через фильтр (пар, шёпот, снег, щелчок). */
+export interface NoiseEv { noise: true; at: number; dur: number; freq: number; q: number; filter?: BiquadFilterType; amp: number; attack?: number }
+export type SynthEv = ToneEv | NoiseEv;
 
-export interface Timbre {
-    partials: readonly Partial[];
-    /** Затухание удара, с (у духовых — длина ноты). */
-    decay: number;
-    /** Атака, с. */
-    attack: number;
-    /** Духовые держат ноту ровно и снимают её, а не затухают как удар. */
-    sustained?: boolean;
-    /** Шумовая часть (бубенцы, деревяшка, дыхание флейты): полосовой фильтр. */
-    noise?: { freq: number; q: number; amp: number; decay: number };
-    /** Тремоло / вибрато, Гц. */
-    vibrato?: number;
-    /** Приглушение: срез ФНЧ, Гц. */
-    cutoff?: number;
-}
+export type Voice =
+    | { sample: string; rate?: number; gain?: number }
+    | { synth: readonly SynthEv[]; gain?: number };
 
-export const INSTRUMENTS = {
-    musicBox:   { partials: [[1, 1, 1], [2, 0.25, 0.5], [5.4, 0.12, 0.2]], decay: 0.55, attack: 0.002 },
-    toyPiano:   { partials: [[1, 1, 1], [2.7, 0.45, 0.4], [5.4, 0.2, 0.2], [8.9, 0.08, 0.1]], decay: 0.35, attack: 0.002 },
-    celesta:    { partials: [[1, 1, 1], [4, 0.22, 0.35]], decay: 0.5, attack: 0.003 },
-    glocken:    { partials: [[1, 1, 1], [2.76, 0.5, 0.4], [5.4, 0.25, 0.2]], decay: 0.7, attack: 0.001 },
-    triangle:   { partials: [[1, 1, 1], [2.32, 0.6, 0.8], [4.25, 0.4, 0.6], [6.63, 0.25, 0.5]], decay: 0.9, attack: 0.001 },
-    sleighBells:{ partials: [[1, 0.6, 1], [1.48, 0.5, 0.8], [2.13, 0.4, 0.6]], decay: 0.16, attack: 0.001, noise: { freq: 7000, q: 1.2, amp: 0.7, decay: 0.12 } },
-    handBell:   { partials: [[1, 1, 1], [2.0, 0.4, 0.6], [3.0, 0.25, 0.4], [4.2, 0.12, 0.3]], decay: 0.8, attack: 0.002 },
-    churchBell: { partials: [[0.5, 0.45, 1.3], [1, 1, 1], [1.19, 0.5, 0.8], [1.5, 0.35, 0.7], [2, 0.3, 0.5], [3, 0.15, 0.3]], decay: 1.4, attack: 0.002 },
-    glassHarp:  { partials: [[1, 1, 1], [2, 0.15, 0.6], [3, 0.06, 0.4]], decay: 0.5, attack: 0.04, vibrato: 5 },
-    vibraphone: { partials: [[1, 1, 1], [4, 0.15, 0.3]], decay: 0.7, attack: 0.003, vibrato: 6 },
-    xylophone:  { partials: [[1, 1, 1], [3.93, 0.4, 0.3], [9.5, 0.1, 0.1]], decay: 0.13, attack: 0.001, noise: { freq: 3000, q: 2, amp: 0.15, decay: 0.02 } },
-    marimba:    { partials: [[1, 1, 1], [3.99, 0.3, 0.2], [10, 0.05, 0.08]], decay: 0.3, attack: 0.002 },
-    kalimba:    { partials: [[1, 1, 1], [5.4, 0.18, 0.15], [6.3, 0.1, 0.1]], decay: 0.4, attack: 0.002 },
-    woodBlock:  { partials: [[1, 1, 1], [2.47, 0.35, 0.5]], decay: 0.06, attack: 0.001, noise: { freq: 2500, q: 3, amp: 0.4, decay: 0.015 } },
-    harp:       { partials: [[1, 1, 1], [2, 0.4, 0.6], [3, 0.2, 0.4], [4, 0.1, 0.3]], decay: 0.6, attack: 0.003 },
-    harpsichord:{ partials: [[1, 0.8, 1], [2, 0.6, 0.7], [3, 0.5, 0.5], [4, 0.35, 0.4], [5, 0.25, 0.3], [6, 0.15, 0.2]], decay: 0.3, attack: 0.001, cutoff: 5000 },
-    pizzicato:  { partials: [[1, 1, 1], [2, 0.5, 0.6], [3, 0.3, 0.4], [4, 0.15, 0.3]], decay: 0.18, attack: 0.002, cutoff: 2500 },
-    calliope:   { partials: [[1, 1, 1], [2, 0.35, 1], [3, 0.12, 1]], decay: 0.14, attack: 0.015, sustained: true, vibrato: 5.5, noise: { freq: 1800, q: 0.8, amp: 0.06, decay: 0.08 } },
-    ocarina:    { partials: [[1, 1, 1], [2, 0.08, 1], [3, 0.04, 1]], decay: 0.16, attack: 0.03, sustained: true, noise: { freq: 1200, q: 0.7, amp: 0.08, decay: 0.1 } },
-    brass:      { partials: [[1, 1, 1], [2, 0.7, 1], [3, 0.5, 1], [4, 0.3, 1], [5, 0.18, 1]], decay: 0.13, attack: 0.025, sustained: true, cutoff: 3000 },
-    tuba:       { partials: [[1, 1, 1], [2, 0.6, 1], [3, 0.35, 1], [4, 0.15, 1]], decay: 0.18, attack: 0.03, sustained: true, cutoff: 900 },
-    bassoon:    { partials: [[1, 0.7, 1], [2, 1, 1], [3, 0.6, 1], [4, 0.3, 1], [5, 0.2, 1]], decay: 0.17, attack: 0.025, sustained: true, cutoff: 1400 },
-} satisfies Record<string, Timbre>;
+const tone = (at: number, dur: number, f0: number, amp: number, o: Partial<ToneEv> = {}): ToneEv => ({ tone: true, at, dur, f0, amp, ...o });
+const noise = (at: number, dur: number, freq: number, q: number, amp: number, o: Partial<NoiseEv> = {}): NoiseEv => ({ noise: true, at, dur, freq, q, amp, ...o });
 
-export type InstrumentId = keyof typeof INSTRUMENTS;
+/** Звон: основной тон + негармонический обертон (колокольчик, стекло, металл). */
+const chime = (at: number, dur: number, f: number, amp: number, partial = 2.76): SynthEv[] =>
+    [tone(at, dur, f, amp), tone(at, dur * 0.5, f * partial, amp * 0.3)];
 
-export interface Voice {
-    instrument: InstrumentId;
-    /** Базовая нота, Гц. */
-    freq: number;
-    /** Разброс по нотам пентатоники вверх от базовой, в полутонах. */
-    spread: number;
-    /** Нота на каждый N-й напечатанный символ (больше — речь медленнее и весомее). */
-    every: number;
-    /** Громкость относительно остальных голосов. */
-    gain?: number;
-}
-
-// Ноты: C3 131, G3 196, A3 220, C4 262, D4 294, E4 330, G4 392, A4 440, C5 523, D5 587, E5 659, G5 784, A5 880, C6 1047, E6 1319
 export const VOICES: Record<SpeakerId, Voice> = {
-    ksyusha:     { instrument: 'musicBox',    freq: 523,  spread: 9, every: 3 },
-    spitz:       { instrument: 'sleighBells', freq: 2100, spread: 4, every: 2, gain: 0.6 },
-    snail:       { instrument: 'glassHarp',   freq: 220,  spread: 4, every: 7, gain: 1.2 },
-    vasilisa:    { instrument: 'kalimba',     freq: 659,  spread: 7, every: 4 },
-    nika:        { instrument: 'toyPiano',    freq: 784,  spread: 9, every: 3, gain: 0.8 },
-    lekha:       { instrument: 'marimba',     freq: 196,  spread: 9, every: 3, gain: 1.2 },
-    sveta:       { instrument: 'glocken',     freq: 1047, spread: 7, every: 4, gain: 0.7 },
-    snowman:     { instrument: 'ocarina',     freq: 440,  spread: 7, every: 4 },
-    owl:         { instrument: 'ocarina',     freq: 294,  spread: 2, every: 6, gain: 1.1 },
-    tik:         { instrument: 'woodBlock',   freq: 1600, spread: 0, every: 2, gain: 0.8 },
-    tak:         { instrument: 'woodBlock',   freq: 1050, spread: 0, every: 2, gain: 0.8 },
-    pendulum:    { instrument: 'churchBell',  freq: 196,  spread: 4, every: 7, gain: 0.8 },
-    vendor:      { instrument: 'calliope',    freq: 262,  spread: 9, every: 3, gain: 0.8 },
-    ball:        { instrument: 'celesta',     freq: 1319, spread: 7, every: 4, gain: 0.7 },
-    penguin:     { instrument: 'pizzicato',   freq: 440,  spread: 9, every: 2, gain: 0.9 },
-    crow:        { instrument: 'harpsichord', freq: 587,  spread: 7, every: 2, gain: 0.6 },
-    konditer:    { instrument: 'celesta',     freq: 392,  spread: 9, every: 3 },
-    pryanya:     { instrument: 'xylophone',   freq: 880,  spread: 9, every: 2 },
-    marmeladych: { instrument: 'vibraphone',  freq: 175,  spread: 7, every: 4, gain: 1.2 },
-    bryuzgin:    { instrument: 'bassoon',     freq: 110,  spread: 4, every: 4, gain: 0.9 },
-    samovarova:  { instrument: 'handBell',    freq: 440,  spread: 7, every: 4, gain: 0.8 },
-    fifa:        { instrument: 'harp',        freq: 659,  spread: 12, every: 3 },
-    peacock:     { instrument: 'brass',       freq: 523,  spread: 7, every: 3, gain: 0.6 },
-    plombir:     { instrument: 'glassHarp',   freq: 659,  spread: 7, every: 4, gain: 0.9 },
-    ledenchik:   { instrument: 'triangle',    freq: 2600, spread: 4, every: 4, gain: 0.5 },
-    walrus:      { instrument: 'tuba',        freq: 87,   spread: 7, every: 4, gain: 1.1 },
+    // Ксюша говорит чаще всех — самый тихий и короткий звук: две ноты музыкальной шкатулки
+    ksyusha:     { synth: [...chime(0, 0.35, 784, 0.35, 5.4), ...chime(0.09, 0.4, 1047, 0.3, 5.4)] },
+    spitz:       { sample: 'voice_spitz', rate: 1.2, gain: 0.55 },
+    vasilisa:    { sample: 'voice_cat', rate: 1.05, gain: 0.5 },
+    crow:        { sample: 'voice_crow', gain: 0.4 },
+    bryuzgin:    { sample: 'voice_grunt', rate: 0.9, gain: 0.55 },
+    // Улитка: медленное стеклянное «м-м-м» с лёгкой дрожью
+    snail:       { synth: [tone(0, 0.55, 330, 0.45, { f1: 311, attack: 0.08, vibrato: [5, 4] }), tone(0, 0.45, 660, 0.08, { attack: 0.08 })] },
+    // Сова: два мягких «уху»
+    owl:         { synth: [tone(0, 0.18, 420, 0.5, { f1: 380, attack: 0.03 }), noise(0, 0.12, 400, 2, 0.05), tone(0.24, 0.26, 400, 0.45, { f1: 350, attack: 0.04 })] },
+    // Тик и Так: щелчок шестерёнки, у Тика выше
+    tik:         { synth: [tone(0, 0.05, 1900, 0.5, { wave: 'triangle' }), noise(0, 0.02, 3500, 3, 0.25)] },
+    tak:         { synth: [tone(0, 0.06, 1150, 0.55, { wave: 'triangle' }), noise(0, 0.025, 2200, 3, 0.25)] },
+    // Маятник: тихий бой часов
+    pendulum:    { synth: [tone(0, 0.9, 262, 0.45), tone(0, 0.7, 131, 0.2), tone(0, 0.5, 629, 0.1)] },
+    // Ника: «бульк» какао из термоса
+    nika:        { synth: [tone(0, 0.07, 380, 0.45, { f1: 900 }), tone(0.1, 0.08, 450, 0.4, { f1: 1100 })] },
+    // Лёха: поварёшкой о кастрюлю
+    lekha:       { synth: chime(0, 0.3, 520, 0.45, 2.4) },
+    // Света: искорка звезды — три быстрые высокие ноты вверх
+    sveta:       { synth: [...chime(0, 0.2, 1568, 0.25), ...chime(0.06, 0.2, 2093, 0.22), ...chime(0.12, 0.3, 2637, 0.2)], gain: 1.6 },
+    // Морковкин: хруст снега и «дзинь» лампочки-носа
+    snowman:     { synth: [noise(0, 0.12, 1800, 1.5, 0.35), noise(0.05, 0.1, 1200, 1.5, 0.25), ...chime(0.13, 0.25, 1760, 0.18)], gain: 2.2 },
+    // Пломбир: снег пониже и мягче — он тает
+    plombir:     { synth: [noise(0, 0.14, 900, 1.2, 0.35), noise(0.07, 0.12, 700, 1.2, 0.25), tone(0.12, 0.15, 500, 0.2, { f1: 380 })], gain: 2.4 },
+    // Дядя Промах: пробковое ружьё тира — «пок»
+    vendor:      { synth: [noise(0, 0.03, 1500, 1, 0.5), tone(0, 0.08, 900, 0.4, { f1: 300 })] },
+    // Блеск: ёлочный шар — стеклянное «тинь»
+    ball:        { synth: chime(0, 0.5, 2349, 0.3, 2.32), gain: 1.3 },
+    // Сплетников: шёпот «пс-с»
+    penguin:     { synth: [noise(0, 0.05, 5000, 1, 0.3, { filter: 'highpass' }), noise(0.07, 0.22, 4500, 0.8, 0.22, { filter: 'highpass', attack: 0.03 })], gain: 1.8 },
+    // Кондитер: звонок кухонного таймера
+    konditer:    { synth: chime(0, 0.6, 1319, 0.35, 2.0) },
+    // Пряня: прыжок пряничного человечка — «боинг»
+    pryanya:     { synth: [tone(0, 0.18, 300, 0.45, { f1: 700, vibrato: [18, 30] })] },
+    // Мармеладыч: дрожит как желе — «бр-р-р»
+    marmeladych: { synth: [tone(0, 0.35, 220, 0.5, { wave: 'triangle', f1: 200, vibrato: [22, 25], attack: 0.02 })] },
+    // Самоварова: пых пара и тонкий свисток
+    samovarova:  { synth: [noise(0, 0.25, 1200, 0.7, 0.3, { attack: 0.03 }), tone(0.05, 0.25, 1760, 0.12, { f1: 1900, attack: 0.05 })], gain: 3 },
+    // Фифа: обезьяний «у-у!»
+    fifa:        { synth: [tone(0, 0.12, 500, 0.4, { f1: 800 }), tone(0.15, 0.14, 550, 0.4, { f1: 950 })] },
+    // Маркиз Белопер: важное «ту-ру» фанфары
+    peacock:     { synth: [tone(0, 0.12, 392, 0.3, { wave: 'triangle', attack: 0.02 }), tone(0.13, 0.22, 523, 0.3, { wave: 'triangle', attack: 0.02 })], gain: 1.5 },
+    // Леденчик: шуршит обёрткой
+    ledenchik:   { synth: [noise(0, 0.04, 6000, 2, 0.25), noise(0.06, 0.03, 7000, 2, 0.2), noise(0.11, 0.05, 5500, 2, 0.22), noise(0.18, 0.03, 6500, 2, 0.18)], gain: 4 },
+    // Моржик Компостеров: «чик-клац» компостера
+    walrus:      { synth: [noise(0, 0.03, 3000, 2, 0.35), tone(0, 0.04, 1400, 0.3, { wave: 'triangle' }), noise(0.11, 0.05, 1600, 2, 0.4), tone(0.11, 0.07, 700, 0.35, { wave: 'triangle' })], gain: 1.4 },
 };
 
-/** Мажорная пентатоника: ноты складываются в мелодию, а не в шум. */
-const PENTA = [0, 2, 4, 7, 9, 12];
+/** Файлы, которые нужны голосам (для манифеста и проверки). */
+export const VOICE_SAMPLES = [...new Set(Object.values(VOICES).flatMap(v => ('sample' in v ? [v.sample] : [])))];
 
-const SILENT = /[\s.,!?;:…—–\-«»"'()]/;
-
-/** Звучать ли на напечатанные символы [from, to): только на буквах, раз в every символов. */
-export function shouldBlip(voice: Voice, text: string, from: number, to: number): string | null {
-    for (let i = from; i < to; i++) {
-        const ch = text[i];
-        if (!ch || SILENT.test(ch)) continue;
-        if (i % voice.every === 0) return ch;
-    }
-    return null;
-}
-
-/** Нота для символа: одна и та же буква у одного героя звучит одинаково. */
-export function blipFreq(voice: Voice, ch: string): number {
-    const code = ch.toLowerCase().codePointAt(0) ?? 0;
-    const steps = PENTA.filter(s => s <= voice.spread);
-    const semis = steps[(code * 7) % steps.length];
-    return voice.freq * Math.pow(2, semis / 12);
+/** Небольшой разброс высоты (в центах), чтобы повторы не звучали как робот. */
+export function voiceDetune(rand = Math.random): number {
+    return Math.round((rand() * 2 - 1) * 70);
 }
 
 const noiseCache = new WeakMap<BaseAudioContext, AudioBuffer>();
 function noiseBuffer(ctx: BaseAudioContext): AudioBuffer {
     let b = noiseCache.get(ctx);
     if (!b) {
-        b = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.3), ctx.sampleRate);
+        b = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.6), ctx.sampleRate);
         const d = b.getChannelData(0);
         for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
         noiseCache.set(ctx, b);
@@ -130,78 +94,51 @@ function noiseBuffer(ctx: BaseAudioContext): AudioBuffer {
     return b;
 }
 
-/** Огибающая: удар с затуханием или ровная нота духовых. */
-function envelope(g: GainNode, t: number, peak: number, attack: number, decay: number, sustained: boolean | undefined): number {
+/** Мягкая огибающая: атака и экспоненциальное затухание к концу события. */
+function envelope(g: GainNode, t: number, peak: number, attack: number, dur: number): number {
     g.gain.setValueAtTime(0.0001, t);
-    if (sustained) {
-        g.gain.linearRampToValueAtTime(peak, t + attack);
-        g.gain.setValueAtTime(peak, t + decay);
-        g.gain.linearRampToValueAtTime(0.0001, t + decay + 0.06);
-        return t + decay + 0.07;
-    }
     g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t + attack);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
-    return t + attack + decay + 0.02;
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    return t + dur + 0.02;
 }
 
-/** Одна нота инструмента героя. */
-export function playBlip(ctx: BaseAudioContext, out: AudioNode, voice: Voice, ch: string, volume: number): void {
-    const tim: Timbre = INSTRUMENTS[voice.instrument];
-    const t = ctx.currentTime;
-    const f = blipFreq(voice, ch);
-    const nyq = ctx.sampleRate / 2 - 1000;
-    const total = tim.partials.reduce((s, p) => s + p[1], 0);
-    const peak = 0.16 * volume * (voice.gain ?? 1);
-
-    let bus: AudioNode = out;
-    if (tim.cutoff) {
-        const lp = ctx.createBiquadFilter();
-        lp.type = 'lowpass';
-        lp.frequency.value = tim.cutoff;
-        lp.connect(out);
-        bus = lp;
-    }
-
-    let lfoGain: GainNode | null = null;
-    let lfo: OscillatorNode | null = null;
-    if (tim.vibrato) {
-        lfo = ctx.createOscillator();
-        lfo.frequency.value = tim.vibrato;
-        lfoGain = ctx.createGain();
-        lfoGain.gain.value = f * 0.006;
-        lfo.connect(lfoGain);
-    }
-
-    let end = t;
-    for (const [ratio, amp, dk] of tim.partials) {
-        const pf = f * ratio;
-        if (pf > nyq) continue;
-        const osc = ctx.createOscillator();
-        osc.frequency.value = pf;
-        if (lfoGain) lfoGain.connect(osc.frequency);
+/** Синтезированный звук героя. Громкость невысокая: звук сопровождает реплику, а не перекрикивает музыку. */
+export function playSynthVoice(ctx: BaseAudioContext, out: AudioNode, events: readonly SynthEv[], volume: number, detune = 0): void {
+    const t0 = ctx.currentTime + 0.01;
+    const k = Math.pow(2, detune / 1200);
+    const level = 0.22 * volume;
+    for (const e of events) {
+        const t = t0 + e.at;
         const g = ctx.createGain();
-        const stop = envelope(g, t, (peak * amp) / total * 1.6, tim.attack, tim.sustained ? tim.decay : tim.decay * dk, tim.sustained);
-        osc.connect(g).connect(bus);
-        osc.start(t);
-        osc.stop(stop);
-        end = Math.max(end, stop);
+        const stop = envelope(g, t, e.amp * level, e.attack ?? 0.004, e.dur);
+        g.connect(out);
+        if ('tone' in e) {
+            const osc = ctx.createOscillator();
+            osc.type = e.wave ?? 'sine';
+            osc.frequency.setValueAtTime(e.f0 * k, t);
+            if (e.f1) osc.frequency.exponentialRampToValueAtTime(e.f1 * k, t + e.dur);
+            if (e.vibrato) {
+                const lfo = ctx.createOscillator();
+                const depth = ctx.createGain();
+                lfo.frequency.value = e.vibrato[0];
+                depth.gain.value = e.vibrato[1];
+                lfo.connect(depth).connect(osc.frequency);
+                lfo.start(t);
+                lfo.stop(stop);
+            }
+            osc.connect(g);
+            osc.start(t);
+            osc.stop(stop);
+        } else {
+            const src = ctx.createBufferSource();
+            src.buffer = noiseBuffer(ctx);
+            const f = ctx.createBiquadFilter();
+            f.type = e.filter ?? 'bandpass';
+            f.frequency.value = e.freq * k;
+            f.Q.value = e.q;
+            src.connect(f).connect(g);
+            src.start(t);
+            src.stop(stop);
+        }
     }
-
-    if (tim.noise) {
-        const src = ctx.createBufferSource();
-        src.buffer = noiseBuffer(ctx);
-        const bp = ctx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.value = tim.noise.freq;
-        bp.Q.value = tim.noise.q;
-        const g = ctx.createGain();
-        const stop = envelope(g, t, peak * tim.noise.amp, 0.001, tim.noise.decay, false);
-        src.connect(bp).connect(g).connect(bus);
-        src.start(t);
-        src.stop(stop);
-        end = Math.max(end, stop);
-    }
-
-    lfo?.start(t);
-    lfo?.stop(end);
 }

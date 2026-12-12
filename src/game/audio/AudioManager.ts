@@ -1,6 +1,6 @@
 import { DEFAULT_SETTINGS, type Settings } from '../../state/SaveService';
 import { effectiveVolume } from './volume';
-import { playBlip, type Voice } from './talkBlips';
+import { playSynthVoice, voiceDetune, type Voice } from './talkBlips';
 
 export const CROSSFADE_MS = 1500;
 const AMBIENT_FACTOR = 0.25;   // background noise stays quiet
@@ -9,7 +9,7 @@ const AMBIENT_FACTOR = 0.25;   // background noise stays quiet
 export interface SoundLike { key: string; volume: number; isPlaying: boolean; play(): unknown; stop(): unknown; destroy(): unknown; setVolume(v: number): unknown }
 export interface SoundManagerLike {
     add(key: string, cfg: { loop?: boolean; volume?: number }): SoundLike;
-    play(key: string, cfg?: { volume?: number; pan?: number }): unknown;
+    play(key: string, cfg?: { volume?: number; pan?: number; rate?: number; detune?: number }): unknown;
 }
 
 interface Track { key: string; sound: SoundLike; from: number; to: number; t0: number; stopAtEnd: boolean }
@@ -62,13 +62,17 @@ export class AudioManager {
         this.mgr.play(key, pan ? { volume: v, pan } : { volume: v });
     }
 
-    /** Писк «голоса» персонажа под печать реплики (громкость — как у эффектов). */
-    playVoice(voice: Voice, ch: string): boolean {
-        const v = effectiveVolume(this.settings.sfxVolume, false, false);
+    /** Характерный звук персонажа в начале реплики (громкость — как у эффектов). */
+    playVoice(voice: Voice): void {
+        const v = effectiveVolume(this.settings.sfxVolume, false, false) * (voice.gain ?? 1);
+        if (!this.unlocked || v === 0) return;
+        const detune = voiceDetune();
+        if ('sample' in voice) {
+            if (this.has(voice.sample)) this.mgr.play(voice.sample, { volume: v, rate: voice.rate ?? 1, detune });
+            return;
+        }
         const s = this.synth();
-        if (!this.unlocked || v === 0 || !s || s.ctx.state !== 'running') return false;
-        playBlip(s.ctx, s.out, voice, ch, v);
-        return true;
+        if (s && s.ctx.state === 'running') playSynthVoice(s.ctx, s.out, voice.synth, v, detune);
     }
 
     /** New files were loaded: start the wanted music / ambience if they were missing before. */

@@ -466,6 +466,38 @@
    ]
   },
   {
+   "key": "voice_spitz",
+   "path": "audio/sfx/voice_spitz",
+   "kind": "audio",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "voice_cat",
+   "path": "audio/sfx/voice_cat",
+   "kind": "audio",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "voice_crow",
+   "path": "audio/sfx/voice_crow",
+   "kind": "audio",
+   "levels": [
+    "common"
+   ]
+  },
+  {
+   "key": "voice_grunt",
+   "path": "audio/sfx/voice_grunt",
+   "kind": "audio",
+   "levels": [
+    "common"
+   ]
+  },
+  {
    "key": "amb_fair",
    "path": "audio/ambient/amb_fair",
    "kind": "audio",

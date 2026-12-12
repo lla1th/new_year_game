@@ -17,6 +17,10 @@
 | `music/mus_forest.ogg`, `.m4a` | [Mushroom Dance](https://opengameart.org/content/mushroom-dance) | bart (ссылка на http://opengameart.org — по просьбе автора) | CC-BY 3.0 |
 | `music/mus_cave.ogg`, `.m4a` | [Crystal Cave (Song18)](https://opengameart.org/content/crystal-cave-song18) | cynicmusic | CC0 |
 | `music/mus_finale.ogg`, `.m4a` | [Lively Meadow (Song Loop B)](https://opengameart.org/content/lively-meadow-victory-fanfare-and-song) | Matthew Pablo, www.matthewpablo.com | CC-BY 3.0 |
+| `sfx/voice_spitz.ogg`, `.m4a` | [Dog sounds](https://opengameart.org/content/dog-sounds), один лай (18,44–18,64 с) | pauliuw | CC0 |
+| `sfx/voice_cat.ogg`, `.m4a` | [Meow](https://opengameart.org/content/meow) | ignasd | CC0 |
+| `sfx/voice_crow.ogg`, `.m4a` | [Crow caw](https://opengameart.org/content/crow-caw) | zeroisnotnull | CC0 |
+| `sfx/voice_grunt.ogg`, `.m4a` | [Dog Grunt](https://opengameart.org/content/dog-grunt) | qubodup | CC0 |
 | `sfx/sfx_clock_tick.ogg` | Синтезирован для заставки L01 из затухающего сигнала | Проект | Собственный ассет проекта |
 | `sfx/sfx_factory_door.ogg`, `sfx/sfx_factory_door.m4a` | Три синтезированные ноты для двери L04 | Проект | Собственный ассет проекта |
 | `sfx/sfx_pipe_rotate.ogg`, `sfx/sfx_pipe_rotate.m4a` | Синтезированный щелчок трубы L04 | Проект | Собственный ассет проекта |
