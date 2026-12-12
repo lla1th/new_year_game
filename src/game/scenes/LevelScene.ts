@@ -2284,6 +2284,7 @@ const CLOSEUP_BG: Partial<Record<PuzzleId, string>> = {
     fridge: 'close_fridge',
     'P-GEN': 'close_generator',   // ART_BIBLE T21; until the picture exists the panel stays plain
     'P-SACKS': 'close_sacks',
+    'P-HIDE': 'close_hide',
     'P-BAKE': 'close_bake',
     'P-GEARS': 'close_gears',
     'P-DEDUCE': 'close_clue_board',

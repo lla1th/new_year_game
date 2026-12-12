@@ -124,6 +124,15 @@
  ],
  "factory_pryanya_strike": [
   {
+   "speaker": "ksyusha",
+   "key": "factory.pryanya_strike.0"
+  },
+  {
+   "speaker": "pryanya",
+   "key": "factory.pryanya_strike.0b",
+   "mood": "surprised"
+  },
+  {
    "speaker": "pryanya",
    "key": "factory.pryanya_strike.1"
   },
@@ -182,6 +191,10 @@
    "speaker": "marmeladych",
    "key": "factory.marm_cocoa.2",
    "mood": "happy"
+  },
+  {
+   "speaker": "marmeladych",
+   "key": "factory.marm_cocoa.pryanya"
   },
   {
    "speaker": "marmeladych",
@@ -664,6 +677,94 @@
   {
    "speaker": "peacock",
    "key": "express.lekha.correction.2"
+  }
+ ],
+ "factory_arrival": [
+  {
+   "speaker": "konditer",
+   "key": "factory.arrival.1",
+   "mood": "scared"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "factory.arrival.2"
+  },
+  {
+   "speaker": "konditer",
+   "key": "factory.arrival.3",
+   "mood": "surprised"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "factory.arrival.4"
+  },
+  {
+   "speaker": "konditer",
+   "key": "factory.arrival.5",
+   "mood": "thinking"
+  },
+  {
+   "speaker": "konditer",
+   "key": "factory.arrival.6",
+   "mood": "angry"
+  },
+  {
+   "speaker": "konditer",
+   "key": "factory.arrival.7",
+   "mood": "sad"
+  },
+  {
+   "speaker": "konditer",
+   "key": "factory.arrival.8",
+   "mood": "scared"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "factory.arrival.9",
+   "mood": "thinking"
+  }
+ ],
+ "factory_pryanya_meet": [
+  {
+   "speaker": "pryanya",
+   "key": "factory.pryanya_meet.1",
+   "mood": "embarrassed"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "factory.pryanya_meet.2"
+  },
+  {
+   "speaker": "pryanya",
+   "key": "factory.pryanya_meet.3"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "factory.pryanya_meet.4"
+  },
+  {
+   "speaker": "pryanya",
+   "key": "factory.pryanya_meet.5",
+   "mood": "sad"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "factory.pryanya_meet.6",
+   "mood": "thinking"
+  },
+  {
+   "speaker": "pryanya",
+   "key": "factory.pryanya_meet.7",
+   "mood": "angry"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "factory.pryanya_meet.8"
+  },
+  {
+   "speaker": "pryanya",
+   "key": "factory.pryanya_meet.9",
+   "mood": "sad"
   }
  ]
 }
