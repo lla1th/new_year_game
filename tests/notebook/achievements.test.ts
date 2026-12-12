@@ -47,7 +47,7 @@ test('открытые ачивки переживают новую игру и 
 
 test('у каждой ачивки есть все тексты комикса и ни одной пометки для автора на виду', () => {
     const ru: Record<string, string> = JSON.parse(readFileSync('public/data/texts/ru.json', 'utf8'));
-    const keys = ['notebook.tab.album', 'album.counter', 'album.secret', 'album.secretHow', 'album.wip', 'album.back', 'album.whole', 'album.toast', 'album.toastComic'];
+    const keys = ['notebook.tab.album', 'album.counter', 'album.secret', 'album.secretHow', 'album.wip', 'album.back', 'album.whole', 'album.toast', 'album.toastComic', 'ui.menu.achievements', 'ach.page.counter', 'ach.page.comic', 'ach.page.back'];
     for (const { id } of ACHIEVEMENTS) {
         keys.push(`ach.${id}.title`, `ach.${id}.how`, `comic.${id}.title`, `comic.${id}.date`);
         for (let n = 1; n <= COMIC_PANELS; n++) keys.push(`comic.${id}.${n}`);
