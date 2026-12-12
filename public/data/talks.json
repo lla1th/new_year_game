@@ -372,10 +372,23 @@
     "unless": "FAIR_SNOWMAN_NOSE"
    },
    {
+    "id": "snow",
+    "menuKey": "talk.snowman.snow.menu",
+    "dialog": "talk_snowman_snow",
+    "unless": "FAIR_SNOWMAN_NOSE"
+   },
+   {
     "id": "proud",
     "menuKey": "talk.snowman.proud.menu",
     "dialog": "talk_snowman_proud",
     "when": "FAIR_SNOWMAN_NOSE"
+   },
+   {
+    "id": "shed",
+    "menuKey": "talk.snowman.shed.menu",
+    "dialog": "talk_snowman_shed",
+    "when": "FAIR_SHED_DUG",
+    "once": true
    },
    {
     "id": "spirit",

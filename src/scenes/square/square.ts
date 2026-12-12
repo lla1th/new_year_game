@@ -30,7 +30,9 @@ export default defineScreen({
   ],
   // Основания реквизита и опоры стоящих жителей на мостовой.
   blockers: [rect(1850, 745, 360, 42), rect(153, 750, 173, 53), rect(2940, 725, 115, 42),
-    rect(2222, 778, 76, 20), rect(48, 952, 90, 51), rect(4058, 976, 262, 83)],
+    rect(2222, 778, 76, 20), rect(48, 952, 90, 51), rect(4058, 976, 262, 83),
+    // сугроб, который нагрёб Морковкин
+    rect(815, 858, 180, 22)],
   points: { spawn: [300, 900], spitz_spawn: [380, 940] },
   // Куда встают Ксюша и шпиц, придя с другого экрана (бывшие spawn_from_* / spitz_from_*).
   arrivals: {
@@ -92,7 +94,9 @@ export default defineScreen({
     // Стремянка под ёлкой
     stepladder: sceneObject({ at: [2262, 792], depthY: 788, scale: 0.26, flip: true, sprite: { texture: 'prop_stepladder' } }),
 
-    // Снеговик подметает; с пробкой вместо носа — любуется ею (спрайт `snowman_cork`)
+    // Куча снега, которую Морковкин гребёт лопатой (остаётся и после того, как он отдал лопату)
+    snowman_pile: sceneObject({ at: [905, 878], scale: 0.36, sprite: { texture: 'prop_shed_snowdrift' } }),
+    // Снеговик гребёт снег в кучу; с пробкой вместо носа — любуется ею (спрайт `snowman_cork`)
     snowman: sceneObject({
       at: [716, 867], scale: 1.02,
       sprite: { texture: 'snowman_body', anim: 'snowman_sweep', ambient: 'ambient.snowman_sweep', canTurn: true },
@@ -101,6 +105,7 @@ export default defineScreen({
         sprite: { anim: 'snowman_cork_admire', ambient: 'ambient.snowman_cork_admire', speaker: 'snowman' },
       }],
       click: { size: [220, 240], offset: [14, 13] }, approach: { at: [-181, 83], face: 'ur' }, cursor: 'talk',
+      // Меню тем — `talks.json` → `snowman`
       onUse: g => g.openTalk('snowman'),
       onItem: {
         async ITEM_CORK(g) {

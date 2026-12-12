@@ -4264,7 +4264,7 @@
    "key": "prop_shed_snowdrift",
    "path": "img/props/prop_shed_snowdrift.png",
    "kind": "image",
-   "levels": ["FAIR"]
+   "levels": ["FAIR", "SQUARE"]
   },
   {
    "key": "forest_snow",
