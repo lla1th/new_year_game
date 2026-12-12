@@ -1184,7 +1184,22 @@ export class LevelScene extends Scene
     {
         if (!this.spitz?.visible) return;
         void this.playSpitzAction(this.spitz, 'sniff');
-        this.bubble(this.spitz.x, this.spitz.y - this.spitz.displayHeight - 10, '!', 1000);
+        this.clueMark(this.spitz.x, this.spitz.y - this.spitz.displayHeight - 10);
+    }
+
+    /** Золотой «!» в стиле подписей игры: выскакивает с пружинкой, чуть всплывает и тает. */
+    private clueMark (x: number, y: number): void
+    {
+        const mark = this.add.text(x, y, '!', {
+            fontFamily: UI_FONT, fontSize: '112px', fontStyle: 'bold', color: UI_GOLD,
+            stroke: '#211421', strokeThickness: 14, padding: { x: 14, y: 10 },
+        }).setOrigin(0.5, 1).setDepth(CAPTION_DEPTH).setScale(0.2).setAngle(-12).setAlpha(0);
+        mark.setShadow(0, 6, '#211421', 0, true, true);
+        this.tweens.add({ targets: mark, scale: 1, angle: 0, alpha: 1, duration: 260, ease: 'Back.easeOut' });
+        this.tweens.add({
+            targets: mark, y: y - 24, alpha: 0, delay: 750, duration: 350, ease: 'Sine.easeIn',
+            onComplete: () => mark.destroy(),
+        });
     }
 
     /** Hotspots whose current use leads to another screen show the exit cursor. */
