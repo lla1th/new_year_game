@@ -50,7 +50,7 @@ export const FLAG_IDS = [
   // план 2: ярмарка и фабрика
   'FAIR_SNOWMAN_NOSE', 'FAIR_SHED_DUG', 'FAIR_HOOK_TAKEN', 'FAIR_DRIFT_BULB', 'FAIR_BLESK_HUNG', 'FAIR_BULBS_IN',
   'FAIR_GIFT_STAR_GONE', 'SQUARE_GIFT_BELL_GONE',
-  'FACTORY_ORDERS_DONE', 'FACTORY_PRYANYA_HEARD', 'FACTORY_RECONCILED', 'FACTORY_SLEIGH_DEPARTED', 'FACTORY_PRYANYA_RODE', 'FACTORY_MARM_COCOA',
+  'FACTORY_ORDERS_DONE', 'FACTORY_INTRO', 'FACTORY_PRYANYA_FOUND', 'FACTORY_PRYANYA_HEARD', 'FACTORY_RECONCILED', 'FACTORY_SLEIGH_DEPARTED', 'FACTORY_PRYANYA_RODE', 'FACTORY_MARM_COCOA',
   'FACTORY_VALVE_ON', 'FACTORY_SACKS_DONE', 'FACTORY_SACKS_HELP', 'FACTORY_HINT_NOTED', 'FACTORY_STORAGE_OPEN',
   // план 3: вокзал и экспресс
   'STATION_BIN_SEARCHED', 'STATION_TURNSTILE_OPEN', 'EXPRESS_ENTERED', 'EXPRESS_BOARD_BRIEFED',
@@ -73,7 +73,7 @@ export type FlagId = typeof FLAG_IDS[number];
 
 /** Приближённые экраны (головоломки и крупные планы). Регистрируются планами 2–4. */
 export type PuzzleId = 'P-LATCH' | `P-ECHO-${1 | 2 | 3}` | 'P-FROST' | 'P-SIGNALS'
-  | 'fridge' | 'P-GEN' | 'X1-GALLERY' | 'P-SACKS' | 'P-BAKE' | 'P-VERDICT' | 'P-CAGE' | 'P-DEDUCE' | 'P-COURIER' | 'P-GEARS'
+  | 'fridge' | 'P-GEN' | 'X1-GALLERY' | 'P-SACKS' | 'P-HIDE' | 'P-BAKE' | 'P-VERDICT' | 'P-CAGE' | 'P-DEDUCE' | 'P-COURIER' | 'P-GEARS'
   | 'P-ASK-SAMOVAROVA' | 'P-ASK-FIFA' | 'P-ASK-PEACOCK' | 'P-ASK-PLOMBIR' | 'P-ASK-LEDENCHIK';
 
 export type SpeakerId = 'ksyusha' | 'spitz' | 'snail' | 'vasilisa' | 'nika' | 'lekha' | 'sveta' | 'snowman' | 'owl'

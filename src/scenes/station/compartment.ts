@@ -7,7 +7,7 @@ const frostClue = clueActions('CLUE_SNOWFLAKE');
 
 export default defineScreen({
   id: 'compartment', district: 'STATION',
-  background: 'close_compartment', footsteps: 'floor', music: 'mus_mystery',
+  background: 'close_compartment', footsteps: 'floor', music: 'mus_express',
   depthScale: { stops: [[850,0.96],[930,1.14],[1050,1.27]] },
   walkable: [[[70, 870], [1840, 870], [1840, 1050], [70, 1050]], [[60, 827], [185, 827], [185, 897], [60, 897]]],
   points: { spawn: [357, 980], spitz_spawn: [253, 1014], discovery_guide: [843, 899] },

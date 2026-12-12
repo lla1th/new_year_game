@@ -47,7 +47,7 @@
 | `{BELOPER}` | `public/assets/img/characters/beloper_head.png`, `beloper_body.png`, `beloper_sing_sheet.png`, `beloper_body_fanned.png` | `Marquis Beloper, an arrogant, graceful white peacock aristocrat: snow-white feathers, a white crest, a gold monocle on a chain, a teal silk cravat, a long white tail (folded or fanned), head always held high` |
 | `{PLOMBIR}` | `public/assets/img/characters/plombir_head.png`, `plombir_body.png` | `Plombir, a friendly round snowman tourist slightly melting at the edges from excitement: a straw panama hat with a teal band, coal eyes, a carrot nose, rosy cheeks, thin twig-brown arms, a brown camera on a strap round his neck` |
 | `{LEDENCHIK}` | `public/assets/img/characters/ledenchik_head.png`, `ledenchik_body.png` | `Ledenchik, a naughty boy made of candy: a round flat red-and-white swirl lollipop for a head with a cheeky face (one eye often half-closed), a thin red-and-white striped candy-cane body, arms and legs, sticky fingers dripping a little syrup` |
-| `{LEKHA}` | `docs/refs/lekha_assembled.png`, `public/assets/img/characters/lekha_head.png`, `lekha_body.png` | `Lekha, a young woman, owner of the gingerbread factory: wavy brown hair, a red bandana, flour on her cheeks, a cream shirt with rolled-up sleeves, a leather apron with a big bunch of keys on the belt, green trousers, brown boots, a rolling pin` |
+| `{LEKHA}` | `docs/cutscenes/home_party/h07_friends_toast.png` (справа), `docs/cutscenes/midnight/m09_friends_run.png` (в центре) | `Lekha, a young woman detective: a wavy chin-length blonde bob, a brown felt fedora hat with a dark band, a long brown double-breasted trench coat with a belt and a brass buckle, a cream shirt collar, dark green trousers, brown lace-up boots` |
 
 **Предметы из игры:** карманные часы Брюзгина в футляре — `public/assets/img/props/train_watch_case.webp`; тёплые
 тапки — `public/assets/img/props/train_slippers.webp`; кресло вагона-ресторана — `public/assets/img/props/express_dining_chair.webp`;
@@ -173,6 +173,43 @@ all smiling warmly at him; {KSYUSHA} standing next to him; {SPITZ} at his feet w
 apart by a cork clue board with pinned notes and red strings on the wall, arms crossed, satisfied. Warm golden light,
 snowy night town in the windows. Calm, cozy.
 ```
+
+**11.1. Переделка (12.12.2026): `e11_dining_all_v2.png`** — Лёха теперь детектив, а не пекарь.
+
+На готовой `e11_dining_all.png` справа у доски стоит Лёха в старом облике: бандана, фартук, связка ключей. Автор решил,
+что Лёха — **детектив** (облик — как на `home_party/h07_friends_toast.png` справа и `midnight/m09_friends_run.png` в
+центре). Нужна та же картинка, где заменена только Лёха.
+
+**Сделай её правкой** `docs/cutscenes/bryuzgin_gifts/e11_dining_all.png`, а не новой картинкой. Размер тот же —
+**2880×1080**. Вагон, окна, лампы, кресла, столики, доска с записками, ковёр и все остальные персонажи остаются на своих
+местах до пикселя. По этой картинке Claude уже выставил камеру и кружку Брюзгина, и любой сдвиг будет виден в ролике.
+
+**Что меняется — только Лёха** (справа, x ≈ 2480–2620, у доски с записками):
+- на том же месте и того же роста: ноги на ковре там же, где сейчас (y ≈ 870), макушка шляпы — примерно на высоте
+  головы Ксюши;
+- поза: стоит вполоборота к столику Брюзгина, руки скрещены на груди, довольная полуулыбка «дело закрыто». Одной
+  рукой можно касаться полей шляпы;
+- на месте пекарского облика — детективный: светлое каре, коричневая фетровая шляпа, длинный двубортный тренч с поясом,
+  тёмно-зелёные брюки, коричневые ботинки. Без банданы, фартука, ключей и муки на щеках;
+- там, где был фартук и ключи, — та же стена вагона, что вокруг. Ничего лишнего не оставляй.
+
+Эталоны: `e11_dining_all.png` (что править), `h07_friends_toast.png`, `m09_friends_run.png` (облик Лёхи).
+```
+Edit the reference image. Keep everything exactly the same — the dining car, windows, lamps, red chairs, tables,
+the cork clue board, the carpet, and every other character in exactly the same place, size and pose. Change only
+the young woman standing on the far right by the cork clue board: replace her with {LEKHA}, in the same spot and at
+the same height (feet on the carpet in the same place, the top of the hat about as high as Ksyusha's head). She
+stands half-turned towards the old gentleman's table, arms crossed, a satisfied half-smile — case closed. No bandana,
+no apron, no keys, no flour. Where the apron used to be, continue the same wooden wall of the car. Same lighting,
+same style. No text, no letters.
+```
+
+**Самопроверка (кроме общей из части A):** наложи картинку на `e11_dining_all.png` — всё, кроме Лёхи, совпадает;
+Лёха не стала выше или ниже остальных; на ней нет фартука, банданы и ключей.
+
+**Что сделает Claude, когда картинка придёт:** кадр 7 ролика (`render_bryuzgin.py`) возьмёт `e11_dining_all_v2.png`
+и ролик пересоберётся. Игровые спрайты Лёхи (`lekha_*`) пока остаются пекарскими, поэтому после ролика в игре она
+будет в старом облике, пока не будут готовы новые листы.
 
 ---
 

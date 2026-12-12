@@ -3,7 +3,7 @@ import { clueActions } from './steps';
 
 export default defineScreen({
   id: 'corridor', district: 'STATION',
-  background: 'bg_train_corridor', footsteps: 'floor', music: 'mus_mystery',
+  background: 'bg_train_corridor', footsteps: 'floor', music: 'mus_express',
   depthScale: { stops: [[765,0.77],[935,0.96],[1060,1.03]] },
   walkable: [[[65, 775], [180, 775], [200, 838], [1680, 838], [1720, 765], [1850, 765], [1890, 1060], [65, 1060]]],
   blockers: [[[25, 790], [73, 790], [73, 895], [25, 895]], [[1850, 770], [1905, 770], [1905, 857], [1850, 857]]],

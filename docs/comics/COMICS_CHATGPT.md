@@ -16,7 +16,7 @@
 `docs/refs/PREVIEW_SCREENSHOT7_493907.png`, `docs/refs/darkestville-castle-screenshot-file-c4eb7ea2.jpg.webp`.
 
 **Куда класть.** `docs/comics/pages/<id>.png` (имя — из заголовка страницы). Нельзя писать в репозиторий — отдай PNG
-в чате с этим именем, автор сохранит сам.
+в чате с этим именем, автор сохранит сам. Как картинка попадает в игру — `docs/COMICS.md` §5.
 
 ## 1. Блок промпта для каждой страницы
 
@@ -167,16 +167,20 @@ terrarium winks.
 HIDDEN CAT in panel 4: {VASILISA} looks in through the window, her nose pressed to the frosty glass.
 ```
 
-### 10. `shadow.png` — «Кто-то рядом». Эталоны: `ref_ksyusha_sheet.webp`, `bg_street_home_t23.png`, `docs/refs/story_shadows_animation.gif`, `ref_vasilisa_sheet.png`
+### 10. `shadow.png` — «Второй сыщик». Эталоны: `public/assets/img/characters/m_shadow.png`, `m_shadow_peek.png`, `ref_ksyusha_sheet.webp`, `ref_spitz_sheet.png`, `bg_square_t23.webp`, `bg_fair_backyard_t23.png`, `ref_vasilisa_sheet.png`
 ```
-1) A snowstorm on Ksyusha's street at dusk. The wind turns {KSYUSHA}'s umbrella inside out, she struggles, shivering.
-2) A warm knitted scarf suddenly hangs on a street lamp next to her. At the very edge of the panel, only part of a
-tall dark human shadow on the snow — the person is never shown.
-3) Ksyusha's front door with a small folded blank paper note stuck in it (no letters). {KSYUSHA}, wrapped in the new
-scarf, looks at it surprised.
-4) {KSYUSHA} looks out of her window at the snowy street: nobody is there; on the spot where the shadow stood,
-{VASILISA} sits in the snow looking up at her.
-Vasilisa is visible here on purpose (panel 4 only).
+{M} = a tall mysterious man shown ONLY as a solid dark blue-black silhouette with a faint cold moonlight rim:
+a top hat, a long coat to the shins, slim legs in boots — exactly like the attached m_shadow sheets. No face, no
+eyes, no skin, no colors on him, in every panel.
+1) Night, the frozen snowy town square: snowflakes hang motionless in the air, townsfolk stand frozen with frost on
+their clothes. In the middle of the street {M} stands with a small lantern, looking around. Far in the background,
+small: {KSYUSHA} and {SPITZ} walking away.
+2) The fair backyard at night by a snow heap: {M} crouches and studies through a magnifying glass a piece of tinsel
+and a tuft of striped grey-brown fur on his palm; small cat paw prints in the snow.
+3) A snowy rooftop by the clock tower: {M} pins paper sheets with simple drawings to a brick chimney (no letters):
+a ghost crossed out, a gear with a question mark, a girl in a beanie with cat ears marked with a check mark.
+4) A rooftop above the square: {M} lets a small folded paper note fall; far below {KSYUSHA} and {SPITZ} look up at it.
+HIDDEN CAT in panel 2: {VASILISA}'s striped tail sticks out from under a fair stall right behind {M}'s back.
 ```
 
 ### 11. `bowl.png` — «Чья миска?». Эталоны: `ref_ksyusha_sheet.webp`, `ref_vasilisa_sheet.png`, `vasilisa_curled.png`, `bg_apartment_t23.png`

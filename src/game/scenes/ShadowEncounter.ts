@@ -1,35 +1,54 @@
-import type { GameObjects, Scene } from 'phaser';
+import { TintModes, type GameObjects, type Scene } from 'phaser';
 import { isPlaceholder } from '../assets/placeholder';
 import type { FlagId } from '../data/types';
 import type { Vec2 } from '../nav/geometry';
-import type { ShadowSighting, ShadowSpot } from '../systems/shadowSightings';
+import { SHADOW_HEIGHT, SHADOW_WINDOW_MS, type ShadowSighting, type ShadowSpot } from '../systems/shadowSightings';
 
 const PEEK_TEXTURE = 'm_shadow_peek';
 const FEET_ORIGIN = 426 / 432;
-const HIT_PADDING = 12;
+/** Выглянуть и спрятаться — внутри окна `SHADOW_WINDOW_MS`, остальное время он стоит неподвижно. */
+const LEAN_MS = 650;
+/** Клик рядом с фигурой тоже считается: ловить надо на скорость, а не на точность. */
+const HIT_PADDING = 28;
+/** Холодный контур, чтобы тёмный силуэт читался и на тёмном фоне: копии-заливки со сдвигом под фигурой. */
+const RIM_COLOR = 0xcfe0ff;
+const RIM_ALPHA = 0.5;
+const RIM_OFFSETS: readonly Vec2[] = [{ x: -4, y: 0 }, { x: 4, y: 0 }, { x: 0, y: -4 }, { x: 0, y: 3 }];
+/** В листе силуэт полупрозрачный (α 0.8); вторая копия под ним делает его плотным, чтобы контур не просвечивал. */
+const BODY_LAYERS = 2;
 
 interface Bounds { left: number; top: number; right: number; bottom: number }
 
+/** «Призрак М.»: выглядывает из-за укрытия во весь рост на `SHADOW_WINDOW_MS`, клик по нему — пойман. */
 export class ShadowEncounter {
     private elapsed = 0;
     private sprite: GameObjects.Sprite | null = null;
+    /** Контур и подложка тела — копии главного спрайта. */
+    private rim: GameObjects.Sprite[] = [];
     private spot: ShadowSpot | null = null;
     private visibleBounds: Bounds | null = null;
     private ended = false;
 
-    constructor(private readonly scene: Scene, private readonly sighting: ShadowSighting) {}
+    constructor (
+        private readonly scene: Scene,
+        private readonly sighting: ShadowSighting,
+        /** Масштаб глубины экрана в точке (как у Ксюши). */
+        private readonly scaleAt: (p: Vec2) => number,
+    ) {}
 
-    update(delta: number, canShow: boolean): void {
+    /** `canShow = false` (реплика, ролик, Блокнот) — прячется, и таймер стоит: 10 секунд считаются только в игре. */
+    update (delta: number, canShow: boolean): void {
         if (this.ended) return;
         if (!canShow) {
             this.sprite?.setVisible(false);
+            for (const rim of this.rim) rim.setVisible(false);
             return;
         }
 
         if (!this.spot) {
             const view = this.scene.cameras.main.worldView;
-            const spot = this.sighting.spots.find(({ opening }) =>
-                opening.left >= view.left + 20 && opening.right <= view.right - 20);
+            const spot = this.sighting.spots.find(({ feet, cover }) =>
+                Math.min(feet.x, cover) >= view.left + 40 && Math.max(feet.x, cover) <= view.right - 40);
             if (!spot) return;
             this.elapsed += delta;
             if (this.elapsed < this.sighting.delay) return;
@@ -39,73 +58,76 @@ export class ShadowEncounter {
                 return;
             }
             this.spot = spot;
-            this.sprite = this.scene.add.sprite(spot.fromX, spot.feet.y, PEEK_TEXTURE)
-                .setOrigin(0.5, FEET_ORIGIN).setDepth(spot.feet.y).setName('shadow-sighting')
-                .setAlpha(spot.opacity ?? 0.92);
-            const scale = spot.height / this.sprite.height;
-            // Mirror the transform so both renderers crop in the original texture's coordinates.
-            this.sprite.setScale(spot.fromX > spot.feet.x ? -scale : scale, scale);
+            this.elapsed = 0;
+            const scale = SHADOW_HEIGHT * this.scaleAt(spot.feet) / this.scene.textures.getFrame(PEEK_TEXTURE).height;
+            // Лист смотрит вправо; выходит влево — зеркалим.
+            const scaleX = spot.fromX > spot.feet.x ? -scale : scale;
+            const make = () => this.scene.add.sprite(spot.fromX, spot.feet.y, PEEK_TEXTURE)
+                .setOrigin(0.5, FEET_ORIGIN).setScale(scaleX, scale).setName('shadow-sighting');
+            this.rim = RIM_OFFSETS.map(() => make().setDepth(spot.feet.y - 0.01).setAlpha(RIM_ALPHA)
+                .setTint(RIM_COLOR).setTintMode(TintModes.FILL));
+            for (let i = 1; i < BODY_LAYERS; i++) this.rim.push(make().setDepth(spot.feet.y - 0.005));
+            this.sprite = make().setDepth(spot.feet.y).setAlpha(spot.opacity ?? 1);
         } else {
             this.elapsed += delta;
         }
 
-        const progress = (this.elapsed - this.sighting.delay) / this.sighting.duration;
-        if (progress >= 1) {
+        if (this.elapsed >= SHADOW_WINDOW_MS) {
             this.end();
             return;
         }
 
-        const { feet, fromX, opening } = this.spot;
-        const sprite = this.sprite!;
+        const { feet, fromX } = this.spot;
 
-        // Peeking: lean out, hold the pose, then duck back into cover.
-        const lean = Math.min(1, progress / 0.26, (1 - progress) / 0.22);
+        // Выглянул, стоит, спрятался.
+        const lean = Math.min(1, this.elapsed / LEAN_MS, (SHADOW_WINDOW_MS - this.elapsed) / LEAN_MS);
         const travel = lean * lean * (3 - 2 * lean);
-        sprite.setX(fromX + (feet.x - fromX) * travel);
+        const x = fromX + (feet.x - fromX) * travel;
+        this.visibleBounds = this.place(this.sprite!, x, feet.y);
+        this.rim.forEach((copy, i) => this.place(copy, x + (RIM_OFFSETS[i]?.x ?? 0), feet.y + (RIM_OFFSETS[i]?.y ?? 0)));
+    }
 
-        const left = sprite.x - sprite.displayWidth * sprite.originX;
-        const top = sprite.y - sprite.displayHeight * sprite.originY;
+    /** Ставит копию фигуры и обрезает всё, что за краем укрытия. Возвращает видимый прямоугольник. */
+    private place (sprite: GameObjects.Sprite, x: number, y: number): Bounds | null {
+        const { feet, fromX, cover, bottom } = this.spot!;
+        sprite.setPosition(x, y);
+        const left = x - sprite.displayWidth * sprite.originX;
+        const top = y - sprite.displayHeight * sprite.originY;
+        const right = left + sprite.displayWidth;
+        const fromRight = fromX > feet.x;
         const visible = {
-            left: Math.max(left, opening.left),
-            right: Math.min(left + sprite.displayWidth, opening.right),
+            left: fromRight ? left : Math.max(left, cover),
+            right: fromRight ? Math.min(right, cover) : right,
             top,
-            bottom: Math.min(top + sprite.displayHeight, opening.bottom ?? Infinity),
+            bottom: Math.min(top + sprite.displayHeight, bottom ?? Infinity),
         };
         const width = visible.right - visible.left;
         const height = visible.bottom - visible.top;
-        this.visibleBounds = width > 0 && height > 0 ? visible : null;
-        sprite.setVisible(!!this.visibleBounds);
-        if (this.visibleBounds) {
-            const scale = Math.abs(sprite.scaleX);
-            const offsetX = sprite.scaleX < 0 ? left + sprite.displayWidth - visible.right : visible.left - left;
-            sprite.setCrop(offsetX / scale, 0, width / scale, height / scale);
-        }
+        const shown = width > 0 && height > 0;
+        sprite.setVisible(shown);
+        if (!shown) return null;
+        const scale = Math.abs(sprite.scaleX);
+        const offsetX = sprite.scaleX < 0 ? right - visible.right : visible.left - left;
+        sprite.setCrop(offsetX / scale, 0, width / scale, height / scale);
+        return visible;
     }
 
-    catchAt(point: Vec2): FlagId | undefined {
+    catchAt (point: Vec2): FlagId | undefined {
         const sprite = this.sprite;
-        const bounds = this.visibleBounds;
-        if (!sprite?.visible || sprite.alpha < 0.3 || !bounds) return;
-        if (point.x < bounds.left || point.x >= bounds.right || point.y < bounds.top || point.y >= bounds.bottom) return;
-
-        const left = sprite.x - sprite.displayWidth * sprite.originX;
-        const top = sprite.y - sprite.displayHeight * sprite.originY;
-        const hit = [point.x, point.x - HIT_PADDING, point.x + HIT_PADDING].some(x => {
-            if (x < bounds.left || x >= bounds.right) return false;
-            const column = Math.floor((x - left) / Math.abs(sprite.scaleX));
-            const row = Math.floor((point.y - top) / sprite.scaleY);
-            const textureX = sprite.scaleX < 0 ? sprite.width - 1 - column : column;
-            return (sprite.texture.manager.getPixelAlpha(textureX, row, sprite.texture.key, sprite.frame.name) ?? 0) > 24;
-        });
-        if (!hit) return;
-
+        const b = this.visibleBounds;
+        if (!sprite?.visible || !b) return;
+        if (point.x < b.left - HIT_PADDING || point.x >= b.right + HIT_PADDING
+            || point.y < b.top - HIT_PADDING || point.y >= b.bottom + HIT_PADDING) return;
         this.end();
         return this.sighting.flag;
     }
 
-    private end(): void {
+    private end (): void {
         this.ended = true;
         this.sprite?.destroy();
         this.sprite = null;
+        for (const rim of this.rim) rim.destroy();
+        this.rim = [];
+        this.visibleBounds = null;
     }
 }

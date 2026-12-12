@@ -6,7 +6,7 @@ import { defineScreen, sceneObject, rect } from '../../game/scene/define';
  */
 export default defineScreen({
   id: 'sleigh', district: 'SQUARE',
-  background: 'bg_square_sleigh', footsteps: 'snow', music: 'mus_town',
+  background: 'bg_square_sleigh', footsteps: 'snow', music: 'mus_square',
   depthScale: { stops: [[560, 0.4], [760, 0.7], [917, 0.96], [1060, 1.04]] },
   walkable: [[[100, 1060], [100, 900], [650, 780], [1000, 600], [1300, 560], [1500, 700], [1800, 800], [1880, 1060]]],
   // Пока сани не сдвинуты, они перекрывают проход к арке фабрики.

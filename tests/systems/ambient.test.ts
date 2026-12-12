@@ -25,3 +25,18 @@ test('вне радиуса — null; житель без ambient не гово�
 test('нет ключей — null', () => {
   expect(pickAmbient(npcs, { x: 480, y: 800 }, new Set(), () => [])).toBeNull();
 });
+
+import { placeBubble } from '../../src/game/systems/ambient';
+const view = { x: 0, y: 0, width: 1920, height: 1080 };
+
+test('облачко стоит над макушкой', () => {
+  expect(placeBubble(800, 400, { width: 300, height: 60 }, view)).toEqual({ x: 800, y: 388 });
+});
+test('облачко не выходит за края кадра', () => {
+  expect(placeBubble(20, 400, { width: 300, height: 60 }, view).x).toBe(166);
+  expect(placeBubble(1910, 400, { width: 300, height: 60 }, view).x).toBe(1754);
+  expect(placeBubble(800, 10, { width: 300, height: 60 }, view).y).toBe(76);
+});
+test('учитывает прокрутку камеры', () => {
+  expect(placeBubble(2000, 400, { width: 300, height: 60 }, { ...view, x: 1900 }).x).toBe(2066);
+});

@@ -1,8 +1,8 @@
-import { Scene, type GameObjects, type Input, type Tweens, type Types } from 'phaser';
+import { Scene, type GameObjects, type Input, type Textures, type Tweens, type Types } from 'phaser';
 import { bus, type GameEvents, type SceneCursor } from '../../events';
 import { GAME_HEIGHT, GAME_WIDTH, type NoteId, type Facing, type ItemId, type LevelId, type MoodId, type PuzzleId, type SpeakerId } from '../data/types';
 import { colorFromKey, ensureTexture, isPlaceholder } from '../assets/placeholder';
-import { evictOtherLevelBackdrops, loadLevelAssets } from '../assets/loadLevelAssets';
+import { evictOtherLevelBackdrops, evictOtherLevelMusic, loadLevelAssets } from '../assets/loadLevelAssets';
 import { animOwner, firstAnimated, playVisualOnce, showVisual, walkAnimChoices, type WalkChoice } from '../assets/anims';
 import { getGameData } from '../data/gameData';
 import { isDebug } from '../debug';
@@ -17,7 +17,7 @@ import { distance, type Vec2 } from '../nav/geometry';
 import { advanceWalk, continuingSpeed, crossedHeelContact, walkFrameForSpeed, WALK_FRAME_COUNT, WALK_START_PHASE, WALK_TRANSITION_FRAMES } from '../nav/walkMotion';
 import { ScriptRunner, type ScriptContext } from '../script/ScriptRunner';
 import type { HotspotScript, LevelScript, ScreenScript, Step } from '../script/types';
-import { inspectSteps, itemSteps, leadsAway, useSteps } from '../script/selectSteps';
+import { inspectSteps, itemSteps, leadsAway, needsLoupe, useSteps } from '../script/selectSteps';
 import { HintSystem } from '../systems/HintSystem';
 import { FROST_TINT, isFrozen } from '../systems/frozen';
 import { SpitzEpisode } from './SpitzEpisode';
@@ -26,7 +26,7 @@ import { shadowSighting } from '../systems/shadowSightings';
 import { smokeForSnailLine } from '../systems/snailSmoke';
 import { uiState } from '../../ui/uiState';
 import { canvasButton, canvasLabel, UI_FONT, UI_GOLD, UI_INK, UI_PAPER } from '../../ui/canvasTheme';
-import { pickAmbient } from '../systems/ambient';
+import { pickAmbient, placeBubble } from '../systems/ambient';
 import { routeStep } from '../systems/route';
 import { depthScaleAt } from '../systems/depthScale';
 import { foregroundParts, isInFrontOfPoint } from '../systems/foreground';
@@ -46,7 +46,7 @@ import { buildAtmosphere } from './sceneAtmosphere';
 import { characterLighting, createContactShadow } from './characterGrounding';
 import { applyNameChoice, applySpitzName } from '../data/names';
 import { getAudio } from '../audio/AudioManager';
-import { ambientForLevel, musicForLevel } from '../audio/volume';
+import { ambientForLevel, musicForScreen } from '../audio/volume';
 import { releaseAction, DRAG_THRESHOLD_PX, LONG_PRESS_MS } from '../../ui/input/press';
 
 /** Rejection reason of walkTo() when the walk is replaced by a new one. */
@@ -157,6 +157,16 @@ const THAW_MS = 600;
 const ZOOM_LEVEL = 1.6;
 const CAPTION_DEPTH = 950_000;
 const DEBUG_DEPTH = 1_000_000;
+/** Screen change: a night-blue curtain sweeps across in the direction Ksyusha leaves, then sweeps on to reveal the new screen. */
+const CURTAIN_DEPTH = 2_000_000;
+const CURTAIN_COLOR = 0x0b1230;
+const CURTAIN_EDGE = 260;       // px of the feathered leading edge
+const CURTAIN_STRIPS = 20;
+const CURTAIN_COVER_MS = 520;
+const CURTAIN_REVEAL_MS = 560;
+const EXIT_STRIDE_PX = 220;     // she keeps walking past the exit point while the curtain closes
+const ENTRY_STRIDE_PX = 200;    // and walks in from the edge of the new screen
+const ENTRY_EDGE_ZONE = 420;    // only when the arrival point is this close to the edge she enters from
 
 type Pose = 'idle' | 'use' | 'talk' | 'hihik' | 'loupe';
 const LOUPE_POSE = 'ksyusha_full_loupe';
@@ -222,6 +232,7 @@ export class LevelScene extends Scene
     ksyusha: GameObjects.Sprite;
     spitz: GameObjects.Sprite | null = null;
     spitzFollows = true;
+    private spitzParked = false;
     private nameCancel: (() => void) | null = null;
     private talkCancel: (() => void) | null = null;
     private pos: Vec2 = { x: 0, y: 0 };
@@ -270,6 +281,12 @@ export class LevelScene extends Scene
     /** Реплики мимоходом: кто уже говорил в этот визит, и таймер проверки. */
     private ambientSaid = new Set<string>();
     private ambientElapsed = 0;
+    /** Единственное облачко реплики мимоходом: едет за жителем, пока не истечёт `until`. */
+    private ambientBubble: { text: GameObjects.Text; name: string; until: number } | null = null;
+    /** Когда можно бросить следующую реплику мимоходом (время сцены, мс). */
+    private ambientNextAt = 0;
+    /** Верхняя непрозрачная строка кадра (`texture|frame` → доля высоты кадра): макушка жителя. */
+    private readonly opaqueTopCache = new Map<string, number>();
     private nameTag: GameObjects.Text | null = null;
     private touch: { pt: Vec2; t0: number; dragged: boolean; timer: { remove: () => void } } | null = null;
     private tapFlash: { id: string; until: number } | null = null;
@@ -280,6 +297,8 @@ export class LevelScene extends Scene
     private debugGfx: GameObjects.Graphics | null = null;
     private offBus: (() => void)[] = [];
     private actionHotspot: HotspotDef | null = null;
+    /** Set while an exit hotspot is being used: which way Ksyusha leaves the screen. */
+    private exitHeading: { side: 'left' | 'right'; facing: Facing } | null = null;
     private movingHotspots = new Map<string, (delta: number) => void>();
     /** Ходячие жители без хотспота (с хотспотом — через animateHotspot). */
     private walkers = new Map<string, (delta: number) => void>();
@@ -447,13 +466,15 @@ export class LevelScene extends Scene
      * Walks Ksyusha to `target` (or to the nearest walkable point).
      * Resolves on arrival; rejects with WalkInterruptedError if a new walk replaces this one.
      */
-    walkTo (target: Vec2, maxSpeed = WALK_SPEED): Promise<void>
+    walkTo (target: Vec2, maxSpeed = WALK_SPEED, direct = false): Promise<void>
     {
         this.resetIdle();
+        this.releaseParkedSpitz();
         const previous = this.walk;
         const previousTarget = this.path[0];
         this.cancelWalk();
-        const path = this.nav.findPath(this.pos, target);
+        // `direct`: a straight line past the walkable area (off the screen edge at a transition).
+        const path = direct ? [{ x: target.x, y: target.y }] : this.nav.findPath(this.pos, target);
         this.path = path;
         this.drawDebug();
         if (path.length === 0) {
@@ -526,6 +547,7 @@ export class LevelScene extends Scene
             this.spitzHovered = false;
             this.spitz = null;
             this.spitzFollows = true;
+            this.spitzParked = false;
             this.spitzShadow = null;
             this.cameras.main.removeBounds().setZoom(1).setScroll(0, 0);
             this.busy = false;
@@ -537,6 +559,7 @@ export class LevelScene extends Scene
             if (!screenScript.mapData) await this.loadFiles(l => { if (!this.cache.json.exists(mapKey)) l.json(mapKey, screenScript.map); });
             this.map = screenMap(screenScript, () => this.cache.json.get(mapKey));
             this.ambientSaid.clear();
+            this.dropAmbientBubble();
             this.nameTag = null;
             this.syncNavigation();
             const bgKey = this.map.background;   // a key of public/data/assets.json
@@ -545,6 +568,7 @@ export class LevelScene extends Scene
             // The old screen is destroyed above: other levels' backdrops can go before the new ones arrive (GPU memory).
             if (manifest && this.script?.levelId !== script.levelId && !this.scene.isActive('OverlayScene')) {
                 evictOtherLevelBackdrops(this.textures, script.levelId, manifest);
+                evictOtherLevelMusic(this.cache.audio, script.levelId, manifest, k => getAudio()?.isUsing(k) ?? false);
             }
             if (manifest) await loadLevelAssets(this, script.levelId, manifest, undefined, p => bus.emit('loading', { progress: p }));
 
@@ -557,7 +581,7 @@ export class LevelScene extends Scene
             this.buildScene(bgKey);
             const sighting = shadowSighting(script.levelId, screenId);
             if (!this.editorMode && sighting && !gameState.hasFlag(sighting.flag) && !gameState.hasFlag('MIDNIGHT')) {
-                this.shadowEncounter = new ShadowEncounter(this, sighting);
+                this.shadowEncounter = new ShadowEncounter(this, sighting, p => this.depthFactor(p));
             }
             this.hints ??= new HintSystem(GOALS, f => gameState.hasFlag(f));   // one goal list for the whole town
         } finally {
@@ -578,13 +602,13 @@ export class LevelScene extends Scene
         getAudio()?.playSfx(name, gain, pan);
     }
 
-    /** Music of the district and its background noise. */
+    /** Music of the screen (or its district) and the district's background noise. */
     updateMusic (): void
     {
         if (!this.script || this.transitioning) return;
         const lvl = this.script.levelId;
         const audio = getAudio();
-        audio?.playMusic(musicForLevel(lvl));
+        audio?.playMusic(musicForScreen(lvl, this.map?.music, gameState.hasFlag('MIDNIGHT')));
         audio?.playAmbient(ambientForLevel(lvl));
     }
 
@@ -676,6 +700,69 @@ export class LevelScene extends Scene
         }
     }
 
+    /**
+     * The screen-change curtain. `side` is where Ksyusha goes: the curtain's soft edge follows her that way.
+     * close=true: the screen is covered by the end; false: it starts covering and sweeps on, uncovering.
+     * Lives in camera space above everything; loadLevel() destroys it with the rest of the scene.
+     */
+    private curtain (side: 'left' | 'right', close: boolean): Promise<void>
+    {
+        const g = this.add.graphics().setScrollFactor(0).setDepth(CURTAIN_DEPTH);
+        const w = GAME_WIDTH, h = GAME_HEIGHT, e = CURTAIN_EDGE;
+        const strip = e / CURTAIN_STRIPS;
+        // In "rightward" coordinates; a leftward curtain is the mirror image.
+        const fill = (x0: number, x1: number, alpha: number) => {
+            const a = Math.max(0, Math.min(w, x0)), b = Math.max(0, Math.min(w, x1));
+            if (b <= a || alpha <= 0) return;
+            g.fillStyle(CURTAIN_COLOR, alpha);
+            g.fillRect(side === 'right' ? a : w - b, 0, b - a, h);
+        };
+        const draw = (p: number) => {
+            g.clear();
+            if (close) {
+                const lead = p * (w + e);   // solid behind, feather fading out ahead of her
+                fill(0, lead - e, 1);
+                for (let i = 0; i < CURTAIN_STRIPS; i++) fill(lead - e + i * strip, lead - e + (i + 1) * strip, 1 - (i + 0.5) / CURTAIN_STRIPS);
+            } else {
+                const trail = -e + p * (w + e);   // clear behind, feather fading in, solid ahead
+                fill(trail + e, w, 1);
+                for (let i = 0; i < CURTAIN_STRIPS; i++) fill(trail + i * strip, trail + (i + 1) * strip, (i + 0.5) / CURTAIN_STRIPS);
+            }
+        };
+        draw(0);
+        return new Promise(resolve => {
+            this.tweens.addCounter({
+                from: 0, to: 1,
+                duration: close ? CURTAIN_COVER_MS : CURTAIN_REVEAL_MS,
+                ease: close ? 'Sine.easeIn' : 'Sine.easeOut',
+                onUpdate: tween => draw(tween.getValue() ?? 0),
+                onComplete: () => { if (!close) g.destroy(); resolve(); },
+                onStop: () => resolve(),
+            });
+        });
+    }
+
+    /** At an exit she does not stop: she walks on past the edge while the curtain closes. */
+    private walkOffScreen (heading: { side: 'left' | 'right'; facing: Facing }): void
+    {
+        const dx = heading.side === 'left' ? -1 : 1;
+        const dy = heading.facing.startsWith('u') ? -0.3 : 0;
+        const target = { x: this.pos.x + dx * EXIT_STRIDE_PX, y: this.pos.y + dy * EXIT_STRIDE_PX };
+        this.walkTo(target, WALK_SPEED, true).catch(ignoreInterrupt);
+    }
+
+    /** On the new screen she walks in from the edge she enters by, if the arrival point is near it. */
+    private walkOnScreen (side: 'left' | 'right'): Promise<void>
+    {
+        const spawn = { ...this.pos };
+        const nearEdge = side === 'right' ? spawn.x < ENTRY_EDGE_ZONE : spawn.x > this.map.widthPx - ENTRY_EDGE_ZONE;
+        if (!nearEdge || this.screen?.illustration) return Promise.resolve();
+        this.pos = { x: spawn.x + (side === 'right' ? -ENTRY_STRIDE_PX : ENTRY_STRIDE_PX), y: spawn.y };
+        this.trail = [{ ...this.pos }];
+        this.syncSprite();
+        return this.walkTo(spawn, WALK_SPEED, true).catch(ignoreInterrupt);
+    }
+
     /** The second background of a screen (e.g. the lit fair): cross-fades in when its flag appears. */
     private applyBackground (): void
     {
@@ -754,6 +841,7 @@ export class LevelScene extends Scene
         this.outlinedSprites.clear();
         this.spitz = null;
         this.spitzFollows = true;
+        this.spitzParked = false;
         this.spitzShadow = null;
         this.sprites = new Map();
         this.npcShadows.clear();
@@ -825,6 +913,7 @@ export class LevelScene extends Scene
             cam.scrollX = followScrollX(this.pos.x, cam.scrollX, this.map.widthPx);
         }
         this.updateAmbient(delta);
+        this.followAmbientBubble();
         this.shadowEncounter?.update(delta, this.canCatchShadow());
         for (const advance of this.walkers.values()) advance(this.isBusy || this.touch || this.itemDragging ? 0 : delta);
         if (this.movingHotspots.size) {
@@ -1082,7 +1171,7 @@ export class LevelScene extends Scene
         this.playSfx('sfx_gallery_star', 0.55);
         const speaker = this.spitz?.visible ? this.spitz : this.ksyusha;
         const text = getGameData()?.texts.t('shadow.caught');
-        if (text) this.bubble(speaker.x, speaker.y - speaker.displayHeight - 10, text, 2200);
+        if (text) this.bubble(speaker.x, this.headTopOf(speaker), text, 2200);
         return true;
     }
 
@@ -1142,17 +1231,21 @@ export class LevelScene extends Scene
         this.nameTag.setText(tb.t(key)).setPosition(pt.x, pt.y - 24).setVisible(true);
     }
 
-    /** Облачко над точкой на `ms` миллисекунд: не блокирует ввод. */
+    /** Облачко над точкой `y` (макушкой) на `ms` миллисекунд, целиком в кадре: не блокирует ввод. */
     private bubble (x: number, y: number, text: string, ms: number, style: Types.GameObjects.Text.TextStyle = {
         fontFamily: UI_FONT, fontSize: '36px', color: UI_INK, backgroundColor: UI_PAPER, padding: { x: 16, y: 9 },
         wordWrap: { width: 480 },
     }): void
     {
         const t = this.add.text(x, y, text, { ...style, align: 'center' }).setOrigin(0.5, 1).setDepth(CAPTION_DEPTH);
+        const cam = this.cameras.main;
+        const at = placeBubble(x, y, { width: t.width, height: t.height },
+            { x: cam.scrollX, y: cam.scrollY, width: cam.width, height: cam.height });
+        t.setPosition(Math.round(at.x), Math.round(at.y));
         this.time.delayedCall(ms, () => t.destroy());
     }
 
-    /** Раз в 250 мс: ближайший житель в радиусе бросает реплику мимоходом. */
+    /** Раз в 250 мс: ближайший житель в радиусе бросает реплику мимоходом — по одной за раз. */
     private updateAmbient (delta: number): void
     {
         this.ambientElapsed += delta;
@@ -1160,6 +1253,7 @@ export class LevelScene extends Scene
         this.ambientElapsed = 0;
         const tb = getGameData()?.texts;
         if (!tb || !this.map || this.isBusy || this.cameraLocked) return;
+        if (this.ambientBubble || this.time.now < this.ambientNextAt) return;
         const npcs = this.map.sprites
             .filter(d => d.ambient && this.sprites.get(d.name)?.visible && !this.frozen.get(d.name))
             .map(d => { const s = this.sprites.get(d.name)!; return { name: d.name, x: s.x, y: s.y, ambient: d.ambient }; });
@@ -1171,12 +1265,50 @@ export class LevelScene extends Scene
         const pick = pickAmbient(npcs, this.pos, this.ambientSaid, keysOf);
         if (!pick) return;
         this.ambientSaid.add(pick.name);
-        const spr = this.sprites.get(pick.name)!;
-        this.bubble(spr.x, spr.y - spr.displayHeight - 10, tb.t(pick.key), 2500, {
+        const text = this.add.text(0, 0, tb.t(pick.key), {
             fontFamily: UI_FONT, fontSize: '36px', color: UI_GOLD,
             stroke: '#211421', strokeThickness: 6, padding: { x: 8, y: 6 },
-            lineSpacing: 4, wordWrap: { width: 540 },
-        });
+            lineSpacing: 4, wordWrap: { width: 540 }, align: 'center',
+        }).setOrigin(0.5, 1).setDepth(CAPTION_DEPTH);
+        this.ambientBubble = { text, name: pick.name, until: this.time.now + 2500 };
+        this.followAmbientBubble();
+    }
+
+    /** Каждый кадр: облачко над макушкой своего жителя и целиком в кадре; по истечении — убрать. */
+    private followAmbientBubble (): void
+    {
+        const b = this.ambientBubble;
+        if (!b) return;
+        const spr = this.sprites.get(b.name);
+        if (!b.text.active || !spr?.active || !spr.visible || this.time.now >= b.until) {
+            this.dropAmbientBubble();
+            this.ambientNextAt = this.time.now + 600;
+            return;
+        }
+        const cam = this.cameras.main;
+        const at = placeBubble(spr.x, this.headTopOf(spr), { width: b.text.width, height: b.text.height },
+            { x: cam.scrollX, y: cam.scrollY, width: cam.width, height: cam.height });
+        b.text.setPosition(Math.round(at.x), Math.round(at.y));
+    }
+
+    private dropAmbientBubble (): void
+    {
+        this.ambientBubble?.text.destroy();
+        this.ambientBubble = null;
+    }
+
+    /** Мировая Y макушки: верх непрозрачных пикселей текущего кадра, а не край листа с пустотой. */
+    private headTopOf (spr: GameObjects.Sprite): number
+    {
+        const frame = spr.frame;
+        const cacheKey = `${spr.texture.key}|${frame.name}`;
+        let share = this.opaqueTopCache.get(cacheKey);
+        if (share === undefined) {
+            share = opaqueTopShare(frame);
+            this.opaqueTopCache.set(cacheKey, share);
+        }
+        const top = spr.y - spr.originY * spr.displayHeight;
+        return top + share * spr.displayHeight;
     }
 
     /** Новая улика: шпиц принюхивается и вскидывается «!». */
@@ -1184,7 +1316,22 @@ export class LevelScene extends Scene
     {
         if (!this.spitz?.visible) return;
         void this.playSpitzAction(this.spitz, 'sniff');
-        this.bubble(this.spitz.x, this.spitz.y - this.spitz.displayHeight - 10, '!', 1000);
+        this.clueMark(this.spitz.x, this.headTopOf(this.spitz));
+    }
+
+    /** Золотой «!» в стиле подписей игры: выскакивает с пружинкой, чуть всплывает и тает. */
+    private clueMark (x: number, y: number): void
+    {
+        const mark = this.add.text(x, y, '!', {
+            fontFamily: UI_FONT, fontSize: '112px', fontStyle: 'bold', color: UI_GOLD,
+            stroke: '#211421', strokeThickness: 14, padding: { x: 14, y: 10 },
+        }).setOrigin(0.5, 1).setDepth(CAPTION_DEPTH).setScale(0.2).setAngle(-12).setAlpha(0);
+        mark.setShadow(0, 6, '#211421', 0, true, true);
+        this.tweens.add({ targets: mark, scale: 1, angle: 0, alpha: 1, duration: 260, ease: 'Back.easeOut' });
+        this.tweens.add({
+            targets: mark, y: y - 24, alpha: 0, delay: 750, duration: 350, ease: 'Sine.easeIn',
+            onComplete: () => mark.destroy(),
+        });
     }
 
     /** Hotspots whose current use leads to another screen show the exit cursor. */
@@ -1290,6 +1437,10 @@ export class LevelScene extends Scene
         const gen = this.levelGeneration;
         try {
             const s = this.scriptFor(h);
+            const lvlId = this.script?.levelId ?? 'HOME';
+            // An exit is walked through, not handled: no reaching pose, and the screen change gets the walk-out.
+            const exitWay = a.kind === 'use' ? this.exitDirection(h) : null;
+            this.exitHeading = exitWay ? { side: exitWay, facing: h.facing } : null;
             if (a.kind !== 'inspect') {
                 try {
                     await this.walkTo(h.approach);
@@ -1299,16 +1450,21 @@ export class LevelScene extends Scene
                 }
                 if (gen !== this.levelGeneration) return;
                 this.setFacing(h.facing);
-                const lookWithLoupe = a.kind === 'use' && h.cursor === 'eye' && gameState.hasFlag('TOWER_LOUPE_GOT') && this.hasWalkFrames && this.textures.exists(LOUPE_POSE);
-                await (lookWithLoupe ? this.showPose('loupe', LOUPE_POSE_MS) : this.showPose('use', USE_POSE_MS));
+                if (exitWay) this.setFacing(exitWay === 'left' ? (h.facing.startsWith('u') ? 'ul' : 'dl') : (h.facing.startsWith('u') ? 'ur' : 'dr'));
+                // Осмотр: дома, на улице у дома и в Часовне внизу Ксюша просто смотрит (без жеста), в остальных местах — через лупу.
+                const look = a.kind === 'use' && h.cursor === 'eye';
+                const plainLook = look && !needsLoupe(lvlId, this.screenId);
+                const lookWithLoupe = look && !plainLook
+                    && gameState.hasFlag('TOWER_LOUPE_GOT') && this.hasWalkFrames && this.textures.exists(LOUPE_POSE);
+                if (!plainLook && !exitWay) await (lookWithLoupe ? this.showPose('loupe', LOUPE_POSE_MS) : this.showPose('use', USE_POSE_MS));
                 if (gen !== this.levelGeneration) return;
             }
-            const lvl = this.script?.levelId ?? 'HOME';
-            const steps = a.kind === 'inspect' ? inspectSteps(lvl, h.id, s, gameState)
-                : a.kind === 'use' ? useSteps(lvl, h.id, s, gameState)
+            const steps = a.kind === 'inspect' ? inspectSteps(lvlId, h.id, s, gameState, this.screenId)
+                : a.kind === 'use' ? useSteps(lvlId, h.id, s, gameState, this.screenId)
                     : itemSteps(s, a.itemId, () => this.pickWrongKey(), this.reactFor(h));
             await this.runScript(steps);
         } finally {
+            this.exitHeading = null;
             if (gen === this.levelGeneration) { this.busy = false; this.actionHotspot = null; }
         }
     }
@@ -1381,10 +1537,18 @@ export class LevelScene extends Scene
                 // The script that asked for the move goes on after it (e.g. a thaw scene on the new screen);
                 // other scripts of the old screen end at their next step.
                 const life = this.scriptLives.at(-1);
-                await this.fade(true);   // one town: 0.4 s fade between screens and districts
+                const heading = this.exitHeading;
+                this.exitHeading = null;
+                const side = heading?.side ?? 'right';
+                if (heading) this.walkOffScreen(heading);
+                await this.curtain(side, true);
+                await this.fade(true, 1);   // hold the black while the old screen is torn down and the new one loads
                 await this.loadLevel(next, screen, true);
                 if (life) { life.gen = this.levelGeneration; this.scriptPhase = true; }
-                await this.fade(false);
+                const walkIn = heading ? this.walkOnScreen(side) : Promise.resolve();
+                const reveal = this.curtain(side, false);
+                this.cameras.main.resetFX();
+                await Promise.all([reveal, walkIn]);
                 // Play the entrance after the fade, under the same input lock.
                 const onEnter = next.screens[screen ?? next.firstScreen].onEnter;
                 if (life && onEnter) await this.runner.run(onEnter, () => life.gen === this.levelGeneration);
@@ -2071,6 +2235,25 @@ export class LevelScene extends Scene
         this.applySpitzVisual(false);
     }
 
+    /** Sends the spitz to `p` and keeps him there (facing Ksyusha) until her next walk. */
+    async parkSpitz (p: Vec2): Promise<void>
+    {
+        const sp = this.spitz;
+        if (!sp?.active) return;
+        this.spitzFollows = false;
+        this.spitzParked = true;
+        await this.walkSpitzTo(p);
+        if (sp.active && Math.abs(this.pos.x - sp.x) > 1) sp.setFlipX(this.pos.x < sp.x);
+    }
+
+    private releaseParkedSpitz (): void
+    {
+        if (!this.spitzParked) return;
+        this.spitzParked = false;
+        this.spitzFollows = true;
+        if (this.spitz?.active) this.trail = [{ x: this.spitz.x, y: this.spitz.y }, { ...this.pos }];
+    }
+
     stopSpitzWalk (): void
     {
         this.spitzWalkId++;
@@ -2308,6 +2491,7 @@ const CLOSEUP_BG: Partial<Record<PuzzleId, string>> = {
     fridge: 'close_fridge',
     'P-GEN': 'close_generator',   // ART_BIBLE T21; until the picture exists the panel stays plain
     'P-SACKS': 'close_sacks',
+    'P-HIDE': 'close_hide',
     'P-BAKE': 'close_bake',
     'P-GEARS': 'close_gears',
     'P-DEDUCE': 'close_clue_board',
@@ -2345,4 +2529,28 @@ function tracePath (g: GameObjects.Graphics, pts: readonly Vec2[], close: boolea
     g.beginPath();
     pts.forEach((p, i) => (i === 0 ? g.moveTo(p.x, p.y) : g.lineTo(p.x, p.y)));
     if (close) g.closePath();
+}
+
+/** Доля высоты кадра до первой строки с непрозрачным пикселем (0 — если кадр не прочитать). */
+function opaqueTopShare (frame: Textures.Frame): number
+{
+    const image = frame.source.image as CanvasImageSource | undefined;
+    const w = Math.max(1, Math.floor(frame.cutWidth));
+    const h = Math.max(1, Math.floor(frame.cutHeight));
+    if (!image || isPlaceholder(frame.texture.key)) return 0;
+    try {
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) return 0;
+        ctx.drawImage(image, frame.cutX, frame.cutY, w, h, 0, 0, w, h);
+        const data = ctx.getImageData(0, 0, w, h).data;
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) if (data[(y * w + x) * 4 + 3] > 24) {
+                const trimY = frame.trimmed ? frame.y : 0;
+                return (trimY + y) / Math.max(1, frame.realHeight);
+            }
+        }
+    } catch { /* чужой источник или не картинка — берём край кадра */ }
+    return 0;
 }

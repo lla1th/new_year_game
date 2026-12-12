@@ -40,10 +40,13 @@ registerAnim('spitz_out', async scene => {
         await scene.playSpitzAction(sp, 'crawlOut');
         sp.off('animationupdate', onFrame);
         if (sp.active) setSupport(landing);
-        return;
+    } else {
+        sp.setAlpha(0);
+        await new Promise<void>(r => scene.tweens.add({ targets: sp, alpha: 1, duration: 400, onComplete: () => r() }));
     }
-    sp.setAlpha(0);
-    await new Promise<void>(r => scene.tweens.add({ targets: sp, alpha: 1, duration: 400, onComplete: () => r() }));
+    // На знакомство шпиц встаёт перед Ксюшей, а не у неё под ногами; следовать начнёт с её первого шага.
+    const stance = scene.map.points.spitz_intro;
+    if (stance && sp.active) await scene.parkSpitz(stance);
 });
 
 registerAnim('spitz_sneeze', async scene => {

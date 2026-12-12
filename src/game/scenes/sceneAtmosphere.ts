@@ -32,6 +32,7 @@ function streetFigures(scene: Scene) {
 }
 
 // Кружка из первого кадра анимации. В застывшей позе Ники есть только термос и струя.
+// По высоте — как в анимации (стоит на прилавке), по ширине — под струёй.
 function frozenCup(scene: Scene, map: LevelMap) {
     const nika = map.sprites.find(s => s.name === 'nika');
     if (!nika || !scene.textures.exists('nika_pour_idle')) return;
@@ -40,7 +41,7 @@ function frozenCup(scene: Scene, map: LevelMap) {
     const frame = texture.get('0');
     if (!texture.has('cup')) texture.add('cup', 0, frame.cutX + 151, frame.cutY + 179, 48, 39);
     const scale = nika.scale ?? 1;
-    return scene.add.image(nika.pos.x + 127 * scale, nika.pos.y - 128 * scale, texture, 'cup')
+    return scene.add.image(nika.pos.x + 127 * scale, nika.pos.y - 165.5 * scale, texture, 'cup')
         .setScale(scale).setDepth(nika.depthY + 1).setTint(FROST_TINT);
 }
 

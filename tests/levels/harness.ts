@@ -51,8 +51,8 @@ export function harness(level: LevelScript, opts: { puzzles?: Partial<Record<Puz
     get screen() { return screen; },
     setScreen: (s: string) => { screen = s; },
     enter: async (s?: string) => { if (s) screen = s; await runner.run(scr().onEnter ?? []); },
-    click: (id: string) => runner.run(useSteps(level.levelId, id, script(id), state)),
-    inspect: (id: string) => runner.run(inspectSteps(level.levelId, id, script(id), state)),
+    click: (id: string) => runner.run(useSteps(level.levelId, id, script(id), state, screen)),
+    inspect: (id: string) => runner.run(inspectSteps(level.levelId, id, script(id), state, screen)),
     use: (id: string, item: ItemId) => runner.run(itemSteps(script(id), item, () => 'common.wrongItem.1')),
     count: (item: ItemId) => state.inventory.filter(i => i === item).length,
   };

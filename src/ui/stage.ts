@@ -22,15 +22,15 @@ const SLOT_MIN = 106;
 
 /**
  * «Рельсы»: поля по бокам сцены так широки (телефон 19,5:9, монитор 21:9), что инвентарь встаёт столбиком
- * в левое поле, а кнопки HUD и индикатор Часов — в правое, и сцена целиком свободна. Нужна и высота:
- * шесть слотов слева; пять кнопок и Часы справа.
+ * в левое поле, а кнопки HUD — в правое, и сцена целиком свободна. Нужна и высота:
+ * шесть слотов слева; пять кнопок справа.
  */
 export function railsFit (scale: number, offsetX: number, frameHeight: number): boolean {
     const slot = Math.max(SLOT_MIN, MIN_TOUCH_CSS / scale);
     const button = Math.max(54, MIN_TOUCH_CSS / scale);
     const edge = Math.max(32, slot / 3);
     const inventory = 6 * slot + 5 * 12 + 104;   // Inventory.vue `.inventory.rails`: зазоры 12, поля рамки 52
-    const hud = 5 * button + 4 * 12 + 24 + 12 + (24 + 52);   // Hud.vue: кнопки в лотке + Часы (ClockIndicator `.rails`)
+    const hud = 5 * button + 4 * 12 + 24;   // Hud.vue: кнопки в лотке
     return offsetX >= Math.max(slot + 56, 200) && inventory + 2 * edge <= frameHeight && hud + 2 * edge <= frameHeight;
 }
 

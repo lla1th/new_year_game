@@ -6,6 +6,7 @@ import type { SpeakerId } from '../game/data/types';
 import type { DialogChoice } from '../game/data/schemas';
 import { DialogQueue } from './dialogQueue';
 import { getAudio } from '../game/audio/AudioManager';
+import { VOICES, shouldBlip } from '../game/audio/talkBlips';
 import { isHihik } from '../game/scenes/LevelScene';
 import { charsVisible } from './typewriter';
 import { uiState } from './uiState';
@@ -52,10 +53,15 @@ watch(() => [q.job, q.index] as const, () => {
     if (!q.active && raf) { cancelAnimationFrame(raf); raf = 0; }
 });
 
-// a quiet tick every 3 printed characters; the sparkle with «Хихик»
+// «голос» говорящего под печать: у каждого свой писк (talkBlips); без Web Audio — прежний тихий тик раз в 3 символа
 watch(() => shown.value.length, (n, o) => {
-    if (n > o && Math.floor(n / 3) > Math.floor(o / 3) && n < fullText.value.length) getAudio()?.playSfx('sfx_typing');
+    if (n <= o || n >= fullText.value.length || !line.value) return;
+    const voice = VOICES[line.value.speaker];
+    const ch = voice && shouldBlip(voice, fullText.value, o, n);
+    if (ch && getAudio()?.playVoice(voice, ch)) return;
+    if (!voice && Math.floor(n / 3) > Math.floor(o / 3)) getAudio()?.playSfx('sfx_typing');
 });
+// the sparkle with «Хихик»
 watch(() => line.value, l => { if (l && isHihik(fullText.value)) getAudio()?.playSfx('sfx_hihik'); });
 
 function onClick () {

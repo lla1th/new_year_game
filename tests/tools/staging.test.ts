@@ -6,7 +6,12 @@ import { NavGrid } from '../../src/game/nav/NavGrid';
 import { hitTestHotspots } from '../../src/game/systems/hotspots';
 import { pointInPolygon } from '../../src/game/nav/geometry';
 import { backgroundContour } from '../../src/game/scenes/interactionContours';
-import { shadowSighting } from '../../src/game/systems/shadowSightings';
+import { SHADOW_HEIGHT, shadowSighting } from '../../src/game/systems/shadowSightings';
+import squareScreen from '../../src/scenes/square/square';
+import stationPlatform from '../../src/scenes/station/platform';
+import fairBackyard from '../../src/scenes/fair/backyard';
+import factoryStorage from '../../src/scenes/factory/storage';
+import forestPath from '../../src/scenes/forest/path';
 import { isSpriteShown } from '../../src/game/systems/spriteRules';
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(`../../public/${p}`, import.meta.url), 'utf8'));
@@ -228,21 +233,22 @@ test('указатель «Дом Ксюши» стоит в стороне от
 });
 
 test.each([
-  ['SQUARE', 'square'], ['STATION', 'platform'], ['FAIR', 'backyard'], ['FACTORY', 'storage'], ['FOREST', 'path'],
-] as const)('на экране %s/%s М. выглядывает из-за края укрытия', (level, screen) => {
+  ['SQUARE', 'square', squareScreen], ['STATION', 'platform', stationPlatform], ['FAIR', 'backyard', fairBackyard],
+  ['FACTORY', 'storage', factoryStorage], ['FOREST', 'path', forestPath],
+] as const)('на экране %s/%s Призрак М. крупный и выглядывает из-за края укрытия', (level, screen, def) => {
   const encounter = shadowSighting(level, screen)!;
   expect(encounter.spots.length).toBeGreaterThan(0);
-  for (const { feet, fromX, height, opening } of encounter.spots) {
-    const halfWidth = height * (288 / 432) / 2;
-    if (fromX < feet.x) {
-      expect(fromX + halfWidth).toBeLessThanOrEqual(opening.left);
-      expect(feet.x + halfWidth).toBeGreaterThan(opening.left);
-      expect(feet.x).toBeLessThan(opening.left);
-    } else {
-      expect(fromX - halfWidth).toBeGreaterThanOrEqual(opening.right);
-      expect(feet.x - halfWidth).toBeLessThan(opening.right);
-      expect(feet.x).toBeGreaterThan(opening.right);
-    }
+  const stops = def.depthScale!.stops.map(([y, scale]) => ({ y, scale })).sort((a, b) => a.y - b.y);
+  for (const { feet, fromX, cover } of encounter.spots) {
+    const scale = depthScaleAt({ stops }, feet);
+    // Не мелкий: выше Ксюши (кадр 384) на той же глубине.
+    expect(SHADOW_HEIGHT * scale).toBeGreaterThan(384 * scale);
+    const halfWidth = SHADOW_HEIGHT * scale * (288 / 432) / 2;
+    const fromLeft = fromX < feet.x;
+    // В начале целиком за укрытием, в позе «выглянул» — больше половины фигуры на виду.
+    expect(fromLeft ? fromX + halfWidth <= cover : fromX - halfWidth >= cover).toBe(true);
+    const shown = fromLeft ? feet.x + halfWidth - cover : cover - (feet.x - halfWidth);
+    expect(shown / (halfWidth * 2)).toBeGreaterThan(0.5);
   }
   const peek = assets.entries.find(asset => asset.key === 'm_shadow_peek');
   expect(peek?.levels).toContain(level);

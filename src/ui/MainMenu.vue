@@ -3,15 +3,16 @@ import { computed, ref } from 'vue';
 import { getGameData } from '../game/data/gameData';
 import { loadGame } from '../state/SaveService';
 import SettingsPanel from './SettingsPanel.vue';
-import ComicAlbum from './ComicAlbum.vue';
+import AchievementsPage from './AchievementsPage.vue';
 import { album } from '../game/achievements/album';
+import { ACHIEVEMENTS } from '../game/achievements/achievements';
 
 const emit = defineEmits<{ start: []; continue: [] }>();
 const t = (k: string) => getGameData()!.texts.t(k);
 const [titlePrefix, title] = t('ui.title').split(': ');
 
 const save = ref(loadGame());
-const view = ref<'main' | 'confirm' | 'settings' | 'album'>('main');
+const view = ref<'main' | 'confirm' | 'settings' | 'achievements'>('main');
 const flakes = Array.from({ length: 60 }, (_, i) => ({
     left: `${(i * 37) % 100}%`, delay: `${-(i * 0.73) % 10}s`, duration: `${7 + (i % 5) * 1.5}s`, size: `${6 + (i % 4) * 3}px`,
 }));
@@ -31,7 +32,7 @@ function onStart () {
             <div class="buttons">
                 <button v-if="canContinue" class="brass-button primary" data-test="menu-continue" @click="emit('continue')">{{ t('ui.menu.continue') }}</button>
                 <button class="brass-button" :class="{ primary: !canContinue }" data-test="menu-start" @click="onStart">{{ t(canContinue ? 'ui.menu.restart' : 'ui.menu.start') }}</button>
-                <button v-if="album.unlocked.length" class="brass-button secondary" :class="{ fresh: album.fresh.length }" data-test="menu-album" @click="view = 'album'">{{ t('notebook.tab.album') }}</button>
+                <button class="brass-button secondary" :class="{ fresh: album.fresh.length }" data-test="menu-achievements" @click="view = 'achievements'">{{ t('ui.menu.achievements') }} <small class="count">{{ album.unlocked.length }}/{{ ACHIEVEMENTS.length }}</small></button>
                 <button class="brass-button secondary" data-test="menu-settings" @click="view = 'settings'">{{ t('ui.menu.settings') }}</button>
             </div>
         </div>
@@ -44,9 +45,9 @@ function onStart () {
                     <button class="brass-button" data-test="confirm-yes" @click="emit('start')">{{ t('ui.menu.restart') }}</button>
                 </div>
             </section>
-            <section v-else-if="view === 'album'" class="album-book" :aria-label="t('notebook.tab.album')">
-                <button class="close-button brass-button secondary" :aria-label="t('ui.back')" data-test="album-close" @click="view = 'main'">×</button>
-                <div class="album-page"><ComicAlbum /></div>
+            <section v-else-if="view === 'achievements'" class="album-book" :aria-label="t('ui.menu.achievements')">
+                <button class="close-button brass-button secondary" :aria-label="t('ui.back')" data-test="achievements-close" @click="view = 'main'">×</button>
+                <div class="album-page"><AchievementsPage /></div>
             </section>
             <SettingsPanel v-else @back="view = 'main'" />
         </div>
@@ -71,6 +72,7 @@ button { font-size: max(32px, calc(var(--min-touch) / 3.8)); }
 .confirm p { margin: var(--ui-space-20) 0 var(--ui-space-32); color: var(--ui-muted); font-size: 34px; line-height: 1.35; }
 .confirm-actions { display: flex; justify-content: center; gap: var(--ui-space-20); }
 .confirm-actions button { flex: 1; }
+.buttons .count { opacity: .7; font-size: .75em; }
 .buttons .fresh::after { content: ''; position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; background: #d8434f; border: 3px solid var(--ui-cream); }
 .album-book { position: relative; width: 1500px; height: 860px; box-sizing: border-box; padding: 70px var(--ui-space-20) var(--ui-space-32); background: var(--ui-panel-fill); border: 3px solid var(--ui-brass); border-radius: 20px; box-shadow: 0 30px 70px #1c1020b0; color: var(--ui-ink); }
 .album-book .close-button { position: absolute; top: 10px; right: 26px; }
