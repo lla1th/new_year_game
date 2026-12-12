@@ -2,7 +2,7 @@ import type { FlagId, LevelId, MoodId, NoteId, PuzzleId, SpeakerId } from '../da
 import type { GameStateModel } from '../../state/GameStateModel';
 import type { HotspotScript, Step } from './types';
 import { conditionalSteps } from './selectSteps';
-import { makeScreenGame } from '../scene/game';
+import { giveItem, makeScreenGame } from '../scene/game';
 import type { Facing } from '../data/types';
 import type { HighlightMode } from '../scene/types';
 import { bus } from '../../events';
@@ -58,7 +58,7 @@ export class ScriptRunner {
         const c = this.ctx;
         if ('say' in step) return c.say(step.say, step.key, step.mood);
         if ('dialog' in step) return c.dialog(step.dialog);
-        if ('giveItem' in step) { c.state.addItem(step.giveItem); c.progress(); return; }
+        if ('giveItem' in step) { giveItem(c, step.giveItem); return; }
         if ('removeItem' in step) { c.state.removeItem(step.removeItem); c.progress(); return; }
         if ('givePart' in step) { c.state.addPart(step.givePart); c.progress(); return; }
         if ('removePart' in step) { c.state.removePart(step.removePart); c.progress(); return; }

@@ -514,7 +514,7 @@ def s06_tear(f, t):
 # 7. Общий план ресторана: все вокруг Брюзгина, стоп-кадр
 @shot(38.0, 3.0)
 def s07_all(f, t):
-    cam = Cam(f, 'e11_dining_all', 0.66, 0.5, lerp(1.0, 1.05, ease_io(seg(t, 0, 3))))
+    cam = Cam(f, 'e11_dining_all_v2', 0.66, 0.5, lerp(1.0, 1.05, ease_io(seg(t, 0, 3))))
     cam.draw_bg()
     mx, my = cam.pt(*E11_MUG)
     steam(f, mx, my, t, 31, n=4, scale=0.55)

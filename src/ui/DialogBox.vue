@@ -29,6 +29,7 @@ const shown = computed(() => {
 });
 const done = computed(() => shown.value.length >= fullText.value.length);
 const choices = computed(() => (done.value && line.value?.choices?.length ? line.value.choices.slice(0, 3) : []));
+const hasChoices = computed(() => !!line.value?.choices?.length);
 const name = computed(() => (line.value ? data.characters.names[line.value.speaker] : ''));
 const portrait = computed(() => {
     if (!line.value) return undefined;
@@ -104,12 +105,12 @@ onUnmounted(() => {
 function sayLocal (speaker: SpeakerId, key: string) {
     q.enqueue({ lines: [{ speaker, key }], onDone: () => {} });
 }
-defineExpose({ sayLocal });
+defineExpose({ sayLocal, hasChoices });
 </script>
 
 <template>
     <div v-if="line" class="catcher full-bleed" data-test="dialog" @click="onClick" @contextmenu.prevent>
-        <div class="box" :class="{ 'with-choices': line.choices?.length }">
+        <div class="box" :class="{ 'with-choices': hasChoices }">
             <div class="portrait"><Placeholder :src="portrait" :color-key="`portrait_${line.speaker}_${line.mood ?? ''}`" :label="name" /></div>
             <div class="body">
                 <div class="name">{{ name }}</div>

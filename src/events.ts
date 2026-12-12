@@ -9,6 +9,7 @@ export type GameEvents = {
     'dialog:line': { speaker: SpeakerId; textKey: string } | null;
     'item:drop': { itemId: ItemId; x: number; y: number };     // game coordinates 1920×1080
     'item:combine': { a: ItemId; b: ItemId };
+    'item:arrive': { itemId: ItemId };
     'hint:request': void;
     'highlight:all': void;
     'cursor': { kind: SceneCursor };

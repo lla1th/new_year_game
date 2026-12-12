@@ -1,4 +1,5 @@
 import { describe, test, expect } from 'vitest';
+import { bus } from '../../src/events';
 import { ScriptRunner, type ScriptContext } from '../../src/game/script/ScriptRunner';
 import { FACTORY } from '../../src/game/levels/FACTORY';
 import type { HotspotScript } from '../../src/game/script/types';
@@ -48,6 +49,30 @@ describe('ScriptRunner', () => {
     ]);
     expect(log).toEqual(['dialog:d', 'progress', 'sfx:s', 'walkTo:spawn', 'puzzle:fridge', 'goto:FAIR:', 'goto:SQUARE:top', 'cutscene:c', 'wait:5', 'checkpoint']);
     expect(ctx.state.parts).toEqual(['PART_GEAR']);
+  });
+
+  test('pickup events are emitted only for additions, including copies of stackable items', async () => {
+    const { ctx } = fakeCtx();
+    const received: string[] = [];
+    const off = bus.on('item:arrive', ({ itemId }) => {
+      expect(ctx.state.hasItem(itemId)).toBe(true);
+      received.push(itemId);
+    });
+    try {
+      await new ScriptRunner(ctx).run([
+        { giveItem: 'ITEM_SAUSAGE' },
+        { giveItem: 'ITEM_SAUSAGE' },
+        { run: async g => {
+          g.give('ITEM_BULB');
+          g.give('ITEM_BULB');
+          g.giveOnce('ITEM_CORK');
+          g.giveOnce('ITEM_CORK');
+        } },
+      ]);
+      expect(received).toEqual(['ITEM_SAUSAGE', 'ITEM_BULB', 'ITEM_BULB', 'ITEM_CORK']);
+    } finally {
+      off();
+    }
   });
 
   test('chooseName step calls the context once and runs before the next step', async () => {

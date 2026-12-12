@@ -25,7 +25,7 @@ import MainMenu from './ui/MainMenu.vue';
 import NameChoice from './ui/NameChoice.vue';
 import NoteCard from './ui/NoteCard.vue';
 import VideoOverlay from './ui/VideoOverlay.vue';
-import NotebookArrive from './ui/NotebookArrive.vue';
+import PickupArrive from './ui/PickupArrive.vue';
 import AchievementToast from './ui/AchievementToast.vue';
 import { album, unlockEarned } from './game/achievements/album';
 import { earnedIds } from './game/achievements/achievements';
@@ -65,6 +65,10 @@ const menuKey = ref(0);
 const introActive = ref(false);
 const videoActive = ref(false);   // идёт ролик-катсцена: игровой интерфейс спрятан
 const itemDragging = ref(false);
+const inventoryVisible = computed(() => !introActive.value && !videoActive.value && !uiState.ending
+    && uiState.playAs !== 'spitz' && (!uiState.puzzleOpen || uiState.puzzleTakesItems));
+const pickupHold = computed(() => videoActive.value || !!uiState.ending || dialogBox.value?.hasChoices === true
+    || uiState.notebookOpen || uiState.mapOpen);
 const sceneCursor = computed(() => uiState.screen === 'game' && !uiState.puzzleOpen ? CURSORS[uiState.cursor] : undefined);
 const minTouch = computed(() => `${Math.ceil(44 / Math.max(stage.scale, 0.01))}px`);
 /** Весь экран (безопасная зона) в единицах игры: HUD и инвентарь прижаты к его краям. */
@@ -294,7 +298,7 @@ onUnmounted(() => {
             <template v-if="uiState.screen === 'game' && !editorMode">
                 <Hud v-show="!introActive && !videoActive && !uiState.ending" @pause="pause(true)" />
                 <!-- Hidden on overlay screens that take no items. -->
-                <div v-show="!introActive && !videoActive && !uiState.ending && uiState.playAs !== 'spitz' && (!uiState.puzzleOpen || uiState.puzzleTakesItems)" class="layer"><Inventory @inspect="inspectItem" /></div>
+                <div v-show="inventoryVisible" class="layer"><Inventory @inspect="inspectItem" /></div>
             </template>
             <div id="ui-stage" class="stage" :style="stageStyle">
                 <template v-if="uiState.screen === 'game' && editorMode">
@@ -303,12 +307,12 @@ onUnmounted(() => {
                 <template v-else-if="uiState.screen === 'game'">
                     <NameChoice v-if="uiState.nameOpen" />
                     <TalkMenu v-if="uiState.talkId" :key="uiState.talkId" :talk-id="uiState.talkId" />
+                    <PickupArrive :inventory-visible="inventoryVisible" :hold="pickupHold" />
                     <DialogBox ref="dialogBox" />
                     <Notebook v-if="uiState.notebookOpen" />
                     <CityMap v-if="uiState.mapOpen" />
                     <NoteCard />
                     <VideoOverlay />
-                    <NotebookArrive />
                     <AchievementToast :hold="introActive || videoActive || !!uiState.ending || uiState.paused" />
                     <DebugPanel v-if="debug && !introActive && !videoActive" />
                     <EndingCard v-if="uiState.ending === 'card'" @next="endingNext" />
