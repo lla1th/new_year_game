@@ -137,6 +137,7 @@ export function compileScreen(def: ScreenDef): { map: LevelMap; script: ScreenSc
         map.closedBlockers = (def.closedBlockers ?? []).map(p => p.map(v));
     }
     if (def.backgroundIf) map.backgroundIf = { ...def.backgroundIf };
+    if (def.backgroundOffsetX !== undefined) map.backgroundOffsetX = def.backgroundOffsetX;
     if (def.depthScale) {
         map.depthScale = {
             stops: def.depthScale.stops.map(([y, scale]) => ({ y, scale })).sort((a, b) => a.y - b.y),

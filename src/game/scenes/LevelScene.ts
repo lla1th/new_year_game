@@ -770,7 +770,7 @@ export class LevelScene extends Scene
         if (!bg || !this.map) return;
         const key = backgroundFor(this.map, f => gameState.hasFlag(f));
         if (bg.texture.key === key || !this.textures.exists(key) || isPlaceholder(key)) return;
-        const next = this.add.image(0, 0, key).setOrigin(0, 0).setDepth(-1).setDisplaySize(this.map.widthPx, GAME_HEIGHT).setAlpha(0);
+        const next = this.addBackground(key).setAlpha(0);
         this.bgImage = next;
         if (this.fairCounter) {
             const previous = this.fairCounter;
@@ -973,17 +973,30 @@ export class LevelScene extends Scene
 
     // --- building -----------------------------------------------------------
 
+    private addBackground (key: string): GameObjects.Image
+    {
+        const { backgroundOffsetX, widthPx } = this.map;
+        const texture = this.textures.get(key);
+        const source = texture.get();
+        let frame: string | undefined;
+        if (backgroundOffsetX !== undefined && backgroundOffsetX + widthPx <= source.width && GAME_HEIGHT <= source.height) {
+            frame = `view:${backgroundOffsetX}:${widthPx}`;
+            if (!texture.has(frame)) texture.add(frame, 0, backgroundOffsetX, 0, widthPx, GAME_HEIGHT);
+        }
+        return this.add.image(0, 0, key, frame).setOrigin(0, 0).setDepth(-1).setDisplaySize(widthPx, GAME_HEIGHT);
+    }
+
     private buildScene (bgKey: string)
     {
         const bgMissing = !this.textures.exists(bgKey);
         ensureTexture(this, bgKey, this.map.widthPx, GAME_HEIGHT, this.map.background);
         const shownBg = backgroundFor(this.map, f => gameState.hasFlag(f));
         const startKey = this.textures.exists(shownBg) ? shownBg : bgKey;
-        this.bgImage = this.add.image(0, 0, startKey).setOrigin(0, 0).setDepth(-1).setDisplaySize(this.map.widthPx, GAME_HEIGHT);
+        this.bgImage = this.addBackground(startKey);
         if (bgMissing) this.drawPlaceholderObjects();
         // The scenery, residents and the two companions share world depth.
         const fgKey = bgKey.replace(/^bg_/, 'fg_');
-        if (fgKey !== bgKey && this.textures.exists(fgKey) && !isPlaceholder(fgKey)) {
+        if (this.map.backgroundOffsetX === undefined && fgKey !== bgKey && this.textures.exists(fgKey) && !isPlaceholder(fgKey)) {
             for (const part of foregroundParts(fgKey)) {
                 if (fgKey === 'fg_fair_entrance') {
                     this.addFairCounter(startKey, part.depth);
@@ -1599,6 +1612,7 @@ export class LevelScene extends Scene
         const row = Math.floor((pt.y - bounds.top) / spitz.scaleY);
         const xInFrame = spitz.flipX ? spitz.width - 1 - column : column;
         if ((this.textures.getPixelAlpha(xInFrame, row, spitz.texture.key, spitz.frame.name) ?? 0) <= 24) return false;
+        if (this.map.backgroundOffsetX !== undefined) return true;
         const key = this.map.background.replace(/^bg_/, 'fg_');
         if (key === this.map.background || !this.textures.exists(key) || isPlaceholder(key)) return true;
         const inFront = foregroundParts(key).some(part => isInFrontOfPoint(part, pt, spitz.depth));
@@ -2360,7 +2374,7 @@ export class LevelScene extends Scene
             }
             if (outlined) continue;
             const contour = this.bgImage && !isPlaceholder(this.bgImage.texture.key)
-                && backgroundContour(this.bgImage.texture.key, h.id, this.map.widthPx);
+                && backgroundContour(this.bgImage.texture.key, h.id, this.map.widthPx, this.map.backgroundOffsetX);
             if (contour) {
                 contours.push(contour);
             } else {

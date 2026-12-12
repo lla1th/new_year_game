@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, onUnmounted, reactive } from 'vue';
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { bus } from '../events';
 import { getGameData } from '../game/data/gameData';
 import { INVENTORY_SIZE, type ItemId } from '../game/data/types';
 import { gameState } from '../state/gameState';
+import { currentLevelScene } from '../game/controller';
 import { clientToGame } from './coords';
 import { canvasRect, stageRect } from './stage';
 import { uiState } from './uiState';
@@ -22,6 +23,32 @@ const slots = computed(() => {
 const bulbCount = computed(() => gameState.itemCount('ITEM_BULB'));
 const disabled = computed(() => uiState.dialogActive || uiState.paused);
 const icon = (id: ItemId) => `${import.meta.env.BASE_URL}assets/${data.items[id]?.icon ?? ''}`;
+const tray = ref<HTMLElement | null>(null);
+const coversCompanion = ref(false);
+
+function updateTrayOpacity () {
+    const scene = currentLevelScene();
+    const canvas = canvasRect();
+    const bar = tray.value?.getBoundingClientRect();
+    const camera = scene?.cameras.main;
+    if (stageRect.rails || !scene || !camera || !canvas?.width || !bar?.width || uiState.puzzleOpen) {
+        coversCompanion.value = false;
+        return;
+    }
+
+    const corner = (x: number, y: number) => {
+        const point = clientToGame(x, y, canvas);
+        return camera.getWorldPoint(point.x, point.y);
+    };
+    const topLeft = corner(bar.left, bar.top);
+    const bottomRight = corner(bar.right, bar.bottom);
+    coversCompanion.value = [scene.ksyusha, scene.spitz].some(sprite => {
+        if (!sprite?.active || !sprite.visible || sprite.alpha === 0) return false;
+        const bounds = sprite.getBounds();
+        return bounds.left < bottomRight.x && bounds.right > topLeft.x
+            && bounds.top < bottomRight.y && bounds.bottom > topLeft.y;
+    });
+}
 
 const drag = reactive({
     itemId: null as ItemId | null,
@@ -141,11 +168,19 @@ function onContext (i: number) {
     if (id && !disabled.value) emit('inspect', id);
 }
 
-onUnmounted(reset);
+let trayTimer: ReturnType<typeof setInterval> | undefined;
+onMounted(() => {
+    updateTrayOpacity();
+    trayTimer = setInterval(updateTrayOpacity, 80);
+});
+onUnmounted(() => {
+    clearInterval(trayTimer);
+    reset();
+});
 </script>
 
 <template>
-    <div class="inventory" :class="{ disabled, rails: stageRect.rails }" data-test="inventory">
+    <div ref="tray" class="inventory" :class="{ disabled, rails: stageRect.rails, 'over-companion': coversCompanion }" data-test="inventory">
         <div
             v-for="(id, i) in slots" :key="i" class="slot" :data-slot="i" :data-item="id ?? ''"
             :title="id ? data.texts.t(data.items[id].nameKey) : undefined"
@@ -166,13 +201,16 @@ onUnmounted(reset);
 
 <style scoped>
 /* The illustrated border leaves 6–94% of the width available for the slots. */
-.inventory { --slot: max(106px, var(--min-touch, 0px)); --slot-gap: 16px; position: absolute; left: 50%; bottom: var(--ui-edge); transform: translateX(-50%); width: calc(6 * var(--slot) + 5 * var(--slot-gap) + 128px); height: calc(var(--slot) + var(--ui-space-48)); display: flex; align-items: center; justify-content: center; gap: var(--slot-gap); background: url('/assets/img/ui/ui_inventory_bar.png') center / 100% 100% no-repeat; filter: drop-shadow(0 6px 9px #1a0c1a70); pointer-events: none; transition: opacity .2s; }
+.inventory { --slot: max(106px, var(--min-touch, 0px)); --slot-gap: 16px; --tray-art: url('/assets/img/ui/ui_inventory_bar.png'); position: absolute; left: 50%; bottom: var(--ui-edge); transform: translateX(-50%); width: calc(6 * var(--slot) + 5 * var(--slot-gap) + 128px); height: calc(var(--slot) + var(--ui-space-48)); display: flex; align-items: center; justify-content: center; gap: var(--slot-gap); pointer-events: none; transition: opacity .2s; }
+.inventory::before { content: ''; position: absolute; inset: 0; background: var(--tray-art) center / 100% 100% no-repeat; filter: drop-shadow(0 6px 9px #1a0c1a70); transition: opacity .2s; }
 .inventory.disabled { opacity: .55; }
 /* Широкий телефон: столбик в левом поле, сцена свободна (stage.ts `railsFit`); рамка — та же, повёрнутая. */
-.inventory.rails { --slot: max(106px, var(--min-touch, 0px)); --slot-gap: 12px; left: calc((var(--ox) - var(--slot) - 40px) / 2); top: auto; bottom: var(--ui-edge); transform: none; flex-direction: column; width: calc(var(--slot) + 40px); height: auto; padding: 52px 0; box-sizing: border-box; background-image: url('/assets/img/ui/ui_inventory_bar_vertical.png'); }
+.inventory.rails { --slot-gap: 12px; --tray-art: url('/assets/img/ui/ui_inventory_bar_vertical.png'); left: calc((var(--ox) - var(--slot) - 40px) / 2); top: auto; bottom: var(--ui-edge); transform: none; flex-direction: column; width: calc(var(--slot) + 40px); height: auto; padding: 52px 0; box-sizing: border-box; }
 .slot { position: relative; width: var(--slot); height: var(--slot); box-sizing: border-box; border: 1px solid #e6b5705c; border-radius: 10px; background: #20090f73; box-shadow: inset 0 3px 8px #1706088c; padding: 7px; touch-action: none; pointer-events: auto; }
 .slot[data-item]:not([data-item='']) { cursor: var(--cursor-grab); background: #7d354060; }
 .slot[data-item]:not([data-item='']):hover { border-color: #efc880; }
+.inventory.over-companion:not(:hover)::before { opacity: .18; }
+.inventory.over-companion:not(:hover) .slot { background: transparent; box-shadow: none; border-color: #e6b57038; }
 .inventory.disabled .slot { pointer-events: none; }
 .item-count { position: absolute; right: 4px; bottom: 4px; padding: 2px 7px; border: 1px solid var(--ui-gold); border-radius: 6px; background: var(--ui-panel); color: var(--ui-cream); font-size: 28px; font-weight: bold; line-height: 1.1; pointer-events: none; }
 .slot.lifted { opacity: .35; }

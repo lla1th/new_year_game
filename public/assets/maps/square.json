@@ -380,35 +380,6 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 2222,
-          "y": 778,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 76,
-              "y": 0
-            },
-            {
-              "x": 76,
-              "y": 20
-            },
-            {
-              "x": 0,
-              "y": 20
-            }
-          ]
-        },
-        {
-          "id": 24,
-          "name": "",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
           "x": 48,
           "y": 952,
           "width": 0,
@@ -433,7 +404,7 @@
           ]
         },
         {
-          "id": 25,
+          "id": 24,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -462,7 +433,7 @@
           ]
         },
         {
-          "id": 26,
+          "id": 25,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -487,6 +458,35 @@
             {
               "x": 0,
               "y": 22
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1872,
+          "y": 826,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 162,
+              "y": 0
+            },
+            {
+              "x": 162,
+              "y": 47
+            },
+            {
+              "x": 0,
+              "y": 47
             }
           ]
         }
@@ -1292,8 +1292,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 2040,
-          "y": 861,
+          "x": 2072,
+          "y": 883,
           "width": 0,
           "height": 0
         },
@@ -1304,8 +1304,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1950,
-          "y": 840,
+          "x": 1840,
+          "y": 878,
           "width": 0,
           "height": 0
         },
@@ -1583,14 +1583,14 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 2262,
-          "y": 792,
+          "x": 1953,
+          "y": 865,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 788,
+              "value": 858,
               "type": "int"
             },
             {
@@ -1599,14 +1599,9 @@
               "type": "string"
             },
             {
-              "name": "flip",
-              "value": true,
-              "type": "bool"
-            },
-            {
               "name": "scale",
               "type": "float",
-              "value": 0.26
+              "value": 0.52
             }
           ]
         },

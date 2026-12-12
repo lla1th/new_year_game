@@ -30,7 +30,7 @@ export default defineScreen({
   ],
   // Основания реквизита и опоры стоящих жителей на мостовой.
   blockers: [rect(1850, 745, 360, 42), rect(153, 750, 173, 53), rect(2940, 725, 115, 42),
-    rect(2222, 778, 76, 20), rect(48, 952, 90, 51), rect(4058, 976, 262, 83),
+    rect(48, 952, 90, 51), rect(4058, 976, 262, 83),
     // сугроб, который нагрёб Морковкин
     rect(815, 858, 180, 22)],
   points: { spawn: [300, 900], spitz_spawn: [380, 940] },
@@ -41,7 +41,7 @@ export default defineScreen({
     entrance: { ksyusha: [3975, 760], spitz: [4030, 815] },
     hall: { ksyusha: [915, 760], spitz: [845, 802] },
     platform: { ksyusha: [1300, 735], spitz: [1360, 795] },
-    tree: { ksyusha: [2040, 861], spitz: [1950, 840] },
+    tree: { ksyusha: [2072, 883], spitz: [1840, 878] },
     tower: { ksyusha: [2365, 891], spitz: [2435, 914] },
     gate: { ksyusha: [3680, 755], spitz: [3610, 805] },
     sleigh: { ksyusha: [900, 790], spitz: [840, 830] },
@@ -92,7 +92,10 @@ export default defineScreen({
       states: [{ when: 'FAIR_SNOWMAN_NOSE', visible: false }, { when: { hasItem: 'ITEM_CORK' }, visible: false }],
     }),
     // Стремянка под ёлкой
-    stepladder: sceneObject({ at: [2262, 792], depthY: 788, scale: 0.26, flip: true, sprite: { texture: 'prop_stepladder' } }),
+    stepladder: sceneObject({
+      at: [1953, 865], depthY: 858, scale: 0.52, sprite: { texture: 'prop_stepladder' },
+      blocker: { size: [162, 47], offset: [0, 8] },
+    }),
 
     // Куча снега, которую Морковкин гребёт лопатой (остаётся и после того, как он отдал лопату)
     snowman_pile: sceneObject({ at: [905, 878], scale: 0.36, sprite: { texture: 'prop_shed_snowdrift' } }),
@@ -211,7 +214,7 @@ export default defineScreen({
       exit: { to: { district: 'SQUARE', screen: 'gate' }, side: 'right' },
       onInspect: g => g.goto('SQUARE', 'gate'),
     }),
-    // Центр звезды (2017, 76), 40% → низ спрайта на 35 px ниже центра; в полуночной панораме звезда уже нарисована
+    // В полуночной панораме звезда уже нарисована.
     tree_star: sceneObject({
       at: [2017, 111], scale: 0.4, sprite: { texture: 'prop_tree_star_lit' },
       states: [{ when: { not: 'SQUARE_STAR_LIT' }, visible: false }, { when: 'MIDNIGHT', visible: false }],

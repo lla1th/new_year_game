@@ -1,6 +1,7 @@
 import { defineScreen, sceneObject, rect } from '../../game/scene/define';
 import { HANG_STAR, SVETA_STAR_STORY, SVETA_STORY } from '../../game/levels/squareSteps';
-import type { ScreenGame } from '../../game/scene/types';
+import type { Pt, ScreenGame } from '../../game/scene/types';
+import { backgroundContour } from '../../game/scenes/interactionContours';
 
 /*
  * Под ёлкой: Света замерла у левого края бортика (ART_BIBLE T23, «Под ёлкой»).
@@ -15,17 +16,22 @@ async function inspectStarHair(g: ScreenGame): Promise<void> {
 const guest = (name: 'woman' | 'boy' | 'man') => async (g: ScreenGame) => {
   await g.say('ksyusha', g.has('MIDNIGHT') ? `square.guests.${name}.happy` : `square.guests.${name}`);
 };
+const TREE_VIEW_OFFSET_X = 1220;
+const treeContour = backgroundContour('bg_square', 'tree', 4320, TREE_VIEW_OFFSET_X)
+  ?.map(({ x, y }): Pt => [x, y]) ?? [];
 
 export default defineScreen({
   id: 'tree', district: 'SQUARE',
-  background: 'bg_square_tree', footsteps: 'snow', music: 'mus_square',
+  background: 'bg_square', backgroundOffsetX: TREE_VIEW_OFFSET_X,
+  backgroundIf: { flag: 'MIDNIGHT', key: 'bg_square_midnight' },
+  footsteps: 'snow', music: 'mus_square',
   depthScale: { stops: [[760, 0.82], [900, 0.94], [1060, 1]] },
-  walkable: [rect(35, 760, 1850, 300), [[1130, 565], [1235, 565], [1421, 757], [1080, 780]]],
-  blockers: [rect(490, 748, 545, 65), rect(794, 826, 162, 47), rect(453, 811, 62, 42), rect(1120, 765, 68, 42)],
+  walkable: [rect(35, 760, 1850, 300)],
+  blockers: [rect(630, 745, 360, 65), rect(453, 811, 62, 42), rect(1120, 765, 68, 42)],
   points: {
     spawn: [1350, 905], spitz_spawn: [1430, 912],
     star_ladder_start: [925, 890], star_ladder_foot: [912, 889], star_ladder_lower: [864, 787],
-    star_ladder_rung: [873, 742], star_ladder_step: [896, 649], star_mount: [788, 277], star_ladder_clear: [1255, 911],
+    star_ladder_rung: [873, 742], star_ladder_step: [896, 649], star_mount: [797, 111], star_ladder_clear: [1255, 911],
     pryanya_sleigh_arrival: [2150, 940], pryanya_sleigh_impact: [1556, 828], pryanya_sleigh_landing: [1765, 928],
   },
   arrivals: {
@@ -43,16 +49,16 @@ export default defineScreen({
     sleigh_lamp: sceneObject({ at: [1332, 808], scale: 0.48, sprite: { texture: 'prop_sleigh_streetlamp' }, blocker: { size: [56, 23], offset: [0, 10] } }),
     // Переход на ярмарку раньше жителей: при наложении клика побеждает более поздний объект (как раньше)
     to_fair: sceneObject({
-      at: [1214, 634], click: { size: [178, 179] }, approach: { at: [26, 94], face: 'ul' }, cursor: 'exit',
-      exit: { to: { district: 'FAIR' }, side: 'up' },
+      at: [1880, 968], click: { size: [80, 120] }, approach: { at: [-58, -45], face: 'ur' }, cursor: 'exit',
+      exit: { to: { district: 'FAIR' }, side: 'right' },
     }),
     square_guest_woman: sceneObject({
-      at: [289, 711], scale: 0.7, sprite: { texture: 'square_guest_woman' }, frozen: { until: 'MIDNIGHT', thawed: 'square_guest_woman_happy' },
-      click: { size: [80, 247], offset: [0, 2] }, approach: { at: [9, 70], face: 'ul' }, cursor: 'eye',
+      at: [254, 802], scale: 0.7, sprite: { texture: 'square_guest_woman' }, frozen: { until: 'MIDNIGHT', thawed: 'square_guest_woman_happy' },
+      click: { size: [80, 247], offset: [0, 2] }, approach: { at: [50, 67], face: 'ul' }, cursor: 'eye',
       onUse: guest('woman'), onInspect: guest('woman'),
     }),
     square_guest_boy: sceneObject({
-      at: [1722, 699], depthY: 674, scale: 0.72, flip: true, sprite: { texture: 'square_guest_boy' }, frozen: { until: 'MIDNIGHT', thawed: 'square_guest_boy_happy' },
+      at: [1630, 724], depthY: 730, scale: 0.72, flip: true, sprite: { texture: 'square_guest_boy' }, frozen: { until: 'MIDNIGHT', thawed: 'square_guest_boy_happy' },
       click: { size: [103, 183], offset: [-0.5, 2] }, approach: { at: [0, 84], face: 'ur' }, cursor: 'eye',
       onUse: guest('boy'), onInspect: guest('boy'),
     }),
@@ -77,10 +83,9 @@ export default defineScreen({
     }),
     // Ёлка раньше Светы и улик: при наложении клика побеждает более поздний объект (как раньше)
     tree: sceneObject({
-      at: [766, 792], click: { shape: [[7, -555], [34, -555], [239, -94], [289, 0], [-290, 0], [-246, -94]] },
-      approach: { at: [-43, 80], face: 'ur' }, cursor: 'eye',
-      // Контур по рисунку фона, в пикселях экрана.
-      highlight: { mode: { contour: [[788, 260], [812, 308], [840, 352], [856, 392], [876, 424], [896, 456], [912, 496], [928, 536], [952, 588], [976, 636], [980, 664], [1028, 696], [1032, 744], [1080, 768], [1072, 788], [856, 796], [704, 800], [604, 800], [464, 776], [460, 764], [508, 748], [516, 704], [552, 688], [584, 668], [612, 624], [656, 532], [684, 484], [692, 436], [720, 400], [740, 368], [756, 340], [780, 296]] } },
+      at: [785, 775], click: { shape: treeContour, absolute: true },
+      approach: { at: [-62, 117], face: 'ur' }, cursor: 'eye',
+      highlight: { mode: { contour: treeContour } },
       async onUse(g) { await g.say('ksyusha', g.has('SQUARE_STAR_LIT') ? 'square.tree.lit' : 'square.tree.inspect'); },
       async onInspect(g) { await g.say('ksyusha', g.has('SQUARE_STAR_LIT') ? 'square.tree.lit' : 'square.tree.inspect'); },
       onItem: {
@@ -90,8 +95,14 @@ export default defineScreen({
         },
       },
     }),
-    tree_star: sceneObject({ at: [788, 289], scale: 0.33, sprite: { texture: 'prop_tree_star_lit' }, states: [{ when: { not: 'SQUARE_STAR_LIT' }, visible: false }] }),
-    stepladder: sceneObject({ at: [733, 865], depthY: 858, scale: 0.52, flip: false, sprite: { texture: 'prop_stepladder' } }),
+    tree_star: sceneObject({
+      at: [797, 111], scale: 0.4, sprite: { texture: 'prop_tree_star_lit' },
+      states: [{ when: { not: 'SQUARE_STAR_LIT' }, visible: false }, { when: 'MIDNIGHT', visible: false }],
+    }),
+    stepladder: sceneObject({
+      at: [733, 865], depthY: 858, scale: 0.52, sprite: { texture: 'prop_stepladder' },
+      blocker: { size: [162, 47], offset: [0, 8] },
+    }),
     star_hair: sceneObject({
       at: [831, 820], depthY: 859, scale: 0.38, sprite: { texture: 'clue_star_hair' },
       click: { size: [93, 61], offset: [4.5, 26] }, approach: { at: [197, 82], face: 'ul' }, cursor: 'eye',

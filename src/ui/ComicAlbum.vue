@@ -27,9 +27,10 @@ function show (a: Achievement) {
             <div class="grid">
                 <button v-for="a in ACHIEVEMENTS" :key="a.id" class="card" :class="{ locked: !isOpen(a), fresh: album.fresh.includes(a.id) }"
                     :disabled="!isOpen(a)" :data-test="`album-${a.id}`" @click="show(a)">
-                    <span class="thumb" :style="isOpen(a) && !missing.has(a.id) ? { backgroundImage: `url(${comicImage(a.id)})` } : {}">
+                    <span class="thumb">
                         <span v-if="!isOpen(a)" class="lock" aria-hidden="true">?</span>
                         <span v-else-if="missing.has(a.id)" class="sketch" aria-hidden="true">✎</span>
+                        <img v-else :src="comicImage(a.id)" alt="" decoding="async" draggable="false" />
                     </span>
                     <b>{{ isOpen(a) || !a.secret ? t(`ach.${a.id}.title`) : t('album.secret') }}</b>
                     <small>{{ isOpen(a) ? t(`comic.${a.id}.title`) : a.secret ? t('album.secretHow') : t(`ach.${a.id}.how`) }}</small>
@@ -48,7 +49,8 @@ function show (a: Achievement) {
 .card:not(:disabled):hover { background: #fff2cf; transform: rotate(-1deg); }
 .card.locked { background: #ead7b6; border-style: dashed; color: #7b5a48; }
 .card.fresh::after { content: ''; position: absolute; top: -8px; right: -8px; width: 26px; height: 26px; border-radius: 50%; background: #d8434f; border: 3px solid var(--ui-paper); }
-.thumb { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; background: #e3c9a3 center / cover no-repeat; border-radius: 4px; }
+.thumb { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; background: #e3c9a3; border-radius: 4px; overflow: hidden; }
+.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .lock { font-size: 72px; opacity: .45; }
 .sketch { font-size: 56px; opacity: .55; }
 .card b { font-size: 25px; line-height: 1.15; }

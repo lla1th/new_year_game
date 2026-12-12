@@ -86,8 +86,8 @@ const contours: Record<string, Record<string, Contour>> = {
     },
 };
 
-export function backgroundContour(background: string, hotspot: string, width: number): Polygon | undefined {
+export function backgroundContour(background: string, hotspot: string, width: number, offsetX = 0): Polygon | undefined {
     const key = background.replace(/^(bg_fair_entrance)_lit$|^(bg_square)_midnight$/, '$1$2');
     const horizontalScale = key === 'bg_square' ? 4 : width / 480;
-    return contours[key]?.[hotspot]?.map(([x, y]) => ({ x: x * horizontalScale, y: y * 4 }));
+    return contours[key]?.[hotspot]?.map(([x, y]) => ({ x: x * horizontalScale - offsetX, y: y * 4 }));
 }

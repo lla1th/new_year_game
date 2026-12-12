@@ -18,6 +18,7 @@ const q = reactive(new DialogQueue());
 const startedAt = ref(0);
 const now = ref(0);
 const revealed = ref(false);
+const textPane = ref<HTMLElement | null>(null);
 let raf = 0;
 
 const line = computed(() => q.line);
@@ -53,6 +54,9 @@ watch(() => [q.job, q.index] as const, () => {
     if (q.active && !raf) raf = requestAnimationFrame(tick);
     if (!q.active && raf) { cancelAnimationFrame(raf); raf = 0; }
 });
+watch(() => [q.job, q.index] as const, () => {
+    if (textPane.value) textPane.value.scrollTop = 0;
+}, { flush: 'post' });
 
 // характерный звук говорящего — один раз в начале реплики (talkBlips); у кого его нет — тихий тик раз в 3 символа
 watch(() => shown.value.length, (n, o) => {
@@ -65,15 +69,22 @@ watch(() => line.value, l => {
     else if (VOICES[l.speaker]) getAudio()?.playVoice(VOICES[l.speaker]);
 });
 
+function scrollUnreadText (): boolean {
+    const pane = textPane.value;
+    if (!pane || pane.scrollHeight - pane.clientHeight - pane.scrollTop <= 1) return false;
+    pane.scrollTop += pane.clientHeight;
+    return true;
+}
+
 function onClick () {
     if (!line.value) return;
     if (!done.value) { revealed.value = true; return; }
-    if (choices.value.length) return;   // must pick a choice
+    if (scrollUnreadText() || choices.value.length) return;
     q.advance();
 }
 
 function choose (c: DialogChoice) {
-    q.choose(c);
+    if (!scrollUnreadText()) q.choose(c);
 }
 
 function onKey (e: KeyboardEvent) {
@@ -110,11 +121,11 @@ defineExpose({ sayLocal, hasChoices });
 
 <template>
     <div v-if="line" class="catcher full-bleed" data-test="dialog" @click="onClick" @contextmenu.prevent>
-        <div class="box" :class="{ 'with-choices': hasChoices }">
+        <div class="box" :class="{ 'long-line': fullText.length > 120, 'with-choices': hasChoices }">
             <div class="portrait"><Placeholder :src="portrait" :color-key="`portrait_${line.speaker}_${line.mood ?? ''}`" :label="name" /></div>
             <div class="body">
                 <div class="name">{{ name }}</div>
-                <div class="text" data-test="dialog-text">{{ shown }}</div>
+                <div ref="textPane" class="text" data-test="dialog-text">{{ shown }}</div>
                 <div v-if="choices.length" class="choices">
                     <button v-for="c in choices" :key="c.key" class="choice brass-button" @click.stop="choose(c)">{{ data.texts.t(c.key) }}</button>
                 </div>
@@ -126,8 +137,10 @@ defineExpose({ sayLocal, hasChoices });
 
 <style scoped>
 .catcher { position: absolute; inset: 0; pointer-events: auto; cursor: var(--cursor-action); }
-.box { --dialog-top: max(96px, calc(var(--ui-edge) + 52px)); position: absolute; left: 50%; top: var(--dialog-top); transform: translateX(-50%); width: 1600px; height: 504px; box-sizing: border-box; display: flex; align-items: center; gap: var(--ui-space-32); padding: 162px 134px 134px 124px; background: url('/assets/img/ui/ui_dialog_frame.png') center / 100% 100% no-repeat; filter: drop-shadow(0 7px 12px #1c102078); color: var(--ui-ink); }
-.box.with-choices { --choice-frame-height: clamp(650px, calc(580px + 2 * var(--min-touch)), calc(1080px - var(--dialog-top) - var(--ui-edge))); height: var(--choice-frame-height); padding-block: calc(.32 * var(--choice-frame-height)) calc(.255 * var(--choice-frame-height)); }
+.box { --dialog-top: max(96px, calc(var(--ui-edge) + 52px)); --frame-max: calc(1080px - var(--dialog-top) - var(--ui-edge)); --frame-height: 504px; position: absolute; left: 50%; top: var(--dialog-top); transform: translateX(-50%); width: 1600px; height: var(--frame-height); box-sizing: border-box; display: flex; align-items: center; gap: var(--ui-space-32); padding: calc(.32 * var(--frame-height)) 134px calc(.265 * var(--frame-height)) 124px; background: url('/assets/img/ui/ui_dialog_frame.png') center / 100% 100% no-repeat; filter: drop-shadow(0 7px 12px #1c102078); color: var(--ui-ink); }
+.box.long-line { --frame-height: min(748px, var(--frame-max)); }
+.box.with-choices { --frame-height: min(max(650px, calc(580px + 2 * var(--min-touch))), var(--frame-max)); }
+.box.long-line.with-choices { --frame-height: var(--frame-max); }
 .portrait { width: 164px; height: 164px; flex: none; border: 2px solid #a87a49; border-radius: 12px; overflow: hidden; background: #b3804e26; }
 /* В кадрах из роликов оставляем в окне портрета лицо и плечи. */
 .portrait :deep(img[src$=".webp"]) { object-fit: cover; object-position: center top; }
@@ -141,7 +154,7 @@ defineExpose({ sayLocal, hasChoices });
 .with-choices .text { padding-right: 0; }
 .choices { display: flex; gap: var(--ui-space-20); margin-top: auto; padding: 16px 0 3px; flex: none; }
 .choice { flex: 0 1 auto; min-width: max(156px, var(--min-touch)); padding-inline: var(--ui-space-20); font-size: max(27px, calc(var(--min-touch) / 4)); text-wrap: balance; }
-.next { display: grid; place-items: center; position: absolute; right: 128px; bottom: 132px; width: 74px; height: 56px; padding: 0; border: 0; border-radius: 8px; background: transparent; font-size: 48px; color: var(--ui-wine-ink); animation: blink 1.6s infinite; }
+.next { display: grid; place-items: center; position: absolute; right: 128px; bottom: calc(.26 * var(--frame-height)); width: 74px; height: 56px; padding: 0; border: 0; border-radius: 8px; background: transparent; font-size: 48px; color: var(--ui-wine-ink); animation: blink 1.6s infinite; }
 .next:hover { background: #b7814c35; }
 .box button:focus-visible { outline-color: var(--ui-wine-ink); }
 @keyframes blink { 50% { opacity: .25; } }

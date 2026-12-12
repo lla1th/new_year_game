@@ -22,6 +22,7 @@ export interface MapSpec {
   points: Record<string, Vec2>;
   sprites?: SpriteSpec[];
   backgroundIf?: { flag: string; key: string };
+  backgroundOffsetX?: number;
   /** Масштаб Ксюши и шпица по линии подошв: `stops` — [Y, масштаб]; `zone` — только внутри многоугольника. */
   depthScale?: { stops: [number, number][]; zone?: Polygon };
 }
@@ -101,6 +102,7 @@ export function buildTiledMap(spec: MapSpec): Record<string, unknown> {
       ...(spec.depthScale ? [prop('depthScale', JSON.stringify({ stops: spec.depthScale.stops, ...(spec.depthScale.zone ? { zone: spec.depthScale.zone.map(p => [p.x, p.y]) } : {}) }))] : []),
       ...(spec.blockersUntil ? [prop('blockersUntil', spec.blockersUntil)] : []),
       ...(spec.backgroundIf ? [prop('backgroundAlt', spec.backgroundIf.key), prop('backgroundAltIf', spec.backgroundIf.flag)] : []),
+      ...(spec.backgroundOffsetX !== undefined ? [prop('backgroundOffsetX', spec.backgroundOffsetX)] : []),
     ],
     layers: [
       layer(1, 'walkable', spec.walkable.map(p => polyObject('', p))),

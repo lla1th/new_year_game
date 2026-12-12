@@ -23,6 +23,7 @@ export interface LevelMap {
     points: Record<string, Vec2>; sprites: SpriteDef[];
     /** Второй фон экрана после флага (ярмарка со светом). */
     backgroundIf?: { flag: FlagId; key: string };
+    backgroundOffsetX?: number;
     /** Масштаб Ксюши и шпица по глубине (подошвы Y → масштаб); без таблицы — 100%. */
     depthScale?: DepthScale;
 }
@@ -225,6 +226,11 @@ export function parseTiledMap(json: unknown): LevelMap {
         map.closedBlockers = findLayer(layers, 'closedBlockers', false).map(o => shapeOf('closedBlockers', o));
     }
     if (typeof altKey === 'string' && altKey && altIf) map.backgroundIf = { flag: altIf, key: altKey };
+    if (mp.has('backgroundOffsetX')) {
+        const offset = reqNumber(mp, 'backgroundOffsetX', 'map');
+        if (!Number.isInteger(offset) || offset < 0) fail('backgroundOffsetX must be a non-negative integer');
+        map.backgroundOffsetX = offset;
+    }
     const depth = parseDepthScale(mp.get('depthScale'));
     if (depth) map.depthScale = depth;
     return map;
