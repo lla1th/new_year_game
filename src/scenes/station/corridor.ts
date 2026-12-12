@@ -24,21 +24,21 @@ export default defineScreen({
   objects: {
     door_left: sceneObject({
       at: [532, 760],
-      click: { size: [183, 450], offset: [-0.5, 0] },
+      click: { size: [183, 330], offset: [-0.5, 0] },
       approach: { at: [-4, 140], face: 'ul' },
       cursor: 'exit',
       exit: { to: { district: 'STATION', screen: 'samovarova' }, side: 'up' },
     }),
     door_bryuzgin: sceneObject({
       at: [936, 760],
-      click: { size: [205, 450], offset: [-0.5, 0] },
+      click: { size: [205, 330], offset: [-0.5, 0] },
       approach: { at: [-11, 140], face: 'ul' },
       cursor: 'exit',
       exit: { to: { district: 'STATION', screen: 'compartment' }, side: 'up' },
     }),
     door_third: sceneObject({
       at: [1345, 760],
-      click: { size: [190, 450] },
+      click: { size: [190, 330] },
       approach: { at: [1, 140], face: 'ul' },
       cursor: 'exit',
       exit: { to: { district: 'STATION', screen: 'fifa' }, side: 'up' },

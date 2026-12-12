@@ -18,21 +18,21 @@ export default defineScreen({
   objects: {
     door_peacock: sceneObject({
       at: [530, 780],
-      click: { size: [190, 460] },
+      click: { size: [190, 350] },
       approach: { at: [0, 120], face: 'ul' },
       cursor: 'exit',
       exit: { to: { district: 'STATION', screen: 'peacock' }, side: 'up' },
     }),
     door_plombir: sceneObject({
       at: [938, 780],
-      click: { size: [190, 460] },
+      click: { size: [190, 350] },
       approach: { at: [0, 120], face: 'ul' },
       cursor: 'exit',
       exit: { to: { district: 'STATION', screen: 'plombir' }, side: 'up' },
     }),
     door_ledenchik: sceneObject({
       at: [1346, 780],
-      click: { size: [190, 460] },
+      click: { size: [190, 350] },
       approach: { at: [0, 120], face: 'ul' },
       cursor: 'exit',
       exit: { to: { district: 'STATION', screen: 'ledenchik' }, side: 'up' },
