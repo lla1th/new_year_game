@@ -1,4 +1,4 @@
-import { Scene, type GameObjects, type Input, type Tweens, type Types } from 'phaser';
+import { Scene, type GameObjects, type Input, type Textures, type Tweens, type Types } from 'phaser';
 import { bus, type GameEvents, type SceneCursor } from '../../events';
 import { GAME_HEIGHT, GAME_WIDTH, type NoteId, type Facing, type ItemId, type LevelId, type MoodId, type PuzzleId, type SpeakerId } from '../data/types';
 import { colorFromKey, ensureTexture, isPlaceholder } from '../assets/placeholder';
@@ -26,7 +26,7 @@ import { shadowSighting } from '../systems/shadowSightings';
 import { smokeForSnailLine } from '../systems/snailSmoke';
 import { uiState } from '../../ui/uiState';
 import { canvasButton, canvasLabel, UI_FONT, UI_GOLD, UI_INK, UI_PAPER } from '../../ui/canvasTheme';
-import { pickAmbient } from '../systems/ambient';
+import { pickAmbient, placeBubble } from '../systems/ambient';
 import { routeStep } from '../systems/route';
 import { depthScaleAt } from '../systems/depthScale';
 import { foregroundParts, isInFrontOfPoint } from '../systems/foreground';
@@ -281,6 +281,12 @@ export class LevelScene extends Scene
     /** Реплики мимоходом: кто уже говорил в этот визит, и таймер проверки. */
     private ambientSaid = new Set<string>();
     private ambientElapsed = 0;
+    /** Единственное облачко реплики мимоходом: едет за жителем, пока не истечёт `until`. */
+    private ambientBubble: { text: GameObjects.Text; name: string; until: number } | null = null;
+    /** Когда можно бросить следующую реплику мимоходом (время сцены, мс). */
+    private ambientNextAt = 0;
+    /** Верхняя непрозрачная строка кадра (`texture|frame` → доля высоты кадра): макушка жителя. */
+    private readonly opaqueTopCache = new Map<string, number>();
     private nameTag: GameObjects.Text | null = null;
     private touch: { pt: Vec2; t0: number; dragged: boolean; timer: { remove: () => void } } | null = null;
     private tapFlash: { id: string; until: number } | null = null;
@@ -553,6 +559,7 @@ export class LevelScene extends Scene
             if (!screenScript.mapData) await this.loadFiles(l => { if (!this.cache.json.exists(mapKey)) l.json(mapKey, screenScript.map); });
             this.map = screenMap(screenScript, () => this.cache.json.get(mapKey));
             this.ambientSaid.clear();
+            this.dropAmbientBubble();
             this.nameTag = null;
             this.syncNavigation();
             const bgKey = this.map.background;   // a key of public/data/assets.json
@@ -906,6 +913,7 @@ export class LevelScene extends Scene
             cam.scrollX = followScrollX(this.pos.x, cam.scrollX, this.map.widthPx);
         }
         this.updateAmbient(delta);
+        this.followAmbientBubble();
         this.shadowEncounter?.update(delta, this.canCatchShadow());
         for (const advance of this.walkers.values()) advance(this.isBusy || this.touch || this.itemDragging ? 0 : delta);
         if (this.movingHotspots.size) {
@@ -1163,7 +1171,7 @@ export class LevelScene extends Scene
         this.playSfx('sfx_gallery_star', 0.55);
         const speaker = this.spitz?.visible ? this.spitz : this.ksyusha;
         const text = getGameData()?.texts.t('shadow.caught');
-        if (text) this.bubble(speaker.x, speaker.y - speaker.displayHeight - 10, text, 2200);
+        if (text) this.bubble(speaker.x, this.headTopOf(speaker), text, 2200);
         return true;
     }
 
@@ -1223,17 +1231,21 @@ export class LevelScene extends Scene
         this.nameTag.setText(tb.t(key)).setPosition(pt.x, pt.y - 24).setVisible(true);
     }
 
-    /** Облачко над точкой на `ms` миллисекунд: не блокирует ввод. */
+    /** Облачко над точкой `y` (макушкой) на `ms` миллисекунд, целиком в кадре: не блокирует ввод. */
     private bubble (x: number, y: number, text: string, ms: number, style: Types.GameObjects.Text.TextStyle = {
         fontFamily: UI_FONT, fontSize: '36px', color: UI_INK, backgroundColor: UI_PAPER, padding: { x: 16, y: 9 },
         wordWrap: { width: 480 },
     }): void
     {
         const t = this.add.text(x, y, text, { ...style, align: 'center' }).setOrigin(0.5, 1).setDepth(CAPTION_DEPTH);
+        const cam = this.cameras.main;
+        const at = placeBubble(x, y, { width: t.width, height: t.height },
+            { x: cam.scrollX, y: cam.scrollY, width: cam.width, height: cam.height });
+        t.setPosition(Math.round(at.x), Math.round(at.y));
         this.time.delayedCall(ms, () => t.destroy());
     }
 
-    /** Раз в 250 мс: ближайший житель в радиусе бросает реплику мимоходом. */
+    /** Раз в 250 мс: ближайший житель в радиусе бросает реплику мимоходом — по одной за раз. */
     private updateAmbient (delta: number): void
     {
         this.ambientElapsed += delta;
@@ -1241,6 +1253,7 @@ export class LevelScene extends Scene
         this.ambientElapsed = 0;
         const tb = getGameData()?.texts;
         if (!tb || !this.map || this.isBusy || this.cameraLocked) return;
+        if (this.ambientBubble || this.time.now < this.ambientNextAt) return;
         const npcs = this.map.sprites
             .filter(d => d.ambient && this.sprites.get(d.name)?.visible && !this.frozen.get(d.name))
             .map(d => { const s = this.sprites.get(d.name)!; return { name: d.name, x: s.x, y: s.y, ambient: d.ambient }; });
@@ -1252,12 +1265,50 @@ export class LevelScene extends Scene
         const pick = pickAmbient(npcs, this.pos, this.ambientSaid, keysOf);
         if (!pick) return;
         this.ambientSaid.add(pick.name);
-        const spr = this.sprites.get(pick.name)!;
-        this.bubble(spr.x, spr.y - spr.displayHeight - 10, tb.t(pick.key), 2500, {
+        const text = this.add.text(0, 0, tb.t(pick.key), {
             fontFamily: UI_FONT, fontSize: '36px', color: UI_GOLD,
             stroke: '#211421', strokeThickness: 6, padding: { x: 8, y: 6 },
-            lineSpacing: 4, wordWrap: { width: 540 },
-        });
+            lineSpacing: 4, wordWrap: { width: 540 }, align: 'center',
+        }).setOrigin(0.5, 1).setDepth(CAPTION_DEPTH);
+        this.ambientBubble = { text, name: pick.name, until: this.time.now + 2500 };
+        this.followAmbientBubble();
+    }
+
+    /** Каждый кадр: облачко над макушкой своего жителя и целиком в кадре; по истечении — убрать. */
+    private followAmbientBubble (): void
+    {
+        const b = this.ambientBubble;
+        if (!b) return;
+        const spr = this.sprites.get(b.name);
+        if (!b.text.active || !spr?.active || !spr.visible || this.time.now >= b.until) {
+            this.dropAmbientBubble();
+            this.ambientNextAt = this.time.now + 600;
+            return;
+        }
+        const cam = this.cameras.main;
+        const at = placeBubble(spr.x, this.headTopOf(spr), { width: b.text.width, height: b.text.height },
+            { x: cam.scrollX, y: cam.scrollY, width: cam.width, height: cam.height });
+        b.text.setPosition(Math.round(at.x), Math.round(at.y));
+    }
+
+    private dropAmbientBubble (): void
+    {
+        this.ambientBubble?.text.destroy();
+        this.ambientBubble = null;
+    }
+
+    /** Мировая Y макушки: верх непрозрачных пикселей текущего кадра, а не край листа с пустотой. */
+    private headTopOf (spr: GameObjects.Sprite): number
+    {
+        const frame = spr.frame;
+        const cacheKey = `${spr.texture.key}|${frame.name}`;
+        let share = this.opaqueTopCache.get(cacheKey);
+        if (share === undefined) {
+            share = opaqueTopShare(frame);
+            this.opaqueTopCache.set(cacheKey, share);
+        }
+        const top = spr.y - spr.originY * spr.displayHeight;
+        return top + share * spr.displayHeight;
     }
 
     /** Новая улика: шпиц принюхивается и вскидывается «!». */
@@ -1265,7 +1316,22 @@ export class LevelScene extends Scene
     {
         if (!this.spitz?.visible) return;
         void this.playSpitzAction(this.spitz, 'sniff');
-        this.bubble(this.spitz.x, this.spitz.y - this.spitz.displayHeight - 10, '!', 1000);
+        this.clueMark(this.spitz.x, this.headTopOf(this.spitz));
+    }
+
+    /** Золотой «!» в стиле подписей игры: выскакивает с пружинкой, чуть всплывает и тает. */
+    private clueMark (x: number, y: number): void
+    {
+        const mark = this.add.text(x, y, '!', {
+            fontFamily: UI_FONT, fontSize: '112px', fontStyle: 'bold', color: UI_GOLD,
+            stroke: '#211421', strokeThickness: 14, padding: { x: 14, y: 10 },
+        }).setOrigin(0.5, 1).setDepth(CAPTION_DEPTH).setScale(0.2).setAngle(-12).setAlpha(0);
+        mark.setShadow(0, 6, '#211421', 0, true, true);
+        this.tweens.add({ targets: mark, scale: 1, angle: 0, alpha: 1, duration: 260, ease: 'Back.easeOut' });
+        this.tweens.add({
+            targets: mark, y: y - 24, alpha: 0, delay: 750, duration: 350, ease: 'Sine.easeIn',
+            onComplete: () => mark.destroy(),
+        });
     }
 
     /** Hotspots whose current use leads to another screen show the exit cursor. */
@@ -2463,4 +2529,28 @@ function tracePath (g: GameObjects.Graphics, pts: readonly Vec2[], close: boolea
     g.beginPath();
     pts.forEach((p, i) => (i === 0 ? g.moveTo(p.x, p.y) : g.lineTo(p.x, p.y)));
     if (close) g.closePath();
+}
+
+/** Доля высоты кадра до первой строки с непрозрачным пикселем (0 — если кадр не прочитать). */
+function opaqueTopShare (frame: Textures.Frame): number
+{
+    const image = frame.source.image as CanvasImageSource | undefined;
+    const w = Math.max(1, Math.floor(frame.cutWidth));
+    const h = Math.max(1, Math.floor(frame.cutHeight));
+    if (!image || isPlaceholder(frame.texture.key)) return 0;
+    try {
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) return 0;
+        ctx.drawImage(image, frame.cutX, frame.cutY, w, h, 0, 0, w, h);
+        const data = ctx.getImageData(0, 0, w, h).data;
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) if (data[(y * w + x) * 4 + 3] > 24) {
+                const trimY = frame.trimmed ? frame.y : 0;
+                return (trimY + y) / Math.max(1, frame.realHeight);
+            }
+        }
+    } catch { /* чужой источник или не картинка — берём край кадра */ }
+    return 0;
 }
