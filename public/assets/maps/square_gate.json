@@ -230,6 +230,57 @@
       "objects": [
         {
           "id": 1,
+          "name": "owl",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 849,
+          "y": 254,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 180,
+              "y": 0
+            },
+            {
+              "x": 180,
+              "y": 240
+            },
+            {
+              "x": 0,
+              "y": 240
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1315,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 881,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 2,
           "name": "gate",
           "type": "",
           "rotation": 0,
@@ -285,7 +336,7 @@
           ]
         },
         {
-          "id": 2,
+          "id": 3,
           "name": "to_forest",
           "type": "",
           "rotation": 0,
@@ -336,62 +387,6 @@
             {
               "name": "enabledIf",
               "value": "GATES_OPEN",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 3,
-          "name": "owl",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 850,
-          "y": 300,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 180,
-              "y": 0
-            },
-            {
-              "x": 180,
-              "y": 240
-            },
-            {
-              "x": 0,
-              "y": 240
-            }
-          ],
-          "properties": [
-            {
-              "name": "approachX",
-              "value": 1150,
-              "type": "int"
-            },
-            {
-              "name": "approachY",
-              "value": 916,
-              "type": "int"
-            },
-            {
-              "name": "cursor",
-              "value": "talk",
-              "type": "string"
-            },
-            {
-              "name": "facing",
-              "value": "ul",
-              "type": "string"
-            },
-            {
-              "name": "enabledIf",
-              "value": "DEDUCED",
               "type": "string"
             }
           ]
@@ -635,14 +630,14 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 936,
-          "y": 456,
+          "x": 935,
+          "y": 472,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 456,
+              "value": 472,
               "type": "int"
             },
             {
@@ -654,11 +649,6 @@
               "name": "scale",
               "type": "float",
               "value": 0.9
-            },
-            {
-              "name": "showIf",
-              "value": "DEDUCED",
-              "type": "string"
             },
             {
               "name": "hideIf",
@@ -684,14 +674,14 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 936,
-          "y": 456,
+          "x": 934,
+          "y": 472,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 456,
+              "value": 472,
               "type": "int"
             },
             {

@@ -599,6 +599,18 @@
         },
         {
           "id": 13,
+          "name": "spitz_spawn",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 405,
+          "y": 942,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 14,
           "name": "sofa_spitz_hidden",
           "type": "",
           "rotation": 0,
@@ -610,7 +622,7 @@
           "height": 0
         },
         {
-          "id": 14,
+          "id": 15,
           "name": "sofa_spitz_edge",
           "type": "",
           "rotation": 0,
@@ -622,26 +634,26 @@
           "height": 0
         },
         {
-          "id": 15,
+          "id": 16,
           "name": "sofa_spitz_rug",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 478,
-          "y": 935,
+          "x": 405,
+          "y": 941,
           "width": 0,
           "height": 0
         },
         {
-          "id": 16,
-          "name": "spitz_spawn",
+          "id": 17,
+          "name": "spitz_intro",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 491,
-          "y": 950,
+          "x": 455,
+          "y": 1000,
           "width": 0,
           "height": 0
         }
@@ -658,7 +670,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 17,
+          "id": 18,
           "name": "table_sweets",
           "type": "",
           "rotation": 0,
@@ -682,7 +694,7 @@
           ]
         },
         {
-          "id": 18,
+          "id": 19,
           "name": "table_notebook",
           "type": "",
           "rotation": 0,
@@ -716,7 +728,7 @@
           ]
         },
         {
-          "id": 19,
+          "id": 20,
           "name": "table_tangerine",
           "type": "",
           "rotation": 0,
@@ -758,5 +770,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 20
+  "nextobjectid": 21
 }

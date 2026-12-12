@@ -171,8 +171,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 900,
-          "y": 70,
+          "x": 885.5,
+          "y": 102,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -181,22 +181,22 @@
               "y": 0
             },
             {
-              "x": 680,
+              "x": 611,
               "y": 0
             },
             {
-              "x": 680,
-              "y": 520
+              "x": 611,
+              "y": 469
             },
             {
               "x": 0,
-              "y": 520
+              "y": 469
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 1200,
+              "value": 1157,
               "type": "int"
             },
             {
@@ -487,8 +487,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 702,
-          "y": 442,
+          "x": 612,
+          "y": 534,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -512,12 +512,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 900,
+              "value": 810,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 935,
+              "value": 1027,
               "type": "int"
             },
             {
@@ -1118,40 +1118,6 @@
         },
         {
           "id": 35,
-          "name": "cage_tinsel",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 725,
-          "y": 493,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 646,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "clue_tinsel",
-              "type": "string"
-            },
-            {
-              "name": "scale",
-              "type": "float",
-              "value": 0.48
-            },
-            {
-              "name": "hideIf",
-              "value": "CHAPEL_CAGED",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 36,
           "name": "cabinet_open",
           "type": "",
           "rotation": 0,
@@ -1185,7 +1151,7 @@
           ]
         },
         {
-          "id": 37,
+          "id": 36,
           "name": "cabinet_loupe",
           "type": "",
           "rotation": 0,
@@ -1224,7 +1190,7 @@
           ]
         },
         {
-          "id": 38,
+          "id": 37,
           "name": "gap_fur",
           "type": "",
           "rotation": 0,
@@ -1258,41 +1224,7 @@
           ]
         },
         {
-          "id": 39,
-          "name": "cage_open",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 689,
-          "y": 959,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 920,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "prop_golden_cage_open",
-              "type": "string"
-            },
-            {
-              "name": "scale",
-              "type": "float",
-              "value": 0.78
-            },
-            {
-              "name": "showIf",
-              "value": "CAGE_DONE",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 40,
+          "id": 38,
           "name": "cage_back",
           "type": "",
           "rotation": 0,
@@ -1331,7 +1263,7 @@
           ]
         },
         {
-          "id": 41,
+          "id": 39,
           "name": "cage_reaction",
           "type": "",
           "rotation": 0,
@@ -1370,7 +1302,7 @@
           ]
         },
         {
-          "id": 42,
+          "id": 40,
           "name": "ksyusha_caged",
           "type": "",
           "rotation": 0,
@@ -1419,7 +1351,7 @@
           ]
         },
         {
-          "id": 43,
+          "id": 41,
           "name": "cage_front",
           "type": "",
           "rotation": 0,
@@ -1458,7 +1390,7 @@
           ]
         },
         {
-          "id": 44,
+          "id": 42,
           "name": "tik_cage",
           "type": "",
           "rotation": 0,
@@ -1512,7 +1444,7 @@
           ]
         },
         {
-          "id": 45,
+          "id": 43,
           "name": "tak_cage",
           "type": "",
           "rotation": 0,
@@ -1566,7 +1498,109 @@
           ]
         },
         {
+          "id": 44,
+          "name": "box_l",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1015,
+          "y": 979,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 979,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_box_l",
+              "type": "string"
+            },
+            {
+              "name": "showIf",
+              "value": "CHAPEL_CAGED",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "CAGE_DONE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 45,
+          "name": "cage_open",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 689,
+          "y": 959,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 920,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_golden_cage_open",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.78
+            },
+            {
+              "name": "showIf",
+              "value": "CAGE_DONE",
+              "type": "string"
+            }
+          ]
+        },
+        {
           "id": 46,
+          "name": "cage_tinsel",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 635,
+          "y": 585,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 646,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "clue_tinsel",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.48
+            },
+            {
+              "name": "hideIf",
+              "value": "CHAPEL_CAGED",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 47,
           "name": "stopper",
           "type": "",
           "rotation": 0,
@@ -1603,83 +1637,10 @@
               "type": "string"
             }
           ]
-        },
-        {
-          "id": 47,
-          "name": "box_l",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 1015,
-          "y": 979,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 979,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "prop_box_l",
-              "type": "string"
-            },
-            {
-              "name": "showIf",
-              "value": "CHAPEL_CAGED",
-              "type": "string"
-            },
-            {
-              "name": "hideIf",
-              "value": "CAGE_DONE",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 48,
-          "name": "owl",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 1570,
-          "y": 624,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 624,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "owl_body",
-              "type": "string"
-            },
-            {
-              "name": "scale",
-              "type": "float",
-              "value": 0.82
-            },
-            {
-              "name": "anim",
-              "value": "owl_knit",
-              "type": "string"
-            },
-            {
-              "name": "ambient",
-              "value": "ambient.owl_knit",
-              "type": "string"
-            }
-          ]
         }
       ]
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 49
+  "nextobjectid": 48
 }

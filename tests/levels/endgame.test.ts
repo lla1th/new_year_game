@@ -205,13 +205,13 @@ test('тексты всех реплик эпизода за шпица есть
 test('праздник дома завершает игру и при повторном входе открывает титры', async () => {
   const h = harness(HOME);
   await h.enter('party');
-  expect(h.log).toContain('dialog:finale_party');
-  expect(h.log.indexOf('cutscene:home_party')).toBeLessThan(h.log.indexOf('dialog:finale_party'));
+  // После ролика сразу титры, без диалога (решение автора 11.12.2026).
+  expect(h.log).not.toContain('dialog:finale_party');
+  expect(h.log.indexOf('cutscene:home_party')).toBeLessThan(h.log.indexOf('anim:finale_ending'));
   expect(h.state.hasFlag('GAME_COMPLETED')).toBe(true);
   expect(h.log).toContain('anim:finale_ending');
 
   await h.enter('party');
-  expect(h.log.filter(line => line === 'dialog:finale_party')).toHaveLength(1);
   expect(h.log.filter(line => line === 'cutscene:home_party')).toHaveLength(1);
   expect(h.log.filter(line => line === 'anim:finale_ending')).toHaveLength(2);
 });

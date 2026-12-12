@@ -65,7 +65,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 10,
+          "id": 11,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -94,7 +94,7 @@
           ]
         },
         {
-          "id": 11,
+          "id": 12,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -135,13 +135,13 @@
       "y": 0,
       "objects": [
         {
-          "id": 12,
+          "id": 13,
           "name": "",
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1460,
-          "y": 787,
+          "x": 1455,
+          "y": 862,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -150,21 +150,21 @@
               "y": 0
             },
             {
-              "x": 193,
+              "x": 210,
               "y": 0
             },
             {
-              "x": 193,
-              "y": 49
+              "x": 210,
+              "y": 50
             },
             {
               "x": 0,
-              "y": 49
+              "y": 50
             }
           ]
         },
         {
-          "id": 13,
+          "id": 14,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -193,42 +193,13 @@
           ]
         },
         {
-          "id": 14,
-          "name": "",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 1218,
-          "y": 970,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 48,
-              "y": 0
-            },
-            {
-              "x": 48,
-              "y": 23
-            },
-            {
-              "x": 0,
-              "y": 23
-            }
-          ]
-        },
-        {
           "id": 15,
           "name": "",
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1708,
-          "y": 970,
+          "x": 1354,
+          "y": 790,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -237,16 +208,45 @@
               "y": 0
             },
             {
-              "x": 48,
+              "x": 30,
               "y": 0
             },
             {
-              "x": 48,
-              "y": 23
+              "x": 30,
+              "y": 16
             },
             {
               "x": 0,
-              "y": 23
+              "y": 16
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1706,
+          "y": 790,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 30,
+              "y": 0
+            },
+            {
+              "x": 30,
+              "y": 16
+            },
+            {
+              "x": 0,
+              "y": 16
             }
           ]
         }
@@ -269,7 +269,7 @@
           "rotation": 0,
           "visible": true,
           "x": 210,
-          "y": 380,
+          "y": 760,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -278,16 +278,60 @@
               "y": 0
             },
             {
-              "x": 620,
-              "y": 0
-            },
-            {
-              "x": 620,
-              "y": 380
-            },
-            {
               "x": 0,
-              "y": 380
+              "y": -110
+            },
+            {
+              "x": 145,
+              "y": -120
+            },
+            {
+              "x": 150,
+              "y": -245
+            },
+            {
+              "x": 225,
+              "y": -315
+            },
+            {
+              "x": 320,
+              "y": -330
+            },
+            {
+              "x": 320,
+              "y": -410
+            },
+            {
+              "x": 390,
+              "y": -465
+            },
+            {
+              "x": 454,
+              "y": -440
+            },
+            {
+              "x": 495,
+              "y": -370
+            },
+            {
+              "x": 500,
+              "y": -330
+            },
+            {
+              "x": 580,
+              "y": -290
+            },
+            {
+              "x": 630,
+              "y": -235
+            },
+            {
+              "x": 615,
+              "y": -195
+            },
+            {
+              "x": 618,
+              "y": 0
             }
           ],
           "properties": [
@@ -319,8 +363,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 195,
-          "y": 560,
+          "x": 406,
+          "y": 766,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -329,27 +373,55 @@
               "y": 0
             },
             {
-              "x": 170,
-              "y": 0
-            },
-            {
-              "x": 170,
-              "y": 260
-            },
-            {
               "x": 0,
-              "y": 260
+              "y": -181
+            },
+            {
+              "x": 22,
+              "y": -215
+            },
+            {
+              "x": 22,
+              "y": -266
+            },
+            {
+              "x": 75,
+              "y": -279
+            },
+            {
+              "x": 107,
+              "y": -243
+            },
+            {
+              "x": 104,
+              "y": -194
+            },
+            {
+              "x": 172,
+              "y": -152
+            },
+            {
+              "x": 182,
+              "y": -80
+            },
+            {
+              "x": 112,
+              "y": -80
+            },
+            {
+              "x": 112,
+              "y": 0
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 360,
+              "value": 595,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 880,
+              "value": 816,
               "type": "int"
             },
             {
@@ -370,7 +442,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 830,
+          "x": 833,
           "y": 420,
           "width": 0,
           "height": 0,
@@ -380,16 +452,16 @@
               "y": 0
             },
             {
-              "x": 330,
+              "x": 504,
               "y": 0
             },
             {
-              "x": 330,
-              "y": 340
+              "x": 504,
+              "y": 327
             },
             {
               "x": 0,
-              "y": 340
+              "y": 327
             }
           ],
           "properties": [
@@ -410,19 +482,19 @@
             },
             {
               "name": "facing",
-              "value": "ur",
+              "value": "ul",
               "type": "string"
             }
           ]
         },
         {
           "id": 4,
-          "name": "vendor",
+          "name": "gift_star",
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1020,
-          "y": 490,
+          "x": 1208,
+          "y": 704,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -431,27 +503,88 @@
               "y": 0
             },
             {
-              "x": 138,
+              "x": 104,
               "y": 0
             },
             {
-              "x": 138,
-              "y": 184
+              "x": 104,
+              "y": 104
             },
             {
               "x": 0,
-              "y": 184
+              "y": 104
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 1250,
+              "value": 1356,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 896,
+              "value": 880,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "hand",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "FACTORY_PRYANYA_HEARD",
+              "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "FAIR_GIFT_STAR_GONE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "vendor",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 917.5,
+          "y": 486,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 139,
+              "y": 0
+            },
+            {
+              "x": 139,
+              "y": 181
+            },
+            {
+              "x": 0,
+              "y": 181
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1149,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 892,
               "type": "int"
             },
             {
@@ -467,7 +600,7 @@
           ]
         },
         {
-          "id": 5,
+          "id": 6,
           "name": "blesk",
           "type": "",
           "rotation": 0,
@@ -523,7 +656,7 @@
           ]
         },
         {
-          "id": 6,
+          "id": 7,
           "name": "blesk_hung",
           "type": "",
           "rotation": 0,
@@ -579,7 +712,7 @@
           ]
         },
         {
-          "id": 7,
+          "id": 8,
           "name": "carousel",
           "type": "",
           "rotation": 0,
@@ -630,7 +763,7 @@
           ]
         },
         {
-          "id": 8,
+          "id": 9,
           "name": "to_square",
           "type": "",
           "rotation": 0,
@@ -681,7 +814,7 @@
           ]
         },
         {
-          "id": 9,
+          "id": 10,
           "name": "to_backyard",
           "type": "",
           "rotation": 0,
@@ -744,7 +877,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 16,
+          "id": 17,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -756,7 +889,7 @@
           "height": 0
         },
         {
-          "id": 17,
+          "id": 18,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -768,7 +901,7 @@
           "height": 0
         },
         {
-          "id": 18,
+          "id": 19,
           "name": "spawn_from_square",
           "type": "",
           "rotation": 0,
@@ -780,7 +913,7 @@
           "height": 0
         },
         {
-          "id": 19,
+          "id": 20,
           "name": "spitz_from_square",
           "type": "",
           "rotation": 0,
@@ -792,7 +925,7 @@
           "height": 0
         },
         {
-          "id": 20,
+          "id": 21,
           "name": "spawn_from_tree",
           "type": "",
           "rotation": 0,
@@ -804,7 +937,7 @@
           "height": 0
         },
         {
-          "id": 21,
+          "id": 22,
           "name": "spitz_from_tree",
           "type": "",
           "rotation": 0,
@@ -816,7 +949,7 @@
           "height": 0
         },
         {
-          "id": 22,
+          "id": 23,
           "name": "spawn_from_backyard",
           "type": "",
           "rotation": 0,
@@ -828,7 +961,7 @@
           "height": 0
         },
         {
-          "id": 23,
+          "id": 24,
           "name": "spitz_from_backyard",
           "type": "",
           "rotation": 0,
@@ -852,26 +985,31 @@
       "y": 0,
       "objects": [
         {
-          "id": 24,
+          "id": 25,
           "name": "fair_string_lights",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1490,
-          "y": 1000,
+          "x": 1545,
+          "y": 795,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 985,
+              "value": 790,
               "type": "int"
             },
             {
               "name": "texture",
               "value": "prop_fair_string_lights",
               "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.72
             },
             {
               "name": "hideIf",
@@ -881,26 +1019,31 @@
           ]
         },
         {
-          "id": 25,
+          "id": 26,
           "name": "fair_string_lights_lit",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1490,
-          "y": 1000,
+          "x": 1545,
+          "y": 795,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 985,
+              "value": 790,
               "type": "int"
             },
             {
               "name": "texture",
               "value": "prop_fair_string_lights_lit",
               "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.72
             },
             {
               "name": "showIf",
@@ -910,20 +1053,93 @@
           ]
         },
         {
-          "id": 26,
-          "name": "nika",
+          "id": 27,
+          "name": "guest1",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 280,
-          "y": 803,
+          "x": 1922,
+          "y": 851,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 803,
+              "value": 851,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "fair_guest_1_body",
+              "type": "string"
+            },
+            {
+              "name": "showIf",
+              "value": "FAIR_LIT",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "fair_guest_1_cocoa",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 28,
+          "name": "guest2",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 2202,
+          "y": 932,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 932,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "fair_guest_2_body",
+              "type": "string"
+            },
+            {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "showIf",
+              "value": "FAIR_LIT",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "fair_guest_2_dance",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 29,
+          "name": "nika",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 466,
+          "y": 774,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 774,
               "type": "int"
             },
             {
@@ -935,6 +1151,11 @@
               "name": "frozenUntil",
               "value": "FAIR_LIT",
               "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.8
             },
             {
               "name": "anim",
@@ -949,14 +1170,53 @@
           ]
         },
         {
-          "id": 27,
+          "id": 30,
+          "name": "gift_star",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1260,
+          "y": 800,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 800,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "ITEM_GIFT_STAR",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.39
+            },
+            {
+              "name": "showIf",
+              "value": "FACTORY_PRYANYA_HEARD",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "FAIR_GIFT_STAR_GONE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 31,
           "name": "vendor",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1092,
-          "y": 761,
+          "x": 991,
+          "y": 757,
           "width": 0,
           "height": 0,
           "properties": [
@@ -988,7 +1248,7 @@
           ]
         },
         {
-          "id": 28,
+          "id": 32,
           "name": "blesk",
           "type": "",
           "rotation": 0,
@@ -1032,7 +1292,7 @@
           ]
         },
         {
-          "id": 29,
+          "id": 33,
           "name": "blesk_hung",
           "type": "",
           "rotation": 0,
@@ -1079,83 +1339,10 @@
               "type": "string"
             }
           ]
-        },
-        {
-          "id": 30,
-          "name": "guest1",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 1922,
-          "y": 851,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 851,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "fair_guest_1_body",
-              "type": "string"
-            },
-            {
-              "name": "showIf",
-              "value": "FAIR_LIT",
-              "type": "string"
-            },
-            {
-              "name": "anim",
-              "value": "fair_guest_1_cocoa",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 31,
-          "name": "guest2",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 2202,
-          "y": 932,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 932,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "fair_guest_2_body",
-              "type": "string"
-            },
-            {
-              "name": "flip",
-              "value": true,
-              "type": "bool"
-            },
-            {
-              "name": "showIf",
-              "value": "FAIR_LIT",
-              "type": "string"
-            },
-            {
-              "name": "anim",
-              "value": "fair_guest_2_dance",
-              "type": "string"
-            }
-          ]
         }
       ]
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 32
+  "nextobjectid": 34
 }

@@ -243,8 +243,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 955,
-          "y": 765,
+          "x": 1021.5,
+          "y": 788,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -253,27 +253,27 @@
               "y": 0
             },
             {
-              "x": 149,
+              "x": 145,
               "y": 0
             },
             {
-              "x": 149,
-              "y": 109
+              "x": 145,
+              "y": 106
             },
             {
               "x": 0,
-              "y": 109
+              "y": 106
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 1028,
+              "value": 1094,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 934,
+              "value": 957,
               "type": "int"
             },
             {
@@ -394,14 +394,14 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1030,
-          "y": 867,
+          "x": 1096,
+          "y": 890,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 867,
+              "value": 890,
               "type": "int"
             },
             {
@@ -412,7 +412,7 @@
             {
               "name": "scale",
               "type": "float",
-              "value": 0.78
+              "value": 0.75
             }
           ]
         }

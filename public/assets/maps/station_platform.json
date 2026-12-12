@@ -810,14 +810,14 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 774,
-          "y": 963,
+          "x": 1906,
+          "y": 798,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 963,
+              "value": 798,
               "type": "int"
             },
             {
@@ -834,24 +834,24 @@
         },
         {
           "id": 23,
-          "name": "crow",
+          "name": "walrus",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1637,
-          "y": 551,
+          "x": 960,
+          "y": 877,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 551,
+              "value": 877,
               "type": "int"
             },
             {
               "name": "texture",
-              "value": "crow_body",
+              "value": "walrus_inspector_body",
               "type": "string"
             },
             {
@@ -860,18 +860,13 @@
               "type": "bool"
             },
             {
-              "name": "scale",
-              "type": "float",
-              "value": 0.8
-            },
-            {
               "name": "anim",
-              "value": "crow",
+              "value": "walrus_tickets",
               "type": "string"
             },
             {
               "name": "ambient",
-              "value": "ambient.crow_station",
+              "value": "ambient.walrus_tickets",
               "type": "string"
             }
           ]
@@ -907,24 +902,24 @@
         },
         {
           "id": 25,
-          "name": "walrus",
+          "name": "crow",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 960,
-          "y": 877,
+          "x": 1637,
+          "y": 551,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 877,
+              "value": 551,
               "type": "int"
             },
             {
               "name": "texture",
-              "value": "walrus_inspector_body",
+              "value": "crow_body",
               "type": "string"
             },
             {
@@ -933,13 +928,23 @@
               "type": "bool"
             },
             {
+              "name": "scale",
+              "type": "float",
+              "value": 0.8
+            },
+            {
+              "name": "showIf",
+              "value": "STATION_TURNSTILE_OPEN",
+              "type": "string"
+            },
+            {
               "name": "anim",
-              "value": "walrus_tickets",
+              "value": "crow",
               "type": "string"
             },
             {
               "name": "ambient",
-              "value": "ambient.walrus_tickets",
+              "value": "ambient.crow_station",
               "type": "string"
             }
           ]

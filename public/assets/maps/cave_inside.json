@@ -303,8 +303,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 930,
-          "y": 620,
+          "x": 960,
+          "y": 666,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -313,22 +313,22 @@
               "y": 0
             },
             {
-              "x": 220,
+              "x": 168,
               "y": 0
             },
             {
-              "x": 220,
-              "y": 170
+              "x": 168,
+              "y": 120
             },
             {
               "x": 0,
-              "y": 170
+              "y": 120
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 960,
+              "value": 940,
               "type": "int"
             },
             {
@@ -608,6 +608,11 @@
               "name": "frozenUntil",
               "value": "CAVE_DONE",
               "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 1.35
             },
             {
               "name": "ambient",

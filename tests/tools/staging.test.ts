@@ -57,9 +57,13 @@ test('нет «шеренги»: рядом по горизонтали не б�
   }
 });
 
+// Поза на время одного разговора, а не житель: по ней не кликают, реплик мимоходом и `_talk` у неё нет.
+const episodePoses = new Set(['konditer_panic']);
+
 test('у жителей есть кадровые записи _idle и _talk или отдельная статичная поза', () => {
   const stillPoses = new Set(['fifa_stand', 'ledenchik_seated']);
   for (const { f, map } of maps) for (const s of speakingResidents(map)) {
+    if (episodePoses.has(s.name)) continue;
     if (stillPoses.has(s.texture)) {
       expect(assetKeys.has(s.texture), `${f}: ${s.texture}`).toBe(true);
       continue;
@@ -82,6 +86,7 @@ test('маршрут ходячих: точки проходимы и лежат
 
 test('у каждого жителя есть реплики мимоходом (≥ 2 варианта)', () => {
   for (const { f, map } of maps) for (const s of speakingResidents(map)) {
+    if (episodePoses.has(s.name)) continue;
     expect(s.ambient, `${f}: ${s.name} ambient`).toBeDefined();
     const n = [1, 2, 3].filter(i => ru[`${s.ambient}.${i}`] !== undefined).length;
     expect(n, `${f}: ${s.name}`).toBeGreaterThanOrEqual(2);

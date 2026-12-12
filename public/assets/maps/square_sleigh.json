@@ -133,8 +133,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 921,
-          "y": 449,
+          "x": 914,
+          "y": 437,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -158,12 +158,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1015,
+              "value": 1008,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 694,
+              "value": 682,
               "type": "int"
             },
             {
@@ -189,8 +189,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1340,
-          "y": 540,
+          "x": 1345,
+          "y": 533,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -214,12 +214,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1385,
+              "value": 1390,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 802,
+              "value": 795,
               "type": "int"
             },
             {
@@ -384,54 +384,30 @@
         },
         {
           "id": 8,
-          "name": "spawn_from_hall",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 1120,
-          "y": 680,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 9,
-          "name": "spitz_from_hall",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 1070,
-          "y": 725,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 10,
           "name": "sleigh_step",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 987.72,
-          "y": 619.96,
+          "x": 1072,
+          "y": 632,
           "width": 0,
           "height": 0
         },
         {
-          "id": 11,
+          "id": 9,
           "name": "sleigh_seat",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1084.96,
-          "y": 546.12,
+          "x": 1097,
+          "y": 541,
           "width": 0,
           "height": 0
         },
         {
-          "id": 12,
+          "id": 10,
           "name": "sleigh_disembark",
           "type": "",
           "rotation": 0,
@@ -443,7 +419,7 @@
           "height": 0
         },
         {
-          "id": 13,
+          "id": 11,
           "name": "spitz_sleigh_wait",
           "type": "",
           "rotation": 0,
@@ -455,7 +431,7 @@
           "height": 0
         },
         {
-          "id": 14,
+          "id": 12,
           "name": "sleigh_lookout",
           "type": "",
           "rotation": 0,
@@ -467,7 +443,7 @@
           "height": 0
         },
         {
-          "id": 15,
+          "id": 13,
           "name": "spitz_lookout",
           "type": "",
           "rotation": 0,
@@ -479,7 +455,7 @@
           "height": 0
         },
         {
-          "id": 16,
+          "id": 14,
           "name": "konditer_sleigh_wait",
           "type": "",
           "rotation": 0,
@@ -491,7 +467,7 @@
           "height": 0
         },
         {
-          "id": 17,
+          "id": 15,
           "name": "pryanya_sleigh_step",
           "type": "",
           "rotation": 0,
@@ -503,7 +479,7 @@
           "height": 0
         },
         {
-          "id": 18,
+          "id": 16,
           "name": "pryanya_sleigh_board",
           "type": "",
           "rotation": 0,
@@ -515,7 +491,7 @@
           "height": 0
         },
         {
-          "id": 19,
+          "id": 17,
           "name": "pryanya_sleigh_turn",
           "type": "",
           "rotation": 0,
@@ -527,7 +503,7 @@
           "height": 0
         },
         {
-          "id": 20,
+          "id": 18,
           "name": "pryanya_sleigh_exit",
           "type": "",
           "rotation": 0,
@@ -535,6 +511,30 @@
           "point": true,
           "x": -240,
           "y": 983,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 19,
+          "name": "spawn_from_hall",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1120,
+          "y": 680,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 20,
+          "name": "spitz_from_hall",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1070,
+          "y": 725,
           "width": 0,
           "height": 0
         }

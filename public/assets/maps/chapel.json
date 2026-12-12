@@ -225,159 +225,6 @@
       "objects": [
         {
           "id": 1,
-          "name": "door",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 20,
-          "y": 350,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 270,
-              "y": 0
-            },
-            {
-              "x": 270,
-              "y": 450
-            },
-            {
-              "x": 0,
-              "y": 450
-            }
-          ],
-          "properties": [
-            {
-              "name": "approachX",
-              "value": 170,
-              "type": "int"
-            },
-            {
-              "name": "approachY",
-              "value": 870,
-              "type": "int"
-            },
-            {
-              "name": "cursor",
-              "value": "exit",
-              "type": "string"
-            },
-            {
-              "name": "facing",
-              "value": "ul",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 2,
-          "name": "clock",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 860,
-          "y": 100,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 540,
-              "y": 0
-            },
-            {
-              "x": 540,
-              "y": 530
-            },
-            {
-              "x": 0,
-              "y": 530
-            }
-          ],
-          "properties": [
-            {
-              "name": "approachX",
-              "value": 1130,
-              "type": "int"
-            },
-            {
-              "name": "approachY",
-              "value": 921,
-              "type": "int"
-            },
-            {
-              "name": "cursor",
-              "value": "eye",
-              "type": "string"
-            },
-            {
-              "name": "facing",
-              "value": "ur",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 3,
-          "name": "bench",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 321,
-          "y": 650,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 435,
-              "y": 0
-            },
-            {
-              "x": 435,
-              "y": 150
-            },
-            {
-              "x": 0,
-              "y": 150
-            }
-          ],
-          "properties": [
-            {
-              "name": "approachX",
-              "value": 540,
-              "type": "int"
-            },
-            {
-              "name": "approachY",
-              "value": 900,
-              "type": "int"
-            },
-            {
-              "name": "cursor",
-              "value": "eye",
-              "type": "string"
-            },
-            {
-              "name": "facing",
-              "value": "ul",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 4,
           "name": "snail",
           "type": "",
           "rotation": 0,
@@ -428,7 +275,7 @@
           ]
         },
         {
-          "id": 5,
+          "id": 2,
           "name": "tik",
           "type": "",
           "rotation": 0,
@@ -479,7 +326,7 @@
           ]
         },
         {
-          "id": 6,
+          "id": 3,
           "name": "tak",
           "type": "",
           "rotation": 0,
@@ -530,58 +377,7 @@
           ]
         },
         {
-          "id": 7,
-          "name": "stairs",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 1672,
-          "y": 180,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 228,
-              "y": 0
-            },
-            {
-              "x": 228,
-              "y": 630
-            },
-            {
-              "x": 0,
-              "y": 630
-            }
-          ],
-          "properties": [
-            {
-              "name": "approachX",
-              "value": 1783,
-              "type": "int"
-            },
-            {
-              "name": "approachY",
-              "value": 860,
-              "type": "int"
-            },
-            {
-              "name": "cursor",
-              "value": "exit",
-              "type": "string"
-            },
-            {
-              "name": "facing",
-              "value": "ur",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 8,
+          "id": 4,
           "name": "pendulum",
           "type": "",
           "rotation": 0,
@@ -627,6 +423,210 @@
             {
               "name": "facing",
               "value": "ul",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "door",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 20,
+          "y": 350,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 270,
+              "y": 0
+            },
+            {
+              "x": 270,
+              "y": 450
+            },
+            {
+              "x": 0,
+              "y": 450
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 170,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 870,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "exit",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "clock",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 860,
+          "y": 100,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 540,
+              "y": 0
+            },
+            {
+              "x": 540,
+              "y": 530
+            },
+            {
+              "x": 0,
+              "y": 530
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1130,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 921,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "bench",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 321,
+          "y": 650,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 435,
+              "y": 0
+            },
+            {
+              "x": 435,
+              "y": 150
+            },
+            {
+              "x": 0,
+              "y": 150
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 540,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 900,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "stairs",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1672,
+          "y": 180,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 228,
+              "y": 0
+            },
+            {
+              "x": 228,
+              "y": 630
+            },
+            {
+              "x": 0,
+              "y": 630
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1783,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 860,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "exit",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
               "type": "string"
             }
           ]
