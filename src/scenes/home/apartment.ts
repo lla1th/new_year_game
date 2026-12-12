@@ -20,16 +20,12 @@ export default defineScreen({
     if (!g.has('HOME_SPITZ_FREED')) await g.cutscene('prologue_clock');
   },
   objects: {
-    // Сладости, блокнот, мандарин на столе; открытый холодильник с колбасой
+    // Сладости, блокнот, мандарин на столе. Холодильник всегда закрыт (он часть фона).
     table_sweets: sceneObject({ at: [942, 725], sprite: { texture: 'prop_home_sweets' } }),
     table_notebook: sceneObject({ at: [1132, 722], scale: 0.53, sprite: { texture: 'prop_ksyusha_notebook' }, states: [{ when: 'HOME_NOTEBOOK_GOT', visible: false }] }),
     table_tangerine: sceneObject({
       at: [1040, 704], scale: 0.46, sprite: { texture: 'ITEM_TANGERINE' },
       states: [{ when: 'HOME_TANGERINE_EATEN', visible: false }, { when: { hasItem: 'ITEM_TANGERINE' }, visible: false }],
-    }),
-    fridge_sausage: sceneObject({
-      at: [1500, 892], depthY: 864, scale: 0.39, sprite: { texture: 'prop_fridge_open' },
-      states: [{ when: 'HOME_SPITZ_FREED', visible: false }, { when: { hasItem: 'ITEM_SAUSAGE' }, visible: false }],
     }),
     wall_clock: sceneObject({ at: [248, 625], click: { size: [165, 320], offset: [-0.5, 0] }, approach: { at: [82, 335], face: 'ul' }, cursor: 'eye',
       // Контур по рисунку фона, в пикселях экрана.

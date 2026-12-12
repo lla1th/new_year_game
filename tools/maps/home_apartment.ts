@@ -70,8 +70,6 @@ const spec: MapSpec = {
     { name: 'table_notebook', texture: 'prop_ksyusha_notebook', pos: { x: 1132, y: 722 }, scale: 0.53, hideIf: 'HOME_NOTEBOOK_GOT' },
     // Мандарин на столе
     { name: 'table_tangerine', texture: 'ITEM_TANGERINE', pos: { x: 1040, y: 704 }, scale: 0.46, hideIf: 'HOME_TANGERINE_EATEN', hideIfItem: 'ITEM_TANGERINE' },
-    // Открытый холодильник с колбасой
-    { name: 'fridge_sausage', texture: 'prop_fridge_open', pos: { x: 1500, y: 892 }, depthY: 864, scale: 0.39, hideIf: 'HOME_SPITZ_FREED', hideIfItem: 'ITEM_SAUSAGE' },
   ],
 };
 export default { file: 'home_apartment', spec };
