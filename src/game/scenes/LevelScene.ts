@@ -232,6 +232,7 @@ export class LevelScene extends Scene
     ksyusha: GameObjects.Sprite;
     spitz: GameObjects.Sprite | null = null;
     spitzFollows = true;
+    private spitzParked = false;
     private nameCancel: (() => void) | null = null;
     private talkCancel: (() => void) | null = null;
     private pos: Vec2 = { x: 0, y: 0 };
@@ -468,6 +469,7 @@ export class LevelScene extends Scene
     walkTo (target: Vec2, maxSpeed = WALK_SPEED, direct = false): Promise<void>
     {
         this.resetIdle();
+        this.releaseParkedSpitz();
         const previous = this.walk;
         const previousTarget = this.path[0];
         this.cancelWalk();
@@ -545,6 +547,7 @@ export class LevelScene extends Scene
             this.spitzHovered = false;
             this.spitz = null;
             this.spitzFollows = true;
+            this.spitzParked = false;
             this.spitzShadow = null;
             this.cameras.main.removeBounds().setZoom(1).setScroll(0, 0);
             this.busy = false;
@@ -838,6 +841,7 @@ export class LevelScene extends Scene
         this.outlinedSprites.clear();
         this.spitz = null;
         this.spitzFollows = true;
+        this.spitzParked = false;
         this.spitzShadow = null;
         this.sprites = new Map();
         this.npcShadows.clear();
@@ -2214,6 +2218,25 @@ export class LevelScene extends Scene
         if (sp !== this.spitz || !sp.active) return;
         this.spitzSpeed = 0;
         this.applySpitzVisual(false);
+    }
+
+    /** Sends the spitz to `p` and keeps him there (facing Ksyusha) until her next walk. */
+    async parkSpitz (p: Vec2): Promise<void>
+    {
+        const sp = this.spitz;
+        if (!sp?.active) return;
+        this.spitzFollows = false;
+        this.spitzParked = true;
+        await this.walkSpitzTo(p);
+        if (sp.active && Math.abs(this.pos.x - sp.x) > 1) sp.setFlipX(this.pos.x < sp.x);
+    }
+
+    private releaseParkedSpitz (): void
+    {
+        if (!this.spitzParked) return;
+        this.spitzParked = false;
+        this.spitzFollows = true;
+        if (this.spitz?.active) this.trail = [{ x: this.spitz.x, y: this.spitz.y }, { ...this.pos }];
     }
 
     stopSpitzWalk (): void
