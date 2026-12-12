@@ -447,7 +447,8 @@
     "id": "express",
     "menuKey": "talk.crow.express.menu",
     "dialog": "talk_crow_express",
-    "when": "EXPRESS_SOLVED"
+    "when": "EXPRESS_SOLVED",
+    "unless": "MIDNIGHT"
    },
    {
     "id": "m",
@@ -455,6 +456,30 @@
     "dialog": "talk_crow_m",
     "once": true,
     "when": "SQUARE_REACHED"
+   },
+   {
+    "id": "carrot",
+    "menuKey": "talk.crow.carrot.menu",
+    "dialog": "talk_crow_carrot",
+    "once": true,
+    "when": "SQUARE_REACHED"
+   },
+   {
+    "id": "interview",
+    "menuKey": "talk.crow.interview.menu",
+    "dialog": "talk_crow_interview",
+    "once": true
+   },
+   {
+    "id": "herself",
+    "menuKey": "talk.crow.herself.menu",
+    "dialog": "talk_crow_herself"
+   },
+   {
+    "id": "midnight",
+    "menuKey": "talk.crow.midnight.menu",
+    "dialog": "talk_crow_midnight",
+    "when": "MIDNIGHT"
    }
   ]
  }

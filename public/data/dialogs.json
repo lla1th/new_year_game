@@ -1516,32 +1516,75 @@
  "talk_crow_news": [
   {
    "speaker": "crow",
-   "key": "square.crow.talk"
+   "key": "talk.crow.news.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.crow.news.2"
+  },
+  {
+   "speaker": "crow",
+   "key": "talk.crow.news.3"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.crow.news.4"
+  },
+  {
+   "speaker": "crow",
+   "key": "talk.crow.news.5"
   }
  ],
  "talk_crow_fair": [
   {
    "speaker": "crow",
    "key": "talk.crow.fair.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.crow.fair.2"
+  },
+  {
+   "speaker": "crow",
+   "key": "talk.crow.fair.3"
   }
  ],
  "talk_crow_factory": [
   {
    "speaker": "crow",
    "key": "talk.crow.factory.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.crow.factory.2"
+  },
+  {
+   "speaker": "crow",
+   "key": "talk.crow.factory.3"
   }
  ],
  "talk_crow_station": [
   {
    "speaker": "crow",
-   "key": "station.crow.talk"
+   "key": "talk.crow.station.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.crow.station.2"
+  },
+  {
+   "speaker": "crow",
+   "key": "talk.crow.station.3"
+  },
+  {
+   "speaker": "crow",
+   "key": "talk.crow.station.4"
   }
  ],
  "talk_crow_express": [
   {
    "speaker": "crow",
-   "key": "talk.crow.express.1",
-   "mood": "happy"
+   "key": "talk.crow.express.1"
   },
   {
    "speaker": "ksyusha",
@@ -1549,19 +1592,29 @@
   },
   {
    "speaker": "crow",
-   "key": "talk.crow.express.3",
-   "mood": "smug"
+   "key": "talk.crow.express.3"
+  },
+  {
+   "speaker": "crow",
+   "key": "talk.crow.express.4"
   }
  ],
  "talk_crow_m": [
   {
    "speaker": "crow",
-   "key": "talk.crow.m.1",
-   "mood": "thinking"
+   "key": "talk.crow.m.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.crow.m.2"
   },
   {
    "speaker": "crow",
-   "key": "talk.crow.m.2"
+   "key": "talk.crow.m.3"
+  },
+  {
+   "speaker": "crow",
+   "key": "talk.crow.m.4"
   }
  ],
  "talk_nika_cocoa": [
@@ -1667,6 +1720,82 @@
   {
    "speaker": "snowman",
    "key": "talk.snowman.shed.4"
+  }
+ ],
+ "talk_crow_carrot": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.crow.carrot.1"
+  },
+  {
+   "speaker": "crow",
+   "key": "talk.crow.carrot.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.crow.carrot.3"
+  },
+  {
+   "speaker": "crow",
+   "key": "talk.crow.carrot.4"
+  }
+ ],
+ "talk_crow_interview": [
+  {
+   "speaker": "crow",
+   "key": "talk.crow.interview.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.crow.interview.2"
+  },
+  {
+   "speaker": "crow",
+   "key": "talk.crow.interview.3"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.crow.interview.4"
+  },
+  {
+   "speaker": "crow",
+   "key": "talk.crow.interview.5"
+  }
+ ],
+ "talk_crow_herself": [
+  {
+   "speaker": "crow",
+   "key": "talk.crow.herself.1"
+  },
+  {
+   "speaker": "crow",
+   "key": "talk.crow.herself.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.crow.herself.3"
+  },
+  {
+   "speaker": "crow",
+   "key": "talk.crow.herself.4"
+  }
+ ],
+ "talk_crow_midnight": [
+  {
+   "speaker": "crow",
+   "key": "talk.crow.midnight.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.crow.midnight.2"
+  },
+  {
+   "speaker": "crow",
+   "key": "talk.crow.midnight.3"
+  },
+  {
+   "speaker": "crow",
+   "key": "talk.crow.midnight.4"
   }
  ]
 }
