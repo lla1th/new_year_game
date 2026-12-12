@@ -37,6 +37,8 @@ export class EvidenceScreen extends OverlayScreen {
         try {
             await say('ksyusha', `express.question.${key}`);
             await say(this.who, `express.answer.${key}`);
+            // Вывод Ксюши после ответа, если он есть (беруши: крик Белопера до Брюзгина не дошёл).
+            if (getGameData()?.texts.has(`express.after.${key}`)) await say('ksyusha', `express.after.${key}`);
             if ('flag' in topic) state.setFlag(topic.flag);
             else state.markTalkSeen(key);
             progress();
