@@ -1,4 +1,4 @@
-import type { FlagId, ItemId, MoodId, SpeakerId } from './types';
+import type { FlagId, ItemId, LevelId, MoodId, SpeakerId } from './types';
 
 export interface CharactersFile {
     names: Record<SpeakerId, string>;
@@ -19,7 +19,10 @@ export interface TalkTopic {
     dialog?: string;            // id в dialogs.json (нет у темы-подсказки)
     hint?: true;                // тема «Что делать дальше»: выдаёт ступень подсказки
     once?: true;
-    when?: FlagId; unless?: FlagId;
+    chat?: true;                // болтовня: в меню одна кнопка «Просто поболтать», выдаёт первую непросмотренную
+    when?: FlagId | FlagId[];     // нужны все флаги
+    unless?: FlagId | FlagId[];   // тема скрыта, если стоит любой из флагов
+    level?: LevelId[];            // только в этих районах (нет поля — везде)
 }
 export interface TalkDef { speaker: SpeakerId; topics: TalkTopic[] }
 export type TalksFile = Record<string, TalkDef>;

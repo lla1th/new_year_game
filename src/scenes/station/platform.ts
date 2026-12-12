@@ -98,7 +98,7 @@ export default defineScreen({
       approach: { at: [3, 349], face: 'ur' },
       cursor: 'talk',
       enabledIf: 'STATION_TURNSTILE_OPEN',
-      onUse: g => g.say('crow', 'station.crow.talk'),
+      onUse: g => g.openTalk('crow'),
     }),
     to_square: sceneObject({
       at: [190, 840],

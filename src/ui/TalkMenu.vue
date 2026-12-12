@@ -13,7 +13,14 @@ const t = (k: string) => data.texts.t(k);
 const def = computed(() => data.talks[props.talkId]);
 // While a topic's dialog is on screen the menu is hidden and returns afterwards.
 const playing = ref(false);
-const topics = computed(() => (def.value ? availableTopics(def.value, props.talkId, gameState) : []));
+const available = computed(() => (def.value ? availableTopics(def.value, props.talkId, gameState) : []));
+// Болтовня прячется за одной кнопкой: она играет первую ещё не просмотренную тему, а подсказка всегда последняя.
+const chat = computed(() => available.value.find(t => t.chat));
+const topics = computed(() => {
+    const plain = available.value.filter(t => !t.chat);
+    return [...plain.filter(t => !t.hint), ...(chat.value ? [chat.value] : []), ...plain.filter(t => t.hint)];
+});
+const label = (topic: TalkTopic) => t(topic.chat ? 'talk.chat.menu' : topic.menuKey);
 const seen = (topic: TalkTopic) => topicMarksSeen(topic) && gameState.hasSeenTalk(talkKey(props.talkId, topic.id));
 
 let offDialog: (() => void) | null = null;
@@ -42,8 +49,8 @@ onUnmounted(() => offDialog?.());
 <template>
     <div v-show="!playing" class="ui-scrim" data-test="talk-menu">
         <div class="box brass-panel">
-            <button class="brass-button" v-for="topic in topics" :key="topic.id" :data-test="`talk-${topic.id}`" @click="pick(topic)">
-                {{ t(topic.menuKey) }}<span v-if="seen(topic)"> ✓</span>
+            <button class="brass-button" v-for="topic in topics" :key="topic.id" :data-test="topic.chat ? 'talk-chat' : `talk-${topic.id}`" @click="pick(topic)">
+                {{ label(topic) }}<span v-if="seen(topic)"> ✓</span>
             </button>
             <button class="bye brass-button secondary" data-test="talk-bye" @click="bye">{{ t('talk.bye') }}</button>
         </div>
@@ -51,7 +58,7 @@ onUnmounted(() => offDialog?.());
 </template>
 
 <style scoped>
-.box { display: flex; flex-direction: column; gap: var(--ui-space-12); width: 860px; padding: var(--ui-space-48); }
+.box { display: flex; flex-direction: column; gap: var(--ui-space-12); width: 860px; max-height: 960px; overflow-y: auto; padding: var(--ui-space-48); }
 button { flex: 0 0 auto; font-size: max(31px, calc(var(--min-touch) / 4)); padding-inline: var(--ui-space-32); text-align: left; }
 .bye { align-self: center; min-width: 230px; margin-top: var(--ui-space-12); text-align: center; }
 </style>
