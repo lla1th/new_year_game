@@ -55,6 +55,8 @@ const CURSORS: Record<SceneCursor, string> = {
     bark: `url(${import.meta.env.BASE_URL}assets/img/ui/cursor_bark.svg) 5 15, pointer`,
 };
 const CHECKPOINT_ICON_MS = 1500;
+const STUDIO_SPLASH_MS = 2200;
+const studioArtwork = `${import.meta.env.BASE_URL}assets/img/ui/light-moon.png`;
 
 const stage = useStageRect();
 const debug = isDebug();
@@ -174,6 +176,8 @@ function onUiClick (e: MouseEvent) {
 
 /** Режим редактора `?edit=1` (только dev): весь игровой интерфейс скрыт. */
 const editorMode = import.meta.env.DEV && isEditorMode();
+const showStudioSplash = ref(!editorMode);
+let studioSplashTimer: ReturnType<typeof setTimeout> | undefined;
 
 /** Phaser создан: меню получает музыку; в режиме `?edit=1` (только dev) сразу открывается редактор. */
 function onPhaserReady () {
@@ -211,6 +215,9 @@ const offs: (() => void)[] = [];
 const onFsChange = () => { uiState.settings.fullscreen = isFullscreen(); };
 
 onMounted(async () => {
+    if (showStudioSplash.value) {
+        studioSplashTimer = setTimeout(() => { showStudioSplash.value = false; }, STUDIO_SPLASH_MS);
+    }
     offs.push(
         bus.on('cursor', ({ kind }) => { uiState.cursor = kind; }),
         bus.on('scene:ready', () => { uiState.cursor = 'default'; }),
@@ -254,6 +261,7 @@ onMounted(async () => {
     }
 });
 onUnmounted(() => {
+    clearTimeout(studioSplashTimer);
     offs.forEach(off => off());
     window.removeEventListener('keydown', onKey);
     window.removeEventListener('pointerdown', unlockAudio, { capture: true });
@@ -263,7 +271,13 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <div class="root" :class="{ 'cursor-grabbing': itemDragging && uiState.screen === 'game' }">
+    <div v-if="showStudioSplash" class="studio-splash" data-test="studio-splash">
+        <figure :style="{ animationDuration: `${STUDIO_SPLASH_MS}ms` }">
+            <img :src="studioArtwork" alt="" width="1254" height="1254" />
+            <figcaption>Light Moon</figcaption>
+        </figure>
+    </div>
+    <div v-else class="root" :class="{ 'cursor-grabbing': itemDragging && uiState.screen === 'game' }">
         <RotateOverlay @change="onRotate" />
         <PhaserGame v-if="uiState.screen === 'menu' || uiState.screen === 'game'" :style="{ cursor: sceneCursor }" @ready="onPhaserReady" />
         <div v-if="uiState.screen === 'loading'" class="msg" role="status" data-test="app-loading"><span class="flake" aria-hidden="true">❄</span>Загрузка…</div>
@@ -309,6 +323,24 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+@font-face {
+    font-family: 'Germania One';
+    src: url('/assets/fonts/GermaniaOne-Regular.ttf') format('truetype');
+    font-display: swap;
+}
+.studio-splash { position: absolute; inset: 0; display: grid; place-items: center; background: #000; color: #fff; }
+.studio-splash figure { display: flex; align-items: center; margin: 0; animation: studio-splash ease-in-out both; }
+.studio-splash img { display: block; width: min(54vw, 79dvh, 480px); height: auto; }
+.studio-splash figcaption {
+    position: relative;
+    margin-block-start: -0.75em;
+    margin-inline-start: clamp(-42px, -4vw, -12px);
+    font: 400 clamp(24px, min(8vw, 16dvh), 78px)/1 'Germania One', Georgia, serif;
+    white-space: nowrap;
+    animation: studio-name 620ms 140ms ease-out both;
+}
+@keyframes studio-splash { 0%, 100% { opacity: 0; } 18%, 82% { opacity: 1; } }
+@keyframes studio-name { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
 .root { position: relative; width: 100%; height: 100%; cursor: var(--cursor-default); font-family: var(--ui-font); background: #0a1121; }
 .frame { position: absolute; transform-origin: 0 0; pointer-events: none; overflow: hidden; user-select: none; }
 /* Окна сцены могут выходить за 1920×1080 в поля (затемнение, фон меню) — обрезает их рамка. */
@@ -317,7 +349,7 @@ onUnmounted(() => {
 .flake { display: inline-block; font-size: 72px; color: var(--ui-gold); animation: spin 3s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .msg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; background: var(--ui-night-fill); color: var(--ui-cream); font-size: 24px; text-align: center; }
-@media (prefers-reduced-motion: reduce) { .flake { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .studio-splash figure, .studio-splash figcaption, .flake { animation: none; } }
 </style>
 
 <style src="./ui/theme.css"></style>
