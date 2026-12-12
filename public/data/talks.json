@@ -48,5 +48,47 @@
     "hint": true
    }
   ]
+ },
+ "snowman": {
+  "speaker": "snowman",
+  "topics": [
+   {
+    "id": "nose",
+    "menuKey": "talk.snowman.nose.menu",
+    "dialog": "talk_snowman_nose",
+    "unless": "FAIR_SNOWMAN_NOSE"
+   },
+   {
+    "id": "snow",
+    "menuKey": "talk.snowman.snow.menu",
+    "dialog": "talk_snowman_snow",
+    "unless": "FAIR_SNOWMAN_NOSE"
+   },
+   {
+    "id": "proud",
+    "menuKey": "talk.snowman.proud.menu",
+    "dialog": "talk_snowman_proud",
+    "when": "FAIR_SNOWMAN_NOSE"
+   },
+   {
+    "id": "shed",
+    "menuKey": "talk.snowman.shed.menu",
+    "dialog": "talk_snowman_shed",
+    "when": "FAIR_SHED_DUG",
+    "once": true
+   },
+   {
+    "id": "night",
+    "menuKey": "talk.snowman.night.menu",
+    "dialog": "talk_snowman_night",
+    "unless": "MIDNIGHT"
+   },
+   {
+    "id": "midnight",
+    "menuKey": "talk.snowman.midnight.menu",
+    "dialog": "talk_snowman_midnight",
+    "when": "MIDNIGHT"
+   }
+  ]
  }
 }

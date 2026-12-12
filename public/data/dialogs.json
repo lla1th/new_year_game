@@ -774,5 +774,113 @@
    "key": "factory.pryanya_meet.9",
    "mood": "sad"
   }
+ ],
+ "talk_snowman_nose": [
+  {
+   "speaker": "snowman",
+   "key": "square.snowman.talk"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.snowman.nose.2"
+  },
+  {
+   "speaker": "snowman",
+   "key": "talk.snowman.nose.3"
+  },
+  {
+   "speaker": "snowman",
+   "key": "talk.snowman.nose.4"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.snowman.nose.5"
+  }
+ ],
+ "talk_snowman_snow": [
+  {
+   "speaker": "snowman",
+   "key": "talk.snowman.snow.1"
+  },
+  {
+   "speaker": "snowman",
+   "key": "talk.snowman.snow.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.snowman.snow.3"
+  },
+  {
+   "speaker": "snowman",
+   "key": "talk.snowman.snow.4"
+  }
+ ],
+ "talk_snowman_night": [
+  {
+   "speaker": "snowman",
+   "key": "talk.snowman.night.1"
+  },
+  {
+   "speaker": "snowman",
+   "key": "talk.snowman.night.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.snowman.night.3"
+  },
+  {
+   "speaker": "snowman",
+   "key": "talk.snowman.night.4"
+  }
+ ],
+ "talk_snowman_proud": [
+  {
+   "speaker": "snowman",
+   "key": "square.snowman.proud"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.snowman.proud.2"
+  },
+  {
+   "speaker": "snowman",
+   "key": "talk.snowman.proud.3"
+  },
+  {
+   "speaker": "snowman",
+   "key": "talk.snowman.proud.4"
+  }
+ ],
+ "talk_snowman_shed": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.snowman.shed.1"
+  },
+  {
+   "speaker": "snowman",
+   "key": "talk.snowman.shed.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.snowman.shed.3"
+  },
+  {
+   "speaker": "snowman",
+   "key": "talk.snowman.shed.4"
+  }
+ ],
+ "talk_snowman_midnight": [
+  {
+   "speaker": "snowman",
+   "key": "talk.snowman.midnight.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.snowman.midnight.2"
+  },
+  {
+   "speaker": "snowman",
+   "key": "talk.snowman.midnight.3"
+  }
  ]
 }
