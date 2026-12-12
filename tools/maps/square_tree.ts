@@ -51,7 +51,7 @@ const pryanyaLanding = { x: 1765, y: 928 };
  * Света замерла слева от ёлки. К верхушке поднимается Ксюша.
  */
 const spec: MapSpec = {
-  levelId: 'SQUARE', background: 'bg_square_tree', pixelArt: false, footsteps: 'snow', music: 'mus_town',
+  levelId: 'SQUARE', background: 'bg_square_tree', pixelArt: false, footsteps: 'snow', music: 'mus_square',
   depthScale: { stops: [[760, 0.82], [900, 0.94], [1060, 1]] },
   walkable: [
     rect(35, 760, 1850, 300),

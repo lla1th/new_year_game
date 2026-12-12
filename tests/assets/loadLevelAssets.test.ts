@@ -150,3 +150,19 @@ test('evictOtherLevelBackdrops: выгружает только фоны чуж�
   expect(removed.sort()).toEqual(['close_gears', 'fg_station']);
   expect([...have].sort()).toEqual(['bg_menu', 'bg_square', 'nika_idle']);
 });
+
+test('evictOtherLevelMusic: выгружает темы чужих районов, кроме звучащей; меню и звуки остаются', async () => {
+  const { evictOtherLevelMusic } = await import('../../src/game/assets/loadLevelAssets');
+  const m: Manifest = { entries: [
+    { key: 'mus_menu', path: 'audio/music/mus_menu', kind: 'audio', levels: ['common'] },
+    { key: 'mus_fair', path: 'audio/music/mus_fair', kind: 'audio', levels: ['FAIR'] },
+    { key: 'mus_cave', path: 'audio/music/mus_cave', kind: 'audio', levels: ['CAVE'] },
+    { key: 'mus_finale', path: 'audio/music/mus_finale', kind: 'audio', levels: ['SQUARE', 'HOME'] },
+    { key: 'mus_square', path: 'audio/music/mus_square', kind: 'audio', levels: ['SQUARE'] },
+    { key: 'sfx_gallery_hit', path: 'audio/sfx/sfx_gallery_hit', kind: 'audio', levels: ['FAIR'] },
+  ] };
+  const have = new Set(['mus_menu', 'mus_fair', 'mus_cave', 'mus_finale', 'mus_square', 'sfx_gallery_hit']);
+  const removed = evictOtherLevelMusic({ exists: k => have.has(k), remove: k => have.delete(k) }, 'SQUARE', m, k => k === 'mus_fair');
+  expect(removed).toEqual(['mus_cave']);
+  expect([...have].sort()).toEqual(['mus_fair', 'mus_finale', 'mus_menu', 'mus_square', 'sfx_gallery_hit']);
+});

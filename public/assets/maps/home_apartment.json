@@ -29,7 +29,7 @@
     },
     {
       "name": "music",
-      "value": "mus_town",
+      "value": "mus_home",
       "type": "string"
     },
     {
@@ -753,49 +753,10 @@
               "type": "string"
             }
           ]
-        },
-        {
-          "id": 20,
-          "name": "fridge_sausage",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 1500,
-          "y": 892,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 864,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "prop_fridge_open",
-              "type": "string"
-            },
-            {
-              "name": "scale",
-              "type": "float",
-              "value": 0.39
-            },
-            {
-              "name": "hideIf",
-              "value": "HOME_SPITZ_FREED",
-              "type": "string"
-            },
-            {
-              "name": "hideIfItem",
-              "value": "ITEM_SAUSAGE",
-              "type": "string"
-            }
-          ]
         }
       ]
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 21
+  "nextobjectid": 20
 }

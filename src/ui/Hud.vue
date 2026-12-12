@@ -4,7 +4,6 @@ import { bus } from '../events';
 import { getGameData } from '../game/data/gameData';
 import { gameState } from '../state/gameState';
 import { uiState } from './uiState';
-import ClockIndicator from './ClockIndicator.vue';
 import { mapAvailable } from '../game/controller';
 import { stageRect } from './stage';
 
@@ -54,7 +53,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); offClue(); off
 
 <template>
     <div class="hud">
-        <ClockIndicator v-if="!uiState.puzzleOpen" />
+        <!-- Индикатор деталей Часов (ClockIndicator) скрыт: в игре не используется. -->
         <div class="buttons hud-tray" :class="{ rails: stageRect.rails }">
             <template v-if="!uiState.puzzleOpen">
                 <button v-if="spitzVisible" class="btn brass-button" data-test="hint" :title="t('ui.hint')" :aria-label="t('ui.hint')" @click="hint">

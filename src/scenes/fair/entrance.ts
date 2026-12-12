@@ -2,7 +2,7 @@ import { defineScreen, sceneObject } from '../../game/scene/define';
 
 export default defineScreen({
   id: 'entrance', district: 'FAIR',
-  background: 'bg_fair_entrance', width: 2880, footsteps: 'snow', music: 'mus_town',
+  background: 'bg_fair_entrance', width: 2880, footsteps: 'snow', music: 'mus_fair',
   backgroundIf: { flag: 'FAIR_LIT', key: 'bg_fair_entrance_lit' },
   depthScale: { stops: [[700,0.7],[930,0.96],[1060,1.03]] },
   walkable: [[[100, 790], [2780, 790], [2780, 1060], [100, 1060]], [[2600, 690], [2780, 690], [2780, 805], [2600, 805]]],
@@ -26,11 +26,12 @@ export default defineScreen({
       highlight: { mode: { contour: [[210,740],[210,664],[348,644],[372,504],[432,456],[516,436],[534,336],[600,296],[654,308],[714,380],[714,432],[786,468],[846,520],[822,564],[828,740],[756,768],[258,768]] } },
     }),
     nika: sceneObject({
-      at: [486, 795],
+      // Стоит вплотную к прилавку: кружка из её анимации встаёт на столешницу (верх стойки y≈657); x — чтобы центр прилавка `cocoa_bar` не попадал на её голову.
+      at: [466, 774],
       sprite: { texture: 'nika_body', anim: 'nika_pour', ambient: 'ambient.nika_pour' },
       frozen: { until: 'FAIR_LIT' },
       click: { shape: [[-60, -8], [-60, -189], [-38, -223], [-38, -274], [15, -287], [47, -251], [44, -202], [112, -160], [122, -88], [52, -88], [52, -8]] },
-      approach: { at: [129, 21], face: 'ul' },
+      approach: { at: [129, 42], face: 'ul' },
       cursor: 'talk',
       async onUse(g) { if (g.has('FAIR_LIT')) await g.openTalk('nika'); else await g.say('ksyusha', 'fair.nika.frozen'); },
       onInspect: g => g.say('ksyusha', g.has('FAIR_LIT') ? 'fair.nika.inspect' : 'fair.nika.frozen'),

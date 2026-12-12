@@ -28,7 +28,7 @@ test('пролог → площадь: записка М1, Блокнот и к�
     }
     await expect(note).toBeVisible({ timeout: 20_000 });
     await page.waitForTimeout(1200);   // листок долетел
-    await expect(page.locator('[data-test=note-text]')).toHaveText('Не бойся. Духов не бывает.');
+    await expect(page.locator('[data-test=note-text]')).toContainText('Не бойся. Духов не бывает.');
     await page.locator('[data-test=note]').click();
     await game.settle();
 

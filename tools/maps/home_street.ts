@@ -29,7 +29,7 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  * Дорога идёт вглубь по диагонали — `walkable` это многоугольник вдоль неё.
  */
 const spec: MapSpec = {
-  levelId: 'HOME', background: 'bg_street_home', pixelArt: false, footsteps: 'snow', music: 'mus_town',
+  levelId: 'HOME', background: 'bg_street_home', pixelArt: false, footsteps: 'snow', music: 'mus_home',
   // Дорога уходит вглубь: подошвы (414, 918) → 96%, (979, 841) → 80%, перед аркой (1556, 667) → 32%
   depthScale: { stops: [[667, 0.32], [841, 0.8], [918, 0.96], [1060, 1]] },
   walkable: [[

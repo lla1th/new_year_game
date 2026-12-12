@@ -6,6 +6,9 @@ registerScreen('P-GEN', () => new WiresScreen());
 import { SacksScreen } from './SacksScreen';
 
 registerScreen('P-SACKS', () => new SacksScreen());
+import { HideScreen } from './HideScreen';
+
+registerScreen('P-HIDE', () => new HideScreen());
 import { BakeScreen } from './BakeScreen';
 
 registerScreen('P-BAKE', () => new BakeScreen());

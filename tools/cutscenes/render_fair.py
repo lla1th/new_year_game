@@ -220,12 +220,15 @@ def s01_lever(f, t):
     tint(f, (10, 14, 40), 0.25)
     # рычаг: внизу-справа, тянут вверх с усилием, рывок, отскок
     up = 30                                      # верхнее положение: наклон вправо, чтобы шарик ручки был в кадре
+    # рука нарисована вместе с рычагом и поворачивается с ним: большой ход (было 140°) уводил плечо
+    # из-под кадра слева вниз и потом вправо — Ксюша будто перепрыгивала. Низ — 100°: рука всё время справа внизу.
+    down = 100
     if t < 0.35:
-        rot = 140
+        rot = down
     elif t < SNAP - 0.1:
-        rot = 140 - 10 * ease_io(seg(t, 0.35, SNAP - 0.1)) + math.sin(t * 60) * 1.2
+        rot = down - 8 * ease_io(seg(t, 0.35, SNAP - 0.1)) + math.sin(t * 60) * 1.2
     elif t < SNAP:
-        rot = lerp(130, up - 9, ease_in(seg(t, SNAP - 0.1, SNAP)))
+        rot = lerp(down - 8, up - 9, ease_in(seg(t, SNAP - 0.1, SNAP)))
     else:
         rot = up - 9 * (1 - ease_out(seg(t, SNAP, SNAP + 0.35))) + math.sin((t - SNAP) * 30) * 2 * (1 - seg(t, SNAP, SNAP + 0.5))
     hx, hy = cam.pt(*HOLE)

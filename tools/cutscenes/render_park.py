@@ -274,7 +274,7 @@ def s05_parked(f, t):
     # Ксюша сдувает прядь: «фух» и пузырь-смайлик «хихик»
     hx, hy = at(*KSY_HEAD)
     sc, al = pop(t, 0.6, 1.2)
-    put_img(f, sfx_word('фух', 52), hx - 170, hy + 60, sc, rot=-8, alpha=al)
+    put_img(f, sfx_word('фух', 52), hx - 100, hy - 115, sc, rot=-8, alpha=al)
     sc, al = pop(t, 1.2, 9)
     P.bubble(f, hx + 230, hy - 110, 80, al, sc, smiley, tail=(hx + 40, hy - 10))
     bx, by = at(0.93, 0.35)

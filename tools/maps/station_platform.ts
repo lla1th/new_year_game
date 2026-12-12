@@ -45,7 +45,7 @@ import { rect, type MapSpec } from '../mapSpec.ts';
  * дорога к площади слева (230, 776); нижняя ступень входа в поезд (2395, 741); Ксюша идёт по Y≈952.
  */
 const spec: MapSpec = {
-  levelId: 'STATION', background: 'bg_station', pixelArt: false, width: 2880, footsteps: 'floor', music: 'mus_mystery',
+  levelId: 'STATION', background: 'bg_station', pixelArt: false, width: 2880, footsteps: 'floor', music: 'mus_station',
   depthScale: { stops: [[745, 0.74], [950, 0.96], [1060, 1.02]] },
   walkable: [rect(100, 860, 2680, 200), rect(120, 770, 130, 110), rect(2300, 735, 150, 145)],
   // Между основанием турникета и ограждением у ближнего края остаётся проход.
