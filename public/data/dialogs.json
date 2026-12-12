@@ -775,6 +775,674 @@
    "mood": "sad"
   }
  ],
+ "talk_spitz_home": [
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.home.1",
+   "mood": "smug"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.home.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.home.3",
+   "mood": "embarrassed"
+  }
+ ],
+ "talk_spitz_zamarashka": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.zamarashka.1"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.zamarashka.2",
+   "mood": "embarrassed"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.zamarashka.3"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.zamarashka.4"
+  }
+ ],
+ "talk_spitz_tower": [
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.tower.1"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.tower.2",
+   "mood": "sad"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.tower.3"
+  }
+ ],
+ "talk_spitz_square": [
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.square.1",
+   "mood": "scared"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.square.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.square.3",
+   "mood": "scared"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.square.4"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.square.5"
+  }
+ ],
+ "talk_spitz_sveta": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.sveta.1"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.sveta.2",
+   "mood": "sad"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.sveta.3"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.sveta.4"
+  }
+ ],
+ "talk_spitz_fair_dark": [
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.fair_dark.1",
+   "mood": "scared"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.fair_dark.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.fair_dark.3"
+  }
+ ],
+ "talk_spitz_record": [
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.record.1",
+   "mood": "smug"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.record.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.record.3"
+  }
+ ],
+ "talk_spitz_record_lost": [
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.record_lost.1",
+   "mood": "sad"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.record_lost.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.record_lost.3",
+   "mood": "happy"
+  }
+ ],
+ "talk_spitz_nika": [
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.nika.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.nika.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.nika.3"
+  }
+ ],
+ "talk_spitz_factory_smell": [
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.factory_smell.1",
+   "mood": "happy"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.factory_smell.2",
+   "mood": "surprised"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.factory_smell.3"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.factory_smell.4",
+   "mood": "smug"
+  }
+ ],
+ "talk_spitz_pryanya": [
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.pryanya.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.pryanya.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.pryanya.3",
+   "mood": "embarrassed"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.pryanya.4"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.pryanya.5",
+   "mood": "thinking"
+  }
+ ],
+ "talk_spitz_sleigh": [
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.sleigh.1",
+   "mood": "happy"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.sleigh.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.sleigh.3"
+  }
+ ],
+ "talk_spitz_station": [
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.station.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.station.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.station.3",
+   "mood": "smug"
+  }
+ ],
+ "talk_spitz_murder": [
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.murder.1",
+   "mood": "scared"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.murder.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.murder.3"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.murder.4"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.murder.5",
+   "mood": "embarrassed"
+  }
+ ],
+ "talk_spitz_hotdog": [
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.hotdog.1",
+   "mood": "sad"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.hotdog.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.hotdog.3"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.hotdog.4"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.hotdog.5",
+   "mood": "happy"
+  }
+ ],
+ "talk_spitz_theory": [
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.theory.1",
+   "mood": "thinking"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.theory.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.theory.3"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.theory.4"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.theory.5",
+   "mood": "surprised"
+  }
+ ],
+ "talk_spitz_vasilisa": [
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.vasilisa.1",
+   "mood": "sad"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.vasilisa.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.vasilisa.3"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.vasilisa.4",
+   "mood": "sad"
+  }
+ ],
+ "talk_spitz_forest": [
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.forest.1",
+   "mood": "scared"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.forest.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.forest.3"
+  }
+ ],
+ "talk_spitz_midnight": [
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.midnight.1",
+   "mood": "happy"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.midnight.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.midnight.3"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.midnight.4",
+   "mood": "embarrassed"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.midnight.5"
+  }
+ ],
+ "talk_spitz_sausage": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.sausage.1"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.sausage.2",
+   "mood": "happy"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.sausage.3"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.sausage.4",
+   "mood": "angry"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.sausage.5"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.sausage.6"
+  }
+ ],
+ "talk_spitz_keeper": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.keeper.1"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.keeper.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.keeper.3"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.keeper.4"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.keeper.5",
+   "mood": "embarrassed"
+  }
+ ],
+ "talk_spitz_hat": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.hat.1"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.hat.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.hat.3"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.hat.4",
+   "mood": "thinking"
+  }
+ ],
+ "talk_spitz_terrarium": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.terrarium.1"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.terrarium.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.terrarium.3"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.terrarium.4"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.terrarium.5"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.terrarium.6",
+   "mood": "happy"
+  }
+ ],
+ "talk_spitz_why_me": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.why_me.1"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.why_me.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.why_me.3"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.why_me.4"
+  }
+ ],
+ "talk_spitz_m": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.m.1"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.m.2",
+   "mood": "thinking"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.m.3"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.m.4"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.m.5"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.m.6",
+   "mood": "surprised"
+  }
+ ],
+ "talk_spitz_fear": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.fear.1"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.fear.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.fear.3",
+   "mood": "sad"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.fear.4"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.fear.5",
+   "mood": "happy"
+  }
+ ],
+ "talk_spitz_ghost": [
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.ghost.1",
+   "mood": "scared"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.ghost.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.ghost.3"
+  }
+ ],
+ "talk_spitz_tradition": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.tradition.1"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.tradition.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.tradition.3"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.spitz.tradition.4"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.spitz.tradition.5",
+   "mood": "happy"
+  }
+ ],
+ "talk_penguin_fair": [
+  {
+   "speaker": "penguin",
+   "key": "talk.penguin.fair.1"
+  },
+  {
+   "speaker": "penguin",
+   "key": "talk.penguin.fair.2",
+   "mood": "surprised"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.penguin.fair.3"
+  },
+  {
+   "speaker": "penguin",
+   "key": "talk.penguin.fair.4",
+   "mood": "sad"
+  }
+ ],
+ "talk_penguin_factory": [
+  {
+   "speaker": "penguin",
+   "key": "talk.penguin.factory.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.penguin.factory.2"
+  },
+  {
+   "speaker": "penguin",
+   "key": "talk.penguin.factory.3",
+   "mood": "sad"
+  }
+ ],
+ "talk_penguin_express": [
+  {
+   "speaker": "penguin",
+   "key": "talk.penguin.express.1",
+   "mood": "scared"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.penguin.express.2"
+  },
+  {
+   "speaker": "penguin",
+   "key": "talk.penguin.express.3"
+  }
+ ],
+ "talk_penguin_star": [
+  {
+   "speaker": "penguin",
+   "key": "talk.penguin.star.1",
+   "mood": "happy"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.penguin.star.2"
+  },
+  {
+   "speaker": "penguin",
+   "key": "talk.penguin.star.3",
+   "mood": "thinking"
+  }
+ ],
+ "talk_penguin_midnight": [
+  {
+   "speaker": "penguin",
+   "key": "talk.penguin.midnight.1",
+   "mood": "happy"
+  },
+  {
+   "speaker": "penguin",
+   "key": "talk.penguin.midnight.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.penguin.midnight.3"
+  },
+  {
+   "speaker": "penguin",
+   "key": "talk.penguin.midnight.4"
+  }
+ ],
+ "talk_penguin_letters": [
+  {
+   "speaker": "penguin",
+   "key": "talk.penguin.letters.1"
+  },
+  {
+   "speaker": "penguin",
+   "key": "talk.penguin.letters.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.penguin.letters.3"
+  },
+  {
+   "speaker": "penguin",
+   "key": "talk.penguin.letters.4",
+   "mood": "embarrassed"
+  }
+ ],
  "talk_snowman_nose": [
   {
    "speaker": "snowman",
@@ -797,42 +1465,6 @@
    "key": "talk.snowman.nose.5"
   }
  ],
- "talk_snowman_snow": [
-  {
-   "speaker": "snowman",
-   "key": "talk.snowman.snow.1"
-  },
-  {
-   "speaker": "snowman",
-   "key": "talk.snowman.snow.2"
-  },
-  {
-   "speaker": "ksyusha",
-   "key": "talk.snowman.snow.3"
-  },
-  {
-   "speaker": "snowman",
-   "key": "talk.snowman.snow.4"
-  }
- ],
- "talk_snowman_night": [
-  {
-   "speaker": "snowman",
-   "key": "talk.snowman.night.1"
-  },
-  {
-   "speaker": "snowman",
-   "key": "talk.snowman.night.2"
-  },
-  {
-   "speaker": "ksyusha",
-   "key": "talk.snowman.night.3"
-  },
-  {
-   "speaker": "snowman",
-   "key": "talk.snowman.night.4"
-  }
- ],
  "talk_snowman_proud": [
   {
    "speaker": "snowman",
@@ -851,6 +1483,174 @@
    "key": "talk.snowman.proud.4"
   }
  ],
+ "talk_snowman_spirit": [
+  {
+   "speaker": "snowman",
+   "key": "talk.snowman.spirit.1",
+   "mood": "angry"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.snowman.spirit.2"
+  },
+  {
+   "speaker": "snowman",
+   "key": "talk.snowman.spirit.3",
+   "mood": "embarrassed"
+  }
+ ],
+ "talk_snowman_midnight": [
+  {
+   "speaker": "snowman",
+   "key": "talk.snowman.midnight.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.snowman.midnight.2"
+  },
+  {
+   "speaker": "snowman",
+   "key": "talk.snowman.midnight.3"
+  }
+ ],
+ "talk_crow_news": [
+  {
+   "speaker": "crow",
+   "key": "square.crow.talk"
+  }
+ ],
+ "talk_crow_fair": [
+  {
+   "speaker": "crow",
+   "key": "talk.crow.fair.1"
+  }
+ ],
+ "talk_crow_factory": [
+  {
+   "speaker": "crow",
+   "key": "talk.crow.factory.1"
+  }
+ ],
+ "talk_crow_station": [
+  {
+   "speaker": "crow",
+   "key": "station.crow.talk"
+  }
+ ],
+ "talk_crow_express": [
+  {
+   "speaker": "crow",
+   "key": "talk.crow.express.1",
+   "mood": "happy"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.crow.express.2"
+  },
+  {
+   "speaker": "crow",
+   "key": "talk.crow.express.3",
+   "mood": "smug"
+  }
+ ],
+ "talk_crow_m": [
+  {
+   "speaker": "crow",
+   "key": "talk.crow.m.1",
+   "mood": "thinking"
+  },
+  {
+   "speaker": "crow",
+   "key": "talk.crow.m.2"
+  }
+ ],
+ "talk_nika_cocoa": [
+  {
+   "speaker": "nika",
+   "key": "talk.nika.cocoa.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.nika.cocoa.2"
+  },
+  {
+   "speaker": "nika",
+   "key": "talk.nika.cocoa.3",
+   "mood": "scared"
+  }
+ ],
+ "talk_nika_spirit": [
+  {
+   "speaker": "nika",
+   "key": "talk.nika.spirit.1",
+   "mood": "scared"
+  },
+  {
+   "speaker": "nika",
+   "key": "talk.nika.spirit.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.nika.spirit.3"
+  },
+  {
+   "speaker": "nika",
+   "key": "talk.nika.spirit.4",
+   "mood": "happy"
+  }
+ ],
+ "talk_nika_sleigh": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.nika.sleigh.1"
+  },
+  {
+   "speaker": "nika",
+   "key": "talk.nika.sleigh.2",
+   "mood": "scared"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.nika.sleigh.3"
+  },
+  {
+   "speaker": "nika",
+   "key": "talk.nika.sleigh.4"
+  }
+ ],
+ "talk_nika_vasilisa": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.nika.vasilisa.1"
+  },
+  {
+   "speaker": "nika",
+   "key": "talk.nika.vasilisa.2",
+   "mood": "surprised"
+  },
+  {
+   "speaker": "nika",
+   "key": "talk.nika.vasilisa.3"
+  }
+ ],
+ "talk_snowman_snow": [
+  {
+   "speaker": "snowman",
+   "key": "talk.snowman.snow.1"
+  },
+  {
+   "speaker": "snowman",
+   "key": "talk.snowman.snow.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.snowman.snow.3"
+  },
+  {
+   "speaker": "snowman",
+   "key": "talk.snowman.snow.4"
+  }
+ ],
  "talk_snowman_shed": [
   {
    "speaker": "ksyusha",
@@ -867,20 +1667,6 @@
   {
    "speaker": "snowman",
    "key": "talk.snowman.shed.4"
-  }
- ],
- "talk_snowman_midnight": [
-  {
-   "speaker": "snowman",
-   "key": "talk.snowman.midnight.1"
-  },
-  {
-   "speaker": "ksyusha",
-   "key": "talk.snowman.midnight.2"
-  },
-  {
-   "speaker": "snowman",
-   "key": "talk.snowman.midnight.3"
   }
  ]
 }

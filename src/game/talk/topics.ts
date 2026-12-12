@@ -3,11 +3,17 @@ import type { GameStateModel } from '../../state/GameStateModel';
 
 export const talkKey = (talkId: string, topicId: string): string => `${talkId}.${topicId}`;
 
-/** Темы, доступные сейчас: флаги when/unless, once — только пока не просмотрена. Районы темы не ограничивают. */
+const asList = <T>(v: T | T[] | undefined): T[] => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
+
+/**
+ * Темы, доступные сейчас: `when` — нужны все флаги, `unless` — скрыта при любом из флагов,
+ * `level` — только в этих районах, `once` — только пока не просмотрена.
+ */
 export function availableTopics(def: TalkDef, talkId: string, state: GameStateModel): TalkTopic[] {
     return def.topics.filter(t => {
-        if (t.when !== undefined && !state.hasFlag(t.when)) return false;
-        if (t.unless !== undefined && state.hasFlag(t.unless)) return false;
+        if (!asList(t.when).every(f => state.hasFlag(f))) return false;
+        if (asList(t.unless).some(f => state.hasFlag(f))) return false;
+        if (t.level !== undefined && !t.level.includes(state.levelId)) return false;
         if (t.once === true && state.hasSeenTalk(talkKey(talkId, t.id))) return false;
         return true;
     });

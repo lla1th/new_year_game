@@ -3,6 +3,252 @@
   "speaker": "spitz",
   "topics": [
    {
+    "id": "home",
+    "menuKey": "talk.spitz.home.menu",
+    "dialog": "talk_spitz_home",
+    "when": "HOME_NAME_CHOSEN",
+    "unless": "HOME_LEFT",
+    "level": [
+     "HOME"
+    ]
+   },
+   {
+    "id": "zamarashka",
+    "menuKey": "talk.spitz.zamarashka.menu",
+    "dialog": "talk_spitz_zamarashka",
+    "when": "CHAPEL_BRIEFED",
+    "unless": "SQUARE_REACHED",
+    "level": [
+     "CHAPEL"
+    ]
+   },
+   {
+    "id": "tower",
+    "menuKey": "talk.spitz.tower.menu",
+    "dialog": "talk_spitz_tower",
+    "when": "CHAPEL_BRIEFED",
+    "unless": "TOWER_LOUPE_GOT",
+    "level": [
+     "CHAPEL"
+    ]
+   },
+   {
+    "id": "square",
+    "menuKey": "talk.spitz.square.menu",
+    "dialog": "talk_spitz_square",
+    "when": "SQUARE_REACHED",
+    "unless": "FAIR_LIT",
+    "level": [
+     "SQUARE"
+    ]
+   },
+   {
+    "id": "sveta",
+    "menuKey": "talk.spitz.sveta.menu",
+    "dialog": "talk_spitz_sveta",
+    "when": "SQUARE_REACHED",
+    "unless": "SVETA_THAWED",
+    "level": [
+     "SQUARE"
+    ]
+   },
+   {
+    "id": "fair_dark",
+    "menuKey": "talk.spitz.fair_dark.menu",
+    "dialog": "talk_spitz_fair_dark",
+    "unless": "FAIR_LIT",
+    "level": [
+     "FAIR"
+    ]
+   },
+   {
+    "id": "record",
+    "menuKey": "talk.spitz.record.menu",
+    "dialog": "talk_spitz_record",
+    "when": "FAIR_LIT",
+    "unless": "FAIR_GALLERY_RECORD",
+    "level": [
+     "FAIR"
+    ]
+   },
+   {
+    "id": "record_lost",
+    "menuKey": "talk.spitz.record_lost.menu",
+    "dialog": "talk_spitz_record_lost",
+    "once": true,
+    "when": "FAIR_GALLERY_RECORD",
+    "level": [
+     "FAIR"
+    ]
+   },
+   {
+    "id": "nika",
+    "menuKey": "talk.spitz.nika.menu",
+    "dialog": "talk_spitz_nika",
+    "when": "FAIR_LIT",
+    "unless": "FACTORY_DONE",
+    "level": [
+     "FAIR"
+    ]
+   },
+   {
+    "id": "factory_smell",
+    "menuKey": "talk.spitz.factory_smell.menu",
+    "dialog": "talk_spitz_factory_smell",
+    "unless": "FACTORY_DONE",
+    "level": [
+     "FACTORY"
+    ]
+   },
+   {
+    "id": "pryanya",
+    "menuKey": "talk.spitz.pryanya.menu",
+    "dialog": "talk_spitz_pryanya",
+    "when": "FACTORY_PRYANYA_HEARD",
+    "unless": "FACTORY_RECONCILED",
+    "level": [
+     "FACTORY"
+    ]
+   },
+   {
+    "id": "sleigh",
+    "menuKey": "talk.spitz.sleigh.menu",
+    "dialog": "talk_spitz_sleigh",
+    "when": "FACTORY_RECONCILED",
+    "level": [
+     "FACTORY"
+    ]
+   },
+   {
+    "id": "station",
+    "menuKey": "talk.spitz.station.menu",
+    "dialog": "talk_spitz_station",
+    "unless": "EXPRESS_ENTERED",
+    "level": [
+     "STATION"
+    ]
+   },
+   {
+    "id": "murder",
+    "menuKey": "talk.spitz.murder.menu",
+    "dialog": "talk_spitz_murder",
+    "when": "EXPRESS_ENTERED",
+    "unless": "EXPRESS_SOLVED",
+    "level": [
+     "STATION"
+    ]
+   },
+   {
+    "id": "hotdog",
+    "menuKey": "talk.spitz.hotdog.menu",
+    "dialog": "talk_spitz_hotdog",
+    "when": "EXPRESS_SOLVED",
+    "level": [
+     "STATION"
+    ]
+   },
+   {
+    "id": "theory",
+    "menuKey": "talk.spitz.theory.menu",
+    "dialog": "talk_spitz_theory",
+    "when": "SQUARE_STAR_LIT",
+    "unless": "DEDUCED"
+   },
+   {
+    "id": "vasilisa",
+    "menuKey": "talk.spitz.vasilisa.menu",
+    "dialog": "talk_spitz_vasilisa",
+    "when": "DEDUCED",
+    "unless": "CAVE_DONE"
+   },
+   {
+    "id": "forest",
+    "menuKey": "talk.spitz.forest.menu",
+    "dialog": "talk_spitz_forest",
+    "unless": "CAVE_DONE",
+    "level": [
+     "FOREST"
+    ]
+   },
+   {
+    "id": "midnight",
+    "menuKey": "talk.spitz.midnight.menu",
+    "dialog": "talk_spitz_midnight",
+    "when": "MIDNIGHT"
+   },
+   {
+    "id": "sausage",
+    "menuKey": "talk.spitz.sausage.menu",
+    "dialog": "talk_spitz_sausage",
+    "once": true,
+    "chat": true,
+    "when": "HOME_LEFT"
+   },
+   {
+    "id": "keeper",
+    "menuKey": "talk.spitz.keeper.menu",
+    "dialog": "talk_spitz_keeper",
+    "once": true,
+    "chat": true,
+    "when": "CHAPEL_BRIEFED"
+   },
+   {
+    "id": "hat",
+    "menuKey": "talk.spitz.hat.menu",
+    "dialog": "talk_spitz_hat",
+    "once": true,
+    "chat": true,
+    "when": "CHAPEL_BRIEFED"
+   },
+   {
+    "id": "terrarium",
+    "menuKey": "talk.spitz.terrarium.menu",
+    "dialog": "talk_spitz_terrarium",
+    "once": true,
+    "chat": true,
+    "when": "CHAPEL_BRIEFED"
+   },
+   {
+    "id": "why_me",
+    "menuKey": "talk.spitz.why_me.menu",
+    "dialog": "talk_spitz_why_me",
+    "once": true,
+    "chat": true,
+    "when": "SQUARE_REACHED"
+   },
+   {
+    "id": "m",
+    "menuKey": "talk.spitz.m.menu",
+    "dialog": "talk_spitz_m",
+    "once": true,
+    "chat": true,
+    "when": "SQUARE_REACHED"
+   },
+   {
+    "id": "fear",
+    "menuKey": "talk.spitz.fear.menu",
+    "dialog": "talk_spitz_fear",
+    "once": true,
+    "chat": true,
+    "when": "FAIR_LIT"
+   },
+   {
+    "id": "ghost",
+    "menuKey": "talk.spitz.ghost.menu",
+    "dialog": "talk_spitz_ghost",
+    "once": true,
+    "chat": true,
+    "when": "SQUARE_SHADOW_SEEN"
+   },
+   {
+    "id": "tradition",
+    "menuKey": "talk.spitz.tradition.menu",
+    "dialog": "talk_spitz_tradition",
+    "once": true,
+    "chat": true,
+    "when": "FACTORY_DONE"
+   },
+   {
     "id": "next",
     "menuKey": "talk.spitz.next.menu",
     "hint": true
@@ -15,7 +261,49 @@
    {
     "id": "spirit",
     "menuKey": "talk.penguin.spirit.menu",
-    "dialog": "talk_penguin_spirit"
+    "dialog": "talk_penguin_spirit",
+    "unless": "FAIR_LIT"
+   },
+   {
+    "id": "fair",
+    "menuKey": "talk.penguin.fair.menu",
+    "dialog": "talk_penguin_fair",
+    "when": "FAIR_LIT",
+    "unless": "FACTORY_DONE"
+   },
+   {
+    "id": "factory",
+    "menuKey": "talk.penguin.factory.menu",
+    "dialog": "talk_penguin_factory",
+    "when": "FACTORY_DONE",
+    "unless": "EXPRESS_SOLVED"
+   },
+   {
+    "id": "express",
+    "menuKey": "talk.penguin.express.menu",
+    "dialog": "talk_penguin_express",
+    "when": "EXPRESS_SOLVED",
+    "unless": "SQUARE_STAR_LIT"
+   },
+   {
+    "id": "star",
+    "menuKey": "talk.penguin.star.menu",
+    "dialog": "talk_penguin_star",
+    "when": "SQUARE_STAR_LIT",
+    "unless": "MIDNIGHT"
+   },
+   {
+    "id": "midnight",
+    "menuKey": "talk.penguin.midnight.menu",
+    "dialog": "talk_penguin_midnight",
+    "when": "MIDNIGHT"
+   },
+   {
+    "id": "letters",
+    "menuKey": "talk.penguin.letters.menu",
+    "dialog": "talk_penguin_letters",
+    "once": true,
+    "unless": "MIDNIGHT"
    }
   ]
  },
@@ -26,6 +314,31 @@
     "id": "worry",
     "menuKey": "talk.nika.worry.menu",
     "dialog": "talk_nika_worry"
+   },
+   {
+    "id": "cocoa",
+    "menuKey": "talk.nika.cocoa.menu",
+    "dialog": "talk_nika_cocoa",
+    "once": true
+   },
+   {
+    "id": "spirit",
+    "menuKey": "talk.nika.spirit.menu",
+    "dialog": "talk_nika_spirit",
+    "unless": "DEDUCED"
+   },
+   {
+    "id": "sleigh",
+    "menuKey": "talk.nika.sleigh.menu",
+    "dialog": "talk_nika_sleigh",
+    "when": "FACTORY_SLEIGH_DEPARTED"
+   },
+   {
+    "id": "vasilisa",
+    "menuKey": "talk.nika.vasilisa.menu",
+    "dialog": "talk_nika_vasilisa",
+    "when": "DEDUCED",
+    "unless": "CAVE_DONE"
    },
    {
     "id": "next",
@@ -78,16 +391,70 @@
     "once": true
    },
    {
-    "id": "night",
-    "menuKey": "talk.snowman.night.menu",
-    "dialog": "talk_snowman_night",
-    "unless": "MIDNIGHT"
+    "id": "spirit",
+    "menuKey": "talk.snowman.spirit.menu",
+    "dialog": "talk_snowman_spirit",
+    "unless": [
+     "DEDUCED",
+     "MIDNIGHT"
+    ]
    },
    {
     "id": "midnight",
     "menuKey": "talk.snowman.midnight.menu",
     "dialog": "talk_snowman_midnight",
     "when": "MIDNIGHT"
+   }
+  ]
+ },
+ "crow": {
+  "speaker": "crow",
+  "topics": [
+   {
+    "id": "news",
+    "menuKey": "talk.crow.news.menu",
+    "dialog": "talk_crow_news",
+    "unless": [
+     "FAIR_LIT",
+     "STATION_TURNSTILE_OPEN"
+    ]
+   },
+   {
+    "id": "fair",
+    "menuKey": "talk.crow.fair.menu",
+    "dialog": "talk_crow_fair",
+    "when": "FAIR_LIT",
+    "unless": [
+     "FACTORY_DONE",
+     "STATION_TURNSTILE_OPEN"
+    ]
+   },
+   {
+    "id": "factory",
+    "menuKey": "talk.crow.factory.menu",
+    "dialog": "talk_crow_factory",
+    "when": "FACTORY_DONE",
+    "unless": "STATION_TURNSTILE_OPEN"
+   },
+   {
+    "id": "station",
+    "menuKey": "talk.crow.station.menu",
+    "dialog": "talk_crow_station",
+    "when": "STATION_TURNSTILE_OPEN",
+    "unless": "EXPRESS_SOLVED"
+   },
+   {
+    "id": "express",
+    "menuKey": "talk.crow.express.menu",
+    "dialog": "talk_crow_express",
+    "when": "EXPRESS_SOLVED"
+   },
+   {
+    "id": "m",
+    "menuKey": "talk.crow.m.menu",
+    "dialog": "talk_crow_m",
+    "once": true,
+    "when": "SQUARE_REACHED"
    }
   ]
  }

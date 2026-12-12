@@ -135,7 +135,7 @@ export default defineScreen({
       at: [2933, 492], scale: 0.93, flip: true, states: [{ when: 'STATION_TURNSTILE_OPEN', visible: false }], hiddenIf: 'STATION_TURNSTILE_OPEN',
       sprite: { texture: 'crow_body', anim: 'crow_shout', ambient: 'ambient.crow_shout', canTurn: true },
       click: { size: [100, 125], offset: [0, 30] }, approach: { at: [-106, 290], face: 'ur' }, cursor: 'talk',
-      onUse: g => g.say('crow', 'square.crow.talk'),
+      onUse: g => g.openTalk('crow'),
     }),
     // Зоны выходов и скамейка идут после жителей: при наложении клика побеждает более поздняя (как раньше)
     gift_bell: sceneObject({
