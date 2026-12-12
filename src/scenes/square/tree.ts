@@ -18,7 +18,7 @@ const guest = (name: 'woman' | 'boy' | 'man') => async (g: ScreenGame) => {
 
 export default defineScreen({
   id: 'tree', district: 'SQUARE',
-  background: 'bg_square_tree', footsteps: 'snow', music: 'mus_town',
+  background: 'bg_square_tree', footsteps: 'snow', music: 'mus_square',
   depthScale: { stops: [[760, 0.82], [900, 0.94], [1060, 1]] },
   walkable: [rect(35, 760, 1850, 300), [[1130, 565], [1235, 565], [1421, 757], [1080, 780]]],
   blockers: [rect(490, 748, 545, 65), rect(794, 826, 162, 47), rect(453, 811, 62, 42), rect(1120, 765, 68, 42)],

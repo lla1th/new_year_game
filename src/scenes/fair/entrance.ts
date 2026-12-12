@@ -2,7 +2,7 @@ import { defineScreen, sceneObject } from '../../game/scene/define';
 
 export default defineScreen({
   id: 'entrance', district: 'FAIR',
-  background: 'bg_fair_entrance', width: 2880, footsteps: 'snow', music: 'mus_town',
+  background: 'bg_fair_entrance', width: 2880, footsteps: 'snow', music: 'mus_fair',
   backgroundIf: { flag: 'FAIR_LIT', key: 'bg_fair_entrance_lit' },
   depthScale: { stops: [[700,0.7],[930,0.96],[1060,1.03]] },
   walkable: [[[100, 790], [2780, 790], [2780, 1060], [100, 1060]], [[2600, 690], [2780, 690], [2780, 805], [2600, 805]]],

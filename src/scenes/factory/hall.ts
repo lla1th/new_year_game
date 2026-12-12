@@ -39,7 +39,7 @@ async function suggestGift(g: ScreenGame, reply: string) {
 
 export default defineScreen({
   id: 'hall', district: 'FACTORY',
-  background: 'bg_factory_hall', width: 2880, footsteps: 'floor', music: 'mus_town',
+  background: 'bg_factory_hall', width: 2880, footsteps: 'floor', music: 'mus_factory',
   depthScale: { stops: [[735,0.76],[950,0.96],[1060,1.02]] },
   walkable: [[[100, 800], [2780, 800], [2780, 1060], [100, 1060]], [[100, 725], [240, 725], [240, 835], [100, 835]], [[2610, 725], [2780, 725], [2780, 835], [2610, 835]]],
   async onEnter(g) {

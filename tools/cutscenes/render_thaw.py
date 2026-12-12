@@ -64,6 +64,14 @@ THAW_C = (610, 170)            # v05: место, куда упала слеза
 CAT_EYES = ((627, 425), (1013, 415))   # v06: глаза Василисы
 NOSE5 = (655, 500)             # v05: нос
 PLAID8 = (870, 660)            # v08 (1672×941): плед — тёплый свет
+# v04: контур кошки на руках у Ксюши — на крупном плане она ещё в инее, пока на неё не упала слеза
+CAT4_POLY = [(272, 578), (335, 550), (400, 513), (450, 498), (525, 500), (577, 520), (607, 553), (650, 583),
+             (700, 600), (706, 630), (690, 650), (640, 660), (592, 662), (570, 680), (565, 720), (575, 760),
+             (598, 795), (640, 805), (720, 812),
+             (795, 814), (832, 850), (850, 900), (850, 960), (835, 1030), (800, 1090), (745, 1138), (695, 1128),
+             (688, 1095), (705, 1060), (725, 1005), (745, 950), (760, 915), (700, 905), (640, 890), (600, 868),
+             (595, 838), (560, 828), (520, 808), (470, 795), (400, 790), (368, 760), (370, 710), (348, 660),
+             (298, 622)]
 
 
 @lru_cache(maxsize=None)
@@ -94,6 +102,26 @@ def frozen_key(name: str) -> str:
     key = f'__frozen_{name}'
     if key not in R._IMGS:
         R._IMGS[key] = Image.fromarray(frost_tex(name).clip(0, 255).astype(np.uint8))
+    return key
+
+
+def frozen_cat_v04() -> str:
+    """v04 с замёрзшей кошкой: иней только внутри CAT4_POLY, руки Ксюши (тёплая кожа) не трогаем."""
+    key = '__v04_cat_frozen'
+    if key not in R._IMGS:
+        base = np.array(R.src('v04_hug_close')).astype(np.float32)
+        fr = frost_tex('v04_hug_close')
+        h, w = base.shape[:2]
+        poly = Image.new('L', (w, h), 0)
+        ImageDraw.Draw(poly).polygon(CAT4_POLY, fill=255)
+        r, b = base[..., 0], base[..., 2]
+        skin = Image.fromarray((((r > 236) & (r - b > 100)) * 255).astype(np.uint8))
+        skin = np.array(skin.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1.5))).astype(np.float32)
+        m = np.array(poly.filter(ImageFilter.GaussianBlur(3))).astype(np.float32) / 255 * (1 - skin / 255)
+        m = m[..., None]
+        out = base * (1 - m) + fr * m
+        out[..., 3:] = base[..., 3:]
+        R._IMGS[key] = Image.fromarray(out.clip(0, 255).astype(np.uint8))
     return key
 
 
@@ -204,7 +232,7 @@ def s02_hug(f, t):
     sx = lerp(W / 2, W * 0.5, k2)
     sy = lerp(lerp(H * 0.48, H * 0.42, k1), H * 0.5, k2)
     im = R.src('v04_hug_close')
-    blit(f, 'v04_hug_close', sx, sy, s, anchor=(fx / im.width, fy / im.height), sy=1 + 0.004 * math.sin(t * 1.4))
+    blit(f, frozen_cat_v04(), sx, sy, s, anchor=(fx / im.width, fy / im.height), sy=1 + 0.004 * math.sin(t * 1.4))
 
     def at(u, v):
         return sx + (u - fx) * s, sy + (v - fy) * s
@@ -234,7 +262,7 @@ def s02_hug(f, t):
         f.alpha_composite(layer)
         P.sparkle(f, lx, ly - 10, 40 * math.sin(math.pi * ph), math.sin(math.pi * ph))
         sc, al = pop(tl, T_LAND, 1.1)
-        put_img(f, sfx_word('кап', 72, fill=(220, 236, 255)), W * 0.14, H * 0.3, sc, rot=-8, alpha=al)
+        put_img(f, sfx_word('кап', 72, fill=(220, 236, 255)), lx - 170, ly - 120, sc, rot=-8, alpha=al)
     tint(f, (40, 70, 140), 0.12 * (1 - seg(t, 7, 9)))
     f.alpha_composite(vignette(W, H, 0.55))
     tint(f, (0, 0, 0), 1 - seg(t, 0, 0.3))
