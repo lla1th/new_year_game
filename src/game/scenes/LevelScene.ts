@@ -157,6 +157,16 @@ const THAW_MS = 600;
 const ZOOM_LEVEL = 1.6;
 const CAPTION_DEPTH = 950_000;
 const DEBUG_DEPTH = 1_000_000;
+/** Screen change: a night-blue curtain sweeps across in the direction Ksyusha leaves, then sweeps on to reveal the new screen. */
+const CURTAIN_DEPTH = 2_000_000;
+const CURTAIN_COLOR = 0x0b1230;
+const CURTAIN_EDGE = 260;       // px of the feathered leading edge
+const CURTAIN_STRIPS = 20;
+const CURTAIN_COVER_MS = 520;
+const CURTAIN_REVEAL_MS = 560;
+const EXIT_STRIDE_PX = 220;     // she keeps walking past the exit point while the curtain closes
+const ENTRY_STRIDE_PX = 200;    // and walks in from the edge of the new screen
+const ENTRY_EDGE_ZONE = 420;    // only when the arrival point is this close to the edge she enters from
 
 type Pose = 'idle' | 'use' | 'talk' | 'hihik' | 'loupe';
 const LOUPE_POSE = 'ksyusha_full_loupe';
@@ -280,6 +290,8 @@ export class LevelScene extends Scene
     private debugGfx: GameObjects.Graphics | null = null;
     private offBus: (() => void)[] = [];
     private actionHotspot: HotspotDef | null = null;
+    /** Set while an exit hotspot is being used: which way Ksyusha leaves the screen. */
+    private exitHeading: { side: 'left' | 'right'; facing: Facing } | null = null;
     private movingHotspots = new Map<string, (delta: number) => void>();
     /** Ходячие жители без хотспота (с хотспотом — через animateHotspot). */
     private walkers = new Map<string, (delta: number) => void>();
@@ -447,13 +459,14 @@ export class LevelScene extends Scene
      * Walks Ksyusha to `target` (or to the nearest walkable point).
      * Resolves on arrival; rejects with WalkInterruptedError if a new walk replaces this one.
      */
-    walkTo (target: Vec2, maxSpeed = WALK_SPEED): Promise<void>
+    walkTo (target: Vec2, maxSpeed = WALK_SPEED, direct = false): Promise<void>
     {
         this.resetIdle();
         const previous = this.walk;
         const previousTarget = this.path[0];
         this.cancelWalk();
-        const path = this.nav.findPath(this.pos, target);
+        // `direct`: a straight line past the walkable area (off the screen edge at a transition).
+        const path = direct ? [{ x: target.x, y: target.y }] : this.nav.findPath(this.pos, target);
         this.path = path;
         this.drawDebug();
         if (path.length === 0) {
@@ -674,6 +687,69 @@ export class LevelScene extends Scene
             const pickedUp = def.hideIfItem !== undefined && gameState.hasItem(def.hideIfItem);
             this.sprites.get(def.name)?.setVisible(!pickedUp && isSpriteShown(def, f => gameState.hasFlag(f)));
         }
+    }
+
+    /**
+     * The screen-change curtain. `side` is where Ksyusha goes: the curtain's soft edge follows her that way.
+     * close=true: the screen is covered by the end; false: it starts covering and sweeps on, uncovering.
+     * Lives in camera space above everything; loadLevel() destroys it with the rest of the scene.
+     */
+    private curtain (side: 'left' | 'right', close: boolean): Promise<void>
+    {
+        const g = this.add.graphics().setScrollFactor(0).setDepth(CURTAIN_DEPTH);
+        const w = GAME_WIDTH, h = GAME_HEIGHT, e = CURTAIN_EDGE;
+        const strip = e / CURTAIN_STRIPS;
+        // In "rightward" coordinates; a leftward curtain is the mirror image.
+        const fill = (x0: number, x1: number, alpha: number) => {
+            const a = Math.max(0, Math.min(w, x0)), b = Math.max(0, Math.min(w, x1));
+            if (b <= a || alpha <= 0) return;
+            g.fillStyle(CURTAIN_COLOR, alpha);
+            g.fillRect(side === 'right' ? a : w - b, 0, b - a, h);
+        };
+        const draw = (p: number) => {
+            g.clear();
+            if (close) {
+                const lead = p * (w + e);   // solid behind, feather fading out ahead of her
+                fill(0, lead - e, 1);
+                for (let i = 0; i < CURTAIN_STRIPS; i++) fill(lead - e + i * strip, lead - e + (i + 1) * strip, 1 - (i + 0.5) / CURTAIN_STRIPS);
+            } else {
+                const trail = -e + p * (w + e);   // clear behind, feather fading in, solid ahead
+                fill(trail + e, w, 1);
+                for (let i = 0; i < CURTAIN_STRIPS; i++) fill(trail + i * strip, trail + (i + 1) * strip, (i + 0.5) / CURTAIN_STRIPS);
+            }
+        };
+        draw(0);
+        return new Promise(resolve => {
+            this.tweens.addCounter({
+                from: 0, to: 1,
+                duration: close ? CURTAIN_COVER_MS : CURTAIN_REVEAL_MS,
+                ease: close ? 'Sine.easeIn' : 'Sine.easeOut',
+                onUpdate: tween => draw(tween.getValue() ?? 0),
+                onComplete: () => { if (!close) g.destroy(); resolve(); },
+                onStop: () => resolve(),
+            });
+        });
+    }
+
+    /** At an exit she does not stop: she walks on past the edge while the curtain closes. */
+    private walkOffScreen (heading: { side: 'left' | 'right'; facing: Facing }): void
+    {
+        const dx = heading.side === 'left' ? -1 : 1;
+        const dy = heading.facing.startsWith('u') ? -0.3 : 0;
+        const target = { x: this.pos.x + dx * EXIT_STRIDE_PX, y: this.pos.y + dy * EXIT_STRIDE_PX };
+        this.walkTo(target, WALK_SPEED, true).catch(ignoreInterrupt);
+    }
+
+    /** On the new screen she walks in from the edge she enters by, if the arrival point is near it. */
+    private walkOnScreen (side: 'left' | 'right'): Promise<void>
+    {
+        const spawn = { ...this.pos };
+        const nearEdge = side === 'right' ? spawn.x < ENTRY_EDGE_ZONE : spawn.x > this.map.widthPx - ENTRY_EDGE_ZONE;
+        if (!nearEdge || this.screen?.illustration) return Promise.resolve();
+        this.pos = { x: spawn.x + (side === 'right' ? -ENTRY_STRIDE_PX : ENTRY_STRIDE_PX), y: spawn.y };
+        this.trail = [{ ...this.pos }];
+        this.syncSprite();
+        return this.walkTo(spawn, WALK_SPEED, true).catch(ignoreInterrupt);
     }
 
     /** The second background of a screen (e.g. the lit fair): cross-fades in when its flag appears. */
@@ -1290,6 +1366,9 @@ export class LevelScene extends Scene
         const gen = this.levelGeneration;
         try {
             const s = this.scriptFor(h);
+            // An exit is walked through, not handled: no reaching pose, and the screen change gets the walk-out.
+            const exitWay = a.kind === 'use' ? this.exitDirection(h) : null;
+            this.exitHeading = exitWay ? { side: exitWay, facing: h.facing } : null;
             if (a.kind !== 'inspect') {
                 try {
                     await this.walkTo(h.approach);
@@ -1299,8 +1378,9 @@ export class LevelScene extends Scene
                 }
                 if (gen !== this.levelGeneration) return;
                 this.setFacing(h.facing);
+                if (exitWay) this.setFacing(exitWay === 'left' ? (h.facing.startsWith('u') ? 'ul' : 'dl') : (h.facing.startsWith('u') ? 'ur' : 'dr'));
                 const lookWithLoupe = a.kind === 'use' && h.cursor === 'eye' && gameState.hasFlag('TOWER_LOUPE_GOT') && this.hasWalkFrames && this.textures.exists(LOUPE_POSE);
-                await (lookWithLoupe ? this.showPose('loupe', LOUPE_POSE_MS) : this.showPose('use', USE_POSE_MS));
+                if (!exitWay) await (lookWithLoupe ? this.showPose('loupe', LOUPE_POSE_MS) : this.showPose('use', USE_POSE_MS));
                 if (gen !== this.levelGeneration) return;
             }
             const lvl = this.script?.levelId ?? 'HOME';
@@ -1309,6 +1389,7 @@ export class LevelScene extends Scene
                     : itemSteps(s, a.itemId, () => this.pickWrongKey(), this.reactFor(h));
             await this.runScript(steps);
         } finally {
+            this.exitHeading = null;
             if (gen === this.levelGeneration) { this.busy = false; this.actionHotspot = null; }
         }
     }
@@ -1381,10 +1462,18 @@ export class LevelScene extends Scene
                 // The script that asked for the move goes on after it (e.g. a thaw scene on the new screen);
                 // other scripts of the old screen end at their next step.
                 const life = this.scriptLives.at(-1);
-                await this.fade(true);   // one town: 0.4 s fade between screens and districts
+                const heading = this.exitHeading;
+                this.exitHeading = null;
+                const side = heading?.side ?? 'right';
+                if (heading) this.walkOffScreen(heading);
+                await this.curtain(side, true);
+                await this.fade(true, 1);   // hold the black while the old screen is torn down and the new one loads
                 await this.loadLevel(next, screen, true);
                 if (life) { life.gen = this.levelGeneration; this.scriptPhase = true; }
-                await this.fade(false);
+                const walkIn = heading ? this.walkOnScreen(side) : Promise.resolve();
+                const reveal = this.curtain(side, false);
+                this.cameras.main.resetFX();
+                await Promise.all([reveal, walkIn]);
                 // Play the entrance after the fade, under the same input lock.
                 const onEnter = next.screens[screen ?? next.firstScreen].onEnter;
                 if (life && onEnter) await this.runner.run(onEnter, () => life.gen === this.levelGeneration);
