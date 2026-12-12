@@ -27,7 +27,7 @@ onUnmounted(() => { offShow(); clearTimeout(timer); });
 </script>
 
 <template>
-    <div v-if="noteId" class="note-layer" data-test="note" @click="close">
+    <div v-if="noteId" class="note-layer full-bleed" data-test="note" @click="close">
         <div class="paper" :class="{ landed }">
             <template v-if="landed">
                 <p class="text" data-test="note-text">{{ noteText(noteId, gameState, t) }}</p>

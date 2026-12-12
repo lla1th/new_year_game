@@ -37,12 +37,12 @@
 
 | Метка | Эталоны | Описание для промпта |
 |---|---|---|
-| `{KSYUSHA}` | `docs/refs/ref_ksyusha_sheet.webp`, `docs/refs/ksyusha_side_assembled.png`, `public/assets/img/characters/ksyusha_walk_side_sheet.png` | см. `PILOT_PROMPTS.md` §A.4 |
-| `{SPITZ}` | `docs/refs/ref_spitz_sheet.png`, `docs/refs/spitz_assembled.png`, `public/assets/img/characters/spitz_walk_side_sheet.png`, `public/assets/img/characters/spitz_head_panic.png` | см. `PILOT_PROMPTS.md` §A.4 (красная шапочка с золотым бубенчиком — обязательно) |
+| `{KSYUSHA}` | `docs/refs/ref_ksyusha_sheet.webp`, `docs/refs/ksyusha_side_assembled.png`, `public/assets/img/characters/ksyusha_walk_side_sheet.webp` | см. `PILOT_PROMPTS.md` §A.4 |
+| `{SPITZ}` | `docs/refs/ref_spitz_sheet.png`, `docs/refs/spitz_assembled.png`, `public/assets/img/characters/spitz_walk_side_sheet.webp`, `public/assets/img/characters/spitz_head_panic.png` | см. `PILOT_PROMPTS.md` §A.4 (красная шапочка с золотым бубенчиком — обязательно) |
 | `{CROW}` | `public/assets/img/characters/crow_idle.png`, `public/assets/img/characters/crow_idle_sheet.png` | `the town crow, a scruffy dark grey-black cartoon crow with ruffled head feathers, a big grey beak, round curious eyes, clutching a rolled newspaper under one wing` |
 
-**Город — тот же, что в игре и во вступлении:** `public/assets/img/backgrounds/bg_street_home_t23.png` (улица у дома
-Ксюши с Часовой башней в конце), `public/assets/img/backgrounds/bg_chapel_t23.png` (Часовня внутри),
+**Город — тот же, что в игре и во вступлении:** `public/assets/img/backgrounds/bg_street_home_t23.webp` (улица у дома
+Ксюши с Часовой башней в конце), `public/assets/img/backgrounds/bg_chapel_t23.webp` (Часовня внутри),
 `docs/cutscenes/intro/i01_town_top.png` (город сверху, башня с аркой внизу). Дом Ксюши — каменный домик с
 деревянной арочной дверью, гирляндами и фонарём слева на улице.
 

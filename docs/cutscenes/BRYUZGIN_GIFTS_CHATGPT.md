@@ -51,8 +51,8 @@
 
 **Предметы из игры:** карманные часы Брюзгина в футляре — `public/assets/img/props/train_watch_case.webp`; тёплые
 тапки — `public/assets/img/props/train_slippers.webp`; кресло вагона-ресторана — `public/assets/img/props/express_dining_chair.webp`;
-красный термос Ники — `public/assets/img/characters/nika_frozen.png`. **Место:** коридор `public/assets/img/backgrounds/bg_train_corridor_t23.png`,
-вагон-ресторан `public/assets/img/backgrounds/bg_train_dining_t23.png`.
+красный термос Ники — `public/assets/img/characters/nika_frozen.png`. **Место:** коридор `public/assets/img/backgrounds/bg_train_corridor_t23.webp`,
+вагон-ресторан `public/assets/img/backgrounds/bg_train_dining_t23.webp`.
 
 ---
 

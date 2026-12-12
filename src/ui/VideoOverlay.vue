@@ -72,7 +72,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <div v-if="videoId" class="video-layer" data-test="video">
+    <div v-if="videoId" class="video-layer full-bleed" data-test="video">
         <video
             ref="video" class="film" :src="`${base}assets/video/${videoId}.mp4`" playsinline preload="auto"
             @ended="finish" @error="fail(video?.error)"

@@ -13,6 +13,7 @@ import { loadGame } from './state/SaveService';
 import { startScreen } from './game/levels';
 import { applySpitzName } from './game/data/names';
 import { PUZZLES_WITH_ITEMS } from './game/data/puzzles';
+import { needsLoupe } from './game/script/selectSteps';
 import PhaserGame from './PhaserGame.vue';
 import Credits from './ui/Credits.vue';
 import DebugPanel from './ui/DebugPanel.vue';
@@ -25,6 +26,9 @@ import NameChoice from './ui/NameChoice.vue';
 import NoteCard from './ui/NoteCard.vue';
 import VideoOverlay from './ui/VideoOverlay.vue';
 import NotebookArrive from './ui/NotebookArrive.vue';
+import AchievementToast from './ui/AchievementToast.vue';
+import { album, unlockEarned } from './game/achievements/album';
+import { earnedIds } from './game/achievements/achievements';
 import Notebook from './ui/Notebook.vue';
 import CityMap from './ui/CityMap.vue';
 import TalkMenu from './ui/TalkMenu.vue';
@@ -32,7 +36,7 @@ import PauseMenu from './ui/PauseMenu.vue';
 import LoadingOverlay from './ui/LoadingOverlay.vue';
 import RotateOverlay from './ui/RotateOverlay.vue';
 import { UI_FONT } from './ui/canvasTheme';
-import { isFullscreen } from './ui/fullscreen';
+import { enterMobileFullscreen, isFullscreen } from './ui/fullscreen';
 import { useStageRect } from './ui/stage';
 import { closeGameOverlays, uiState } from './ui/uiState';
 
@@ -60,16 +64,26 @@ const introActive = ref(false);
 const videoActive = ref(false);   // идёт ролик-катсцена: игровой интерфейс спрятан
 const itemDragging = ref(false);
 const sceneCursor = computed(() => uiState.screen === 'game' && !uiState.puzzleOpen ? CURSORS[uiState.cursor] : undefined);
-const stageStyle = computed(() => ({
-    left: `${stage.left}px`, top: `${stage.top}px`, width: `${GAME_WIDTH}px`, height: `${GAME_HEIGHT}px`,
+const minTouch = computed(() => `${Math.ceil(44 / Math.max(stage.scale, 0.01))}px`);
+/** Весь экран (безопасная зона) в единицах игры: HUD и инвентарь прижаты к его краям. */
+const frameStyle = computed(() => ({
+    left: `${stage.frameLeft}px`, top: `${stage.frameTop}px`,
+    width: `${stage.frameWidth}px`, height: `${stage.frameHeight}px`,
     transform: `scale(${stage.scale})`,
     // touch targets at least 44×44 CSS px (UI_UX §6), whatever the scale of the 1920×1080 layer
-    '--min-touch': `${Math.ceil(44 / Math.max(stage.scale, 0.01))}px`,
+    '--min-touch': minTouch.value,
+    '--ox': `${stage.offsetX}px`, '--oy': `${stage.offsetY}px`,
+}));
+/** Сцена 1920×1080 по центру рамки — там же, где canvas Phaser. */
+const stageStyle = computed(() => ({
+    left: `${stage.offsetX}px`, top: `${stage.offsetY}px`, width: `${GAME_WIDTH}px`, height: `${GAME_HEIGHT}px`,
 }));
 
 function inspectItem (id: ItemId) {
     const def = getGameData()?.items[id];
-    if (def) dialogBox.value?.sayLocal('ksyusha', gameState.hasFlag('TOWER_LOUPE_GOT') ? def.inspectKey : 'common.needLoupe');
+    if (!def) return;
+    const canSee = !needsLoupe(gameState.levelId, gameState.screenId) || gameState.hasFlag('TOWER_LOUPE_GOT');
+    dialogBox.value?.sayLocal('ksyusha', canSee ? def.inspectKey : 'common.needLoupe');
 }
 
 function play (level: LevelId, screen?: string | null) {
@@ -88,6 +102,7 @@ function play (level: LevelId, screen?: string | null) {
 }
 
 function newGame () {
+    void enterMobileFullscreen();   // синхронно в жесте игрока (клик по «Начать»)
     const completed = loadGame()?.completed ?? false;   // the level select stays open after the game was completed once
     gameState.reset();
     gameState.completed = completed;
@@ -95,6 +110,7 @@ function newGame () {
 }
 
 function continueGame () {
+    void enterMobileFullscreen();
     const save = loadGame();
     if (!save) { menuKey.value++; return; }
     gameState.loadFrom(save);   // an unfinished puzzle starts over: puzzle state is not saved
@@ -148,6 +164,10 @@ function menuAudio () {
 watch(() => uiState.screen, menuAudio);
 watch(() => gameState.inventory.length, (n, o) => { if (n > o) getAudio()?.playSfx('sfx_pickup'); });
 watch(() => gameState.parts.length, (n, o) => { if (n > o) getAudio()?.playSfx('sfx_part'); });
+// Ачивки выводятся из флагов прогресса: открываем комиксы Альбома, как только флаг поставлен.
+watch(() => earnedIds(gameState).join(), () => { if (uiState.screen === 'game') unlockEarned(gameState); });
+// Тосты — только в игре; ачивка, открытая финалом, ждёт в Альбоме главного меню.
+watch(() => uiState.screen, s => { if (s !== 'game') album.toasts = []; });
 function onUiClick (e: MouseEvent) {
     if ((e.target as HTMLElement | null)?.closest('button')) getAudio()?.playSfx('sfx_click');
 }
@@ -253,38 +273,46 @@ onUnmounted(() => {
             Stopping propagation here keeps clicks on Vue UI (dialog, HUD, inventory, menus) away from the scene.
         -->
         <div
-            v-if="uiState.screen === 'menu' || uiState.screen === 'game'" class="stage" :style="stageStyle"
+            v-if="uiState.screen === 'menu' || uiState.screen === 'game'" class="frame" :class="{ rails: stage.rails }" :style="frameStyle"
             @mousedown.stop @touchstart.stop @click="onUiClick"
         >
-            <template v-if="uiState.screen === 'game' && editorMode">
-                <LoadingOverlay />   <!-- режим редактора ?edit=1: игровых интерфейсов нет -->
-            </template>
-            <template v-else-if="uiState.screen === 'game'">
+            <!-- HUD и инвентарь — по краям всего экрана (на широком телефоне — в полях по бокам от сцены). -->
+            <template v-if="uiState.screen === 'game' && !editorMode">
                 <Hud v-show="!introActive && !videoActive && !uiState.ending" @pause="pause(true)" />
                 <!-- Hidden on overlay screens that take no items. -->
                 <div v-show="!introActive && !videoActive && !uiState.ending && uiState.playAs !== 'spitz' && (!uiState.puzzleOpen || uiState.puzzleTakesItems)" class="layer"><Inventory @inspect="inspectItem" /></div>
-                <NameChoice v-if="uiState.nameOpen" />
-                <TalkMenu v-if="uiState.talkId" :key="uiState.talkId" :talk-id="uiState.talkId" />
-                <DialogBox ref="dialogBox" />
-                <Notebook v-if="uiState.notebookOpen" />
-                <CityMap v-if="uiState.mapOpen" />
-                <NoteCard />
-                <VideoOverlay />
-                <NotebookArrive />
-                <DebugPanel v-if="debug && !introActive && !videoActive" />
-                <EndingCard v-if="uiState.ending === 'card'" @next="endingNext" />
-                <Credits v-if="uiState.ending === 'credits'" @done="creditsDone" />
-                <LoadingOverlay />
-                <PauseMenu v-if="uiState.paused" @resume="pause(false)" @to-menu="toMenu" />
             </template>
-            <MainMenu v-else :key="menuKey" @start="newGame" @continue="continueGame" />
+            <div id="ui-stage" class="stage" :style="stageStyle">
+                <template v-if="uiState.screen === 'game' && editorMode">
+                    <LoadingOverlay />   <!-- режим редактора ?edit=1: игровых интерфейсов нет -->
+                </template>
+                <template v-else-if="uiState.screen === 'game'">
+                    <NameChoice v-if="uiState.nameOpen" />
+                    <TalkMenu v-if="uiState.talkId" :key="uiState.talkId" :talk-id="uiState.talkId" />
+                    <DialogBox ref="dialogBox" />
+                    <Notebook v-if="uiState.notebookOpen" />
+                    <CityMap v-if="uiState.mapOpen" />
+                    <NoteCard />
+                    <VideoOverlay />
+                    <NotebookArrive />
+                    <AchievementToast :hold="introActive || videoActive || !!uiState.ending || uiState.paused" />
+                    <DebugPanel v-if="debug && !introActive && !videoActive" />
+                    <EndingCard v-if="uiState.ending === 'card'" @next="endingNext" />
+                    <Credits v-if="uiState.ending === 'credits'" @done="creditsDone" />
+                    <LoadingOverlay />
+                    <PauseMenu v-if="uiState.paused" @resume="pause(false)" @to-menu="toMenu" />
+                </template>
+                <MainMenu v-else :key="menuKey" @start="newGame" @continue="continueGame" />
+            </div>
         </div>
     </div>
 </template>
 
 <style scoped>
 .root { position: relative; width: 100%; height: 100%; cursor: var(--cursor-default); font-family: var(--ui-font); background: #0a1121; }
-.stage { position: absolute; transform-origin: 0 0; pointer-events: none; overflow: hidden; user-select: none; }
+.frame { position: absolute; transform-origin: 0 0; pointer-events: none; overflow: hidden; user-select: none; }
+/* Окна сцены могут выходить за 1920×1080 в поля (затемнение, фон меню) — обрезает их рамка. */
+.stage { position: absolute; pointer-events: none; }
 .layer { position: absolute; inset: 0; pointer-events: none; }
 .flake { display: inline-block; font-size: 72px; color: var(--ui-gold); animation: spin 3s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }

@@ -72,16 +72,29 @@ test('тексты, диалоги, хотспоты и точки пролог�
   checkLevelData(CHAPEL, expect);
 });
 
-test('без лупы можно брать вещи, но осмотр в квартире закрыт', async () => {
+test('дома осмотр работает без лупы', async () => {
   const h = harness(HOME);
   await h.inspect('table');
   expect(h.state.hasFlag('HOME_NOTEBOOK_GOT')).toBe(false);
+  expect(h.log.at(-1)).toBe('say:ksyusha:home.table.notebook.inspect');
   await h.click('wall_clock');
+  expect(h.log.at(-1)).toBe('say:ksyusha:home.wall_clock.inspect');
   await h.click('fridge');
   expect(h.state.hasItem('ITEM_SAUSAGE')).toBe(true);
   await h.click('fridge');
-  expect(h.log.filter(line => line === 'say:ksyusha:common.needLoupe')).toHaveLength(3);
-  h.state.setFlag('TOWER_LOUPE_GOT');
-  await h.click('wall_clock');
-  expect(h.log.at(-1)).toBe('say:ksyusha:home.wall_clock.inspect');
+  expect(h.log.at(-1)).toBe('say:ksyusha:home.fridge.inspect');
+  expect(h.log).not.toContain('say:ksyusha:common.needLoupe');
+});
+
+test('лупа нужна в башне, но не на улице у дома и не в зале Часовни', async () => {
+  const street = harness(HOME);
+  street.setScreen('street');
+  await street.inspect('to_square');
+  expect(street.log).not.toContain('say:ksyusha:common.needLoupe');
+  const chapel = harness(CHAPEL);
+  await chapel.inspect('bench');
+  expect(chapel.log).not.toContain('say:ksyusha:common.needLoupe');
+  chapel.setScreen('tower');
+  await chapel.inspect('gap');
+  expect(chapel.log.at(-1)).toBe('say:ksyusha:common.needLoupe');
 });

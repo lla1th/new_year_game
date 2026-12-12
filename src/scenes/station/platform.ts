@@ -92,11 +92,13 @@ export default defineScreen({
       scale: 0.8,
       flip: true,
       sprite: { texture: 'crow_body', anim: 'crow', ambient: 'ambient.crow_station' },
+      // Прилетает с площади, когда открыт турникет: до этого к киоску не подойти, и одна Ворона не сидит в двух местах.
+      states: [{ when: { not: 'STATION_TURNSTILE_OPEN' }, visible: false }],
       click: { size: [130, 170], offset: [-2, -1] },
       approach: { at: [3, 349], face: 'ur' },
       cursor: 'talk',
       enabledIf: 'STATION_TURNSTILE_OPEN',
-      onUse: g => g.say('crow', 'square.crow.talk'),
+      onUse: g => g.say('crow', 'station.crow.talk'),
     }),
     to_square: sceneObject({
       at: [190, 840],

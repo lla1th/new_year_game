@@ -60,7 +60,7 @@ const spec: MapSpec = {
     { id: 'nika', shape: rect(195, 560, 170, 260), approach: { x: 360, y: 880 }, facing: 'ul', cursor: 'talk' },
     { id: 'gallery', shape: rect(830, 420, 330, 340), approach: { x: 1100, y: 900 }, facing: 'ur', cursor: 'eye' },
     { id: 'vendor', shape: rect(1020, 490, 138, 184), approach: { x: 1250, y: 896 }, facing: 'ul', cursor: 'talk' },
-    { id: 'blesk', shape: rect(1500, 650, 170, 180), approach: { x: 1430, y: 900 }, facing: 'ur', cursor: 'talk', hiddenIf: 'FAIR_BLESK_HUNG' },
+    { id: 'blesk', shape: rect(1472, 729, 170, 180), approach: { x: 1402, y: 979 }, facing: 'ur', cursor: 'talk', hiddenIf: 'FAIR_BLESK_HUNG' },
     { id: 'blesk_hung', shape: rect(1502, 569, 152, 184), approach: { x: 1430, y: 900 }, facing: 'ur', cursor: 'talk', enabledIf: 'FAIR_BLESK_HUNG' },
     { id: 'carousel', shape: rect(1750, 200, 600, 560), approach: { x: 2050, y: 880 }, facing: 'ur', cursor: 'eye' },
     { id: 'to_square', shape: rect(0, 680, 195, 380), approach: { x: 180, y: 855 }, facing: 'ul', cursor: 'exit' },
@@ -79,7 +79,7 @@ const spec: MapSpec = {
     { name: 'vendor', anim: 'fair_barker_polish', ambient: 'ambient.fair_barker_polish', texture: 'fair_barker_body',
       pos: { x: 1092, y: 761 }, depthY: 759, scale: 0.66 },
     // Блеск в ящике
-    { name: 'blesk', speaker: 'ball', anim: 'blesk_sulk', ambient: 'ambient.blesk_sulk', texture: 'blesk_body', pos: { x: 1588, y: 826 }, hideIf: 'FAIR_BLESK_HUNG' },
+    { name: 'blesk', speaker: 'ball', anim: 'blesk_sulk', ambient: 'ambient.blesk_sulk', texture: 'blesk_body', pos: { x: 1560, y: 905 }, hideIf: 'FAIR_BLESK_HUNG' },
     // В обоих атласах дальняя сторона кольца скрыта там, где её перекрывает крюк на фоне.
     { name: 'blesk_hung', speaker: 'ball', anim: 'blesk_hung', ambient: 'ambient.blesk_hung', texture: 'blesk_body', pos: { x: 1584, y: 834 }, depthY: 852, scale: 0.8, showIf: 'FAIR_BLESK_HUNG' },
     // Гость с какао

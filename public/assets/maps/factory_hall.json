@@ -338,8 +338,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 914,
-          "y": 530,
+          "x": 2362,
+          "y": 522,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -363,12 +363,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 823,
+              "value": 2615,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 928,
+              "value": 920,
               "type": "int"
             },
             {
@@ -378,7 +378,7 @@
             },
             {
               "name": "facing",
-              "value": "ur",
+              "value": "ul",
               "type": "string"
             },
             {
@@ -995,20 +995,25 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 997,
-          "y": 853,
+          "x": 2445,
+          "y": 845,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 853,
+              "value": 845,
               "type": "int"
             },
             {
               "name": "texture",
               "value": "konditer_body",
               "type": "string"
+            },
+            {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
             },
             {
               "name": "showIf",

@@ -13,7 +13,7 @@ const names = computed(() => CAST.map(id => data.characters.names[id]));
 </script>
 
 <template>
-    <div class="credits" data-test="credits" @click="emit('done')">
+    <div class="credits full-bleed" data-test="credits" @click="emit('done')">
         <div class="roll" @animationend="emit('done')">
             <h1>{{ data.texts.t('credits.title') }}</h1>
             <h2>{{ data.texts.t('credits.cast') }}</h2>

@@ -52,9 +52,47 @@ test.each([
   expect(h.count(item)).toBe(0);
 });
 
-test('первый разговор с Пряней объясняет поиск подарка и сохраняет прогресс', async () => {
+test('при первом входе Кондитер объясняет три беды цеха — один раз', async () => {
   const h = inHall();
+  await h.enter();
+  expect(h.log).toContain('dialog:factory_arrival');
+  expect(h.state.hasFlag('FACTORY_INTRO')).toBe(true);
+  await h.enter();
+  expect(h.log.filter(l => l === 'dialog:factory_arrival')).toHaveLength(1);
+});
+
+test('Пряню находят в прятках на конвейере; он знакомится, но о подарке пока молчит', async () => {
+  const puzzles = { 'P-HIDE': false };
+  const h = harness(FACTORY, { puzzles });
+  await h.enter();
+  await h.click('conveyor');
+  expect(h.log).toContain('puzzle:P-HIDE');
+  expect(h.state.hasFlag('FACTORY_PRYANYA_FOUND')).toBe(false);
+  puzzles['P-HIDE'] = true;
+  await h.click('conveyor');
+  expect(h.state.hasFlag('FACTORY_PRYANYA_FOUND')).toBe(true);
+  expect(h.log).toContain('dialog:factory_pryanya_meet');
+  expect(h.log).not.toContain('dialog:factory_pryanya_strike');
   await h.click('pryanya');
+  expect(h.log).toContain('say:pryanya:factory.pryanya.wait');
+  expect(h.state.hasFlag('FACTORY_PRYANYA_HEARD')).toBe(false);
+  await h.click('conveyor');
+  expect(h.log.filter(l => l === 'puzzle:P-HIDE')).toHaveLength(2);
+});
+
+test('старое сохранение с разговором Пряни не прячет его снова и не повторяет вступление', async () => {
+  const h = harness(FACTORY);
+  h.state.setFlag('FACTORY_PRYANYA_HEARD');
+  await h.enter();
+  expect(h.state.hasFlag('FACTORY_PRYANYA_FOUND')).toBe(true);
+  expect(h.log).not.toContain('dialog:factory_arrival');
+});
+
+test('после заказов Пряня рассказывает про обиду и сохраняет прогресс', async () => {
+  const h = inHall();
+  h.state.setFlag('FACTORY_PRYANYA_FOUND'); h.state.setFlag('FACTORY_ORDERS_DONE');
+  await h.click('pryanya');
+  expect(h.log).toContain('dialog:factory_pryanya_strike');
   expect(h.state.hasFlag('FACTORY_PRYANYA_HEARD')).toBe(true);
   expect(h.log.slice(-2)).toEqual(['say:ksyusha:factory.pryanya.gift_search', 'checkpoint']);
   await h.click('pryanya');
@@ -72,7 +110,10 @@ test('акт 3 целиком: Пряня, Кондитер, вентиль, с�
   await h.click('to_storage');                                   // склад заперт
   expect(h.log.some(l => l === 'goto:FACTORY:storage')).toBe(false);
 
+  await h.click('conveyor');                                     // прятки: Пряня найден, но молчит о подарке
+  expect(h.state.hasFlag('FACTORY_PRYANYA_FOUND')).toBe(true);
   await h.click('pryanya');
+  expect(h.state.hasFlag('FACTORY_PRYANYA_HEARD')).toBe(false);
   await h.use('konditer', 'ITEM_SLEIGH_KEY');
   await h.click('konditer');
   expect(h.log).not.toContain('puzzle:P-BAKE');
@@ -93,8 +134,12 @@ test('акт 3 целиком: Пряня, Кондитер, вентиль, с�
   expect(h.state.hasItem('ITEM_TRAIN_TICKET')).toBe(false);
   await h.click('to_hall');
   await h.click('konditer');
-  expect(h.log).toContain('dialog:factory_konditer_notice');
   expect(h.state.hasFlag('FACTORY_ORDERS_DONE')).toBe(true);
+  expect(h.log).toContain('say:konditer:factory.orders.find_pryanya');
+  await h.click('pryanya');                                      // после заказов Пряня открывается
+  expect(h.state.hasFlag('FACTORY_PRYANYA_HEARD')).toBe(true);
+  await h.click('konditer');
+  expect(h.log).toContain('dialog:factory_konditer_notice');
   for (const gift of ['ITEM_GIFT_BELL', 'ITEM_GIFT_STAR'] as const) {
     expect(h.state.hasItem(gift)).toBe(false);
     h.state.addItem(gift);
@@ -132,7 +177,7 @@ test('отмена заказов и пропущенный разговор с 
   const puzzles = { 'P-BAKE': false };
   const h = harness(FACTORY, { puzzles });
   h.state.addItem('ITEM_SLEIGH_KEY');
-  h.state.setFlag('FACTORY_SACKS_DONE');
+  h.state.setFlag('FACTORY_SACKS_DONE'); h.state.setFlag('FACTORY_PRYANYA_FOUND');
   await h.click('konditer');
   expect(h.state.hasFlag('FACTORY_ORDERS_DONE')).toBe(false);
   expect(h.state.hasItem('ITEM_GIFT_STAR')).toBe(false);
@@ -230,6 +275,9 @@ test('Мармеладыч успокаивается от какао, кака�
   expect(h.state.hasItem('ITEM_COCOA')).toBe(true);
   expect(h.log).toContain('dialog:factory_marmeladych_cocoa');
   expect(h.state.hasFlag('FACTORY_MARM_COCOA')).toBe(true);
+  await h.click('marmeladych_chew');
+  expect(h.log).toContain('say:marmeladych:factory.marmeladych_chew.pryanya');   // пока Пряня прячется — подсказка
+  h.state.setFlag('FACTORY_PRYANYA_FOUND');
   await h.click('marmeladych_chew');
   expect(h.log).toContain('say:marmeladych:factory.marmeladych_chew.after');
 });
