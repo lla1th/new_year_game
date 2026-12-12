@@ -25,7 +25,7 @@
 
 ## 1. Важно для понимания игроком
 
-### 1.1 Экран «Под ёлкой» нарисован другой площадью — `bg_square_tree_t23` [PROPOSED]
+### 1.1 Экран «Под ёлкой» нарисован другой площадью — `bg_square_tree_t23` [готово 12.12.2026]
 
 **Файл:** `public/assets/img/backgrounds/bg_square_tree_t23.webp`, 1920×1080.
 **Эталоны:** `public/assets/img/backgrounds/bg_square_t23.webp` (панорама площади, ёлка в районе x≈1750–2300),
@@ -49,7 +49,7 @@ No people, no letters.`
 
 **Следи:** горизонт и линия пола совпадают с текущей картинкой; ни одного персонажа; ёлка — та же.
 
-### 1.2 «Часовня» и часовая башня на площади — `bg_square_t23`, `bg_square_midnight_t23` [PROPOSED]
+### 1.2 «Часовня» и часовая башня на площади — `bg_square_t23`, `bg_square_midnight_t23` [часы перенесены 12.12.2026; башенка над воротами — CHATGPT_QUEUE.md п. 25]
 
 **Файлы:** `public/assets/img/backgrounds/bg_square_t23.webp` и `bg_square_midnight_t23.webp`, 4320×1080, правки **одинаковые на обоих**.
 
