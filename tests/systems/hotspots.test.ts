@@ -46,4 +46,11 @@ describe('hitTestHotspots', () => {
     const stain: HotspotDef = { ...pillow, id: 'stain', cursor: 'eye' };
     expect(hitTestHotspots([body, stain], { x: 800, y: 600 }, () => false)?.id).toBe('stain');
   });
+  test('при перекрытии жителей клик получает тот, кто стоит спереди', () => {
+    const front: HotspotDef = { ...sofa, id: 'samovarova', cursor: 'talk' };
+    const back: HotspotDef = { ...pillow, id: 'plombir', cursor: 'talk' };
+    const point = { x: 800, y: 600 };
+    expect(hitTestHotspots([front, back], point, () => false, candidate => candidate === front)).toBe(front);
+    expect(hitTestHotspots([back, front], point, () => false, candidate => candidate === front)).toBe(front);
+  });
 });

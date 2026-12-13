@@ -281,7 +281,7 @@
           "rotation": 0,
           "visible": true,
           "x": 1400,
-          "y": 450,
+          "y": 411,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -331,8 +331,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1520,
-          "y": 450,
+          "x": 1508,
+          "y": 411,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -774,13 +774,13 @@
           "visible": true,
           "point": true,
           "x": 1460,
-          "y": 600,
+          "y": 561,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 600,
+              "value": 561,
               "type": "int"
             },
             {
@@ -808,13 +808,13 @@
           "visible": true,
           "point": true,
           "x": 1576,
-          "y": 600,
+          "y": 561,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 600,
+              "value": 561,
               "type": "int"
             },
             {

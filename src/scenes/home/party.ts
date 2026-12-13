@@ -1,6 +1,6 @@
 import { defineScreen, rect } from '../../game/scene/define';
 
-/** Финальный кадр праздника дома после вызова Курьера. Персонажи уже расставлены на иллюстрации. */
+/** Финальный кадр праздника дома. Персонажи уже расставлены на иллюстрации. */
 export default defineScreen({
   id: 'party', district: 'HOME',
   background: 'bg_apartment_party', footsteps: 'floor', music: 'mus_finale',

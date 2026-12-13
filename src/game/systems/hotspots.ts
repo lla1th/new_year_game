@@ -30,13 +30,17 @@ function area(h: HotspotDef): number {
  * (`cursor: 'talk'`) beats a bigger prop or exit drawn over it — a walking baker in front of the ovens must still
  * take the key. A small clue lying on a character (a stain on Bryuzgin) stays on top. Honours enabledIf / hiddenIf.
  */
-export function hitTestHotspots(list: HotspotDef[], p: Vec2, hasFlag: (f: FlagId) => boolean): HotspotDef | null {
+export function hitTestHotspots(
+    list: HotspotDef[], p: Vec2, hasFlag: (f: FlagId) => boolean,
+    isInFront?: (candidate: HotspotDef, current: HotspotDef) => boolean,
+): HotspotDef | null {
     let best: HotspotDef | null = null;
     for (let i = list.length - 1; i >= 0; i--) {
         const h = list[i];
         if (!isHotspotActive(h, hasFlag) || !pointInPolygon(p, h.shape)) continue;
         if (!best) best = h;
         else if (h.cursor === 'talk' && best.cursor !== 'talk' && area(best) > area(h)) best = h;
+        else if (h.cursor === 'talk' && best.cursor === 'talk' && isInFront?.(h, best)) best = h;
     }
     return best;
 }

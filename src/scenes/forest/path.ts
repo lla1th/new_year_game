@@ -37,6 +37,7 @@ async function thirdCall(g: ScreenGame): Promise<void> {
 
 /** Дорога: нужен зов (`FOREST_HEARD`); верная ветка двигает развилку, неверная — «мы тут уже были». */
 const road = (right: (g: ScreenGame) => Promise<void>) => async (g: ScreenGame) => {
+  if (g.has('CAVE_DONE')) return g.say('ksyusha', 'forest.call.rescued');
   if (g.has('CAVE_FOUND')) return g.say('ksyusha', 'forest.call.after');
   if (!g.has('FOREST_HEARD')) return g.say('ksyusha', 'forest.echo.first');
   await right(g);
@@ -67,7 +68,8 @@ export default defineScreen({
       at: [900, 960], click: { size: [400, 200] }, approach: { at: [-1, 0], face: 'ur' }, cursor: 'talk',
       highlight: downArrow(200),
       async onUse(g) {
-        if (g.has('CAVE_FOUND')) await g.say('ksyusha', 'forest.call.after');
+        if (g.has('CAVE_DONE')) await g.say('ksyusha', 'forest.call.rescued');
+        else if (g.has('CAVE_FOUND')) await g.say('ksyusha', 'forest.call.after');
         else if (g.has('FOREST_FORK_2')) await echo(g, 3, 'ahead');
         else if (g.has('FOREST_FORK_1')) await echo(g, 2, 'left');
         else await echo(g, 1, 'right');

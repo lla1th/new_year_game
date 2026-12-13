@@ -23,9 +23,8 @@ registerCutscene('vasilisa_thaw', async (scene, skipped) => {
     }
 });
 
-/** Финал: карточка с поздравлением автора, затем титры и возврат в меню. */
+/** Финал: поздравление автора открывает переход к титрам. */
 registerAnim('finale_ending', async () => {
-    const off = bus.on('ending:post', () => { off(); bus.emit('ending:done'); });
     bus.emit('ending:card');
 });
 

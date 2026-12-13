@@ -6,22 +6,25 @@ import { loadData } from './game/data/loadData';
 import { getGameData, setGameData } from './game/data/gameData';
 import { GAME_HEIGHT, GAME_WIDTH, type CursorKind, type ItemId, type LevelId } from './game/data/types';
 import { isTransitioning, setPaused, startLevel, stopLevel } from './game/controller';
+import { createArcade } from './game/arcade';
 import { isDebug } from './game/debug';
 import { isEditorMode } from './editor/flag';
 import { gameState } from './state/gameState';
 import { loadGame } from './state/SaveService';
 import { startScreen } from './game/levels';
 import { applySpitzName } from './game/data/names';
-import { PUZZLES_WITH_ITEMS } from './game/data/puzzles';
+import { PUZZLES_WITH_ITEMS, type ArcadePuzzle } from './game/data/puzzles';
 import { needsLoupe } from './game/script/selectSteps';
 import PhaserGame from './PhaserGame.vue';
 import Credits from './ui/Credits.vue';
+import PostCredits from './ui/PostCredits.vue';
 import DebugPanel from './ui/DebugPanel.vue';
 import EndingCard from './ui/EndingCard.vue';
 import DialogBox from './ui/DialogBox.vue';
 import Hud from './ui/Hud.vue';
 import Inventory from './ui/Inventory.vue';
 import MainMenu from './ui/MainMenu.vue';
+import ArcadeMenu from './ui/ArcadeMenu.vue';
 import NameChoice from './ui/NameChoice.vue';
 import NoteCard from './ui/NoteCard.vue';
 import VideoOverlay from './ui/VideoOverlay.vue';
@@ -62,6 +65,8 @@ const stage = useStageRect();
 const debug = isDebug();
 const dialogBox = ref<InstanceType<typeof DialogBox> | null>(null);
 const menuKey = ref(0);
+const openArcadePuzzle = createArcade();
+const closeArcadePuzzle = ref<(() => void) | null>(null);
 const introActive = ref(false);
 const videoActive = ref(false);   // идёт ролик-катсцена: игровой интерфейс спрятан
 const itemDragging = ref(false);
@@ -109,7 +114,8 @@ function play (level: LevelId, screen?: string | null) {
 
 function newGame () {
     void enterMobileFullscreen();   // синхронно в жесте игрока (клик по «Начать»)
-    const completed = loadGame()?.completed ?? false;   // the level select stays open after the game was completed once
+    const save = loadGame();
+    const completed = gameState.completed || !!(save?.completed || save?.flags.GAME_COMPLETED);
     gameState.reset();
     gameState.completed = completed;
     play('HOME');
@@ -123,6 +129,16 @@ function continueGame () {
     play(save.levelId, startScreen(save.levelId, save.screenId));
 }
 
+function showArcade () {
+    void enterMobileFullscreen();
+    uiState.screen = 'arcade';
+}
+
+function playArcadePuzzle (puzzle: ArcadePuzzle) {
+    if (closeArcadePuzzle.value) return;
+    closeArcadePuzzle.value = openArcadePuzzle(puzzle, () => { closeArcadePuzzle.value = null; });
+}
+
 function endingNext () {
     uiState.ending = 'credits';
     bus.emit('ending:credits');
@@ -130,14 +146,13 @@ function endingNext () {
 
 function creditsDone () {
     if (uiState.ending !== 'credits') return;
-    uiState.ending = null;
-    bus.emit('ending:post');
+    uiState.ending = 'post';
 }
 
 /** Portrait phone: the game is paused under the rotate screen and resumes as it was (unless paused by the player). */
 let pausedByRotation = false;
 function onRotate (portrait: boolean) {
-    if (uiState.screen !== 'game') return;
+    if (uiState.screen !== 'game' && uiState.screen !== 'arcade') return;
     if (portrait && !uiState.paused) {
         pausedByRotation = true;
         setPaused(true);
@@ -165,7 +180,11 @@ function menuAudio () {
     const a = getAudio();
     if (!a) return;
     a.applySettings(uiState.settings);
-    if (uiState.screen === 'menu') { a.playMusic('mus_menu'); a.playAmbient(null); a.setPaused(false); }
+    if (uiState.screen === 'menu' || uiState.screen === 'arcade') {
+        a.playMusic('mus_menu');
+        a.playAmbient(null);
+        a.setPaused(false);
+    }
 }
 watch(() => uiState.screen, menuAudio);
 watch(() => gameState.inventory.length, (n, o) => { if (n > o) getAudio()?.playSfx('sfx_pickup'); });
@@ -191,6 +210,8 @@ function onPhaserReady () {
 
 function toMenu () {
     stopLevel();
+    closeArcadePuzzle.value = null;
+    pausedByRotation = false;
     getAudio()?.setPaused(false);
     closeGameOverlays();
     uiState.ending = null;
@@ -205,7 +226,13 @@ function toMenu () {
 }
 
 function onKey (e: KeyboardEvent) {
-    if (e.defaultPrevented || e.code !== 'Escape' || uiState.screen !== 'game') return;
+    if (e.defaultPrevented || e.code !== 'Escape') return;
+    if (uiState.screen === 'arcade') {
+        if (closeArcadePuzzle.value) closeArcadePuzzle.value();
+        else toMenu();
+        return;
+    }
+    if (uiState.screen !== 'game') return;
     if (!uiState.paused && (uiState.notebookOpen || uiState.mapOpen)) {
         uiState.notebookOpen = false;
         uiState.mapOpen = false;
@@ -240,7 +267,6 @@ onMounted(async () => {
         bus.on('talk:open', ({ talkId }) => { uiState.talkId = talkId; }),
         bus.on('talk:close', () => { uiState.talkId = null; }),
         bus.on('ending:card', () => { uiState.ending = 'card'; }),
-        bus.on('ending:done', () => toMenu()),
         bus.on('checkpoint', () => {
             uiState.checkpointVisible = true;
             if (checkpointTimer) clearTimeout(checkpointTimer);
@@ -283,7 +309,7 @@ onUnmounted(() => {
     </div>
     <div v-else class="root" :class="{ 'cursor-grabbing': itemDragging && uiState.screen === 'game' }">
         <RotateOverlay @change="onRotate" />
-        <PhaserGame v-if="uiState.screen === 'menu' || uiState.screen === 'game'" :style="{ cursor: sceneCursor }" @ready="onPhaserReady" />
+        <PhaserGame v-if="uiState.screen !== 'loading' && uiState.screen !== 'error'" :style="{ cursor: sceneCursor }" @ready="onPhaserReady" />
         <div v-if="uiState.screen === 'loading'" class="msg" role="status" data-test="app-loading"><span class="flake" aria-hidden="true">❄</span>Загрузка…</div>
         <div v-if="uiState.screen === 'error'" class="msg" role="alert">Не удалось загрузить игру. Обновите страницу.</div>
         <!--
@@ -291,7 +317,7 @@ onUnmounted(() => {
             Stopping propagation here keeps clicks on Vue UI (dialog, HUD, inventory, menus) away from the scene.
         -->
         <div
-            v-if="uiState.screen === 'menu' || uiState.screen === 'game'" class="frame" :class="{ rails: stage.rails }" :style="frameStyle"
+            v-if="uiState.screen !== 'loading' && uiState.screen !== 'error'" class="frame" :class="{ rails: stage.rails }" :style="frameStyle"
             @mousedown.stop @touchstart.stop @click="onUiClick"
         >
             <!-- HUD и инвентарь — по краям всего экрана (на широком телефоне — в полях по бокам от сцены). -->
@@ -317,10 +343,12 @@ onUnmounted(() => {
                     <DebugPanel v-if="debug && !introActive && !videoActive" />
                     <EndingCard v-if="uiState.ending === 'card'" @next="endingNext" />
                     <Credits v-if="uiState.ending === 'credits'" @done="creditsDone" />
+                    <PostCredits v-if="uiState.ending === 'post'" @done="toMenu" />
                     <LoadingOverlay />
                     <PauseMenu v-if="uiState.paused" @resume="pause(false)" @to-menu="toMenu" />
                 </template>
-                <MainMenu v-else :key="menuKey" @start="newGame" @continue="continueGame" />
+                <MainMenu v-else-if="uiState.screen === 'menu'" :key="menuKey" @start="newGame" @continue="continueGame" @arcade="showArcade" />
+                <ArcadeMenu v-else-if="!closeArcadePuzzle" @play="playArcadePuzzle" @back="toMenu" />
             </div>
         </div>
     </div>

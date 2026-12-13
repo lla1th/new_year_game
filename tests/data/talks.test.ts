@@ -22,6 +22,33 @@ describe('talks', () => {
   test('the spitz is always available to talk to', () => {
     expect(Object.keys(talks)).toContain('spitz');
   });
+  test('шпиц не обсуждает убийство после вердикта и не ждёт полуночи после боя Часов', () => {
+    const state = new GameStateModel();
+    state.levelId = 'STATION';
+    state.setFlag('EXPRESS_ENTERED');
+    state.setFlag('FACTORY_DONE');
+    const topics = () => availableTopics(talks.spitz, 'spitz', state).map(t => t.id);
+    expect(topics()).toContain('murder');
+    expect(topics()).toContain('tradition');
+    state.setFlag('EXPRESS_VERDICT');
+    expect(topics()).not.toContain('murder');
+    state.setFlag('MIDNIGHT');
+    expect(topics()).not.toContain('tradition');
+    expect(topics()).toContain('midnight');
+  });
+  test('разговоры о поездке Пряни появляются после поездки, даже если цех закончен раньше', () => {
+    const state = new GameStateModel();
+    state.levelId = 'FACTORY';
+    state.setFlag('FACTORY_RECONCILED');
+    state.setFlag('FACTORY_DONE');
+    const spitzTopics = () => availableTopics(talks.spitz, 'spitz', state).map(t => t.id);
+    const penguinTopics = () => availableTopics(talks.penguin, 'penguin', state).map(t => t.id);
+    expect(spitzTopics()).not.toContain('sleigh');
+    expect(penguinTopics()).not.toContain('factory');
+    state.setFlag('FACTORY_PRYANYA_RODE');
+    expect(spitzTopics()).toContain('sleigh');
+    expect(penguinTopics()).toContain('factory');
+  });
   test('every talk dialog line has a text and a speaker; flags are known', () => {
     for (const def of Object.values(talks)) for (const t of def.topics) {
       for (const f of [t.when, t.unless].flat()) if (f) expect(FLAG_IDS).toContain(f);

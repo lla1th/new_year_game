@@ -244,16 +244,18 @@ test.each([
   const encounter = shadowSighting(level, screen)!;
   expect(encounter.spots.length).toBeGreaterThan(0);
   const stops = def.depthScale!.stops.map(([y, scale]) => ({ y, scale })).sort((a, b) => a.y - b.y);
-  for (const { feet, fromX, cover } of encounter.spots) {
+  for (const { feet, cover, foreground } of encounter.spots) {
     const scale = depthScaleAt({ stops }, feet);
     // Не мелкий: выше Ксюши (кадр 384) на той же глубине.
     expect(SHADOW_HEIGHT * scale).toBeGreaterThan(384 * scale);
-    const halfWidth = SHADOW_HEIGHT * scale * (288 / 432) / 2;
-    const fromLeft = fromX < feet.x;
-    // В начале целиком за укрытием, в позе «выглянул» — больше половины фигуры на виду.
-    expect(fromLeft ? fromX + halfWidth <= cover : fromX - halfWidth >= cover).toBe(true);
-    const shown = fromLeft ? feet.x + halfWidth - cover : cover - (feet.x - halfWidth);
-    expect(shown / (halfWidth * 2)).toBeGreaterThan(0.5);
+    // Укрытие рядом с точкой опоры; фигурка показывается с другой стороны от него.
+    const gap = Math.abs(feet.x - cover);
+    expect(gap).toBeGreaterThan(0);
+    expect(gap).toBeLessThan(80 * scale);
+    if (foreground) {
+      expect(pointInPolygon(feet, foreground.opening)).toBe(false);
+      expect(pointInPolygon({ x: feet.x + 80 * scale, y: feet.y - 245 * scale }, foreground.opening)).toBe(true);
+    }
   }
   const peek = assets.entries.find(asset => asset.key === 'm_shadow_peek');
   expect(peek?.levels).toContain(level);

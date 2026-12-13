@@ -2,12 +2,13 @@
 import { computed, ref } from 'vue';
 import { getGameData } from '../game/data/gameData';
 import { loadGame } from '../state/SaveService';
+import { gameState } from '../state/gameState';
 import SettingsPanel from './SettingsPanel.vue';
 import AchievementsPage from './AchievementsPage.vue';
 import { album } from '../game/achievements/album';
 import { ACHIEVEMENTS } from '../game/achievements/achievements';
 
-const emit = defineEmits<{ start: []; continue: [] }>();
+const emit = defineEmits<{ start: []; continue: []; arcade: [] }>();
 const t = (k: string) => getGameData()!.texts.t(k);
 const [titlePrefix, title] = t('ui.title').split(': ');
 
@@ -16,7 +17,12 @@ const view = ref<'main' | 'confirm' | 'settings' | 'achievements'>('main');
 const flakes = Array.from({ length: 60 }, (_, i) => ({
     left: `${(i * 37) % 100}%`, delay: `${-(i * 0.73) % 10}s`, duration: `${7 + (i % 5) * 1.5}s`, size: `${6 + (i % 4) * 3}px`,
 }));
-const canContinue = computed(() => save.value !== null);
+const canPlayArcade = computed(() => gameState.completed || save.value?.completed || save.value?.flags.GAME_COMPLETED);
+const canContinue = computed(() => {
+    const current = save.value;
+    return current && !current.flags.GAME_COMPLETED
+        && !(current.completed && current.levelId === 'HOME' && current.screenId === 'party');
+});
 
 function onStart () {
     if (save.value) view.value = 'confirm';
@@ -31,7 +37,8 @@ function onStart () {
             <h1 :aria-label="t('ui.title')"><span>{{ titlePrefix }}:</span>{{ title }}</h1>
             <div class="buttons">
                 <button v-if="canContinue" class="brass-button primary" data-test="menu-continue" @click="emit('continue')">{{ t('ui.menu.continue') }}</button>
-                <button class="brass-button" :class="{ primary: !canContinue }" data-test="menu-start" @click="onStart">{{ t(canContinue ? 'ui.menu.restart' : 'ui.menu.start') }}</button>
+                <button v-if="canPlayArcade" class="brass-button" :class="{ primary: !canContinue }" data-test="menu-arcade" @click="emit('arcade')">{{ t('ui.arcade.title') }}</button>
+                <button class="brass-button" :class="{ primary: !canContinue && !canPlayArcade }" data-test="menu-start" @click="onStart">{{ t(save ? 'ui.menu.restart' : 'ui.menu.start') }}</button>
                 <button class="brass-button secondary" :class="{ fresh: album.fresh.length }" data-test="menu-achievements" @click="view = 'achievements'">{{ t('ui.menu.achievements') }} <small class="count">{{ album.unlocked.length }}/{{ ACHIEVEMENTS.length }}</small></button>
                 <button class="brass-button secondary" data-test="menu-settings" @click="view = 'settings'">{{ t('ui.menu.settings') }}</button>
             </div>

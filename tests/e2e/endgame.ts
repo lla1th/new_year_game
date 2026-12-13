@@ -31,7 +31,7 @@ async function clickDeductionControl(game: Game, name: string) {
 
 /**
  * Финальная часть как игрок: клетка за шпица → озарение → (ворота — через debug, они покрыты юнит-тестами) → лес → пещера →
- * башня → праздник на площади → окно Курьера. Экспресс пропущен debug-флагами: он покрыт отдельным прогоном.
+ * башня → праздник на площади → титры и обратный билет. Расследование в экспрессе покрыто отдельным прогоном.
  */
 export async function playEndgame(game: Game) {
     const { p } = game;
@@ -85,17 +85,20 @@ export async function playEndgame(game: Game) {
     await game.waitLevel('CHAPEL', 'tower');
     expect((await game.state())?.flags).not.toContain('MIDNIGHT');
     await game.act(() => game.click(...hotspotCenter('tower_mechanism', 'mechanism')));
-    await game.waitLevel('SQUARE');
-    expect((await game.state())?.flags).toEqual(expect.arrayContaining(['CAVE_DONE', 'MIDNIGHT', 'MIDNIGHT_SQUARE']));
+    await game.waitLevel('HOME', 'party');
+    expect((await game.state())?.flags).toEqual(expect.arrayContaining(['CAVE_DONE', 'MIDNIGHT', 'MIDNIGHT_SQUARE', 'GAME_COMPLETED']));
 
-    // Окно Курьера: адрес, время и штемпель.
-    for (let i = 0; i < 40 && (await game.settle(15_000)) !== 'overlay'; i++) { /* записка М5, диалоги */ }
-    await clickDeductionControl(game, 'courier-where-home');
-    await clickDeductionControl(game, 'courier-when-midnight');
-    for (const i of [0,0,1,1,1,2,2,2,2,2]) await clickDeductionControl(game, 'courier-digit-' + i);
-    await clickDeductionControl(game, 'courier-go');
-    for (let i = 0; i < 60 && !((await game.state())?.flags ?? []).includes('GAME_COMPLETED'); i++) await lines(p, 500);   // «Курьер спешит», финальная сцена
-    expect((await game.state())?.flags).toContain('GAME_COMPLETED');
+    await p.locator('[data-test=ending-card] img').click();
+    await p.locator('[data-test=ending-next]').click();
+    const credits = p.locator('[data-test=credits]');
+    await expect(credits).toBeVisible();
+    await expect(p.locator('[data-test=post-credits]')).toHaveCount(0);
+    await credits.locator('button').click();
+    const ticket = p.locator('[data-test=return-ticket]');
+    await expect(ticket).toBeVisible({ timeout: 10_000 });
+    await expect(ticket).toContainText('Ксюша');
+    await expect(ticket).toContainText('Обратный');
+    await expect(p.locator('[data-test=menu-start]')).toBeVisible({ timeout: 15_000 });
     expectNoErrors(game.errors);
 }
 

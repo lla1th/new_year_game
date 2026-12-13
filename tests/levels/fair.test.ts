@@ -9,7 +9,11 @@ import { backgroundFor } from '../../src/game/systems/spriteRules';
 async function playAct2() {
   const sq = harness(SQUARE); await sq.enter();
   await sq.click('bench');
+  await sq.inspect('bench');
+  expect(sq.log.at(-1)).toBe('say:ksyusha:square.bench.empty');
   await sq.use('snowman', 'ITEM_CORK');
+  await sq.inspect('snowman');
+  expect(sq.log.at(-1)).toBe('say:ksyusha:square.snowman.cork.inspect');
   expect(sq.state.itemCount('ITEM_BULB')).toBe(1);
   expect(sq.state.hasItem('ITEM_SHOVEL')).toBe(true);
 
@@ -51,6 +55,14 @@ test('акт 2 целиком: три лампочки, P-GEN, свет, Ник�
   expect(h.state.hasItem('ITEM_SLEIGH_KEY')).toBe(true);
   expect(h.log).toContain('cutscene:fair_lights');
   expect(h.log).toContain('dialog:fair_nika_thaw');
+  await h.click('to_backyard');
+  await h.inspect('generator');
+  expect(h.log.at(-1)).toBe('say:ksyusha:fair.generator.running');
+  await h.inspect('hook');
+  expect(h.log.at(-1)).toBe('say:ksyusha:fair.hook.gone');
+  await h.click('to_entrance');
+  await h.inspect('cocoa_bar');
+  expect(h.log.at(-1)).toBe('say:ksyusha:fair.cocoa_bar.lit');
 });
 
 test('недорешённый P-GEN: лампочки остаются в генераторе, свет не включается', async () => {
@@ -59,9 +71,13 @@ test('недорешённый P-GEN: лампочки остаются в ге�
   for (const i of ['ITEM_BULB', 'ITEM_BULB', 'ITEM_BULB'] as const) h.state.addItem(i);
   h.state.setFlag('FAIR_SHED_DUG');
   await h.enter('backyard');
+  await h.inspect('generator');
+  expect(h.log.at(-1)).toBe('say:ksyusha:fair.generator.inspect');
   await h.use('generator', 'ITEM_BULB');
   expect(h.state.hasFlag('FAIR_BULBS_IN')).toBe(true);
   expect(h.state.hasFlag('FAIR_LIT')).toBe(false);
+  await h.inspect('generator');
+  expect(h.log.at(-1)).toBe('say:ksyusha:fair.generator.bulbs');
   await h.click('generator');                         // снова открывает P-GEN без лампочек
   expect(h.log.filter(l => l === 'puzzle:P-GEN')).toHaveLength(2);
   void sq;
@@ -73,6 +89,19 @@ test('после света: фон со светом и Ника оттаявш
   expect(backgroundFor(map, lit)).toBe('bg_fair_entrance_lit');
   expect(isFrozen(map.sprites.find(s => s.name === 'nika')!, lit)).toBe(false);
   expect(isFrozen(map.sprites.find(s => s.name === 'nika')!, () => false)).toBe(true);
+});
+
+test('Ника отвечает на предметы только после оттаивания и оставляет ключ у Ксюши', async () => {
+  const h = harness(FAIR);
+  h.state.addItem('ITEM_SLEIGH_KEY');
+  for (const item of ['ITEM_SHOVEL', 'ITEM_BULB', 'ITEM_SLEIGH_KEY'] as const) {
+    await h.use('nika', item);
+    expect(h.log.at(-1)).toBe('say:ksyusha:fair.nika.frozen');
+  }
+  h.state.setFlag('FAIR_LIT');
+  await h.use('nika', 'ITEM_SLEIGH_KEY');
+  expect(h.log.at(-1)).toBe('say:nika:fair.nika.keep_sleigh_key');
+  expect(h.state.hasItem('ITEM_SLEIGH_KEY')).toBe(true);
 });
 
 test('тексты, хотспоты, точки ярмарки согласованы', () => checkLevelData(FAIR, expect));

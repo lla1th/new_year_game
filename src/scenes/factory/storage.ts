@@ -1,4 +1,5 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
+import { collectGift } from './gifts';
 
 export default defineScreen({
   id: 'storage', district: 'FACTORY',
@@ -44,6 +45,7 @@ export default defineScreen({
       click: { size: [520, 230] },
       approach: { at: [0, 90], face: 'ur' },
       cursor: 'hand',
+      onInspect: g => g.say('ksyusha', g.has('FACTORY_SACKS_DONE') ? 'factory.sacks.sorted' : 'factory.sacks.inspect'),
       highlight: { mode: { contour: [[1368,732],[1392,672],[1428,600],[1484,576],[1556,596],[1632,576],[1704,588],[1784,572],[1844,596],[1884,660],[1900,736],[1864,768],[1408,760]] } },
       async onUse(g) {
         if (g.has('FACTORY_SACKS_DONE')) return g.say('ksyusha', 'factory.sacks.in_mixer');
@@ -68,6 +70,15 @@ export default defineScreen({
       approach: { at: [93, 55], face: 'ul' },
       cursor: 'exit',
       exit: { to: { district: 'FACTORY', screen: 'hall' }, side: 'left' },
+    }),
+    // Игрушка прислонена к ободу бочки у входа.
+    gift_wheel: sceneObject({
+      at: [62, 564], depthY: 931, scale: 0.62, sprite: { texture: 'ITEM_GIFT_WHEEL' },
+      states: [{ when: { not: 'FACTORY_PRYANYA_HEARD' }, visible: false }, { when: 'FACTORY_GIFT_WHEEL_GONE', visible: false }],
+      click: { size: [94, 88], offset: [0, 5] },
+      approach: { at: [162, 282], face: 'ul' }, cursor: 'hand',
+      enabledIf: 'FACTORY_PRYANYA_HEARD', hiddenIf: 'FACTORY_GIFT_WHEEL_GONE',
+      onUse: g => collectGift(g, 'ITEM_GIFT_WHEEL', 'FACTORY_GIFT_WHEEL_GONE', 'factory.gift_wheel.take'),
     }),
   },
 });

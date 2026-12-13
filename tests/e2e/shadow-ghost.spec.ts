@@ -1,7 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { openGame, startNewGame, expectNoErrors } from './helpers';
 
-type Scene = { isBusy: boolean; cameras: { main: { scrollX: number; scrollY: number } }; children: { getByName(n: string): { visible: boolean; x: number; y: number; displayHeight: number } | null } };
+type Scene = {
+    cameras: { main: { scrollX: number; scrollY: number } };
+    children: { getByName(n: string): { visible: boolean; x: number; y: number; displayHeight: number } | null };
+    shadowEncounter: { catchAt(point: { x: number; y: number }): string | undefined };
+};
 type DebugWindow = { __levelScene: Scene };
 
 test('Призрак М. выглядывает крупно на 10 секунд, клик по нему — пойман', async ({ page }) => {
@@ -26,7 +30,13 @@ test('Призрак М. выглядывает крупно на 10 секун�
     expect(m.h).toBeGreaterThan(200);   // не мелкий
     await page.waitForTimeout(6000);    // спустя 7 с после появления он всё ещё на месте
     expect(await ghost()).not.toBeNull();
-    await game.click(m.x - 20, m.y - m.h * 0.5);
+    const hiddenHalf = await page.evaluate(({ x, y, h }) => {
+        const scene = (window as unknown as DebugWindow).__levelScene;
+        const camera = scene.cameras.main;
+        return scene.shadowEncounter.catchAt({ x: x + camera.scrollX - 28, y: y + camera.scrollY - h * 0.5 });
+    }, m);
+    expect(hiddenHalf).toBeUndefined();
+    await game.click(m.x + 14, m.y - m.h * 0.5);
     await expect.poll(async () => (await game.state())?.flags.includes('FOREST_SHADOW_SEEN')).toBe(true);
     expect(await ghost()).toBeNull();
     expectNoErrors(game.errors);

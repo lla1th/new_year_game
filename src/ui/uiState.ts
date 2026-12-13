@@ -2,7 +2,7 @@ import { reactive } from 'vue';
 import type { SceneCursor } from '../events';
 import { loadSettings, type Settings } from '../state/SaveService';
 
-export type Screen = 'loading' | 'error' | 'menu' | 'game';
+export type Screen = 'loading' | 'error' | 'menu' | 'game' | 'arcade';
 
 /** UI-only state shared by Vue components (not saved with the game). */
 export const uiState = reactive({
@@ -16,7 +16,7 @@ export const uiState = reactive({
     talkId: null as string | null,   // открыто меню разговоров с этим персонажем
     nameOpen: false,          // экран выбора имени шпица
     puzzleTakesItems: false,
-    ending: null as null | 'card' | 'credits',
+    ending: null as null | 'card' | 'credits' | 'post',
     notebookOpen: false,
     mapOpen: false,
     notebookNew: false,       // точка «новое» на кнопке Блокнота

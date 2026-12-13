@@ -96,7 +96,7 @@ test('P-CAGE сохраняет У6 и открывает озарение то�
   await freed.click('cage_open');
   await freed.enter('chapel');
   await freed.click('snail');
-  expect(freed.log).toEqual(['say:ksyusha:chapel.cage.after', 'puzzle:P-DEDUCE', 'say:snail:chapel.snail.riddle.3']);
+  expect(freed.log).toEqual(['say:ksyusha:chapel.cage.after', 'say:snail:chapel.snail.riddle.3', 'puzzle:P-DEDUCE']);
   expect(freed.state.clues).toEqual(['CLUE_CAGE']);
 });
 

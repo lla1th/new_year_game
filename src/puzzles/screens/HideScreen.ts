@@ -1,7 +1,7 @@
 import type { GameObjects } from 'phaser';
 import { isPlaceholder } from '../../game/assets/placeholder';
 import { getGameData } from '../../game/data/gameData';
-import { OverlayScreen } from '../../game/scenes/OverlayScene';
+import { OverlayScreen, PANEL_W } from '../../game/scenes/OverlayScene';
 import { UI_GOLD } from '../../ui/canvasTheme';
 import { createHide, guess, ROUNDS, roundInfo, tellStrength, type HideState, type Tell } from '../logic/hide';
 import { puzzleLabel } from './puzzleStyle';
@@ -14,6 +14,7 @@ const ROW_W = 960;
 const FIG_W = 130;
 const FIG_H = 180;
 const SLIDE = 1250;
+const EDGE_FADE = 48;
 
 // Картинки по заданию docs/fix/FACTORY_CHATGPT.md. Пока их нет — фигурки рисуются кодом.
 // Пряня и пряники — одна и та же картинка: в покое его не отличить, выдают только кадры blink/peek.
@@ -30,6 +31,7 @@ interface Figure {
     box: GameObjects.Container;
     face: GameObjects.Graphics | GameObjects.Image;
     hider: boolean;
+    baseX: number;
     baseY: number;
 }
 
@@ -109,7 +111,7 @@ export class HideScreen extends OverlayScreen {
             this.updateProgress();
             return;
         }
-        this.buildRow(false);
+        this.buildRow();
     }
 
     private drawStripes(offset: number): void {
@@ -122,8 +124,8 @@ export class HideScreen extends OverlayScreen {
         this.progress.setText(ROUNDS.map((_, i) => (i < this.state.round ? '●' : '○')).join('   '));
     }
 
-    /** Новый ряд на ленте. `slide` — ряд въезжает справа, как будто лента сдвинулась. */
-    private buildRow(slide: boolean): void {
+    /** Новый ряд въезжает справа, когда с ленты уходит предыдущий. */
+    private buildRow(outgoing?: Figure[]): void {
         const { scene } = this;
         const generation = ++this.generation;
         const { slots, tell } = roundInfo(this.state);
@@ -136,23 +138,24 @@ export class HideScreen extends OverlayScreen {
             const baseY = ROW_Y + (Math.random() * 8 - 4);
             const face = this.makeFace();
             const hit = scene.add.rectangle(0, 0, FIG_W, FIG_H).setName(`hide-${slot}`);
-            const box = scene.add.container(x + (slide ? SLIDE : 0), baseY, [face, hit]);
+            const box = scene.add.container(x + (outgoing ? SLIDE : 0), baseY, [face, hit]);
             // Чуть разный наклон, чтобы Пряня не выделялся тем, что стоит ровнее всех.
             box.setAngle(Math.random() * 8 - 4).setScale(0.94 + Math.random() * 0.08);
             hit.setInteractive({ cursor: 'var(--cursor-action)' });
             hit.on('pointerdown', () => this.pick(slot));
             this.root.add(box);
-            return { box, face, hider, baseY };
+            if (outgoing) box.setAlpha(0);
+            return { box, face, hider, baseX: x, baseY };
         });
-        if (!slide) { this.scheduleTell(generation); return; }
+        if (!outgoing) { this.scheduleTell(generation); return; }
         this.busy = true;
         this.status.setText(t('moving'));
-        this.moveBelt(() => {
+        this.moveBelt(outgoing, this.row, () => {
             if (generation !== this.generation) return;
             this.busy = false;
             this.status.setText('');
             this.scheduleTell(generation);
-        }, -SLIDE);
+        });
     }
 
     private makeFace(): GameObjects.Graphics | GameObjects.Image {
@@ -162,14 +165,33 @@ export class HideScreen extends OverlayScreen {
         return g;
     }
 
-    private moveBelt(done: () => void, dx: number): void {
-        const counter = { v: 0 };
+    private moveBelt(outgoing: Figure[], incoming: Figure[], done: () => void): void {
+        const travel = { x: 0 };
+        const halfWidth = this.hasArt(ART.bg) ? PANEL_W / 2 - 6 : ROW_W / 2 + 60;
         this.scene.tweens.add({
-            targets: counter, v: 1, duration: 700, ease: 'Sine.easeInOut',
-            onUpdate: () => this.drawStripes(counter.v * dx),
-            onComplete: done,
+            targets: travel, x: SLIDE, duration: 700, ease: 'Sine.easeInOut',
+            onUpdate: () => {
+                this.drawStripes(-travel.x);
+                for (const f of outgoing) this.moveFigure(f, -travel.x, halfWidth);
+                for (const f of incoming) this.moveFigure(f, SLIDE - travel.x, halfWidth);
+            },
+            onComplete: () => {
+                for (const f of outgoing) f.box.destroy();
+                done();
+            },
         });
-        for (const f of this.row) this.scene.tweens.add({ targets: f.box, x: f.box.x + dx, duration: 700, ease: 'Sine.easeInOut' });
+    }
+
+    private moveFigure(figure: Figure, offset: number, halfWidth: number): void {
+        const { box } = figure;
+        const x = figure.baseX + offset;
+        // Тень рисованной фигурки на 3 пикселя ниже её обычной высоты.
+        const halfHeight = FIG_H / 2 + 3;
+        const extent = FIG_W / 2 * box.scaleX * Math.abs(Math.cos(box.rotation))
+            + halfHeight * box.scaleY * Math.abs(Math.sin(box.rotation));
+        const spaceToEdge = halfWidth - Math.abs(x) - extent;
+        box.x = x;
+        box.setAlpha(Math.max(0, Math.min(1, spaceToEdge / EDGE_FADE)));
     }
 
     private setEyes(f: Figure, eyes: Eyes): void {
@@ -236,9 +258,7 @@ export class HideScreen extends OverlayScreen {
         this.status.setText(t(`caught.${this.state.round}`));
         this.scene.time.delayedCall(1500, () => {
             if (!this.root.active) return;
-            const old = this.row;
-            this.moveBelt(() => old.forEach(f => f.box.destroy()), -SLIDE);
-            this.buildRow(true);
+            this.buildRow(this.row);
         });
     }
 }

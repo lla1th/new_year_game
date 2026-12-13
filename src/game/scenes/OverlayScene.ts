@@ -31,6 +31,8 @@ export abstract class OverlayScreen {
     readonly closeStyle?: Pick<GameObjects.TextStyle, 'color' | 'backgroundColor' | 'stroke' | 'strokeThickness'>;
     private finishFn: ((solved: boolean) => void) | null = null;
 
+    preload?(scene: Scene): void;
+
     /** Build the screen inside `container` (origin = panel centre, panel is PANEL_W×PANEL_H). */
     abstract create(container: GameObjects.Container): void;
 
@@ -96,6 +98,10 @@ export class OverlayScene extends Scene {
     init(data: OverlaySceneData) {
         this.data_ = data;
         this.finished = false;
+    }
+
+    preload() {
+        this.data_.screen.preload?.(this);
     }
 
     create() {

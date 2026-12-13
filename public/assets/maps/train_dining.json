@@ -506,8 +506,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 475,
-          "y": 640,
+          "x": 495,
+          "y": 694,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -516,16 +516,16 @@
               "y": 0
             },
             {
-              "x": 220,
+              "x": 170,
               "y": 0
             },
             {
-              "x": 220,
-              "y": 300
+              "x": 170,
+              "y": 246
             },
             {
               "x": 0,
-              "y": 300
+              "y": 246
             }
           ],
           "properties": [
@@ -562,8 +562,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 805,
-          "y": 491,
+          "x": 813.5,
+          "y": 542,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -572,16 +572,16 @@
               "y": 0
             },
             {
-              "x": 165,
+              "x": 137,
               "y": 0
             },
             {
-              "x": 165,
-              "y": 240
+              "x": 137,
+              "y": 190
             },
             {
               "x": 0,
-              "y": 240
+              "y": 190
             }
           ],
           "properties": [
@@ -618,8 +618,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1066,
-          "y": 468,
+          "x": 1085,
+          "y": 529,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -628,16 +628,16 @@
               "y": 0
             },
             {
-              "x": 195,
+              "x": 146,
               "y": 0
             },
             {
-              "x": 195,
-              "y": 234
+              "x": 146,
+              "y": 174
             },
             {
               "x": 0,
-              "y": 234
+              "y": 174
             }
           ],
           "properties": [
@@ -669,8 +669,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1348,
-          "y": 462,
+          "x": 1353.5,
+          "y": 497,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -679,16 +679,16 @@
               "y": 0
             },
             {
-              "x": 188,
+              "x": 151,
               "y": 0
             },
             {
-              "x": 188,
-              "y": 245
+              "x": 151,
+              "y": 210
             },
             {
               "x": 0,
-              "y": 245
+              "y": 210
             }
           ],
           "properties": [
@@ -720,8 +720,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1703,
-          "y": 499,
+          "x": 1714,
+          "y": 551,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -730,16 +730,16 @@
               "y": 0
             },
             {
-              "x": 174,
+              "x": 118,
               "y": 0
             },
             {
-              "x": 174,
-              "y": 312
+              "x": 118,
+              "y": 276
             },
             {
               "x": 0,
-              "y": 312
+              "y": 276
             }
           ],
           "properties": [
@@ -771,8 +771,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1140,
-          "y": 625,
+          "x": 1150,
+          "y": 688,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -781,16 +781,16 @@
               "y": 0
             },
             {
-              "x": 190,
+              "x": 170,
               "y": 0
             },
             {
-              "x": 190,
-              "y": 308
+              "x": 170,
+              "y": 246
             },
             {
               "x": 0,
-              "y": 308
+              "y": 246
             }
           ],
           "properties": [
@@ -827,8 +827,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 780,
-          "y": 463,
+          "x": 813,
+          "y": 541,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -837,27 +837,43 @@
               "y": 0
             },
             {
-              "x": 206,
+              "x": 137,
               "y": 0
             },
             {
-              "x": 206,
-              "y": 346
+              "x": 137,
+              "y": 92
+            },
+            {
+              "x": 205,
+              "y": 92
+            },
+            {
+              "x": 205,
+              "y": 296
+            },
+            {
+              "x": 91,
+              "y": 296
+            },
+            {
+              "x": 91,
+              "y": 192
             },
             {
               "x": 0,
-              "y": 346
+              "y": 192
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 901,
+              "value": 914,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 867,
+              "value": 895,
               "type": "int"
             },
             {
@@ -1136,6 +1152,11 @@
               "type": "string"
             },
             {
+              "name": "scale",
+              "type": "float",
+              "value": 0.72
+            },
+            {
               "name": "showIf",
               "value": "EXPRESS_BODY_MOVED",
               "type": "string"
@@ -1178,6 +1199,11 @@
               "name": "texture",
               "value": "fifa_stand",
               "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.62
             },
             {
               "name": "showIf",
@@ -1389,6 +1415,11 @@
               "type": "string"
             },
             {
+              "name": "scale",
+              "type": "float",
+              "value": 0.78
+            },
+            {
               "name": "hideIf",
               "value": "EXPRESS_BODY_MOVED",
               "type": "string"
@@ -1438,6 +1469,11 @@
               "type": "bool"
             },
             {
+              "name": "scale",
+              "type": "float",
+              "value": 0.76
+            },
+            {
               "name": "hideIf",
               "value": "EXPRESS_BODY_MOVED",
               "type": "string"
@@ -1475,6 +1511,11 @@
               "name": "texture",
               "value": "plombir_body",
               "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.72
             },
             {
               "name": "anim",
@@ -1518,7 +1559,7 @@
             {
               "name": "scale",
               "type": "float",
-              "value": 0.9
+              "value": 0.76
             },
             {
               "name": "anim",
@@ -1555,6 +1596,11 @@
               "type": "string"
             },
             {
+              "name": "scale",
+              "type": "float",
+              "value": 0.76
+            },
+            {
               "name": "hideIf",
               "value": "EXPRESS_BODY_MOVED",
               "type": "string"
@@ -1589,6 +1635,11 @@
               "type": "string"
             },
             {
+              "name": "scale",
+              "type": "float",
+              "value": 0.78
+            },
+            {
               "name": "showIf",
               "value": "EXPRESS_BODY_MOVED",
               "type": "string"
@@ -1617,8 +1668,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 843,
-          "y": 701,
+          "x": 856,
+          "y": 729,
           "width": 0,
           "height": 0,
           "properties": [
@@ -1636,6 +1687,11 @@
               "name": "flip",
               "value": true,
               "type": "bool"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.76
             },
             {
               "name": "showIf",

@@ -1,5 +1,6 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
 import { lightsOn } from './steps';
+import { collectGift } from '../factory/gifts';
 
 export default defineScreen({
   id: 'backyard', district: 'FAIR',
@@ -49,6 +50,8 @@ export default defineScreen({
       approach: { at: [204, 96], face: 'ul' },
       cursor: 'gear',
       enabledIf: 'FAIR_SHED_DUG',
+      onInspect: g => g.say('ksyusha', g.has('FAIR_LIT') ? 'fair.generator.running'
+        : g.has('FAIR_BULBS_IN') ? 'fair.generator.bulbs' : 'fair.generator.inspect'),
       async onUse(g) {
         if (g.has('FAIR_LIT')) await g.say('ksyusha', 'fair.generator.done');
         else if (g.has('FAIR_BULBS_IN')) { if (await g.openPuzzle('P-GEN')) await lightsOn(g); }
@@ -93,14 +96,17 @@ export default defineScreen({
       },
     }),
     hook: sceneObject({
-      at: [1584, 622],
-      click: { size: [64, 124] },
-      approach: { at: [-279, 293], face: 'ur' },
+      at: [1621, 622],
+      click: { size: [64, 142], offset: [0, 27] },
+      approach: { at: [-316, 293], face: 'ur' },
       cursor: 'hand',
       highlight: { mode: 'glow', with: ['wall_hook'] },
+      onInspect: g => g.say('ksyusha', g.has('FAIR_HOOK_TAKEN') || g.hasItem('ITEM_HOOK') ? 'fair.hook.gone' : 'fair.hook.inspect'),
       async onUse(g) {
         if (g.has('FAIR_HOOK_TAKEN')) return g.say('ksyusha', 'fair.hook.gone');
-        g.set('FAIR_HOOK_TAKEN'); g.give('ITEM_HOOK');
+        if (!g.hasItem('ITEM_HOOK')) g.give('ITEM_HOOK');
+        if (!g.hasItem('ITEM_HOOK')) return g.say('ksyusha', 'common.pickup_inventory_full');
+        g.set('FAIR_HOOK_TAKEN');
         await g.say('ksyusha', 'fair.hook.take');
       },
     }),
@@ -109,6 +115,15 @@ export default defineScreen({
       click: { absolute: true, shape: [[1915,745],[1920,363],[1896,325],[1932,270],[1995,276],[2088,221],[2150,185],[2203,125],[2255,187],[2366,239],[2440,272],[2490,259],[2520,322],[2497,390],[2514,744],[2438,768],[1984,767]] },
       approach: { at: [-96, 145], face: 'ur' },
       cursor: 'eye',
+    }),
+    // Колпак остался на краю сцены после представления.
+    gift_hat: sceneObject({
+      at: [2092, 649], scale: 0.9, sprite: { texture: 'ITEM_GIFT_HAT' },
+      states: [{ when: { not: 'FACTORY_PRYANYA_HEARD' }, visible: false }, { when: 'FAIR_GIFT_HAT_GONE', visible: false }],
+      click: { size: [100, 92], offset: [0, 6] },
+      approach: { at: [-7, 271], face: 'ul' }, cursor: 'hand',
+      enabledIf: 'FACTORY_PRYANYA_HEARD', hiddenIf: 'FAIR_GIFT_HAT_GONE',
+      onUse: g => collectGift(g, 'ITEM_GIFT_HAT', 'FAIR_GIFT_HAT_GONE', 'fair.gift_hat.take'),
     }),
     to_entrance: sceneObject({
       at: [2905, 751],

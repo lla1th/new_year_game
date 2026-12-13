@@ -1,6 +1,7 @@
 import { defineScreen, sceneObject, rect } from '../../game/scene/define';
-import { AUTO_COURIER, COURIER, FINALE_SQUARE } from '../../game/levels/finale';
+import { FINALE_SQUARE } from '../../game/levels/finale';
 import { FIRST_VISIT, HANG_STAR_FROM_SQUARE } from '../../game/levels/squareSteps';
+import { collectGift } from '../factory/gifts';
 
 /*
  * Центральная площадь — хаб. Панорама 4320×1080: `bg_square_t23.webp`, после полуночи — `bg_square_midnight_t23.webp`.
@@ -8,9 +9,6 @@ import { FIRST_VISIT, HANG_STAR_FROM_SQUARE } from '../../game/levels/squareStep
  * `at` — подошвы в пикселях всей панорамы; `click`, `approach` — смещения от `at`.
  * Размер клика — коробка по центру над подошвами (`offset` двигает её).
  */
-
-/** Полночь пробили, а праздник ещё не завершён: ёлка открывает окно Курьера. */
-const courierTime = (g: { has(f: 'MIDNIGHT' | 'GAME_COMPLETED'): boolean }) => g.has('MIDNIGHT') && !g.has('GAME_COMPLETED');
 
 export default defineScreen({
   id: 'square', district: 'SQUARE',
@@ -50,11 +48,7 @@ export default defineScreen({
   // иначе первый приход (M1).
   onEnter: g => g.run([{
     ifFlag: 'MIDNIGHT',
-    then: [{ ifFlag: 'GAME_COMPLETED', then: [], else: [{
-      ifFlag: 'MIDNIGHT_SQUARE',
-      then: [{ ifFlag: 'MIDNIGHT_SQUARE_INTRO_SEEN', then: AUTO_COURIER }],
-      else: FINALE_SQUARE,
-    }] }],
+    then: [{ ifFlag: 'GAME_COMPLETED', then: [], else: FINALE_SQUARE }],
     else: [{ ifFlag: 'CAVE_DONE', then: [], else: [{ ifFlag: 'SQUARE_REACHED', then: [], else: FIRST_VISIT }] }],
   }]),
 
@@ -63,18 +57,12 @@ export default defineScreen({
       at: [2005, 775], click: { size: [510, 675] }, approach: { at: [35, 86], face: 'ur' }, cursor: 'eye',
       // Контур по рисунку фона, в пикселях всей панорамы.
       highlight: { mode: { contour: [[2012, 104], [2044, 176], [2104, 244], [2072, 264], [2148, 344], [2124, 372], [2196, 432], [2172, 452], [2244, 520], [2208, 532], [2296, 616], [2256, 652], [2288, 720], [2204, 752], [1880, 752], [1764, 716], [1780, 664], [1744, 632], [1808, 560], [1784, 544], [1876, 464], [1840, 432], [1916, 348], [1888, 324], [1960, 240], [1940, 220]] } },
-      exit: { to: { district: 'SQUARE', screen: 'tree' }, side: 'up', when: g => !courierTime(g) },
-      async onUse(g) {
-        if (courierTime(g)) await g.run(COURIER);
-        else await g.goto('SQUARE', 'tree');
-      },
-      async onInspect(g) {
-        if (courierTime(g)) await g.say('ksyusha', 'square.tree.lit');
-        else await g.goto('SQUARE', 'tree');
-      },
+      exit: { to: { district: 'SQUARE', screen: 'tree' }, side: 'up' },
+      onUse: g => g.goto('SQUARE', 'tree'),
+      onInspect: g => g.goto('SQUARE', 'tree'),
       onItem: {
         async ITEM_STAR(g) {
-          if (!courierTime(g) && !g.has('SQUARE_STAR_LIT')) await g.run(HANG_STAR_FROM_SQUARE);
+          if (!g.has('MIDNIGHT') && !g.has('SQUARE_STAR_LIT')) await g.run(HANG_STAR_FROM_SQUARE);
           else await g.wrongItem();
         },
       },
@@ -107,9 +95,10 @@ export default defineScreen({
         when: 'FAIR_SNOWMAN_NOSE', at: [724, 866], flip: true, name: 'snowman_cork',
         sprite: { anim: 'snowman_cork_admire', ambient: 'ambient.snowman_cork_admire', speaker: 'snowman' },
       }],
-      click: { size: [220, 240], offset: [14, 13] }, approach: { at: [-181, 83], face: 'ur' }, cursor: 'talk',
+      click: { size: [220, 310], offset: [14, 13] }, approach: { at: [-181, 83], face: 'ur' }, cursor: 'talk',
       // Меню тем — `talks.json` → `snowman`
       onUse: g => g.openTalk('snowman'),
+      onInspect: g => g.say('ksyusha', g.has('FAIR_SNOWMAN_NOSE') ? 'square.snowman.cork.inspect' : 'square.snowman.inspect'),
       onItem: {
         async ITEM_CORK(g) {
           if (g.has('FAIR_SNOWMAN_NOSE')) return g.wrongItem();
@@ -135,9 +124,9 @@ export default defineScreen({
     }),
     // Ворона на фонаре; с открытия турникета она кричит новости на перроне (`station/platform.ts`)
     crow: sceneObject({
-      at: [2933, 492], scale: 0.93, flip: true, states: [{ when: 'STATION_TURNSTILE_OPEN', visible: false }], hiddenIf: 'STATION_TURNSTILE_OPEN',
+      at: [2933, 520], scale: 0.8, flip: true, states: [{ when: 'STATION_TURNSTILE_OPEN', visible: false }], hiddenIf: 'STATION_TURNSTILE_OPEN',
       sprite: { texture: 'crow_body', anim: 'crow_shout', ambient: 'ambient.crow_shout', canTurn: true },
-      click: { size: [100, 125], offset: [0, 30] }, approach: { at: [-106, 290], face: 'ur' }, cursor: 'talk',
+      click: { size: [90, 118], offset: [0, 5] }, approach: { at: [-106, 262], face: 'ur' }, cursor: 'talk',
       onUse: g => g.openTalk('crow'),
     }),
     // Зоны выходов и скамейка идут после жителей: при наложении клика побеждает более поздняя (как раньше)
@@ -145,16 +134,9 @@ export default defineScreen({
       at: [1082, 772], scale: 0.39, sprite: { texture: 'ITEM_GIFT_BELL' },
       states: [{ when: { not: 'FACTORY_PRYANYA_HEARD' }, visible: false }, { when: 'SQUARE_GIFT_BELL_GONE', visible: false }],
       enabledIf: 'FACTORY_PRYANYA_HEARD', hiddenIf: 'SQUARE_GIFT_BELL_GONE',
-      click: { size: [104, 104], offset: [0, 8] },
+      click: { size: [82, 82], offset: [0, 5] },
       approach: { at: [100, 88], face: 'ul' }, cursor: 'hand',
-      async onUse(g) {
-        if (!g.has('FACTORY_PRYANYA_HEARD') || g.has('SQUARE_GIFT_BELL_GONE')) return;
-        g.give('ITEM_GIFT_BELL');
-        if (!g.hasItem('ITEM_GIFT_BELL')) return;
-        g.set('SQUARE_GIFT_BELL_GONE');
-        g.checkpoint();
-        await g.say('ksyusha', 'square.gift_bell.take');
-      },
+      onUse: g => collectGift(g, 'ITEM_GIFT_BELL', 'SQUARE_GIFT_BELL_GONE', 'square.gift_bell.take'),
     }),
     bench: sceneObject({
       at: [246, 812], click: { size: [194, 147] }, approach: { at: [-8, 68], face: 'ur' }, cursor: 'hand',
@@ -162,9 +144,11 @@ export default defineScreen({
       highlight: { mode: { contour: [[144, 696], [156, 672], [248, 664], [304, 672], [316, 724], [340, 752], [340, 796], [312, 804], [296, 780], [204, 788], [204, 808], [168, 804]] } },
       async onUse(g) {
         // Пробка берётся один раз и только пока Снеговик без носа.
-        if (g.has('FAIR_SNOWMAN_NOSE') || !g.giveOnce('ITEM_CORK')) return g.say('ksyusha', 'square.bench.inspect');
+        if (g.has('FAIR_SNOWMAN_NOSE') || !g.giveOnce('ITEM_CORK')) return g.say('ksyusha', 'square.bench.empty');
         await g.say('ksyusha', 'square.bench.take');
       },
+      onInspect: g => g.say('ksyusha', g.has('FAIR_SNOWMAN_NOSE') || g.hasItem('ITEM_CORK')
+        ? 'square.bench.empty' : 'square.bench.inspect'),
     }),
     to_chapel: sceneObject({
       at: [3232, 703], click: { size: [175, 198], offset: [0.5, 0] }, approach: { at: [3, 37], face: 'ur' },

@@ -55,7 +55,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 7,
+          "id": 8,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -84,7 +84,7 @@
           ]
         },
         {
-          "id": 8,
+          "id": 9,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -113,7 +113,7 @@
           ]
         },
         {
-          "id": 9,
+          "id": 10,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -142,7 +142,7 @@
           ]
         },
         {
-          "id": 10,
+          "id": 11,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -183,7 +183,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 11,
+          "id": 12,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -212,7 +212,7 @@
           ]
         },
         {
-          "id": 12,
+          "id": 13,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -589,6 +589,67 @@
               "type": "string"
             }
           ]
+        },
+        {
+          "id": 7,
+          "name": "gift_wheel",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 15,
+          "y": 481,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 94,
+              "y": 0
+            },
+            {
+              "x": 94,
+              "y": 88
+            },
+            {
+              "x": 0,
+              "y": 88
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 224,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 846,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "hand",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "FACTORY_PRYANYA_HEARD",
+              "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "FACTORY_GIFT_WHEEL_GONE",
+              "type": "string"
+            }
+          ]
         }
       ]
     },
@@ -603,7 +664,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 13,
+          "id": 14,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -615,7 +676,7 @@
           "height": 0
         },
         {
-          "id": 14,
+          "id": 15,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -627,7 +688,7 @@
           "height": 0
         },
         {
-          "id": 15,
+          "id": 16,
           "name": "spawn_from_hall",
           "type": "",
           "rotation": 0,
@@ -639,7 +700,7 @@
           "height": 0
         },
         {
-          "id": 16,
+          "id": 17,
           "name": "spitz_from_hall",
           "type": "",
           "rotation": 0,
@@ -661,9 +722,49 @@
       "visible": true,
       "x": 0,
       "y": 0,
-      "objects": []
+      "objects": [
+        {
+          "id": 18,
+          "name": "gift_wheel",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 62,
+          "y": 564,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 931,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "ITEM_GIFT_WHEEL",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.62
+            },
+            {
+              "name": "showIf",
+              "value": "FACTORY_PRYANYA_HEARD",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "FACTORY_GIFT_WHEEL_GONE",
+              "type": "string"
+            }
+          ]
+        }
+      ]
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 17
+  "nextobjectid": 19
 }

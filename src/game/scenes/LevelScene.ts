@@ -288,7 +288,7 @@ export class LevelScene extends Scene
     /** Верхняя непрозрачная строка кадра (`texture|frame` → доля высоты кадра): макушка жителя. */
     private readonly opaqueTopCache = new Map<string, number>();
     private nameTag: GameObjects.Text | null = null;
-    private touch: { pt: Vec2; t0: number; dragged: boolean; timer: { remove: () => void } } | null = null;
+    private touch: { pt: Vec2; screenPt: Vec2; t0: number; dragged: boolean; timer: { remove: () => void } } | null = null;
     private tapFlash: { id: string; until: number } | null = null;
     private outlineGfx: GameObjects.Graphics | null = null;
     private outlinedSprites = new Set<GameObjects.Sprite>();
@@ -581,7 +581,7 @@ export class LevelScene extends Scene
             this.buildScene(bgKey);
             const sighting = shadowSighting(script.levelId, screenId);
             if (!this.editorMode && sighting && !gameState.hasFlag(sighting.flag) && !gameState.hasFlag('MIDNIGHT')) {
-                this.shadowEncounter = new ShadowEncounter(this, sighting, p => this.depthFactor(p));
+                this.shadowEncounter = new ShadowEncounter(this, sighting, p => this.depthFactor(p), this.lighting);
             }
             this.hints ??= new HintSystem(GOALS, f => gameState.hasFlag(f));   // one goal list for the whole town
         } finally {
@@ -960,14 +960,14 @@ export class LevelScene extends Scene
             if (this.path.length === 0) this.finishWalk();
             this.drawDebug();
         }
-        if (this.movingHotspots.size || (wasWalking && this.hoverId)) {
-            const pointer = this.input.activePointer;
-            if (!pointer.wasTouch) this.updateHover(this.cameras.main.getWorldPoint(pointer.x, pointer.y));
-        }
         this.syncSprite(delta);
         this.updateSpitz(delta);
         this.updateSnail(delta);
         this.syncShadows();
+        if (!this.editorMode && !this.itemDragging && (this.movingHotspots.size || (wasWalking && this.hoverId))) {
+            const pointer = this.input.activePointer;
+            if (!pointer.wasTouch) this.updateHover(this.cameras.main.getWorldPoint(pointer.x, pointer.y));
+        }
         this.drawOutlines();
     }
 
@@ -1128,7 +1128,7 @@ export class LevelScene extends Scene
         if (this.skipCutscene) { this.skipCutscene(); return; }   // any click skips a cutscene
         if (this.loading || !this.map || this.screen?.illustration) return;
         this.resetIdle();
-        const pt = { x: p.worldX, y: p.worldY };
+        const pt = this.cameras.main.getWorldPoint(p.x, p.y);
         if (p.rightButtonDown()) { this.inspectAt(pt); return; }
         if (p.wasTouch) {
             // Touch (classifyPress): tap = primary action on release, long press = inspect, a moved finger = nothing.
@@ -1138,7 +1138,7 @@ export class LevelScene extends Scene
                 this.touch = null;
                 if (t && !t.dragged) this.inspectAt(t.pt);
             });
-            this.touch = { pt, t0: this.time.now, dragged: false, timer };
+            this.touch = { pt, screenPt: { x: p.x, y: p.y }, t0: this.time.now, dragged: false, timer };
             return;
         }
         if (!this.catchShadow(pt)) this.primaryAt(pt);
@@ -1148,7 +1148,7 @@ export class LevelScene extends Scene
     private movedCss (p: Input.Pointer, from: Vec2): number
     {
         const scale = this.scale.displayScale.x || 1;   // game px per CSS px
-        return Math.hypot(p.worldX - from.x, p.worldY - from.y) / scale;
+        return Math.hypot(p.x - from.x, p.y - from.y) / scale;
     }
 
     private onPointerUp (p: Input.Pointer)
@@ -1158,7 +1158,7 @@ export class LevelScene extends Scene
         if (!t) return;
         t.timer.remove();
         this.touch = null;
-        const action = releaseAction(this.time.now - t.t0, t.dragged ? Infinity : this.movedCss(p, t.pt), p.wasCanceled);
+        const action = releaseAction(this.time.now - t.t0, t.dragged ? Infinity : this.movedCss(p, t.screenPt), p.wasCanceled);
         if (action === 'inspect') { this.inspectAt(t.pt); return; }   // released before the long-press timer ticked
         if (action !== 'use') return;   // cancelled touch or drag (scroll gesture) never uses a hotspot
         if (this.catchShadow(t.pt)) return;
@@ -1191,12 +1191,12 @@ export class LevelScene extends Scene
     private onPointerMove (p: Input.Pointer)
     {
         if (this.editorMode) return;
-        if (this.touch && !this.touch.dragged && this.movedCss(p, this.touch.pt) > DRAG_THRESHOLD_PX) {
+        if (this.touch && !this.touch.dragged && this.movedCss(p, this.touch.screenPt) > DRAG_THRESHOLD_PX) {
             this.touch.dragged = true;   // a drag/scroll gesture: no use, no inspect
             this.touch.timer.remove();
         }
-        if (p.wasTouch || !this.map) return;
-        this.updateHover({ x: p.worldX, y: p.worldY });
+        if (p.wasTouch || !this.map || this.itemDragging) return;
+        this.updateHover(this.cameras.main.getWorldPoint(p.x, p.y));
     }
 
     /** Предмет из инвентаря тащат над сценой: подсветка и имя цели, как при наведении мыши (и на телефоне). */
@@ -1364,7 +1364,12 @@ export class LevelScene extends Scene
 
     private hotspotAt (pt: Vec2): HotspotDef | null
     {
-        return hitTestHotspots(this.map.hotspots, pt, f => gameState.hasFlag(f));
+        return hitTestHotspots(this.map.hotspots, pt, f => gameState.hasFlag(f), (candidate, current) => {
+            if (!this.movingHotspots.has(candidate.id) && !this.movingHotspots.has(current.id)) return false;
+            const front = this.sprites.get(candidate.id);
+            const back = this.sprites.get(current.id);
+            return !!front?.visible && !!back?.visible && front.depth > back.depth;
+        });
     }
 
     private get episodeAcceptsInput (): boolean
@@ -2436,7 +2441,7 @@ export class LevelScene extends Scene
             mode = { contour: 'click' };
         }
         if ('contour' in mode) {
-            const poly = mode.contour === 'click' ? object.clickShape : mode.contour.map(([x, y]) => ({ x, y }));
+            const poly = mode.contour === 'click' ? h?.shape ?? object.clickShape : mode.contour.map(([x, y]) => ({ x, y }));
             if (poly) contours.push(poly);
             else hands.push({ point: { x: object.at.x, y: object.at.y }, direction: 'down' });
             return;

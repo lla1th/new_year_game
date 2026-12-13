@@ -72,6 +72,7 @@ test('Ксюша вешает возвращённую звезду и узна�
     'say:sveta:square.sveta.story', 'say:sveta:square.sveta.ribbon', 'say:ksyusha:square.sveta.tower', 'checkpoint',
   ]);
   await h.click('sveta');
+  expect(h.log.at(-1)).toBe('say:sveta:square.sveta.star_lit');
   expect(h.log.filter(line => line === 'cutscene:ksyusha_hang_star')).toHaveLength(1);
 });
 
@@ -323,6 +324,9 @@ test('звезда и озарение запускают переход вор�
   expect(h.log).not.toContain('goto:FOREST:');
   await h.click('owl');
   expect(h.log.at(-1)).toBe('say:owl:square.owl.after');
+  h.state.setFlag('CAVE_DONE');
+  await h.click('owl');
+  expect(h.log.at(-1)).toBe('say:owl:square.owl.vasilisa_rescued');
   await h.click('to_forest');
   expect(h.log.at(-1)).toBe('goto:FOREST:');
 });

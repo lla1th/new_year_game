@@ -9,6 +9,17 @@ import { CASE_CLUES, CONNECTIONS, VERDICT_LINKS, findConnection, isCaseProven } 
 import { GameStateModel } from '../../src/state/GameStateModel';
 import { isSpriteShown } from '../../src/game/systems/spriteRules';
 
+test('Лёха учитывает, успела ли Ксюша повесить звезду', async () => {
+  const h = harness(STATION);
+  h.setScreen('dining');
+  h.state.setFlag('EXPRESS_SOLVED');
+  await h.click('lekha');
+  expect(h.log.at(-1)).toBe('say:lekha:express.lekha.return_star');
+  h.state.setFlag('SQUARE_STAR_LIT');
+  await h.click('lekha');
+  expect(h.log.at(-1)).toBe('say:lekha:express.lekha.star_lit');
+});
+
 test('Кондитер восстанавливает билет для старого сохранения; морж принимает его до посадки', async () => {
   const factory = harness(FACTORY);
   factory.state.setFlag('FACTORY_RECONCILED');

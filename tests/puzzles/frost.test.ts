@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { wave, type Pair, clearGoal, complete, fall, freeSwap, freshTiles, hint, matches, startGoal, swap, toolHits } from '../../src/puzzles/logic/frost';
+import { wave, type Pair, clearGoal, complete, endlessRound, fall, freeSwap, freshTiles, hint, matches, SIDE, startGoal, swap, toolHits } from '../../src/puzzles/logic/frost';
 
 test('молоток снимает один слой, вихрь учитывает центральную клетку один раз', () => {
     const tiles = freshTiles();
@@ -41,6 +41,31 @@ test('ключи опускаются за каждую убранную кле�
     expect(dropped.keys).toEqual([3,5]);
     expect(complete({...dropped, keys: []})).toBe(false);
     expect(complete({...dropped, ice: []})).toBe(false);
+});
+
+test('бесконечные раунды меняют тип и раскладку задания даже после выхода на максимальную сложность', () => {
+    let previousKind: number | undefined;
+    let seed = 881;
+    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const layouts = [new Set<string>(), new Set<string>(), new Set<string>()];
+    for (let round = 0; round < 80; round++) {
+        const { kind, goal, moves } = endlessRound(round, previousKind, random);
+        expect(kind).not.toBe(previousKind);
+        expect(complete(goal)).toBe(false);
+        expect(moves).toBeGreaterThan(0);
+        expect(goal.ice).toHaveLength(SIDE ** 2);
+        if (kind === 1) {
+            expect(goal.stars).toBeGreaterThan(0);
+            expect(goal.gifts).toBeGreaterThan(0);
+        } else {
+            expect(goal.ice.some(Boolean)).toBe(true);
+            expect(goal.keys).toHaveLength(kind === 2 ? 2 : 0);
+            expect(goal.keys.every(key => key >= 0 && key < SIDE)).toBe(true);
+        }
+        if (round >= 15) layouts[kind].add(JSON.stringify(goal));
+        previousKind = kind;
+    }
+    expect(layouts.every(variants => variants.size > 1)).toBe(true);
 });
 
 test('каждый уровень проходим без инструментов', () => {

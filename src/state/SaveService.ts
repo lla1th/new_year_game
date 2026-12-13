@@ -1,4 +1,5 @@
 import { GALLERY_COURSE_IDS } from '../puzzles/logic/gallery';
+import { AURORA, HORIZONTAL, SIDE, STAGES, TOOLS, type FrostGoal, type wave } from '../puzzles/logic/frost';
 import { ALL_CLUE_IDS, ALL_ITEM_IDS, ALL_NOTE_IDS, DISTRICT_ORDER, FLAG_IDS } from '../game/data/types';
 import type { SaveData } from './GameStateModel';
 
@@ -6,6 +7,21 @@ export const SAVE_KEY = 'onye-save-v1';
 export const SETTINGS_KEY = 'onye-settings-v1';
 /** Открытые ачивки живут отдельно от сохранения: новая игра не закрывает Альбом. */
 export const ACHIEVEMENTS_KEY = 'onye-achievements-v1';
+export const FROST_PROGRESS_KEY = 'onye-frost-progress-v1';
+const ARCADE_GALLERY_KEY = 'onye-arcade-gallery-v1';
+
+export interface FrostProgress {
+    stage: number;
+    kind: number;
+    moveLimit: number;
+    moves: number;
+    initialGoal: FrostGoal;
+    goal: FrostGoal;
+    tiles: number[];
+    stock: number[];
+    refillSeed: number;
+    pending?: ReturnType<typeof wave>;
+}
 
 export interface Settings { musicVolume: number; sfxVolume: number; textSpeed: 'slow' | 'normal' | 'fast'; fullscreen: boolean }
 export const DEFAULT_SETTINGS: Settings = { musicVolume: 70, sfxVolume: 80, textSpeed: 'normal', fullscreen: false };
@@ -41,6 +57,67 @@ function write(storage: Storage | undefined, key: string, value: unknown): void 
 
 function isRecord(v: unknown): v is Record<string, unknown> {
     return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+function intIn(v: unknown, min: number, max: number): v is number {
+    return typeof v === 'number' && Number.isSafeInteger(v) && v >= min && v <= max;
+}
+
+function isFrostGoal(v: unknown): v is FrostGoal {
+    return isRecord(v)
+        && Array.isArray(v.ice) && v.ice.length === SIDE ** 2 && v.ice.every(n => intIn(n, 0, 2))
+        && intIn(v.stars, 0, SIDE ** 2) && intIn(v.gifts, 0, SIDE ** 2)
+        && Array.isArray(v.keys) && v.keys.length <= SIDE && v.keys.every(n => intIn(n, 0, SIDE * (SIDE - 1) - 1));
+}
+
+export function loadFrostProgress(storage: Storage | undefined = defaultStorage()): FrostProgress | null {
+    const v = read(storage, FROST_PROGRESS_KEY);
+    if (!isRecord(v) || !intIn(v.stage, 0, Number.MAX_SAFE_INTEGER - 1) || !intIn(v.kind, 0, STAGES.length - 1)
+        || !intIn(v.moveLimit, 1, SIDE ** 2) || !intIn(v.moves, 0, v.moveLimit)
+        || !intIn(v.refillSeed, 0, 0xffffffff) || !isFrostGoal(v.goal) || !isFrostGoal(v.initialGoal)
+        || !Array.isArray(v.tiles) || v.tiles.length !== SIDE ** 2 || !v.tiles.every(n => intIn(n, 0, AURORA))
+        || !Array.isArray(v.stock) || v.stock.length !== TOOLS.length) return null;
+    const stockLimit = STAGES[v.kind].stock;
+    if (!v.stock.every((n, i) => intIn(n, 0, stockLimit[i]))) return null;
+
+    let pending: FrostProgress['pending'];
+    if (v.pending !== undefined) {
+        const p = v.pending;
+        if (!isRecord(p) || typeof p.message !== 'string'
+            || !Array.isArray(p.hits) || !p.hits.every(n => intIn(n, 0, SIDE ** 2 - 1))) return null;
+        const hits = new Set<number>(p.hits);
+        if (!Array.isArray(p.rewards) || !p.rewards.every(pair => Array.isArray(pair) && pair.length === 2
+            && hits.has(pair[0]) && intIn(pair[1], HORIZONTAL, AURORA))) return null;
+        pending = { hits, rewards: new Map(p.rewards), message: p.message };
+    }
+    return {
+        stage: v.stage, kind: v.kind, moveLimit: v.moveLimit, moves: v.moves, refillSeed: v.refillSeed,
+        goal: v.goal, initialGoal: v.initialGoal, tiles: v.tiles, stock: v.stock, pending,
+    };
+}
+
+export function saveFrostProgress(progress: FrostProgress, storage: Storage | undefined = defaultStorage()): void {
+    const { pending } = progress;
+    write(storage, FROST_PROGRESS_KEY, {
+        ...progress,
+        pending: pending && { hits: [...pending.hits], rewards: [...pending.rewards], message: pending.message },
+    });
+}
+
+export function loadArcadeGalleryScores(storage: Storage | undefined = defaultStorage()): NonNullable<SaveData['galleryScores']> {
+    const stored = read(storage, ARCADE_GALLERY_KEY);
+    if (!isRecord(stored)) return {};
+    return Object.fromEntries(GALLERY_COURSE_IDS.flatMap(id => intIn(stored[id], 0, Number.MAX_SAFE_INTEGER)
+        ? [[id, stored[id]]] : []));
+}
+
+export function saveArcadeGalleryScores(scores: NonNullable<SaveData['galleryScores']>, storage: Storage | undefined = defaultStorage()): void {
+    const best = loadArcadeGalleryScores(storage);
+    for (const id of GALLERY_COURSE_IDS) {
+        const score = scores[id] ?? 0;
+        if (score > (best[id] ?? 0)) best[id] = score;
+    }
+    write(storage, ARCADE_GALLERY_KEY, best);
 }
 
 function isSaveData(v: unknown): v is SaveData {
@@ -89,6 +166,8 @@ function migrate(v: unknown): unknown {
         if (Array.isArray(out.inventory)) {
             if (flags.FACTORY_RECONCILED || out.inventory.includes('ITEM_GIFT_STAR')) flags.FAIR_GIFT_STAR_GONE = true;
             if (flags.FACTORY_RECONCILED || out.inventory.includes('ITEM_GIFT_BELL')) flags.SQUARE_GIFT_BELL_GONE = true;
+            if (flags.FACTORY_RECONCILED || out.inventory.includes('ITEM_GIFT_WHEEL')) flags.FACTORY_GIFT_WHEEL_GONE = true;
+            if (flags.FACTORY_RECONCILED || out.inventory.includes('ITEM_GIFT_HAT')) flags.FAIR_GIFT_HAT_GONE = true;
         }
         if (flags.FACTORY_PRYANYA_RODE) flags.FACTORY_SLEIGH_DEPARTED = true;
         const hasMidnightNote = Array.isArray(out.notes) && out.notes.includes('NOTE_M5');

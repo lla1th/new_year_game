@@ -235,7 +235,7 @@
           "rotation": 0,
           "visible": true,
           "x": 849,
-          "y": 254,
+          "y": 287,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -244,16 +244,16 @@
               "y": 0
             },
             {
-              "x": 180,
+              "x": 172,
               "y": 0
             },
             {
-              "x": 180,
-              "y": 240
+              "x": 172,
+              "y": 190
             },
             {
               "x": 0,
-              "y": 240
+              "y": 190
             }
           ],
           "properties": [
@@ -648,7 +648,7 @@
             {
               "name": "scale",
               "type": "float",
-              "value": 0.9
+              "value": 0.72
             },
             {
               "name": "hideIf",
@@ -674,7 +674,7 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 934,
+          "x": 935,
           "y": 472,
           "width": 0,
           "height": 0,
@@ -692,7 +692,7 @@
             {
               "name": "scale",
               "type": "float",
-              "value": 0.9
+              "value": 0.72
             },
             {
               "name": "showIf",

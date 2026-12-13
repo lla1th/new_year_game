@@ -2,6 +2,7 @@ import type { Game } from 'phaser';
 import type { LevelId } from './data/types';
 import { LEVELS } from './levels';
 import type { LevelScene } from './scenes/LevelScene';
+import type { OverlaySceneData } from './scenes/OverlayScene';
 import { canOpenMap } from './map/cityAccess';
 
 /** Thin bridge from the Vue UI to the running Phaser game. */
@@ -31,6 +32,12 @@ export function stopLevel (): void {
     if (!game) return;
     if (game.scene.isActive('OverlayScene') || game.scene.isPaused('OverlayScene')) game.scene.stop('OverlayScene');
     if (game.scene.isActive('LevelScene') || game.scene.isPaused('LevelScene')) game.scene.stop('LevelScene');
+}
+
+export function startOverlay (data: OverlaySceneData): boolean {
+    if (!game) return false;
+    game.scene.start('OverlayScene', data);
+    return true;
 }
 
 /** True while a scene transition runs (pause / menu are not offered then). */

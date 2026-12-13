@@ -18,6 +18,18 @@
    "speaker": "spitz",
    "key": "home.intro.4",
    "mood": "scared"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "home.intro.ask_name"
+  },
+  {
+   "speaker": "spitz",
+   "key": "home.intro.nickname"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "home.intro.pick_name"
   }
  ],
  "home_intro_b": [
@@ -191,10 +203,6 @@
    "speaker": "marmeladych",
    "key": "factory.marm_cocoa.2",
    "mood": "happy"
-  },
-  {
-   "speaker": "marmeladych",
-   "key": "factory.marm_cocoa.pryanya"
   },
   {
    "speaker": "marmeladych",
@@ -568,30 +576,6 @@
   {
    "speaker": "ksyusha",
    "key": "finale_midnight.5"
-  }
- ],
- "finale_box": [
-  {
-   "speaker": "ksyusha",
-   "key": "finale_box.1"
-  },
-  {
-   "speaker": "ksyusha",
-   "key": "finale_box.2"
-  },
-  {
-   "speaker": "spitz",
-   "key": "finale_box.3"
-  }
- ],
- "finale_courier": [
-  {
-   "speaker": "spitz",
-   "key": "finale_courier.1"
-  },
-  {
-   "speaker": "ksyusha",
-   "key": "finale_courier.2"
   }
  ],
  "finale_party": [
@@ -1477,10 +1461,6 @@
   {
    "speaker": "snowman",
    "key": "talk.snowman.proud.3"
-  },
-  {
-   "speaker": "snowman",
-   "key": "talk.snowman.proud.4"
   }
  ],
  "talk_snowman_spirit": [

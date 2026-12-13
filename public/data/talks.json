@@ -114,7 +114,7 @@
     "id": "sleigh",
     "menuKey": "talk.spitz.sleigh.menu",
     "dialog": "talk_spitz_sleigh",
-    "when": "FACTORY_RECONCILED",
+    "when": "FACTORY_PRYANYA_RODE",
     "level": [
      "FACTORY"
     ]
@@ -133,7 +133,10 @@
     "menuKey": "talk.spitz.murder.menu",
     "dialog": "talk_spitz_murder",
     "when": "EXPRESS_ENTERED",
-    "unless": "EXPRESS_SOLVED",
+    "unless": [
+     "EXPRESS_VERDICT",
+     "EXPRESS_SOLVED"
+    ],
     "level": [
      "STATION"
     ]
@@ -246,7 +249,8 @@
     "dialog": "talk_spitz_tradition",
     "once": true,
     "chat": true,
-    "when": "FACTORY_DONE"
+    "when": "FACTORY_DONE",
+    "unless": "MIDNIGHT"
    },
    {
     "id": "next",
@@ -275,7 +279,7 @@
     "id": "factory",
     "menuKey": "talk.penguin.factory.menu",
     "dialog": "talk_penguin_factory",
-    "when": "FACTORY_DONE",
+    "when": "FACTORY_PRYANYA_RODE",
     "unless": "EXPRESS_SOLVED"
    },
    {
@@ -331,7 +335,7 @@
     "id": "sleigh",
     "menuKey": "talk.nika.sleigh.menu",
     "dialog": "talk_nika_sleigh",
-    "when": "FACTORY_SLEIGH_DEPARTED"
+    "when": "FACTORY_PRYANYA_RODE"
    },
    {
     "id": "vasilisa",

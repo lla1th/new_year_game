@@ -1,6 +1,5 @@
 import { test, expect } from 'vitest';
 import { assignWitness, checkTimeline, checkCatEvidence } from '../../src/puzzles/logic/deduce';
-import { isDeliverable } from '../../src/puzzles/logic/courier';
 
 test('наблюдения встают на свои отметки времени', () => {
   expect(checkTimeline({ earlier: 'platform', later: 'window' })).toBe('ok');
@@ -25,9 +24,4 @@ test('для разных несостыковок есть отдельная �
   expect(checkCatEvidence(['CLUE_PAWS', 'CLUE_PAWS'])).toBe('incomplete');
   expect(checkCatEvidence(['CLUE_CAT_HAT', 'CLUE_FUR'])).toBe('missing-tracks');
   expect(checkCatEvidence(['CLUE_PAWS', 'CLUE_SVETA'])).toBe('missing-identity');
-});
-
-test('курьер на Луну не едет', () => {
-  expect(isDeliverable({ where: 'moon', when: 'midnight' })).toBe(false);
-  expect(isDeliverable({ where: 'home', when: 'later' })).toBe(true);
 });

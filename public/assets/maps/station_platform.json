@@ -402,8 +402,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 880,
-          "y": 620,
+          "x": 915,
+          "y": 554,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -412,16 +412,16 @@
               "y": 0
             },
             {
-              "x": 160,
+              "x": 226,
               "y": 0
             },
             {
-              "x": 160,
-              "y": 270
+              "x": 226,
+              "y": 336
             },
             {
               "x": 0,
-              "y": 270
+              "y": 336
             }
           ],
           "properties": [
@@ -565,8 +565,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1570,
-          "y": 380,
+          "x": 1595,
+          "y": 439,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -575,16 +575,16 @@
               "y": 0
             },
             {
-              "x": 130,
+              "x": 82,
               "y": 0
             },
             {
-              "x": 130,
-              "y": 170
+              "x": 82,
+              "y": 116
             },
             {
               "x": 0,
-              "y": 170
+              "y": 116
             }
           ],
           "properties": [
@@ -839,14 +839,14 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 960,
-          "y": 877,
+          "x": 1032,
+          "y": 884,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 877,
+              "value": 884,
               "type": "int"
             },
             {

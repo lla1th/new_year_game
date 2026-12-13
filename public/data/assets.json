@@ -114,6 +114,22 @@
    ]
   },
   {
+   "key": "sfx_camera_shutter",
+   "path": "audio/sfx/sfx_camera_shutter",
+   "kind": "audio",
+   "levels": [
+    "HOME"
+   ]
+  },
+  {
+   "key": "sfx_express_departure",
+   "path": "audio/sfx/sfx_express_departure",
+   "kind": "audio",
+   "levels": [
+    "HOME"
+   ]
+  },
+  {
    "key": "sfx_gallery_miss",
    "path": "audio/sfx/sfx_gallery_miss",
    "kind": "audio",
@@ -2211,6 +2227,22 @@
    ]
   },
   {
+   "key": "prop_fair_cocoa_counter",
+   "path": "img/props/prop_fair_cocoa_counter.png",
+   "kind": "image",
+   "levels": [
+    "FAIR"
+   ]
+  },
+  {
+   "key": "prop_fair_cocoa_counter_lit",
+   "path": "img/props/prop_fair_cocoa_counter_lit.png",
+   "kind": "image",
+   "levels": [
+    "FAIR"
+   ]
+  },
+  {
    "key": "nika_idle",
    "path": "img/characters/nika_idle_sheet.webp",
    "kind": "spritesheet",
@@ -3127,7 +3159,7 @@
   {"key": "prop_factory_cookie_rows", "path": "img/props/prop_factory_cookie_rows.webp", "kind": "image", "levels": ["FACTORY"]},
   {"key": "prop_factory_valve_on", "path": "img/props/prop_factory_valve_on.png", "kind": "image", "levels": ["FACTORY"]},
   {"key": "prop_factory_glaze_flow", "path": "img/props/prop_factory_glaze_flow.png", "kind": "image", "levels": ["FACTORY"]},
-  {"key": "konditer_panic_idle", "path": "img/characters/konditer_panic_sheet.webp", "kind": "spritesheet", "levels": ["FACTORY"], "frameWidth": 384, "frameHeight": 384, "anims": {"loop": {"frames": {"start": 0, "end": 7}, "frameRate": 8, "repeat": -1}}},
+  {"key": "konditer_panic_idle", "path": "img/characters/konditer_panic_sheet.webp", "kind": "spritesheet", "levels": ["FACTORY"], "frameWidth": 384, "frameHeight": 384, "anims": {"loop": {"frames": [0, 1, 2, 4, 5, 6, 7], "frameRate": 7, "repeat": -1}}},
   {
    "key": "konditer_papers_idle",
    "path": "img/characters/konditer_papers_sheet.webp",
@@ -3952,7 +3984,8 @@
    "path": "img/props/prop_clock_box_s.png",
    "kind": "image",
    "levels": [
-    "CHAPEL"
+    "CHAPEL",
+    "SQUARE"
    ]
   },
   {
@@ -4244,6 +4277,22 @@
    "kind": "image",
    "levels": [
     "SQUARE"
+   ]
+  },
+  {
+   "key": "ITEM_GIFT_WHEEL",
+   "path": "img/items/ITEM_WHEEL.png",
+   "kind": "image",
+   "levels": [
+    "FACTORY"
+   ]
+  },
+  {
+   "key": "ITEM_GIFT_HAT",
+   "path": "img/items/inventory/item_gift_hat.png",
+   "kind": "image",
+   "levels": [
+    "FAIR"
    ]
   },
   {

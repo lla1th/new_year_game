@@ -1,8 +1,10 @@
 import { describe, test, expect } from 'vitest';
 import { GameStateModel } from '../../src/state/GameStateModel';
 import {
-  SAVE_KEY, SETTINGS_KEY, DEFAULT_SETTINGS, saveGame, loadGame, clearSave, loadSettings, saveSettings,
+  SAVE_KEY, SETTINGS_KEY, FROST_PROGRESS_KEY, DEFAULT_SETTINGS, saveGame, loadGame, clearSave, loadSettings, saveSettings,
+  loadFrostProgress, saveFrostProgress, loadArcadeGalleryScores, saveArcadeGalleryScores, type FrostProgress,
 } from '../../src/state/SaveService';
+import { freshTiles, startGoal, HORIZONTAL } from '../../src/puzzles/logic/frost';
 
 function fakeStorage(): Storage {
   const m = new Map<string, string>();
@@ -41,13 +43,17 @@ describe('SaveService', () => {
 
   test('уже полученные украшения не возвращаются на карту после загрузки', () => {
     const fake = fakeStorage();
-    saveGame({ ...d, inventory: ['ITEM_GIFT_STAR'] }, fake);
+    saveGame({ ...d, inventory: ['ITEM_GIFT_STAR', 'ITEM_GIFT_WHEEL', 'ITEM_GIFT_HAT'] }, fake);
     const loaded = loadGame(fake)!;
     expect(loaded.flags.FAIR_GIFT_STAR_GONE).toBe(true);
     expect(loaded.flags.SQUARE_GIFT_BELL_GONE).toBeUndefined();
-    expect(loaded.inventory).toEqual(['ITEM_GIFT_STAR']);
+    expect(loaded.flags.FACTORY_GIFT_WHEEL_GONE).toBe(true);
+    expect(loaded.flags.FAIR_GIFT_HAT_GONE).toBe(true);
+    expect(loaded.inventory).toEqual(['ITEM_GIFT_STAR', 'ITEM_GIFT_WHEEL', 'ITEM_GIFT_HAT']);
     saveGame({ ...d, flags: { FACTORY_RECONCILED: true } }, fake);
-    expect(loadGame(fake)?.flags).toMatchObject({ FAIR_GIFT_STAR_GONE: true, SQUARE_GIFT_BELL_GONE: true });
+    expect(loadGame(fake)?.flags).toMatchObject({
+      FAIR_GIFT_STAR_GONE: true, SQUARE_GIFT_BELL_GONE: true, FACTORY_GIFT_WHEEL_GONE: true, FAIR_GIFT_HAT_GONE: true,
+    });
   });
 
   test('сохранение после старой поездки не возвращает целые сани в переулок', () => {
@@ -79,6 +85,35 @@ describe('SaveService', () => {
     saveGame(d, fake);
     clearSave(fake);
     expect(loadGame(fake)).toBeNull();
+  });
+
+  test('сохраняет поле, истраченные ходы и незаконченный каскад отдельно от сюжета', () => {
+    const fake = fakeStorage();
+    const initialGoal = startGoal(1);
+    const progress: FrostProgress = {
+      stage: 7, kind: 1, moveLimit: 17, moves: 6, tiles: freshTiles(), stock: [0, 1, 2],
+      initialGoal, goal: { ...initialGoal, stars: 2, gifts: 1 }, refillSeed: 0xffffffff,
+      pending: { hits: new Set([0, 1, 2, 3]), rewards: new Map([[1, HORIZONTAL]]), message: '' },
+    };
+    saveGame(d, fake);
+    saveFrostProgress(progress, fake);
+    expect(loadFrostProgress(fake)).toEqual(progress);
+    expect(loadGame(fake)).toEqual(d);
+    clearSave(fake);
+    expect(loadFrostProgress(fake)).toEqual(progress);
+    saveFrostProgress({ ...progress, pending: undefined, moves: 0 }, fake);
+    expect(loadFrostProgress(fake)).toMatchObject({ moves: 0, tiles: progress.tiles });
+    fake.setItem(FROST_PROGRESS_KEY, JSON.stringify({ ...progress, tiles: [0] }));
+    expect(loadFrostProgress(fake)).toBeNull();
+  });
+
+  test('результат тира в мини-играх обновляет только личные рекорды', () => {
+    const fake = fakeStorage();
+    saveGame(d, fake);
+    saveArcadeGalleryScores({ lanterns: 1500 }, fake);
+    saveArcadeGalleryScores({ lanterns: 1200, sleigh: 2301 }, fake);
+    expect(loadArcadeGalleryScores(fake)).toEqual({ lanterns: 1500, sleigh: 2301 });
+    expect(loadGame(fake)).toEqual(d);
   });
 
   test('settings: defaults for missing fields, round-trip, garbage', () => {

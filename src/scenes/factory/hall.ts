@@ -1,5 +1,6 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
 import type { ScreenGame } from '../../game/scene/types';
+import type { ItemId } from '../../game/data/types';
 import { FACTORY_TICKET, TEST_BATCH } from './steps';
 
 async function unlockStorage(g: ScreenGame): Promise<void> {
@@ -37,6 +38,13 @@ async function suggestGift(g: ScreenGame, reply: string) {
   await g.say('konditer', reply);
 }
 
+async function acceptGift(g: ScreenGame, item: ItemId, reply: string) {
+  if (!g.has('FACTORY_PRYANYA_HEARD') || g.has('FACTORY_RECONCILED') || !g.hasItem(item)) return;
+  g.take(item);
+  g.checkpoint();
+  await g.say('pryanya', reply);
+}
+
 export default defineScreen({
   id: 'hall', district: 'FACTORY',
   background: 'bg_factory_hall', width: 2880, footsteps: 'floor', music: 'mus_factory',
@@ -67,6 +75,7 @@ export default defineScreen({
       onItem: {
         async ITEM_COCOA(g) {
           await g.dialog('factory_marmeladych_cocoa');
+          if (!g.has('FACTORY_PRYANYA_FOUND')) await g.say('marmeladych', 'factory.marm_cocoa.pryanya');
           g.set('FACTORY_MARM_COCOA');
           giveStorageKey(g);
           g.checkpoint();
@@ -98,14 +107,17 @@ export default defineScreen({
       sprite: { texture: 'konditer_body', anim: 'konditer_papers', ambient: 'ambient.konditer_papers', route: ['konditer_oven', 'konditer_desk'] },
       // Во вступлении (`factory_arrival`) вместо него мечется `konditer_panic`.
       states: [{ when: 'FACTORY_RECONCILED', visible: false }, { when: { not: 'FACTORY_INTRO' }, visible: false }],
-      click: { size: [210, 320], offset: [63, 10] },
+      click: { size: [220, 340], offset: [0, 4] },
       approach: { at: [160, 70], face: 'ul' },
       cursor: 'talk',
       hiddenIf: 'FACTORY_RECONCILED',
       async onUse(g) {
         if (!g.has('FACTORY_ORDERS_DONE')) {
-          await g.say('konditer', 'factory.konditer.busy');
-          if (!g.has('FACTORY_SACKS_DONE')) return g.say('ksyusha', 'factory.orders.sugar');
+          if (!g.has('FACTORY_SACKS_DONE')) {
+            await g.say('konditer', 'factory.konditer.busy');
+            return g.say('ksyusha', 'factory.orders.sugar');
+          }
+          await g.say('konditer', 'factory.konditer.orders_ready');
           await g.say('ksyusha', 'factory.bake.request');
           if (!await g.openPuzzle('P-BAKE')) return;
           g.set('FACTORY_ORDERS_DONE');
@@ -119,6 +131,8 @@ export default defineScreen({
       onItem: {
         ITEM_GIFT_BELL: g => suggestGift(g, 'factory.gift.bell'),
         ITEM_GIFT_STAR: g => suggestGift(g, 'factory.gift.star'),
+        ITEM_GIFT_WHEEL: g => suggestGift(g, 'factory.gift.wheel'),
+        ITEM_GIFT_HAT: g => suggestGift(g, 'factory.gift.hat'),
         ITEM_COCOA: g => suggestGift(g, 'factory.gift.cocoa'),
         async ITEM_SLEIGH_KEY(g) {
           if (!g.has('FACTORY_ORDERS_DONE')) return g.say('konditer', 'factory.konditer.key_orders');
@@ -126,7 +140,9 @@ export default defineScreen({
           await g.dialog('factory_reconcile');
           g.take('ITEM_SLEIGH_KEY'); g.set('FACTORY_RECONCILED');
           g.set('SQUARE_GIFT_BELL_GONE'); g.set('FAIR_GIFT_STAR_GONE');
+          g.set('FACTORY_GIFT_WHEEL_GONE'); g.set('FAIR_GIFT_HAT_GONE');
           g.take('ITEM_GIFT_BELL'); g.take('ITEM_GIFT_STAR');
+          g.take('ITEM_GIFT_WHEEL'); g.take('ITEM_GIFT_HAT');
           g.give('ITEM_VALVE');
           g.checkpoint();
         },
@@ -165,14 +181,19 @@ export default defineScreen({
         await g.run(FACTORY_TICKET);
         await g.say('konditer', g.has('FACTORY_PRYANYA_RODE') ? 'factory.konditer_calm.after_ride' : 'factory.konditer.after');
       },
+      onItem: {
+        ITEM_COCOA: g => g.say('konditer', g.has('FACTORY_DONE')
+          ? 'factory.konditer_calm.cocoa_done' : 'factory.konditer_calm.cocoa_work'),
+      },
     }),
     pryanya: sceneObject({
-      at: [2263, 760],
+      // В ролике Пряня высотой примерно до колена Кондитера.
+      at: [2263, 760], scale: 0.34,
       flip: true,
       sprite: { texture: 'pryanya_body_strike', anim: 'pryanya_strike', canTurn: true, ambient: 'ambient.pryanya_strike' },
       // До пряток Пряня сидит на конвейере, притворяясь пряником (P-HIDE).
       states: [{ when: { not: 'FACTORY_PRYANYA_FOUND' }, visible: false }, { when: 'FACTORY_RECONCILED', visible: false }],
-      click: { size: [190, 290], offset: [-7, 13] },
+      click: { size: [80, 104], offset: [0, 5] },
       approach: { at: [-212, 104], face: 'ur' },
       cursor: 'talk',
       enabledIf: 'FACTORY_PRYANYA_FOUND',
@@ -183,23 +204,29 @@ export default defineScreen({
         if (!g.has('FACTORY_ORDERS_DONE')) return g.say('pryanya', 'factory.pryanya.wait');
         await g.dialog('factory_pryanya_strike');
         await g.say('ksyusha', 'factory.pryanya.gift_search');
+        await g.say('ksyusha', 'factory.pryanya.gift_places');
         g.set('FACTORY_PRYANYA_HEARD');
         g.checkpoint();
       },
       onItem: {
-        ITEM_SLEIGH_KEY: g => g.say('pryanya', 'factory.pryanya.key'),
+        async ITEM_SLEIGH_KEY(g) {
+          if (!g.has('FACTORY_ORDERS_DONE')) return g.say('pryanya', 'factory.pryanya.key_orders');
+          if (!g.has('FACTORY_PRYANYA_HEARD')) return g.say('pryanya', 'factory.pryanya.key_talk');
+          await g.say('pryanya', 'factory.pryanya.key');
+        },
         ITEM_GIFT_BELL: g => g.say('pryanya', 'factory.pryanya.bell'),
         ITEM_GIFT_STAR: g => g.say('pryanya', 'factory.pryanya.star'),
+        ITEM_GIFT_WHEEL: g => acceptGift(g, 'ITEM_GIFT_WHEEL', 'factory.pryanya.wheel'),
+        ITEM_GIFT_HAT: g => acceptGift(g, 'ITEM_GIFT_HAT', 'factory.pryanya.hat'),
       },
-      scale: 0.8,
     }),
     pryanya_ready: sceneObject({
-      at: [2255, 762],
+      at: [2283, 845], scale: 0.34,
       flip: true,
       sprite: { texture: 'pryanya_ready_idle', anim: 'pryanya_ready', speaker: 'pryanya', ambient: 'ambient.pryanya_ready' },
       states: [{ when: 'FACTORY_PRYANYA_RODE', visible: false }, { when: { not: 'FACTORY_RECONCILED' }, visible: false }],
-      click: { size: [170, 303], offset: [5, 13] },
-      approach: { at: [-160, 46], face: 'ur' },
+      click: { size: [66, 104], offset: [0, 5] },
+      approach: { at: [-145, 57], face: 'ur' },
       cursor: 'talk',
       enabledIf: 'FACTORY_RECONCILED',
       hiddenIf: 'FACTORY_PRYANYA_RODE',
@@ -223,6 +250,7 @@ export default defineScreen({
       cursor: 'hand',
       highlight: { mode: { contour: [[1524,580],[1530,476],[1626,444],[1632,376],[1698,332],[1752,308],[1764,244],[1812,224],[1848,248],[1854,308],[1926,340],[1962,396],[2010,420],[2016,568],[1974,612],[1608,608]] } },
       onUse: g => g.say('ksyusha', g.has('FACTORY_VALVE_ON') ? 'factory.vat.flowing' : 'factory.vat.empty'),
+      onInspect: g => g.say('ksyusha', g.has('FACTORY_VALVE_ON') ? 'factory.vat.flowing' : 'factory.vat.inspect'),
       onItem: {
         async ITEM_VALVE(g) {
           if (g.has('FACTORY_VALVE_ON')) return g.wrongItem();

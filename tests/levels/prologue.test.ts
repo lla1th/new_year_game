@@ -2,19 +2,20 @@ import { test, expect } from 'vitest';
 import { harness, checkLevelData, ru, dialogs, readJson } from './harness';
 import { HOME } from '../../src/game/levels/HOME';
 import { CHAPEL } from '../../src/game/levels/CHAPEL';
+import { earnedIds } from '../../src/game/achievements/achievements';
 import { screenMap } from '../../src/game/script/screenMap';
 import { hitTestHotspots } from '../../src/game/systems/hotspots';
 
-test('тарелка и мандарин вне зоны подбора блокнота', () => {
+test('у мандарина и блокнота отдельные зоны подбора', () => {
   const { hotspots } = screenMap(HOME.screens.apartment, readJson);
   const hit = (x: number, y: number) => hitTestHotspots(hotspots, { x, y }, () => false)?.id;
   expect(hit(942, 686)).toBeUndefined();
   expect(hit(1009, 702)).toBeUndefined();
-  expect(hit(1040, 675)).toBeUndefined();
+  expect(hit(1040, 675)).toBe('table_tangerine');
   expect(hit(1132, 694)).toBe('table');
 });
 
-test('пролог: со стола берётся только блокнот, колбаса выманивает шпица', async () => {
+test('пролог: клик по блокноту не подбирает мандарин, колбаса выманивает шпица', async () => {
   const h = harness(HOME); await h.enter();
   expect(h.log).toContain('cutscene:prologue_clock');
   expect(h.state.hasFlag('HOME_NOTEBOOK_GOT')).toBe(false);
@@ -31,11 +32,36 @@ test('пролог: со стола берётся только блокнот, 
   await h.use('sofa', 'ITEM_SAUSAGE');
   expect(h.state.hasFlag('HOME_SPITZ_FREED')).toBe(true);
   expect(h.state.hasItem('ITEM_SAUSAGE')).toBe(false);
-  expect(h.log).toContain('dialog:home_intro_a');
-  expect(h.log).toContain('chooseName');
+  const intro = h.log.indexOf('dialog:home_intro_a');
+  expect(intro).toBeGreaterThanOrEqual(0);
+  expect(h.log[intro + 1]).toBe('chooseName');
+  expect(dialogs.home_intro_a.at(-1)).toMatchObject({ speaker: 'ksyusha', key: 'home.intro.pick_name' });
   await h.click('door');
   expect(h.state.hasFlag('HOME_LEFT')).toBe(true);
   expect(h.log).toContain('goto:HOME:street');
+
+  await h.click('table_tangerine');
+  expect(h.state.hasItem('ITEM_TANGERINE')).toBe(false);
+  await h.click('to_apartment');
+  expect(h.screen).toBe('apartment');
+  const { hotspots } = screenMap(HOME.screens.apartment, readJson);
+  expect(hitTestHotspots(hotspots, { x: 1040, y: 675 }, f => h.state.hasFlag(f))).toBe(null);
+  await h.click('table_tangerine');
+  expect(h.state.hasItem('ITEM_TANGERINE')).toBe(false);
+});
+
+test('мандарин можно взять один раз и применить к дивану для ачивки', async () => {
+  const h = harness(HOME);
+  await h.enter();
+  await h.click('table_tangerine');
+  await h.click('table_tangerine');
+  expect(h.count('ITEM_TANGERINE')).toBe(1);
+  expect(h.state.hasFlag('HOME_NOTEBOOK_GOT')).toBe(false);
+  await h.use('sofa', 'ITEM_TANGERINE');
+  expect(h.count('ITEM_TANGERINE')).toBe(0);
+  expect(earnedIds(h.state)).toContain('tangerine');
+  await h.click('table_tangerine');
+  expect(h.count('ITEM_TANGERINE')).toBe(0);
 });
 
 test('старое сохранение с мандарином позволяет забрать блокнот со стола', async () => {

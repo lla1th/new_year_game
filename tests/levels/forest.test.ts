@@ -1,6 +1,7 @@
 import { test, expect } from 'vitest';
 import { harness, checkLevelData, ru } from './harness';
 import { FOREST } from '../../src/game/levels/FOREST';
+import { CAVE } from '../../src/game/levels/CAVE';
 
 test('без зова дороги не ведут', async () => {
   const h = harness(FOREST); await h.enter();
@@ -49,6 +50,15 @@ test('три верные дороги (справа, слева, прямо) �
   expect(h.log.filter(l => l === 'note:NOTE_M4')).toHaveLength(1);
   await h.click('to_cave');
   expect(h.log).toContain('goto:CAVE:');
+  h.state.setFlag('CAVE_DONE');
+  await h.click('call');
+  await h.click('path_ahead');
+  expect(h.log.slice(-2)).toEqual(['say:ksyusha:forest.call.rescued', 'say:ksyusha:forest.call.rescued']);
+
+  const cave = harness(CAVE);
+  cave.state.loadFrom(h.state.toSaveData());
+  await cave.inspect('vasilisa');
+  expect(cave.log.at(-1)).toBe('say:ksyusha:cave.vasilisa.awake');
 });
 
 test('решаемо без звука: снег и подпись есть в каждом зове', () => {

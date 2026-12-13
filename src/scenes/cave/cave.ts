@@ -49,7 +49,7 @@ export default defineScreen({
         if (g.has('CAVE_DONE')) await g.say('vasilisa', 'cave.vasilisa.after');
         else await hug(g);
       },
-      onInspect: g => g.say('ksyusha', 'cave.vasilisa.inspect'),
+      onInspect: g => g.say('ksyusha', g.has('CAVE_DONE') ? 'cave.vasilisa.awake' : 'cave.vasilisa.inspect'),
     }),
     to_forest: sceneObject({
       at: [130, 810], click: { size: [260, 380] }, approach: { at: [90, 50], face: 'dl' }, cursor: 'exit',

@@ -364,7 +364,7 @@
           "rotation": 0,
           "visible": true,
           "x": 406,
-          "y": 766,
+          "y": 654,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -374,42 +374,34 @@
             },
             {
               "x": 0,
-              "y": -181
+              "y": -69
             },
             {
               "x": 22,
-              "y": -215
+              "y": -103
             },
             {
               "x": 22,
-              "y": -266
+              "y": -154
             },
             {
               "x": 75,
-              "y": -279
+              "y": -167
             },
             {
               "x": 107,
-              "y": -243
+              "y": -131
             },
             {
               "x": 104,
-              "y": -194
+              "y": -82
             },
             {
               "x": 172,
-              "y": -152
+              "y": -40
             },
             {
               "x": 182,
-              "y": -80
-            },
-            {
-              "x": 112,
-              "y": -80
-            },
-            {
-              "x": 112,
               "y": 0
             }
           ],
@@ -493,8 +485,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1208,
-          "y": 704,
+          "x": 1197,
+          "y": 590,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -503,16 +495,16 @@
               "y": 0
             },
             {
-              "x": 104,
+              "x": 82,
               "y": 0
             },
             {
-              "x": 104,
-              "y": 104
+              "x": 82,
+              "y": 78
             },
             {
               "x": 0,
-              "y": 104
+              "y": 78
             }
           ],
           "properties": [
@@ -661,8 +653,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1502,
-          "y": 569,
+          "x": 1498,
+          "y": 567,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -671,16 +663,16 @@
               "y": 0
             },
             {
-              "x": 152,
+              "x": 160,
               "y": 0
             },
             {
-              "x": 152,
-              "y": 184
+              "x": 160,
+              "y": 196
             },
             {
               "x": 0,
-              "y": 184
+              "y": 196
             }
           ],
           "properties": [
@@ -1075,6 +1067,11 @@
               "type": "string"
             },
             {
+              "name": "scale",
+              "type": "float",
+              "value": 0.91
+            },
+            {
               "name": "showIf",
               "value": "FAIR_LIT",
               "type": "string"
@@ -1112,6 +1109,11 @@
               "name": "flip",
               "value": true,
               "type": "bool"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.96
             },
             {
               "name": "showIf",
@@ -1171,19 +1173,77 @@
         },
         {
           "id": 30,
-          "name": "gift_star",
+          "name": "cocoa_counter",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1260,
-          "y": 800,
+          "x": 485,
+          "y": 774,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 800,
+              "value": 779,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_fair_cocoa_counter",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "FAIR_LIT",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 31,
+          "name": "cocoa_counter_lit",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 485,
+          "y": 774,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 779,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_fair_cocoa_counter_lit",
+              "type": "string"
+            },
+            {
+              "name": "showIf",
+              "value": "FAIR_LIT",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 32,
+          "name": "gift_star",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1238,
+          "y": 663,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 776,
               "type": "int"
             },
             {
@@ -1209,7 +1269,7 @@
           ]
         },
         {
-          "id": 31,
+          "id": 33,
           "name": "vendor",
           "type": "",
           "rotation": 0,
@@ -1248,7 +1308,7 @@
           ]
         },
         {
-          "id": 32,
+          "id": 34,
           "name": "blesk",
           "type": "",
           "rotation": 0,
@@ -1292,14 +1352,14 @@
           ]
         },
         {
-          "id": 33,
+          "id": 35,
           "name": "blesk_hung",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
           "x": 1584,
-          "y": 834,
+          "y": 847,
           "width": 0,
           "height": 0,
           "properties": [
@@ -1316,7 +1376,7 @@
             {
               "name": "scale",
               "type": "float",
-              "value": 0.8
+              "value": 0.86
             },
             {
               "name": "showIf",
@@ -1344,5 +1404,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 34
+  "nextobjectid": 36
 }

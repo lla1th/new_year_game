@@ -15,50 +15,111 @@ export interface GalleryTarget {
 
 const F = 'flake', B = 'bell', S = 'star', X = 'spitz';
 export const GALLERY_COURSES = {
-    lanterns: { pace: 1250, life: 2200, capacity: 6, reload: 1000, record: 1750, motion: 'sweep',
+    lanterns: { pace: 1280, life: 2350, capacity: 6, reload: 1000, record: 1750, motions: ['sweep'],
         waves: [[F, F, B, F, S], [B, X, F, B, S], [F, B, X, F, S, B]] },
-    sleigh: { pace: 1020, life: 1900, capacity: 5, reload: 1050, record: 2300, motion: 'rise',
+    sleigh: { pace: 1060, life: 2100, capacity: 5, reload: 1050, record: 2300, motions: ['rise', 'sweep'],
         waves: [[F, B, S, X, B, F], [B, F, X, B, S, B], [S, B, F, X, S, B, B]] },
-    blizzard: { pace: 790, life: 1580, capacity: 5, reload: 900, record: 2850, motion: 'zigzag',
+    blizzard: { pace: 850, life: 1840, capacity: 5, reload: 900, record: 2850, motions: ['zigzag', 'rise', 'sweep'],
         waves: [[B, F, S, X, B, F, B], [S, B, X, F, S, X, B], [B, S, F, X, B, S, X, B]] },
 } as const satisfies Record<GalleryCourseId, {
-    pace: number; life: number; capacity: number; reload: number; record: number; motion: Motion;
+    pace: number; life: number; capacity: number; reload: number; record: number; motions: readonly Motion[];
     waves: readonly (readonly GalleryTargetKind[])[];
 }>;
 
 const POINTS = { flake: 100, bell: 150, star: 240, spitz: -250 };
 export const TARGET_RADIUS = { flake: 46, bell: 42, star: 32, spitz: 44 };
-const LANES = [1, 0, 2, 1, 2, 0, 1, 2];
+export const GALLERY_WIDTH = 1100, GALLERY_HEIGHT = 342;
+const TOUCH_ART_PADDING = 8;
 const BONUS: readonly GalleryTargetKind[] = [S, B, S, B, S, B, S, S];
+const BONUS_MOTIONS: readonly Motion[] = ['zigzag', 'rise', 'sweep'];
 
 export interface GalleryWave {
     targets: GalleryTarget[];
     endsAt: number;
 }
 
-export function galleryWave(id: GalleryCourseId, index: number): GalleryWave {
-    const { waves, pace, life, motion } = GALLERY_COURSES[id];
-    const kinds = waves[index] ?? BONUS;
-    const targets = kinds.map((kind, i): GalleryTarget => ({
-        kind,
-        lane: LANES[(i + index * 2) % LANES.length],
-        fromRight: (i + index) % 2 === 1,
-        start: 850 + i * (index === 3 ? 490 : pace),
-        duration: (index === 3 ? 1550 : life) - (kind === S ? 190 : 0),
-        motion: index === 3 ? 'zigzag' : motion,
-    }));
+export function galleryWave(id: GalleryCourseId, index: number, rng = Math.random, touch = false): GalleryWave {
+    const { waves, pace, life, motions, capacity, reload } = GALLERY_COURSES[id];
+    const bonus = index >= waves.length;
+    const kinds = [...(waves[index] ?? BONUS)];
+    for (let i = kinds.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [kinds[i], kinds[j]] = [kinds[j], kinds[i]];
+    }
+    if (kinds[0] === X) {
+        const firstPrize = kinds.findIndex(kind => kind !== X);
+        [kinds[0], kinds[firstPrize]] = [kinds[firstPrize], kinds[0]];
+    }
+    const paths = bonus ? BONUS_MOTIONS : motions;
+    const touchDelay = bonus || id === 'blizzard' ? 260 : 170;
+    const targetInterval = (bonus ? 660 : pace) + (touch ? touchDelay : 0);
+    const targetLife = (bonus ? 1770 : life) + (touch ? 500 : 0);
+    const firstLane = Math.floor(rng() * 3);
+    const laneStep = rng() < 0.5 ? 1 : 2;
+    let start = 850;
+    let used = 0;
+    const targets = kinds.map((kind, i): GalleryTarget => {
+        const target: GalleryTarget = {
+            kind,
+            lane: (firstLane + i * laneStep) % 3,
+            fromRight: rng() < 0.5,
+            start,
+            duration: targetLife - (kind === S ? 150 : 0),
+            motion: paths[Math.floor(rng() * paths.length)],
+        };
+        start += targetInterval + Math.floor(rng() * 100);
+        // After a full clip, leave enough room for a reaction and a manual reload.
+        if (kind !== X && ++used % capacity === 0) start += reload + (touch ? 1350 : 300);
+        return target;
+    });
     return { targets, endsAt: Math.max(...targets.map(t => t.start + t.duration)) + 300 };
 }
 
 /** Coordinates are local to the stage. Movement and hit detection use the same path. */
-export function galleryPosition(target: GalleryTarget, elapsed: number) {
+export function galleryPosition(target: GalleryTarget, elapsed: number, touchRadius = 0) {
     const progress = (elapsed - target.start) / target.duration;
     const direction = target.fromRight ? -1 : 1;
-    const laneY = 80 + target.lane * 91;
+    const laneY = 66 + target.lane * 105;
     const x = target.motion === 'rise' ? (progress - 0.5) * 780 : (progress - 0.5) * 960;
-    const y = target.motion === 'rise' ? Math.sin(progress * Math.PI) * -65
-        : target.motion === 'zigzag' ? Math.sin(progress * Math.PI * 3) * 28 : 0;
-    return { x: 550 + x * direction, y: laneY + y * (target.lane === 0 && target.motion === 'rise' ? -1 : 1) };
+    const y = target.motion === 'rise' ? Math.sin(progress * Math.PI) * -27
+        : target.motion === 'zigzag' ? Math.sin(progress * Math.PI * 3) * 26 : 0;
+    const offset = y * (target.lane === 0 && target.motion === 'rise' ? -1 : 1);
+    const margin = Math.max(touchRadius, gallerySignRadius(target.kind, touchRadius > 0) + 3);
+    return {
+        x: Math.max(margin, Math.min(GALLERY_WIDTH - margin, GALLERY_WIDTH / 2 + x * direction)),
+        y: Math.max(margin, Math.min(GALLERY_HEIGHT - margin, laneY + offset)),
+    };
+}
+
+export function gallerySignRadius(kind: GalleryTargetKind, touch: boolean): number {
+    return TARGET_RADIUS[kind] + (touch ? TOUCH_ART_PADDING : 0);
+}
+
+export function galleryTargetActive(target: GalleryTarget, elapsed: number): boolean {
+    return elapsed >= target.start && elapsed < target.start + target.duration;
+}
+
+export function galleryTargetAt(targets: Iterable<GalleryTarget>, elapsed: number, x: number, y: number, touchRadius = 0) {
+    let best: GalleryTarget | undefined;
+    let bestDistance = Infinity;
+    let bestDirect = false;
+    // For mouse input the last drawn target is frontmost. Touch gives visible signs
+    // priority over the extra hit area and uses the nearest centre when areas overlap.
+    for (const target of Array.from(targets).reverse()) {
+        if (!galleryTargetActive(target, elapsed)) continue;
+        const p = galleryPosition(target, elapsed, touchRadius);
+        const distance = Math.hypot(p.x - x, p.y - y);
+        const signRadius = gallerySignRadius(target.kind, touchRadius > 0);
+        const direct = distance <= signRadius;
+        if (!direct && (distance > touchRadius || target.kind === X)) continue;
+        if (!touchRadius) return target;
+        if (bestDirect && !direct) continue;
+        if (direct === bestDirect && distance >= bestDistance) continue;
+        best = target;
+        bestDistance = distance;
+        bestDirect = direct;
+    }
+    return best;
 }
 
 export class GalleryRun {

@@ -53,8 +53,8 @@ export default defineScreen({
       exit: { to: { district: 'FAIR' }, side: 'right' },
     }),
     square_guest_woman: sceneObject({
-      at: [254, 802], scale: 0.7, sprite: { texture: 'square_guest_woman' }, frozen: { until: 'MIDNIGHT', thawed: 'square_guest_woman_happy' },
-      click: { size: [80, 247], offset: [0, 2] }, approach: { at: [50, 67], face: 'ul' }, cursor: 'eye',
+      at: [254, 802], scale: 0.76, sprite: { texture: 'square_guest_woman' }, frozen: { until: 'MIDNIGHT', thawed: 'square_guest_woman_happy' },
+      click: { size: [96, 274], offset: [0, 2] }, approach: { at: [50, 67], face: 'ul' }, cursor: 'eye',
       onUse: guest('woman'), onInspect: guest('woman'),
     }),
     square_guest_boy: sceneObject({
@@ -63,8 +63,8 @@ export default defineScreen({
       onUse: guest('boy'), onInspect: guest('boy'),
     }),
     square_guest_man: sceneObject({
-      at: [1154, 785], scale: 0.88, flip: true, sprite: { texture: 'square_guest_man' }, frozen: { until: 'MIDNIGHT', thawed: 'square_guest_man_happy' },
-      click: { size: [154, 336], offset: [-23, 2] }, approach: { at: [54, 82], face: 'ul' }, cursor: 'eye',
+      at: [1154, 785], scale: 0.83, flip: true, sprite: { texture: 'square_guest_man' }, frozen: { until: 'MIDNIGHT', thawed: 'square_guest_man_happy' },
+      click: { size: [154, 323], offset: [-21, 2] }, approach: { at: [54, 82], face: 'ul' }, cursor: 'eye',
       onUse: guest('man'), onInspect: guest('man'),
     }),
     sleigh_wreck: sceneObject({
@@ -74,10 +74,10 @@ export default defineScreen({
       onUse: g => g.say('ksyusha', 'square.sleigh_wreck.inspect'),
     }),
     pryanya_after_ride: sceneObject({
-      at: [1765, 928], scale: 0.81, flip: true,
+      at: [1765, 928], scale: 0.36, flip: true,
       sprite: { texture: 'pryanya_ready_idle', anim: 'pryanya_ready', speaker: 'pryanya', ambient: 'ambient.pryanya_after_ride' },
       states: [{ when: 'MIDNIGHT', visible: false }, { when: { not: 'FACTORY_PRYANYA_RODE' }, visible: false }],
-      click: { size: [125, 223], offset: [2.5, 0] }, approach: { at: [-107, 26], face: 'ur' }, cursor: 'talk',
+      click: { size: [68, 109], offset: [0, 5] }, approach: { at: [-107, 26], face: 'ur' }, cursor: 'talk',
       enabledIf: 'FACTORY_PRYANYA_RODE', hiddenIf: 'MIDNIGHT',
       onUse: g => g.say('pryanya', 'square.pryanya_after_ride.talk'),
     }),
@@ -114,6 +114,11 @@ export default defineScreen({
       click: { size: [77, 62], offset: [4.5, -1] }, approach: { at: [210, 192], face: 'ul' }, cursor: 'eye', enabledIf: 'SVETA_THAWED',
       onUse: g => g.say('ksyusha', 'square.sveta_tinsel.inspect'),
     }),
+    // После оттаивания Света садится на ящик рядом с ёлкой.
+    sveta_seat: sceneObject({
+      at: [604, 832], scale: 1.3, sprite: { texture: 'prop_box_s' },
+      blocker: { size: [116, 28], offset: [0, 3] },
+    }),
     // Зона осмотра покрывает стоячую и сидячую позы Светы.
     sveta: sceneObject({
       at: [484, 839], scale: 0.68, sprite: { texture: 'sveta_frozen' }, frozen: { until: 'SVETA_THAWED', thawed: 'sveta_frozen' }, states: [{ when: 'SVETA_THAWED', visible: false }],
@@ -130,7 +135,7 @@ export default defineScreen({
       },
     }),
     sveta_thawed: sceneObject({
-      at: [571, 862], depthY: 813, scale: 0.94, flip: true,
+      at: [583, 858], depthY: 853, scale: 0.9, flip: true,
       sprite: { texture: 'sveta_body', anim: 'sveta_sit', speaker: 'sveta', ambient: 'ambient.sveta' },
       states: [{ when: { not: 'SVETA_THAWED' }, visible: false }],
     }),
@@ -143,5 +148,8 @@ export default defineScreen({
 
 async function talkSveta(g: ScreenGame): Promise<void> {
   if (!g.has('SVETA_THAWED')) return g.say('ksyusha', 'square.sveta.frozen');
+  if (g.has('CAVE_DONE')) return g.say('sveta', 'square.sveta.vasilisa_found');
+  if (g.has('DEDUCED')) return g.say('sveta', 'square.sveta.vasilisa_trail');
+  if (g.hasClue('CLUE_SVETA')) return g.say('sveta', 'square.sveta.star_lit');
   await g.run(g.has('SQUARE_STAR_LIT') ? SVETA_STAR_STORY : SVETA_STORY);
 }

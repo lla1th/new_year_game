@@ -48,8 +48,9 @@ export default defineScreen({
     }
   },
   objects: {
-    ledenchik_standing: sceneObject({ at: [1770, 823], sprite: { texture: 'ledenchik_body', anim: 'ledenchik_sleep', speaker: 'ledenchik', ambient: 'ambient.ledenchik_sleep' }, states: [{ when: { not: 'EXPRESS_BODY_MOVED' }, visible: false }] }),
-    fifa_standing: sceneObject({ at: [961, 833], sprite: { texture: 'fifa_stand', speaker: 'fifa', canTurn: true, ambient: 'ambient.fifa_guest' }, states: [{ when: { not: 'EXPRESS_FIFA_STOOD' }, visible: false }] }),
+    // Пропорции по общей сцене с подарками: пассажиры ниже сидящего Брюзгина.
+    ledenchik_standing: sceneObject({ at: [1770, 823], scale: 0.72, sprite: { texture: 'ledenchik_body', anim: 'ledenchik_sleep', speaker: 'ledenchik', ambient: 'ambient.ledenchik_sleep' }, states: [{ when: { not: 'EXPRESS_BODY_MOVED' }, visible: false }] }),
+    fifa_standing: sceneObject({ at: [961, 833], scale: 0.62, sprite: { texture: 'fifa_stand', speaker: 'fifa', canTurn: true, ambient: 'ambient.fifa_guest' }, states: [{ when: { not: 'EXPRESS_FIFA_STOOD' }, visible: false }] }),
     bryuzgin_stretcher: sceneObject({ at: [2050, 937], sprite: { texture: 'express_stretcher' }, states: [{ when: 'EXPRESS_BRYUZGIN_THAWED', visible: false }, { when: { not: 'EXPRESS_BODY_MOVED' }, visible: false }] }),
     bryuzgin_carried: sceneObject({ at: [2050, 837], depthY: 938, scale: 0.62, sprite: { texture: 'bryuzgin_lying' }, frozen: { until: 'EXPRESS_BRYUZGIN_THAWED' }, states: [{ when: 'EXPRESS_BRYUZGIN_THAWED', visible: false }, { when: { not: 'EXPRESS_BODY_MOVED' }, visible: false }] }),
     napkin: sceneObject({
@@ -91,7 +92,8 @@ export default defineScreen({
       approach: { at: [133, 34], face: 'ul' },
       cursor: 'talk',
       async onUse(g) {
-        if (g.has('EXPRESS_SOLVED')) await g.say('lekha', 'express.lekha.return_star');
+        if (g.has('SQUARE_STAR_LIT')) await g.say('lekha', 'express.lekha.star_lit');
+        else if (g.has('EXPRESS_SOLVED')) await g.say('lekha', 'express.lekha.return_star');
         else if (g.has('EXPRESS_VERDICT')) await g.say('lekha', 'express.lekha.ask_fifa');
         else await verdict(g);
       },
@@ -108,32 +110,32 @@ export default defineScreen({
       },
     }),
     samovarova: sceneObject({
-      at: [580, 936],
+      at: [580, 936], scale: 0.78,
       sprite: { texture: 'samovarova_body', anim: 'samovarova_pour', ambient: 'ambient.samovarova_pour', route: ['samovarova_a', 'samovarova_b'] },
       states: [{ when: 'EXPRESS_BODY_MOVED', visible: false }],
-      click: { size: [220, 300], offset: [5, 4] },
+      click: { size: [170, 246], offset: [0, 4] },
       approach: { at: [-130, 63], face: 'ur' },
       cursor: 'talk',
       hiddenIf: 'EXPRESS_BODY_MOVED',
       onUse: suspect('samovarova'),
     }),
     fifa: sceneObject({
-      at: [856, 729],
+      at: [856, 729], scale: 0.76,
       depthY: 708,
       flip: true,
       sprite: { texture: 'fifa_body', anim: 'fifa_sit', ambient: 'ambient.fifa_sit' },
       states: [{ when: 'EXPRESS_BODY_MOVED', visible: false }],
-      click: { size: [165, 240], offset: [31.5, 2] },
+      click: { size: [137, 190], offset: [26, 3] },
       approach: { at: [58, 166], face: 'ul' },
       cursor: 'talk',
       hiddenIf: 'EXPRESS_BODY_MOVED',
       onUse: suspect('fifa'),
     }),
     plombir: sceneObject({
-      at: [1155, 700],
+      at: [1155, 700], scale: 0.72,
       depthY: 699,
       sprite: { texture: 'plombir_body', anim: 'plombir_fan', ambient: 'ambient.plombir_fan' },
-      click: { size: [195, 234], offset: [8.5, 2] },
+      click: { size: [146, 174], offset: [3, 3] },
       approach: { at: [-35, 227], face: 'ur' },
       cursor: 'talk',
       onUse: suspect('plombir'),
@@ -141,10 +143,10 @@ export default defineScreen({
     peacock: sceneObject({
       at: [1390, 704],
       depthY: 709,
-      scale: 0.9,
+      scale: 0.76,
       flip: true,
       sprite: { texture: 'beloper_body', anim: 'beloper_tea', ambient: 'ambient.beloper_tea' },
-      click: { size: [188, 245], offset: [52, 3] },
+      click: { size: [151, 210], offset: [39, 3] },
       approach: { at: [65, 197], face: 'ul' },
       cursor: 'talk',
       onUse: suspect('peacock'),
@@ -152,19 +154,20 @@ export default defineScreen({
     ledenchik: sceneObject({
       at: [1783, 738],
       depthY: 711,
+      scale: 0.76,
       sprite: { texture: 'ledenchik_seated', ambient: 'ambient.ledenchik_sleep' },
       states: [{ when: 'EXPRESS_BODY_MOVED', visible: false }],
-      click: { size: [174, 312], offset: [7, 73] },
+      click: { size: [118, 276], offset: [-10, 89] },
       approach: { at: [-43, 173], face: 'ur' },
       cursor: 'talk',
       highlight: { mode: 'glow', with: ['ledenchik_standing'] },
       onUse: suspect('ledenchik'),
     }),
     samovarova_finale: sceneObject({
-      at: [1235, 930],
+      at: [1235, 930], scale: 0.78,
       sprite: { texture: 'samovarova_body', anim: 'samovarova_pour', speaker: 'samovarova', ambient: 'ambient.samovarova_guest' },
       states: [{ when: { not: 'EXPRESS_BODY_MOVED' }, visible: false }],
-      click: { size: [190, 308], offset: [0, 3] },
+      click: { size: [170, 246], offset: [0, 4] },
       approach: { at: [-177, 47], face: 'ur' },
       cursor: 'talk',
       enabledIf: 'EXPRESS_BODY_MOVED',
@@ -172,12 +175,12 @@ export default defineScreen({
       onInspect: g => g.say('ksyusha', 'station.samovarova.inspect'),
     }),
     fifa_finale: sceneObject({
-      at: [843, 701],
+      at: [856, 729], scale: 0.76,
       depthY: 708,
       flip: true,
       sprite: { texture: 'fifa_body', anim: 'fifa_sit', speaker: 'fifa', ambient: 'ambient.fifa_guest' },
       states: [{ when: 'EXPRESS_FIFA_STOOD', visible: false }, { when: { not: 'EXPRESS_BODY_MOVED' }, visible: false }],
-      click: { size: [206, 346], offset: [40, 108] },
+      click: { shape: [[-43, -188], [94, -188], [94, -96], [162, -96], [162, 108], [48, 108], [48, 4], [-43, 4]] },
       approach: { at: [58, 166], face: 'ul' },
       cursor: 'talk',
       enabledIf: 'EXPRESS_BODY_MOVED',

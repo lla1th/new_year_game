@@ -19,7 +19,18 @@ const level: LevelScript = { levelId: 'SQUARE', firstScreen: 'demo', screens: { 
 
 test('screenMap берёт встроенную карту и не читает JSON', () => {
   const never = () => { throw new Error('JSON не должен читаться'); };
-  expect(screenMap(demo.script, never)).toBe(demo.map);
+  expect(screenMap(demo.script, never)).toEqual(demo.map);
+});
+
+test('смещение хотспота на маршруте сбрасывается при повторном входе', () => {
+  const never = () => { throw new Error('JSON не должен читаться'); };
+  const { hotspots: [hotspot] } = screenMap(demo.script, never);
+  hotspot.shape[0].x += 100;
+  hotspot.approach.x += 100;
+
+  const { hotspots: [reloaded] } = screenMap(demo.script, never);
+  expect(reloaded.shape[0]).toEqual({ x: 80, y: 160 });
+  expect(reloaded.approach).toEqual({ x: 100, y: 260 });
 });
 
 test('screenMap для старого экрана читает JSON через переданную функцию', () => {

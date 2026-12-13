@@ -39,6 +39,16 @@
   "nameKey": "item.ITEM_GIFT_STAR.name",
   "inspectKey": "item.ITEM_GIFT_STAR.inspect"
  },
+ "ITEM_GIFT_WHEEL": {
+  "icon": "img/items/ITEM_WHEEL.png",
+  "nameKey": "item.ITEM_GIFT_WHEEL.name",
+  "inspectKey": "item.ITEM_GIFT_WHEEL.inspect"
+ },
+ "ITEM_GIFT_HAT": {
+  "icon": "img/items/inventory/item_gift_hat.png",
+  "nameKey": "item.ITEM_GIFT_HAT.name",
+  "inspectKey": "item.ITEM_GIFT_HAT.inspect"
+ },
  "ITEM_COCOA": {
   "icon": "img/items/inventory/item_cocoa.png",
   "nameKey": "item.ITEM_COCOA.name",

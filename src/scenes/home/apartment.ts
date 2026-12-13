@@ -27,7 +27,17 @@ export default defineScreen({
     table_notebook: sceneObject({ at: [1132, 722], scale: 0.53, sprite: { texture: 'prop_ksyusha_notebook' }, states: [{ when: 'HOME_NOTEBOOK_GOT', visible: false }] }),
     table_tangerine: sceneObject({
       at: [1040, 704], scale: 0.46, sprite: { texture: 'ITEM_TANGERINE' },
+      click: { size: [58, 48], offset: [0, 4] }, approach: { at: [-10, 256], face: 'ur' }, cursor: 'hand',
+      hiddenIf: 'HOME_LEFT',
       states: [{ when: 'HOME_TANGERINE_EATEN', visible: false }, { when: { hasItem: 'ITEM_TANGERINE' }, visible: false }],
+      async onUse(g) {
+        if (g.has('HOME_LEFT') || g.has('HOME_TANGERINE_EATEN')) return;
+        g.giveOnce('ITEM_TANGERINE');
+      },
+      async onInspect(g) {
+        if (g.has('HOME_TANGERINE_EATEN') || g.hasItem('ITEM_TANGERINE')) return;
+        await g.say('ksyusha', 'item.ITEM_TANGERINE.inspect');
+      },
     }),
     wall_clock: sceneObject({ at: [248, 625], click: { size: [165, 320], offset: [-0.5, 0] }, approach: { at: [82, 335], face: 'ul' }, cursor: 'eye',
       // Контур по рисунку фона, в пикселях экрана.
@@ -50,7 +60,6 @@ export default defineScreen({
         await g.say('ksyusha', g.has('HOME_SPITZ_FREED') ? 'home.sofa.freed.inspect' : 'home.sofa.inspect');
       },
       onItem: {
-        // Мандарин мог остаться в инвентаре старого сохранения.
         async ITEM_TANGERINE(g) {
           if (g.has('HOME_SPITZ_FREED')) return g.wrongItem();
           await g.play('spitz_sneeze');

@@ -1,7 +1,7 @@
 export const SIDE = 7;
 const COUNT = SIDE ** 2;
 const row = (i: number) => Math.floor(i / SIDE);
-const randomTile = () => Math.floor(Math.random() * 5);
+const randomTile = (rng: () => number) => Math.floor(rng() * 5);
 export const adjacent = (a: number, b: number) =>
     a >= 0 && b >= 0 && a < COUNT && b < COUNT && Math.abs(row(a) - row(b)) + Math.abs(a % SIDE - b % SIDE) === 1;
 
@@ -126,10 +126,10 @@ export function hint(tiles: number[], ice: number[], goal?: FrostGoal) {
     return best;
 }
 
-export function freshTiles(): number[] {
+export function freshTiles(rng = Math.random): number[] {
     const tiles: number[] = [];
     for (let i = 0; i < COUNT; i++) {
-        let v = randomTile();
+        let v = randomTile(rng);
         while ((i % SIDE >= 2 && tiles[i - 1] === v && tiles[i - 2] === v)
             || (i >= SIDE * 2 && tiles[i - SIDE] === v && tiles[i - SIDE * 2] === v)) v = (v + 1) % 5;
         tiles.push(v);
@@ -146,7 +146,7 @@ export function frostPattern() {
     });
 }
 
-export function fall(tiles: number[], hits: Set<number>, rewards = new Map<number, number>()) {
+export function fall(tiles: number[], hits: Set<number>, rewards = new Map<number, number>(), rng = Math.random) {
     const next = tiles.slice();
     const distance = tiles.map(() => 0);
     for (let c = 0; c < SIDE; c++) {
@@ -159,7 +159,7 @@ export function fall(tiles: number[], hits: Set<number>, rewards = new Map<numbe
         }
         const count = row(dest) + 1;
         for (; dest >= 0; dest -= SIDE) {
-            next[dest] = randomTile();
+            next[dest] = randomTile(rng);
             distance[dest] = count;
         }
     }
@@ -187,6 +187,28 @@ export function startGoal(stage: number): FrostGoal {
     if (stage === 1) return { ice, stars: 18, gifts: 18, keys: [] };
     for (const i of [22, 24, 26, 29, 31, 33, 36, 38, 40, 43, 45, 47]) ice[i] = row(i) === 6 ? 2 : 1;
     return { ice, stars: 0, gifts: 0, keys: [1, 3, 5] };
+}
+
+export function endlessRound(round: number, previousKind?: number, rng = Math.random) {
+    const kinds = [0, 1, 2].filter(kind => kind !== previousKind);
+    const kind = kinds[Math.floor(rng() * kinds.length)];
+    const difficulty = Math.min(5, Math.floor(round / 3));
+    const goal: FrostGoal = { ice: Array<number>(COUNT).fill(0), stars: 0, gifts: 0, keys: [] };
+    if (kind === 1) {
+        goal.stars = 9 + difficulty + Math.floor(rng() * 5);
+        goal.gifts = 9 + difficulty + Math.floor(rng() * 5);
+    } else {
+        const left = Math.floor(rng() * (SIDE - 3));
+        const top = kind === 2 ? 3 : Math.floor(rng() * (SIDE - 3));
+        const cells = Array.from({ length: 16 }, (_, i) => (top + Math.floor(i / 4)) * SIDE + left + i % 4);
+        const iced = (kind === 2 ? 4 : 7) + difficulty;
+        for (let i = 0; i < iced; i++) {
+            const [cell] = cells.splice(Math.floor(rng() * cells.length), 1);
+            goal.ice[cell] = i < difficulty ? 2 : 1;
+        }
+        if (kind === 2) goal.keys = [left, left + 3];
+    }
+    return { kind, goal, moves: (kind === 1 ? 17 : 22) - Math.floor(difficulty / 2) };
 }
 
 export function complete(goal: FrostGoal) {

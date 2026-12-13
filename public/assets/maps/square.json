@@ -560,7 +560,7 @@
           "rotation": 0,
           "visible": true,
           "x": 620,
-          "y": 640,
+          "y": 570,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -574,11 +574,11 @@
             },
             {
               "x": 220,
-              "y": 240
+              "y": 310
             },
             {
               "x": 0,
-              "y": 240
+              "y": 310
             }
           ],
           "properties": [
@@ -661,8 +661,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 2883,
-          "y": 397,
+          "x": 2888,
+          "y": 407,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -671,16 +671,16 @@
               "y": 0
             },
             {
-              "x": 100,
+              "x": 90,
               "y": 0
             },
             {
-              "x": 100,
-              "y": 125
+              "x": 90,
+              "y": 118
             },
             {
               "x": 0,
-              "y": 125
+              "y": 118
             }
           ],
           "properties": [
@@ -717,8 +717,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1030,
-          "y": 676,
+          "x": 1041,
+          "y": 695,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -727,16 +727,16 @@
               "y": 0
             },
             {
-              "x": 104,
+              "x": 82,
               "y": 0
             },
             {
-              "x": 104,
-              "y": 104
+              "x": 82,
+              "y": 82
             },
             {
               "x": 0,
-              "y": 104
+              "y": 82
             }
           ],
           "properties": [
@@ -1828,13 +1828,13 @@
           "visible": true,
           "point": true,
           "x": 2933,
-          "y": 492,
+          "y": 520,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 492,
+              "value": 520,
               "type": "int"
             },
             {
@@ -1850,7 +1850,7 @@
             {
               "name": "scale",
               "type": "float",
-              "value": 0.93
+              "value": 0.8
             },
             {
               "name": "hideIf",

@@ -1,8 +1,9 @@
 import { Math as PMath, type GameObjects, type Input } from 'phaser';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
 import { UI_GOLD } from '../../ui/canvasTheme';
-import { adjacent, AURORA, clearGoal, complete, fall, freeSwap, freshTiles, hint, isBonus, SIDE, VERTICAL, wave,
-    STAGES, startGoal, swap, toolHits, TOOLS, type FrostTool } from '../logic/frost';
+import { loadFrostProgress, saveFrostProgress } from '../../state/SaveService';
+import { adjacent, AURORA, clearGoal, complete, endlessRound, fall, freeSwap, freshTiles, hint, isBonus, SIDE, VERTICAL, wave,
+    STAGES, startGoal, swap, toolHits, TOOLS, type FrostGoal, type FrostTool } from '../logic/frost';
 import { puzzleButton, puzzleLabel } from './puzzleStyle';
 
 const PITCH = 92;
@@ -82,14 +83,18 @@ function drawTool(g: GameObjects.Graphics, tool: FrostTool) {
 }
 
 export class FrostScreen extends OverlayScreen {
-    private tiles = freshTiles();
+    private tiles!: number[];
     // Closing during an animation must not cancel an already paid move.
     private pending?: ReturnType<typeof wave>;
     private stage = 0;
-    private moves: number = STAGES[0].moves;
+    private kind = 0;
+    private moveLimit = 0;
+    private moves = 0;
     private counter!: GameObjects.Text;
-    private goal = startGoal(0);
-    private stock: number[] = [...STAGES[0].stock];
+    private initialGoal!: FrostGoal;
+    private goal!: FrostGoal;
+    private stock: number[] = [];
+    private refillSeed = 0;
     private tool: FrostTool | null = null;
     private buttons: ReturnType<typeof puzzleButton>[] = [];
     private action!: ReturnType<typeof puzzleButton>;
@@ -104,7 +109,56 @@ export class FrostScreen extends OverlayScreen {
     private message!: GameObjects.Text;
     private press?: { id: number; index: number; x: number; y: number };
 
-    isSolved() { return this.stage === STAGES.length - 1 && complete(this.goal); }
+    constructor(private readonly endless = false) {
+        super();
+        const saved = endless ? loadFrostProgress() : null;
+        if (saved) {
+            this.stage = saved.stage;
+            this.kind = saved.kind;
+            this.moveLimit = saved.moveLimit;
+            this.moves = saved.moves;
+            this.initialGoal = saved.initialGoal;
+            this.goal = saved.goal;
+            this.tiles = saved.tiles;
+            this.stock = saved.stock;
+            this.refillSeed = saved.refillSeed;
+            this.pending = saved.pending;
+            return;
+        }
+        if (endless) this.refillSeed = Math.floor(Math.random() * 2 ** 32);
+        this.setChallenge();
+        this.startAttempt();
+    }
+
+    // У каскада после перезагрузки будут те же выпадающие фигурки.
+    private refillRandom = () => {
+        this.refillSeed = (Math.imul(this.refillSeed, 1664525) + 1013904223) >>> 0;
+        return this.refillSeed / 2 ** 32;
+    };
+
+    private saveProgress() {
+        if (!this.endless) return;
+        const { stage, kind, moveLimit, moves, initialGoal, goal, tiles, stock, refillSeed, pending } = this;
+        saveFrostProgress({ stage, kind, moveLimit, moves, initialGoal, goal, tiles, stock, refillSeed, pending });
+    }
+
+    isSolved() { return !this.endless && this.stage === STAGES.length - 1 && complete(this.goal); }
+
+    private setChallenge(previousKind?: number) {
+        const challenge = this.endless ? endlessRound(this.stage, previousKind)
+            : { kind: this.stage, goal: startGoal(this.stage), moves: STAGES[this.stage].moves };
+        this.kind = challenge.kind;
+        this.initialGoal = challenge.goal;
+        this.moveLimit = challenge.moves;
+    }
+
+    private startAttempt() {
+        this.moves = this.moveLimit;
+        this.goal = this.initialGoal;
+        this.stock = [...STAGES[this.kind].stock];
+        this.tiles = freshTiles(this.endless ? this.refillRandom : Math.random);
+        this.saveProgress();
+    }
 
     create(root: GameObjects.Container) {
         const { scene } = this;
@@ -146,11 +200,11 @@ export class FrostScreen extends OverlayScreen {
             this.tool = null;
             if (complete(this.goal) || !this.moves) {
                 const advance = complete(this.goal);
-                if (advance) this.stage++;
-                this.moves = STAGES[this.stage].moves;
-                this.goal = startGoal(this.stage);
-                this.stock = [...STAGES[this.stage].stock];
-                this.tiles = freshTiles();
+                if (advance) {
+                    this.stage++;
+                    this.setChallenge(this.kind);
+                }
+                this.startAttempt();
                 this.message.setText(advance ? 'Запас инструментов пополнен.' : 'Новая попытка. Удачи!');
                 this.paint();
                 return;
@@ -231,6 +285,7 @@ export class FrostScreen extends OverlayScreen {
         if (next) {
             this.tiles = next;
             this.pending = wave(next, [a,b]);
+            this.saveProgress();
         }
         for (const [from, to] of [[a, b], [b, a]]) {
             this.scene.tweens.add({ targets: this.pieces[from], x: x(to), y: y(to), duration: 130, yoyo: !next,
@@ -266,20 +321,22 @@ export class FrostScreen extends OverlayScreen {
             mark.fillStyle(0xffdc73).fillRect(cx-2, cy, 5, 15).fillRect(cx, cy+10, 10, 5);
             mark.fillTriangle(x(i)-10, y(42+i%SIDE)+30, x(i)+10, y(42+i%SIDE)+30, x(i), y(42+i%SIDE)+41);
         }
-        const config = STAGES[this.stage];
-        this.title.setText(`${this.stage + 1} / ${STAGES.length}   ·   ${config.title}`);
+        const config = STAGES[this.kind];
+        const progress = this.endless ? `Раунд ${this.stage + 1}` : `${this.stage + 1} / ${STAGES.length}`;
+        this.title.setText(`${progress}   ·   ${config.title}`);
         this.rule.setText(config.rule);
         const layers = ice.reduce((a,b) => a+b, 0);
-        this.status.setText(this.stage === 1 ? `Звёзды  ${stars}   ·   Подарки  ${gifts}`
-            : this.stage === 2 ? `Ключи  ${keys.length}   ·   Лёд  ${layers}` : `Слоёв льда осталось  ${layers}`);
+        this.status.setText(this.kind === 1 ? `Звёзды  ${stars}   ·   Подарки  ${gifts}`
+            : this.kind === 2 ? `Ключи  ${keys.length}   ·   Лёд  ${layers}` : `Слоёв льда осталось  ${layers}`);
         const done = complete(this.goal);
         const lost = !done && !this.busy && this.moves === 0;
-        this.counter.setText(`Ходы  ${this.moves} / ${config.moves}`).setColor(this.moves <= 3 && !done ? '#ff937e' : UI_GOLD);
+        this.counter.setText(`Ходы  ${this.moves} / ${this.moveLimit}`).setColor(this.moves <= 3 && !done ? '#ff937e' : UI_GOLD);
         this.buttons.forEach((button, i) => {
             button.caption.setText(`${TOOL_NAMES[TOOLS[i]]} ×${this.stock[i]}`);
             button.setState(!done && this.moves > 0 && this.stock[i] > 0, this.tool === TOOLS[i]);
         });
-        this.action.caption.setText(done ? 'Следующий уровень' : lost ? 'Переиграть уровень' : 'Показать ход');
+        this.action.caption.setText(done ? (this.endless ? 'Следующий раунд' : 'Следующий уровень')
+            : lost ? (this.endless ? 'Повторить раунд' : 'Переиграть уровень') : 'Показать ход');
         this.action.setState(!this.isSolved() && (this.moves > 0 || !this.busy), done || lost);
     }
 
@@ -292,14 +349,15 @@ export class FrostScreen extends OverlayScreen {
         } else if (complete(this.goal)) {
             this.busy = false;
             this.paint();
-            this.message.setText(this.stage === 0 ? 'Иней растаял!' : 'Заказ собран!');
+            this.message.setText(this.endless ? 'Задание выполнено!' : this.stage === 0 ? 'Иней растаял!' : 'Заказ собран!');
         } else if (this.moves === 0) {
             this.busy = false;
             this.message.setText('Ходы закончились. Попробуй ещё раз с новой раскладкой.');
             this.paint();
         } else {
             if (!hint(this.tiles, this.goal.ice).length) {
-                this.tiles = freshTiles();
+                this.tiles = freshTiles(this.endless ? this.refillRandom : Math.random);
+                this.saveProgress();
                 this.message.setText('Нет комбинаций. Поле обновлено!');
                 this.paint();
             }
@@ -310,10 +368,16 @@ export class FrostScreen extends OverlayScreen {
     private resolve(chain: number, effect = wave(this.tiles)) {
         const { hits, rewards, message } = effect;
         if (!hits.size || complete(this.goal)) {
-            this.pending = undefined;
+            if (this.pending) {
+                this.pending = undefined;
+                this.saveProgress();
+            }
             return this.ensureMove();
         }
-        this.pending = effect;
+        if (this.pending !== effect) {
+            this.pending = effect;
+            this.saveProgress();
+        }
         this.busy = true;
         const activated = [...hits].some(i => isBonus(this.tiles[i]));
         if (activated) {
@@ -333,9 +397,11 @@ export class FrostScreen extends OverlayScreen {
         this.services.sfx('sfx_click');
         this.scene.tweens.add({ targets: [...hits].map(i => this.pieces[i]), scale: 0, duration: 155, onComplete: () => {
             this.goal = clearGoal(this.goal, this.tiles, hits);
-            const { next, distance } = fall(this.tiles, hits, rewards);
+            if (this.endless && complete(this.goal)) this.services.sfx('sfx_solve');
+            const { next, distance } = fall(this.tiles, hits, rewards, this.endless ? this.refillRandom : Math.random);
             this.pending = undefined;
             this.tiles = next;
+            this.saveProgress();
             this.services.progress();
             this.paint();
             distance.forEach((d, i) => {

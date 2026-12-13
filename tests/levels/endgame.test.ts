@@ -132,13 +132,13 @@ test('финал в башне: детали в механизм, полночь
   await h.enter();
   expect(h.state.hasFlag('MIDNIGHT_SQUARE')).toBe(true);
   expect(h.log).toContain('note:NOTE_M5');
-  expect(h.log).toContain('puzzle:P-COURIER');
+  expect(h.log).toContain('say:ksyusha:finale.home');
   expect(h.log).toContain('goto:HOME:party');
   await h.enter();
   expect(h.log.filter(l => l === 'dialog:finale_midnight')).toHaveLength(1);
 });
 
-test('загрузка после М5 продолжает с коробки и Курьера', async () => {
+test('загрузка после М5 продолжает с приглашения домой', async () => {
   const h = harness(SQUARE);
   const saved = {
     ...h.state.toSaveData(), levelId: 'SQUARE', screenId: 'square', notes: ['NOTE_M5'],
@@ -148,35 +148,23 @@ test('загрузка после М5 продолжает с коробки и 
   await h.enter();
   expect(h.log).not.toContain('dialog:finale_midnight');
   expect(h.log).not.toContain('note:NOTE_M5');
-  expect(h.log).toContain('dialog:finale_box');
-  expect(h.log).toContain('puzzle:P-COURIER');
+  expect(h.log).toEqual(['say:ksyusha:finale.home', 'checkpoint', 'goto:HOME:party']);
 });
 
-test('загрузка с открытым Курьером повторно открывает окно, но не диалоги праздника', async () => {
-  const h = harness(SQUARE, { puzzles: { 'P-COURIER': false } });
+test('сохранение со старым финалом на площади продолжает сразу дома', async () => {
+  const h = harness(SQUARE);
   const saved = {
     ...h.state.toSaveData(), levelId: 'SQUARE', screenId: 'square', notes: ['NOTE_M5'],
-    flags: { MIDNIGHT: true, MIDNIGHT_SQUARE_INTRO_SEEN: true, MIDNIGHT_SQUARE: true },
+    flags: { MIDNIGHT: true, MIDNIGHT_SQUARE_INTRO_SEEN: true, MIDNIGHT_SQUARE: true, MIDNIGHT_COURIER_CLOSED: true },
   };
   h.state.loadFrom(loadGame({ getItem: () => JSON.stringify(saved) } as unknown as Storage)!);
   await h.enter();
-  expect(h.log).toEqual(['puzzle:P-COURIER', 'checkpoint']);
-  expect(h.state.hasFlag('MIDNIGHT_COURIER_CLOSED')).toBe(true);
-  await h.enter();
-  expect(h.log).toEqual(['puzzle:P-COURIER', 'checkpoint']);
+  expect(h.log).toEqual(['goto:HOME:party']);
 });
 
 test('пещера пройдена, а в башню не зашли: площадь праздник не начинает', async () => {
   const h = harness(SQUARE); h.state.setFlag('SQUARE_REACHED'); h.state.setFlag('CAVE_DONE'); await h.enter();
   expect(h.log).not.toContain('dialog:finale_midnight');
-});
-
-test('Курьер закрыт без вызова: ёлку можно нажать и вызвать снова', async () => {
-  const h = harness(SQUARE, { puzzles: { 'P-COURIER': false } });
-  h.state.setFlag('SQUARE_REACHED'); h.state.setFlag('CAVE_DONE'); h.state.setFlag('MIDNIGHT'); await h.enter();
-  expect(h.state.hasFlag('GAME_COMPLETED')).toBe(false);
-  await h.click('tree');
-  expect(h.log.filter(l => l === 'puzzle:P-COURIER')).toHaveLength(2);
 });
 
 for (const [name, lvl] of [['CHAPEL', CHAPEL], ['SQUARE', SQUARE], ['FOREST', FOREST], ['CAVE', CAVE]] as const) {

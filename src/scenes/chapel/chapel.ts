@@ -21,11 +21,17 @@ async function snailTalk(g: ScreenGame): Promise<void> {
     g.set('CHAPEL_BRIEFED');
     g.clue('CLUE_CAT_HAT');
     g.checkpoint();
+  } else if (g.has('MIDNIGHT')) {
+    await g.say('snail', 'chapel.snail.midnight');
+  } else if (g.has('CAVE_DONE')) {
+    await g.say('snail', 'chapel.snail.parts');
+  } else if (g.has('GATES_OPEN')) {
+    await g.say('snail', 'chapel.snail.forest');
   } else if (g.has('DEDUCED')) {
     await g.say('snail', 'chapel.snail.riddle.4');
   } else if (g.has('CAGE_DONE')) {
-    await deduce(g);
     await g.say('snail', 'chapel.snail.riddle.3');
+    await deduce(g);
   } else if (g.has('CHAPEL_CAGED')) {
     await g.goto('CHAPEL', 'tower');
   } else if (!g.has('EXPRESS_SOLVED')) {
@@ -67,12 +73,12 @@ export default defineScreen({
       onUse: snailTalk,
     }),
     tik: sceneObject({
-      at: [1460, 600], sprite: sprite('tik', 'tik_shelf'),
-      click: { size: [120, 150] }, approach: { at: [20, 300], face: 'ur' }, cursor: 'talk', onUse: talker('tik'),
+      at: [1460, 561], sprite: sprite('tik', 'tik_shelf'),
+      click: { size: [120, 150] }, approach: { at: [20, 339], face: 'ur' }, cursor: 'talk', onUse: talker('tik'),
     }),
     tak: sceneObject({
-      at: [1576, 600], sprite: sprite('tak', 'tak_shelf'),
-      click: { size: [120, 150], offset: [4, 0] }, approach: { at: [44, 300], face: 'ur' }, cursor: 'talk', onUse: talker('tak'),
+      at: [1576, 561], sprite: sprite('tak', 'tak_shelf'),
+      click: { size: [120, 150], offset: [-8, 0] }, approach: { at: [44, 339], face: 'ur' }, cursor: 'talk', onUse: talker('tak'),
     }),
     pendulum: sceneObject({
       at: [816, 869], sprite: sprite('pendulum', 'pendulum_swing'),
