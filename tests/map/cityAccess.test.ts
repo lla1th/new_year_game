@@ -9,9 +9,9 @@ const open = (s: GameStateModel) => { const a = districtAccess(s); return DISTRI
 
 test('в начале открыт только HOME', () => expect(open(new GameStateModel())).toEqual(['HOME']));
 
-test('после блокнота — Часовня, площадь и ярмарка', () => {
+test('с открытой площади доступны ярмарка и вокзал, даже пока нет билета', () => {
   const s = new GameStateModel(); s.setFlag('HOME_LEFT'); s.setFlag('TOWER_CABINET_OPEN');
-  expect(open(s)).toEqual(['HOME', 'CHAPEL', 'SQUARE', 'FAIR']);
+  expect(open(s)).toEqual(['HOME', 'CHAPEL', 'SQUARE', 'FAIR', 'STATION']);
 });
 
 test('фабрика закрыта с причиной до SLEIGH_MOVED, потом открыта', () => {
@@ -21,9 +21,8 @@ test('фабрика закрыта с причиной до SLEIGH_MOVED, по�
   expect(districtAccess(s).FACTORY).toEqual({ open: true });
 });
 
-test('вокзал, лес, пещера — по своим флагам', () => {
+test('лес и пещера открываются по своим флагам', () => {
   const s = new GameStateModel();
-  s.setFlag('FACTORY_DONE'); expect(districtAccess(s).STATION.open).toBe(true);
   s.setFlag('GATES_OPEN'); expect(districtAccess(s).FOREST.open).toBe(true);
   expect(districtAccess(s).CAVE.open).toBe(false);
   s.setFlag('CAVE_FOUND'); expect(districtAccess(s).CAVE.open).toBe(true);

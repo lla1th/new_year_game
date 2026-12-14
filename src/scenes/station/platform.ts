@@ -1,8 +1,9 @@
-import { defineScreen, sceneObject } from '../../game/scene/define';
+import { defineScreen, rect, sceneObject } from '../../game/scene/define';
 import type { ScreenGame } from '../../game/scene/types';
 
 
 async function checkTicket(g: ScreenGame): Promise<void> {
+  if (!g.hasItem('ITEM_TRAIN_TICKET')) return g.say('walrus', 'station.walrus.ask');
   await g.say('ksyusha', 'station.walrus.offer');
   await g.play('station_check_ticket');
   await g.say('walrus', 'station.walrus.checked');
@@ -35,6 +36,14 @@ export default defineScreen({
     corridor: { ksyusha: [2370, 832], spitz: [2350, 912] },
   },
   objects: {
+    // Клик по вагону или за ограждением до проверки билета приводит к моржу со стороны входа.
+    guarded_platform: sceneObject({
+      at: [690, 928], click: { absolute: true, shape: rect(835, 349, 2045, 731) },
+      approach: { at: [0, 0], face: 'ur' }, cursor: 'talk',
+      hiddenIf: 'STATION_TURNSTILE_OPEN', highlight: { mode: 'none' },
+      onUse: checkTicket,
+      onInspect: g => g.say('ksyusha', 'station.train_door.locked'),
+    }),
     crate_gate: sceneObject({ at: [1906, 798], sprite: { texture: 'station_crate' }, states: [{ when: 'STATION_TURNSTILE_OPEN', visible: false }], scale: 0 }),
     loco: sceneObject({
       at: [1030, 650],
@@ -49,7 +58,7 @@ export default defineScreen({
       approach: { at: [-140, 50], face: 'ur' },
       cursor: 'hand',
       highlight: { mode: { contour: [[708,896],[738,864],[744,756],[726,732],[762,700],[792,676],[828,684],[846,716],[864,736],[960,740],[954,764],[864,768],[942,836],[918,852],[846,788],[846,872],[882,896],[846,920],[744,920]] } },
-      onUse: g => g.say('ksyusha', g.has('STATION_TURNSTILE_OPEN') ? 'station.turnstile.opened' : 'station.turnstile.locked'),
+      onUse: g => g.has('STATION_TURNSTILE_OPEN') ? g.say('ksyusha', 'station.turnstile.opened') : checkTicket(g),
       onInspect: g => g.say('ksyusha', g.has('STATION_TURNSTILE_OPEN') ? 'station.turnstile.opened' : 'station.turnstile.inspect'),
     }),
     walrus: sceneObject({
@@ -59,11 +68,7 @@ export default defineScreen({
       click: { size: [226, 336], offset: [-4, 6] },
       approach: { at: [-342, 44], face: 'ur' },
       cursor: 'talk',
-      async onUse(g) {
-        if (g.has('STATION_TURNSTILE_OPEN')) await g.say('walrus', 'station.walrus.after');
-        else if (g.hasItem('ITEM_TRAIN_TICKET')) await checkTicket(g);
-        else await g.say('walrus', 'station.walrus.ask');
-      },
+      onUse: g => g.has('STATION_TURNSTILE_OPEN') ? g.say('walrus', 'station.walrus.after') : checkTicket(g),
       onItem: { ITEM_TRAIN_TICKET: g => g.has('STATION_TURNSTILE_OPEN') ? g.wrongItem() : checkTicket(g) },
     }),
     bin: sceneObject({
@@ -78,15 +83,11 @@ export default defineScreen({
     }),
     train_door: sceneObject({
       at: [2440, 740],
-      click: { size: [220, 310] },
+      click: { size: [286, 432], offset: [-1, 41] },
       approach: { at: [-70, 60], face: 'ur' },
       cursor: 'exit',
       enabledIf: 'STATION_TURNSTILE_OPEN',
-      exit: { to: { district: 'STATION', screen: 'corridor' }, side: 'right', when: 'STATION_TURNSTILE_OPEN' },
-      async onUse(g) {
-        if (g.has('STATION_TURNSTILE_OPEN')) await g.goto('STATION', 'corridor');
-        else await g.say('ksyusha', 'station.train_door.locked');
-      },
+      exit: { to: { district: 'STATION', screen: 'corridor' }, side: 'right' },
     }),
     crow: sceneObject({
       at: [1637, 551],
@@ -103,7 +104,7 @@ export default defineScreen({
     }),
     to_square: sceneObject({
       at: [190, 840],
-      click: { size: [260, 280] },
+      click: { absolute: true, shape: [[0, 903], [0, 455], [172, 420], [291, 477], [348, 610], [366, 903]] },
       approach: { at: [20, -2], face: 'ul' },
       cursor: 'exit',
       exit: { to: { district: 'SQUARE' }, side: 'left' },

@@ -1,4 +1,44 @@
 {
+ "square_minutkin": [
+  {
+   "speaker": "minutkin",
+   "key": "square.minutkin.before.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "square.minutkin.before.2"
+  },
+  {
+   "speaker": "minutkin",
+   "key": "square.minutkin.before.3"
+  }
+ ],
+ "square_minutkin_midnight": [
+  {
+   "speaker": "minutkin",
+   "key": "square.minutkin.after.1"
+  }
+ ],
+ "square_vara": [
+  {
+   "speaker": "vara",
+   "key": "square.vara.before.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "square.vara.before.2"
+  },
+  {
+   "speaker": "vara",
+   "key": "square.vara.before.3"
+  }
+ ],
+ "square_vara_midnight": [
+  {
+   "speaker": "vara",
+   "key": "square.vara.after.1"
+  }
+ ],
  "home_intro_a": [
   {
    "speaker": "ksyusha",
@@ -112,6 +152,10 @@
   {
    "speaker": "ksyusha",
    "key": "fair.nika_thaw.2"
+  },
+  {
+   "speaker": "nika",
+   "key": "fair.nika_thaw.lead"
   },
   {
    "speaker": "nika",
@@ -704,6 +748,10 @@
    "speaker": "konditer",
    "key": "factory.arrival.7",
    "mood": "sad"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "factory.arrival.ask_ticket"
   },
   {
    "speaker": "konditer",

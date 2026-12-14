@@ -76,22 +76,23 @@ export default defineScreen({
       },
     }),
     path_left: sceneObject({
-      at: [460, 700], click: { size: [420, 400] }, approach: { at: [0, -10], face: 'ul' }, cursor: 'hand', highlight: downArrow(400),
+      at: [460, 700], click: { size: [450, 470], offset: [3, 54] }, approach: { at: [0, -10], face: 'ul' }, cursor: 'hand', highlight: downArrow(400),
       onUse: road(async g => {
         if (!g.has('FOREST_FORK_1') || g.has('FOREST_FORK_2')) await wrong(g);
         else await advance(g, 'FOREST_FORK_2');
       }),
     }),
     path_ahead: sceneObject({
-      at: [950, 650], click: { size: [340, 400] }, approach: { at: [0, 20], face: 'ur' }, cursor: 'hand', highlight: downArrow(400),
+      at: [950, 650], click: { size: [380, 520], offset: [0, 104] }, approach: { at: [0, 20], face: 'ur' }, cursor: 'hand', highlight: downArrow(400),
       onUse: road(async g => { if (g.has('FOREST_FORK_2')) await thirdCall(g); else await wrong(g); }),
     }),
     path_right: sceneObject({
-      at: [1470, 680], click: { size: [380, 400] }, approach: { at: [-30, 10], face: 'ur' }, cursor: 'hand', highlight: downArrow(400),
+      at: [1470, 680], click: { size: [430, 500], offset: [10, 78] }, approach: { at: [-30, 10], face: 'ur' }, cursor: 'hand', highlight: downArrow(400),
       onUse: road(async g => { if (g.has('FOREST_FORK_1')) await wrong(g); else await advance(g, 'FOREST_FORK_1'); }),
     }),
     to_cave: sceneObject({
-      at: [1850, 1020], click: { size: [140, 460] }, approach: { at: [-90, -100], face: 'ur' }, cursor: 'exit',
+      at: [1850, 1020], approach: { at: [-90, -100], face: 'ur' }, cursor: 'exit',
+      click: { absolute: true, shape: [[1730, 1020], [1720, 830], [1760, 627], [1710, 501], [1920, 474], [1920, 1020]] },
       exit: { to: { district: 'CAVE' }, side: 'right', when: 'CAVE_FOUND' },
       async onUse(g) {
         if (g.has('CAVE_FOUND')) await g.goto('CAVE');
@@ -99,7 +100,7 @@ export default defineScreen({
       },
     }),
     to_square: sceneObject({
-      at: [100, 980], click: { size: [200, 420] }, approach: { at: [40, -180], face: 'ul' }, cursor: 'exit',
+      at: [100, 980], click: { size: [229, 556], offset: [14.5, 16] }, approach: { at: [40, -180], face: 'ul' }, cursor: 'exit',
       exit: { to: { district: 'SQUARE', screen: 'gate' }, side: 'left' },
     }),
   },

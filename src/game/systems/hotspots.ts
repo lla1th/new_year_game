@@ -2,6 +2,8 @@ import type { FlagId } from '../data/types';
 import type { HotspotDef } from '../map/parseTiledMap';
 import { pointInPolygon, type Vec2 } from '../nav/geometry';
 
+const EXIT_CLICK_PADDING = 48;
+
 export function exitSide(hotspot: HotspotDef, playerX: number): 'left' | 'right' {
     const dx = hotspot.approach.x - playerX;
     if (Math.abs(dx) < 1) return hotspot.facing.endsWith('l') ? 'left' : 'right';
@@ -41,6 +43,31 @@ export function hitTestHotspots(
         if (!best) best = h;
         else if (h.cursor === 'talk' && best.cursor !== 'talk' && area(best) > area(h)) best = h;
         else if (h.cursor === 'talk' && best.cursor === 'talk' && isInFront?.(h, best)) best = h;
+    }
+    return best;
+}
+
+/** Небольшой запас вокруг выхода, когда игрок не попал ни в одну область клика. */
+export function hitTestNearbyExits(list: HotspotDef[], p: Vec2, canExit: (h: HotspotDef) => boolean): HotspotDef | null {
+    let best: HotspotDef | null = null;
+    let bestDistance = EXIT_CLICK_PADDING;
+    for (let i = list.length - 1; i >= 0; i--) {
+        const hotspot = list[i];
+        if (!canExit(hotspot)) continue;
+        const { shape } = hotspot;
+        let a = shape.at(-1)!;
+        for (const b of shape) {
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const lengthSquared = dx * dx + dy * dy;
+            const fraction = lengthSquared ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSquared : 0;
+            const t = Math.max(0, Math.min(1, fraction));
+            const distance = Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+            if (distance < bestDistance) {
+                best = hotspot;
+                bestDistance = distance;
+            }
+            a = b;
+        }
     }
     return best;
 }

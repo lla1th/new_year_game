@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { exitSide, hitTestHotspots } from '../../src/game/systems/hotspots';
+import { exitSide, hitTestHotspots, hitTestNearbyExits } from '../../src/game/systems/hotspots';
 import type { HotspotDef } from '../../src/game/map/parseTiledMap';
 
 const sofa: HotspotDef = {
@@ -11,6 +11,14 @@ const pillow: HotspotDef = { ...sofa, id: 'pillow', shape: [{ x: 780, y: 580 }, 
 test('the same exit points toward the approach from either side', () => {
   expect(exitSide(sofa, 500)).toBe('right');
   expect(exitSide(sofa, 900)).toBe('left');
+});
+
+test('клик у края прохода находит ближайший доступный выход', () => {
+  const left: HotspotDef = { ...pillow, id: 'left', cursor: 'exit' };
+  const right: HotspotDef = { ...left, id: 'right', shape: left.shape.map(p => ({ x: p.x + 120, y: p.y })) };
+  expect(hitTestNearbyExits([left, right], { x: 855, y: 610 }, () => true)?.id).toBe('left');
+  expect(hitTestNearbyExits([left, right], { x: 855, y: 610 }, h => h.id !== 'left')?.id).toBe('right');
+  expect(hitTestNearbyExits([left, right], { x: 865, y: 690 }, () => true)).toBeNull();
 });
 
 test('when aligned with the approach, the exit points in the authored facing direction', () => {

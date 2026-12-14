@@ -56,7 +56,8 @@ export default defineScreen({
       onUse: g => g.say('ksyusha', 'square.sleigh_parked.inspect'),
     }),
     to_factory: sceneObject({
-      at: [1295, 500], click: { size: [250, 170] }, approach: { at: [-45, 90], face: 'ur' }, cursor: 'exit',
+      at: [1295, 500], approach: { at: [-45, 90], face: 'ur' }, cursor: 'exit',
+      click: { absolute: true, shape: [[1048, 500], [1056, 345], [1144, 280], [1202, 216], [1287, 192], [1357, 218], [1362, 118], [1408, 102], [1434, 220], [1504, 273], [1514, 474], [1420, 500]] },
       exit: { to: { district: 'FACTORY' }, side: 'up', when: 'SLEIGH_MOVED' },
       async onUse(g) {
         if (g.has('SLEIGH_MOVED')) await g.goto('FACTORY');
@@ -64,7 +65,8 @@ export default defineScreen({
       },
     }),
     to_square: sceneObject({
-      at: [90, 1060], click: { size: [180, 460] }, approach: { at: [130, -120], face: 'ul' }, cursor: 'exit',
+      at: [90, 1060], approach: { at: [130, -120], face: 'ul' }, cursor: 'exit',
+      click: { absolute: true, shape: [[0, 585], [190, 623], [206, 815], [370, 1060], [0, 1060]] },
       exit: { to: { district: 'SQUARE', screen: 'square' }, side: 'left' },
     }),
   },

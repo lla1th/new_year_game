@@ -228,12 +228,11 @@ test('левая половина верстака в Часовне клика�
   expect(pointInPolygon(vise, backgroundContour(map.background, 'bench', map.widthPx)!)).toBe(true);
 });
 
-test('указатель «Дом Ксюши» стоит в стороне от пробки', () => {
+test('на площади убраны указатели, пробка на скамейке доступна', () => {
   const { hotspots, sprites } = maps.find(m => m.f === 'square.json')!.map;
-  const sign = sprites.find(s => s.name === 'home_sign')!;
   const cork = sprites.find(s => s.name === 'bench_cork')!;
+  expect(sprites.filter(s => s.name.endsWith('_sign'))).toEqual([]);
   expect(cork.texture).toBe('prop_champagne_cork');
-  expect(Math.abs(sign.pos.x - cork.pos.x)).toBeGreaterThan(115);
   expect(hitTestHotspots(hotspots, cork.pos, () => false)?.id).toBe('bench');
 });
 

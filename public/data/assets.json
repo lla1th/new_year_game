@@ -830,6 +830,25 @@
    "levels": ["HOME"]
   },
   {
+   "key": "lantern_keeper_idle",
+   "path": "img/characters/lantern_keeper_idle.webp",
+   "kind": "spritesheet",
+   "levels": ["HOME"],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": { "loop": { "frames": [0, 0, 0, 0, 0, 2, 1, 1, 2, 0, 0], "frameRate": 4 } }
+  },
+  {"key": "portrait_lantern_keeper", "path": "img/portraits/portrait_lantern_keeper.webp", "kind": "image", "levels": ["HOME"]},
+  {
+   "key": "lantern_keeper_talk",
+   "path": "img/characters/lantern_keeper_talk.webp",
+   "kind": "spritesheet",
+   "levels": ["HOME"],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": { "loop": { "frames": [0, 1, 2, 1, 0, 0, 2, 0], "frameRate": 8 } }
+  },
+  {
    "key": "bg_street_home",
    "path": "img/backgrounds/bg_street_home_t23.webp",
    "kind": "image",
@@ -853,6 +872,68 @@
     "SQUARE"
    ]
   },
+  {"key": "square_minutkin", "path": "img/characters/square_minutkin.webp", "kind": "image", "levels": ["SQUARE"]},
+  {"key": "square_vara", "path": "img/characters/square_vara.webp", "kind": "image", "levels": ["SQUARE"]},
+  {
+   "key": "bell_busker_idle",
+   "path": "img/characters/bell_busker_idle.webp",
+   "kind": "spritesheet",
+   "levels": ["SQUARE"],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": { "loop": { "frames": [0, 0, 0, 0, 1, 0, 2, 1, 0, 0], "frameRate": 5 } }
+  },
+  {"key": "portrait_bell_busker", "path": "img/portraits/portrait_bell_busker.webp", "kind": "image", "levels": ["SQUARE"]},
+  {
+   "key": "bell_busker_talk",
+   "path": "img/characters/bell_busker_talk.webp",
+   "kind": "spritesheet",
+   "levels": ["SQUARE"],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": { "loop": { "frames": [0, 1, 2, 1, 0, 0, 2, 0], "frameRate": 8 } }
+  },
+  {
+   "key": "minutkin_idle",
+   "path": "img/characters/minutkin_idle.webp",
+   "kind": "spritesheet",
+   "levels": ["SQUARE"],
+   "frameWidth": 144,
+   "frameHeight": 352,
+   "anims": { "loop": { "frames": [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 1, 0], "frameRate": 6 } }
+  },
+  {
+   "key": "minutkin_talk",
+   "path": "img/characters/minutkin_talk.webp",
+   "kind": "spritesheet",
+   "levels": ["SQUARE"],
+   "frameWidth": 144,
+   "frameHeight": 352,
+   "anims": { "loop": { "frames": [0, 1, 2, 1, 0, 0, 1, 0, 0], "frameRate": 8 } }
+  },
+  {
+   "key": "vara_idle",
+   "path": "img/characters/vara_idle.webp",
+   "kind": "spritesheet",
+   "levels": ["SQUARE"],
+   "frameWidth": 256,
+   "frameHeight": 352,
+   "anims": {
+    "loop": { "frames": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0], "frameRate": 5 },
+    "tap": { "frames": [0, 2, 2, 0, 0, 2, 2, 0], "frameRate": 12, "repeat": 0 }
+   }
+  },
+  {
+   "key": "vara_talk",
+   "path": "img/characters/vara_talk.webp",
+   "kind": "spritesheet",
+   "levels": ["SQUARE"],
+   "frameWidth": 256,
+   "frameHeight": 352,
+   "anims": { "loop": { "frames": [0, 1, 2, 1, 0, 0, 1, 0, 0], "frameRate": 8 } }
+  },
+  {"key": "portrait_minutkin", "path": "img/portraits/portrait_minutkin.png", "kind": "image", "levels": ["SQUARE"]},
+  {"key": "portrait_vara", "path": "img/portraits/portrait_vara.png", "kind": "image", "levels": ["SQUARE"]},
   {
    "key": "square_guest_woman",
    "path": "img/characters/square_guest_woman.png",
@@ -2307,6 +2388,25 @@
    ]
   },
   {
+   "key": "orange_seller_idle",
+   "path": "img/characters/orange_seller_idle.webp",
+   "kind": "spritesheet",
+   "levels": ["FAIR"],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": { "loop": { "frames": [0, 0, 0, 0, 0, 2, 1, 1, 2, 0, 0, 0], "frameRate": 4 } }
+  },
+  {"key": "portrait_orange_seller", "path": "img/portraits/portrait_orange_seller.webp", "kind": "image", "levels": ["FAIR"]},
+  {
+   "key": "orange_seller_talk",
+   "path": "img/characters/orange_seller_talk.webp",
+   "kind": "spritesheet",
+   "levels": ["FAIR"],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": { "loop": { "frames": [0, 1, 2, 1, 0, 0, 2, 0], "frameRate": 8 } }
+  },
+  {
    "key": "fair_guest_1_cocoa_idle",
    "path": "img/characters/fair_guest_1_cocoa_motion.webp",
    "kind": "atlas",
@@ -3152,6 +3252,9 @@
     }
    }
   },
+  {"key": "close_lock15", "path": "img/backgrounds/close_lock15.webp", "kind": "image", "levels": ["CHAPEL"]},
+  {"key": "lock15_plate", "path": "img/props/lock15_plate.webp", "kind": "image", "levels": ["CHAPEL"]},
+  {"key": "lock15_tile", "path": "img/props/lock15_tile.webp", "kind": "image", "levels": ["CHAPEL"]},
   {"key": "close_hide", "path": "img/backgrounds/close_hide.webp", "kind": "image", "levels": ["FACTORY"]},
   {"key": "hide_cookie", "path": "img/props/hide_cookie.webp", "kind": "image", "levels": ["FACTORY"]},
   {"key": "hide_pryanya_blink", "path": "img/props/hide_pryanya_blink.webp", "kind": "image", "levels": ["FACTORY"]},

@@ -85,7 +85,7 @@ export default defineScreen({
       click: { size: [150, 260], offset: [-1, 11] }, approach: { at: [134, 71], face: 'ul' }, cursor: 'talk', onUse: talker('pendulum'),
     }),
     door: sceneObject({
-      at: [155, 800], click: { size: [270, 450] }, approach: { at: [15, 70], face: 'ul' }, cursor: 'exit',
+      at: [155, 800], click: { size: [308, 550], offset: [-1, 49] }, approach: { at: [15, 70], face: 'ul' }, cursor: 'exit',
       exit: { to: { district: 'SQUARE' }, side: 'left', when: 'TOWER_CABINET_OPEN' },
       async onUse(g) {
         if (g.has('TOWER_CABINET_OPEN')) await g.goto('SQUARE');
@@ -103,7 +103,7 @@ export default defineScreen({
       highlight: { mode: { contour: [[324, 660], [400, 656], [504, 656], [616, 660], [712, 660], [752, 668], [756, 684], [740, 688], [744, 784], [720, 784], [720, 768], [636, 768], [636, 788], [612, 792], [612, 768], [408, 776], [408, 792], [376, 800], [368, 788], [368, 760], [340, 752], [340, 692], [324, 684]] } },
     }),
     stairs: sceneObject({
-      at: [1786, 810], click: { size: [228, 630] }, approach: { at: [-3, 50], face: 'ur' }, cursor: 'exit',
+      at: [1786, 810], click: { size: [265, 810], offset: [1, 55] }, approach: { at: [-3, 50], face: 'ur' }, cursor: 'exit',
       exit: { to: { district: 'CHAPEL', screen: 'tower' }, side: 'right', when: 'CHAPEL_BRIEFED' },
       async onUse(g) {
         if (g.has('CHAPEL_BRIEFED')) await g.goto('CHAPEL', 'tower');

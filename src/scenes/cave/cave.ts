@@ -52,7 +52,8 @@ export default defineScreen({
       onInspect: g => g.say('ksyusha', g.has('CAVE_DONE') ? 'cave.vasilisa.awake' : 'cave.vasilisa.inspect'),
     }),
     to_forest: sceneObject({
-      at: [130, 810], click: { size: [260, 380] }, approach: { at: [90, 50], face: 'dl' }, cursor: 'exit',
+      at: [130, 810], approach: { at: [90, 50], face: 'dl' }, cursor: 'exit',
+      click: { absolute: true, shape: [[0, 888], [0, 288], [140, 342], [258, 431], [325, 555], [342, 750], [362, 888]] },
       exit: { to: { district: 'FOREST' }, side: 'left' },
     }),
   },

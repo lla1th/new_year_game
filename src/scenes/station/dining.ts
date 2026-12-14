@@ -73,14 +73,14 @@ export default defineScreen({
     }),
     to_corridor: sceneObject({
       at: [190, 760],
-      click: { size: [260, 500] },
+      click: { size: [346, 672], offset: [-12, 45] },
       approach: { at: [30, 140], face: 'ul' },
       cursor: 'exit',
       exit: { to: { district: 'STATION', screen: 'corridor' }, side: 'left' },
     }),
     to_corridor_rear: sceneObject({
       at: [2323, 754],
-      click: { size: [245, 444], offset: [-0.5, 0] },
+      click: { size: [283, 565], offset: [-3, 48] },
       approach: { at: [-3, 126], face: 'ur' },
       cursor: 'exit',
       exit: { to: { district: 'STATION', screen: 'corridor_rear' }, side: 'right' },

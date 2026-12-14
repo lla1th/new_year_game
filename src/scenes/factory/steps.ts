@@ -12,7 +12,7 @@ export const FACTORY_TICKET: Step[] = [{
     }],
 }];
 
-/** Кондитер открывает маршрут к вокзалу после проверки пробной партии. */
+/** После проверки пробной партии Кондитер выдаёт билет на экспресс. */
 const FINISH_FACTORY: Step[] = [
     { sfx: 'sfx_chime' }, { setFlag: 'FACTORY_DONE' },
     ...FACTORY_TICKET, { checkpoint: true },

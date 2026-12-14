@@ -145,7 +145,7 @@ registerAnim('express_fifa_apology', async scene => {
     if (standing.active) standing.setPosition(x, y).setDepth(depth).setScale(standing.scaleX, scaleY);
 });
 
-registerAnim('express_lekha_award', async scene => {
+registerAnim('express_star_handover', async scene => {
     const lekha = scene.getSprite('lekha');
     if (!lekha?.visible || !scene.textures.exists('item_star')) return;
     const star = scene.add.image(lekha.x - 39, lekha.y - 140, 'item_star').setDisplaySize(78, 78).setDepth(1100);

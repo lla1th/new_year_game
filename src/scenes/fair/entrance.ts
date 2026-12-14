@@ -19,6 +19,15 @@ export default defineScreen({
     fair_string_lights_lit: sceneObject({ at: [1545, 795], depthY: 790, scale: 0.72, sprite: { texture: 'prop_fair_string_lights_lit' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }] }),
     guest1: sceneObject({ at: [1922, 851], scale: 0.91, sprite: { texture: 'fair_guest_1_body', anim: 'fair_guest_1_cocoa' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }] }),
     guest2: sceneObject({ at: [2202, 932], scale: 0.96, flip: true, sprite: { texture: 'fair_guest_2_body', anim: 'fair_guest_2_dance' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }] }),
+    orange_seller: sceneObject({
+      at: [2433, 868], scale: 0.82, flip: true,
+      sprite: { texture: 'orange_seller_idle', ambient: 'ambient.orange_seller' },
+      states: [{ when: { not: 'FAIR_LIT' }, visible: false }],
+      enabledIf: 'FAIR_LIT',
+      click: { size: [144, 272], offset: [0, 3] },
+      approach: { at: [-111, 58], face: 'ur' }, cursor: 'talk',
+      onUse: g => g.say('orange_seller', 'fair.orange_seller.talk'),
+    }),
     cocoa_bar: sceneObject({
       at: [520, 760],
       click: { shape: [[-310, 0], [-310, -110], [-165, -120], [-160, -245], [-85, -315], [10, -330], [10, -410], [80, -465], [144, -440], [185, -370], [190, -330], [270, -290], [320, -235], [305, -195], [308, 0]] },
@@ -119,14 +128,14 @@ export default defineScreen({
     }),
     to_square: sceneObject({
       at: [98, 1060],
-      click: { size: [195, 380], offset: [-0.5, 0] },
+      click: { absolute: true, shape: [[0, 1060], [0, 440], [130, 370], [244, 400], [315, 510], [213, 648], [214, 830], [314, 1060]] },
       approach: { at: [82, -205], face: 'ul' },
       cursor: 'exit',
       exit: { to: { district: 'SQUARE' }, side: 'left' },
     }),
     to_backyard: sceneObject({
       at: [2730, 720],
-      click: { size: [300, 340] },
+      click: { absolute: true, shape: [[2500, 770], [2515, 540], [2550, 395], [2690, 305], [2824, 328], [2880, 399], [2880, 830], [2630, 830]] },
       approach: { at: [-32, 20], face: 'ur' },
       cursor: 'exit',
       exit: { to: { district: 'FAIR', screen: 'backyard' }, side: 'right' },

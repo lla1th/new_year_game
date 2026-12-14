@@ -39,6 +39,7 @@ export interface ObjectState {
 }
 
 export type ExitSide = 'left' | 'right' | 'up' | 'down';
+export interface ExitTarget { district: LevelId; screen?: string }
 
 export interface SceneObjectDef {
     at: Pt; scale?: number; flip?: boolean; depthY?: number;
@@ -50,7 +51,7 @@ export interface SceneObjectDef {
     blocker?: BoxOrShape;
     cursor?: CursorKind;
     /** Переход; `when` — стрелка выхода и курсор только пока условие истинно. */
-    exit?: { to: { district: LevelId; screen?: string }; side: ExitSide; when?: Condition };
+    exit?: { to: ExitTarget | ((g: ScreenGame) => ExitTarget); side: ExitSide; when?: Condition };
     highlight?: HighlightSpec;
     supported?: boolean;
     enabledIf?: FlagId; hiddenIf?: FlagId;

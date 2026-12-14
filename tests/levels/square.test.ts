@@ -48,7 +48,10 @@ test('прохожие видны и доступны для осмотра то
   }
 });
 
-test('Ксюша вешает возвращённую звезду и узнаёт рассказ Светы', async () => {
+test.each([
+  [false, 'square.sveta.to_snail'],
+  [true, 'square.sveta.tower'],
+] as const)('Ксюша вешает звезду и узнаёт рассказ Светы (мишура у клетки осмотрена: %s)', async (sawCageTinsel, nextLine) => {
   const map = screenMap(SQUARE.screens.square, readJson);
   const star = map.sprites.find(s => s.name === 'tree_star')!;
   const h = harness(SQUARE);
@@ -57,6 +60,7 @@ test('Ксюша вешает возвращённую звезду и узна�
   expect(visible()).toBe(false);
 
   h.state.addItem('ITEM_STAR');
+  if (sawCageTinsel) h.state.addClue('CLUE_CAGE_TINSEL');
   await h.click('tree');
   expect(h.screen).toBe('tree');
   await h.use('sveta', 'ITEM_STAR');
@@ -69,7 +73,7 @@ test('Ксюша вешает возвращённую звезду и узна�
     'walkTo:star_ladder_start', 'cutscene:ksyusha_hang_star',
     'checkpoint',
     'walkTo:star_ladder_clear',
-    'say:sveta:square.sveta.story', 'say:sveta:square.sveta.ribbon', 'say:ksyusha:square.sveta.tower', 'checkpoint',
+    'say:sveta:square.sveta.story', 'say:sveta:square.sveta.ribbon', `say:ksyusha:${nextLine}`, 'checkpoint',
   ]);
   await h.click('sveta');
   expect(h.log.at(-1)).toBe('say:sveta:square.sveta.star_lit');
@@ -284,14 +288,11 @@ test('Пряня уезжает из переулка после примире�
   expect(h.log.some(line => line.startsWith('cutscene:pryanya_sleigh'))).toBe(false);
 });
 
-test('дорога с площади на вокзал открывается после восстановления фабрики', async () => {
+test('с площади можно пройти на вокзал до восстановления фабрики и без билета', async () => {
   const h = harness(SQUARE);
   await h.enter();
-  await h.click('to_station');
-  expect(h.log).toContain('say:ksyusha:square.to_station.locked');
-  expect(h.log).not.toContain('goto:STATION:');
-
-  h.state.setFlag('FACTORY_DONE');
+  expect(h.state.hasFlag('FACTORY_DONE')).toBe(false);
+  expect(h.state.hasItem('ITEM_TRAIN_TICKET')).toBe(false);
   await h.click('to_station');
   expect(h.log).toContain('goto:STATION:');
 });

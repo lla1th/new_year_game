@@ -6,7 +6,10 @@ export const TO_TREE: Step = { goto: { level: 'SQUARE', screen: 'tree' } };
 export const SVETA_STORY: Step[] = [
     { say: 'sveta', key: 'square.sveta.story' },
     { say: 'sveta', key: 'square.sveta.ribbon' },
-    { say: 'ksyusha', key: 'square.sveta.tower' },
+    { ifClue: 'CLUE_CAGE_TINSEL',
+        then: [{ say: 'ksyusha', key: 'square.sveta.tower' }],
+        else: [{ say: 'ksyusha', key: 'square.sveta.to_snail' }],
+    },
 ];
 
 export const SVETA_STAR_STORY: Step[] = [

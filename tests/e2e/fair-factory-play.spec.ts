@@ -150,6 +150,33 @@ function panorama(game: Game, k: number) {
     };
 }
 
+test('выход из цеха через карту открывается после восстановления', async ({ page }) => {
+    const state = new GameStateModel();
+    state.levelId = 'FACTORY';
+    state.screenId = 'hall';
+    for (const flag of ['SQUARE_REACHED', 'TOWER_CABINET_OPEN', 'SLEIGH_MOVED', 'FACTORY_INTRO'] as const) state.setFlag(flag);
+    await page.addInitScript(({ key, save }) => localStorage.setItem(key, JSON.stringify(save)),
+        { key: SAVE_KEY, save: state.toSaveData() });
+    const game = await openGame(page);
+    await page.locator('[data-test=menu-continue]').click();
+    await game.waitLevel('FACTORY', 'hall');
+
+    const travelToSquare = async () => {
+        await page.locator('[data-test=map-btn]').click();
+        await page.locator('[data-test=map-SQUARE]').click();
+    };
+    await travelToSquare();
+    const dialog = page.locator('[data-test=dialog]');
+    await expect(dialog.locator('[data-test=dialog-text]')).toHaveText('Я пока не могу уйти, здесь нужна моя помощь');
+    await dialog.locator('button.next').click();
+    await expect.poll(game.state).toMatchObject({ level: 'FACTORY', screen: 'hall', busy: false });
+
+    await page.evaluate(() => (window as unknown as { __levelScene: LevelScene }).__levelScene.runScript([{ setFlag: 'FACTORY_DONE' }]));
+    await travelToSquare();
+    await expect.poll(game.state).toMatchObject({ level: 'SQUARE', screen: 'square' });
+    expectNoErrors(game.errors);
+});
+
 /** P-GEN: клетка (r, c) сетки 6×6 по 100 px, панель по центру (960, 500). */
 async function drawWire(p: Page, cells: [number, number][]) {
     const at = (r: number, c: number) => toScreen(p, 710 + c * 100, 250 + r * 100);
@@ -232,7 +259,7 @@ test('ярмарка и фабрика руками: лампочки, пров�
     expectNoErrors(game.errors);
 });
 
-test('подарки на ярмарке и площади, кладовщик и два заказа на фабрике', async ({ page }) => {
+test('кладовщик, два заказа и примирение на фабрике', async ({ page }) => {
     test.setTimeout(300_000);
     const game = await openGame(page);
     await startNewGame(game);
@@ -264,24 +291,6 @@ async function expectGiftHidden(game: Game, name: string) {
 async function completeFactory(game: Game) {
     const page = game.p;
     const fh = panorama(game, 1);
-    await fh.click(...hc('factory_hall', 'pryanya'));                                                        // Пряня бастует
-    expect((await game.state())?.flags).toContain('FACTORY_PRYANYA_HEARD');
-    await fh.click(...hc('factory_hall', 'to_square'));
-    await game.waitLevel('SQUARE', 'square');
-    await fh.useSprite('gift_bell');
-    expect(await game.inv()).toContain('ITEM_GIFT_BELL');
-    await expectGiftHidden(game, 'gift_bell');
-    await fh.click(...hc('square', 'to_fair'));
-    await game.waitLevel('FAIR', 'entrance');
-    await fh.useSprite('gift_star');
-    expect(await game.inv()).toContain('ITEM_GIFT_STAR');
-    await expectGiftHidden(game, 'gift_star');
-    await fh.click(...hc('fair_entrance', 'to_square'));
-    await game.waitLevel('SQUARE', 'square');
-    await fh.click(...hc('square', 'to_factory'));
-    await game.waitLevel('FACTORY', 'hall');
-    await fh.useSprite('konditer', 'ITEM_SLEIGH_KEY');
-    expect(await game.inv()).toContain('ITEM_SLEIGH_KEY');
     // Правая сторона Мармеладыча остаётся видна, когда Кондитер проходит перед ним.
     await fh.drag('ITEM_COCOA', 1210, 590);
     expect(await game.inv()).toContain('ITEM_STORAGE_KEY');
@@ -342,9 +351,21 @@ async function completeFactory(game: Game) {
     await expect.poll(async () => (await overlayControl(page, 'bake-tray'))?.x).toBe(1090);
     await press('bake-dispatch');
     await game.overlayClosed();
-    expect(await game.inv()).toEqual(expect.arrayContaining(['ITEM_GIFT_BELL', 'ITEM_GIFT_STAR']));
-    await fh.useSprite('konditer', 'ITEM_GIFT_BELL');
-    expect(await game.inv()).toContain('ITEM_SLEIGH_KEY');
+    expect(await fh.click(...hc('factory_hall', 'conveyor'))).toBe('overlay');
+    for (let round = 0; round < 3; round++) {
+        const hider = await page.waitForFunction(expected => {
+            interface HideOverlay { data_: { screen: { busy: boolean; state: { round: number; hider: number } } } }
+            const scene = (window as unknown as { __levelScene: LevelScene }).__levelScene;
+            const { busy, state } = (scene.scene.get('OverlayScene') as unknown as HideOverlay).data_.screen;
+            return !busy && state.round === expected ? `hide-${state.hider}` : null;
+        }, round);
+        const control = await hider.jsonValue();
+        if (control === null) throw new Error('Пряня не появился на конвейере');
+        await press(control);
+    }
+    await game.overlayClosed();
+    await fh.useSprite('pryanya');
+    expect((await game.state())?.flags).toContain('FACTORY_PRYANYA_HEARD');
     await fh.useSprite('konditer', 'ITEM_SLEIGH_KEY');
     expect(await game.inv()).toContain('ITEM_VALVE');
     await fh.drag('ITEM_VALVE', ...hc('factory_hall', 'vat'));

@@ -1,0 +1,116 @@
+import type { Scene } from 'phaser';
+import { GAME_HEIGHT, type FlagId } from '../data/types';
+import type { LevelMap } from '../map/parseTiledMap';
+import { createContactShadow } from './characterGrounding';
+
+type Glow = [x: number, y: number, size: number, flag?: FlagId];
+type Plume = {
+    x: number; y: number; drift: number; rise: number; size: number;
+    color: number; alpha: number; flag?: FlagId;
+};
+
+// World coordinates of painted lamps and bulbs, including the full width of panoramas.
+const WARM_LIGHTS: Partial<Record<string, Glow[]>> = {
+    bg_apartment: [[446, 428, 142], [617, 337, 66], [734, 348, 60], [829, 342, 62]],
+    bg_apartment_party: [[446, 428, 142], [617, 337, 66], [734, 348, 60], [829, 342, 62]],
+    bg_street_home: [[98, 440, 145], [263, 398, 210], [685, 521, 180], [1745, 561, 106]],
+    bg_square: [[87, 478, 180], [690, 474, 144], [1510, 594, 144], [2586, 587, 170],
+        [3128, 580, 110], [3948, 555, 130], [2017, 85, 180, 'SQUARE_STAR_LIT']],
+    bg_square_tree: [[344, 432, 152], [1078, 383, 74], [1180, 393, 70], [1255, 376, 74],
+        [1602, 344, 175], [788, 263, 170, 'SQUARE_STAR_LIT']],
+    bg_square_sleigh: [[563, 317, 148], [1220, 458, 105], [1765, 479, 188]],
+    bg_square_gate: [[349, 458, 185], [1218, 478, 114], [1470, 509, 68]],
+    bg_fair_entrance: [[723, 307, 87, 'FAIR_LIT'], [876, 350, 82, 'FAIR_LIT'], [1071, 352, 88, 'FAIR_LIT'],
+        [1278, 353, 86, 'FAIR_LIT'], [1430, 332, 84, 'FAIR_LIT'], [1778, 338, 83, 'FAIR_LIT'],
+        [1894, 346, 74, 'FAIR_LIT'], [1981, 412, 80, 'FAIR_LIT'], [2120, 436, 86, 'FAIR_LIT'],
+        [2268, 430, 80, 'FAIR_LIT'], [2391, 411, 74, 'FAIR_LIT']],
+    bg_fair_backyard: [[107, 464, 350, 'FAIR_LIT']],
+    bg_factory_hall: [[1098, 159, 152], [2248, 162, 155], [495, 553, 190, 'FACTORY_DONE']],
+    bg_factory_storage: [[1368, 179, 215]],
+    bg_chapel: [[394, 440, 178], [1608, 241, 150]],
+    bg_tower_mechanism: [[256, 270, 165], [1704, 307, 168], [1196, 336, 490, 'MIDNIGHT']],
+    bg_station: [[196, 309, 144], [1171, 475, 105], [1710, 311, 100], [2220, 325, 117], [2630, 336, 117]],
+    bg_forest: [[86, 484, 100]],
+    bg_cave: [[1020, 641, 266, 'CAVE_DONE']],
+};
+
+const PLUMES: Partial<Record<string, Plume[]>> = {
+    bg_apartment_party: [{ x: 1014, y: 596, drift: 22, rise: 95, size: 40, color: 0xffe6bc, alpha: 0.28 }],
+    bg_street_home: [{ x: 741, y: 117, drift: 184, rise: 92, size: 76, color: 0xb2c6e8, alpha: 0.35, flag: 'MIDNIGHT' }],
+    bg_fair_entrance: [{ x: 565, y: 653, drift: 28, rise: 114, size: 43, color: 0xffe5ba, alpha: 0.34, flag: 'FAIR_LIT' }],
+    bg_factory_hall: [{ x: 1805, y: 378, drift: 90, rise: 120, size: 63, color: 0xffe6c6, alpha: 0.34, flag: 'FACTORY_VALVE_ON' }],
+    bg_factory_storage: [{ x: 562, y: 738, drift: 272, rise: 15, size: 93, color: 0xbdddfb, alpha: 0.24 }],
+    bg_station: [{ x: 826, y: 263, drift: 355, rise: 153, size: 121, color: 0xcfdefa, alpha: 0.43 }],
+    bg_forest: [{ x: 130, y: 832, drift: 1490, rise: 45, size: 157, color: 0xa2c8fc, alpha: 0.21 }],
+    bg_cave: [{ x: 55, y: 672, drift: 500, rise: 22, size: 114, color: 0xacd3fc, alpha: 0.23 }],
+};
+
+function glow(scene: Scene, [x, y, size, flag]: Glow, index: number) {
+    const halo = createContactShadow(scene, 0xffb258, size).setPosition(x, y).setDepth(1).setBlendMode('ADD');
+    return (seconds: number, has: (flag: FlagId) => boolean, reduced: boolean) => {
+        halo.setVisible(!flag || has(flag));
+        if (!halo.visible) return;
+        const flicker = 0.55 * Math.sin(seconds * 3.2 + index * 2.4) + 0.45 * Math.sin(seconds * 1.7 + index);
+        halo.setAlpha(reduced ? 0.25 : 0.25 + 0.17 * flicker);
+    };
+}
+
+function plume(scene: Scene, source: Plume) {
+    const puffs = Array.from({ length: 5 }, () => createContactShadow(scene, source.color)
+        .setDepth(4));
+    const period = Math.abs(source.drift) > 400 ? 14 : 4.8;
+    return (seconds: number, has: (flag: FlagId) => boolean, reduced: boolean) => {
+        const enabled = !reduced && (!source.flag || has(source.flag));
+        for (const [index, puff] of puffs.entries()) {
+            puff.setVisible(enabled);
+            if (!enabled) continue;
+            const t = (seconds / period + index / puffs.length) % 1;
+            const size = source.size * (0.32 + t * 1.1);
+            puff.setPosition(source.x + source.drift * t + Math.sin(t * 11 + index) * 12 * t, source.y - source.rise * t)
+                .setDisplaySize(size * (source.rise < 50 ? 3.4 : 1.35), size)
+                .setAlpha(source.alpha * Math.sin(Math.PI * t) * (1 - 0.48 * t));
+        }
+    };
+}
+
+function driftingSnow(scene: Scene, width: number) {
+    // Two world-space layers pass behind and in front of the actors at distinct speeds.
+    const layers = [scene.add.graphics().setDepth(3), scene.add.graphics().setDepth(GAME_HEIGHT + 1)];
+    for (const layer of layers) layer.setVisible(false);
+    let lastFrame = -1;
+    return (seconds: number, active: boolean) => {
+        const frame = active ? Math.floor(seconds * 30) : -1;
+        if (frame === lastFrame) return;
+        lastFrame = frame;
+        for (const [layer, snow] of layers.entries()) {
+            snow.setVisible(active);
+            if (!active) continue;
+            snow.clear();
+            snow.fillStyle(0xd7efff, layer ? 0.52 : 0.39);
+            const speed = layer ? 57 : 24;
+            for (let i = 1; i <= width / (layer ? 112 : 56); i++) {
+                const x = (i * 733 + seconds * speed + Math.sin(seconds * 0.9 + i) * 20 + width) % width;
+                const y = (i * i * 31 + i * 197 + seconds * speed * (0.65 + (i % 5) * 0.14)) % GAME_HEIGHT;
+                snow.fillCircle(x, y, layer ? 2.3 + i % 3 : 1.3 + i % 3 * 0.48);
+            }
+        }
+    };
+}
+
+export function buildAmbientMotion(scene: Scene, map: LevelMap, has: (flag: FlagId) => boolean) {
+    const lights = (WARM_LIGHTS[map.background] ?? []).map((spec, index) => glow(scene, spec, index));
+    const plumes = (PLUMES[map.background] ?? []).map(spec => plume(scene, spec));
+    const snow = map.footsteps === 'snow' || map.background === 'bg_station'
+        ? driftingSnow(scene, map.widthPx) : undefined;
+    if (!lights.length && !plumes.length && !snow) return;
+    let seconds = 0;
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    return (delta: number) => {
+        const reduced = preference.matches;
+        if (!reduced) seconds += delta / 1000;
+        for (const update of lights) update(seconds, has, reduced);
+        for (const update of plumes) update(seconds, has, reduced);
+        const thawed = has('MIDNIGHT') || (map.background.startsWith('bg_fair_') && has('FAIR_LIT'));
+        snow?.(seconds, thawed && !reduced);
+    };
+}

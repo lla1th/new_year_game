@@ -54,7 +54,8 @@ export default defineScreen({
 
   objects: {
     tree: sceneObject({
-      at: [2005, 775], click: { size: [510, 675] }, approach: { at: [35, 86], face: 'ur' }, cursor: 'eye',
+      at: [2005, 775], approach: { at: [35, 86], face: 'ur' }, cursor: 'eye',
+      click: { absolute: true, shape: [[1690, 823], [1700, 670], [1760, 560], [1870, 350], [1950, 155], [2012, 88], [2080, 169], [2160, 370], [2250, 575], [2330, 710], [2320, 823]] },
       // Контур по рисунку фона, в пикселях всей панорамы.
       highlight: { mode: { contour: [[2012, 104], [2044, 176], [2104, 244], [2072, 264], [2148, 344], [2124, 372], [2196, 432], [2172, 452], [2244, 520], [2208, 532], [2296, 616], [2256, 652], [2288, 720], [2204, 752], [1880, 752], [1764, 716], [1780, 664], [1744, 632], [1808, 560], [1784, 544], [1876, 464], [1840, 432], [1916, 348], [1888, 324], [1960, 240], [1940, 220]] } },
       exit: { to: { district: 'SQUARE', screen: 'tree' }, side: 'up' },
@@ -67,22 +68,29 @@ export default defineScreen({
         },
       },
     }),
-    // Указатели
-    home_sign: sceneObject({ at: [111, 847], sprite: { texture: 'prop_square_sign_home' } }),
-    factory_sign: sceneObject({ at: [1011, 718], sprite: { texture: 'prop_square_sign_factory' } }),
-    station_sign: sceneObject({ at: [1409, 753], sprite: { texture: 'prop_station_sign' }, flip: false }),
-    chapel_sign: sceneObject({ at: [3100, 735], sprite: { texture: 'prop_square_sign_chapel' } }),
-    gate_sign: sceneObject({ at: [3570, 755], sprite: { texture: 'prop_square_sign_gate' } }),
-    fair_sign: sceneObject({ at: [3880, 765], sprite: { texture: 'prop_square_sign_fair' } }),
     // Пробка на скамейке
     bench_cork: sceneObject({
       at: [261, 808], scale: 0.3, sprite: { texture: 'prop_champagne_cork' },
       states: [{ when: 'FAIR_SNOWMAN_NOSE', visible: false }, { when: { hasItem: 'ITEM_CORK' }, visible: false }],
     }),
-    // Стремянка под ёлкой
-    stepladder: sceneObject({
-      at: [1953, 865], depthY: 858, scale: 0.52, sprite: { texture: 'prop_stepladder' },
-      blocker: { size: [162, 47], offset: [0, 8] },
+
+    minutkin: sceneObject({
+      at: [467, 918], scale: 1.02,
+      sprite: { texture: 'square_minutkin', speaker: 'minutkin', ambient: 'ambient.minutkin' },
+      click: { size: [120, 346] }, approach: { at: [-111, 32], face: 'ur' }, cursor: 'talk',
+      async onUse(g) {
+        await g.dialog(g.has('MIDNIGHT') ? 'square_minutkin_midnight' : 'square_minutkin');
+      },
+    }),
+    bell_busker: sceneObject({
+      at: [2485, 849], scale: 0.85, flip: true,
+      sprite: { texture: 'bell_busker_idle', ambient: 'ambient.bell_busker' },
+      frozen: { until: 'MIDNIGHT' },
+      click: { size: [128, 281], offset: [0, 4] },
+      approach: { at: [-118, 86], face: 'ur' }, cursor: 'talk',
+      onUse: g => g.has('MIDNIGHT')
+        ? g.say('bell_busker', 'square.bell_busker.talk')
+        : g.say('ksyusha', 'square.bell_busker.frozen'),
     }),
 
     // Куча снега, которую Морковкин гребёт лопатой (остаётся и после того, как он отдал лопату)
@@ -151,20 +159,21 @@ export default defineScreen({
         ? 'square.bench.empty' : 'square.bench.inspect'),
     }),
     to_chapel: sceneObject({
-      at: [3232, 703], click: { size: [175, 198], offset: [0.5, 0] }, approach: { at: [3, 37], face: 'ur' },
+      at: [3232, 703], approach: { at: [3, 37], face: 'ur' },
+      click: { absolute: true, shape: [[3020, 703], [3036, 469], [3080, 374], [3112, 348], [3136, 280], [3188, 222], [3220, 222], [3268, 276], [3296, 368], [3344, 419], [3396, 703]] },
       // Контур по рисунку фона, в пикселях всей панорамы.
       highlight: { mode: { contour: [[3144, 692], [3144, 596], [3172, 548], [3212, 520], [3248, 516], [3292, 544], [3316, 592], [3320, 692]] } },
       exit: { to: { district: 'CHAPEL' }, side: 'right' },
     }),
     to_factory: sceneObject({
-      at: [870, 680], click: { size: [184, 208], offset: [-32, -28] }, approach: { at: [30, 20], face: 'ul' },
+      at: [870, 680], approach: { at: [30, 20], face: 'ul' },
+      click: { absolute: true, shape: [[746, 688], [746, 472], [790, 415], [832, 381], [886, 418], [935, 487], [952, 688]] },
       // Контур по рисунку фона, в пикселях всей панорамы.
       highlight: { mode: { contour: [[820, 644], [816, 592], [856, 576], [920, 604], [948, 668], [924, 692]] } },
-      exit: { to: { district: 'SQUARE', screen: 'sleigh' }, side: 'left' },
-      async onUse(g) {
-        if (g.has('FACTORY_RECONCILED')) await g.goto('SQUARE', 'sleigh');
-        else if (g.has('SLEIGH_MOVED')) await g.goto('FACTORY');
-        else await g.goto('SQUARE', 'sleigh');
+      exit: {
+        to: g => g.has('SLEIGH_MOVED') && !g.has('FACTORY_RECONCILED')
+          ? { district: 'FACTORY' } : { district: 'SQUARE', screen: 'sleigh' },
+        side: 'left',
       },
       onItem: {
         async ITEM_SLEIGH_KEY(g) {
@@ -174,27 +183,26 @@ export default defineScreen({
       },
     }),
     to_home: sceneObject({
-      at: [52, 953], click: { size: [105, 388], offset: [0.5, 0] }, approach: { at: [57, -88], face: 'ul' },
+      at: [52, 953], click: { size: [144, 580], offset: [20, 0] }, approach: { at: [57, -88], face: 'ul' },
       exit: { to: { district: 'HOME', screen: 'street' }, side: 'left' },
     }),
     to_station: sceneObject({
-      at: [1282, 725], click: { size: [165, 230], offset: [0.5, 0] }, approach: { at: [18, 10], face: 'ul' },
-      exit: { to: { district: 'STATION' }, side: 'left', when: 'FACTORY_DONE' },
-      async onUse(g) {
-        if (g.has('FACTORY_DONE')) await g.goto('STATION');
-        else await g.say('ksyusha', 'square.to_station.locked');
-      },
+      at: [1282, 725], approach: { at: [18, 10], face: 'ul' },
+      click: { absolute: true, shape: [[1152, 725], [1171, 494], [1208, 446], [1266, 394], [1311, 407], [1357, 457], [1384, 725]] },
+      exit: { to: { district: 'STATION' }, side: 'left' },
     }),
     to_fair: sceneObject({
-      at: [3990, 735], click: { size: [260, 245] }, approach: { at: [-15, 25], face: 'ur' },
+      at: [3990, 735], approach: { at: [-15, 25], face: 'ur' },
+      click: { absolute: true, shape: [[3850, 735], [3860, 481], [3956, 405], [4128, 409], [4230, 273], [4320, 225], [4320, 735]] },
       exit: { to: { district: 'FAIR' }, side: 'right' },
     }),
 
     // Ворота закрыты / открыты (имена спрайтов для катсцен: gate_closed, gate_open)
     gate: sceneObject({
-      at: [3682, 673], scale: 0.72, sprite: { name: 'gate_closed', texture: 'prop_town_gate_closed' },
+      at: [3682, 627], scale: 0.56, sprite: { name: 'gate_closed', texture: 'prop_town_gate_closed' },
       states: [{ when: 'GATES_OPEN', sprite: { name: 'gate_open', texture: 'prop_town_gate_open' } }],
-      click: { size: [255, 235], offset: [0.5, 2] }, approach: { at: [-2, 82], face: 'ur' },
+      click: { absolute: true, shape: [[3480, 672], [3496, 450], [3538, 356], [3550, 247], [3580, 203], [3585, 143], [3630, 112], [3650, 60], [3686, 60], [3705, 116], [3745, 145], [3748, 207], [3774, 264], [3784, 355], [3825, 465], [3842, 672]] },
+      approach: { at: [-2, 128], face: 'ur' },
       exit: { to: { district: 'SQUARE', screen: 'gate' }, side: 'right' },
       onInspect: g => g.goto('SQUARE', 'gate'),
     }),
