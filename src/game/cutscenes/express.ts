@@ -34,14 +34,20 @@ registerLevelVisual('STATION', scene => {
     body.setTexture(FROZEN_BRYUZGIN).clearTint();
 });
 
+/** Центры табличек над дверями на фонах обоих коридоров (по арту), к ним и ставим подпись. */
+const PLAQUE_X = [505, 941, 1359];
+
 function labelDoors(scene: LevelScene, ids: string[]): void {
     const texts = getGameData()?.texts;
     for (const id of ids) {
         const hotspot = scene.map.hotspots.find(h => h.id === id);
         if (!hotspot) continue;
-        scene.add.text(hotspot.approach.x, 272, texts?.t(`station.${id}.name`) ?? '', {
+        // Табличка над дверью: только фамилия, без «Купе» (иначе не влезает).
+        const x = PLAQUE_X.reduce((best, px) => Math.abs(px - hotspot.approach.x) < Math.abs(best - hotspot.approach.x) ? px : best);
+        const sign = scene.add.text(x, 272, texts?.t(`station.${id}.sign`) ?? '', {
             fontFamily: UI_FONT, fontSize: '24px', color: '#ffe6ad',
         }).setOrigin(0.5).setDepth(1);
+        sign.setScale(Math.min(1, 168 / Math.max(1, sign.width)));   // внутренняя ширина таблички
     }
 }
 
