@@ -22,6 +22,7 @@ import { HintSystem } from '../systems/HintSystem';
 import { FROST_TINT, isFrozen } from '../systems/frozen';
 import { SpitzEpisode } from './SpitzEpisode';
 import { ShadowEncounter } from './ShadowEncounter';
+import { ghostCaughtFlair } from './ghostCaughtFlair';
 import { shadowSighting } from '../systems/shadowSightings';
 import { smokeForSnailLine } from '../systems/snailSmoke';
 import { uiState } from '../../ui/uiState';
@@ -1213,6 +1214,7 @@ export class LevelScene extends Scene
         this.checkpoint();
         this.playSfx('sfx_gallery_star', 0.55);
         const speaker = this.spitz?.visible ? this.spitz : this.ksyusha;
+        ghostCaughtFlair(this, speaker, this.headTopOf(speaker), CAPTION_DEPTH - 1);
         const text = getGameData()?.texts.t('shadow.caught');
         if (text) this.bubble(speaker.x, this.headTopOf(speaker), text, 2200);
         return true;
