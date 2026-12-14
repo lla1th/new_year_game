@@ -114,7 +114,7 @@ HIDDEN CAT in panel 4: under the cocoa stall {VASILISA} laps from a forgotten mu
 
 ### 5. `gallery.png` — «Главный приз». Эталоны: `ref_ksyusha_sheet.webp`, `bg_fair_entrance_lit_t23.png`, `public/assets/img/portraits/portrait_vendor.png`
 ```
-1) A fairground shooting gallery booth with tin targets. {KSYUSHA} aims a cork rifle, one eye closed, the tip of her
+1) A fairground shooting gallery booth with tin targets. {KSYUSHA} aims a cork pistol, one eye closed, the tip of her
 tongue out in concentration.
 2) All the tin targets are down. A plump stall-keeper in a striped vest, stunned, hands over the grand prize: a huge
 plush ginger Pomeranian toy almost as big as Ksyusha.
