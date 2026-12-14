@@ -26,6 +26,19 @@ export function unlockEarned(state: { hasFlag(f: FlagId): boolean }, storage?: S
     return fresh;
 }
 
+/**
+ * Комиксы — спойлеры сюжета: смотреть их можно только после прохождения игры (ачивка `newyear`,
+ * флаг `GAME_COMPLETED`). Открытые ачивки помнятся между прохождениями, поэтому в новой игре комиксы
+ * остаются открытыми. До этого ачивки выдаются как обычно, но без картинок и названий комиксов.
+ */
+export const COMICS_KEY = 'newyear';
+export const comicsOpen = (): boolean => album.unlocked.includes(COMICS_KEY);
+
+/** Снять отметки «новое» (страница ачивок просмотрена, а комиксы ещё закрыты). */
+export function markAllSeen(): void {
+    album.fresh = [];
+}
+
 export function markSeen(id: string): void {
     album.fresh = album.fresh.filter(x => x !== id);
 }
