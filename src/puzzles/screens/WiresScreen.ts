@@ -7,6 +7,7 @@ import { puzzleButton, puzzleLabel } from './puzzleStyle';
 import { CELL, MARKS, drawCable, drawMount, drawPanel, drawTerminal } from './wirePanel';
 
 const HALF = WIRES_LEVEL.size * CELL / 2;
+const COLUMN_X = -413, COLUMN_W = 176;
 const same = (a: Cell, b: Cell) => a.r === b.r && a.c === b.c;
 type Point = { x: number; y: number };
 type Pair = typeof WIRES_LEVEL.pairs[number];
@@ -48,9 +49,15 @@ export class WiresScreen extends OverlayScreen {
         this.flash = scene.add.graphics();
         this.cable = scene.add.graphics();
         container.add([panel, this.flash, this.cable]);
-        container.add(puzzleLabel(scene, 0, -343, this.state.level === WIRES_LEVEL ? '1 / 2   ·   Питание гирлянды' : '2 / 2   ·   Обратная цепь', 40, { color: UI_GOLD, fontStyle: 'bold' }));
+        // Левая колонка между рамкой арта (болт ≈ x −520, патрубок ≈ y 150–210) и сеткой (x −312): всё внутри неё.
+        const first = this.state.level === WIRES_LEVEL;
+        container.add([
+            puzzleLabel(scene, COLUMN_X, -272, first ? '1 / 2' : '2 / 2', 26, { color: UI_GOLD }),
+            puzzleLabel(scene, COLUMN_X, -217, first ? 'Питание гирлянды' : 'Обратная цепь', 30,
+                { color: UI_GOLD, fontStyle: 'bold', wordWrap: { width: COLUMN_W }, lineSpacing: -2 }),
+        ]);
 
-        this.caption = puzzleLabel(scene, -433, -57, '', 24, { wordWrap: { width: 213 }, lineSpacing: 4 });
+        this.caption = puzzleLabel(scene, COLUMN_X, -156, '', 21, { wordWrap: { width: COLUMN_W }, lineSpacing: 1 }).setOrigin(0.5, 0);
         container.add(this.caption);
         this.showRule();
         const lamps = scene.add.graphics();
