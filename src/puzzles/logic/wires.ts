@@ -137,3 +137,65 @@ export const RETURN_CIRCUIT: WiresLevel = {
     ],
     blocked: [{ r: 0, c: 3 }, { r: 3, c: 3 }, { r: 5, c: 2 }, { r: 1, c: 1 }],
 };
+
+// --- Мини-игры после прохождения: случайные панели -----------------------------------------------------
+
+export type Rng = () => number;
+const COLORS: readonly WireColor[] = ['red', 'yellow', 'blue'];
+const randInt = (rng: Rng, n: number) => Math.min(n - 1, Math.floor(rng() * n));
+
+/** Случайный путь через все клетки поля n×n (алгоритм backbite от «змейки»). */
+export function randomHamiltonPath(n: number, rng: Rng = Math.random): Cell[] {
+    const path: Cell[] = [];
+    for (let r = 0; r < n; r++) for (let i = 0; i < n; i++) path.push({ r, c: r % 2 ? n - 1 - i : i });
+    const index = new Map<string, number>();
+    const key = (x: Cell) => `${x.r},${x.c}`;
+    const reindex = (from: number, to: number) => { for (let i = from; i <= to; i++) index.set(key(path[i]), i); };
+    reindex(0, path.length - 1);
+    const reverse = (from: number, to: number) => {
+        for (let a = from, b = to; a < b; a++, b--) [path[a], path[b]] = [path[b], path[a]];
+        reindex(from, to);
+    };
+    for (let step = 0; step < 40 * n * n; step++) {
+        const fromEnd = rng() < 0.5;
+        const end = fromEnd ? path[path.length - 1] : path[0];
+        const [dr, dc] = [[0, 1], [1, 0], [0, -1], [-1, 0]][randInt(rng, 4)];
+        const next = { r: end.r + dr, c: end.c + dc };
+        if (next.r < 0 || next.c < 0 || next.r >= n || next.c >= n) continue;
+        const i = index.get(key(next))!;
+        if (fromEnd) { if (i !== path.length - 2) reverse(i + 1, path.length - 1); }
+        else if (i !== 1) reverse(0, i - 1);
+    }
+    return path;
+}
+
+/**
+ * Случайная панель 6×6 «заполнить всё». Путь через всё поле режется на три провода, клетки на стыках и конец пути
+ * становятся заклёпками, так что решение есть всегда. Отбрасываются слишком простые: концы провода рядом
+ * или провод, который можно протянуть кратчайшим путём. Единственность решения не проверяется: перебор слишком долгий.
+ */
+export function randomWiresLevel(round: number, rng: Rng = Math.random, size = 6): WiresLevel {
+    const rivets = round % 3 === 2 ? 2 : 3;
+    const min = 5;
+    let fallback: WiresLevel | null = null;
+    for (let attempt = 0; attempt < 200; attempt++) {
+        const path = randomHamiltonPath(size, rng);
+        const usable = path.length - rivets;   // две заклёпки на стыках, остальные — в конце пути
+        const first = min + randInt(rng, usable - 3 * min + 1);
+        const second = min + randInt(rng, usable - first - 2 * min + 1);
+        const pieces = [path.slice(0, first), path.slice(first + 1, first + 1 + second), path.slice(first + second + 2, path.length - (rivets - 2))];
+        const blocked = [path[first], path[first + second + 1], ...path.slice(path.length - (rivets - 2))];
+        const colors = [...COLORS].sort(() => rng() - 0.5);
+        const level: WiresLevel = {
+            size, fillAll: true, blocked,
+            pairs: pieces.map((piece, i) => ({ color: colors[i], a: piece[0], b: piece[piece.length - 1] })),
+        };
+        fallback ??= level;
+        const easy = pieces.some(piece => {
+            const a = piece[0], b = piece[piece.length - 1];
+            return piece.length <= Math.abs(a.r - b.r) + Math.abs(a.c - b.c) + 1 || adjacent(a, b);
+        });
+        if (!easy) return level;
+    }
+    return fallback!;
+}
