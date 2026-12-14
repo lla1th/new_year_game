@@ -1,4 +1,4 @@
-import { Scene, type GameObjects, type Input, type Textures, type Tweens, type Types } from 'phaser';
+import { Scene, type GameObjects, type Input, type Textures, type Tweens } from 'phaser';
 import { bus, type GameEvents, type SceneCursor } from '../../events';
 import { GAME_HEIGHT, GAME_WIDTH, type NoteId, type Facing, type FlagId, type ItemId, type LevelId, type MoodId, type PuzzleId, type SpeakerId } from '../data/types';
 import { colorFromKey, ensureTexture, isPlaceholder } from '../assets/placeholder';
@@ -26,7 +26,7 @@ import { ghostCaughtFlair } from './ghostCaughtFlair';
 import { shadowSighting } from '../systems/shadowSightings';
 import { smokeForSnailLine } from '../systems/snailSmoke';
 import { uiState } from '../../ui/uiState';
-import { canvasButton, canvasLabel, UI_FONT, UI_GOLD, UI_INK, UI_PAPER } from '../../ui/canvasTheme';
+import { canvasButton, canvasLabel, UI_FONT, UI_GOLD } from '../../ui/canvasTheme';
 import { pickAmbient, placeBubble } from '../systems/ambient';
 import { routeStep } from '../systems/route';
 import { depthScaleAt } from '../systems/depthScale';
@@ -285,7 +285,7 @@ export class LevelScene extends Scene
     private ambientSaid = new Set<string>();
     private ambientElapsed = 0;
     /** Единственное облачко реплики мимоходом: едет за жителем, пока не истечёт `until`. */
-    private ambientBubble: { text: GameObjects.Text; name: string; until: number; restorePose?: () => void } | null = null;
+    private ambientBubble: { text: GameObjects.Text; name: string; until: number; sprite?: GameObjects.Sprite; restorePose?: () => void } | null = null;
     /** Когда можно бросить следующую реплику мимоходом (время сцены, мс). */
     private ambientNextAt = 0;
     /** Верхняя непрозрачная строка кадра (`texture|frame` → доля высоты кадра): макушка жителя. */
@@ -1216,7 +1216,7 @@ export class LevelScene extends Scene
         const speaker = this.spitz?.visible ? this.spitz : this.ksyusha;
         ghostCaughtFlair(this, speaker, this.headTopOf(speaker), CAPTION_DEPTH - 1);
         const text = getGameData()?.texts.t('shadow.caught');
-        if (text) this.bubble(speaker.x, this.headTopOf(speaker), text, 2200);
+        if (text) this.sayInPassing(speaker, text);
         return true;
     }
 
@@ -1284,20 +1284,6 @@ export class LevelScene extends Scene
         this.nameTag.setPosition(x, y).setVisible(true);
     }
 
-    /** Облачко над точкой `y` (макушкой) на `ms` миллисекунд, целиком в кадре: не блокирует ввод. */
-    private bubble (x: number, y: number, text: string, ms: number, style: Types.GameObjects.Text.TextStyle = {
-        fontFamily: UI_FONT, fontSize: '36px', color: UI_INK, backgroundColor: UI_PAPER, padding: { x: 16, y: 9 },
-        wordWrap: { width: 480 },
-    }): void
-    {
-        const t = this.add.text(x, y, text, { ...style, align: 'center' }).setOrigin(0.5, 1).setDepth(CAPTION_DEPTH);
-        const cam = this.cameras.main;
-        const at = placeBubble(x, y, { width: t.width, height: t.height },
-            { x: cam.scrollX, y: cam.scrollY, width: cam.width, height: cam.height });
-        t.setPosition(Math.round(at.x), Math.round(at.y));
-        this.time.delayedCall(ms, () => t.destroy());
-    }
-
     /** Раз в 250 мс: ближайший житель в радиусе бросает реплику мимоходом — по одной за раз. */
     private updateAmbient (delta: number): void
     {
@@ -1319,14 +1305,28 @@ export class LevelScene extends Scene
         const pick = pickAmbient(npcs, this.pos, this.ambientSaid, keysOf);
         if (!pick) return;
         this.ambientSaid.add(pick.name);
-        const text = this.add.text(0, 0, tb.t(pick.key), {
+        const text = this.ambientText(tb.t(pick.key));
+        const def = this.map.sprites.find(d => d.name === pick.name)!;
+        const spr = this.sprites.get(pick.name)!;
+        this.ambientBubble = { text, name: pick.name, until: this.time.now + 2500, restorePose: this.animateAmbientLine(def, spr) };
+        this.followAmbientBubble();
+    }
+
+    /** Реплика мимоходом: золотые буквы с обводкой, без плашки. */
+    private ambientText (line: string): GameObjects.Text
+    {
+        return this.add.text(0, 0, line, {
             fontFamily: UI_FONT, fontSize: '36px', color: UI_GOLD,
             stroke: '#211421', strokeThickness: 6, padding: { x: 8, y: 6 },
             lineSpacing: 4, wordWrap: { width: 540 }, align: 'center',
         }).setOrigin(0.5, 1).setDepth(CAPTION_DEPTH);
-        const def = this.map.sprites.find(d => d.name === pick.name)!;
-        const spr = this.sprites.get(pick.name)!;
-        this.ambientBubble = { text, name: pick.name, until: this.time.now + 2500, restorePose: this.animateAmbientLine(def, spr) };
+    }
+
+    /** Реплика героя (шпица или Ксюши) в стиле реплик мимоходом: едет над макушкой, сбивает текущую. */
+    private sayInPassing (sprite: GameObjects.Sprite, line: string, ms = 2500): void
+    {
+        this.dropAmbientBubble();
+        this.ambientBubble = { text: this.ambientText(line), name: `hero:${sprite.name}`, until: this.time.now + ms, sprite };
         this.followAmbientBubble();
     }
 
@@ -1355,7 +1355,7 @@ export class LevelScene extends Scene
     {
         const b = this.ambientBubble;
         if (!b) return;
-        const spr = this.sprites.get(b.name);
+        const spr = b.sprite ?? this.sprites.get(b.name);
         if (!b.text.active || !spr?.active || !spr.visible || this.frozen.get(b.name)
             || this.time.now >= b.until || this.ambientBlocked()) {
             this.dropAmbientBubble();
