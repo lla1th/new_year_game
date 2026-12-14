@@ -102,7 +102,8 @@ export default defineScreen({
       },
     }),
     tree_star: sceneObject({ at: [788, 289], scale: 0.33, sprite: { texture: 'prop_tree_star_lit' }, states: [{ when: { not: 'SQUARE_STAR_LIT' }, visible: false }] }),
-    stepladder: sceneObject({ at: [733, 865], depthY: 858, scale: 0.52, flip: false, sprite: { texture: 'prop_stepladder' } }),
+    // Высокая стремянка вырезана из последнего кадра ролика «Звезда на ёлке» (t09) — стоит там же, в масштабе 1.
+    stepladder: sceneObject({ at: [733.5, 859], depthY: 858, scale: 1, flip: false, sprite: { texture: 'prop_stepladder' } }),
     star_hair: sceneObject({
       at: [831, 820], depthY: 859, scale: 0.38, sprite: { texture: 'clue_star_hair' },
       click: { size: [93, 61], offset: [4.5, 26] }, approach: { at: [197, 82], face: 'ul' }, cursor: 'eye',
