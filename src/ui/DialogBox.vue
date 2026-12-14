@@ -31,7 +31,7 @@ const shown = computed(() => {
 const done = computed(() => shown.value.length >= fullText.value.length);
 const choices = computed(() => (done.value && line.value?.choices?.length ? line.value.choices.slice(0, 3) : []));
 const hasChoices = computed(() => !!line.value?.choices?.length);
-const name = computed(() => (line.value ? data.characters.names[line.value.speaker] : ''));
+const name = computed(() => (line.value ? data.texts.name(line.value.speaker) : ''));
 const portrait = computed(() => {
     if (!line.value) return undefined;
     const p = resolvePortrait(data.characters, line.value.speaker, line.value.mood);

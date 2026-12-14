@@ -2581,7 +2581,7 @@ export class LevelScene extends Scene
 /** Placeholder label for a character: the name from characters.json (no Russian strings in code). */
 export function characterName (id: SpeakerId): string
 {
-    return getGameData()?.characters.names[id] ?? id;
+    return getGameData()?.texts.name(id) ?? id;
 }
 
 /** «Хихик» lines get the hihik pose and the sparkle sound. */
