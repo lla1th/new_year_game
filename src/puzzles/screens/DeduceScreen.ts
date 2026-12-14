@@ -51,6 +51,8 @@ export class DeduceScreen extends OverlayScreen {
         paper.on('pointerdown', select);
         this.board.add(paper);
         const label = this.text(x, y, value, 26, '#39231a', width - 28);
+        // Длинное показание ужимаем шрифтом, чтобы оно целиком лежало на карточке.
+        for (let size = 25; size >= 18 && label.height > height - 14; size--) label.setFontSize(size);
         return { paper, label };
     }
 

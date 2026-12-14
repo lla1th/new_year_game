@@ -20,6 +20,12 @@ export function puzzleButton(layer: GameObjects.Container, x: number, y: number,
         ? scene.add.image(x, y, BUTTON_ART).setDisplaySize(width, height)
         : null;
     const caption = puzzleLabel(scene, x, y, value, size);
+    // Подпись не должна заходить на торцы кнопки: длинную ужимаем по ширине (и при каждом setText).
+    let room = width - 40;
+    const fit = (): void => { caption.setScale(Math.min(1, room / Math.max(1, caption.width))); };
+    const setText = caption.setText.bind(caption);
+    caption.setText = (text: string | string[]) => { setText(text); fit(); return caption; };
+    fit();
     layer.add([hit, face]);
     if (art) layer.add(art);
     layer.add(caption);
@@ -53,5 +59,7 @@ export function puzzleButton(layer: GameObjects.Container, x: number, y: number,
         paint();
     };
     setState();
-    return { caption, setState };
+    /** Сузить место под подпись (например, если слева на кнопке иконка). */
+    const fitTo = (width: number): void => { room = width; fit(); };
+    return { caption, setState, fitTo };
 }

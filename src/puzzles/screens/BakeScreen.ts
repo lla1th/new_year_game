@@ -86,7 +86,8 @@ export class BakeScreen extends OverlayScreen {
                 this.selected = shape;
                 this.refresh('place');
             });
-            button.caption.x += 13;
+            button.caption.x += 17;
+            button.fitTo(118);   // слева иконка формы
             const icon = scene.add.graphics({ x: x - 66, y: 286 }).setScale(0.39);
             drawBiscuit(icon, shape, false, false);
             container.add(icon);
