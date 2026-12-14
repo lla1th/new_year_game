@@ -87,8 +87,8 @@ export default defineScreen({
     }),
     lekha: sceneObject({
       at: [2495, 882],
-      sprite: { texture: 'lekha_body', ambient: 'ambient.lekha' },
-      click: { size: [120, 335], offset: [5, 28] },
+      sprite: { texture: 'lekha_detective_still', anim: 'lekha_detective', ambient: 'ambient.lekha' },
+      click: { size: [120, 365], offset: [5, 28] },
       approach: { at: [133, 34], face: 'ul' },
       cursor: 'talk',
       async onUse(g) {

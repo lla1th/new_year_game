@@ -42,3 +42,63 @@ test('второй заказ меняет и порядок, и глазиро�
     expect(sendTray(toggleNozzle(toggleNozzle(baked, 0), 2), 'glazer', 1).feedback).toBe('wrong_glaze');
     expect(sendTray(toggleNozzle(toggleNozzle(baked, 1), 2), 'glazer', 1).feedback).toBe('glazed');
 });
+
+import { arcadeOrder, arcadeOrderCard, matchingOrders, riddleClues, SHAPES, type ArcadeOrder } from '../../src/puzzles/logic/bake';
+
+function seeded(seed: number) {
+    let x = seed >>> 0 || 1;
+    return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 2 ** 32; };
+}
+
+function bake(order: ArcadeOrder) {
+    let batch = createBatch();
+    order.shapes.forEach((shape, i) => { batch = placeShape(batch, i as 0 | 1 | 2, shape); });
+    batch = sendTray(batch, 'oven', order).batch;
+    order.shapes.forEach((shape, i) => { if (shape !== order.plain) batch = toggleNozzle(batch, i as 0 | 1 | 2); });
+    batch = sendTray(batch, 'glazer', order).batch;
+    return sendTray(batch, 'dispatch', order).batch;
+}
+
+test('случайные заказы мини-игры выполнимы, загадки однозначны', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+        const rng = seeded(seed);
+        for (let round = 0; round < 12; round++) {
+            const order = arcadeOrder(round, rng);
+            expect(order.shapes).toHaveLength(3);
+            expect(new Set(order.shapes).size).toBeGreaterThanOrEqual(2);
+            if (order.plain) expect(order.shapes).toContain(order.plain);
+            if (order.clues) expect(matchingOrders(order.clues)).toEqual([order.shapes]);
+            if (round < 3) expect(order.clues).toBeUndefined();
+            expect(bake(order).phase).toBe('delivered');
+        }
+    }
+});
+
+test('у каждой расстановки есть загадка из двух подсказок', () => {
+    for (const a of SHAPES) for (const b of SHAPES) for (const c of SHAPES) {
+        if (new Set([a, b, c]).size < 3) continue;
+        const clues = riddleClues([a, b, c], seeded(7));
+        expect(clues).toHaveLength(2);
+        expect(matchingOrders(clues)).toEqual([[a, b, c]]);
+    }
+});
+
+test('карточка заказа: порядок, загадка и глазурь словами', () => {
+    const say = (id: string) => ({
+        'arcade.listed': 'Слева {0}, посередине {1}, справа {2}.',
+        'arcade.riddle': 'три разные фигурки: {clues}.',
+        'arcade.clue_at.middle': '{a} посередине',
+        'arcade.clue_right': '{a} правее {b}',
+        'arcade.glaze_all': 'Всё полить.',
+        'arcade.glaze_plain': '{a} оставить без глазури, остальные полить.',
+        'arcade.nom.star': 'звезда', 'arcade.nom.tree': 'ёлка', 'arcade.nom.bell': 'колокольчик',
+        'arcade.gen.star': 'звезды', 'arcade.acc.tree': 'ёлку', 'arcade.plural.bell': 'колокольчики',
+    } as Record<string, string>)[id] ?? id;
+    expect(arcadeOrderCard({ shapes: ['star', 'tree', 'bell'], plain: 'tree' }, say))
+        .toEqual({ shapes: 'Слева звезда, посередине ёлка, справа колокольчик.', glaze: 'Ёлку оставить без глазури, остальные полить.' });
+    expect(arcadeOrderCard({
+        shapes: ['star', 'tree', 'bell'], plain: null,
+        clues: [{ kind: 'at', shape: 'tree', at: 1 }, { kind: 'right', shape: 'bell', of: 'star' }],
+    }, say)).toEqual({ shapes: 'Три разные фигурки: ёлка посередине, колокольчик правее звезды.', glaze: 'Всё полить.' });
+    expect(arcadeOrderCard({ shapes: ['bell', 'star', 'bell'], plain: 'bell' }, say).glaze).toBe('Колокольчики оставить без глазури, остальные полить.');
+});

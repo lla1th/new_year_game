@@ -195,10 +195,13 @@ def s02_key(f, t):
 def s03_dash(f, t):
     go = ease_in(seg(t, 0.0, 0.35))
     sh = (math.sin(t * 47) * 6 * go, math.cos(t * 39) * 5 * go)
-    u = lerp(ACROSS[0], ACROSS[0] + 900, t / 4) if t > 0.2 else ACROSS[0]
-    bg = 'r01_alley' if t < 0.25 else motion_blurred('r01_alley', 46, 0.92)
-    cam = Cam(f, bg, u / 1536, 0.7, 1.75, shake=sh)
+    u = lerp(ACROSS[0], ACROSS[0] + 900, seg(t, 0, 4) * ease_io(seg(t, 0, 0.35)))
+    blur = ease_io(seg(t, 0.12, 0.48))
+    blurred_alley = motion_blurred('r01_alley', 46, 0.92)
+    cam = Cam(f, blurred_alley if blur == 1 else 'r01_alley', u / 1536, 0.7, 1.75, shake=sh)
     cam.draw_bg()
+    if 0 < blur < 1:
+        blit(f, blurred_alley, *cam.pt(0, 0), cam.s, anchor=(0, 0), alpha=blur)
     P.speed_lines(f, -t, 0.8 * go, y0=H * 0.05, y1=H * 0.95, n=30, seed=4)
     lurch = math.sin(math.pi * seg(t, 0.0, 0.5))
     tilt = -5 * go - 3 * lurch + math.sin(t * 13) * 1.2 * go

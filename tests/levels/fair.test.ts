@@ -3,6 +3,7 @@ import { harness, checkLevelData, readJson } from './harness';
 import { FAIR } from '../../src/game/levels/FAIR';
 import { SQUARE } from '../../src/game/levels/SQUARE';
 import { screenMap } from '../../src/game/script/screenMap';
+import { NavGrid } from '../../src/game/nav/NavGrid';
 import { isFrozen } from '../../src/game/systems/frozen';
 import { backgroundFor } from '../../src/game/systems/spriteRules';
 
@@ -105,6 +106,22 @@ test('Ника отвечает на предметы только после о
 });
 
 test('тексты, хотспоты, точки ярмарки согласованы', () => checkLevelData(FAIR, expect));
+
+test('за Блеском закрыт весь проход под павильоном, снаружи можно подойти к шару', () => {
+  const map = screenMap(FAIR.screens.entrance, readJson);
+  const nav = new NavGrid(map.walkable, map.blockers, 16, map.widthPx);
+  for (const x of [1384, 1584, 1784]) {
+    expect(nav.isWalkable({ x, y: 808 })).toBe(false);
+  }
+
+  const left = { x: 1300, y: 832 };
+  const right = { x: 1840, y: 832 };
+  const approach = map.hotspots.find(h => h.id === 'blesk_hung')!.approach!;
+  expect(nav.findPath(left, approach).at(-1)).toEqual(approach);
+  const route = nav.findPath(left, right);
+  expect(route.at(-1)).toEqual(right);
+  expect(route.some(point => point.y > 912)).toBe(true);
+});
 
 test('зазывала открывает тир только после включения огней, повторный вход доступен', async () => {
   const h = harness(FAIR, { puzzles: { 'X1-GALLERY': false } });

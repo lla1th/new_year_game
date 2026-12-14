@@ -1,4 +1,5 @@
 import { UI_FONT } from '../../ui/canvasTheme';
+import { bus } from '../../events';
 import { playVisualOnce } from '../assets/anims';
 import { getGameData } from '../data/gameData';
 import { registerAnim, registerCutscene, registerLevelVisual } from '../scenes/registry';
@@ -103,7 +104,11 @@ registerAnim('express_compartment_intro', async scene => {
     try {
         scene.setFacing('ur', 'r');
         guide.play('samovarova_pour_idle_loop');
-        await scene.dialog('express_intro');
+        const offLine = bus.on('dialog:line', line => {
+            if (guide.active) guide.play(line?.speaker === 'samovarova' ? 'samovarova_pour_talk_loop' : 'samovarova_pour_idle_loop', true);
+        });
+        try { await scene.dialog('express_intro'); }
+        finally { offLine(); }
         if (guide.active) {
             guide.play('samovarova_pour_walk_loop');
             await new Promise<void>(resolve => scene.tweens.add({
@@ -126,7 +131,7 @@ registerCutscene('bryuzgin_gifts', async (scene, skipped) => {
     // Иней растаял в ролике: следующий шаг FINISH_CASE (флаг) не должен повторять таяние лежащей позы.
     scene.map = { ...scene.map, sprites: scene.map.sprites.map(def => def.name === 'bryuzgin_carried'
         ? { ...def, frozenUntil: undefined } : def) };
-});
+}, { video: true });
 
 registerAnim('express_fifa_apology', async scene => {
     const seated = scene.getSprite('fifa_finale');

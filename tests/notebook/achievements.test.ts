@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, expect, test } from 'vitest';
 import { ACHIEVEMENTS, COMIC_PANELS, earnedIds } from '../../src/game/achievements/achievements';
-import { album, markSeen, unlockEarned } from '../../src/game/achievements/album';
+import { album, comicsOpen, markSeen, secretHidden, unlockEarned } from '../../src/game/achievements/album';
 import { SHADOW_FLAGS } from '../../src/game/systems/shadowSightings';
 import { GameStateModel } from '../../src/state/GameStateModel';
 import { loadAchievements } from '../../src/state/SaveService';
@@ -45,9 +45,33 @@ test('открытые ачивки переживают новую игру и 
     expect(album.fresh).toEqual(['snail']);
 });
 
+test('комиксы открываются только после прохождения игры и остаются открытыми в новой игре', () => {
+    const storage = memoryStorage();
+    const state = new GameStateModel();
+    state.setFlag('HOME_SPITZ_FREED');
+    state.setFlag('CAVE_DONE');
+    unlockEarned(state, storage);
+    expect(comicsOpen()).toBe(false);
+    state.setFlag('GAME_COMPLETED');
+    unlockEarned(state, storage);
+    expect(comicsOpen()).toBe(true);
+    state.reset();
+    album.unlocked = loadAchievements(ACHIEVEMENTS.map(a => a.id), storage);
+    expect(comicsOpen()).toBe(true);
+});
+
+test('после прохождения секретные ачивки подсказывают, как их получить', () => {
+    const tangerine = ACHIEVEMENTS.find(a => a.id === 'tangerine')!;
+    const alarm = ACHIEVEMENTS.find(a => a.id === 'alarm')!;
+    expect(secretHidden(tangerine)).toBe(true);
+    expect(secretHidden(alarm)).toBe(false);
+    album.unlocked = ['newyear'];
+    expect(secretHidden(tangerine)).toBe(false);
+});
+
 test('у каждой ачивки есть все тексты комикса и ни одной пометки для автора на виду', () => {
     const ru: Record<string, string> = JSON.parse(readFileSync('public/data/texts/ru.json', 'utf8'));
-    const keys = ['notebook.tab.album', 'album.counter', 'album.secret', 'album.secretHow', 'album.wip', 'album.back', 'album.whole', 'album.toast', 'album.toastComic', 'ui.menu.achievements', 'ach.page.counter', 'ach.page.comic', 'ach.page.back'];
+    const keys = ['notebook.tab.album', 'album.counter', 'album.secret', 'album.secretHow', 'album.wip', 'album.back', 'album.whole', 'album.toast', 'album.toastComic', 'album.afterGame', 'album.toastAllComics', 'ui.menu.achievements', 'ach.page.counter', 'ach.page.comic', 'ach.page.back'];
     for (const { id } of ACHIEVEMENTS) {
         keys.push(`ach.${id}.title`, `ach.${id}.how`, `comic.${id}.title`, `comic.${id}.date`);
         for (let n = 1; n <= COMIC_PANELS; n++) keys.push(`comic.${id}.${n}`);

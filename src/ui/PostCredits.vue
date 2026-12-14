@@ -7,21 +7,39 @@ const emit = defineEmits<{ done: [] }>();
 const { texts } = getGameData()!;
 const audio = getAudio();
 const ticketRevealAt = 5400;
-const departureCueLength = 3200;
-let sceneStartedAt = 0;
+
+/**
+ * Звуки отправления по времени CSS-анимации (мс от начала сцены): часы сменяются на 00:00 в 1650,
+ * поезд трогается в 2850, билет — в 5400. Сборка звуков — tools/audio/build_express_departure.py.
+ */
+const DEPARTURE_CUES: ReadonlyArray<{ at: number; key: string; gain: number; pan?: number }> = [
+    { at: 250, key: 'sfx_conductor_whistle', gain: 0.55, pan: 0.3 },
+    { at: 1150, key: 'sfx_train_door', gain: 0.6, pan: 0.3 },
+    { at: 1650, key: 'sfx_train_horn', gain: 0.85, pan: -0.25 },
+    { at: 2450, key: 'sfx_steam_hiss', gain: 0.45, pan: -0.15 },
+    { at: 2800, key: 'sfx_couplings', gain: 0.7, pan: 0.15 },
+    { at: 2900, key: 'sfx_chuff_accel', gain: 0.9, pan: -0.2 },
+    { at: 3900, key: 'sfx_rails_clack', gain: 0.6, pan: -0.3 },
+    { at: 5000, key: 'sfx_wind_platform', gain: 0.5 },
+];
+/** Сигнал, опоздавший сильнее (вкладка была неактивна), пропускаем: он уже не совпадёт с картинкой. */
+const MAX_CUE_LATENESS = 400;
+const timers: number[] = [];
 
 onMounted(() => {
-    sceneStartedAt = performance.now();
+    const startedAt = performance.now();
     audio?.setMuted(true);
-});
-onUnmounted(() => audio?.setMuted(false));
-
-function playDeparture () {
-    // Пропускаем запоздалый сигнал, если вкладка была неактивна и звук уже не успеет стихнуть.
-    if (performance.now() - sceneStartedAt + departureCueLength < ticketRevealAt) {
-        audio?.playSfx('sfx_express_departure');
+    for (const cue of DEPARTURE_CUES) {
+        timers.push(window.setTimeout(() => {
+            if (document.hidden || performance.now() - startedAt - cue.at > MAX_CUE_LATENESS) return;
+            audio?.playSfx(cue.key, cue.gain, cue.pan ?? 0);
+        }, cue.at));
     }
-}
+});
+onUnmounted(() => {
+    timers.forEach(t => window.clearTimeout(t));
+    audio?.setMuted(false);
+});
 </script>
 
 <template>
@@ -29,7 +47,7 @@ function playDeparture () {
         <div class="platform" aria-hidden="true">
             <div class="station-clock">
                 <span>23:59</span>
-                <span @animationend="playDeparture">00:00</span>
+                <span>00:00</span>
             </div>
         </div>
         <div class="departure" aria-hidden="true">

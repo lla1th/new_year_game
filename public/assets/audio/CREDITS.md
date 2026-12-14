@@ -25,6 +25,16 @@
 | `sfx/sfx_factory_door.ogg`, `sfx/sfx_factory_door.m4a` | Три синтезированные ноты для двери L04 | Проект | Собственный ассет проекта |
 | `sfx/sfx_pipe_rotate.ogg`, `sfx/sfx_pipe_rotate.m4a` | Синтезированный щелчок трубы L04 | Проект | Собственный ассет проекта |
 | `sfx/sfx_glaze_flow.ogg`, `sfx/sfx_glaze_flow.m4a` | Синтезированный звук пуска глазури L04 | Проект | Собственный ассет проекта |
+| `sfx/sfx_train_horn.ogg`, `.m4a` | [Steam whistle](https://opengameart.org/content/steam-whistle) (`steam_whistle.wav`) + хвост реверберации | Bart Kelsey (bart) | CC0 |
+| `sfx/sfx_steam_hiss.ogg`, `.m4a` | [Steam release sounds](https://opengameart.org/content/steam-release-sounds), маркеры 1 и 3 | Bart Kelsey (bart) | CC0 |
+| `sfx/sfx_chuff_accel.ogg`, `.m4a` | Ритм «пых-пых» собран из [Steam release sounds](https://opengameart.org/content/steam-release-sounds) (маркер 2) и [Steam boiler sound loop](https://opengameart.org/content/steam-boiler-sound-loop) с синтезированным низким толчком | Bart Kelsey (bart); Проект | CC0 |
+| `sfx/sfx_train_door.ogg`, `.m4a` | [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx): `metal_slam_01`, `misc_02` | rubberduck | CC0 |
+| `sfx/sfx_couplings.ogg`, `.m4a` | [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx): `metal_hit_03/04`, `metal_sheet_01/05`, понижены | rubberduck | CC0 |
+| `sfx/sfx_rails_clack.ogg`, `.m4a` | [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx): `metal_hit_04`, понижен, ритм стыков | rubberduck | CC0 |
+| `sfx/sfx_conductor_whistle.ogg`, `.m4a` | Синтезированный свисток кондуктора с трелью | Проект | Собственный ассет проекта |
+| `sfx/sfx_wind_platform.ogg`, `.m4a` | Синтезированный ветер на перроне | Проект | Собственный ассет проекта |
 
 Музыка: громкость приведена к −16 LUFS (пик ≤ −1,5 dBTP), длинные треки обрезаны до 2:00 с затуханием 3 с;
 ogg — Vorbis q4, m4a — AAC 128 кбит/с. Изменений в самих композициях нет.
+
+Звуки отправления экспресса собирает `tools/audio/build_express_departure.py` (исходники OpenGameArt скачиваются вручную, список — в шапке скрипта); превью всей сцены — `output/express_departure_preview.ogg`.

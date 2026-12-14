@@ -10,7 +10,7 @@ import { playVideo } from './video';
 registerCutscene('prologue_clock', async (scene, skipped) => {
     await playVideo('intro', skipped);
     scene.cameras.main.flash(300, 191, 227, 242);   // мир «замерзает» — вспышка цвета инея
-});
+}, { video: true });
 
 /**
  * Выход на улицу: ролик «Бегом к Часовне» (`docs/cutscenes/CUTSCENES.md` §1, `public/assets/video/street.mp4`,
@@ -18,7 +18,7 @@ registerCutscene('prologue_clock', async (scene, skipped) => {
  */
 registerCutscene('prologue_street', async (_scene, skipped) => {
     await playVideo('street', skipped);
-});
+}, { video: true });
 
 /** Шпиц вылезает из-под дивана и становится напарником (точка spitz_spawn квартиры). */
 registerAnim('spitz_out', async scene => {
