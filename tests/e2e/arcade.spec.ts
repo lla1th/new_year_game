@@ -116,7 +116,7 @@ test('мини-игры после прохождения: фабрика, ге�
         await p.mouse.up();
     }
     await expect.poll(() => progress(p).then(v => v.wires)).toBe(1);
-    await expect.poll(() => screen(p, s => (s.container as { list: { name: string; text?: string }[] }).list.find(o => o.name === 'wires-title')?.text)).toContain('панель 2');
+    await expect.poll(() => screen(p, s => (s.container as { list: { name: string; text?: string }[] }).list.find(o => o.name === 'wires-step')?.text)).toBe('Панель 2');
     await closeArcade(p);
 
     // Прятки: поймать Пряню два раза — раунды идут дальше, окно не закрывается.
