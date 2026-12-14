@@ -2,7 +2,7 @@
 import { computed, onUnmounted, ref } from 'vue';
 import { getGameData } from '../game/data/gameData';
 import { ACHIEVEMENTS, type Achievement } from '../game/achievements/achievements';
-import { album, comicsOpen, markAllSeen, markSeen } from '../game/achievements/album';
+import { album, comicsOpen, markAllSeen, markSeen, secretHidden } from '../game/achievements/album';
 import { useMissingComics } from '../game/achievements/useMissingComics';
 import ComicViewer from './ComicViewer.vue';
 
@@ -36,8 +36,8 @@ function show (a: Achievement) {
                 <li v-for="a in ACHIEVEMENTS" :key="a.id" class="row" :class="{ locked: !isOpen(a), fresh: album.fresh.includes(a.id) }" :data-test="`ach-${a.id}`">
                     <span class="medal" aria-hidden="true">{{ isOpen(a) ? '★' : '?' }}</span>
                     <div class="text">
-                        <b>{{ isOpen(a) || !a.secret ? t(`ach.${a.id}.title`) : t('album.secret') }}</b>
-                        <small>{{ !isOpen(a) && a.secret ? t('album.secretHow') : t(`ach.${a.id}.how`) }}</small>
+                        <b>{{ secretHidden(a) ? t('album.secret') : t(`ach.${a.id}.title`) }}</b>
+                        <small>{{ secretHidden(a) ? t('album.secretHow') : t(`ach.${a.id}.how`) }}</small>
                     </div>
                     <button v-if="comics && isOpen(a)" class="brass-button comic" :data-test="`ach-comic-${a.id}`" @click="show(a)">{{ t('ach.page.comic') }}</button>
                 </li>

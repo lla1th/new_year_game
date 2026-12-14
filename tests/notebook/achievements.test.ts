@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, expect, test } from 'vitest';
 import { ACHIEVEMENTS, COMIC_PANELS, earnedIds } from '../../src/game/achievements/achievements';
-import { album, comicsOpen, markSeen, unlockEarned } from '../../src/game/achievements/album';
+import { album, comicsOpen, markSeen, secretHidden, unlockEarned } from '../../src/game/achievements/album';
 import { SHADOW_FLAGS } from '../../src/game/systems/shadowSightings';
 import { GameStateModel } from '../../src/state/GameStateModel';
 import { loadAchievements } from '../../src/state/SaveService';
@@ -58,6 +58,15 @@ test('комиксы открываются только после прохож
     state.reset();
     album.unlocked = loadAchievements(ACHIEVEMENTS.map(a => a.id), storage);
     expect(comicsOpen()).toBe(true);
+});
+
+test('после прохождения секретные ачивки подсказывают, как их получить', () => {
+    const tangerine = ACHIEVEMENTS.find(a => a.id === 'tangerine')!;
+    const alarm = ACHIEVEMENTS.find(a => a.id === 'alarm')!;
+    expect(secretHidden(tangerine)).toBe(true);
+    expect(secretHidden(alarm)).toBe(false);
+    album.unlocked = ['newyear'];
+    expect(secretHidden(tangerine)).toBe(false);
 });
 
 test('у каждой ачивки есть все тексты комикса и ни одной пометки для автора на виду', () => {

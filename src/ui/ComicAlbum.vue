@@ -2,7 +2,7 @@
 import { computed, onUnmounted, ref } from 'vue';
 import { getGameData } from '../game/data/gameData';
 import { ACHIEVEMENTS, comicImage, type Achievement } from '../game/achievements/achievements';
-import { album, comicsOpen, markAllSeen, markSeen } from '../game/achievements/album';
+import { album, comicsOpen, markAllSeen, markSeen, secretHidden } from '../game/achievements/album';
 import { useMissingComics } from '../game/achievements/useMissingComics';
 import ComicViewer from './ComicViewer.vue';
 
@@ -37,8 +37,8 @@ function show (a: Achievement) {
                         <span v-else-if="missing.has(a.id)" class="sketch" aria-hidden="true">✎</span>
                         <img v-else :src="comicImage(a.id)" alt="" decoding="async" draggable="false" />
                     </span>
-                    <b>{{ isOpen(a) || !a.secret ? t(`ach.${a.id}.title`) : t('album.secret') }}</b>
-                    <small>{{ isOpen(a) ? (comics ? t(`comic.${a.id}.title`) : t(`ach.${a.id}.how`)) : a.secret ? t('album.secretHow') : t(`ach.${a.id}.how`) }}</small>
+                    <b>{{ secretHidden(a) ? t('album.secret') : t(`ach.${a.id}.title`) }}</b>
+                    <small>{{ isOpen(a) && comics ? t(`comic.${a.id}.title`) : secretHidden(a) ? t('album.secretHow') : t(`ach.${a.id}.how`) }}</small>
                 </button>
             </div>
         </template>

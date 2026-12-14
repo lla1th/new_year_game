@@ -34,6 +34,13 @@ export function unlockEarned(state: { hasFlag(f: FlagId): boolean }, storage?: S
 export const COMICS_KEY = 'newyear';
 export const comicsOpen = (): boolean => album.unlocked.includes(COMICS_KEY);
 
+/**
+ * Скрыта ли секретная ачивка: пока она не получена и игра не пройдена. После прохождения Альбом
+ * подсказывает, как получить оставшиеся секретные ачивки (их можно добрать в новой игре).
+ */
+export const secretHidden = (a: { id: string; secret: boolean }): boolean =>
+    a.secret && !album.unlocked.includes(a.id) && !comicsOpen();
+
 /** Снять отметки «новое» (страница ачивок просмотрена, а комиксы ещё закрыты). */
 export function markAllSeen(): void {
     album.fresh = [];
