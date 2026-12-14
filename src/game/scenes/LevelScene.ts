@@ -22,6 +22,7 @@ import { HintSystem } from '../systems/HintSystem';
 import { FROST_TINT, isFrozen } from '../systems/frozen';
 import { SpitzEpisode } from './SpitzEpisode';
 import { ShadowEncounter } from './ShadowEncounter';
+import { ghostCaughtFlair } from './ghostCaughtFlair';
 import { shadowSighting } from '../systems/shadowSightings';
 import { smokeForSnailLine } from '../systems/snailSmoke';
 import { uiState } from '../../ui/uiState';
@@ -38,7 +39,7 @@ import { canOpenMap, districtAccess } from '../map/cityAccess';
 import { exitSide, hitTestHotspots, hitTestNearbyExits, isHotspotActive } from '../systems/hotspots';
 import { gameState } from '../../state/gameState';
 import { saveGame } from '../../state/SaveService';
-import { getAnim, getCutscene, getLevelVisual } from './registry';
+import { getAnim, getCutscene, getLevelVisual, isVideoCutscene } from './registry';
 import { createScreen, type OverlayScreen, type OverlaySceneData } from './OverlayScene';
 import { openShortcut } from './overlayClose';
 import { backgroundContour } from './interactionContours';
@@ -306,6 +307,8 @@ export class LevelScene extends Scene
     private walkers = new Map<string, (delta: number) => void>();
     private screens = new Map<PuzzleId, OverlayScreen>();
     private skipCutscene: (() => void) | null = null;
+    /** После смены экрана шторка ещё закрыта: открыть её перед первым видимым шагом (см. `goto`). */
+    private pendingReveal: (() => Promise<void>) | null = null;
     private pendingTalk = new Set<() => void>();   // resolvers of say/dialog promises waiting for the UI
     private placeholderBoxes: { h: HotspotDef; objs: GameObjects.Components.Visible[] }[] = [];
 
@@ -869,7 +872,7 @@ export class LevelScene extends Scene
 
     create ()
     {
-        this.runner = new ScriptRunner(this.makeContext());
+        this.runner = new ScriptRunner(this.revealFirst(this.makeContext()));
         this.input.mouse?.disableContextMenu();
         this.input.on('pointerdown', (p: Input.Pointer) => this.onPointerDown(p));
         this.input.on('pointerup', (p: Input.Pointer) => this.onPointerUp(p));
@@ -1211,6 +1214,7 @@ export class LevelScene extends Scene
         this.checkpoint();
         this.playSfx('sfx_gallery_star', 0.55);
         const speaker = this.spitz?.visible ? this.spitz : this.ksyusha;
+        ghostCaughtFlair(this, speaker, this.headTopOf(speaker), CAPTION_DEPTH - 1);
         const text = getGameData()?.texts.t('shadow.caught');
         if (text) this.bubble(speaker.x, this.headTopOf(speaker), text, 2200);
         return true;
@@ -1640,18 +1644,39 @@ export class LevelScene extends Scene
                 const heading = this.exitHeading;
                 this.exitHeading = null;
                 const side = heading?.side ?? 'right';
-                if (heading) this.walkOffScreen(heading);
-                await this.curtain(side, true);
-                await this.fade(true, 1);   // hold the black while the old screen is torn down and the new one loads
+                // Экран уже закрыт (ролик при входе, затем сразу переход дальше): шторку второй раз не задёргиваем.
+                const alreadyCovered = this.pendingReveal !== null;
+                this.pendingReveal = null;
+                if (!alreadyCovered) {
+                    if (heading) this.walkOffScreen(heading);
+                    await this.curtain(side, true);
+                    await this.fade(true, 1);   // hold the black while the old screen is torn down and the new one loads
+                }
                 await this.loadLevel(next, screen, true);
                 if (life) { life.gen = this.levelGeneration; this.scriptPhase = true; }
-                const walkIn = heading ? this.walkOnScreen(side) : Promise.resolve();
-                const reveal = this.curtain(side, false);
-                this.cameras.main.resetFX();
-                await Promise.all([reveal, walkIn]);
-                // Play the entrance after the fade, under the same input lock.
+                let revealing: Promise<void> | null = null;
+                const reveal = (): Promise<void> => revealing ??= (async () => {
+                    const walkIn = heading ? this.walkOnScreen(side) : Promise.resolve();
+                    const opening = this.curtain(side, false);
+                    this.cameras.main.resetFX();
+                    await Promise.all([opening, walkIn]);
+                })();
+                // Шторка откроется перед первым видимым шагом onEnter. Ролик при входе идёт ещё на тёмном экране:
+                // игрок не видит новую локацию до катсцены (`revealFirst`, `playCutscene`).
                 const onEnter = next.screens[screen ?? next.firstScreen].onEnter;
-                if (life && onEnter) await this.runner.run(onEnter, () => life.gen === this.levelGeneration);
+                if (life && onEnter) {
+                    this.pendingReveal = reveal;
+                    try {
+                        await this.runner.run(onEnter, () => life.gen === this.levelGeneration);
+                    } catch (e) {
+                        this.cameras.main.resetFX();   // сцену остановили посреди входа: не оставлять экран чёрным
+                        throw e;
+                    } finally {
+                        if (this.pendingReveal === reveal) this.pendingReveal = null;
+                        else if (!revealing) revealing = Promise.resolve();   // onEnter ушёл на другой экран, он откроется сам
+                    }
+                }
+                await reveal();
             },
             cutscene: name => this.playCutscene(name),
             wrongItem: () => this.say('ksyusha', this.pickWrongKey()),
@@ -1669,6 +1694,30 @@ export class LevelScene extends Scene
                 this.updateMusic();
             },
         };
+    }
+
+    /** Открыть шторку нового экрана, если она ещё закрыта. */
+    private async flushReveal (): Promise<void>
+    {
+        const reveal = this.pendingReveal;
+        this.pendingReveal = null;
+        if (reveal) await reveal();
+    }
+
+    /** Всё, что игрок видит или с чем играет, сначала открывает шторку нового экрана. Флаги, звук и переходы — нет. */
+    private revealFirst (ctx: ScriptContext): ScriptContext
+    {
+        const visible = ['say', 'dialog', 'anim', 'walkTo', 'walkToXY', 'openPuzzle', 'wait', 'chooseName',
+            'notebookArrive', 'note', 'openTalk', 'wrongItem'] as const;
+        const wrapped: Record<string, unknown> = { ...ctx };
+        for (const key of visible) {
+            const fn = ctx[key] as ((...args: unknown[]) => Promise<unknown>) | undefined;
+            // Без закрытой шторки — вызов как есть, синхронно (подписки на события не должны запаздывать).
+            if (fn) wrapped[key] = (...args: unknown[]) => this.pendingReveal
+                ? this.flushReveal().then(() => fn(...args))
+                : fn(...args);
+        }
+        return wrapped as unknown as ScriptContext;
     }
 
     /**
@@ -1924,6 +1973,9 @@ export class LevelScene extends Scene
     {
         const fn = getCutscene(name);
         if (!fn) { console.warn(`[LevelScene] unknown cutscene "${name}"`); return; }
+        // Ролик закрывает весь экран: показываем его, пока шторка нового экрана ещё закрыта.
+        // Катсцена на движке играет на самой сцене, ей нужна открытая шторка.
+        if (!isVideoCutscene(name)) await this.flushReveal();
         let skip!: () => void;
         const skipped = new Promise<void>(resolve => { skip = resolve; });
         const label = getGameData()?.texts.t('ui.skip') ?? 'Пропустить';

@@ -1519,8 +1519,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 733,
-          "y": 865,
+          "x": 733.5,
+          "y": 859,
           "width": 0,
           "height": 0,
           "properties": [
@@ -1537,7 +1537,7 @@
             {
               "name": "scale",
               "type": "float",
-              "value": 0.52
+              "value": 1
             }
           ]
         },

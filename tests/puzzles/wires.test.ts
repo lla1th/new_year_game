@@ -68,3 +68,34 @@ test('путь должен начинаться у своего конца и �
   expect(drawPath(s0, 'blue', [c(3, 1), c(3, 2)]).paths.blue).toBeUndefined();
   expect(drawPath(s0, 'blue', [c(4, 0), c(5, 0)]).paths.blue).toBeUndefined();   // чужой конец (красная лампочка)
 });
+
+import { randomHamiltonPath, randomWiresLevel } from '../../src/puzzles/logic/wires';
+
+function seededRng(seed: number) {
+    let x = seed >>> 0 || 1;
+    return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 2 ** 32; };
+}
+
+test('случайный путь проходит через все клетки по соседним', () => {
+    const path = randomHamiltonPath(6, seededRng(3));
+    expect(new Set(path.map(c => `${c.r},${c.c}`)).size).toBe(36);
+    for (let i = 1; i < path.length; i++) expect(Math.abs(path[i].r - path[i - 1].r) + Math.abs(path[i].c - path[i - 1].c)).toBe(1);
+});
+
+test('случайные панели мини-игры решаемы и не тривиальны', () => {
+    for (let seed = 1; seed <= 150; seed++) {
+        const rng = seededRng(seed);
+        const level = randomWiresLevel(seed % 6, rng);
+        expect(level.fillAll).toBe(true);
+        expect(level.pairs).toHaveLength(3);
+        expect(new Set(level.pairs.map(p => p.color)).size).toBe(3);
+        const ends = level.pairs.flatMap(p => [p.a, p.b]).concat(level.blocked ?? []).map(c => `${c.r},${c.c}`);
+        expect(new Set(ends).size).toBe(ends.length);
+        for (const { a, b } of level.pairs) expect(Math.abs(a.r - b.r) + Math.abs(a.c - b.c)).toBeGreaterThan(1);
+        const solution = solveWires(level);
+        expect(solution).not.toBeNull();
+        let state = createWires(level);
+        for (const pair of level.pairs) state = drawPath(state, pair.color, solution![pair.color]);
+        expect(isSolved(state)).toBe(true);
+    }
+}, 60_000);
