@@ -24,6 +24,11 @@ export class TextBank {
             .replace(/\{name\.(\w+)\}/g, (m, id: string) => this.names[id] ?? m);
     }
 
+    /** Имя персонажа для подписей (говорящий в диалоге, меню разговора, титры); у шпица — выбранное. */
+    name(id: string): string {
+        return this.names[id] ?? id;
+    }
+
     has(key: string): boolean {
         return key in this.dict;
     }

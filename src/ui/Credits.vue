@@ -9,7 +9,7 @@ import { MUSIC_CREDITS } from '../game/audio/musicCredits';
 const emit = defineEmits<{ done: [] }>();
 const data = getGameData()!;
 const CAST: SpeakerId[] = ['ksyusha', 'spitz', 'vasilisa', 'snail', 'nika', 'lekha', 'sveta', 'pryanya', 'fifa', 'bryuzgin'];
-const names = computed(() => CAST.map(id => data.characters.names[id]));
+const names = computed(() => CAST.map(id => data.texts.name(id)));
 </script>
 
 <template>

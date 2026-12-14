@@ -5,6 +5,7 @@ import { OverlayScreen, PANEL_W } from '../../game/scenes/OverlayScene';
 import { UI_GOLD } from '../../ui/canvasTheme';
 import { createHide, guess, ROUNDS, roundInfo, tellStrength, type HideState, type Tell } from '../logic/hide';
 import { puzzleLabel } from './puzzleStyle';
+import { loadArcadeProgress, saveArcadeProgress } from '../../state/SaveService';
 
 const t = (id: string) => getGameData()?.texts.t(`factory.hide.${id}`) ?? id;
 
@@ -24,6 +25,9 @@ const ART = {
     blink: 'hide_pryanya_blink',
     peek: 'hide_pryanya_peek',
 } as const;
+
+/** Сколько реплик «Попался!» у бесконечных пряток (`factory.hide.arcade.caught.N`). */
+export const ARCADE_CAUGHT_LINES = 6;
 
 type Eyes = 'open' | 'closed' | 'left' | 'right';
 
@@ -65,7 +69,7 @@ function drawCookie(g: GameObjects.Graphics, eyes: Eyes): void {
 }
 
 export class HideScreen extends OverlayScreen {
-    private state: HideState = createHide();
+    private state: HideState;
     private root!: GameObjects.Container;
     private row: Figure[] = [];
     private rule!: GameObjects.Text;
@@ -75,6 +79,12 @@ export class HideScreen extends OverlayScreen {
     private busy = false;
     /** Номер ряда: таймеры прошлых рядов проверяют его и замолкают. */
     private generation = 0;
+
+    /** Мини-игра после прохождения: раунды бесконечные, номер раунда хранится отдельно от сохранения. */
+    constructor(private readonly arcade = false) {
+        super();
+        this.state = createHide(Math.random, arcade, arcade ? loadArcadeProgress().hide : 0);
+    }
 
     isSolved(): boolean { return this.state.solved; }
 
@@ -121,7 +131,8 @@ export class HideScreen extends OverlayScreen {
     }
 
     private updateProgress(): void {
-        this.progress.setText(ROUNDS.map((_, i) => (i < this.state.round ? '●' : '○')).join('   '));
+        this.progress.setText(this.arcade ? t('arcade.round').replace('{n}', String(this.state.round + 1))
+            : ROUNDS.map((_, i) => (i < this.state.round ? '●' : '○')).join('   '));
     }
 
     /** Новый ряд въезжает справа, когда с ленты уходит предыдущий. */
@@ -129,7 +140,7 @@ export class HideScreen extends OverlayScreen {
         const { scene } = this;
         const generation = ++this.generation;
         const { slots, tell } = roundInfo(this.state);
-        this.rule.setText(t(`rule.${tell}`));
+        this.rule.setText(t(this.arcade ? `arcade.rule.${tell}` : `rule.${tell}`));
         this.updateProgress();
         const step = ROW_W / slots;
         this.row = Array.from({ length: slots }, (_, slot) => {
@@ -203,7 +214,8 @@ export class HideScreen extends OverlayScreen {
 
     private scheduleTell(generation: number): void {
         const clear = tellStrength(this.state) === 'clear';
-        const wait = clear ? 900 + Math.random() * 600 : 1500 + Math.random() * 1300;
+        const later = this.arcade ? Math.min(this.state.round, 12) * 60 : 0;   // в мини-игре Пряня с каждым раундом терпеливее
+        const wait = clear ? 900 + Math.random() * 600 : 1500 + later + Math.random() * 1300;
         this.scene.time.delayedCall(wait, () => {
             if (generation !== this.generation || this.state.solved) return;
             if (!this.busy) this.doTell(roundInfo(this.state).tell, clear);
@@ -214,7 +226,7 @@ export class HideScreen extends OverlayScreen {
     private doTell(tell: Tell, clear: boolean): void {
         const f = this.row.find(r => r.hider);
         if (!f) return;
-        const hold = clear ? 900 : 380;
+        const hold = clear ? 900 : this.arcade ? Math.max(220, 380 - this.state.round * 12) : 380;
         if (tell === 'blink') this.setEyes(f, 'closed');
         if (tell === 'peek' || (tell === 'wiggle' && clear)) this.setEyes(f, Math.random() < 0.5 ? 'left' : 'right');
         if (tell === 'wiggle') {
@@ -255,7 +267,10 @@ export class HideScreen extends OverlayScreen {
             return;
         }
         this.services.sfx('sfx_click');
-        this.status.setText(t(`caught.${this.state.round}`));
+        if (this.arcade) {
+            saveArcadeProgress({ hide: this.state.round });
+            this.status.setText(t(`arcade.caught.${this.state.round % ARCADE_CAUGHT_LINES}`));
+        } else this.status.setText(t(`caught.${this.state.round}`));
         this.scene.time.delayedCall(1500, () => {
             if (!this.root.active) return;
             this.buildRow(this.row);

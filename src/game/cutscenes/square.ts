@@ -91,7 +91,7 @@ registerCutscene('ksyusha_hang_star', async (scene, skipped) => {
         scene.placeKsyusha(ground);
         scene.setFacing('ul', 'l');
     }
-});
+}, { video: true });
 
 // «Ксюша паркует сани» (docs/cutscenes/CUTSCENES.md §3): ролик, затем мизансцена игры — сани в кармане,
 // Ксюша вышла и стоит у саней, шпиц ждёт рядом.
@@ -107,7 +107,7 @@ registerCutscene('nika_sleigh_park', async (scene, skipped) => {
         scene.stopSpitzWalk();
         scene.showSpitz(dogMark).setScale(depthScaleAt(scene.map.depthScale, dogMark));
     }
-});
+}, { video: true });
 
 // «Первый выезд Пряни» (docs/cutscenes/CUTSCENES.md §4): поездка из переулка и удар о фонарь у ёлки — один ролик.
-registerCutscene('pryanya_ride', async (_scene, skipped) => playVideo('pryanya_ride', skipped));
+registerCutscene('pryanya_ride', async (_scene, skipped) => playVideo('pryanya_ride', skipped), { video: true });
