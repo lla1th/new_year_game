@@ -39,3 +39,20 @@ test('три поимки решают прятки; дальше клики н�
   expect(state.solved).toBe(true);
   expect(guess(state, 0)).toBe(state);
 });
+
+import { arcadeRound, MAX_SLOTS } from '../../src/puzzles/logic/hide';
+
+test('бесконечные прятки: раунды не кончаются, лента растёт до предела', () => {
+  let state = createHide(() => 0.5, true, 0);
+  expect(roundInfo(state).slots).toBe(5);
+  for (let i = 0; i < 20; i++) {
+    expect(state.hider).toBeLessThan(roundInfo(state).slots);
+    state = guess(state, state.hider, () => 0.7);
+    expect(state.solved).toBe(false);
+    expect(state.endless).toBe(true);
+  }
+  expect(state.round).toBe(20);
+  expect(roundInfo(state).slots).toBe(MAX_SLOTS);
+  expect(new Set([0, 1, 2].map(r => arcadeRound(r).tell)).size).toBe(3);
+  expect(createHide(() => 0.1, true, 9).round).toBe(9);
+});

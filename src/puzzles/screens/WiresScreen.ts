@@ -2,8 +2,9 @@ import type { GameObjects, Input } from 'phaser';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
 import { getGameData } from '../../game/data/gameData';
 import { UI_GOLD } from '../../ui/canvasTheme';
-import { RETURN_CIRCUIT, WIRES_LEVEL, createWires, drawPath, emptyCells, isSolved, type Cell, type WireColor, type WiresState } from '../logic/wires';
+import { RETURN_CIRCUIT, WIRES_LEVEL, createWires, drawPath, emptyCells, isSolved, randomWiresLevel, type Cell, type WireColor, type WiresState } from '../logic/wires';
 import { puzzleButton, puzzleLabel } from './puzzleStyle';
+import { loadArcadeProgress, saveArcadeProgress } from '../../state/SaveService';
 import { CELL, MARKS, drawCable, drawMount, drawPanel, drawTerminal } from './wirePanel';
 
 const HALF = WIRES_LEVEL.size * CELL / 2;
@@ -35,8 +36,20 @@ export class WiresScreen extends OverlayScreen {
     private reset!: ReturnType<typeof puzzleButton>;
     private terminals = new Map<WireColor, { bulb: GameObjects.Graphics; socket: GameObjects.Graphics; light: GameObjects.Graphics }>();
     private drag: { pointerId: number; pair: Pair; cells: Cell[]; position: Point; tip: Point } | null = null;
+    /** Мини-игра после прохождения: панели случайные и бесконечные, счёт собранных хранится отдельно. */
+    private readonly arcade: boolean;
+    private panels = 0;
+    private advancing = false;
 
-    isSolved(): boolean { return this.state.level === RETURN_CIRCUIT && isSolved(this.state); }
+    constructor(arcade = false) {
+        super();
+        this.arcade = arcade;
+        if (!arcade) return;
+        this.panels = loadArcadeProgress().wires;
+        this.state = createWires(randomWiresLevel(this.panels));
+    }
+
+    isSolved(): boolean { return !this.arcade && this.state.level === RETURN_CIRCUIT && isSolved(this.state); }
 
     create(container: GameObjects.Container): void {
         this.container = container;
@@ -50,12 +63,15 @@ export class WiresScreen extends OverlayScreen {
         this.cable = scene.add.graphics();
         container.add([panel, this.flash, this.cable]);
         // Левая колонка между рамкой арта (болт ≈ x −520, патрубок ≈ y 150–210) и сеткой (x −312): всё внутри неё.
-        const first = this.state.level === WIRES_LEVEL;
+        const [name, step] = this.arcade
+            ? (texts?.t('fair.gen.arcade.title') ?? '').replace('{n}', String(this.panels + 1)).split('·').map(part => part.trim())
+            : this.state.level === WIRES_LEVEL ? ['Питание гирлянды', '1 / 2'] : ['Обратная цепь', '2 / 2'];
         container.add([
-            puzzleLabel(scene, COLUMN_X, -272, first ? '1 / 2' : '2 / 2', 26, { color: UI_GOLD }),
-            puzzleLabel(scene, COLUMN_X, -217, first ? 'Питание гирлянды' : 'Обратная цепь', 30,
-                { color: UI_GOLD, fontStyle: 'bold', wordWrap: { width: COLUMN_W }, lineSpacing: -2 }),
+            puzzleLabel(scene, COLUMN_X, -272, step ?? '', 26, { color: UI_GOLD }).setName('wires-step'),
+            puzzleLabel(scene, COLUMN_X, -217, name, 30,
+                { color: UI_GOLD, fontStyle: 'bold', wordWrap: { width: COLUMN_W }, lineSpacing: -2 }).setName('wires-title'),
         ]);
+        this.advancing = false;
 
         this.caption = puzzleLabel(scene, COLUMN_X, -156, '', 21, { wordWrap: { width: COLUMN_W }, lineSpacing: 1 }).setOrigin(0.5, 0);
         container.add(this.caption);
@@ -77,7 +93,7 @@ export class WiresScreen extends OverlayScreen {
             }
         });
         this.reset = puzzleButton(container, 431, 236, 187, 56, `↺ ${texts?.t('ui.reset') ?? 'Сброс'}`, 25, 'wires-reset', () => {
-            if (this.isSolved()) return;
+            if (this.isSolved() || this.advancing) return;
             this.drag = null;
             this.state = createWires(this.state.level);
             this.flash.clear();
@@ -109,7 +125,7 @@ export class WiresScreen extends OverlayScreen {
     }
 
     private onDown(p: Input.Pointer): void {
-        if (this.isSolved() || this.drag || p.rightButtonDown()) return;
+        if (this.isSolved() || this.advancing || this.drag || p.rightButtonDown()) return;
         const position = this.local(p);
         const cell = cellAt(position);
         if (!cell) return;
@@ -159,7 +175,20 @@ export class WiresScreen extends OverlayScreen {
         this.state = drawPath(this.state, drag.pair.color, drag.cells);
         this.drag = null;
         this.redraw();
-        if (isSolved(this.state) && this.state.level === WIRES_LEVEL) {
+        if (this.arcade && isSolved(this.state)) {
+            this.advancing = true;
+            this.reset.setState(false);
+            this.caption.setText(getGameData()?.texts.t('fair.gen.arcade.done') ?? '');
+            this.services.sfx('sfx_solve');
+            this.panels = saveArcadeProgress({ wires: this.panels + 1 }).wires;
+            this.scene.time.delayedCall(1100, () => {
+                if (!this.container.active) return;
+                this.onClosed();
+                this.container.removeAll(true);
+                this.state = createWires(randomWiresLevel(this.panels));
+                this.create(this.container);
+            });
+        } else if (isSolved(this.state) && this.state.level === WIRES_LEVEL) {
             this.services.progress();
             this.services.sfx('sfx_chime');
             this.onClosed();

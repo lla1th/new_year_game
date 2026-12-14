@@ -9,6 +9,7 @@ export const SETTINGS_KEY = 'onye-settings-v1';
 export const ACHIEVEMENTS_KEY = 'onye-achievements-v1';
 export const FROST_PROGRESS_KEY = 'onye-frost-progress-v1';
 const ARCADE_GALLERY_KEY = 'onye-arcade-gallery-v1';
+export const ARCADE_PROGRESS_KEY = 'onye-arcade-v1';
 
 export interface FrostProgress {
     stage: number;
@@ -118,6 +119,29 @@ export function saveArcadeGalleryScores(scores: NonNullable<SaveData['gallerySco
         if (score > (best[id] ?? 0)) best[id] = score;
     }
     write(storage, ARCADE_GALLERY_KEY, best);
+}
+
+/**
+ * Мини-игры после прохождения: сколько заказов испечено, панелей собрано, раундов пряток пройдено
+ * и лучший результат пятнашек (меньше ходов — лучше). Хранится отдельно от сохранения игры.
+ */
+export interface ArcadeProgress { bake: number; wires: number; hide: number; fifteenBest: number | null }
+
+export function loadArcadeProgress(storage: Storage | undefined = defaultStorage()): ArcadeProgress {
+    const v = read(storage, ARCADE_PROGRESS_KEY);
+    const count = (n: unknown) => (intIn(n, 0, Number.MAX_SAFE_INTEGER) ? n : 0);
+    if (!isRecord(v)) return { bake: 0, wires: 0, hide: 0, fifteenBest: null };
+    return {
+        bake: count(v.bake), wires: count(v.wires), hide: count(v.hide),
+        fifteenBest: intIn(v.fifteenBest, 1, Number.MAX_SAFE_INTEGER) ? v.fifteenBest : null,
+    };
+}
+
+/** Меняет одно поле, остальные берёт из хранилища (несколько игр не затирают друг друга). */
+export function saveArcadeProgress(patch: Partial<ArcadeProgress>, storage: Storage | undefined = defaultStorage()): ArcadeProgress {
+    const next = { ...loadArcadeProgress(storage), ...patch };
+    write(storage, ARCADE_PROGRESS_KEY, next);
+    return next;
 }
 
 function isSaveData(v: unknown): v is SaveData {

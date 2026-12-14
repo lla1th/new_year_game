@@ -13,7 +13,7 @@ export class EvidenceScreen extends OverlayScreen {
 
     create(container: GameObjects.Container): void {
         const { state } = this.services;
-        const name = getGameData()?.characters.names[this.who] ?? this.who;
+        const name = getGameData()?.texts.name(this.who) ?? this.who;
         container.add(puzzleLabel(this.scene, 0, -315, name, 42, { color: UI_GOLD }));
         const topics = questionsFor(state, this.who);
         if (!topics.length) {

@@ -43,6 +43,46 @@ SR = R.SR
 SHOTS: list = []
 
 
+# ------------------------------------------------------------------ v01: клубок из-под колена Ксюши
+YARN_BALL = (280, 618, 425, 766)       # v01: клубок (эллипс)
+YARN_LOOP = (196, 704, 302, 760)       # v01: петля нитки слева от клубка
+YARN_SHIFT = 105                       # клубок с петлёй переезжает вниз, к зрителю: колено Ксюши (y≈700) свободно
+FLOOR_SHIFT = 150                      # пол для заплатки — ниже старого клубка, где нитки уже нет
+
+
+def _move_yarn():
+    """Клубок нарисован в фоне v01 там, куда встаёт колено Ксюши. Вырезаем его с ниткой, место закрываем полом
+    из-под него (тот же камень, на FLOOR_SHIFT ниже) и кладём клубок ниже. Кэш R.src меняется на месте."""
+    from PIL import ImageDraw
+    im = R.src('v01_cave_plaid')
+    a = np.array(im).astype(np.int16)
+    m = Image.new('L', im.size, 0)
+    d = ImageDraw.Draw(m)
+    d.ellipse(YARN_BALL, fill=255)
+    x0, y0, x1, y1 = YARN_LOOP
+    loop = np.zeros(a.shape[:2], bool)
+    reg = a[y0:y1, x0:x1]
+    loop[y0:y1, x0:x1] = (reg[..., 0] > reg[..., 2] + 10) | (reg[..., :3].sum(2) < 170)   # нитка тёплая, контур тёмный
+    mask = (np.array(m) > 0) | loop
+    mask = np.array(Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))) > 0
+    # сам клубок — только тёплая нитка и тёмный контур внутри эллипса: без ореола пола вокруг
+    t_el = Image.new('L', im.size, 0)
+    ImageDraw.Draw(t_el).ellipse((YARN_BALL[0] + 5, YARN_BALL[1] + 6, YARN_BALL[2] - 5, YARN_BALL[3] - 3), fill=255)
+    tight = (np.array(t_el) > 0) & ((a[..., 0] >= a[..., 2] - 5) | (a[..., :3].sum(2) < 200)) | loop
+    tight = np.array(Image.fromarray((tight * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))
+                     .filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.7)))
+    yarn = np.array(im).copy()
+    yarn[..., 3] = tight
+    soft = np.array(Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9))
+                    .filter(ImageFilter.GaussianBlur(5))).astype(np.float32)[..., None] / 255
+    floor = np.roll(np.array(im), -FLOOR_SHIFT, axis=0).astype(np.float32)
+    out = np.array(im).astype(np.float32) * (1 - soft) + floor * soft
+    im.paste(Image.fromarray(out.clip(0, 255).astype(np.uint8)))
+    im.alpha_composite(Image.fromarray(np.roll(yarn, YARN_SHIFT, axis=0)))
+
+
+_move_yarn()
+
 def shot(start: float, dur: float):
     def reg(fn):
         SHOTS.append((start, dur, fn))

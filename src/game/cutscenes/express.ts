@@ -126,7 +126,7 @@ registerCutscene('bryuzgin_gifts', async (scene, skipped) => {
     // Иней растаял в ролике: следующий шаг FINISH_CASE (флаг) не должен повторять таяние лежащей позы.
     scene.map = { ...scene.map, sprites: scene.map.sprites.map(def => def.name === 'bryuzgin_carried'
         ? { ...def, frozenUntil: undefined } : def) };
-});
+}, { video: true });
 
 registerAnim('express_fifa_apology', async scene => {
     const seated = scene.getSprite('fifa_finale');

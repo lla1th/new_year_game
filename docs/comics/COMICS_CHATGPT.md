@@ -98,19 +98,23 @@ pretends to sleep, one eye slightly open.
 HIDDEN CAT in panel 3: {VASILISA} curled on the snowy window ledge outside, a silhouette against the moon.
 ```
 
-### 4. `cocoa.png` — «Какао у Ники». Эталоны: `nika_assembled.png`, `ref_ksyusha_sheet.webp`, `bg_fair_entrance_lit_t23.png`
+### 4. `cocoa.png` — «Какао у Ники». Эталоны: `nika_assembled.png`, `ref_ksyusha_sheet.webp`, `sveta_assembled.png`, LEKHA (см. §2), `bg_fair_entrance_lit_t23.png`
 ```
-1) An evening Christmas fair, a wooden cocoa stall with garlands. {NIKA} behind the counter clutches a very long
-to-do list (scribbles only), panicking; a big pot of cocoa boils over behind her.
-2) {KSYUSHA} at the counter calmly takes a steaming mug, eyes closed, relaxed smile; {NIKA} freezes mid-panic.
-3) {NIKA} hands {KSYUSHA} a huge red thermos the size of a fire extinguisher, very serious; {KSYUSHA} barely holds it.
-4) {KSYUSHA} walks away down the fair alley leaning sideways under the weight of the thermos; {NIKA} waves behind.
+1) Dusk at an empty Christmas fair, garlands just lit, no visitors at all. {NIKA} alone behind a wooden cocoa stall
+with rows and rows of empty mugs and a huge steaming pot of cocoa; she leans on the counter, worried, looking down
+the empty alley.
+2) {KSYUSHA} at the counter, the first visitor, sips from a steaming mug with eyes closed in pure delight; {NIKA}
+leans forward, frozen, hands clasped, waiting for the verdict.
+3) A snowy fair alley. {KSYUSHA} walks happily with the steaming mug; a long curly ribbon of cocoa steam trails
+behind her, and {SVETA}, {LEKHA} and a few townsfolk turn their heads, sniffing, and follow the steam.
+4) A long cheerful queue stretches from the cocoa stall down the whole alley; {NIKA} pours cocoa with a ladle in each
+hand, panicking again but smiling; {KSYUSHA} leans on the counter, calm, giving her a reassuring look.
 HIDDEN CAT in panel 4: under the cocoa stall {VASILISA} laps from a forgotten mug, a cocoa-foam moustache on her muzzle.
 ```
 
 ### 5. `gallery.png` — «Главный приз». Эталоны: `ref_ksyusha_sheet.webp`, `bg_fair_entrance_lit_t23.png`, `public/assets/img/portraits/portrait_vendor.png`
 ```
-1) A fairground shooting gallery booth with tin targets. {KSYUSHA} aims a cork rifle, one eye closed, the tip of her
+1) A fairground shooting gallery booth with tin targets. {KSYUSHA} aims a cork pistol, one eye closed, the tip of her
 tongue out in concentration.
 2) All the tin targets are down. A plump stall-keeper in a striped vest, stunned, hands over the grand prize: a huge
 plush ginger Pomeranian toy almost as big as Ksyusha.

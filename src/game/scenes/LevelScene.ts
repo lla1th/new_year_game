@@ -1,4 +1,4 @@
-import { Scene, type GameObjects, type Input, type Textures, type Tweens, type Types } from 'phaser';
+import { Scene, type GameObjects, type Input, type Textures, type Tweens } from 'phaser';
 import { bus, type GameEvents, type SceneCursor } from '../../events';
 import { GAME_HEIGHT, GAME_WIDTH, type NoteId, type Facing, type FlagId, type ItemId, type LevelId, type MoodId, type PuzzleId, type SpeakerId } from '../data/types';
 import { colorFromKey, ensureTexture, isPlaceholder } from '../assets/placeholder';
@@ -22,10 +22,11 @@ import { HintSystem } from '../systems/HintSystem';
 import { FROST_TINT, isFrozen } from '../systems/frozen';
 import { SpitzEpisode } from './SpitzEpisode';
 import { ShadowEncounter } from './ShadowEncounter';
+import { ghostCaughtFlair } from './ghostCaughtFlair';
 import { shadowSighting } from '../systems/shadowSightings';
 import { smokeForSnailLine } from '../systems/snailSmoke';
 import { uiState } from '../../ui/uiState';
-import { canvasButton, canvasLabel, UI_FONT, UI_GOLD, UI_INK, UI_PAPER } from '../../ui/canvasTheme';
+import { canvasButton, canvasLabel, UI_FONT, UI_GOLD } from '../../ui/canvasTheme';
 import { pickAmbient, placeBubble } from '../systems/ambient';
 import { routeStep } from '../systems/route';
 import { depthScaleAt } from '../systems/depthScale';
@@ -38,7 +39,7 @@ import { canOpenMap, districtAccess } from '../map/cityAccess';
 import { exitSide, hitTestHotspots, hitTestNearbyExits, isHotspotActive } from '../systems/hotspots';
 import { gameState } from '../../state/gameState';
 import { saveGame } from '../../state/SaveService';
-import { getAnim, getCutscene, getLevelVisual } from './registry';
+import { getAnim, getCutscene, getLevelVisual, isVideoCutscene } from './registry';
 import { createScreen, type OverlayScreen, type OverlaySceneData } from './OverlayScene';
 import { openShortcut } from './overlayClose';
 import { backgroundContour } from './interactionContours';
@@ -284,7 +285,7 @@ export class LevelScene extends Scene
     private ambientSaid = new Set<string>();
     private ambientElapsed = 0;
     /** Единственное облачко реплики мимоходом: едет за жителем, пока не истечёт `until`. */
-    private ambientBubble: { text: GameObjects.Text; name: string; until: number; restorePose?: () => void } | null = null;
+    private ambientBubble: { text: GameObjects.Text; name: string; until: number; sprite?: GameObjects.Sprite; restorePose?: () => void } | null = null;
     /** Когда можно бросить следующую реплику мимоходом (время сцены, мс). */
     private ambientNextAt = 0;
     /** Верхняя непрозрачная строка кадра (`texture|frame` → доля высоты кадра): макушка жителя. */
@@ -306,6 +307,8 @@ export class LevelScene extends Scene
     private walkers = new Map<string, (delta: number) => void>();
     private screens = new Map<PuzzleId, OverlayScreen>();
     private skipCutscene: (() => void) | null = null;
+    /** После смены экрана шторка ещё закрыта: открыть её перед первым видимым шагом (см. `goto`). */
+    private pendingReveal: (() => Promise<void>) | null = null;
     private pendingTalk = new Set<() => void>();   // resolvers of say/dialog promises waiting for the UI
     private placeholderBoxes: { h: HotspotDef; objs: GameObjects.Components.Visible[] }[] = [];
 
@@ -869,7 +872,7 @@ export class LevelScene extends Scene
 
     create ()
     {
-        this.runner = new ScriptRunner(this.makeContext());
+        this.runner = new ScriptRunner(this.revealFirst(this.makeContext()));
         this.input.mouse?.disableContextMenu();
         this.input.on('pointerdown', (p: Input.Pointer) => this.onPointerDown(p));
         this.input.on('pointerup', (p: Input.Pointer) => this.onPointerUp(p));
@@ -1211,8 +1214,9 @@ export class LevelScene extends Scene
         this.checkpoint();
         this.playSfx('sfx_gallery_star', 0.55);
         const speaker = this.spitz?.visible ? this.spitz : this.ksyusha;
+        ghostCaughtFlair(this, speaker, this.headTopOf(speaker), CAPTION_DEPTH - 1);
         const text = getGameData()?.texts.t('shadow.caught');
-        if (text) this.bubble(speaker.x, this.headTopOf(speaker), text, 2200);
+        if (text) this.sayInPassing(speaker, text);
         return true;
     }
 
@@ -1280,20 +1284,6 @@ export class LevelScene extends Scene
         this.nameTag.setPosition(x, y).setVisible(true);
     }
 
-    /** Облачко над точкой `y` (макушкой) на `ms` миллисекунд, целиком в кадре: не блокирует ввод. */
-    private bubble (x: number, y: number, text: string, ms: number, style: Types.GameObjects.Text.TextStyle = {
-        fontFamily: UI_FONT, fontSize: '36px', color: UI_INK, backgroundColor: UI_PAPER, padding: { x: 16, y: 9 },
-        wordWrap: { width: 480 },
-    }): void
-    {
-        const t = this.add.text(x, y, text, { ...style, align: 'center' }).setOrigin(0.5, 1).setDepth(CAPTION_DEPTH);
-        const cam = this.cameras.main;
-        const at = placeBubble(x, y, { width: t.width, height: t.height },
-            { x: cam.scrollX, y: cam.scrollY, width: cam.width, height: cam.height });
-        t.setPosition(Math.round(at.x), Math.round(at.y));
-        this.time.delayedCall(ms, () => t.destroy());
-    }
-
     /** Раз в 250 мс: ближайший житель в радиусе бросает реплику мимоходом — по одной за раз. */
     private updateAmbient (delta: number): void
     {
@@ -1315,14 +1305,28 @@ export class LevelScene extends Scene
         const pick = pickAmbient(npcs, this.pos, this.ambientSaid, keysOf);
         if (!pick) return;
         this.ambientSaid.add(pick.name);
-        const text = this.add.text(0, 0, tb.t(pick.key), {
+        const text = this.ambientText(tb.t(pick.key));
+        const def = this.map.sprites.find(d => d.name === pick.name)!;
+        const spr = this.sprites.get(pick.name)!;
+        this.ambientBubble = { text, name: pick.name, until: this.time.now + 2500, restorePose: this.animateAmbientLine(def, spr) };
+        this.followAmbientBubble();
+    }
+
+    /** Реплика мимоходом: золотые буквы с обводкой, без плашки. */
+    private ambientText (line: string): GameObjects.Text
+    {
+        return this.add.text(0, 0, line, {
             fontFamily: UI_FONT, fontSize: '36px', color: UI_GOLD,
             stroke: '#211421', strokeThickness: 6, padding: { x: 8, y: 6 },
             lineSpacing: 4, wordWrap: { width: 540 }, align: 'center',
         }).setOrigin(0.5, 1).setDepth(CAPTION_DEPTH);
-        const def = this.map.sprites.find(d => d.name === pick.name)!;
-        const spr = this.sprites.get(pick.name)!;
-        this.ambientBubble = { text, name: pick.name, until: this.time.now + 2500, restorePose: this.animateAmbientLine(def, spr) };
+    }
+
+    /** Реплика героя (шпица или Ксюши) в стиле реплик мимоходом: едет над макушкой, сбивает текущую. */
+    private sayInPassing (sprite: GameObjects.Sprite, line: string, ms = 2500): void
+    {
+        this.dropAmbientBubble();
+        this.ambientBubble = { text: this.ambientText(line), name: `hero:${sprite.name}`, until: this.time.now + ms, sprite };
         this.followAmbientBubble();
     }
 
@@ -1351,7 +1355,7 @@ export class LevelScene extends Scene
     {
         const b = this.ambientBubble;
         if (!b) return;
-        const spr = this.sprites.get(b.name);
+        const spr = b.sprite ?? this.sprites.get(b.name);
         if (!b.text.active || !spr?.active || !spr.visible || this.frozen.get(b.name)
             || this.time.now >= b.until || this.ambientBlocked()) {
             this.dropAmbientBubble();
@@ -1640,18 +1644,39 @@ export class LevelScene extends Scene
                 const heading = this.exitHeading;
                 this.exitHeading = null;
                 const side = heading?.side ?? 'right';
-                if (heading) this.walkOffScreen(heading);
-                await this.curtain(side, true);
-                await this.fade(true, 1);   // hold the black while the old screen is torn down and the new one loads
+                // Экран уже закрыт (ролик при входе, затем сразу переход дальше): шторку второй раз не задёргиваем.
+                const alreadyCovered = this.pendingReveal !== null;
+                this.pendingReveal = null;
+                if (!alreadyCovered) {
+                    if (heading) this.walkOffScreen(heading);
+                    await this.curtain(side, true);
+                    await this.fade(true, 1);   // hold the black while the old screen is torn down and the new one loads
+                }
                 await this.loadLevel(next, screen, true);
                 if (life) { life.gen = this.levelGeneration; this.scriptPhase = true; }
-                const walkIn = heading ? this.walkOnScreen(side) : Promise.resolve();
-                const reveal = this.curtain(side, false);
-                this.cameras.main.resetFX();
-                await Promise.all([reveal, walkIn]);
-                // Play the entrance after the fade, under the same input lock.
+                let revealing: Promise<void> | null = null;
+                const reveal = (): Promise<void> => revealing ??= (async () => {
+                    const walkIn = heading ? this.walkOnScreen(side) : Promise.resolve();
+                    const opening = this.curtain(side, false);
+                    this.cameras.main.resetFX();
+                    await Promise.all([opening, walkIn]);
+                })();
+                // Шторка откроется перед первым видимым шагом onEnter. Ролик при входе идёт ещё на тёмном экране:
+                // игрок не видит новую локацию до катсцены (`revealFirst`, `playCutscene`).
                 const onEnter = next.screens[screen ?? next.firstScreen].onEnter;
-                if (life && onEnter) await this.runner.run(onEnter, () => life.gen === this.levelGeneration);
+                if (life && onEnter) {
+                    this.pendingReveal = reveal;
+                    try {
+                        await this.runner.run(onEnter, () => life.gen === this.levelGeneration);
+                    } catch (e) {
+                        this.cameras.main.resetFX();   // сцену остановили посреди входа: не оставлять экран чёрным
+                        throw e;
+                    } finally {
+                        if (this.pendingReveal === reveal) this.pendingReveal = null;
+                        else if (!revealing) revealing = Promise.resolve();   // onEnter ушёл на другой экран, он откроется сам
+                    }
+                }
+                await reveal();
             },
             cutscene: name => this.playCutscene(name),
             wrongItem: () => this.say('ksyusha', this.pickWrongKey()),
@@ -1669,6 +1694,30 @@ export class LevelScene extends Scene
                 this.updateMusic();
             },
         };
+    }
+
+    /** Открыть шторку нового экрана, если она ещё закрыта. */
+    private async flushReveal (): Promise<void>
+    {
+        const reveal = this.pendingReveal;
+        this.pendingReveal = null;
+        if (reveal) await reveal();
+    }
+
+    /** Всё, что игрок видит или с чем играет, сначала открывает шторку нового экрана. Флаги, звук и переходы — нет. */
+    private revealFirst (ctx: ScriptContext): ScriptContext
+    {
+        const visible = ['say', 'dialog', 'anim', 'walkTo', 'walkToXY', 'openPuzzle', 'wait', 'chooseName',
+            'notebookArrive', 'note', 'openTalk', 'wrongItem'] as const;
+        const wrapped: Record<string, unknown> = { ...ctx };
+        for (const key of visible) {
+            const fn = ctx[key] as ((...args: unknown[]) => Promise<unknown>) | undefined;
+            // Без закрытой шторки — вызов как есть, синхронно (подписки на события не должны запаздывать).
+            if (fn) wrapped[key] = (...args: unknown[]) => this.pendingReveal
+                ? this.flushReveal().then(() => fn(...args))
+                : fn(...args);
+        }
+        return wrapped as unknown as ScriptContext;
     }
 
     /**
@@ -1924,6 +1973,9 @@ export class LevelScene extends Scene
     {
         const fn = getCutscene(name);
         if (!fn) { console.warn(`[LevelScene] unknown cutscene "${name}"`); return; }
+        // Ролик закрывает весь экран: показываем его, пока шторка нового экрана ещё закрыта.
+        // Катсцена на движке играет на самой сцене, ей нужна открытая шторка.
+        if (!isVideoCutscene(name)) await this.flushReveal();
         let skip!: () => void;
         const skipped = new Promise<void>(resolve => { skip = resolve; });
         const label = getGameData()?.texts.t('ui.skip') ?? 'Пропустить';
@@ -2581,7 +2633,7 @@ export class LevelScene extends Scene
 /** Placeholder label for a character: the name from characters.json (no Russian strings in code). */
 export function characterName (id: SpeakerId): string
 {
-    return getGameData()?.characters.names[id] ?? id;
+    return getGameData()?.texts.name(id) ?? id;
 }
 
 /** «Хихик» lines get the hihik pose and the sparkle sound. */

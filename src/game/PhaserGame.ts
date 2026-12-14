@@ -39,6 +39,7 @@ const StartGame = (parent: string): Game => {
     const audio = new AudioManager(game.sound as unknown as SoundManagerLike, key => game.cache.audio.exists(key), () => performance.now(), synth);
     setAudio(audio);
     if (isDebug()) (window as unknown as { __audio?: AudioManager }).__audio = audio;   // debug-only handle for checks
+    if (isDebug()) (window as unknown as { __game?: Game }).__game = game;   // debug-only handle: e2e of the mini-games (no LevelScene in the menu)
     game.events.on('step', () => audio.update());
     game.events.once('destroy', () => setAudio(null));
     return game;
