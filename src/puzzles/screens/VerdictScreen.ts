@@ -44,8 +44,8 @@ export class VerdictScreen extends OverlayScreen {
         this.selected = null;
         this.drag = undefined;
         container.add(this.scene.add.rectangle(0, 0, 1188, 788, 0x3c211a, 0.76));
-        container.add(this.scene.add.rectangle(0, 12, 1146, 730, 0x462e23, 0.42).setStrokeStyle(2, 0xbd9252));
-        this.root.add(this.text(0, -345, t('express.board.title'), 39, 880));
+        container.add(this.scene.add.rectangle(0, 28, 1146, 698, 0x462e23, 0.42).setStrokeStyle(2, 0xbd9252));   // заголовок — над рамкой
+        this.root.add(this.text(0, -350, t('express.board.title'), 39, 880));
         this.show('board');
         this.scene.events.on('update', this.scrollAtEdge, this);
         this.scene.input.on('wheel', this.wheel, this);

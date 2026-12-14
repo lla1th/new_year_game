@@ -104,7 +104,7 @@ export class GalleryScreen extends OverlayScreen {
         GALLERY_COURSE_IDS.forEach((id, index) => {
             const x = (index - 1) * 365;
             const score = this.services.state.galleryScores[id];
-            this.button(x, this.touch ? -112 : -104, 335, t(`course.${id}`), () => this.start(id), `gallery-course-${id}`);
+            this.button(x, this.touch ? -112 : -104, 335, t(`course.${id}`), () => this.start(id), `gallery-course-${id}`, 27);
             this.label(x, this.touch ? -14 : -43, t(`motion.${id}`), 24);
             this.label(x, this.touch ? 21 : -6, `${t('spitzRecord')} ${GALLERY_COURSES[id].record}`, 23);
             this.label(x, this.touch ? 56 : 30, `${t('best')} ${score ?? '—'}`, 25, GOLD);

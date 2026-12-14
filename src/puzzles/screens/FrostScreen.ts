@@ -180,7 +180,7 @@ export class FrostScreen extends OverlayScreen {
         label('Инструменты', -55, 26).setColor(UI_GOLD);
         this.buttons = TOOLS.map((tool, i) => {
             const cx = 190 + i * 141;
-            const button = puzzleButton(root, cx, 40, 131, 109, '', 20, 'frost-' + tool, () => {
+            const button = puzzleButton(root, cx, 40, 131, 109, '', 18, 'frost-' + tool, () => {
                 if (this.busy || this.press || !this.moves || !this.stock[i] || complete(this.goal)) return;
                 this.selected = -1;
                 this.tool = this.tool === tool ? null : tool;
@@ -188,6 +188,7 @@ export class FrostScreen extends OverlayScreen {
                 this.paint();
             });
             button.caption.y += 31;
+            button.fitTo(110);   // одинаковый размер у всех трёх подписей
             const icon = scene.add.graphics({ x: cx, y: 23 });
             drawTool(icon, tool);
             root.add(icon);
