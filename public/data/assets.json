@@ -3952,7 +3952,7 @@
   },
   {
    "key": "prop_stepladder",
-   "path": "img/props/prop_stepladder.webp",
+   "path": "img/props/prop_tree_ladder.webp",
    "kind": "image",
    "levels": [
     "SQUARE"
