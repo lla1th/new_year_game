@@ -2067,22 +2067,6 @@
    ]
   },
   {
-   "key": "prop_fair_string_lights",
-   "path": "img/props/prop_fair_string_lights.webp",
-   "kind": "image",
-   "levels": [
-    "FAIR"
-   ]
-  },
-  {
-   "key": "prop_fair_string_lights_lit",
-   "path": "img/props/prop_fair_string_lights_lit.webp",
-   "kind": "image",
-   "levels": [
-    "FAIR"
-   ]
-  },
-  {
    "key": "bg_gallery_stage",
    "path": "img/gallery/bg_gallery_stage.webp",
    "kind": "image",
@@ -2458,7 +2442,7 @@
    "levels": ["FAIR"],
    "frameWidth": 384,
    "frameHeight": 384,
-   "anims": { "loop": { "frames": [0, 0, 0, 0, 0, 2, 1, 1, 2, 0, 0, 0], "frameRate": 4 } }
+   "anims": { "loop": { "frames": [0], "frameRate": 4 } }
   },
   {"key": "portrait_orange_seller", "path": "img/portraits/portrait_orange_seller.webp", "kind": "image", "levels": ["FAIR"]},
   {
@@ -2614,6 +2598,48 @@
    "levels": [
     "common"
    ]
+  },
+  {
+   "key": "lekha_detective_still",
+   "path": "img/characters/lekha_detective.webp",
+   "kind": "image",
+   "levels": [
+    "STATION"
+   ]
+  },
+  {
+   "key": "lekha_detective_idle",
+   "path": "img/characters/lekha_detective_idle_sheet.webp",
+   "kind": "spritesheet",
+   "levels": [
+    "STATION"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
+     "frameRate": 8,
+     "repeat": -1
+    }
+   }
+  },
+  {
+   "key": "lekha_detective_talk",
+   "path": "img/characters/lekha_detective_talk_sheet.webp",
+   "kind": "spritesheet",
+   "levels": [
+    "STATION"
+   ],
+   "frameWidth": 384,
+   "frameHeight": 384,
+   "anims": {
+    "loop": {
+     "frames": [0, 1, 2, 1, 0, 2, 1, 0],
+     "frameRate": 9,
+     "repeat": -1
+    }
+   }
   },
   {
    "key": "marmeladych_body",
@@ -3325,6 +3351,7 @@
   {"key": "hide_pryanya_peek", "path": "img/props/hide_pryanya_peek.webp", "kind": "image", "levels": ["FACTORY"]},
   {"key": "prop_factory_cookie_rows", "path": "img/props/prop_factory_cookie_rows.webp", "kind": "image", "levels": ["FACTORY"]},
   {"key": "prop_factory_valve_on", "path": "img/props/prop_factory_valve_on.png", "kind": "image", "levels": ["FACTORY"]},
+  {"key": "prop_factory_storage_door_closed", "path": "img/props/prop_factory_storage_door_closed.png", "kind": "image", "levels": ["FACTORY"]},
   {"key": "prop_factory_glaze_flow", "path": "img/props/prop_factory_glaze_flow.png", "kind": "image", "levels": ["FACTORY"]},
   {"key": "konditer_panic_idle", "path": "img/characters/konditer_panic_sheet.webp", "kind": "spritesheet", "levels": ["FACTORY"], "frameWidth": 384, "frameHeight": 384, "anims": {"loop": {"frames": [0, 1, 2, 4, 5, 6, 7], "frameRate": 7, "repeat": -1}}},
   {

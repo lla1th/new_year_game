@@ -226,9 +226,11 @@ test.each([['midnight', 'до конца'], ['midnight', 'пропуск'], ['ho
 
 test.each(['до конца', 'пропуск'])('слёзы Ксюши — ролик vasilisa_thaw: %s', async mode => {
   const map = screenMap(CAVE.screens.cave, readJson);
+  const start = map.sprites.find(sprite => sprite.name === 'vasilisa')!.pos;
+  const hotspot = map.hotspots.find(hotspot => hotspot.id === 'vasilisa')!;
   const ksyusha = { x: 0, y: 0, active: true, visible: false, setVisible(v: boolean) { this.visible = v; return this; } };
   const cat = {
-    x: 0, y: 0, depth: 0, flipX: false, active: true, visible: false,
+    ...start, depth: 0, flipX: false, active: true, visible: false,
     setPosition(x: number, y: number) { this.x = x; this.y = y; return this; },
     setDepth(d: number) { this.depth = d; return this; },
     setFlipX(f: boolean) { this.flipX = f; return this; },
@@ -262,4 +264,6 @@ test.each(['до конца', 'пропуск'])('слёзы Ксюши — ро
   expect(ksyusha).toMatchObject({ ...map.points.hug_floor, visible: true });
   expect(facing).toEqual(['dr', 'r']);
   expect(cat).toMatchObject({ ...map.points.vasilisa_after_hug, visible: true, flipX: true });
+  expect(hotspot.shape[0].y).toBeLessThan(cat.y - 150);
+  expect(hotspot.shape.some(point => point.y > cat.y && point.x > cat.x)).toBe(true);
 });

@@ -11,6 +11,7 @@ function squareExitTarget(g: ScreenGame): ExitTarget {
 
 async function unlockStorage(g: ScreenGame): Promise<void> {
   g.take('ITEM_STORAGE_KEY'); g.set('FACTORY_STORAGE_OPEN');
+  g.sfx('sfx_door_creak');
   await g.say('ksyusha', 'factory.storage.unlock');
   await g.goto('FACTORY', 'storage');
 }
@@ -278,6 +279,11 @@ export default defineScreen({
         await g.say('ksyusha', 'factory.conveyor.inspect');
       },
       highlight: { mode: { contour: [[1266,600],[2070,592],[2118,624],[2118,672],[2082,688],[2082,724],[2034,724],[2022,696],[1356,700],[1350,728],[1302,720],[1296,692],[1260,676],[1242,636]] } },
+    }),
+    storage_door: sceneObject({
+      at: [170, 780], depthY: 724,
+      sprite: { texture: 'prop_factory_storage_door_closed' },
+      states: [{ when: 'FACTORY_STORAGE_OPEN', visible: false }],
     }),
     to_storage: sceneObject({
       at: [170, 800],

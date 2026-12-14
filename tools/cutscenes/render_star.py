@@ -4,7 +4,7 @@
 Раскадровка — docs/cutscenes/CUTSCENES.md §8, картинки — STAR_TREE_CHATGPT.md. Свечение звезды, лучи, волна света
 по гирляндам, снег, искры, звуковые слова и звук делаются здесь; общие функции — render_intro и render_pryanya.
 
-Последний кадр (t09) повторяет фон игры bg_square_tree_t23 с теми же размерами 1920×1080: после ролика игра
+Последний план собран из слоёв игры bg_square_tree_t23: после ролика игра
 показывает ёлку со звездой, Ксюшу у стремянки и Свету на бортике слева.
 
     python3 tools/cutscenes/render_star.py               # → public/assets/video/star_tree.mp4
@@ -58,29 +58,39 @@ KSY_H = 470                    # t01: рост Ксюши на стремянк�
 SPIRE_TOP = (350, 150)         # t01: макушка ёлки
 
 
-def _gold(a):
-    r, g, b = a[..., 0].astype(int), a[..., 1].astype(int), a[..., 2].astype(int)
-    return (r > 150) & (g > 90) & (b < 120) & (r - b > 80)
-
-
 # звезда в руке (t05) и на шпиле (t06) совмещаются по верхнему лучу и ширине звезды (замерено по золоту)
 TIP5, W5 = (488, 55), 786          # t05: верхний луч звезды и её ширина
 TIP6, W6 = (657.5, 56), 321        # t06: то же на шпиле
 STAR6 = (497, 56, 818, 352)        # t06: рамка звезды с трубкой
 STAR6_C = (657.5, 190)             # t06: центр звезды
 K5 = W6 / W5                       # t05 → t06: масштаб
+HAND_EDGE = ((316, 290), (322, 281), (333, 285), (350, 297), (366, 306), (382, 312), (412, 344),
+             (560, 344), (560, 840), (290, 840), (290, 520), (320, 477), (299, 432), (297, 389),
+             (323, 411), (325, 376), (320, 335), (314, 308))  # t05 в масштабе 560×840
+
+
+def extend_sleeve(im: Image.Image) -> Image.Image:
+    # У исходного слоя обрез рукава попадает внутрь кадра при совмещении со шпилем.
+    seam = im.height - 110
+    extended = Image.new('RGBA', (im.width, im.height + 300))
+    extended.paste(im.crop((0, 0, im.width, seam)))
+    tail = im.crop((0, seam, im.width, im.height))
+    extended.paste(tail.resize((im.width, tail.height + 300), Image.Resampling.BICUBIC), (0, seam))
+    return extended
 
 
 @lru_cache(maxsize=None)
-def star9():
-    """t09: звезда на верхушке — золотое пятно в верхней части кадра у ёлки."""
-    a = np.array(R.src('t09_square_final').convert('RGB'))
-    g = _gold(a)
-    g[400:] = False
-    g[:, :600] = False
-    g[:, 1000:] = False
-    ys, xs = np.nonzero(g)
-    return float(np.median(xs)), float(np.median(ys))
+def hand_layers() -> tuple[str, str]:
+    im = R.src('t05_hand_star').copy()
+    holding = '__holding_star'
+    R._IMGS[holding] = extend_sleeve(im)
+    mask = Image.new('L', im.size, 0)
+    ImageDraw.Draw(mask).polygon([(x * im.width / 560, y * im.height / 840) for x, y in HAND_EDGE], fill=255)
+    alpha = np.minimum(np.array(im.getchannel('A')), np.array(mask.filter(ImageFilter.GaussianBlur(1))))
+    im.putalpha(Image.fromarray(alpha))
+    releasing = '__releasing_hand'
+    R._IMGS[releasing] = extend_sleeve(im)
+    return holding, releasing
 
 
 @lru_cache(maxsize=None)
@@ -229,11 +239,16 @@ def s03_top(f, t):
               lerp(1.12, 1.2, seg(t, 0, 3)), shake=(0, jolt))
     cam.draw_bg()
     x, y, s = hand_place(cam, t)
-    im = R.src('t05_hand_star')
+    holding, releasing = hand_layers()
+    im = R.src(holding)
     anchor = (TIP5[0] / im.width, TIP5[1] / im.height)
     if not clicked:
-        blit(f, 't05_hand_star', x, y, s, anchor=anchor)
+        blit(f, holding, x, y, s, anchor=anchor)
     else:
+        # Звезда остаётся на шпиле, рука уходит своим слоем вниз.
+        release = ease_in(seg(t, T_CLICK, T_CLICK + 0.58))
+        if release < 1:
+            blit(f, releasing, x + 110 * release, y + 850 * release, s, anchor=anchor)
         sc, al = pop(t, T_CLICK, 0.9)
         sx, sy = cam.pt(*STAR6_C)
         put_img(f, sfx_word('щёлк', 64), sx + 260, sy + 40, sc, rot=8, alpha=al)
@@ -308,17 +323,42 @@ def s05_page(f, t):
         panel(f, rect, t, at, fn, frm=frm)
 
 
-# 6. Общий план, как в игре: звезда горит над площадью, Ксюша у стремянки, Света на бортике
+# 6. Общий план, как в игре: звезда горит над площадью, Ксюша у стремянки, Света у бортика
+@lru_cache(maxsize=1)
+def game_tree_layers():
+    assets = ROOT / 'public/assets/img'
+    layers = (
+        ('__tree_game', 'backgrounds/bg_square_tree_t23.webp', None),
+        ('__tree_star', 'props/prop_tree_star_lit.png', None),
+        ('__tree_ladder', 'props/prop_stepladder.webp', None),
+        ('__tree_seat', 'props/prop_clock_box_s.png', None),
+        ('__tree_sveta', 'characters/sveta_sit_sheet.webp', (0, 0, 384, 512)),
+        ('__tree_ksyusha', 'characters/ksyusha_full_side.png', None),
+        ('__tree_spitz', 'characters/spitz_idle_sheet.webp', (0, 0, 256, 192)),
+    )
+    for key, path, frame in layers:
+        im = Image.open(assets / path).convert('RGBA')
+        R._IMGS[key] = im.crop(frame) if frame else im
+    return (
+        ('__tree_star', (788, 289), 0.33, 1, False),
+        ('__tree_seat', (604, 832), 1.3, 1, False),
+        ('__tree_sveta', (583, 858), 0.9, 378 / 384, True),
+        ('__tree_ladder', (733, 865), 0.52, 1, False),
+        ('__tree_ksyusha', (925, 890), 0.93, 378 / 384, True),
+        ('__tree_spitz', (1016, 914), 0.95, 184 / 192, True),
+    )
+
+
 @shot(18.0, 4.0)
 def s06_final(f, t):
+    layers = game_tree_layers()
     zoom = lerp(1.35, 1.0, ease_io(seg(t, 0, 3.2)))
-    sx9, sy9 = star9()
-    cam = Cam(f, 't09_square_final', lerp(sx9 / 1920, 0.5, ease_io(seg(t, 0, 3.2))),
+    cam = Cam(f, '__tree_game', lerp(788 / 1920, 0.5, ease_io(seg(t, 0, 3.2))),
               lerp(0.42, 0.5, ease_io(seg(t, 0, 3.2))), zoom)
     cam.draw_bg()
-    tw = 0.55 + 0.45 * math.sin(t * 3.1)
-    blit(f, lit('t09_square_final'), *cam.pt(0, 0), cam.s, anchor=(0, 0), alpha=0.35 + 0.35 * tw)
-    x, y = cam.pt(sx9, sy9)
+    for key, (x, y), scale, anchor_y, flip in layers:
+        blit(f, key, *cam.pt(x, y), cam.s * scale, anchor=(0.5, anchor_y), flip=flip)
+    x, y = cam.pt(788, 260)
     star_glow(f, x, y, cam.s * 0.32, t + 3, 0.9)
     P.falling_snow(f, t + 18, 60, alpha=0.6)
     f.alpha_composite(vignette(W, H, 0.3))
