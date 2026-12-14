@@ -122,6 +122,7 @@ defineExpose({ sayLocal, hasChoices });
 <template>
     <div v-if="line" class="catcher full-bleed" data-test="dialog" @click="onClick" @contextmenu.prevent>
         <div class="box" :class="{ 'long-line': fullText.length > 120, 'with-choices': hasChoices }">
+            <div v-if="fullText.length > 120 || hasChoices" class="frame-middle" aria-hidden="true"></div>
             <div class="portrait"><Placeholder :src="portrait" :color-key="`portrait_${line.speaker}_${line.mood ?? ''}`" :label="name" /></div>
             <div class="body">
                 <div class="name">{{ name }}</div>
@@ -137,10 +138,53 @@ defineExpose({ sayLocal, hasChoices });
 
 <style scoped>
 .catcher { position: absolute; inset: 0; pointer-events: auto; cursor: var(--cursor-action); }
-.box { --dialog-top: max(96px, calc(var(--ui-edge) + 52px)); --frame-max: calc(1080px - var(--dialog-top) - var(--ui-edge)); --frame-height: 504px; position: absolute; left: 50%; top: var(--dialog-top); transform: translateX(-50%); width: 1600px; height: var(--frame-height); box-sizing: border-box; display: flex; align-items: center; gap: var(--ui-space-32); padding: calc(.32 * var(--frame-height)) 134px calc(.265 * var(--frame-height)) 124px; background: url('/assets/img/ui/ui_dialog_frame.png') center / 100% 100% no-repeat; filter: drop-shadow(0 7px 12px #1c102078); color: var(--ui-ink); }
-.box.long-line { --frame-height: min(748px, var(--frame-max)); }
+.box {
+    --dialog-top: max(96px, calc(var(--ui-edge) + 52px));
+    --frame-max: calc(1080px - var(--dialog-top) - var(--ui-edge));
+    --frame-height: 504px;
+    --dialog-art: url('/assets/img/ui/ui_dialog_frame.png');
+    --art-top: 301px;
+    --art-bottom: 172px;
+    position: absolute;
+    left: 50%;
+    top: var(--dialog-top);
+    transform: translateX(-50%);
+    width: 1600px;
+    height: var(--frame-height);
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-32);
+    padding: 162px 134px 134px 124px;
+    background: var(--dialog-art) center / 100% 100% no-repeat;
+    filter: drop-shadow(0 7px 12px #1c102078);
+    color: var(--ui-ink);
+}
+.box.long-line { --frame-height: min(680px, var(--frame-max)); }
 .box.with-choices { --frame-height: min(max(650px, calc(580px + 2 * var(--min-touch))), var(--frame-max)); }
 .box.long-line.with-choices { --frame-height: var(--frame-max); }
+.box:is(.long-line, .with-choices) { background: none; }
+/* Верх и низ берём из исходного кадра в его масштабе. Середина заходит под них, чтобы не было щелей при масштабировании. */
+.box:is(.long-line, .with-choices)::before,
+.box:is(.long-line, .with-choices)::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--dialog-art) center top / 100% auto no-repeat;
+}
+.box:is(.long-line, .with-choices)::before { top: 0; height: var(--art-top); }
+.box:is(.long-line, .with-choices)::after { bottom: 0; height: var(--art-bottom); background-position: center bottom; }
+.frame-middle {
+    position: absolute;
+    inset: calc(var(--art-top) - 2px) 0 calc(var(--art-bottom) - 2px);
+    z-index: -2;
+    pointer-events: none;
+    border: 0 solid transparent;
+    border-image: var(--dialog-art) 265 0 151 fill / 0 / 0 stretch repeat;
+}
+.box:is(.long-line, .with-choices) .portrait { align-self: flex-start; }
 .portrait { width: 164px; height: 164px; flex: none; border: 2px solid #a87a49; border-radius: 12px; overflow: hidden; background: #b3804e26; }
 /* В кадрах из роликов оставляем в окне портрета лицо и плечи. */
 .portrait :deep(img[src$=".webp"]) { object-fit: cover; object-position: center top; }
@@ -150,11 +194,11 @@ defineExpose({ sayLocal, hasChoices });
 .portrait :deep(img[src$="pryanya_happy.webp"]) { object-position: right top; transform: scale(1.43); transform-origin: 90% 0; }
 .body { flex: 1; align-self: stretch; display: flex; flex-direction: column; min-width: 0; }
 .name { font-size: 35px; font-weight: bold; color: var(--ui-wine-ink); margin-bottom: var(--ui-space-12); }
-.text { font: 500 38px/1.23 var(--ui-font); white-space: pre-wrap; overflow-y: auto; scrollbar-color: #b7814c transparent; padding: 0 max(120px, calc(var(--min-touch) + 8px)) 5px 0; }
+.text { min-height: 0; font: 500 38px/1.23 var(--ui-font); white-space: pre-wrap; overflow-y: auto; scrollbar-color: #b7814c transparent; padding: 0 max(120px, calc(var(--min-touch) + 8px)) 5px 0; }
 .with-choices .text { padding-right: 0; }
 .choices { display: flex; gap: var(--ui-space-20); margin-top: auto; padding: 16px 0 3px; flex: none; }
 .choice { flex: 0 1 auto; min-width: max(156px, var(--min-touch)); padding-inline: var(--ui-space-20); font-size: max(27px, calc(var(--min-touch) / 4)); text-wrap: balance; }
-.next { display: grid; place-items: center; position: absolute; right: 128px; bottom: calc(.26 * var(--frame-height)); width: 74px; height: 56px; padding: 0; border: 0; border-radius: 8px; background: transparent; font-size: 48px; color: var(--ui-wine-ink); animation: blink 1.6s infinite; }
+.next { display: grid; place-items: center; position: absolute; right: 128px; bottom: 132px; width: 74px; height: 56px; padding: 0; border: 0; border-radius: 8px; background: transparent; font-size: 48px; color: var(--ui-wine-ink); animation: blink 1.6s infinite; }
 .next:hover { background: #b7814c35; }
 .box button:focus-visible { outline-color: var(--ui-wine-ink); }
 @keyframes blink { 50% { opacity: .25; } }

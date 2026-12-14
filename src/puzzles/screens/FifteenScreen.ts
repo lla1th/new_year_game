@@ -95,7 +95,8 @@ export class FifteenScreen extends OverlayScreen {
         this.tiles.clear();
 
         container.add(puzzleLabel(scene, 0, -350, t('chapel.lock.title'), 42, { color: UI_GOLD }));
-        container.add(puzzleLabel(scene, 0, -296, t('chapel.lock.rule'), 24, { wordWrap: { width: 1080 } }));
+        // Оставляем место справа для кнопки закрытия панели.
+        container.add(puzzleLabel(scene, 0, -296, t('chapel.lock.rule'), 24, { wordWrap: { width: 960 } }));
 
         // Медная пластина замка: картинка, если есть, иначе рамка кодом. Прорезь стопора — всегда кодом поверх.
         const half = BOARD / 2;

@@ -70,6 +70,11 @@ export const VOICES: Record<SpeakerId, Voice> = {
     peacock:     { synth: [tone(0, 0.12, 392, 0.3, { wave: 'triangle', attack: 0.02 }), tone(0.13, 0.22, 523, 0.3, { wave: 'triangle', attack: 0.02 })], gain: 1.5 },
     // Леденчик: шуршит обёрткой
     ledenchik:   { synth: [noise(0, 0.04, 6000, 2, 0.25), noise(0.06, 0.03, 7000, 2, 0.2), noise(0.11, 0.05, 5500, 2, 0.22), noise(0.18, 0.03, 6500, 2, 0.18)], gain: 4 },
+    minutkin:    { synth: [tone(0, 0.04, 1420, 0.3, { wave: 'triangle' }), tone(0.1, 0.04, 1080, 0.25)] },
+    vara:        { synth: [tone(0, 0.11, 430, 0.25, { f1: 530 }), tone(0.12, 0.09, 410, 0.22, { f1: 350 })] },
+    lantern_keeper: { synth: [noise(0, 0.05, 1650, 1.5, 0.17), ...chime(0.06, 0.27, 988, 0.19)] },
+    bell_busker: { synth: [...chime(0, 0.34, 659, 0.27), ...chime(0.15, 0.3, 784, 0.22)] },
+    orange_seller: { synth: [noise(0, 0.08, 4300, 1.2, 0.15), tone(0.06, 0.14, 510, 0.22, { f1: 710, attack: 0.02 })] },
     // Моржик Компостеров: «чик-клац» компостера
     walrus:      { synth: [noise(0, 0.03, 3000, 2, 0.35), tone(0, 0.04, 1400, 0.3, { wave: 'triangle' }), noise(0.11, 0.05, 1600, 2, 0.4), tone(0.11, 0.07, 700, 0.35, { wave: 'triangle' })], gain: 1.4 },
 };

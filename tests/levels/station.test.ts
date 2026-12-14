@@ -8,6 +8,7 @@ import { STATION } from '../../src/game/levels/STATION';
 import { CASE_CLUES, CONNECTIONS, VERDICT_LINKS, findConnection, isCaseProven } from '../../src/puzzles/logic/expressBoard';
 import { GameStateModel } from '../../src/state/GameStateModel';
 import { isSpriteShown } from '../../src/game/systems/spriteRules';
+import { hitTestHotspots } from '../../src/game/systems/hotspots';
 
 test('Кондитер восстанавливает билет для старого сохранения; морж принимает его до посадки', async () => {
   const factory = harness(FACTORY);
@@ -20,8 +21,10 @@ test('Кондитер восстанавливает билет для стар
   expect(factory.state.itemCount('ITEM_TRAIN_TICKET')).toBe(1);
 
   const station = harness(STATION);
-  await station.click('train_door');
-  await station.click('walrus');
+  for (const id of ['guarded_platform', 'turnstile', 'walrus']) {
+    await station.click(id);
+    expect(station.log.at(-1)).toBe('say:walrus:station.walrus.ask');
+  }
   expect(station.screen).toBe('platform');
   expect(station.state.hasFlag('STATION_TURNSTILE_OPEN')).toBe(false);
 
@@ -37,12 +40,17 @@ test('ограждение оставляет проход к вагону то�
   const map = screenMap(STATION.screens.platform, readJson);
   const destination = map.points.spawn_from_corridor;
   expect(map.blockersUntil).toBe('STATION_TURNSTILE_OPEN');
-  expect(new NavGrid(map.walkable, [...map.blockers, ...map.closedBlockers!], 16, map.widthPx).findPath(map.points.spawn, destination)).toEqual([]);
+  const closedGrid = new NavGrid(map.walkable, [...map.blockers, ...map.closedBlockers!], 16, map.widthPx);
+  expect(closedGrid.findPath(map.points.spawn, destination)).toEqual([]);
+  const door = { x: 2440, y: 545 };
+  const guard = hitTestHotspots(map.hotspots, door, () => false);
+  expect(guard?.id).toBe('guarded_platform');
+  expect(closedGrid.findPath(map.points.spawn, guard!.approach).at(-1)).toEqual(guard!.approach);
+  expect(hitTestHotspots(map.hotspots, door, () => true)?.id).toBe('train_door');
   const openPlatform = new NavGrid(map.walkable, map.blockers, 16, map.widthPx);
   const binApproach = map.hotspots.find(hotspot => hotspot.id === 'bin')!.approach;
   // Не пиксели, а смысл: у ограждения есть проход, и он только в открытом состоянии.
   const gap = Array.from({ length: 70 }, (_, i) => 16 + i * 16).filter(y => openPlatform.isWalkable({ x: 792, y }));
-  const closedGrid = new NavGrid(map.walkable, [...map.blockers, ...map.closedBlockers!], 16, map.widthPx);
   expect(gap.length).toBeGreaterThan(0);
   expect(gap.some(y => !closedGrid.isWalkable({ x: 792, y }))).toBe(true);
   expect(openPlatform.findPath(map.points.spawn, destination).at(-1)).toEqual(destination);
@@ -214,8 +222,16 @@ test('верный вердикт: перенос и оттаивание Брю
   expect(h.log).toContain('say:ksyusha:express.fifa.ask_star_hair');
   expect(h.state.hasFlag('EXPRESS_SOLVED')).toBe(true);
   expect(h.state.hasItem('ITEM_STAR')).toBe(true);
-  expect(h.log.indexOf('dialog:express_fifa_sorry')).toBeLessThan(h.log.indexOf('say:lekha:express.lekha.award'));
-  expect(h.log).toContain('anim:express_lekha_award');
+  const handover = h.log.indexOf('say:lekha:express.lekha.star_handover');
+  expect(handover).toBeGreaterThan(h.log.indexOf('dialog:express_fifa_sorry'));
+  expect(h.log.slice(handover, handover + 4)).toEqual([
+    'say:lekha:express.lekha.star_handover', 'anim:express_star_handover', 'say:ksyusha:express.star.next', 'checkpoint',
+  ]);
+  await h.click('lekha');
+  expect(h.log.at(-1)).toBe('say:lekha:express.lekha.return_star');
+  h.state.setFlag('SQUARE_STAR_LIT');
+  await h.click('lekha');
+  expect(h.log.at(-1)).toBe('say:lekha:express.lekha.after');
   expect(h.state.hasItem('ITEM_COCOA')).toBe(true);
   await h.click('bryuzgin_thawed');
   expect(h.log).toContain('say:bryuzgin:express.bryuzgin.thawed');

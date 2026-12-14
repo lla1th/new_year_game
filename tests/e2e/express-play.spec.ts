@@ -2,6 +2,8 @@ import { playFrost, playSignals } from './express-puzzles';
 import { expect, test } from '@playwright/test';
 import { TOPICS } from '../../src/puzzles/logic/case';
 import { expectNoErrors, openGame, startNewGame } from './helpers';
+import { GameStateModel } from '../../src/state/GameStateModel';
+import { SAVE_KEY } from '../../src/state/SaveService';
 
 type Point = { x: number; y: number };
 type DisplayObject = {
@@ -17,6 +19,27 @@ type Scene = {
     registryState(): { clues: string[] };
     scene: { get(key: string): { children: { list: DisplayObject[] }; data_: { screen: { busy: boolean } } } };
 };
+
+test('в экспрессе табличка над дверью открывает купе, а арка ведёт обратно', async ({ page }) => {
+    const fixture = new GameStateModel();
+    fixture.levelId = 'STATION';
+    fixture.screenId = 'corridor';
+    fixture.setFlag('EXPRESS_ENTERED');
+    await page.addInitScript(({ key, save }) => {
+        if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(save));
+    }, { key: SAVE_KEY, save: fixture.toSaveData() });
+    const game = await openGame(page);
+    await page.locator('[data-test=menu-continue]').click();
+    await game.waitLevel('STATION', 'corridor');
+
+    await game.act(() => game.click(528, 272));
+    expect(await game.state()).toMatchObject({ level: 'STATION', screen: 'samovarova' });
+    await game.act(() => game.click(155, 189));
+    expect(await game.state()).toMatchObject({ level: 'STATION', screen: 'corridor' });
+    await game.act(() => game.click(1808, 290));
+    expect(await game.state()).toMatchObject({ level: 'STATION', screen: 'dining' });
+    expectNoErrors(game.errors);
+});
 
 test('экспресс: шесть купе, проверка нитей, сохранённый вывод и звезда от Лёхи', async ({ page }) => {
     test.setTimeout(600_000);

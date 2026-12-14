@@ -18,15 +18,8 @@ test('экран под ёлкой эквивалентен square_tree.json', (
   ]);
 });
 
-test('экран под ёлкой использует панораму площади с той же стремянкой и звездой', () => {
-  expect(tree.background).toBe(square.background);
-  expect(tree.backgroundIf).toEqual(square.backgroundIf);
-  expect(tree.backgroundOffsetX).toBeGreaterThan(0);
-  for (const id of ['stepladder', 'tree_star']) {
-    const close = tree.objects[id]!;
-    const wide = square.objects[id]!;
-    expect([close.at[0] + tree.backgroundOffsetX!, close.at[1]]).toEqual(wide.at);
-    expect(close.scale).toBe(wide.scale);
-    expect(close.sprite?.texture).toBe(wide.sprite?.texture);
-  }
+test('экран под ёлкой использует отдельный фон и собственную стремянку', () => {
+  expect(tree.background).toBe('bg_square_tree');
+  expect(tree.objects.stepladder).toBeDefined();
+  expect(square.objects.stepladder).toBeUndefined();
 });

@@ -101,7 +101,7 @@ export default defineScreen({
       },
     }),
     door: sceneObject({
-      at: [1744, 867], click: { size: [273, 434], offset: [-0.5, 0] }, approach: { at: [26, 32], face: 'ur' }, cursor: 'exit',
+      at: [1744, 867], click: { size: [337, 546], offset: [-0.5, 25] }, approach: { at: [26, 32], face: 'ur' }, cursor: 'exit',
       exit: { to: { district: 'HOME', screen: 'street' }, side: 'right', when: g => g.has('HOME_SPITZ_FREED') && g.has('HOME_NOTEBOOK_GOT') },
       async onUse(g) {
         if (!g.has('HOME_SPITZ_FREED')) return g.say('ksyusha', 'home.door.locked');

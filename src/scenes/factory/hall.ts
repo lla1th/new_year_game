@@ -1,6 +1,12 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
-import type { ScreenGame } from '../../game/scene/types';
+import type { ExitTarget, ScreenGame } from '../../game/scene/types';
 import { FACTORY_TICKET, TEST_BATCH } from './steps';
+
+function squareExitTarget(g: ScreenGame): ExitTarget {
+  return g.has('FACTORY_RECONCILED') && !g.has('FACTORY_PRYANYA_RODE') && !g.has('MIDNIGHT')
+    ? { district: 'SQUARE', screen: 'sleigh' }
+    : { district: 'SQUARE' };
+}
 
 async function unlockStorage(g: ScreenGame): Promise<void> {
   g.take('ITEM_STORAGE_KEY'); g.set('FACTORY_STORAGE_OPEN');
@@ -205,8 +211,9 @@ export default defineScreen({
       hiddenIf: 'FACTORY_PRYANYA_RODE',
       onInspect: g => g.say('ksyusha', 'factory.pryanya_ready.inspect'),
       async onUse(g) {
-        if (g.has('MIDNIGHT')) await g.say('pryanya', 'factory.pryanya_ready.midnight');
-        else await g.goto('SQUARE', 'sleigh');
+        if (g.has('MIDNIGHT')) return g.say('pryanya', 'factory.pryanya_ready.midnight');
+        if (!g.has('FACTORY_DONE')) return g.say('ksyusha', 'factory.to_square.blocked');
+        await g.goto('SQUARE', 'sleigh');
       },
     }),
     ovens: sceneObject({
@@ -246,7 +253,7 @@ export default defineScreen({
     }),
     to_storage: sceneObject({
       at: [170, 800],
-      click: { size: [220, 280] },
+      click: { size: [382, 578], offset: [21, 48] },
       approach: { at: [5, -14], face: 'ul' },
       cursor: 'exit',
       exit: { to: { district: 'FACTORY', screen: 'storage' }, side: 'left', when: g => g.has('FACTORY_STORAGE_OPEN') || g.hasItem('ITEM_STORAGE_KEY') },
@@ -259,14 +266,14 @@ export default defineScreen({
     }),
     to_square: sceneObject({
       at: [2706, 736],
-      click: { size: [300, 404] },
+      click: { size: [340, 548], offset: [4, 51] },
       approach: { at: [-10, 44], face: 'ur' },
       cursor: 'exit',
-      exit: { to: { district: 'SQUARE' }, side: 'right' },
+      exit: { to: squareExitTarget, side: 'right', when: 'FACTORY_DONE' },
       async onUse(g) {
-        // После примирения (пока Пряня не уехал) выход ведёт в переулок с санями — до полуночи.
-        if (g.has('FACTORY_RECONCILED') && !g.has('FACTORY_PRYANYA_RODE') && !g.has('MIDNIGHT')) await g.goto('SQUARE', 'sleigh');
-        else await g.goto('SQUARE');
+        if (!g.has('FACTORY_DONE')) return g.say('ksyusha', 'factory.to_square.blocked');
+        const { district, screen } = squareExitTarget(g);
+        await g.goto(district, screen);
       },
     }),
   },

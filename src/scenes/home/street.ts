@@ -19,12 +19,23 @@ export default defineScreen({
     await g.goto('CHAPEL');
   },
   objects: {
+    lantern_keeper: sceneObject({
+      at: [1040, 856], scale: 0.78,
+      sprite: { texture: 'lantern_keeper_idle', ambient: 'ambient.lantern_keeper' },
+      states: [{ when: { not: 'MIDNIGHT' }, visible: false }],
+      enabledIf: 'MIDNIGHT',
+      click: { size: [157, 261], offset: [-4, 3] },
+      approach: { at: [118, 47], face: 'ul' }, cursor: 'talk',
+      onUse: g => g.say('lantern_keeper', 'home.lantern_keeper.talk'),
+    }),
     to_apartment: sceneObject({
-      at: [415, 800], click: { size: [190, 400] }, approach: { at: [-1, 118], face: 'ul' }, cursor: 'exit',
+      at: [415, 800], approach: { at: [-1, 118], face: 'ul' }, cursor: 'exit',
+      click: { absolute: true, shape: [[0, 835], [0, 130], [171, 90], [325, 117], [419, 26], [508, 24], [586, 100], [729, 117], [796, 215], [880, 300], [819, 810], [607, 852], [590, 907], [303, 907], [280, 847]] },
       exit: { to: { district: 'HOME', screen: 'apartment' }, side: 'left' },
     }),
     to_square: sceneObject({
-      at: [1575, 670], click: { size: [190, 170] }, approach: { at: [-19, 30], face: 'ur' }, cursor: 'exit',
+      at: [1575, 670], approach: { at: [-19, 30], face: 'ur' }, cursor: 'exit',
+      click: { absolute: true, shape: [[1410, 741], [1456, 482], [1470, 308], [1518, 262], [1542, 170], [1582, 146], [1609, 235], [1650, 264], [1664, 465], [1710, 536], [1740, 741]] },
       exit: { to: { district: 'SQUARE' }, side: 'right', when: 'TOWER_CABINET_OPEN' },
       async onUse(g) {
         if (g.has('TOWER_CABINET_OPEN')) await g.goto('SQUARE');

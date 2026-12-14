@@ -64,7 +64,7 @@ export default defineScreen({
     }),
     to_hall: sceneObject({
       at: [131, 735],
-      click: { size: [190, 500] },
+      click: { size: [260, 634], offset: [-1, 52] },
       approach: { at: [93, 55], face: 'ul' },
       cursor: 'exit',
       exit: { to: { district: 'FACTORY', screen: 'hall' }, side: 'left' },

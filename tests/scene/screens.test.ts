@@ -25,10 +25,12 @@ import stationPlombir from '../../src/scenes/station/plombir';
 import stationLedenchik from '../../src/scenes/station/ledenchik';
 import stationCompartment from '../../src/scenes/station/compartment';
 import stationDining from '../../src/scenes/station/dining';
+import { compileScreen } from '../../src/game/scene/compile';
+import { hitTestHotspots } from '../../src/game/systems/hotspots';
 import { checkScreen } from './screenChecks';
 
 /** Имена спрайтов, которые катсцены площади ищут через scene.getSprite (src/game/cutscenes/square.ts). */
-const SQUARE_CUTSCENE_SPRITES = ['gate_closed', 'gate_open', 'stepladder', 'tree_star'];
+const SQUARE_CUTSCENE_SPRITES = ['gate_closed', 'gate_open', 'tree_star'];
 
 const clone = (d: ScreenDef): ScreenDef => ({
   ...d,
@@ -71,6 +73,54 @@ test('экраны FACTORY проходят смысловые проверки'
 
 test('экраны STATION проходят смысловые проверки', () => {
   for (const def of [stationPlatform, stationCorridor, stationCorridorRear, stationSamovarova, stationFifa, stationPeacock, stationPlombir, stationLedenchik, stationCompartment, stationDining]) expect(checkScreen(def), def.id).toEqual([]);
+});
+
+test('клик по видимому входу, табличке или дорожке попадает в свой переход', () => {
+  const screens: [ScreenDef, Record<string, [number, number]>][] = [
+    [apartment, { door: [1720, 405] }],
+    [street, { to_apartment: [410, 868], to_square: [1560, 710] }],
+    [chapel, { door: [155, 327], stairs: [1815, 120] }],
+    [tower, { to_chapel: [180, 350] }],
+    [squareScreen, {
+      tree: [2020, 810], to_chapel: [3230, 358], to_factory: [836, 416], to_home: [72, 410],
+      to_station: [1278, 448], to_fair: [3960, 475], gate: [3675, 252],
+    }],
+    [tree, { to_fair: [1280, 675], to_square: [1790, 978] }],
+    [gate, { to_square: [486, 260], to_forest: [1305, 870] }],
+    [sleigh, { to_factory: [1388, 149], to_square: [240, 976] }],
+    [fairEntrance, { to_square: [150, 500], to_backyard: [2710, 341] }],
+    [fairBackyard, { to_entrance: [2900, 427] }],
+    [factoryHall, { to_storage: [148, 408], to_square: [2700, 278] }],
+    [factoryStorage, { to_hall: [106, 211] }],
+    [stationPlatform, { to_square: [130, 501], train_door: [2440, 400] }],
+    [stationCorridor, {
+      door_left: [528, 272], door_bryuzgin: [925, 272], door_third: [1346, 272],
+      to_platform: [123, 250], to_dining: [1808, 290],
+    }],
+    [stationCorridorRear, {
+      door_peacock: [530, 272], door_plombir: [938, 272], door_ledenchik: [1346, 272], to_dining: [110, 214],
+    }],
+    [stationSamovarova, { to_corridor: [155, 189] }],
+    [stationFifa, { to_corridor: [155, 189] }],
+    [stationPeacock, { to_corridor: [155, 189] }],
+    [stationPlombir, { to_corridor: [155, 189] }],
+    [stationLedenchik, { to_corridor: [155, 189] }],
+    [stationCompartment, { to_corridor: [155, 189] }],
+    [stationDining, { to_corridor: [185, 218], to_corridor_rear: [2320, 275] }],
+    [forestPath, { to_square: [110, 485], to_cave: [1860, 513] }],
+    [cave, { to_forest: [155, 405] }],
+  ];
+  for (const [screen, clicks] of screens) {
+    const { map, script } = compileScreen(screen);
+    expect(Object.keys(clicks).sort(), screen.id).toEqual(
+      script.hotspots.filter(h => h.exitTarget).map(h => h.hotspot).sort(),
+    );
+    for (const [id, [x, y]] of Object.entries(clicks)) {
+      const hotspot = map.hotspots.find(h => h.id === id)!;
+      const hit = hitTestHotspots(map.hotspots, { x, y }, flag => flag === hotspot.enabledIf);
+      expect(hit?.id, `${screen.id} (${x}, ${y})`).toBe(id);
+    }
+  }
 });
 
 test('подход вне walkable называет объект', () => {

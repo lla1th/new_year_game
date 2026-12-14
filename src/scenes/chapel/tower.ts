@@ -86,7 +86,7 @@ export default defineScreen({
       },
     }),
     to_chapel: sceneObject({
-      at: [190, 820], click: { size: [300, 440] }, approach: { at: [50, 60], face: 'ul' }, cursor: 'exit',
+      at: [190, 820], click: { size: [370, 560], offset: [-5, 50] }, approach: { at: [50, 60], face: 'ul' }, cursor: 'exit',
       exit: { to: { district: 'CHAPEL', screen: 'chapel' }, side: 'left' },
     }),
     cage: sceneObject({

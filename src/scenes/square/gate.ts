@@ -67,12 +67,14 @@ export default defineScreen({
       onUse: tryGate, onInspect: inspectGate,
     }),
     to_forest: sceneObject({
-      at: [1316, 843], click: { size: [352, 411] }, approach: { at: [0, 28], face: 'ur' }, cursor: 'exit', enabledIf: 'GATES_OPEN',
+      at: [1316, 843], approach: { at: [0, 28], face: 'ur' }, cursor: 'exit', enabledIf: 'GATES_OPEN',
+      click: { absolute: true, shape: [[1050, 897], [1100, 620], [1080, 400], [1520, 400], [1530, 650], [1550, 897]] },
       exit: { to: { district: 'FOREST' }, side: 'up' },
       onInspect: inspectGate,
     }),
     to_square: sceneObject({
-      at: [495, 820], click: { size: [170, 270] }, approach: { at: [15, 5], face: 'ul' }, cursor: 'exit',
+      at: [495, 820], approach: { at: [15, 5], face: 'ul' }, cursor: 'exit',
+      click: { absolute: true, shape: [[335, 884], [385, 550], [330, 405], [350, 190], [410, 88], [510, 88], [568, 213], [629, 424], [640, 642], [677, 884]] },
       exit: { to: { district: 'SQUARE', screen: 'square' }, side: 'left' },
     }),
   },

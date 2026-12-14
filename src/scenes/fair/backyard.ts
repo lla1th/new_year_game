@@ -112,7 +112,7 @@ export default defineScreen({
     }),
     to_entrance: sceneObject({
       at: [2905, 751],
-      click: { size: [356, 275] },
+      click: { size: [430, 515], offset: [7, 105] },
       approach: { at: [-57, 49], face: 'ur' },
       cursor: 'exit',
       exit: { to: { district: 'FAIR', screen: 'entrance' }, side: 'right' },

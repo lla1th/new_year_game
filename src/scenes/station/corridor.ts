@@ -24,21 +24,21 @@ export default defineScreen({
   objects: {
     door_left: sceneObject({
       at: [532, 760],
-      click: { size: [183, 330], offset: [-0.5, 0] },
+      click: { size: [229, 575], offset: [-2, 56] },
       approach: { at: [-4, 140], face: 'ul' },
       cursor: 'exit',
       exit: { to: { district: 'STATION', screen: 'samovarova' }, side: 'up' },
     }),
     door_bryuzgin: sceneObject({
       at: [936, 760],
-      click: { size: [205, 330], offset: [-0.5, 0] },
+      click: { size: [232, 526], offset: [-2, 10] },
       approach: { at: [-11, 140], face: 'ul' },
       cursor: 'exit',
       exit: { to: { district: 'STATION', screen: 'compartment' }, side: 'up' },
     }),
     door_third: sceneObject({
       at: [1345, 760],
-      click: { size: [190, 330] },
+      click: { size: [230, 575], offset: [-2, 56] },
       approach: { at: [1, 140], face: 'ul' },
       cursor: 'exit',
       exit: { to: { district: 'STATION', screen: 'fifa' }, side: 'up' },
@@ -53,14 +53,14 @@ export default defineScreen({
     }),
     to_platform: sceneObject({
       at: [85, 860],
-      click: { size: [170, 380] },
+      click: { size: [245, 715], offset: [37.5, 53] },
       approach: { at: [105, 20], face: 'ul' },
       cursor: 'exit',
       exit: { to: { district: 'STATION', screen: 'platform' }, side: 'left' },
     }),
     to_dining: sceneObject({
       at: [1810, 780],
-      click: { size: [220, 400] },
+      click: { size: [286, 665], offset: [-33, 75] },
       approach: { at: [-10, 100], face: 'ur' },
       cursor: 'exit',
       exit: { to: { district: 'STATION', screen: 'dining' }, side: 'right' },

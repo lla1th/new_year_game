@@ -1,5 +1,5 @@
 import type { LevelMap } from '../map/parseTiledMap';
-import type { ScreenGame } from '../scene/types';
+import type { ExitTarget, ScreenGame } from '../scene/types';
 import type { ResolvedObject } from '../scene/highlight';
 import type { GameStateModel } from '../../state/GameStateModel';
 import type { ClueId, FlagId, ItemId, LevelId, MoodId, NoteId, PartId, PuzzleId, SpeakerId } from '../data/types';
@@ -28,6 +28,7 @@ export type Step =
 
 export interface HotspotScript {
     hotspot: string;
+    exitTarget?: (state: GameStateModel) => ExitTarget;
     onInspect?: Step[];                       // default: say ksyusha `<lvl>.<hotspot>.inspect` (lvl = 'l01'…)
     onUse?: Step[];                           // default = onInspect
     onItem?: Partial<Record<ItemId, Step[]>>; // no entry → say ksyusha common.wrongItem.* (random)

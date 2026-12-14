@@ -1,5 +1,6 @@
 import type { Types } from 'phaser';
 import type { LevelScene } from '../scenes/LevelScene';
+import { playVisualOnce } from '../assets/anims';
 import { registerCutscene, registerLevelVisual } from '../scenes/registry';
 import { playVideo } from './video';
 import { depthScaleAt } from '../systems/depthScale';
@@ -28,6 +29,30 @@ async function playUntilSkipped (
     if (!finished) tween.stop();
     return finished;
 }
+
+registerCutscene('vara_taps_neighbor', async (scene, skipped) => {
+    const vara = scene.getSprite('vara');
+    if (!vara) return;
+    const tap = 'vara_idle_tap';
+    const idle = 'vara_idle_loop';
+    const angle = vara.angle;
+    try {
+        await Promise.race([
+            Promise.all([
+                playVisualOnce(vara, tap, idle),
+                playUntilSkipped(scene, {
+                    targets: vara, angle: angle + 4.5, duration: 160, yoyo: true, repeat: 1, ease: 'Sine.easeInOut',
+                }, skipped),
+            ]),
+            skipped,
+        ]);
+    } finally {
+        if (vara.active) {
+            vara.setAngle(angle);
+            if (vara.anims.currentAnim?.key === tap) vara.play(idle, true);
+        }
+    }
+});
 
 registerCutscene('open_town_gate', async (scene, skipped) => {
     const closed = scene.getSprite('gate_closed');

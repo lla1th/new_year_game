@@ -25,7 +25,12 @@
   "peacock": "Маркиз Белопер",
   "plombir": "Пломбир",
   "ledenchik": "Леденчик",
-  "walrus": "Моржик Компостеров"
+  "walrus": "Моржик Компостеров",
+  "minutkin": "Минуткин",
+  "vara": "Тётя Варя",
+  "lantern_keeper": "Фонарщик Тихон",
+  "bell_busker": "Звонарь Федя",
+  "orange_seller": "Мандаринка"
  },
  "portraits": {
   "ksyusha": "img/portraits/portrait_ksyusha.png",
@@ -53,7 +58,12 @@
   "peacock": "img/portraits/portrait_peacock.png",
   "plombir": "img/portraits/portrait_plombir.png",
   "ledenchik": "img/portraits/portrait_ledenchik.png",
-  "walrus": "img/portraits/portrait_walrus.png"
+  "walrus": "img/portraits/portrait_walrus.png",
+  "minutkin": "img/portraits/portrait_minutkin.png",
+  "vara": "img/portraits/portrait_vara.png",
+  "lantern_keeper": "img/portraits/portrait_lantern_keeper.webp",
+  "bell_busker": "img/portraits/portrait_bell_busker.webp",
+  "orange_seller": "img/portraits/portrait_orange_seller.webp"
  },
  "moods": {
   "ksyusha": {

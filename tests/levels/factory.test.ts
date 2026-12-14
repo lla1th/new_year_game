@@ -107,6 +107,8 @@ function inHall() {
 
 test('акт 3 целиком: Пряня, Кондитер, вентиль, склад, мешки, билет и дорога на вокзал', async () => {
   const h = inHall(); await h.enter();
+  await h.click('to_square');
+  expect(h.log.at(-1)).toBe('say:ksyusha:factory.to_square.blocked');
   await h.click('to_storage');                                   // склад заперт
   expect(h.log.some(l => l === 'goto:FACTORY:storage')).toBe(false);
 
@@ -156,17 +158,24 @@ test('акт 3 целиком: Пряня, Кондитер, вентиль, с�
   for (const item of ['ITEM_SLEIGH_KEY', 'ITEM_GIFT_STAR', 'ITEM_GIFT_BELL', 'ITEM_STORAGE_KEY'] as const)
     expect(h.state.hasItem(item)).toBe(false);
   expect(h.state.hasItem('ITEM_VALVE')).toBe(true);
+  await h.click('pryanya_ready');
+  expect(h.log.at(-1)).toBe('say:ksyusha:factory.to_square.blocked');
   await h.click('konditer_calm');
   expect(h.state.hasFlag('FACTORY_DONE')).toBe(false);
   await h.use('vat', 'ITEM_VALVE');
+  await h.click('to_square');
+  expect(h.log.at(-1)).toBe('say:ksyusha:factory.to_square.blocked');
+  expect(h.log.some(l => l.startsWith('goto:SQUARE'))).toBe(false);
   await h.click('konditer_calm');
   expect(h.log.filter(l => l === 'puzzle:P-BAKE')).toHaveLength(1);
   expect(h.state.hasFlag('FACTORY_DONE')).toBe(true);
   expect(h.log).toContain('say:konditer:factory.konditer.ticket');
   expect(h.state.hasItem('ITEM_TRAIN_TICKET')).toBe(true);
 
-  await h.click('to_square');
-  expect(h.log).toContain('goto:SQUARE:sleigh');
+  for (const hotspot of ['pryanya_ready', 'to_square']) {
+    await h.click(hotspot);
+    expect(h.log.at(-1)).toBe('goto:SQUARE:sleigh');
+  }
   h.state.setFlag('FACTORY_PRYANYA_RODE');
   await h.click('to_square');
   expect(h.log).toContain('goto:SQUARE:');

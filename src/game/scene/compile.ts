@@ -1,6 +1,6 @@
 import type { FlagId, ItemId } from '../data/types';
 import type { GameStateModel } from '../../state/GameStateModel';
-import { evalCondition } from './game';
+import { evalCondition, readOnlyGame } from './game';
 import type { ResolvedObject } from './highlight';
 import type { HotspotDef, LevelMap, SpriteDef } from '../map/parseTiledMap';
 import type { Polygon, Vec2 } from '../nav/geometry';
@@ -96,8 +96,16 @@ function hotspotScript(name: string, o: SceneObjectDef): HotspotScript | undefin
     if (o.onInspect) h.onInspect = [{ run: o.onInspect }];
     const when = o.exit?.when;
     const leaves = o.exit === undefined ? false : when === undefined ? true : (st: GameStateModel) => evalCondition(when, st);
+    if (o.exit) {
+        const { to } = o.exit;
+        const target = typeof to === 'function' ? to : () => to;
+        h.exitTarget = st => target(readOnlyGame(st));
+        if (!o.onUse) h.onUse = [{ run: async g => {
+            const { district, screen } = target(g);
+            await g.goto(district, screen);
+        }, leaves }];
+    }
     if (o.onUse) h.onUse = [{ run: o.onUse, leaves }];
-    else if (o.exit) h.onUse = [{ run: async g => g.goto(o.exit!.to.district, o.exit!.to.screen), leaves }];
     if (o.onItem) {
         h.onItem = {};
         for (const [item, fn] of Object.entries(o.onItem)) {

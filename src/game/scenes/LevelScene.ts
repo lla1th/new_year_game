@@ -1,6 +1,6 @@
 import { Scene, type GameObjects, type Input, type Textures, type Tweens, type Types } from 'phaser';
 import { bus, type GameEvents, type SceneCursor } from '../../events';
-import { GAME_HEIGHT, GAME_WIDTH, type NoteId, type Facing, type ItemId, type LevelId, type MoodId, type PuzzleId, type SpeakerId } from '../data/types';
+import { GAME_HEIGHT, GAME_WIDTH, type NoteId, type Facing, type FlagId, type ItemId, type LevelId, type MoodId, type PuzzleId, type SpeakerId } from '../data/types';
 import { colorFromKey, ensureTexture, isPlaceholder } from '../assets/placeholder';
 import { evictOtherLevelBackdrops, evictOtherLevelMusic, loadLevelAssets } from '../assets/loadLevelAssets';
 import { animOwner, firstAnimated, playVisualOnce, showVisual, walkAnimChoices, type WalkChoice } from '../assets/anims';
@@ -35,7 +35,7 @@ import { npcAnimKey, spritesForSpeaker } from '../systems/npcAnim';
 import { backgroundFor, isSpriteShown } from '../systems/spriteRules';
 import { GOALS } from '../levels/goals';
 import { canOpenMap, districtAccess } from '../map/cityAccess';
-import { exitSide, hitTestHotspots, isHotspotActive } from '../systems/hotspots';
+import { exitSide, hitTestHotspots, hitTestNearbyExits, isHotspotActive } from '../systems/hotspots';
 import { gameState } from '../../state/gameState';
 import { saveGame } from '../../state/SaveService';
 import { getAnim, getCutscene, getLevelVisual } from './registry';
@@ -43,6 +43,7 @@ import { createScreen, type OverlayScreen, type OverlaySceneData } from './Overl
 import { openShortcut } from './overlayClose';
 import { backgroundContour } from './interactionContours';
 import { buildAtmosphere } from './sceneAtmosphere';
+import { buildAmbientMotion } from './ambientMotion';
 import { characterLighting, createContactShadow } from './characterGrounding';
 import { applyNameChoice, applySpitzName } from '../data/names';
 import { getAudio } from '../audio/AudioManager';
@@ -211,6 +212,7 @@ export class LevelScene extends Scene
     private bgImage: GameObjects.Image | null = null;
     private fairCounter: GameObjects.Image | null = null;
     private syncAtmosphere?: ReturnType<typeof buildAtmosphere>;
+    private updateAmbientMotion?: ReturnType<typeof buildAmbientMotion>;
     private hasWalkFrames = false;
     private readonly walkDirections = new Set<MoveDir>();
     private runner: ScriptRunner;
@@ -282,7 +284,7 @@ export class LevelScene extends Scene
     private ambientSaid = new Set<string>();
     private ambientElapsed = 0;
     /** Единственное облачко реплики мимоходом: едет за жителем, пока не истечёт `until`. */
-    private ambientBubble: { text: GameObjects.Text; name: string; until: number } | null = null;
+    private ambientBubble: { text: GameObjects.Text; name: string; until: number; restorePose?: () => void } | null = null;
     /** Когда можно бросить следующую реплику мимоходом (время сцены, мс). */
     private ambientNextAt = 0;
     /** Верхняя непрозрачная строка кадра (`texture|frame` → доля высоты кадра): макушка жителя. */
@@ -371,14 +373,17 @@ export class LevelScene extends Scene
         const points = (def.route ?? []).map(r => this.map.points[r]);
         if (!spr || points.length < 2) return;
         let state = { pos: { x: spr.x, y: spr.y }, index: 0, pausedFor: 0 };
+        const walk = npcAnimKey(def, 'walk');
         const play = (kind: 'idle' | 'walk') => {
             const key = npcAnimKey(def, kind);
             if (this.anims.exists(key) && spr.anims.currentAnim?.key !== key) showVisual(spr, key);
         };
         const advance = (delta: number) => {
-            if (!spr.active || !spr.visible) return;
-            const standing = delta === 0 || this.frozen.get(def.name) || this.actionHotspot?.id === def.name;
-            if (standing) { play('idle'); return; }
+            if (!spr.active || !spr.visible || this.frozen.get(def.name)) return;
+            if (delta === 0 || this.actionHotspot?.id === def.name || this.ambientBubble?.name === def.name) {
+                if (spr.anims.currentAnim?.key === walk) play('idle');
+                return;
+            }
             const r = routeStep(state.pos, points, state.index, 120, delta, 2500, state.pausedFor);
             state = { pos: r.pos, index: r.index, pausedFor: r.pausedFor };
             spr.setPosition(r.pos.x, r.pos.y).setDepth(r.pos.y);
@@ -522,6 +527,7 @@ export class LevelScene extends Scene
         try {
             this.cancelWalk();
             this.stopBob();
+            this.dropAmbientBubble();
             this.tweens.killAll();
             this.children.removeAll(true);
             this.sprites.clear();
@@ -535,6 +541,7 @@ export class LevelScene extends Scene
             this.bgImage = null;
             this.fairCounter = null;
             this.syncAtmosphere = undefined;
+            this.updateAmbientMotion = undefined;
             this.movingHotspots.clear();
             this.walkers.clear();
             if (this.script?.levelId !== script.levelId) this.screens.clear();   // puzzle state lives until the level ends
@@ -559,7 +566,8 @@ export class LevelScene extends Scene
             if (!screenScript.mapData) await this.loadFiles(l => { if (!this.cache.json.exists(mapKey)) l.json(mapKey, screenScript.map); });
             this.map = screenMap(screenScript, () => this.cache.json.get(mapKey));
             this.ambientSaid.clear();
-            this.dropAmbientBubble();
+            this.ambientElapsed = 0;
+            this.ambientNextAt = 0;
             this.nameTag = null;
             this.syncNavigation();
             const bgKey = this.map.background;   // a key of public/data/assets.json
@@ -647,6 +655,7 @@ export class LevelScene extends Scene
         this.applySpriteRules();
         this.applyBackground();
         this.syncAtmosphere?.(gameState.hasFlag('MIDNIGHT'), gameState.hasFlag('FAIR_LIT'), gameState.hasFlag('FAIR_BULBS_IN'));
+        this.updateAmbientMotion?.(0);
         if (this.script) getLevelVisual(this.script.levelId)?.(this);
     }
 
@@ -865,6 +874,10 @@ export class LevelScene extends Scene
         this.input.on('pointerdown', (p: Input.Pointer) => this.onPointerDown(p));
         this.input.on('pointerup', (p: Input.Pointer) => this.onPointerUp(p));
         this.input.on('pointermove', (p: Input.Pointer) => this.onPointerMove(p));
+        this.input.on('gameout', () => {
+            this.hoverId = null;
+            this.nameTag?.setVisible(false);
+        });
 
         this.offBus.push(
             bus.on('item:drop', ({ itemId, x, y }) => this.onItemDrop(itemId, { x, y })),
@@ -894,6 +907,8 @@ export class LevelScene extends Scene
             this.busy = false;
             this.scriptPhase = false;
             this.transitioning = false;
+            this.updateAmbientMotion = undefined;
+            this.dropAmbientBubble();
             this.cancelWalk();
             this.stopBob();
             for (const off of this.offBus) off();
@@ -908,10 +923,15 @@ export class LevelScene extends Scene
     update (_time: number, delta: number)
     {
         if (!this.ksyusha || this.loading) return;
+        const hoverBlocked = this.episode ? !this.episodeAcceptsInput : this.isBusy;
+        if (this.nameTag?.visible && (hoverBlocked || uiState.mapOpen || uiState.notebookOpen)) {
+            this.nameTag.setVisible(false);
+        }
         if (!this.cameraLocked && !this.editorMode && this.map.widthPx > GAME_WIDTH) {
             const cam = this.cameras.main;
             cam.scrollX = followScrollX(this.pos.x, cam.scrollX, this.map.widthPx);
         }
+        this.updateAmbientMotion?.(delta);
         this.updateAmbient(delta);
         this.followAmbientBubble();
         this.shadowEncounter?.update(delta, this.canCatchShadow());
@@ -962,7 +982,7 @@ export class LevelScene extends Scene
         }
         if (this.movingHotspots.size || (wasWalking && this.hoverId)) {
             const pointer = this.input.activePointer;
-            if (!pointer.wasTouch) this.updateHover(this.cameras.main.getWorldPoint(pointer.x, pointer.y));
+            if (!pointer.wasTouch && this.input.manager.isOver) this.updateHover(this.cameras.main.getWorldPoint(pointer.x, pointer.y));
         }
         this.syncSprite(delta);
         this.updateSpitz(delta);
@@ -977,8 +997,9 @@ export class LevelScene extends Scene
     {
         const { backgroundOffsetX, widthPx } = this.map;
         const texture = this.textures.get(key);
-        const source = texture.get();
-        let frame: string | undefined;
+        // Adding a close-up frame changes Phaser's default frame for this shared texture.
+        let frame = '__BASE';
+        const source = texture.get(frame);
         if (backgroundOffsetX !== undefined && backgroundOffsetX + widthPx <= source.width && GAME_HEIGHT <= source.height) {
             frame = `view:${backgroundOffsetX}:${widthPx}`;
             if (!texture.has(frame)) texture.add(frame, 0, backgroundOffsetX, 0, widthPx, GAME_HEIGHT);
@@ -1014,13 +1035,20 @@ export class LevelScene extends Scene
         }
         this.lighting = characterLighting(this.map);
         if (!this.editorMode) this.syncAtmosphere = buildAtmosphere(this, this.map);
-        for (const s of this.map.sprites) {
+        if (!this.editorMode && !bgMissing) this.updateAmbientMotion = buildAmbientMotion(this, this.map, flag => gameState.hasFlag(flag));
+        for (const [index, s] of this.map.sprites.entries()) {
             const idle = npcAnimKey(s, 'idle');
-            const framedNpc = this.anims.exists(idle) ? animOwner(idle) : undefined;
+            const idleAnim = this.anims.get(idle);
+            const framedNpc = idleAnim ? animOwner(idle) : undefined;
             const key = framedNpc?.key ?? ensureTexture(this, s.texture, SPRITE_PLACEHOLDER_W, SPRITE_PLACEHOLDER_H, s.name);
             // an animation with the same key as the sprite's texture (e.g. `l01b_tik`) plays in a loop: the world lives
             const spr = this.add.sprite(s.pos.x, s.pos.y, key).setOrigin(0.5, framedNpc ? FULL_POSE_ORIGIN_Y : 1).setDepth(s.depthY);
-            showVisual(spr, framedNpc ? idle : s.texture);
+            if (framedNpc && idleAnim && !this.editorMode && !s.frozenUntil && !s.route && s.name !== 'ksyusha_caged') {
+                // Разводим фоновые жесты по времени, чтобы жители в одной сцене не двигались в такт.
+                spr.play({ key: idle, startFrame: index * 3 % idleAnim.frames.length });
+            } else {
+                showVisual(spr, framedNpc ? idle : s.texture);
+            }
             this.sprites.set(s.name, spr.setScale(s.scale ?? 1));
             if (s.rotation !== undefined) spr.setAngle(s.rotation);
             if (s.flip) spr.setFlipX(true);
@@ -1162,7 +1190,7 @@ export class LevelScene extends Scene
         if (action === 'inspect') { this.inspectAt(t.pt); return; }   // released before the long-press timer ticked
         if (action !== 'use') return;   // cancelled touch or drag (scroll gesture) never uses a hotspot
         if (this.catchShadow(t.pt)) return;
-        const h = this.episode ? this.episode.hotspotAt(t.pt) : this.spitzAt(t.pt) ? null : this.hotspotAt(t.pt);
+        const h = this.episode ? this.episode.hotspotAt(t.pt) : this.spitzAt(t.pt) ? null : this.hotspotAt(t.pt, true);
         if (h) this.tapFlash = { id: h.id, until: this.time.now + 400 };   // phones: the first tap briefly outlines it
         this.primaryAt(t.pt);
     }
@@ -1205,7 +1233,7 @@ export class LevelScene extends Scene
         if (!this.map || this.editorMode) return;
         if (!p) {
             this.hoverId = null;
-            this.showNameTag(null, { x: 0, y: 0 });
+            this.nameTag?.setVisible(false);
             return;
         }
         const w = this.cameras.main.getWorldPoint(p.x, p.y);
@@ -1218,30 +1246,38 @@ export class LevelScene extends Scene
         const episodeInput = this.episodeAcceptsInput;
         this.spitzHovered = !this.episode && !this.isBusy && this.spitzAt(pt);
         const h = this.episode ? (episodeInput ? this.episode.hotspotAt(pt) : null)
-            : this.isBusy || this.spitzHovered ? null : this.hotspotAt(pt);
+            : this.isBusy || this.spitzHovered ? null : this.hotspotAt(pt, tagLift === 0);
         const id = h?.id ?? null;
         if (id !== this.hoverId) this.hoverId = id;
-        this.showNameTag(h, { x: pt.x, y: pt.y - tagLift });
         const canWalk = (episodeInput || !this.isBusy) && this.nav.isWalkable(pt);
         const kind = this.spitzHovered ? 'talk' : h ? (this.episode ? h.cursor : this.cursorFor(h)) : canWalk ? 'walk' : 'default';
+        const isExit = !this.episode && (kind === 'exit' || kind === 'exit-left');
+        this.showNameTag(h, { x: pt.x, y: pt.y - tagLift }, isExit && tagLift === 0);
         if (kind !== this.cursorKind) {
             this.cursorKind = kind;
             bus.emit('cursor', { kind });
         }
     }
 
-    /** Подпись имени объекта у курсора (ключ `<lvl>.<hotspot>.name`); `null` — убрать. */
-    private showNameTag (h: HotspotDef | null, pt: Vec2): void
+    /** Подпись места назначения или имени объекта у курсора. */
+    private showNameTag (h: HotspotDef | null, pt: Vec2, isExit: boolean): void
     {
         const tb = getGameData()?.texts;
-        const key = h ? `${(this.script?.levelId ?? 'HOME').toLowerCase()}.${h.id}.name` : '';
-        if (!h || !tb?.has(key)) { this.nameTag?.setVisible(false); return; }
+        if (!h || !tb) { this.nameTag?.setVisible(false); return; }
+        const key = `${(this.script?.levelId ?? 'HOME').toLowerCase()}.${h.id}.name`;
+        const name = (isExit ? this.exitName(this.scriptFor(h)) : undefined) ?? (tb.has(key) ? tb.t(key) : undefined);
+        if (!name) { this.nameTag?.setVisible(false); return; }
         if (!this.nameTag?.active) {
             this.nameTag = this.add.text(0, 0, '', {
                 ...canvasLabel, fontSize: '34px', backgroundColor: '#301a24ed', padding: { x: 16, y: 8 },
             }).setOrigin(0.5, 1).setDepth(CAPTION_DEPTH);
         }
-        this.nameTag.setText(tb.t(key)).setPosition(pt.x, pt.y - 24).setVisible(true);
+        this.nameTag.setText(name);
+        const view = this.cameras.main.worldView;
+        const halfWidth = this.nameTag.width / 2;
+        const x = Math.max(view.left + halfWidth + 8, Math.min(pt.x, view.right - halfWidth - 8));
+        const y = pt.y - 24 - this.nameTag.height >= view.top ? pt.y - 24 : pt.y + 24 + this.nameTag.height;
+        this.nameTag.setPosition(x, y).setVisible(true);
     }
 
     /** Облачко над точкой `y` (макушкой) на `ms` миллисекунд, целиком в кадре: не блокирует ввод. */
@@ -1261,11 +1297,12 @@ export class LevelScene extends Scene
     /** Раз в 250 мс: ближайший житель в радиусе бросает реплику мимоходом — по одной за раз. */
     private updateAmbient (delta: number): void
     {
+        if (this.editorMode || this.ambientBlocked()) return;
         this.ambientElapsed += delta;
         if (this.ambientElapsed < 250) return;
         this.ambientElapsed = 0;
         const tb = getGameData()?.texts;
-        if (!tb || !this.map || this.isBusy || this.cameraLocked) return;
+        if (!tb || !this.map) return;
         if (this.ambientBubble || this.time.now < this.ambientNextAt) return;
         const npcs = this.map.sprites
             .filter(d => d.ambient && this.sprites.get(d.name)?.visible && !this.frozen.get(d.name))
@@ -1283,8 +1320,30 @@ export class LevelScene extends Scene
             stroke: '#211421', strokeThickness: 6, padding: { x: 8, y: 6 },
             lineSpacing: 4, wordWrap: { width: 540 }, align: 'center',
         }).setOrigin(0.5, 1).setDepth(CAPTION_DEPTH);
-        this.ambientBubble = { text, name: pick.name, until: this.time.now + 2500 };
+        const def = this.map.sprites.find(d => d.name === pick.name)!;
+        const spr = this.sprites.get(pick.name)!;
+        this.ambientBubble = { text, name: pick.name, until: this.time.now + 2500, restorePose: this.animateAmbientLine(def, spr) };
         this.followAmbientBubble();
+    }
+
+    private ambientBlocked (): boolean
+    {
+        return this.isBusy || this.cameraLocked || uiState.mapOpen || uiState.notebookOpen || uiState.dialogActive;
+    }
+
+    private animateAmbientLine (def: SpriteDef, spr: GameObjects.Sprite): (() => void) | undefined
+    {
+        // Руки Ники и зазывалы привязаны к реквизиту. Сохраняем их рабочую петлю.
+        if (this.holdsFairProp(def) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const idle = npcAnimKey(def, 'idle');
+        const talk = npcAnimKey(def, 'talk');
+        const current = spr.anims.currentAnim?.key;
+        // Отдельный жест, например выдох Улитки, должен закончиться своим ходом.
+        if (!spr.anims.isPlaying || (current !== idle && current !== npcAnimKey(def, 'walk')) || !this.anims.exists(talk)) return;
+        this.playNpcLoop(spr, talk);
+        return () => {
+            if (spr.active && !this.frozen.get(def.name) && spr.anims.currentAnim?.key === talk) this.playNpcLoop(spr, idle);
+        };
     }
 
     /** Каждый кадр: облачко над макушкой своего жителя и целиком в кадре; по истечении — убрать. */
@@ -1293,7 +1352,8 @@ export class LevelScene extends Scene
         const b = this.ambientBubble;
         if (!b) return;
         const spr = this.sprites.get(b.name);
-        if (!b.text.active || !spr?.active || !spr.visible || this.time.now >= b.until) {
+        if (!b.text.active || !spr?.active || !spr.visible || this.frozen.get(b.name)
+            || this.time.now >= b.until || this.ambientBlocked()) {
             this.dropAmbientBubble();
             this.ambientNextAt = this.time.now + 600;
             return;
@@ -1306,8 +1366,11 @@ export class LevelScene extends Scene
 
     private dropAmbientBubble (): void
     {
-        this.ambientBubble?.text.destroy();
+        const bubble = this.ambientBubble;
         this.ambientBubble = null;
+        if (!bubble) return;
+        bubble.text.destroy();
+        bubble.restorePose?.();
     }
 
     /** Мировая Y макушки: верх непрозрачных пикселей текущего кадра, а не край листа с пустотой. */
@@ -1355,6 +1418,16 @@ export class LevelScene extends Scene
         return h.cursor === 'exit' ? 'eye' : h.cursor;
     }
 
+    private exitName (script: HotspotScript | undefined): string | undefined
+    {
+        const target = script?.exitTarget?.(gameState);
+        const texts = getGameData()?.texts;
+        if (!target || !texts) return undefined;
+        const districtKey = `map.${target.district}`;
+        const screenKey = `${districtKey}.${target.screen}`;
+        return texts.t(target.screen && texts.has(screenKey) ? screenKey : districtKey);
+    }
+
     private exitDirection (h: HotspotDef): 'left' | 'right' | null
     {
         if (this.episode) return null;
@@ -1362,9 +1435,14 @@ export class LevelScene extends Scene
         return leadsAway(steps, gameState) ? exitSide(h, this.pos.x) : null;
     }
 
-    private hotspotAt (pt: Vec2): HotspotDef | null
+    private hotspotAt (pt: Vec2, includeNearbyExits = false): HotspotDef | null
     {
-        return hitTestHotspots(this.map.hotspots, pt, f => gameState.hasFlag(f));
+        const { hotspots } = this.map;
+        const has = (flag: FlagId) => gameState.hasFlag(flag);
+        const exact = hitTestHotspots(hotspots, pt, has);
+        if (exact || !includeNearbyExits) return exact;
+        return hitTestNearbyExits(hotspots, pt, h =>
+            isHotspotActive(h, has) && !!this.scriptFor(h)?.exitTarget && this.exitDirection(h) !== null);
     }
 
     private get episodeAcceptsInput (): boolean
@@ -1381,7 +1459,7 @@ export class LevelScene extends Scene
             void this.runScript([{ openTalk: 'spitz' }]);
             return;
         }
-        const h = this.hotspotAt(pt);
+        const h = this.hotspotAt(pt, true);
         if (h) {
             if (this.busy) return;   // already acting on a hotspot: ignore repeated clicks
             void this.interact(h, { kind: 'use' });
@@ -1494,6 +1572,10 @@ export class LevelScene extends Scene
     {
         if (!canOpenMap({ mapUnlocked: gameState.hasFlag('SQUARE_REACHED'), ...this.mapStatus })) return;
         if (!districtAccess(gameState)[level].open) return;
+        if (this.script?.levelId === 'FACTORY' && level !== 'FACTORY' && !gameState.hasFlag('FACTORY_DONE')) {
+            void this.runScript([{ say: 'ksyusha', key: 'factory.to_square.blocked' }]);
+            return;
+        }
         void this.runScript([{ goto: { level } }]);
     }
 
@@ -1672,9 +1754,15 @@ export class LevelScene extends Scene
         showVisual(sprite, key);
     }
 
+    private holdsFairProp (def: SpriteDef): boolean
+    {
+        return this.script?.levelId === 'FAIR' && this.screenId === 'entrance' && (def.name === 'nika' || def.name === 'vendor');
+    }
+
     private presentLine (line: GameEvents['dialog:line']): void
     {
         if (!this.ksyusha?.active || this.loading) return;
+        if (line) this.dropAmbientBubble();
         const speakingNames = new Set(line?.speaker
             ? spritesForSpeaker(this.map.sprites, line.speaker, n => this.sprites.get(n)?.visible === true).map(d => d.name)
             : []);
@@ -1684,12 +1772,11 @@ export class LevelScene extends Scene
         if (line) this.nameTag?.setVisible(false);
         const snailCue = this.snailSpeaking && line ? smokeForSnailLine(line.textKey) : undefined;
         if (line?.speaker === 'spitz' && this.spitz?.visible) void this.playSpitzAction(this.spitz, 'bark');
-        const fairEntrance = this.script?.levelId === 'FAIR' && this.screenId === 'entrance';
         for (const def of this.map.sprites) {
             const sprite = this.sprites.get(def.name);
             const idle = npcAnimKey(def, 'idle');
             if (!sprite?.visible || this.frozen.get(def.name) || !this.anims.exists(idle)) continue;
-            if (fairEntrance && (def.name === 'nika' || def.name === 'vendor')) {
+            if (this.holdsFairProp(def)) {
                 // Their talk drawings move the prop and hands. Hold the current pose through the line.
                 if (speakingNames.has(def.name)) sprite.anims.pause();
                 else sprite.anims.resume();
