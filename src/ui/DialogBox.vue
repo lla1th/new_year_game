@@ -184,14 +184,18 @@ defineExpose({ sayLocal, hasChoices });
     border: 0 solid transparent;
     border-image: var(--dialog-art) 265 0 151 fill / 0 / 0 stretch repeat;
 }
-.box:is(.long-line, .with-choices) .portrait { align-self: flex-start; }
-.portrait { width: 164px; height: 164px; flex: none; border: 2px solid #a87a49; border-radius: 12px; overflow: hidden; background: #b3804e26; }
+.portrait { width: 164px; height: 164px; flex: none; align-self: flex-start; border: 2px solid #a87a49; border-radius: 12px; overflow: hidden; background: #b3804e26; }
 /* В кадрах из роликов оставляем в окне портрета лицо и плечи. */
 .portrait :deep(img[src$=".webp"]) { object-fit: cover; object-position: center top; }
-.portrait :deep(img[src$="ksyusha_angry.webp"]) { transform: scale(2.15); transform-origin: 50% 0; }
+.portrait :deep(img[src$="ksyusha_angry.webp"]) { object-position: center 14%; transform: scale(2); transform-origin: 50% 0; }
 .portrait :deep(img[src$="nika_happy.webp"]), .portrait :deep(img[src$="nika_scared.webp"]) { transform: scale(1.48); transform-origin: 50% 0; }
-.portrait :deep(img[src$="spitz_happy.webp"]) { object-position: 76% center; }
-.portrait :deep(img[src$="pryanya_happy.webp"]) { object-position: right top; transform: scale(1.43); transform-origin: 90% 0; }
+.portrait :deep(img[src$="spitz_happy.webp"]) { object-position: 76% center; transform: scale(1.24); transform-origin: 66% 25%; }
+.portrait :deep(img[src*="/pryanya_"]) { object-position: right top; transform: scale(1.32); transform-origin: 90% 0; }
+.portrait :deep(img[src$="pryanya_happy.webp"]), .portrait :deep(img[src$="pryanya_embarrassed.webp"]) { transform-origin: right top; }
+.portrait :deep(img[src$="pryanya_sad.webp"]) { transform-origin: 43% 0; }
+.portrait :deep(img[src$="pryanya_angry.webp"]) { transform-origin: 62% 0; }
+.portrait :deep(img[src*="/konditer_"]) { object-position: right top; transform: scale(1.28); transform-origin: 65% 0; }
+.portrait :deep(img[src$="konditer_happy.webp"]) { transform-origin: 65% 20%; }
 .body { flex: 1; align-self: stretch; display: flex; flex-direction: column; min-width: 0; }
 .name { font-size: 35px; font-weight: bold; color: var(--ui-wine-ink); margin-bottom: var(--ui-space-12); }
 .text { min-height: 0; font: 500 38px/1.23 var(--ui-font); white-space: pre-wrap; overflow-y: auto; scrollbar-color: #b7814c transparent; padding: 0 max(120px, calc(var(--min-touch) + 8px)) 5px 0; }

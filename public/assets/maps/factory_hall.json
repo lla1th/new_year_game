@@ -1310,10 +1310,39 @@
               "type": "string"
             }
           ]
+        },
+        {
+          "id": 31,
+          "name": "storage_door",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 170,
+          "y": 780,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 724,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_factory_storage_door_closed",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "FACTORY_STORAGE_OPEN",
+              "type": "string"
+            }
+          ]
         }
       ]
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 31
+  "nextobjectid": 32
 }

@@ -143,6 +143,9 @@ test.each([
 
 test('акт 3 целиком: Пряня, Кондитер, вентиль, склад, мешки, билет и дорога на вокзал', async () => {
   const h = inHall(); await h.enter();
+  const door = screenMap(FACTORY.screens.hall, readJson)!.sprites.find(s => s.name === 'storage_door')!;
+  const doorIsClosed = () => isSpriteShown(door, flag => h.state.hasFlag(flag));
+  expect(doorIsClosed()).toBe(true);
   await h.click('to_square');
   expect(h.log.at(-1)).toBe('say:ksyusha:factory.to_square.blocked');
   await h.click('to_storage');                                   // склад заперт
@@ -162,9 +165,12 @@ test('акт 3 целиком: Пряня, Кондитер, вентиль, с�
   expect(h.state.hasItem('ITEM_STORAGE_KEY')).toBe(false);
   await h.use('marmeladych', 'ITEM_COCOA');
   expect(h.state.hasItem('ITEM_STORAGE_KEY')).toBe(true);
+  expect(doorIsClosed()).toBe(true);
   expect(h.log).not.toContain('say:marmeladych:factory.marm_cocoa.pryanya');
   await h.click('to_storage');
+  expect(h.log).toContain('sfx:sfx_door_creak');
   expect(h.log).toContain('goto:FACTORY:storage');
+  expect(doorIsClosed()).toBe(false);
   expect(h.state.hasItem('ITEM_STORAGE_KEY')).toBe(false);
   await h.click('paws');
   expect(h.state.hasClue('CLUE_PAWS')).toBe(true);

@@ -32,7 +32,7 @@ import { routeStep } from '../systems/route';
 import { depthScaleAt } from '../systems/depthScale';
 import { foregroundParts, isInFrontOfPoint } from '../systems/foreground';
 import { followScrollX, zoomScrollX } from '../systems/camera';
-import { npcAnimKey, spritesForSpeaker } from '../systems/npcAnim';
+import { hasMatchedNpcLoops, npcAnimKey, npcGestureInProgress, spritesForSpeaker } from '../systems/npcAnim';
 import { backgroundFor, isSpriteShown } from '../systems/spriteRules';
 import { GOALS } from '../levels/goals';
 import { canOpenMap, districtAccess } from '../map/cityAccess';
@@ -305,6 +305,7 @@ export class LevelScene extends Scene
     private movingHotspots = new Map<string, (delta: number) => void>();
     /** Ходячие жители без хотспота (с хотспотом — через animateHotspot). */
     private walkers = new Map<string, (delta: number) => void>();
+    private pendingNpcSpeech = new Map<GameObjects.Sprite, () => void>();
     private screens = new Map<PuzzleId, OverlayScreen>();
     private skipCutscene: (() => void) | null = null;
     /** После смены экрана шторка ещё закрыта: открыть её перед первым видимым шагом (см. `goto`). */
@@ -383,7 +384,7 @@ export class LevelScene extends Scene
         };
         const advance = (delta: number) => {
             if (!spr.active || !spr.visible || this.frozen.get(def.name)) return;
-            if (delta === 0 || this.actionHotspot?.id === def.name || this.ambientBubble?.name === def.name) {
+            if (delta === 0 || uiState.dialogActive || this.actionHotspot?.id === def.name || this.ambientBubble?.name === def.name) {
                 if (spr.anims.currentAnim?.key === walk) play('idle');
                 return;
             }
@@ -533,6 +534,7 @@ export class LevelScene extends Scene
             this.dropAmbientBubble();
             this.tweens.killAll();
             this.children.removeAll(true);
+            this.pendingNpcSpeech.clear();
             this.sprites.clear();
             this.npcShadows.clear();
             this.frozen.clear();
@@ -912,6 +914,7 @@ export class LevelScene extends Scene
             this.transitioning = false;
             this.updateAmbientMotion = undefined;
             this.dropAmbientBubble();
+            this.pendingNpcSpeech.clear();
             this.cancelWalk();
             this.stopBob();
             for (const off of this.offBus) off();
@@ -1337,16 +1340,17 @@ export class LevelScene extends Scene
 
     private animateAmbientLine (def: SpriteDef, spr: GameObjects.Sprite): (() => void) | undefined
     {
-        // Руки Ники и зазывалы привязаны к реквизиту. Сохраняем их рабочую петлю.
-        if (this.holdsFairProp(def) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        // Сонная реплика Совы не должна запускать её пробуждение с раскрытым крылом.
+        if (this.holdsFairProp(def) || def.anim === 'owl_sleep' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const idle = npcAnimKey(def, 'idle');
         const talk = npcAnimKey(def, 'talk');
         const current = spr.anims.currentAnim?.key;
         // Отдельный жест, например выдох Улитки, должен закончиться своим ходом.
-        if (!spr.anims.isPlaying || (current !== idle && current !== npcAnimKey(def, 'walk')) || !this.anims.exists(talk)) return;
-        this.playNpcLoop(spr, talk);
+        if (!spr.anims.isPlaying || (current !== idle && current !== npcAnimKey(def, 'walk')) || !this.anims.exists(talk)
+            || npcGestureInProgress(def, spr.anims.currentFrame?.textureFrame)) return;
+        this.playNpcLoop(spr, talk, def);
         return () => {
-            if (spr.active && !this.frozen.get(def.name) && spr.anims.currentAnim?.key === talk) this.playNpcLoop(spr, idle);
+            if (spr.active && !this.frozen.get(def.name) && spr.anims.currentAnim?.key === talk) this.playNpcLoop(spr, idle, def);
         };
     }
 
@@ -1793,11 +1797,11 @@ export class LevelScene extends Scene
         return this.talk(null, onDone => bus.emit('say', { speaker, textKey: key, mood, onDone }));
     }
 
-    private playNpcLoop (sprite: GameObjects.Sprite, key: string): void
+    private playNpcLoop (sprite: GameObjects.Sprite, key: string, def?: SpriteDef): void
     {
-        if (this.script?.levelId === 'FAIR' && this.screenId === 'entrance'
-            && sprite.anims.isPlaying && sprite.anims.currentAnim?.key !== key) {
-            // Both Blesk poses pair idle and talk by atlas frame number.
+        const current = sprite.anims.currentAnim?.key;
+        if (def && hasMatchedNpcLoops(def) && sprite.anims.isPlaying && current !== key
+            && (current === npcAnimKey(def, 'idle') || current === npcAnimKey(def, 'talk'))) {
             const frame = sprite.anims.currentFrame?.textureFrame;
             const startFrame = this.anims.get(key)?.frames.findIndex(f => f.textureFrame === frame) ?? -1;
             if (startFrame >= 0) {
@@ -1816,6 +1820,8 @@ export class LevelScene extends Scene
     private presentLine (line: GameEvents['dialog:line']): void
     {
         if (!this.ksyusha?.active || this.loading) return;
+        for (const [sprite, startSpeech] of this.pendingNpcSpeech) sprite.off('animationupdate', startSpeech);
+        this.pendingNpcSpeech.clear();
         if (line) this.dropAmbientBubble();
         const speakingNames = new Set(line?.speaker
             ? spritesForSpeaker(this.map.sprites, line.speaker, n => this.sprites.get(n)?.visible === true).map(d => d.name)
@@ -1829,7 +1835,7 @@ export class LevelScene extends Scene
         for (const def of this.map.sprites) {
             const sprite = this.sprites.get(def.name);
             const idle = npcAnimKey(def, 'idle');
-            if (!sprite?.visible || this.frozen.get(def.name) || !this.anims.exists(idle)) continue;
+            if (!sprite?.active || this.frozen.get(def.name) || !this.anims.exists(idle)) continue;
             if (this.holdsFairProp(def)) {
                 // Their talk drawings move the prop and hands. Hold the current pose through the line.
                 if (speakingNames.has(def.name)) sprite.anims.pause();
@@ -1849,8 +1855,22 @@ export class LevelScene extends Scene
                 if (puffing) continue;
             }
             const talk = npcAnimKey(def, 'talk');
-            if (speakingNames.has(def.name) && this.anims.exists(talk)) this.playNpcLoop(sprite, talk);
-            else if (sprite.anims.currentAnim?.key === talk) this.playNpcLoop(sprite, idle);
+            if (speakingNames.has(def.name) && this.anims.exists(talk)) {
+                if (sprite.anims.isPlaying && sprite.anims.currentAnim?.key === idle
+                    && npcGestureInProgress(def, sprite.anims.currentFrame?.textureFrame)) {
+                    // Finish the gesture before switching to the speaking pose, where the prop is at rest.
+                    const startSpeech = () => {
+                        if (npcGestureInProgress(def, sprite.anims.currentFrame?.textureFrame)) return;
+                        sprite.off('animationupdate', startSpeech);
+                        this.pendingNpcSpeech.delete(sprite);
+                        if (sprite.visible && !this.frozen.get(def.name) && sprite.anims.currentAnim?.key === idle) {
+                            this.playNpcLoop(sprite, talk, def);
+                        }
+                    };
+                    this.pendingNpcSpeech.set(sprite, startSpeech);
+                    sprite.on('animationupdate', startSpeech);
+                } else this.playNpcLoop(sprite, talk, def);
+            } else if (sprite.anims.currentAnim?.key === talk) this.playNpcLoop(sprite, idle, def);
         }
         for (const def of this.map.sprites) {
             const sprite = this.sprites.get(def.name);

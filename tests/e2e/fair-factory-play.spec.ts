@@ -304,6 +304,11 @@ async function completeFactory(game: Game) {
         if (!control) throw new Error(`Missing factory control ${name}`);
         await game.click(control.x, control.y);
     };
+    const status = async () => (await overlayControl(page, 'sacks-status'))?.text;
+    await press('sacks-scoop-salt');                                                                          // неоднозначная проба
+    await expect.poll(status).toContain('Проба в ложке');
+    await press('sacks-heat');
+    await expect.poll(status).toContain('могла быть из смеси');
     await press('sacks-scoop-mix');
     await expect.poll(async () => (await overlayControl(page, 'sacks-status'))?.text).toContain('Проба в ложке');
     await press('sacks-heat');
