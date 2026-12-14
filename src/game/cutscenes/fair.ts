@@ -75,4 +75,4 @@ registerAnim('fair_dig_shed', async scene => {
  */
 registerCutscene('fair_lights', async (_scene, skipped) => {
     await playVideo('fair_lights', skipped);
-});
+}, { video: true });

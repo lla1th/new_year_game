@@ -130,6 +130,70 @@
    ]
   },
   {
+   "key": "sfx_conductor_whistle",
+   "path": "audio/sfx/sfx_conductor_whistle",
+   "kind": "audio",
+   "levels": [
+    "HOME"
+   ]
+  },
+  {
+   "key": "sfx_train_door",
+   "path": "audio/sfx/sfx_train_door",
+   "kind": "audio",
+   "levels": [
+    "HOME"
+   ]
+  },
+  {
+   "key": "sfx_train_horn",
+   "path": "audio/sfx/sfx_train_horn",
+   "kind": "audio",
+   "levels": [
+    "HOME"
+   ]
+  },
+  {
+   "key": "sfx_steam_hiss",
+   "path": "audio/sfx/sfx_steam_hiss",
+   "kind": "audio",
+   "levels": [
+    "HOME"
+   ]
+  },
+  {
+   "key": "sfx_couplings",
+   "path": "audio/sfx/sfx_couplings",
+   "kind": "audio",
+   "levels": [
+    "HOME"
+   ]
+  },
+  {
+   "key": "sfx_chuff_accel",
+   "path": "audio/sfx/sfx_chuff_accel",
+   "kind": "audio",
+   "levels": [
+    "HOME"
+   ]
+  },
+  {
+   "key": "sfx_rails_clack",
+   "path": "audio/sfx/sfx_rails_clack",
+   "kind": "audio",
+   "levels": [
+    "HOME"
+   ]
+  },
+  {
+   "key": "sfx_wind_platform",
+   "path": "audio/sfx/sfx_wind_platform",
+   "kind": "audio",
+   "levels": [
+    "HOME"
+   ]
+  },
+  {
    "key": "sfx_gallery_miss",
    "path": "audio/sfx/sfx_gallery_miss",
    "kind": "audio",
