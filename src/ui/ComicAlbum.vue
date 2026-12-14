@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onUnmounted, ref } from 'vue';
 import { getGameData } from '../game/data/gameData';
 import { ACHIEVEMENTS, comicImage, type Achievement } from '../game/achievements/achievements';
-import { album, markSeen } from '../game/achievements/album';
+import { album, comicsOpen, markAllSeen, markSeen } from '../game/achievements/album';
 import { useMissingComics } from '../game/achievements/useMissingComics';
 import ComicViewer from './ComicViewer.vue';
 
@@ -12,9 +12,12 @@ const open = ref<Achievement | null>(null);
 const missing = useMissingComics();
 const unlockedCount = computed(() => album.unlocked.length);
 const isOpen = (a: Achievement) => album.unlocked.includes(a.id);
+const comics = computed(comicsOpen);
+// Пока комиксы закрыты, точка «новое» значит лишь новую ачивку: увидел страницу — отметка снята.
+onUnmounted(() => { if (!comics.value) markAllSeen(); });
 
 function show (a: Achievement) {
-    if (!isOpen(a)) return;
+    if (!comics.value || !isOpen(a)) return;
     open.value = a;
     markSeen(a.id);
 }
@@ -23,17 +26,19 @@ function show (a: Achievement) {
 <template>
     <div class="album" data-test="album">
         <template v-if="!open">
-            <p class="counter" data-test="album-count">{{ t('album.counter') }} {{ unlockedCount }} / {{ ACHIEVEMENTS.length }}</p>
+            <p class="counter" data-test="album-count">{{ t(comics ? 'album.counter' : 'ach.page.counter') }} {{ unlockedCount }} / {{ ACHIEVEMENTS.length }}</p>
+            <p v-if="!comics" class="spoiler" data-test="album-spoiler">{{ t('album.afterGame') }}</p>
             <div class="grid">
                 <button v-for="a in ACHIEVEMENTS" :key="a.id" class="card" :class="{ locked: !isOpen(a), fresh: album.fresh.includes(a.id) }"
-                    :disabled="!isOpen(a)" :data-test="`album-${a.id}`" @click="show(a)">
+                    :disabled="!comics || !isOpen(a)" :data-test="`album-${a.id}`" @click="show(a)">
                     <span class="thumb">
                         <span v-if="!isOpen(a)" class="lock" aria-hidden="true">?</span>
+                        <span v-else-if="!comics" class="lock" aria-hidden="true">★</span>
                         <span v-else-if="missing.has(a.id)" class="sketch" aria-hidden="true">✎</span>
                         <img v-else :src="comicImage(a.id)" alt="" decoding="async" draggable="false" />
                     </span>
                     <b>{{ isOpen(a) || !a.secret ? t(`ach.${a.id}.title`) : t('album.secret') }}</b>
-                    <small>{{ isOpen(a) ? t(`comic.${a.id}.title`) : a.secret ? t('album.secretHow') : t(`ach.${a.id}.how`) }}</small>
+                    <small>{{ isOpen(a) ? (comics ? t(`comic.${a.id}.title`) : t(`ach.${a.id}.how`)) : a.secret ? t('album.secretHow') : t(`ach.${a.id}.how`) }}</small>
                 </button>
             </div>
         </template>
@@ -43,6 +48,7 @@ function show (a: Achievement) {
 
 <style scoped>
 .album { height: 100%; display: flex; flex-direction: column; }
+.spoiler { margin: calc(-1 * var(--ui-space-12)) 0 var(--ui-space-20); font-size: 26px; color: #855548; }
 .counter { margin: 0 0 var(--ui-space-20); font-size: 32px; color: var(--ui-wine-ink); }
 .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--ui-space-20); }
 .card { position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 280px; padding: 10px 10px 14px; text-align: left; color: var(--ui-ink); background: #fff8e6; border: 3px solid #c79973; border-radius: 10px; box-shadow: 0 3px 10px #70432633; }
