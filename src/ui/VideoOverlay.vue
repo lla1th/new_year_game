@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { videoSrc } from '../game/assets/preload';
 import { nextTick, onUnmounted, ref, watch } from 'vue';
 import { bus } from '../events';
 import { getGameData } from '../game/data/gameData';
@@ -10,7 +11,6 @@ import { uiState } from './uiState';
  * Ошибка загрузки не держит игру: ролик сразу считается досмотренным.
  */
 const t = (k: string) => getGameData()?.texts.t(k) ?? 'Пропустить';
-const base = import.meta.env.BASE_URL;
 const videoId = ref<string | null>(null);
 const video = ref<HTMLVideoElement | null>(null);
 const needsTap = ref(false);
@@ -74,7 +74,7 @@ onUnmounted(() => {
 <template>
     <div v-if="videoId" class="video-layer full-bleed" data-test="video">
         <video
-            ref="video" class="film" :src="`${base}assets/video/${videoId}.mp4`" playsinline preload="auto"
+            ref="video" class="film" :src="videoSrc(videoId)" playsinline preload="auto"
             @ended="finish" @error="fail(video?.error)"
         />
         <button v-if="needsTap" class="tap" data-test="video-play" :aria-label="'▶'" @click="start">▶</button>
