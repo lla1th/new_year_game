@@ -42,6 +42,7 @@ import { UI_FONT } from './ui/canvasTheme';
 import preloadList from 'virtual:preload-files';
 import { audioFormat, preloadFiles, selectFiles } from './game/assets/preload';
 import { mobileAssets } from './game/assets/mobile';
+import { preferMediaPlayback, unmuteWithSilentLoop } from './ui/audioSession';
 import { enterMobileFullscreen, isFullscreen } from './ui/fullscreen';
 import { useStageRect } from './ui/stage';
 import { closeGameOverlays, uiState } from './ui/uiState';
@@ -182,6 +183,7 @@ function pause (on: boolean) {
 
 // --- audio: unlock on the first interaction, settings, menu music, UI sounds ---------------------------
 function unlockAudio () {
+    unmuteWithSilentLoop();   // iPhone в беззвучном режиме: иначе звук только в наушниках (ui/audioSession.ts)
     getAudio()?.unlock();
 }
 watch(() => ({ ...uiState.settings }), s => getAudio()?.applySettings(s), { deep: true });
@@ -286,6 +288,7 @@ onMounted(async () => {
         }),
     );
     window.addEventListener('keydown', onKey);
+    preferMediaPlayback();   // до первого звука: звук игры — «воспроизведение», а не фон (ui/audioSession.ts)
     window.addEventListener('pointerdown', unlockAudio, { capture: true });
     window.addEventListener('keydown', unlockAudio, { capture: true });
     document.addEventListener('fullscreenchange', onFsChange);
