@@ -7,7 +7,11 @@ export default defineScreen({
   backgroundIf: { flag: 'FAIR_LIT', key: 'bg_fair_entrance_lit' },
   depthScale: { stops: [[700,0.7],[930,0.96],[1060,1.03]] },
   walkable: [[[100, 790], [2780, 790], [2780, 1060], [100, 1060]], [[2600, 690], [2780, 690], [2780, 805], [2600, 805]]],
-  blockers: [[[1455, 862], [1665, 862], [1665, 912], [1455, 912]], [[1880, 778], [2355, 778], [2355, 810], [1880, 810]], [[1354, 790], [1384, 790], [1384, 806], [1354, 806]], [[1706, 790], [1736, 790], [1736, 806], [1706, 806]]],
+  blockers: [
+    [[1355, 770], [1815, 770], [1815, 868], [1355, 868]], // проход под павильоном за Блеском
+    [[1455, 862], [1665, 862], [1665, 912], [1455, 912]], // площадка прямо перед подвесом
+    [[1880, 778], [2355, 778], [2355, 810], [1880, 810]],
+  ],
   points: { spawn: [380, 930], spitz_spawn: [290, 970] },
   arrivals: {
     square: { ksyusha: [220, 875], spitz: [280, 910] },
@@ -15,8 +19,6 @@ export default defineScreen({
     backyard: { ksyusha: [2698, 778], spitz: [2635, 830] },
   },
   objects: {
-    fair_string_lights: sceneObject({ at: [1545, 795], depthY: 790, scale: 0.72, sprite: { texture: 'prop_fair_string_lights' }, states: [{ when: 'FAIR_LIT', visible: false }] }),
-    fair_string_lights_lit: sceneObject({ at: [1545, 795], depthY: 790, scale: 0.72, sprite: { texture: 'prop_fair_string_lights_lit' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }] }),
     guest1: sceneObject({ at: [1922, 851], scale: 0.91, sprite: { texture: 'fair_guest_1_body', anim: 'fair_guest_1_cocoa' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }] }),
     guest2: sceneObject({ at: [2202, 932], scale: 0.96, flip: true, sprite: { texture: 'fair_guest_2_body', anim: 'fair_guest_2_dance' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }] }),
     orange_seller: sceneObject({
@@ -37,12 +39,12 @@ export default defineScreen({
       highlight: { mode: { contour: [[210,740],[210,664],[348,644],[372,504],[432,456],[516,436],[534,336],[600,296],[654,308],[714,380],[714,432],[786,468],[846,520],[822,564],[828,740],[756,768],[258,768]] } },
     }),
     nika: sceneObject({
-      // Ника стоит за прилавком, столешница перекрывает её ноги.
-      at: [466, 774],
+      // Ника стоит в проёме киоска, кружка из анимации стоит на столешнице.
+      at: [560, 748], depthY: 774,
       sprite: { texture: 'nika_body', anim: 'nika_pour', ambient: 'ambient.nika_pour' },
       frozen: { until: 'FAIR_LIT' },
-      click: { shape: [[-60, -120], [-60, -189], [-38, -223], [-38, -274], [15, -287], [47, -251], [44, -202], [112, -160], [122, -120]] },
-      approach: { at: [129, 42], face: 'ul' },
+      click: { shape: [[-48, -94], [-48, -123], [-31, -158], [-32, -220], [-17, -236], [12, -230], [34, -204], [31, -154], [63, -128], [88, -94]] },
+      approach: { at: [35, 68], face: 'ul' },
       cursor: 'talk',
       async onUse(g) { if (g.has('FAIR_LIT')) await g.openTalk('nika'); else await g.say('ksyusha', 'fair.nika.frozen'); },
       onInspect: g => g.say('ksyusha', g.has('FAIR_LIT') ? 'fair.nika.inspect' : 'fair.nika.frozen'),
@@ -54,7 +56,7 @@ export default defineScreen({
         ITEM_SLEIGH_KEY: g => g.has('FAIR_LIT')
           ? g.say('nika', 'fair.nika.keep_sleigh_key') : g.say('ksyusha', 'fair.nika.frozen'),
       },
-      scale: 0.8,
+      scale: 0.66,
     }),
     cocoa_counter: sceneObject({
       at: [485, 774], depthY: 779, sprite: { texture: 'prop_fair_cocoa_counter' },

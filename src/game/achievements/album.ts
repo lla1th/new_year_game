@@ -39,6 +39,26 @@ export function lockAll(storage?: Storage): void {
     saveAchievements([], storage);
 }
 
+/**
+ * Комиксы — спойлеры сюжета: смотреть их можно только после прохождения игры (ачивка `newyear`,
+ * флаг `GAME_COMPLETED`). Открытые ачивки помнятся между прохождениями, поэтому в новой игре комиксы
+ * остаются открытыми. До этого ачивки выдаются как обычно, но без картинок и названий комиксов.
+ */
+export const COMICS_KEY = 'newyear';
+export const comicsOpen = (): boolean => album.unlocked.includes(COMICS_KEY);
+
+/**
+ * Скрыта ли секретная ачивка: пока она не получена и игра не пройдена. После прохождения Альбом
+ * подсказывает, как получить оставшиеся секретные ачивки (их можно добрать в новой игре).
+ */
+export const secretHidden = (a: { id: string; secret: boolean }): boolean =>
+    a.secret && !album.unlocked.includes(a.id) && !comicsOpen();
+
+/** Снять отметки «новое» (страница ачивок просмотрена, а комиксы ещё закрыты). */
+export function markAllSeen(): void {
+    album.fresh = [];
+}
+
 export function markSeen(id: string): void {
     album.fresh = album.fresh.filter(x => x !== id);
 }

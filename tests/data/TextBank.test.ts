@@ -27,6 +27,14 @@ describe('TextBank', () => {
     b.setName('spitz', 'Бублик');
     expect(b.t('a')).toBe('Бублик и Бублик');
   });
+  test('name() — подпись говорящего, у шпица выбранное имя', () => {
+    const b = new TextBank({}, { spitz: 'Шпиц', owl: 'Сова' });
+    expect(b.name('spitz')).toBe('Шпиц');
+    b.setName('spitz', 'Пряник');
+    expect(b.name('spitz')).toBe('Пряник');
+    expect(b.name('owl')).toBe('Сова');
+    expect(b.name('nobody')).toBe('nobody');
+  });
   test('randomVariant', () => {
     expect(tb.randomVariant('w', () => 0).key).toBe('w.1');
     expect(tb.randomVariant('w', () => 0, 'w.1').key).toBe('w.2');

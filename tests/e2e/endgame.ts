@@ -95,10 +95,10 @@ export async function playEndgame(game: Game) {
     await expect(p.locator('[data-test=post-credits]')).toHaveCount(0);
     await credits.locator('button').click();
     const ticket = p.locator('[data-test=return-ticket]');
-    await expect(ticket).toBeVisible({ timeout: 10_000 });
+    await expect(ticket).toBeVisible({ timeout: 25_000 });   // ролик отправления 12 с
     await expect(ticket).toContainText('Ксюша');
     await expect(ticket).toContainText('Обратный');
-    await expect(p.locator('[data-test=menu-start]')).toBeVisible({ timeout: 15_000 });
+    await expect(p.locator('[data-test=menu-start]')).toBeVisible({ timeout: 20_000 });
     expectNoErrors(game.errors);
 }
 

@@ -24,8 +24,19 @@ export function createSacks(reverse = false): SacksState {
     };
 }
 
+/** Only a grain from the sack labelled "mix" is conclusive: that label lies, so the sack holds a pure ingredient. */
+export function isConclusive(state: SacksState): boolean {
+    return state.sample?.sack === 'mix' && Boolean(state.sample.observation);
+}
+
+/** A new grain can be taken when the spoon is empty or holds a heated grain that proves nothing. */
+export function canScoop(state: SacksState): boolean {
+    const { sample } = state;
+    return !state.solved && (!sample || (Boolean(sample.observation) && sample.sack !== 'mix'));
+}
+
 export function scoop(state: SacksState, sack: SackLabel): SacksState {
-    if (state.solved || state.sample) return state;
+    if (!canScoop(state)) return state;
     return { ...state, sample: { sack, observation: null }, error: null };
 }
 

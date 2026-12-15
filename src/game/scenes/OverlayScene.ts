@@ -6,6 +6,7 @@ import { closeResult } from './overlayClose';
 import { isPlaceholder } from '../assets/placeholder';
 import type { GameStateModel } from '../../state/GameStateModel';
 import { canvasButton } from '../../ui/canvasTheme';
+import { getGameData } from '../data/gameData';
 
 export const PANEL_W = 1200;
 export const PANEL_H = 800;
@@ -83,6 +84,8 @@ export interface OverlaySceneData {
     onFinish: (solved: boolean) => void;
     /** Close-up background picture (manifest key); drawn only if the file was loaded. */
     bgKey?: string;
+    /** Manifest keys to load first if they are not in memory (mini-games from the main menu: no district is loaded). */
+    assets?: readonly string[];
 }
 
 /** Runs on top of LevelScene: dimmed background, panel, close button, and the screen itself. */
@@ -101,6 +104,10 @@ export class OverlayScene extends Scene {
     }
 
     preload() {
+        const wanted = new Set([...(this.data_.assets ?? []), ...(this.data_.bgKey ? [this.data_.bgKey] : [])]);
+        for (const { key, path } of getGameData()?.manifest.entries ?? []) {
+            if (wanted.has(key) && !this.textures.exists(key)) this.load.image(key, `${import.meta.env.BASE_URL}assets/${path}`);
+        }
         this.data_.screen.preload?.(this);
     }
 

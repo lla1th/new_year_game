@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { canSubmit, createSacks, heatSample, LABELS, moveLabel, scoop, submit, type SackLabel, type SacksState } from '../../src/puzzles/logic/sacks';
+import { canScoop, canSubmit, createSacks, heatSample, isConclusive, LABELS, moveLabel, scoop, submit, type SackLabel, type SacksState } from '../../src/puzzles/logic/sacks';
 
 const NORMAL = { sugar: 'salt', salt: 'mix', mix: 'sugar' } as const;
 const REVERSED = { sugar: 'mix', salt: 'sugar', mix: 'salt' } as const;
@@ -86,4 +86,17 @@ test('даже угаданные ярлыки требуют однозначн
   expect(guessed.error).toBe('ambiguous');
   expect(guessed.solved).toBe(false);
   expect(submit(heatSample(scoop(guessed, 'mix'))).solved).toBe(true);
+});
+
+test('неоднозначную пробу видно до сверки, и её можно сразу заменить новой', () => {
+  const salt = heatSample(scoop(createSacks(), 'salt'));
+  expect(isConclusive(salt)).toBe(false);
+  expect(canScoop(salt)).toBe(true);
+  const unheated = scoop(salt, 'mix');
+  expect(unheated.sample).toEqual({ sack: 'mix', observation: null });
+  expect(canScoop(unheated)).toBe(false);
+  const mix = heatSample(unheated);
+  expect(isConclusive(mix)).toBe(true);
+  expect(canScoop(mix)).toBe(false);
+  expect(submit(placeAll(mix, NORMAL)).mistakes).toBe(0);
 });

@@ -105,7 +105,7 @@ test('пещера: Василиса оттаивает перед разгов�
   expect(h.log).toContain('say:ksyusha:cave.sack.empty');
 });
 
-test('финал в башне: детали в механизм, полночь, затем праздник на площади один раз', async () => {
+test('финал в башне: детали в механизм, полночь, затем встреча под ёлкой один раз', async () => {
   const t = harness(CHAPEL);
   t.state.setFlag('CAVE_DONE');
   t.state.addPart('PART_SPRING'); t.state.addPart('PART_GEAR'); t.state.addPart('PART_HANDS');
@@ -116,9 +116,9 @@ test('финал в башне: детали в механизм, полночь
   expect(t.state.parts).toHaveLength(0);
   expect(t.state.hasFlag('MIDNIGHT')).toBe(true);
   expect(t.log).toContain('cutscene:midnight');
-  expect(t.log.indexOf('cutscene:midnight')).toBeLessThan(t.log.indexOf('goto:SQUARE:'));
-  expect(t.log).toContain('goto:SQUARE:');
-  expect(t.log).not.toContain('note:NOTE_M5');          // праздник — уже на площади
+  expect(t.log.indexOf('cutscene:midnight')).toBeLessThan(t.log.indexOf('goto:SQUARE:tree'));
+  expect(t.log).toContain('goto:SQUARE:tree');
+  expect(t.log).not.toContain('note:NOTE_M5');
   await t.enter('tower');                                 // повторный вход в башню сцену не повторяет
   t.state.setFlag('TOWER_LOUPE_GOT');
   await t.inspect('mechanism');
@@ -126,14 +126,15 @@ test('финал в башне: детали в механизм, полночь
   expect(t.log.filter(l => l === 'dialog:finale_clock')).toHaveLength(1);
 
   const h = harness(SQUARE);
-  const arrival = { ...t.state.toSaveData(), levelId: 'SQUARE', screenId: 'square' };
+  const arrival = { ...t.state.toSaveData(), levelId: 'SQUARE', screenId: 'tree' };
   h.state.loadFrom(loadGame({ getItem: () => JSON.stringify(arrival) } as unknown as Storage)!);
   h.state.setFlag('SQUARE_REACHED');
-  await h.enter();
+  await h.enter('tree');
   expect(h.state.hasFlag('MIDNIGHT_SQUARE')).toBe(true);
-  expect(h.log).toContain('note:NOTE_M5');
-  expect(h.log).toContain('say:ksyusha:finale.home');
-  expect(h.log).toContain('goto:HOME:party');
+  expect(h.log).toEqual([
+    'anim:finale_tree_gathering', 'dialog:finale_midnight', 'checkpoint',
+    'note:NOTE_M5', 'checkpoint', 'say:ksyusha:finale.home', 'checkpoint', 'goto:HOME:party',
+  ]);
   await h.enter();
   expect(h.log.filter(l => l === 'dialog:finale_midnight')).toHaveLength(1);
 });
@@ -146,9 +147,11 @@ test('загрузка после М5 продолжает с приглашен
   };
   h.state.loadFrom(loadGame({ getItem: () => JSON.stringify(saved) } as unknown as Storage)!);
   await h.enter();
+  expect(h.log).toEqual(['goto:SQUARE:tree']);
+  await h.enter();
   expect(h.log).not.toContain('dialog:finale_midnight');
   expect(h.log).not.toContain('note:NOTE_M5');
-  expect(h.log).toEqual(['say:ksyusha:finale.home', 'checkpoint', 'goto:HOME:party']);
+  expect(h.log).toEqual(['goto:SQUARE:tree', 'anim:finale_tree_gathering', 'say:ksyusha:finale.home', 'checkpoint', 'goto:HOME:party']);
 });
 
 test('сохранение со старым финалом на площади продолжает сразу дома', async () => {
@@ -159,7 +162,8 @@ test('сохранение со старым финалом на площади 
   };
   h.state.loadFrom(loadGame({ getItem: () => JSON.stringify(saved) } as unknown as Storage)!);
   await h.enter();
-  expect(h.log).toEqual(['goto:HOME:party']);
+  await h.enter();
+  expect(h.log).toEqual(['goto:SQUARE:tree', 'goto:HOME:party']);
 });
 
 test('пещера пройдена, а в башню не зашли: площадь праздник не начинает', async () => {
@@ -226,9 +230,11 @@ test.each([['midnight', 'до конца'], ['midnight', 'пропуск'], ['ho
 
 test.each(['до конца', 'пропуск'])('слёзы Ксюши — ролик vasilisa_thaw: %s', async mode => {
   const map = screenMap(CAVE.screens.cave, readJson);
+  const start = map.sprites.find(sprite => sprite.name === 'vasilisa')!.pos;
+  const hotspot = map.hotspots.find(hotspot => hotspot.id === 'vasilisa')!;
   const ksyusha = { x: 0, y: 0, active: true, visible: false, setVisible(v: boolean) { this.visible = v; return this; } };
   const cat = {
-    x: 0, y: 0, depth: 0, flipX: false, active: true, visible: false,
+    ...start, depth: 0, flipX: false, active: true, visible: false,
     setPosition(x: number, y: number) { this.x = x; this.y = y; return this; },
     setDepth(d: number) { this.depth = d; return this; },
     setFlipX(f: boolean) { this.flipX = f; return this; },
@@ -262,4 +268,6 @@ test.each(['до конца', 'пропуск'])('слёзы Ксюши — ро
   expect(ksyusha).toMatchObject({ ...map.points.hug_floor, visible: true });
   expect(facing).toEqual(['dr', 'r']);
   expect(cat).toMatchObject({ ...map.points.vasilisa_after_hug, visible: true, flipX: true });
+  expect(hotspot.shape[0].y).toBeLessThan(cat.y - 150);
+  expect(hotspot.shape.some(point => point.y > cat.y && point.x > cat.x)).toBe(true);
 });

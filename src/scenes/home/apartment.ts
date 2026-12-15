@@ -79,6 +79,11 @@ export default defineScreen({
           if (g.spitzName() === 1) await g.say('spitz', 'home.name.opt1.reaction');
           if (g.spitzName() === 2) await g.say('spitz', 'home.name.opt2.reaction');
           await g.dialog('home_intro_b');
+          // Мандарин так и не пригодился — Ксюша съедает его сама.
+          if (g.hasItem('ITEM_TANGERINE') && !g.has('HOME_TANGERINE_EATEN')) {
+            g.take('ITEM_TANGERINE'); g.set('HOME_TANGERINE_EATEN');
+            await g.say('ksyusha', 'home.sofa.tangerine.leftover');
+          }
           g.checkpoint();
         },
       },

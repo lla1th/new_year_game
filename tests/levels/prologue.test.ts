@@ -124,3 +124,15 @@ test('лупа нужна в башне, но не на улице у дома �
   await chapel.inspect('gap');
   expect(chapel.log.at(-1)).toBe('say:ksyusha:common.needLoupe');
 });
+
+test('неиспользованный мандарин Ксюша съедает сама, когда шпиц выманен', async () => {
+  const h = harness(HOME);
+  await h.enter();
+  await h.click('table_tangerine');
+  await h.click('fridge');
+  await h.use('sofa', 'ITEM_SAUSAGE');
+  expect(h.count('ITEM_TANGERINE')).toBe(0);
+  expect(h.state.hasFlag('HOME_TANGERINE_EATEN')).toBe(true);
+  expect(h.log).toContain('say:ksyusha:home.sofa.tangerine.leftover');
+  expect(ru['home.sofa.tangerine.leftover']).toBeTruthy();
+});

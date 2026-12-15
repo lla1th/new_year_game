@@ -11,6 +11,7 @@ function squareExitTarget(g: ScreenGame): ExitTarget {
 
 async function unlockStorage(g: ScreenGame): Promise<void> {
   g.take('ITEM_STORAGE_KEY'); g.set('FACTORY_STORAGE_OPEN');
+  g.sfx('sfx_door_creak');
   await g.say('ksyusha', 'factory.storage.unlock');
   await g.goto('FACTORY', 'storage');
 }
@@ -87,10 +88,10 @@ export default defineScreen({
           g.checkpoint();
         },
       },
-      flip: true,
+      flip: false,
     }),
     marmeladych_chew: sceneObject({
-      at: [1137, 738],
+      at: [1153, 727],
       depthY: 747,
       sprite: { texture: 'marmeladych_body', anim: 'marmeladych_chew', speaker: 'marmeladych', canTurn: true, ambient: 'ambient.marmeladych_chew' },
       states: [{ when: { not: 'FACTORY_MARM_COCOA' }, visible: false }],
@@ -107,6 +108,7 @@ export default defineScreen({
         }
         await g.say('marmeladych', g.has('FACTORY_PRYANYA_FOUND') ? 'factory.marmeladych_chew.after' : 'factory.marmeladych_chew.pryanya');
       },
+      flip: true,
     }),
     konditer: sceneObject({
       at: [742, 870],
@@ -161,7 +163,7 @@ export default defineScreen({
       states: [{ when: 'FACTORY_INTRO', visible: false }],
     }),
     // Пряники на ленте: среди них прячется Пряня (P-HIDE). Левее бака, чтобы не закрыть гнездо вентиля.
-    cookie_rows: sceneObject({ at: [1500, 604], depthY: 700, scale: 0.5, sprite: { texture: 'prop_factory_cookie_rows' } }),
+    cookie_rows: sceneObject({ at: [1532, 595], depthY: 700, scale: 0.5, sprite: { texture: 'prop_factory_cookie_rows' } }),
     // Вентиль в гнезде бака и струя глазури на ленту — видно, что бак ожил.
     glaze_flow: sceneObject({
       at: [1807, 604], depthY: 701, scale: 0.35, sprite: { texture: 'prop_factory_glaze_flow' },
@@ -278,6 +280,11 @@ export default defineScreen({
         await g.say('ksyusha', 'factory.conveyor.inspect');
       },
       highlight: { mode: { contour: [[1266,600],[2070,592],[2118,624],[2118,672],[2082,688],[2082,724],[2034,724],[2022,696],[1356,700],[1350,728],[1302,720],[1296,692],[1260,676],[1242,636]] } },
+    }),
+    storage_door: sceneObject({
+      at: [170, 780], depthY: 724,
+      sprite: { texture: 'prop_factory_storage_door_closed' },
+      states: [{ when: 'FACTORY_STORAGE_OPEN', visible: false }],
     }),
     to_storage: sceneObject({
       at: [170, 800],

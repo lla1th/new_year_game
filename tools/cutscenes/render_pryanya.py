@@ -25,7 +25,7 @@ from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render_intro as R                                    # noqa: E402
@@ -53,8 +53,10 @@ def shot(start: float, dur: float):
 # ------------------------------------------------------------------ разметка картинок (пиксели исходников)
 POCKET = (1265, 668)                    # r01: низ саней в кармане у стенки справа
 ARCH = (1030, 455)                      # r01: арка фабрики в глубине — оттуда выходят Кондитер и Пряня
-BELL = (728, 572, 842, 730)             # r04: бубенчик ключа (вырезаем и качаем)
-BELL_PIVOT = (775, 578)                 # r04: колечко, на котором он висит
+BELL_SEED = (800, 650)                  # r04: точка внутри бубенчика (маска — связная область от неё)
+BELL_CUT_Y = 561                        # r04: ниже — два звена цепочки и бубенчик; выше — кольцо ключа
+BELL_TOP = (802, 536, 832, 561)         # r04: верх звена, продетого в кольцо ключа (качается вместе с бубенчиком)
+BELL_PIVOT = (817, 546)                 # r04: где звено продето в кольцо ключа — ось качания
 KEY_SHINE = (520, 560)                  # r04: ключ в ладони
 HEART_AT = (330, 300)                   # r04: пустое место над ладонью — пузырь с сердечком
 KEY_LOCK = (472, 760)                   # r06: ключ в замке
@@ -65,7 +67,7 @@ LAMPS = ((124, 549), (637, 1144))       # r10: фонарь целый / пог�
 FLY = (34, 120, 680, 790)               # r11: Пряня в полёте
 DRIFT = (782, 100, 1476, 850)           # r11: сугроб с ножками
 LEGS_HIP = (1090, 600)                  # r11: где ножки уходят в снег
-FLY_FACE = (110, 60, 560, 430)          # r11: испуганное лицо для вставки «!»
+FLY_FACE = (85, 140, 565, 475)          # r11: испуганное лицо для вставки «!»
 PRYANYA_R12 = (930, 830)                # r12: Пряня сидит в снегу
 
 
@@ -83,17 +85,43 @@ def _cols(name, cols, key):
 def _prep():
     _cols('r08_fair_guests', GUESTS, '__guest')
     _cols('r10_lamp', LAMPS, '__lamp')
-    # бубенчик отдельно, на ключе на его месте пусто
+    # бубенчик с колечком отдельно — по маске связной области (не прямоугольником: тот резал кольцо ключа и пальцы)
     a = np.array(R.src('r04_key_hands'))
-    x0, y0, x1, y1 = BELL
-    R._IMGS['__bell'] = Image.fromarray(a[y0:y1, x0:x1].copy())
-    a[y0:y1, x0:x1, 3] = 0
+    m = Image.fromarray(((a[..., 3] > 24) * 255).astype(np.uint8))
+    m.paste(0, (0, 0, m.width, BELL_CUT_Y))
+    ImageDraw.floodfill(m, BELL_SEED, 128)
+    below = np.array(m) == 128
+    bell_m = below.copy()
+    tx0, ty0, tx1, ty1 = BELL_TOP
+    bell_m[ty0:ty1, tx0:tx1] |= a[ty0:ty1, tx0:tx1, 3] > 24
+    bell = a.copy()
+    bell[~bell_m, 3] = 0
+    ys, xs = np.nonzero(bell_m)
+    global BELL
+    BELL = (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)
+    R._IMGS['__bell'] = Image.fromarray(bell[BELL[1]:BELL[3], BELL[0]:BELL[2]])
+    a[below, 3] = 0
     R._IMGS['__hands'] = Image.fromarray(a)
-    # Кондитер без Пряни (картинка 3): Пряню стираем, рука Кондитера остаётся
-    k = np.array(R.src('r03_konditer_pryanya_walk'))
-    k[770:1190, 30:238, 3] = 0
-    k[955:1190, 30:290, 3] = 0
-    R._IMGS['__konditer'] = Image.fromarray(k)
+    # Пряня закрывает кисть Кондитера на r03. Для погони берём целую кисть с другой руки и отражаем её.
+    walk = R.src('r03_konditer_pryanya_walk')
+    hand_box = (960, 565, 1220, 783)
+    hand = walk.crop(hand_box)
+    hand_outline = ((975, 596), (1035, 579), (1068, 604), (1170, 649), (1210, 680), (1219, 782),
+                    (1015, 782), (1006, 720), (1007, 700), (992, 680), (987, 660), (990, 640))
+    hand_mask = Image.new('L', hand.size)
+    ImageDraw.Draw(hand_mask).polygon([(x - hand_box[0], y - hand_box[1]) for x, y in hand_outline], fill=255)
+    hand.putalpha(ImageChops.multiply(hand.getchannel('A'), hand_mask.filter(ImageFilter.GaussianBlur(2))))
+    R._IMGS['__waving_hand'] = hand
+    konditer = Image.new('RGBA', walk.size)
+    wrist = ((hand_box[2] - 1036) / hand.width, (618 - hand_box[1]) / hand.height)
+    blit(konditer, '__waving_hand', 274, 897, 0.83, anchor=wrist, flip=True, rot=-10)
+    alpha = walk.getchannel('A')
+    ImageDraw.Draw(alpha).polygon(((0, 770), (260, 770), (263, 858), (251, 877), (301, 921), (298, 1190), (0, 1190)),
+                                  fill=0)
+    body = walk.copy()
+    body.putalpha(alpha)
+    konditer.alpha_composite(body)
+    R._IMGS['__konditer'] = konditer
     # Пряня в полёте и сугроб; у сугроба ножки отдельно (по цвету: тесто тёплое, снег холодный)
     r11 = R.src('r11_pryanya_fly_drift')
     R._IMGS['__fly'] = r11.crop(FLY)
@@ -289,21 +317,28 @@ def s01_alley(f, t):
 @shot(4.0, 3.0)
 def s02_key(f, t):
     Cam(f, blurred('r01_alley', 14, 0.7), 0.7, 0.55, 1.4).draw_bg()
-    s = H * 1.05 / 1024 * lerp(1.0, 1.06, ease_io(seg(t, 0, 3)))
-    x, y = W * 0.5, H * 0.5 + lerp(-60, 0, ease_out(seg(t, 0, 0.9)))
-    blit(f, '__hands', x, y, s)
-    bx = x + (BELL_PIVOT[0] - 768) * s
-    by = y + (BELL_PIVOT[1] - 512) * s
-    swing = 22 * math.sin((t - 0.8) * 9) * math.exp(-(t - 0.8) * 1.6) if t > 0.8 else 4 * math.sin(t * 6)
+    hands = R.src('__hands')
+    s = W / hands.width * lerp(1.0, 1.03, ease_io(seg(t, 0, 3)))
+    x, y = W * 0.5, H * 0.53 + lerp(-12, 0, ease_out(seg(t, 0, 0.9)))
+    angle = 6  # ладони целиком в кадре, рукава уходят за бока
+    cos_a, sin_a = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+
+    def hand_pt(px, py):
+        dx, dy = (px - hands.width / 2) * s, (py - hands.height / 2) * s
+        return x + dx * cos_a - dy * sin_a, y + dx * sin_a + dy * cos_a
+
+    blit(f, '__hands', x, y, s, rot=angle)
+    bx, by = hand_pt(*BELL_PIVOT)
+    swing = 14 * math.sin((t - 0.8) * 9) * math.exp(-(t - 0.8) * 1.6) if t > 0.8 else 4 * math.sin(t * 6)
     bw, bh = BELL[2] - BELL[0], BELL[3] - BELL[1]
-    blit(f, '__bell', bx, by, s, rot=swing,
+    blit(f, '__bell', bx, by, s, rot=angle + swing,
          anchor=((BELL_PIVOT[0] - BELL[0]) / bw, (BELL_PIVOT[1] - BELL[1]) / bh))
-    kx, ky = x + (KEY_SHINE[0] - 768) * s, y + (KEY_SHINE[1] - 512) * s
+    kx, ky = hand_pt(*KEY_SHINE)
     sparkle(f, kx, ky, 40 * math.sin(math.pi * seg(t, 0.85, 1.6)), math.sin(math.pi * seg(t, 0.85, 1.6)))
     sc, al = pop(t, 0.85, 1.4)
-    put_img(f, sfx_word('дзынь', 64, fill=(255, 236, 160)), bx + 180, by + 120, sc, rot=10, alpha=al)
+    put_img(f, sfx_word('дзынь', 64, fill=(255, 236, 160)), bx + 270, by + 60, sc, rot=10, alpha=al)
     sc, al = pop(t, 1.5, 9.0)
-    hx, hy = x + (HEART_AT[0] - 768) * s, y + (HEART_AT[1] - 512) * s
+    hx, hy = hand_pt(*HEART_AT)
     bubble(f, hx, hy, 85, al, sc, lambda im, d, cx, cy, r: heart(d, cx, cy + 4, r * 0.6),
            tail=(hx + 40, hy + 260))
     f.alpha_composite(vignette(W, H, 0.45))
@@ -353,7 +388,7 @@ def s04_turn(f, t):
 
 # 5. Страница из трёх панелей: поездка
 def ride_alley(img, tl):
-    cam = Cam(img, 'r01_alley', 0.62, 0.62, 1.7)
+    cam = Cam(img, 'r01_alley', 0.66, 0.6, 1.25)
     cam.draw_bg()
     k = ease_in(seg(tl, 0.3, 1.8))
     u = lerp(POCKET[0], -700, k)
@@ -364,8 +399,8 @@ def ride_alley(img, tl):
     speed_lines(img, tl, seg(tl, 0.6, 1.0) * (1 - seg(tl, 2.0, 2.6)), 0, img.height, n=14)  # гаснут, когда сани скрылись
     # Кондитер бежит следом и машет
     kk = ease_out(seg(tl, 0.9, 2.6))
-    ku = lerp(1500, 1180, kk)
-    cam.put('__konditer', ku, 830, 520, anchor=(0.5, 1.0), rot=math.sin(tl * 9) * 4,
+    ku = lerp(1280, 1080, kk)
+    cam.put('__konditer', ku, 800, 400, anchor=(0.5, 1.0), rot=math.sin(tl * 9) * 4,
             sy=1 + 0.02 * math.sin(tl * 14))
     sc, al = pop(tl, 0.35, 1.6)
     put_img(img, sfx_word('ВЖУХ!', 80), img.width * 0.3, img.height * 0.25, sc, rot=-8, alpha=al)
@@ -475,13 +510,13 @@ def s06_lamp(f, t):
         px, py = 60 - (1 - k) * 600, H - ph - 60
         ins = Image.new('RGBA', (pw, ph), (60, 40, 70, 255))
         fc = R.src('__flyface')
-        s = ph * 1.05 / fc.height
-        blit(ins, '__flyface', pw * 0.5, ph * 0.55, s, rot=math.sin(t * 30) * 3)
+        s = ph * 1.02 / fc.height          # обрез картинки уходит за рамку вставки, лицо целиком
+        blit(ins, '__flyface', pw * 0.5 + 40, ph * 0.5 + 6, s, rot=math.sin(t * 30) * 3)
         dd = ImageDraw.Draw(ins)
         dd.rectangle((0, 0, pw - 1, ph - 1), outline=(250, 246, 232, 255), width=8)
         f.alpha_composite(ins, (int(px), int(py)))
         sc, al = pop(t, 1.45, 9.0)
-        put_img(f, sfx_word('!', 150, fill=(255, 90, 80)), px + pw + 20, py + 40, sc, rot=10, alpha=al)
+        put_img(f, sfx_word('!', 150, fill=(255, 90, 80)), px + pw + 70, py + 60, sc, rot=10, alpha=al)
     f.alpha_composite(vignette(W, H, 0.4))
 
 
@@ -497,22 +532,22 @@ def s07_crash(f, t):
     add_glow(f, (255, 220, 140), gx, gy, h * 0.18, 0.35 + 0.35 * (math.sin(t * 37) > 0))
     shards(f, gx, gy, t, 0.02, s=1.0)
     sc, al = pop(t, 0.02, 1.5)
-    put_img(f, sfx_word('БУМ!', 170, fill=(255, 210, 140)), W * 0.36, H * 0.3, sc, rot=-8, alpha=al)
-    # Пряня вылетает из-за кадра снизу и улетает дугой вправо-вверх
+    put_img(f, sfx_word('БУМ!', 170, fill=(255, 210, 140)), W * 0.85, H * 0.45, sc, rot=-8, alpha=al)
+    # Пряня вылетает из-за кадра снизу левее фонаря и улетает дугой влево-вверх, к ёлке (не сквозь фонарь)
     k = seg(t, 0.35, 2.3)
     if 0 < k < 1:
-        px = lerp(W * 0.45, W + 300, k)
+        px = lerp(W * 0.4, -300, k)
         py = H + 200 - math.sin(math.pi * k * 0.9) * (H + 120)
         fs = lerp(0.95, 0.5, k)
-        blit(f, '__fly', px, py, fs, rot=k * 540)
+        blit(f, '__fly', px, py, fs, rot=-k * 540)
         for j in range(5):
             kk = k - j * 0.03
             if kk > 0:
-                cx = lerp(W * 0.45, W + 300, kk)
+                cx = lerp(W * 0.4, -300, kk)
                 cy = H + 200 - math.sin(math.pi * kk * 0.9) * (H + 120)
                 ImageDraw.Draw(f).ellipse((cx - 5, cy - 5, cx + 5, cy + 5), fill=(160, 90, 40, 200 - j * 35))
         sc, al = pop(t, 0.6, 1.6)
-        put_img(f, sfx_word('у-и-и-и!', 72), W * 0.66, H * 0.16, sc, rot=10, alpha=al)
+        put_img(f, sfx_word('у-и-и-и!', 72), W * 0.46, H * 0.12, sc, rot=10, alpha=al)
     tint(f, (255, 255, 255), 0.8 * (1 - seg(t, 0, 0.12)))
     f.alpha_composite(vignette(W, H, 0.42))
     tint(f, (0, 0, 0), seg(t, 2.8, 3.0))

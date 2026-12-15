@@ -140,6 +140,35 @@
           "type": "",
           "rotation": 0,
           "visible": true,
+          "x": 1355,
+          "y": 770,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 460,
+              "y": 0
+            },
+            {
+              "x": 460,
+              "y": 98
+            },
+            {
+              "x": 0,
+              "y": 98
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
           "x": 1455,
           "y": 862,
           "width": 0,
@@ -164,7 +193,7 @@
           ]
         },
         {
-          "id": 15,
+          "id": 16,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -189,64 +218,6 @@
             {
               "x": 0,
               "y": 32
-            }
-          ]
-        },
-        {
-          "id": 16,
-          "name": "",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 1354,
-          "y": 790,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 30,
-              "y": 0
-            },
-            {
-              "x": 30,
-              "y": 16
-            },
-            {
-              "x": 0,
-              "y": 16
-            }
-          ]
-        },
-        {
-          "id": 17,
-          "name": "",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 1706,
-          "y": 790,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 30,
-              "y": 0
-            },
-            {
-              "x": 30,
-              "y": 16
-            },
-            {
-              "x": 0,
-              "y": 16
             }
           ]
         }
@@ -419,7 +390,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 406,
+          "x": 512,
           "y": 654,
           "width": 0,
           "height": 0,
@@ -430,34 +401,38 @@
             },
             {
               "x": 0,
-              "y": -69
+              "y": -29
             },
             {
-              "x": 22,
-              "y": -103
+              "x": 17,
+              "y": -64
             },
             {
-              "x": 22,
-              "y": -154
+              "x": 16,
+              "y": -126
             },
             {
-              "x": 75,
-              "y": -167
+              "x": 31,
+              "y": -142
             },
             {
-              "x": 107,
-              "y": -131
+              "x": 60,
+              "y": -136
             },
             {
-              "x": 104,
-              "y": -82
+              "x": 82,
+              "y": -110
             },
             {
-              "x": 172,
-              "y": -40
+              "x": 79,
+              "y": -60
             },
             {
-              "x": 182,
+              "x": 111,
+              "y": -34
+            },
+            {
+              "x": 136,
               "y": 0
             }
           ],
@@ -957,7 +932,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 18,
+          "id": 17,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -969,7 +944,7 @@
           "height": 0
         },
         {
-          "id": 19,
+          "id": 18,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -981,7 +956,7 @@
           "height": 0
         },
         {
-          "id": 20,
+          "id": 19,
           "name": "spawn_from_square",
           "type": "",
           "rotation": 0,
@@ -993,7 +968,7 @@
           "height": 0
         },
         {
-          "id": 21,
+          "id": 20,
           "name": "spitz_from_square",
           "type": "",
           "rotation": 0,
@@ -1005,7 +980,7 @@
           "height": 0
         },
         {
-          "id": 22,
+          "id": 21,
           "name": "spawn_from_tree",
           "type": "",
           "rotation": 0,
@@ -1017,7 +992,7 @@
           "height": 0
         },
         {
-          "id": 23,
+          "id": 22,
           "name": "spitz_from_tree",
           "type": "",
           "rotation": 0,
@@ -1029,7 +1004,7 @@
           "height": 0
         },
         {
-          "id": 24,
+          "id": 23,
           "name": "spawn_from_backyard",
           "type": "",
           "rotation": 0,
@@ -1041,7 +1016,7 @@
           "height": 0
         },
         {
-          "id": 25,
+          "id": 24,
           "name": "spitz_from_backyard",
           "type": "",
           "rotation": 0,
@@ -1065,75 +1040,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 26,
-          "name": "fair_string_lights",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 1545,
-          "y": 795,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 790,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "prop_fair_string_lights",
-              "type": "string"
-            },
-            {
-              "name": "scale",
-              "type": "float",
-              "value": 0.72
-            },
-            {
-              "name": "hideIf",
-              "value": "FAIR_LIT",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 27,
-          "name": "fair_string_lights_lit",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 1545,
-          "y": 795,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 790,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "prop_fair_string_lights_lit",
-              "type": "string"
-            },
-            {
-              "name": "scale",
-              "type": "float",
-              "value": 0.72
-            },
-            {
-              "name": "showIf",
-              "value": "FAIR_LIT",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 28,
+          "id": 25,
           "name": "guest1",
           "type": "",
           "rotation": 0,
@@ -1172,7 +1079,7 @@
           ]
         },
         {
-          "id": 29,
+          "id": 26,
           "name": "guest2",
           "type": "",
           "rotation": 0,
@@ -1216,7 +1123,7 @@
           ]
         },
         {
-          "id": 30,
+          "id": 27,
           "name": "orange_seller",
           "type": "",
           "rotation": 0,
@@ -1260,14 +1167,14 @@
           ]
         },
         {
-          "id": 31,
+          "id": 28,
           "name": "nika",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 466,
-          "y": 774,
+          "x": 560,
+          "y": 748,
           "width": 0,
           "height": 0,
           "properties": [
@@ -1289,7 +1196,7 @@
             {
               "name": "scale",
               "type": "float",
-              "value": 0.8
+              "value": 0.66
             },
             {
               "name": "anim",
@@ -1304,7 +1211,7 @@
           ]
         },
         {
-          "id": 32,
+          "id": 29,
           "name": "cocoa_counter",
           "type": "",
           "rotation": 0,
@@ -1333,7 +1240,7 @@
           ]
         },
         {
-          "id": 33,
+          "id": 30,
           "name": "cocoa_counter_lit",
           "type": "",
           "rotation": 0,
@@ -1362,7 +1269,7 @@
           ]
         },
         {
-          "id": 34,
+          "id": 31,
           "name": "gift_star",
           "type": "",
           "rotation": 0,
@@ -1401,7 +1308,7 @@
           ]
         },
         {
-          "id": 35,
+          "id": 32,
           "name": "vendor",
           "type": "",
           "rotation": 0,
@@ -1440,7 +1347,7 @@
           ]
         },
         {
-          "id": 36,
+          "id": 33,
           "name": "blesk",
           "type": "",
           "rotation": 0,
@@ -1484,7 +1391,7 @@
           ]
         },
         {
-          "id": 37,
+          "id": 34,
           "name": "blesk_hung",
           "type": "",
           "rotation": 0,
@@ -1536,5 +1443,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 38
+  "nextobjectid": 35
 }

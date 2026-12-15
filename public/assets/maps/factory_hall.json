@@ -226,8 +226,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1058,
-          "y": 468,
+          "x": 1074,
+          "y": 457,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -251,12 +251,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1009,
+              "value": 1025,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 912,
+              "value": 901,
               "type": "int"
             },
             {
@@ -884,11 +884,6 @@
               "type": "string"
             },
             {
-              "name": "flip",
-              "value": true,
-              "type": "bool"
-            },
-            {
               "name": "hideIf",
               "value": "FACTORY_MARM_COCOA",
               "type": "string"
@@ -912,8 +907,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1137,
-          "y": 738,
+          "x": 1153,
+          "y": 727,
           "width": 0,
           "height": 0,
           "properties": [
@@ -926,6 +921,11 @@
               "name": "texture",
               "value": "marmeladych_body",
               "type": "string"
+            },
+            {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
             },
             {
               "name": "showIf",
@@ -1049,8 +1049,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1500,
-          "y": 604,
+          "x": 1532,
+          "y": 595,
           "width": 0,
           "height": 0,
           "properties": [
@@ -1310,10 +1310,39 @@
               "type": "string"
             }
           ]
+        },
+        {
+          "id": 31,
+          "name": "storage_door",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 170,
+          "y": 780,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 724,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_factory_storage_door_closed",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "FACTORY_STORAGE_OPEN",
+              "type": "string"
+            }
+          ]
         }
       ]
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 31
+  "nextobjectid": 32
 }

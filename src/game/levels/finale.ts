@@ -8,12 +8,13 @@ export const FINALE_CLOCK: Step[] = [
     // ролик «Полночь» (docs/cutscenes/CUTSCENES.md §10): детали, ключ, бой часов, город оживает, салют
     { cutscene: 'midnight' },
     { setFlag: 'MIDNIGHT' },
-    { goto: { level: 'SQUARE' } },
+    { goto: { level: 'SQUARE', screen: 'tree' } },
 ];
 
-/** После боя часов жители собираются на площади, Ксюша читает М5 и зовёт всех домой. */
-export const FINALE_SQUARE: Step[] = [
+/** Под ёлкой Ксюша встречает друзей, читает М5 и зовёт всех домой. */
+export const FINALE_TREE: Step[] = [
     { ifFlag: 'MIDNIGHT_SQUARE', then: [], else: [
+        { anim: 'finale_tree_gathering' },
         { ifFlag: 'MIDNIGHT_SQUARE_INTRO_SEEN', then: [], else: [
             { dialog: 'finale_midnight' },
             { setFlag: 'MIDNIGHT_SQUARE_INTRO_SEEN' },
