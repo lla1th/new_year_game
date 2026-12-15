@@ -6,6 +6,8 @@
  * Ролики держатся в памяти как Blob: тег <video> читает файл кусками (Range), и HTTP-кэш для этого
  * ненадёжен (особенно в Safari) — поэтому `videoSrc` отдаёт blob:-ссылку на скачанный файл.
  */
+import { mobileAssets, type MobileAssets } from './mobile';
+
 export interface PreloadFile { path: string; size: number }
 
 export type AudioFormat = 'ogg' | 'm4a' | null;
@@ -18,9 +20,22 @@ export function audioFormat (canPlayType: (type: string) => string): AudioFormat
     return null;
 }
 
-/** Что качать: звук — только в том формате, который браузер будет играть. */
-export function selectFiles (files: readonly PreloadFile[], format: AudioFormat): PreloadFile[] {
+/** Папка копий для телефона в `public/assets/` (tools/assets/make_mobile.py). */
+const MOBILE_PREFIX = 'assets/m/';
+
+/**
+ * Что качать: звук — только в том формате, который браузер будет играть; на телефоне (`mobile` — список
+ * копий) вместо картинки или ролика, у которых есть лёгкая копия, качается копия; на компьютере копии не качаются.
+ */
+export function selectFiles (files: readonly PreloadFile[], format: AudioFormat, mobile: MobileAssets | null = null): PreloadFile[] {
+    const replaced = new Set<string>();
+    if (mobile) {
+        for (const src of Object.keys(mobile.pictures)) replaced.add(`assets/${src}`);
+        for (const id of mobile.videos) replaced.add(`assets/video/${id}.mp4`);
+    }
     return files.filter(f => {
+        if (f.path.startsWith(MOBILE_PREFIX)) return mobile !== null;
+        if (replaced.has(f.path)) return false;
         const ext = f.path.slice(f.path.lastIndexOf('.') + 1).toLowerCase();
         if (ext === 'ogg' || ext === 'm4a') return ext === format;
         return true;
@@ -33,9 +48,10 @@ const videoId = (path: string) => path.slice(path.lastIndexOf('/') + 1, -'.mp4'.
 /** id ролика → blob:-ссылка на скачанный файл. */
 const videoBlobs = new Map<string, string>();
 
-/** Адрес ролика `public/assets/video/<id>.mp4`: из памяти, если уже скачан, иначе из сети. */
+/** Адрес ролика `public/assets/video/<id>.mp4`: из памяти, если уже скачан, иначе из сети (на телефоне — копия 720p). */
 export function videoSrc (id: string): string {
-    return videoBlobs.get(id) ?? `${import.meta.env.BASE_URL}assets/video/${id}.mp4`;
+    const dir = mobileAssets()?.videos.has(id) ? 'm/video' : 'video';
+    return videoBlobs.get(id) ?? `${import.meta.env.BASE_URL}assets/${dir}/${id}.mp4`;
 }
 
 export interface PreloadOptions {

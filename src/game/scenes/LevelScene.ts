@@ -50,6 +50,7 @@ import { applyNameChoice, applySpitzName } from '../data/names';
 import { getAudio } from '../audio/AudioManager';
 import { ambientForLevel, musicForScreen } from '../audio/volume';
 import { releaseAction, DRAG_THRESHOLD_PX, LONG_PRESS_MS } from '../../ui/input/press';
+import { pixelAlpha, pixelScale } from '../assets/mobile';
 
 /** Rejection reason of walkTo() when the walk is replaced by a new one. */
 export class WalkInterruptedError extends Error {
@@ -1751,7 +1752,7 @@ export class LevelScene extends Scene
         const column = Math.floor((pt.x - bounds.left) / spitz.scaleX);
         const row = Math.floor((pt.y - bounds.top) / spitz.scaleY);
         const xInFrame = spitz.flipX ? spitz.width - 1 - column : column;
-        if ((this.textures.getPixelAlpha(xInFrame, row, spitz.texture.key, spitz.frame.name) ?? 0) <= 24) return false;
+        if ((pixelAlpha(this.textures, xInFrame, row, spitz.texture.key, spitz.frame.name) ?? 0) <= 24) return false;
         if (this.map.backgroundOffsetX !== undefined) return true;
         const key = this.map.background.replace(/^bg_/, 'fg_');
         if (key === this.map.background || !this.textures.exists(key) || isPlaceholder(key)) return true;
@@ -1760,7 +1761,7 @@ export class LevelScene extends Scene
         const frame = this.textures.getFrame(key);
         const x = Math.floor(pt.x * frame.width / this.map.widthPx);
         const y = Math.floor(pt.y * frame.height / GAME_HEIGHT);
-        return (this.textures.getPixelAlpha(x, y, key) ?? 0) < 128;
+        return (pixelAlpha(this.textures, x, y, key) ?? 0) < 128;
     }
 
     private talkableSpitz (): GameObjects.Sprite | null
@@ -2722,7 +2723,8 @@ function opaqueTopShare (frame: Textures.Frame): number
         canvas.width = w; canvas.height = h;
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
         if (!ctx) return 0;
-        ctx.drawImage(image, frame.cutX, frame.cutY, w, h, 0, 0, w, h);
+        const s = pixelScale(frame.source);   // копия для телефона меньше текстуры (assets/mobile.ts)
+        ctx.drawImage(image, frame.cutX * s.x, frame.cutY * s.y, w * s.x, h * s.y, 0, 0, w, h);
         const data = ctx.getImageData(0, 0, w, h).data;
         for (let y = 0; y < h; y++) {
             for (let x = 0; x < w; x++) if (data[(y * w + x) * 4 + 3] > 24) {

@@ -5,8 +5,11 @@ import type { Plugin } from 'vite';
 /** Файл для докачки при запуске: путь от `public/` и размер в байтах (для честных процентов). */
 export interface PreloadFile { path: string; size: number }
 
-/** Папки `public/`, которые игра докачивает целиком: картинки, звук (оба формата — выбор в браузере), ролики. */
-export const PRELOAD_DIRS = ['assets/img', 'assets/audio', 'assets/video'];
+/**
+ * Папки `public/`, которые игра докачивает целиком: картинки, звук (оба формата — выбор в браузере), ролики
+ * и их лёгкие копии для телефона (`assets/m`; что брать на каком устройстве — `selectFiles` в браузере).
+ */
+export const PRELOAD_DIRS = ['assets/img', 'assets/audio', 'assets/video', 'assets/m'];
 const EXTENSIONS = /\.(png|webp|jpe?g|svg|json|ogg|m4a|mp4)$/i;
 
 export function listPreloadFiles (publicDir: string): PreloadFile[] {

@@ -16,11 +16,13 @@ registerLevelVisual('STATION', scene => {
     if (!scene.textures.exists(FROZEN_BRYUZGIN)) {
         const source = body.texture.getSourceImage();
         if (!(source instanceof HTMLImageElement || source instanceof HTMLCanvasElement || source instanceof ImageBitmap)) return;
-        const texture = scene.textures.createCanvas(FROZEN_BRYUZGIN, source.width, source.height);
+        // Размер текстуры, а не картинки: на телефоне картинка может быть уменьшенной копией (assets/mobile.ts).
+        const { width, height } = body.texture.source[0];
+        const texture = scene.textures.createCanvas(FROZEN_BRYUZGIN, width, height);
         if (!texture) return;
         const ctx = texture.context;
-        ctx.drawImage(source, 0, 0);
-        const pixels = ctx.getImageData(0, 0, source.width, source.height);
+        ctx.drawImage(source, 0, 0, width, height);
+        const pixels = ctx.getImageData(0, 0, width, height);
         const rgb = pixels.data;
         for (let i = 0; i < rgb.length; i += 4) {
             const lum = 0.3 * rgb[i] + 0.55 * rgb[i + 1] + 0.15 * rgb[i + 2];
@@ -176,7 +178,8 @@ registerAnim('station_spitz_hotdog', async scene => {
 
     // Trace the inner edge of the near lip in prop_trash_bin.png (202 × 258).
     // The front layer also covers the body below the lip while the dog is inside.
-    const front = scene.textures.createCanvas('station_hotdog_bin_front', binArt.width, binArt.height);
+    const { width: binW, height: binH } = bin.texture.source[0];   // размер текстуры (копия для телефона меньше)
+    const front = scene.textures.createCanvas('station_hotdog_bin_front', binW, binH);
     if (!front) return;
     const ctx = front.context;
     ctx.beginPath();
@@ -188,7 +191,7 @@ registerAnim('station_spitz_hotdog', async scene => {
     ctx.lineTo(0, 258);
     ctx.closePath();
     ctx.clip();
-    ctx.drawImage(binArt, 0, 0);
+    ctx.drawImage(binArt, 0, 0, binW, binH);
     front.refresh();
     const rim = scene.add.image(bin.x, bin.y, front.key)
         .setOrigin(bin.originX, bin.originY).setScale(bin.scaleX, bin.scaleY).setDepth(bin.depth + 1);

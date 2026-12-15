@@ -7,6 +7,7 @@ import { isPlaceholder } from '../assets/placeholder';
 import type { GameStateModel } from '../../state/GameStateModel';
 import { canvasButton } from '../../ui/canvasTheme';
 import { getGameData } from '../data/gameData';
+import { queueImage } from '../assets/mobile';
 
 export const PANEL_W = 1200;
 export const PANEL_H = 800;
@@ -105,8 +106,8 @@ export class OverlayScene extends Scene {
 
     preload() {
         const wanted = new Set([...(this.data_.assets ?? []), ...(this.data_.bgKey ? [this.data_.bgKey] : [])]);
-        for (const { key, path } of getGameData()?.manifest.entries ?? []) {
-            if (wanted.has(key) && !this.textures.exists(key)) this.load.image(key, `${import.meta.env.BASE_URL}assets/${path}`);
+        for (const entry of getGameData()?.manifest.entries ?? []) {
+            if (wanted.has(entry.key) && !this.textures.exists(entry.key)) queueImage(this, entry, import.meta.env.BASE_URL);
         }
         this.data_.screen.preload?.(this);
     }

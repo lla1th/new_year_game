@@ -1,6 +1,7 @@
 import type { LevelId } from '../data/types';
 import { createAnims, type AnimConfig } from './anims';
 import { assetsForLevel, audioUrls, dataPath, isPicture, type AssetEntry, type Manifest } from './manifest';
+import { fitTexture, mobileAssets, type TextureLike } from './mobile';
 
 /** NEAREST texture filtering (Phaser.Textures.FilterMode.NEAREST = 1, checked in phaser/src/textures/const.js). */
 const FILTER_NEAREST = 1;
@@ -19,7 +20,7 @@ export interface AssetSceneLike {
         once(ev: string, fn: (...a: any[]) => void): unknown;
         start(): unknown;
     };
-    textures: { exists(key: string): boolean; get(key: string): { setFilter(mode: number): unknown; has(frame: string | number): boolean } };
+    textures: { exists(key: string): boolean; get(key: string): { setFilter(mode: number): unknown; has(frame: string | number): boolean; source?: unknown; frames?: object } };
     cache: { audio: { exists(key: string): boolean }; json: { get(key: string): unknown } };
     anims: { exists(key: string): boolean; create(config: AnimConfig): unknown };
 }
@@ -89,9 +90,12 @@ export async function loadLevelAssets(
             scene.load.on('progress', onLoad);
             scene.load.once('complete', () => { scene.load.off('progress', onLoad); resolve(); });
             for (const { e, urls } of queue) {
+                const copy = mobileCopy(e);
                 if (e.kind === 'image') scene.load.image(e.key, urls[0]);
                 else if (e.kind === 'audio') scene.load.audio(e.key, urls);
-                else if (e.kind === 'spritesheet') scene.load.spritesheet(e.key, urls[0], { frameWidth: e.frameWidth!, frameHeight: e.frameHeight! });
+                else if (e.kind === 'spritesheet') scene.load.spritesheet(e.key, urls[0], {
+                    frameWidth: copy?.frameWidth ?? e.frameWidth!, frameHeight: copy?.frameHeight ?? e.frameHeight!,
+                });
                 else if (e.kind === 'atlas') scene.load.atlas(e.key, urls[0], urls[1]);
                 else scene.load.aseprite(e.key, urls[0], urls[1]);
             }
@@ -100,6 +104,11 @@ export async function loadLevelAssets(
         for (const { e } of queue) {
             const ok = isPicture(e.kind) ? scene.textures.exists(e.key) : scene.cache.audio.exists(e.key);
             if (!ok) { missing.push(e.key); continue; }   // present but broken (e.g. a corrupt file)
+            const copy = mobileCopy(e);
+            if (copy && e.kind !== 'audio') {
+                const texture = scene.textures.get(e.key);
+                if (texture.source && texture.frames) fitTexture(texture as unknown as TextureLike, e.kind, copy, e);
+            }
             if (isPicture(e.kind) && e.pixelArt) scene.textures.get(e.key).setFilter(FILTER_NEAREST);
             if (e.kind !== 'image' && e.kind !== 'audio') createAnims(scene, e, e.kind === 'aseprite' ? scene.cache.json.get(e.key) : undefined);
         }
@@ -119,17 +128,24 @@ export async function loadLevelAssets(
  */
 async function filesPresent(e: AssetEntry, base: string, check: (url: string, kind: ProbeKind) => Promise<boolean>): Promise<string[]> {
     const url = (p: string) => `${base}assets/${p}`;
+    const copy = mobileCopy(e);
     if (e.kind === 'audio') {
         const urls = audioUrls(url(e.path));
         const ok = await Promise.all(urls.map(u => check(u, 'audio')));
         return urls.filter((_, i) => ok[i]);
     }
     if (e.kind === 'atlas' || e.kind === 'aseprite') {
-        const urls = [url(e.path), url(dataPath(e))];
+        const urls = [url(copy?.path ?? e.path), url(dataPath(e))];
         const [img, json] = await Promise.all([check(urls[0], 'image'), check(urls[1], 'json')]);
         return img && json ? urls : [];
     }
-    return (await check(url(e.path), 'image')) ? [url(e.path)] : [];
+    const picture = url(copy?.path ?? e.path);
+    return (await check(picture, 'image')) ? [picture] : [];
+}
+
+/** Копия картинки для телефона, если копии включены и для этого файла она есть. */
+function mobileCopy(e: AssetEntry) {
+    return e.kind === 'audio' ? undefined : mobileAssets()?.pictures[e.path];
 }
 
 /** Full-screen pictures: backgrounds, foregrounds and close-ups. Only a screen's map (or its level's puzzle) shows them. */
