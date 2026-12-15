@@ -63,24 +63,6 @@ registerAnim('express_rear_labels', async scene => {
         .setOrigin(0.5).setDepth(1);
 });
 
-registerAnim('express_dining_notes', async scene => {
-    const texts = getGameData()?.texts;
-    const notes = [
-        { x: 2586, y: 354, key: 'station.board.note_cry' },
-        { x: 2692, y: 387, key: 'station.board.note_tracks' },
-        { x: 2794, y: 351, key: 'station.board.note_tea' },
-    ];
-    for (const note of notes) {
-        scene.add.text(note.x, note.y, texts?.t(note.key) ?? '', {
-            fontFamily: UI_FONT, fontSize: '17px', color: '#56301e',
-            backgroundColor: '#f0d398', padding: { x: 7, y: 6 }, align: 'center',
-            wordWrap: { width: 83 },
-        }).setOrigin(0.5).setDepth(1);
-        scene.add.text(note.x, note.y - 20, '•', { fontSize: '20px', color: '#9e3529' })
-            .setOrigin(0.5).setDepth(2);
-    }
-});
-
 registerAnim('express_samovarova_label', async scene => {
     const label = getGameData()?.texts.t('station.order_drawer.label') ?? '';
     scene.add.text(656, 801, label, {
