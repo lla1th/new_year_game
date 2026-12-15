@@ -12,7 +12,7 @@ Workflow: `.github/workflows/deploy.yml`. Срабатывает **только 
 
 ## Одноразовая настройка сервера (всё через Docker)
 Хосту нужны только Docker с compose-плагином, `rsync` (его вызывает CI по SSH) и пользователь для деплоя.
-nginx на хосте не нужен: статику раздаёт контейнер Caddy (`deploy/docker-compose.yml`).
+nginx на хосте не нужен: статику раздаёт контейнер nginx (`deploy/docker-compose.yml`).
 ```bash
 # 1. На сервере, под root: пользователь без docker-прав (он только принимает файлы по SSH)
 apt install -y rsync
@@ -26,29 +26,36 @@ ssh-keygen -t ed25519 -f deploy_key -N "" -C "gh-actions-deploy"
 # (chmod 700 ~/.ssh, chmod 600 ~/.ssh/authorized_keys)
 ```
 ```bash
-# 3. На сервере: поднять контейнер (один раз; под пользователем с доступом к docker)
+# 3. На сервере (отдельный сервер, 80/443 свободны; фаервол: открыть 22, 80, 443)
 git clone https://github.com/lla1th/new_year_game && cd new_year_game/deploy
-cp .env.example .env      # поправить порты/адрес, см. ниже
-docker compose up -d
+cp .env.example .env      # по умолчанию: NGINX_CONF=http.conf, порты 80/443
+docker compose up -d      # этап 1: сайт по HTTP
 ```
 До первого деплоя сайт отдаёт 404 — это нормально: симлинка `current` ещё нет.
 
-### Порты и VPN
-Контейнер с VPN уже может занимать 80/443 — проверьте: `ss -tlnp | grep -E ':(80|443)\b'`.
-- **80/443 заняты или не хочется их трогать** (по умолчанию): игра на `http://<ip>:8080`
-  (`HTTP_PORT=8080`, `SITE_ADDRESS=:80`). Без домена и HTTPS — для подарка по IP это работает,
-  но на телефоне без HTTPS не заработает ничего, что требует secure context (проверьте полноэкранный режим/аудио).
-- **80/443 свободны и есть домен** (A-запись на сервер): в `.env` — `SITE_ADDRESS=game.example.com`,
-  `HTTP_PORT=80`, `HTTPS_PORT=443`. Caddy сам получит и продлит сертификат Let's Encrypt
-  (порты 80/443 должны быть доступны снаружи; фаервол — открыть).
-- **На 80/443 уже стоит другой прокси** (nginx/Traefik): оставьте `HTTP_PORT=8080` и добавьте в него
-  проксирование на `127.0.0.1:8080` (для этого в compose замените `"${HTTP_PORT}:80"` на `"127.0.0.1:${HTTP_PORT}:80"`).
-- VPN-контейнеру compose ничего не меняет: у Caddy своя сеть Docker и только перечисленные порты.
-  Если VPN работает в режиме `network_mode: host` и слушает нужный порт — выберите другой `HTTP_PORT`.
+### HTTPS (Let's Encrypt через certbot)
+A-запись домена уже должна указывать на сервер. Сертификат выпускается один раз, имя `site` фиксировано
+(на него ссылается `nginx/https.conf`, поэтому домен в конфиге прописывать не нужно):
+```bash
+docker compose run --rm certbot certonly --webroot -w /var/www/certbot \
+  --cert-name site -d game.example.com -m you@example.com --agree-tos
+```
+Затем переключите nginx на этап 2:
+```bash
+sed -i 's/^NGINX_CONF=.*/NGINX_CONF=https.conf/' .env
+docker compose up -d --force-recreate web
+```
+Продление (certbot продлевает, когда остаётся менее трети срока) — раз в сутки по cron на хосте
+(`crontab -e`):
+```
+17 4 * * * cd /home/<user>/new_year_game/deploy && docker compose run --rm certbot renew -q && docker compose exec -T web nginx -s reload
+```
+Проверка: `docker compose run --rm certbot renew --dry-run`.
 
 Путь `/var/www/new_year_game` в compose должен совпадать с секретом `DEPLOY_PATH`.
-Обновление Caddyfile/образа: `git pull && docker compose pull && docker compose up -d`
+Обновление конфигов/образа: `git pull && docker compose pull && docker compose up -d`
 (сам контент игры обновляет CI — контейнер перезапускать не нужно).
+Если выбран общий сервер с VPN на 80/443 — смените `HTTP_PORT`/`HTTPS_PORT` и пропустите HTTPS (без домена он невозможен).
 
 ## Секреты и переменные GitHub
 Settings → Environments → **production** (там же можно включить обязательное подтверждение деплоя;
@@ -67,5 +74,5 @@ Settings → Environments → **production** (там же можно включ�
 
 ## Заметки
 - `vite.config.ts`: `base` берётся из `VITE_BASE`, по умолчанию `/new_year_game/` (поведение для Pages не меняется).
-- Если игра будет в подпути (`https://host/game/`) — задайте `DEPLOY_BASE=/game/` и поправьте `Caddyfile` (`handle_path /game/*`).
+- Если игра будет в подпути (`https://host/game/`) — задайте `DEPLOY_BASE=/game/` и поправьте конфиг nginx (`root`/`location` в `deploy/nginx/game.inc`).
 - Ветки `master` в репозитории пока нет — workflow заработает после её создания/слияния `v0.0.2` в `master`.
