@@ -1458,7 +1458,7 @@ export class LevelScene extends Scene
             isHotspotActive(h, has) && !!this.scriptFor(h)?.exitTarget && this.exitDirection(h) !== null);
     }
 
-    private get episodeAcceptsInput (): boolean
+    get episodeAcceptsInput (): boolean
     {
         return !!this.episode && !this.episode.isInputBusy && !this.loading && !this.transitioning && this.talking === 0;
     }
