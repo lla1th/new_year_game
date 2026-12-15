@@ -79,7 +79,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); offClue(); off
             </button>
         </div>
         <div v-if="uiState.playAs === 'spitz'" class="spitz-bar" data-test="spitz-bar">
-            <button class="btn brass-button wide" data-test="spitz-skip" @click="bus.emit('spitz:skip')">{{ t('ui.spitz.skip') }}</button>
+            <button class="btn brass-button wide" data-test="spitz-bark" @click="bus.emit('spitz:bark')">{{ t('ui.spitz.bark') }}</button>
         </div>
         <div v-if="uiState.checkpointVisible" class="checkpoint" data-test="checkpoint">❄</div>
     </div>

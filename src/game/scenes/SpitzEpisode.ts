@@ -7,13 +7,14 @@ import { hitTestHotspots } from '../systems/hotspots';
 import type { HotspotDef } from '../map/parseTiledMap';
 import type { Vec2 } from '../nav/geometry';
 import type { LevelScene } from './LevelScene';
+import type { SpeakerId } from '../data/types';
 
 /** У шпица те же подходы, клики и ходьба, что у Ксюши. Меняются доступные действия. */
 export class SpitzEpisode {
     private state = CAGE_START;
     private busy = false;
     private done: ((solved: boolean) => void) | null = null;
-    private offSkip?: () => void;
+    private offBark?: () => void;
 
     constructor (private readonly scene: LevelScene) {}
 
@@ -44,21 +45,21 @@ export class SpitzEpisode {
                 gameState.setFlag('CHAPEL_CAGE_INTRO_SEEN');
                 this.scene.checkpoint();
             }
-            await this.chaseTwins();
-            if (!this.active) return completion;
         } finally {
             this.busy = false;
         }
-        this.offSkip = bus.on('spitz:skip', () => {
-            if (!this.isInputBusy) void this.release();
+        // Пропуска нет: близнецов прогоняет сам игрок — кликом по ним или кнопкой «Гав!».
+        this.offBark = bus.on('spitz:bark', () => {
+            if (this.scene.episodeAcceptsInput) void this.bark();
         });
         bus.emit('spitz:mode', { on: true, canReset: false });
         return completion;
     }
 
-    /** Шпицу в эпизоде нужен только замок внизу дверцы. */
+    /** Пока близнецы сидят на стопоре, цель — они; потом — замок внизу дверцы. */
     supportsHotspot (id: string): boolean
     {
+        if (id === 'twins') return !this.state.twinsGone;
         return id === 'cage_latch';
     }
 
@@ -72,11 +73,38 @@ export class SpitzEpisode {
     {
         if (this.isInputBusy) return;
         const hotspot = this.hotspotAt(point);
+        if (hotspot?.id === 'twins') return this.bark();
         if (hotspot) {
-            await this.unlock(hotspot.approach);
+            if (this.state.twinsGone) await this.unlock(hotspot.approach);
+            else await this.say('ksyusha', 'chapel.cage.twins_first');
             return;
         }
         await this.scene.walkSpitzTo(point);
+    }
+
+    /** «Гав!»: на близнецов — шпиц подбегает и прогоняет их; когда их нет — просто гавкает. */
+    private async bark (): Promise<void>
+    {
+        if (this.isInputBusy) return;
+        this.busy = true;
+        try {
+            if (this.state.twinsGone) {
+                this.scene.playSfx('sfx_spitz_bark');
+                if (this.scene.spitz) await this.scene.playSpitzAction(this.scene.spitz, 'bark');
+                return;
+            }
+            const twins = this.scene.map.hotspots.find(h => h.id === 'twins');
+            if (twins) await this.scene.walkSpitzTo(twins.approach);
+            if (this.active) await this.chaseTwins();
+        } finally {
+            this.busy = false;
+        }
+    }
+
+    private async say (speaker: SpeakerId, key: string): Promise<void>
+    {
+        this.busy = true;
+        try { await this.scene.say(speaker, key); } finally { this.busy = false; }
     }
 
     async onInspect (point: Vec2): Promise<void>
@@ -115,7 +143,10 @@ export class SpitzEpisode {
         }
     }
 
-    /** После вступления шпиц гавкает, близнецы удирают — по дороге они и перемешали замок. */
+    /**
+     * Близнецы висят на стопоре. Первый лай они высмеивают и хвастают, что замок перемешали ещё когда запирали;
+     * второй — удирают. Стопор остаётся в щеколде: его держит замок.
+     */
     private async chaseTwins (): Promise<void>
     {
         const result = cageAct(this.state, 'bark');
@@ -126,8 +157,10 @@ export class SpitzEpisode {
         scene.playSfx('sfx_spitz_bark');
         if (spitz) await scene.playSpitzAction(spitz, 'bark');
         if (!this.active) return;
-        const stopper = scene.getSprite('stopper');
-        if (stopper) await this.tween(stopper, { ...points.cage_stopper_released, angle: -14 }, 125);
+        await scene.say('tik', 'chapel.cage.tictac_taunt');
+        if (!this.active) return;
+        scene.playSfx('sfx_spitz_bark');
+        if (spitz) await scene.playSpitzAction(spitz, 'bark');
         if (!this.active) return;
         if (result.line) await scene.say('tak', result.line);
         for (const name of ['tak', 'tik']) {
@@ -144,6 +177,8 @@ export class SpitzEpisode {
             twin.setVisible(false);
         }
         this.state = result.state;
+        if (!this.active) return;
+        await scene.dialog('chapel_cage_lock');
     }
 
     private tween (
@@ -168,7 +203,7 @@ export class SpitzEpisode {
         const points = scene.map.points;
         this.busy = true;
         for (const name of ['stopper', 'tik_cage', 'tak_cage']) scene.getSprite(name)?.setVisible(false);
-        scene.showSpitz(points.cage_box_foot);
+        scene.showSpitz(points.cage_spitz_wait);
 
         const caged = scene.getSprite('ksyusha_caged');
         const front = scene.getSprite('cage_front');
@@ -226,7 +261,6 @@ export class SpitzEpisode {
             scene.setKsyushaHidden(false);
         }
         if (!this.active) return;
-        scene.getSprite('box_l')?.setVisible(false);
         scene.setFacing('ul', 'l');
         this.cleanup(true);
     }
@@ -236,8 +270,8 @@ export class SpitzEpisode {
     private cleanup (solved: boolean): void
     {
         this.scene.stopSpitzWalk();
-        this.offSkip?.();
-        this.offSkip = undefined;
+        this.offBark?.();
+        this.offBark = undefined;
         const done = this.done;
         this.done = null;
         bus.emit('spitz:mode', { on: false, canReset: false });

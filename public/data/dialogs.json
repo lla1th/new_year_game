@@ -501,6 +501,17 @@
    "mood": "scared"
   }
  ],
+ "chapel_cage_lock": [
+  {
+   "speaker": "ksyusha",
+   "key": "chapel_cage_lock.1"
+  },
+  {
+   "speaker": "spitz",
+   "key": "chapel_cage_lock.2",
+   "mood": "happy"
+  }
+ ],
  "chapel_cage_free": [
   {
    "speaker": "ksyusha",

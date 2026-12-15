@@ -111,8 +111,6 @@ const OUTLINE_SPRITES: Record<string, readonly string[]> = {
     cabinet: ['cabinet_open'],
     cage: ['cage_hung', 'cage_open', 'cage_back', 'cage_front'],
     cage_latch: ['cage_front'],
-    box_step: ['box_l'],
-    box_climb: ['box_l'],
     twins: ['tik_cage', 'tak_cage'],
     gap: ['gap_fur'],
     gate: ['gate_closed', 'gate_open'],
@@ -1458,7 +1456,7 @@ export class LevelScene extends Scene
             isHotspotActive(h, has) && !!this.scriptFor(h)?.exitTarget && this.exitDirection(h) !== null);
     }
 
-    private get episodeAcceptsInput (): boolean
+    get episodeAcceptsInput (): boolean
     {
         return !!this.episode && !this.episode.isInputBusy && !this.loading && !this.transitioning && this.talking === 0;
     }

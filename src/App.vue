@@ -39,6 +39,8 @@ import PauseMenu from './ui/PauseMenu.vue';
 import LoadingOverlay from './ui/LoadingOverlay.vue';
 import RotateOverlay from './ui/RotateOverlay.vue';
 import { UI_FONT } from './ui/canvasTheme';
+import preloadList from 'virtual:preload-files';
+import { audioFormat, preloadFiles, selectFiles } from './game/assets/preload';
 import { enterMobileFullscreen, isFullscreen } from './ui/fullscreen';
 import { useStageRect } from './ui/stage';
 import { closeGameOverlays, uiState } from './ui/uiState';
@@ -76,6 +78,10 @@ const inventoryVisible = computed(() => !introActive.value && !videoActive.value
     && uiState.playAs !== 'spitz' && (!uiState.puzzleOpen || uiState.puzzleTakesItems));
 const pickupHold = computed(() => videoActive.value || !!uiState.ending || dialogBox.value?.hasChoices === true
     || uiState.notebookOpen || uiState.mapOpen);
+/** Докачка всей игры при запуске: сколько байт из скольких (null — не идёт). */
+const preload = ref<{ loaded: number; total: number } | null>(null);
+const preloadPct = computed(() => preload.value && preload.value.total > 0 ? Math.floor(preload.value.loaded / preload.value.total * 100) : 0);
+const mb = (bytes: number) => Math.round(bytes / 1e6);
 const sceneCursor = computed(() => uiState.screen === 'game' && !uiState.puzzleOpen ? CURSORS[uiState.cursor] : undefined);
 const minTouch = computed(() => `${Math.ceil(44 / Math.max(stage.scale, 0.01))}px`);
 /** Весь экран (безопасная зона) в единицах игры: HUD и инвентарь прижаты к его краям. */
@@ -289,6 +295,15 @@ onMounted(async () => {
             document.fonts.load(`36px ${UI_FONT}`, 'Реплика').catch(() => []),
         ]);
         setGameData(data);
+        // Вся игра (картинки, звук, ролики) скачивается до меню — дальше в игре нет пауз на сеть.
+        // На dev-сервере выключено (редактор, e2e); включить: ?preload=1.
+        if (import.meta.env.PROD || new URLSearchParams(location.search).has('preload')) {
+            const probe = document.createElement('audio');
+            const files = selectFiles(preloadList, audioFormat(t => probe.canPlayType(t)));
+            preload.value = { loaded: 0, total: files.reduce((n, f) => n + f.size, 0) };
+            await preloadFiles(files, { onProgress: (loaded, total) => { preload.value = { loaded, total }; } });
+            preload.value = null;
+        }
         uiState.screen = 'menu';
     } catch (e) {
         console.error(e);
@@ -323,7 +338,15 @@ onUnmounted(() => {
     <div v-else class="root" :class="{ 'cursor-grabbing': itemDragging && uiState.screen === 'game' }">
         <RotateOverlay @change="onRotate" />
         <PhaserGame v-if="uiState.screen !== 'loading' && uiState.screen !== 'error'" :style="{ cursor: sceneCursor }" @ready="onPhaserReady" />
-        <div v-if="uiState.screen === 'loading'" class="msg" role="status" data-test="app-loading"><span class="flake" aria-hidden="true">❄</span>Загрузка…</div>
+        <div v-if="uiState.screen === 'loading'" class="msg" role="status" data-test="app-loading">
+            <span class="flake" aria-hidden="true">❄</span>
+            <template v-if="preload">
+                <span class="preload-pct" data-test="preload-pct">Загрузка… {{ preloadPct }}%</span>
+                <span class="preload-bar" aria-hidden="true"><span :style="{ width: `${preloadPct}%` }" /></span>
+                <span class="preload-mb">{{ mb(preload.loaded) }} из {{ mb(preload.total) }} МБ</span>
+            </template>
+            <template v-else>Загрузка…</template>
+        </div>
         <div v-if="uiState.screen === 'error'" class="msg" role="alert">Не удалось загрузить игру. Обновите страницу.</div>
         <!--
             Phaser listens to mousedown/touchstart on window and treats clicks on DOM UI as clicks on the game.
@@ -353,7 +376,7 @@ onUnmounted(() => {
                     <NoteCard />
                     <VideoOverlay />
                     <AchievementToast :hold="introActive || videoActive || !!uiState.ending || uiState.paused" />
-                    <DebugPanel v-if="debug && !introActive && !videoActive" />
+                    <DebugPanel v-if="debug && !introActive && !videoActive" @jump="s => play(s.level, s.screen)" />
                     <EndingCard v-if="uiState.ending === 'card'" @next="endingNext" />
                     <Credits v-if="uiState.ending === 'credits'" @done="creditsDone" />
                     <PostCredits v-if="uiState.ending === 'post'" @done="toMenu" />
@@ -420,6 +443,10 @@ onUnmounted(() => {
 .layer { position: absolute; inset: 0; pointer-events: none; }
 .flake { display: inline-block; font-size: 72px; color: var(--ui-gold); animation: spin 3s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+.preload-pct { font-variant-numeric: tabular-nums; }
+.preload-bar { width: min(560px, 70vw); height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
+.preload-bar > span { display: block; height: 100%; background: var(--ui-gold); transition: width 0.2s linear; }
+.preload-mb { font-size: 18px; opacity: 0.75; font-variant-numeric: tabular-nums; }
 .msg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; background: var(--ui-night-fill); color: var(--ui-cream); font-size: 24px; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .studio-splash figure, .studio-splash figcaption, .flake { animation: none; } }
 </style>

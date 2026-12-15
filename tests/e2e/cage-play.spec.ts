@@ -61,42 +61,27 @@ test('шпиц ходит по башне и освобождает Ксюшу �
     expectNoErrors(game.errors);
 });
 
-test('перезагрузка до контрольной точки возвращает клетку и ящик, пропуск завершает освобождение', async ({ page }) => {
+test('пропуска нет; перезагрузка до освобождения возвращает близнецов на стопор', async ({ page }) => {
     test.setTimeout(300_000);
     const game = await openGame(page);
     await toCage(game);
-    const episodePositions = () => page.evaluate(() => {
+    await expect(page.locator('[data-test=spitz-skip]')).toHaveCount(0);
+    const twinsVisible = () => page.evaluate(() => {
         const scene = (window as unknown as DebugWindow).__levelScene;
-        return ['box_l', 'cage_front', 'cage_back', 'tik_cage', 'tak_cage', 'stopper'].map(name => {
-            const { x, y, visible } = scene.getSprite(name)!;
-            return { x, y, visible };
-        });
+        return ['tik_cage', 'tak_cage', 'stopper'].map(name => scene.getSprite(name)!.visible);
     });
-    const start = await episodePositions();
-    expect(await page.evaluate(key => {
-        const saved = JSON.parse(localStorage.getItem(key)!) as SaveData;
-        return saved.flags.CHAPEL_CAGE_INTRO_SEEN;
-    }, SAVE_KEY)).toBe(true);
-    await game.click(...hotspotCenter('tower_mechanism', 'cage_latch'));
+    expect(await twinsVisible()).toEqual([true, true, true]);
+    await page.click('[data-test=spitz-bark]');
     await turnDone(page);
-    await game.click(...hotspotCenter('tower_mechanism', 'box_step'));
-    await turnDone(page);
-    expect(await episodePositions()).not.toEqual(start);
-    await page.click('[data-test=spitz-skip]');
-    await expect.poll(() => page.evaluate(() =>
-        (window as unknown as DebugWindow).__levelScene.getSprite('ksyusha_caged')!.texture.key,
-    )).toBe('ksyusha_use');
-    expect(await cageCheckpoint(page)).toEqual({ done: false, clues: [] });
-    await reloadTower(page);
-    await page.locator('[data-test=spitz-bar]').waitFor({ timeout: 60_000 });
-    expect(await episodePositions()).toEqual(start);
-    expect(await cageVisuals(page)).toMatchObject({ visible: false, open: false, closed: true });
+    expect(await twinsVisible()).toEqual([false, false, true]);   // стопор держит замок, лаем его не сбить
     expect(await cageCheckpoint(page)).toEqual({ done: false, clues: [] });
 
-    await page.click('[data-test=spitz-skip]');
+    await reloadTower(page);
+    await page.locator('[data-test=spitz-bar]').waitFor({ timeout: 60_000 });
+    expect(await twinsVisible()).toEqual([true, true, true]);
+    expect(await cageVisuals(page)).toMatchObject({ visible: false, open: false, closed: true });
+    await playCage(game);
     expect(await game.settle()).toBe('overlay');
-    await expect(page.locator('[data-test=spitz-bar]')).toHaveCount(0);
-    expect(await cageVisuals(page)).toMatchObject({ visible: true, open: true, closed: false });
     expect(await cageCheckpoint(page)).toEqual({ done: true, clues: ['CLUE_CAGE'] });
     expectNoErrors(game.errors);
 });

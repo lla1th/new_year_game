@@ -2,7 +2,7 @@
 
 Собирает 8 эффектов из CC0-записей OpenGameArt и синтеза:
 
-    python3 -I tools/audio/build_express_departure.py <папка-с-исходниками> public/assets/audio/sfx
+    python3 -I tools/audio/build_express_departure.py <папка-с-исходниками> tools/cutscenes/sfx
 
 В папке с исходниками должны лежать (скачать вручную, источники и лицензии — public/assets/audio/CREDITS.md):
     steam_whistle.wav                          https://opengameart.org/content/steam-whistle

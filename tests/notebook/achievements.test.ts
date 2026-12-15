@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, expect, test } from 'vitest';
 import { ACHIEVEMENTS, COMIC_PANELS, earnedIds } from '../../src/game/achievements/achievements';
-import { album, comicsOpen, markSeen, secretHidden, unlockEarned } from '../../src/game/achievements/album';
+import { album, comicsOpen, lockAll, markSeen, secretHidden, unlockEarned, unlockIds } from '../../src/game/achievements/album';
 import { SHADOW_FLAGS } from '../../src/game/systems/shadowSightings';
 import { GameStateModel } from '../../src/state/GameStateModel';
 import { loadAchievements } from '../../src/state/SaveService';
@@ -80,4 +80,15 @@ test('у каждой ачивки есть все тексты комикса �
         expect(ru[k], k).toBeTruthy();
         expect(ru[k], k).not.toMatch(/ЗАПОЛНИТЬ/);
     }
+});
+
+test('unlockIds открывает выбранные ачивки в порядке Альбома, lockAll закрывает всё', () => {
+    const storage = memoryStorage();
+    expect(unlockIds(['train', 'alarm', 'nope'], storage)).toEqual(['alarm', 'train']);
+    expect(unlockIds(['alarm'], storage)).toEqual([]);
+    expect(album.toasts).toEqual(['alarm', 'train']);
+    expect(loadAchievements(ACHIEVEMENTS.map(a => a.id), storage)).toEqual(['alarm', 'train']);
+    lockAll(storage);
+    expect(album.unlocked).toEqual([]);
+    expect(loadAchievements(ACHIEVEMENTS.map(a => a.id), storage)).toEqual([]);
 });

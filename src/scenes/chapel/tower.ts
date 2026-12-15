@@ -23,7 +23,7 @@ export default defineScreen({
     spawn: [320, 920], spitz_spawn: [400, 960], cage_exit: [976, 935],
     cage_hook: [648, 151], cage_suspended: [648, 645], cage_lowered: [648, 815], cage_jammed: [657, 827],
     cage_settled: [648, 938], cage_rebound: [648, 930], cage_release_stand: [641, 910], cage_bolt: [705, 751],
-    cage_threshold: [746, 920], cage_box_target: [805, 946], cage_box_top: [811, 754], cage_box_foot: NEAR_CAGE,
+    cage_threshold: [746, 920], cage_spitz_wait: NEAR_CAGE,
     cage_stopper_released: [720, 770], cage_twins_run: [852, 610], cage_twins_exit: [946, 660],
   },
   async onEnter(g) {
@@ -48,7 +48,6 @@ export default defineScreen({
     cage_front: sceneObject({ at: [648, 938], depthY: 890, scale: 0.78, sprite: { texture: 'prop_tower_cage_front' }, states: [...CAGED] }),
     tik_cage: sceneObject({ at: [597, 635], depthY: 940, scale: 0.72, sprite: { texture: 'tik', anim: 'tik_shelf', speaker: 'tik', ambient: 'ambient.tik_shelf' }, states: [...CAGED] }),
     tak_cage: sceneObject({ at: [703, 647], depthY: 941, scale: 0.76, sprite: { texture: 'tak', anim: 'tak_shelf', speaker: 'tak', ambient: 'ambient.tak_shelf' }, states: [...CAGED] }),
-    box_l: sceneObject({ at: [1015, 979], sprite: { texture: 'prop_box_l' }, states: [...CAGED] }),
 
     mechanism: sceneObject({
       at: [1225, 622], click: { size: [611, 469], offset: [-34, -51] }, approach: { at: [-68, 278], face: 'ur' }, cursor: 'eye',
@@ -119,14 +118,6 @@ export default defineScreen({
     twins: sceneObject({
       at: [651, 657], click: { size: [201, 111], offset: [-0.5, 0] }, approach: { at: [212, 309], face: 'ul' }, cursor: 'bark', ...CAGE_ONLY,
       highlight: { mode: 'glow', with: ['tik_cage', 'tak_cage'] },
-    }),
-    box_step: sceneObject({
-      at: [1015, 978], click: { size: [114, 204] }, approach: { at: [95, 20], face: 'ul' }, cursor: 'hand', ...CAGE_ONLY,
-      highlight: { mode: 'glow', with: ['box_l'] },
-    }),
-    box_climb: sceneObject({
-      at: [805, 946], click: { size: [112, 201] }, approach: { at: [58, 20], face: 'ul' }, cursor: 'hand', ...CAGE_ONLY,
-      highlight: { mode: 'glow', with: ['box_l'] },
     }),
   },
 });

@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { hotspotCenter, startNewGame, type Game } from './helpers';
+import { solve as solveFifteen } from '../../src/puzzles/logic/fifteen';
 
 export const fire = (p: Page, steps: unknown[]) => p.evaluate(s => { void (window as unknown as { __levelScene: { runScript(s: unknown[]): Promise<void> } }).__levelScene.runScript(s); }, steps);
 
@@ -64,13 +65,47 @@ export async function toCage(game: Game) {
 }
 
 
-/** Проходит эпизод кликами по предметам башни. */
+/** Проходит эпизод: шпиц прогоняет близнецов, затем собирает пятнашки на замке. */
 export async function playCage(game: Game) {
-    for (const hotspot of ['cage_latch', 'box_step', 'box_climb', 'twins', 'stopper']) {
-        await game.click(...hotspotCenter('tower_mechanism', hotspot));
-        if (hotspot === 'stopper') await repeatEcho(game);
-        await turnDone(game.p);
+    await game.click(...hotspotCenter('tower_mechanism', 'twins'));
+    await turnDone(game.p);
+    await game.click(...hotspotCenter('tower_mechanism', 'cage_latch'));
+    await playLock15(game);
+    await turnDone(game.p);
+}
+
+type OverlayWindow = { __levelScene: { scene: { get(k: string): any; isActive(k: string): boolean } } };   // eslint-disable-line @typescript-eslint/no-explicit-any
+
+/** Собирает P-LOCK15 по решателю, кликая плашки по именам `lock-tile-N`. */
+export async function playLock15(game: Game) {
+    await game.overlay();
+    const p = game.p;
+    const board = await p.evaluate(() =>
+        (window as unknown as OverlayWindow).__levelScene.scene.get('OverlayScene').data_.screen.board as number[]);
+    const moves = solveFifteen(board);
+    if (!moves) throw new Error('пятнашки не решаются');
+    const current = [...board];
+    for (const index of moves) {
+        const point = await p.evaluate(name => {
+            const scene = (window as unknown as OverlayWindow).__levelScene.scene.get('OverlayScene');
+            const find = (list: any[]): any => {   // eslint-disable-line @typescript-eslint/no-explicit-any
+                for (const o of list) {
+                    if (o.name === name) return o;
+                    const inner = o.list && find(o.list);
+                    if (inner) return inner;
+                }
+                return null;
+            };
+            const b = find(scene.children.list).getBounds();
+            return { x: b.centerX, y: b.centerY };
+        }, `lock-tile-${current[index]}`);
+        await game.click(point.x, point.y);
+        const empty = current.indexOf(0);
+        current[empty] = current[index];
+        current[index] = 0;
+        await p.waitForTimeout(30);
     }
+    await p.waitForFunction(() => !(window as unknown as OverlayWindow).__levelScene.scene.isActive('OverlayScene'), null, { timeout: 30_000 });
 }
 
 export async function repeatEcho(game: Game) {

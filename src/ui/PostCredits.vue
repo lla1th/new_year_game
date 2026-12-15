@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { videoSrc } from '../game/assets/preload';
 import { onMounted, onUnmounted, ref } from 'vue';
 import { getAudio } from '../game/audio/AudioManager';
 import { getGameData } from '../game/data/gameData';
@@ -53,7 +54,7 @@ onUnmounted(() => {
 <template>
     <div class="post-credits full-bleed" data-test="post-credits">
         <video
-            v-if="phase === 'film'" ref="video" class="film" :src="`${base}assets/video/express_departure.mp4`"
+            v-if="phase === 'film'" ref="video" class="film" :src="videoSrc('express_departure')"
             playsinline preload="auto" @ended="showTicket" @error="showTicket"
         />
         <div v-else class="ticket-shot">

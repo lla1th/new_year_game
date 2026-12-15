@@ -33,7 +33,7 @@ SRC = ROOT / 'docs/cutscenes/intro'
 VOICE = ROOT / 'docs/cutscenes/voice'
 OUT = ROOT / 'public/assets/video/intro.mp4'
 FONT_WOFF2 = ROOT / 'public/assets/fonts/ShantellSans.woff2'
-FONT_FALLBACK = ROOT / 'public/assets/fonts/Pangolin-Regular.ttf'
+FONT_FALLBACK = ROOT / 'tools/cutscenes/fonts/Pangolin-Regular.ttf'
 TICK_SFX = ROOT / 'public/assets/audio/sfx/sfx_clock_tick.ogg'
 
 W, H, FPS = 1920, 1080, 24
