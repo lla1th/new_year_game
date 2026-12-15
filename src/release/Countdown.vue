@@ -1,23 +1,37 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue';
-import { plural, timeLeft } from './release';
+import { loadReleaseConfig, plural, timeLeft } from './release';
 import '../ui/theme.css';
 
-const props = defineProps<{ releaseAt: Date }>();
+const props = defineProps<{ releaseAt: Date; skew: number; configUrl: string; poll: boolean }>();
 const emit = defineEmits<{ open: [] }>();
 
-const now = ref(Date.now());
-const left = computed(() => timeLeft(props.releaseAt, now.value));
+// Время сервера: перевод часов на устройстве не приближает выход.
+const target = ref(props.releaseAt);
+const skew = ref(props.skew);
+const now = ref(Date.now() + skew.value);
+const left = computed(() => timeLeft(target.value, now.value));
 const opening = computed(() => left.value.total === 0);
 
 const timer = window.setInterval(() => {
-    now.value = Date.now();
+    now.value = Date.now() + skew.value;
     if (opening.value) {
         window.clearInterval(timer);
+        window.clearInterval(refresh);
         window.setTimeout(() => emit('open'), 1500);
     }
 }, 250);
-onBeforeUnmount(() => window.clearInterval(timer));
+
+// Раз в минуту перечитываем release.json: новая дата подхватывается в уже открытой вкладке,
+// удалённый файл или прошедшая дата открывают игру.
+const refresh = window.setInterval(async () => {
+    if (!props.poll || opening.value) return;
+    const config = await loadReleaseConfig(props.configUrl);
+    skew.value = config.skew;
+    target.value = config.releaseAt ?? new Date(0);
+}, 60_000);
+
+onBeforeUnmount(() => { window.clearInterval(timer); window.clearInterval(refresh); });
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const cells = computed(() => {
@@ -30,7 +44,8 @@ const cells = computed(() => {
     if (l.days > 0) list.unshift({ value: String(l.days), label: plural(l.days, 'день', 'дня', 'дней') });
     return list;
 });
-const when = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(props.releaseAt);
+const dateFormat = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+const when = computed(() => dateFormat.format(target.value));
 
 const bg = `url('${import.meta.env.BASE_URL}assets/img/ui/logo_bg.png')`;
 const flakes = Array.from({ length: 60 }, (_, i) => ({

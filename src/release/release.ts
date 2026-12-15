@@ -1,16 +1,53 @@
-// Таймер выхода игры: до момента VITE_RELEASE_AT вместо игры показывается обратный отсчёт.
-// Значение задаётся при сборке (Vite вшивает VITE_* в код), см. docs/DEPLOY.md → «Таймер выхода».
+// Таймер выхода игры: до момента releaseAt из release.json на сервере вместо игры показывается
+// обратный отсчёт. Файл читается при каждом открытии страницы — дату меняют без пересборки.
+// См. docs/DEPLOY.md → «Таймер выхода».
 
 /** Разбирает момент выхода. Пусто или не дата → null (игра открыта сразу). */
-export function parseReleaseAt (raw: string | undefined): Date | null {
-    const value = raw?.trim();
-    if (!value) return null;
-    const date = new Date(value);
+export function parseReleaseAt (raw: unknown): Date | null {
+    if (typeof raw !== 'string' || !raw.trim()) return null;
+    const date = new Date(raw.trim());
     if (Number.isNaN(date.getTime())) {
-        console.warn(`VITE_RELEASE_AT="${value}" — не дата, таймер выключен. Пример: 2026-12-31T23:00:00+03:00`);
+        console.warn(`release.json: releaseAt="${raw}" — не дата, таймер выключен. Пример: 2026-12-31T23:00:00+03:00`);
         return null;
     }
     return date;
+}
+
+export interface ReleaseConfig {
+    releaseAt: Date | null;
+    previewKey: string | undefined;
+    /** Поправка часов: время сервера минус время устройства, мс (перевод часов вперёд не открывает игру). */
+    skew: number;
+}
+
+export const NO_RELEASE: ReleaseConfig = { releaseAt: null, previewKey: undefined, skew: 0 };
+
+/** Разбирает ответ сервера. Нет файла, не JSON, нет даты → таймера нет. */
+export function parseReleaseConfig (body: string, serverDate: string | null, localNow: number): ReleaseConfig {
+    let json: unknown;
+    try { json = JSON.parse(body); } catch { return NO_RELEASE; }
+    if (!json || typeof json !== 'object') return NO_RELEASE;
+    const { releaseAt, previewKey } = json as Record<string, unknown>;
+    const server = serverDate ? Date.parse(serverDate) : NaN;
+    return {
+        releaseAt: parseReleaseAt(releaseAt),
+        previewKey: typeof previewKey === 'string' && previewKey.trim() ? previewKey.trim() : undefined,
+        skew: Number.isNaN(server) ? 0 : server - localNow,
+    };
+}
+
+/** Читает release.json рядом с игрой, мимо кэша. Любая ошибка → таймера нет. */
+export async function loadReleaseConfig (url: string): Promise<ReleaseConfig> {
+    try {
+        const sent = Date.now();
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) return NO_RELEASE;
+        const body = await res.text();
+        // Date сервера — середина запроса; точность заголовка — секунда, этого хватает.
+        return parseReleaseConfig(body, res.headers.get('Date'), (sent + Date.now()) / 2);
+    } catch {
+        return NO_RELEASE;
+    }
 }
 
 export interface TimeLeft { total: number; days: number; hours: number; minutes: number; seconds: number }
@@ -53,7 +90,7 @@ export type GateDecision = { locked: false; rememberPreview?: string } | { locke
  * Решает, закрыта ли игра таймером.
  * - нет даты или дата прошла → открыта;
  * - dev-сервер → открыта (`?countdown=1` показывает отсчёт для проверки вида);
- * - `?preview=<VITE_RELEASE_PREVIEW_KEY>` открывает игру до срока и запоминается в браузере.
+ * - `?preview=<previewKey>` открывает игру до срока и запоминается в браузере.
  */
 export function releaseGate (input: GateInput): GateDecision {
     const params = new URLSearchParams(input.search);

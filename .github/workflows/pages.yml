@@ -33,9 +33,6 @@ jobs:
 
       - name: Build
         run: npm run build
-        env:
-          VITE_RELEASE_AT: ${{ vars.RELEASE_AT }}
-          VITE_RELEASE_PREVIEW_KEY: ${{ vars.RELEASE_PREVIEW_KEY }}
 
       - name: Setup Pages
         uses: actions/configure-pages@v6

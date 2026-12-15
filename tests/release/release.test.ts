@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseReleaseAt, plural, releaseGate, timeLeft } from '../../src/release/release';
+import { parseReleaseAt, parseReleaseConfig, plural, releaseGate, timeLeft } from '../../src/release/release';
 
 const at = new Date('2026-12-31T23:00:00+03:00');
 const base = { releaseAt: at, dev: false, search: '', previewKey: undefined, storedPreview: null };
@@ -10,6 +10,19 @@ describe('таймер выхода', () => {
         expect(parseReleaseAt('')).toBeNull();
         expect(parseReleaseAt(undefined)).toBeNull();
         expect(parseReleaseAt('завтра')).toBeNull();
+        expect(parseReleaseAt(12345)).toBeNull();
+    });
+
+    it('читает release.json и поправку часов по заголовку Date', () => {
+        const local = Date.parse('2026-12-20T10:00:00Z');
+        const cfg = parseReleaseConfig('{"releaseAt":"2026-12-31T23:00:00+03:00","previewKey":" ksu "}', 'Sun, 20 Dec 2026 10:00:30 GMT', local);
+        expect(cfg.releaseAt?.getTime()).toBe(at.getTime());
+        expect(cfg.previewKey).toBe('ksu');
+        expect(cfg.skew).toBe(30_000);
+        expect(parseReleaseConfig('{}', null, local)).toEqual({ releaseAt: null, previewKey: undefined, skew: 0 });
+        // dev-сервер без файла отдаёт index.html
+        expect(parseReleaseConfig('<!doctype html>', null, local).releaseAt).toBeNull();
+        expect(parseReleaseConfig('null', null, local).releaseAt).toBeNull();
     });
 
     it('считает дни, часы, минуты и секунды', () => {
