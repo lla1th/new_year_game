@@ -8,7 +8,7 @@ Workflow: `.github/workflows/deploy.yml`. Срабатывает **только 
 Неизменившиеся файлы (`public` ≈ 300 МБ) берутся жёсткими ссылками из прошлого релиза и не передаются.
 Откат: `ln -sfn releases/<старый-sha> current.tmp && mv -Tf current.tmp current`.
 
-Прежний `pages.yml` (GitHub Pages, только ручной запуск) не тронут.
+`pages.yml` (GitHub Pages) тоже срабатывает на push в `master`. Деплой на свой сервер включается переменной репозитория `SERVER_DEPLOY=true`; пока её нет — workflow пропускается.
 
 ## Одноразовая настройка сервера (всё через Docker)
 Хосту нужны только Docker с compose-плагином, `rsync` (его вызывает CI по SSH) и пользователь для деплоя.
