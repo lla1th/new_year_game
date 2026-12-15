@@ -1,29 +1,21 @@
-# Раздача статики игры через nginx. CI кладёт сборку в ${DEPLOY_PATH}/releases/<sha> и
+# Сервер раздачи статики игры. CI кладёт сборку в ${DEPLOY_PATH}/releases/<sha> и
 # переключает симлинк ${DEPLOY_PATH}/current — контейнер перезапускать после деплоя не нужно.
 services:
   web:
-    image: nginx:stable-alpine
+    image: caddy:2-alpine
     container_name: new-year-game
     restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
     ports:
       - "${HTTP_PORT:-80}:80"
       - "${HTTPS_PORT:-443}:443"
     volumes:
-      # NGINX_CONF: http.conf (этап 1) или https.conf (этап 2)
-      - ./nginx/${NGINX_CONF:-http.conf}:/etc/nginx/conf.d/default.conf:ro
-      - ./nginx/game.inc:/etc/nginx/game.inc:ro
-      - /var/www/new_year_game:/srv:ro     # = DEPLOY_PATH
-      - letsencrypt:/etc/letsencrypt:ro
-      - acme:/var/www/certbot:ro
-
-  # Не стартует с `up`; запускается вручную/по cron: docker compose run --rm certbot ...
-  certbot:
-    image: certbot/certbot
-    profiles: ["tools"]
-    volumes:
-      - letsencrypt:/etc/letsencrypt
-      - acme:/var/www/certbot
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - /var/www/new_year_game:/srv:ro   # = DEPLOY_PATH
+      - caddy_data:/data                 # сертификаты
+      - caddy_config:/config
 
 volumes:
-  letsencrypt:
-  acme:
+  caddy_data:
+  caddy_config:

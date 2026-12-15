@@ -12,7 +12,7 @@ Workflow: `.github/workflows/deploy.yml`. Срабатывает **только 
 
 ## Одноразовая настройка сервера (всё через Docker)
 Хосту нужны только Docker с compose-плагином, `rsync` (его вызывает CI по SSH) и пользователь для деплоя.
-nginx на хосте не нужен: статику раздаёт контейнер nginx (`deploy/docker-compose.yml`).
+nginx на хосте не нужен: статику раздаёт контейнер Caddy (`deploy/docker-compose.yml`).
 ```bash
 # 1. На сервере, под root: пользователь без docker-прав (он только принимает файлы по SSH)
 apt install -y rsync
@@ -26,36 +26,26 @@ ssh-keygen -t ed25519 -f deploy_key -N "" -C "gh-actions-deploy"
 # (chmod 700 ~/.ssh, chmod 600 ~/.ssh/authorized_keys)
 ```
 ```bash
-# 3. На сервере (отдельный сервер, 80/443 свободны; фаервол: открыть 22, 80, 443)
+# 3. На сервере: поднять контейнер (один раз; под пользователем с доступом к docker)
 git clone https://github.com/lla1th/new_year_game && cd new_year_game/deploy
-cp .env.example .env      # по умолчанию: NGINX_CONF=http.conf, порты 80/443
-docker compose up -d      # этап 1: сайт по HTTP
+cp .env.example .env      # поправить порты/адрес, см. ниже
+docker compose up -d
 ```
 До первого деплоя сайт отдаёт 404 — это нормально: симлинка `current` ещё нет.
 
-### HTTPS (Let's Encrypt через certbot)
-A-запись домена уже должна указывать на сервер. Сертификат выпускается один раз, имя `site` фиксировано
-(на него ссылается `nginx/https.conf`, поэтому домен в конфиге прописывать не нужно):
-```bash
-docker compose run --rm certbot certonly --webroot -w /var/www/certbot \
-  --cert-name site -d game.example.com -m you@example.com --agree-tos
-```
-Затем переключите nginx на этап 2:
-```bash
-sed -i 's/^NGINX_CONF=.*/NGINX_CONF=https.conf/' .env
-docker compose up -d --force-recreate web
-```
-Продление (certbot продлевает, когда остаётся менее трети срока) — раз в сутки по cron на хосте
-(`crontab -e`):
-```
-17 4 * * * cd /home/<user>/new_year_game/deploy && docker compose run --rm certbot renew -q && docker compose exec -T web nginx -s reload
-```
-Проверка: `docker compose run --rm certbot renew --dry-run`.
+### Домен и HTTPS
+Рассчитано на отдельный сервер со свободными 80/443. До `docker compose up -d`:
+1. A-запись домена указывает на IP сервера (`dig +short game.example.com`).
+2. В фаерволе открыты 22, 80, 443 (80 нужен Caddy для проверки домена).
+3. В `.env`: `SITE_ADDRESS=game.example.com`.
+
+Caddy сам получит и продлит сертификат; ничего настраивать в cron не нужно.
+Если на сервере 80/443 заняты (например, VPN) и домена нет: `SITE_ADDRESS=:80`, `HTTP_PORT=8080` —
+игра по HTTP на `http://<ip>:8080`.
 
 Путь `/var/www/new_year_game` в compose должен совпадать с секретом `DEPLOY_PATH`.
-Обновление конфигов/образа: `git pull && docker compose pull && docker compose up -d`
+Обновление Caddyfile/образа: `git pull && docker compose pull && docker compose up -d`
 (сам контент игры обновляет CI — контейнер перезапускать не нужно).
-Если выбран общий сервер с VPN на 80/443 — смените `HTTP_PORT`/`HTTPS_PORT` и пропустите HTTPS (без домена он невозможен).
 
 ## Секреты и переменные GitHub
 Settings → Environments → **production** (там же можно включить обязательное подтверждение деплоя;
@@ -74,5 +64,5 @@ Settings → Environments → **production** (там же можно включ�
 
 ## Заметки
 - `vite.config.ts`: `base` берётся из `VITE_BASE`, по умолчанию `/new_year_game/` (поведение для Pages не меняется).
-- Если игра будет в подпути (`https://host/game/`) — задайте `DEPLOY_BASE=/game/` и поправьте конфиг nginx (`root`/`location` в `deploy/nginx/game.inc`).
+- Если игра будет в подпути (`https://host/game/`) — задайте `DEPLOY_BASE=/game/` и поправьте `Caddyfile` (`handle_path /game/*`).
 - Ветки `master` в репозитории пока нет — workflow заработает после её создания/слияния `v0.0.2` в `master`.
