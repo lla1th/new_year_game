@@ -89,3 +89,17 @@ JSON
 ## Заметки
 - `vite.config.ts`: `base` берётся из `VITE_BASE`, по умолчанию `/new_year_game/` (поведение для Pages не меняется).
 - Если игра будет в подпути (`https://host/game/`) — задайте `DEPLOY_BASE=/game/` и поправьте `Caddyfile` (`handle_path /game/*`).
+
+## Свой домен на GitHub Pages
+1. **Переменная репозитория** (Settings → Secrets and variables → Actions → Variables): `PAGES_BASE` = `/`.
+   Без неё сборка остаётся под `/new_year_game/` и на своём домене пропадут картинки и скрипты.
+2. **DNS у регистратора** (значения из документации GitHub Pages; удалите записи по умолчанию, которые ставит регистратор):
+   - поддомен (`game.example.com`): `CNAME` → `lla1th.github.io` (без имени репозитория);
+   - корень домена (`example.com`): `A` → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+     (по желанию `AAAA` → `2606:50c0:8000::153` … `8003::153`) или `ALIAS`/`ANAME` → `lla1th.github.io`;
+   - для `www` вместе с корнем — дополнительно `CNAME www` → `lla1th.github.io`.
+   Не используйте wildcard-записи `*.example.com`.
+3. **Settings → Pages → Custom domain**: введите домен и Save, дождитесь проверки DNS, включите **Enforce HTTPS**
+   (сертификат выпускается автоматически, может занять до ~часа).
+4. Перезапустите workflow «Deploy to GitHub Pages» (Actions → Run workflow), чтобы сборка прошла с `PAGES_BASE=/`.
+   Файл `CNAME` в репозиторий класть не нужно: при публикации через Actions он игнорируется.

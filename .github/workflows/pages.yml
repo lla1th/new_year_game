@@ -35,6 +35,10 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          # На своём домене игра в корне: задайте переменную репозитория PAGES_BASE=/ (docs/DEPLOY.md).
+          # Без неё — подпуть репозитория для https://<user>.github.io/new_year_game/
+          VITE_BASE: ${{ vars.PAGES_BASE || '/new_year_game/' }}
 
       - name: Setup Pages
         uses: actions/configure-pages@v6
