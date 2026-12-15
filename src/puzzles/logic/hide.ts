@@ -16,6 +16,8 @@ export const ROUNDS: readonly { slots: number; tell: Tell }[] = [
 export const CLEAR_AFTER_MISSES = 2;
 
 export interface HideState {
+    /** Мини-игра после прохождения: раунды не кончаются, лента длиннее, подсказки короче. */
+    endless?: boolean;
     round: number;
     hider: number;
     misses: number;
@@ -32,12 +34,24 @@ function pick(slots: number, rng: Rng, avoid = -1): number {
     return slot;
 }
 
-export function createHide(rng: Rng = Math.random): HideState {
-    return { round: 0, hider: pick(ROUNDS[0].slots, rng), misses: 0, solved: false, result: null };
+const TELLS: readonly Tell[] = ['blink', 'peek', 'wiggle'];
+/** Больше пряников на ленту не помещается (ширина ленты 960, пряник 130). */
+export const MAX_SLOTS = 8;
+
+/** Раунд бесконечных пряток: каждые два раунда на ленте на пряник больше, выдаёт себя Пряня по кругу. */
+export function arcadeRound(round: number): { slots: number; tell: Tell } {
+    return { slots: Math.min(MAX_SLOTS, 5 + Math.floor(round / 2)), tell: TELLS[round % TELLS.length] };
 }
 
-export function roundInfo(state: HideState) {
-    return ROUNDS[Math.min(state.round, ROUNDS.length - 1)];
+export function createHide(rng: Rng = Math.random, endless = false, round = 0): HideState {
+    const state: HideState = { round, hider: 0, misses: 0, solved: false, result: null };
+    if (endless) state.endless = true;
+    state.hider = pick(roundInfo(state).slots, rng);
+    return state;
+}
+
+export function roundInfo(state: Pick<HideState, 'round' | 'endless'>) {
+    return state.endless ? arcadeRound(state.round) : ROUNDS[Math.min(state.round, ROUNDS.length - 1)];
 }
 
 /** Подсказка в текущем раунде: тонкая или явная (после промахов). */
@@ -49,7 +63,8 @@ export function guess(state: HideState, slot: number, rng: Rng = Math.random): H
     if (state.solved) return state;
     if (slot !== state.hider) return { ...state, misses: state.misses + 1, result: 'miss' };
     const round = state.round + 1;
-    if (round >= ROUNDS.length) return { ...state, round, misses: 0, solved: true, result: 'caught' };
+    if (!state.endless && round >= ROUNDS.length) return { ...state, round, misses: 0, solved: true, result: 'caught' };
     // Новое место не совпадает со старым номером: игрок видит, что Пряня перебрался.
-    return { round, hider: pick(ROUNDS[round].slots, rng, state.hider), misses: 0, solved: false, result: 'caught' };
+    const hider = pick(roundInfo({ round, endless: state.endless }).slots, rng, state.hider);
+    return { ...state, round, hider, misses: 0, solved: false, result: 'caught' };
 }

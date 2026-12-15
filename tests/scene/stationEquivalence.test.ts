@@ -20,9 +20,9 @@ const flags = [
 
 for (const [name, def, json] of [
   ['перрон', platform, 'station_platform'], ['коридор', corridor, 'train_corridor'], ['задний коридор', corridorRear, 'train_corridor_rear'],
-  ['купе Самоваровой', samovarova, 'train_samovarova'], ['купе Фифы', fifa, 'train_fifa'], ['купе Павлина', peacock, 'train_peacock'],
-  ['купе Пломбира', plombir, 'train_plombir'], ['купе Леденчика', ledenchik, 'train_ledenchik'],
-  ['купе Брюзгина', compartment, 'train_compartment'], ['вагон-ресторан', dining, 'train_dining'],
+  ['Самоварова', samovarova, 'train_samovarova'], ['Фифа', fifa, 'train_fifa'], ['Павлин', peacock, 'train_peacock'],
+  ['Пломбир', plombir, 'train_plombir'], ['Леденчик', ledenchik, 'train_ledenchik'],
+  ['Брюзгина', compartment, 'train_compartment'], ['вагон-ресторан', dining, 'train_dining'],
 ] as const) {
   test(`${name} нового формата эквивалентен ${json}.json`, () => expectEquivalent(def, `assets/maps/${json}.json`, flags));
 }

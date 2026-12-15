@@ -49,8 +49,8 @@ export default defineScreen({
   },
   objects: {
     // Пропорции по общей сцене с подарками: пассажиры ниже сидящего Брюзгина.
-    ledenchik_standing: sceneObject({ at: [1770, 823], scale: 0.72, sprite: { texture: 'ledenchik_body', anim: 'ledenchik_sleep', speaker: 'ledenchik', ambient: 'ambient.ledenchik_sleep' }, states: [{ when: { not: 'EXPRESS_BODY_MOVED' }, visible: false }] }),
-    fifa_standing: sceneObject({ at: [961, 833], scale: 0.62, sprite: { texture: 'fifa_stand', speaker: 'fifa', canTurn: true, ambient: 'ambient.fifa_guest' }, states: [{ when: { not: 'EXPRESS_FIFA_STOOD' }, visible: false }] }),
+    ledenchik_standing: sceneObject({ at: [1786, 784], scale: 0.72, sprite: { texture: 'ledenchik_body', anim: 'ledenchik_sleep', speaker: 'ledenchik', ambient: 'ambient.ledenchik_sleep' }, states: [{ when: { not: 'EXPRESS_BODY_MOVED' }, visible: false }] }),
+    fifa_standing: sceneObject({ at: [985, 848], scale: 0.62, sprite: { texture: 'fifa_stand', speaker: 'fifa', canTurn: true, ambient: 'ambient.fifa_guest' }, states: [{ when: { not: 'EXPRESS_FIFA_STOOD' }, visible: false }], flip: true }),
     bryuzgin_stretcher: sceneObject({ at: [2050, 937], sprite: { texture: 'express_stretcher' }, states: [{ when: 'EXPRESS_BRYUZGIN_THAWED', visible: false }, { when: { not: 'EXPRESS_BODY_MOVED' }, visible: false }] }),
     bryuzgin_carried: sceneObject({ at: [2050, 837], depthY: 938, scale: 0.62, sprite: { texture: 'bryuzgin_lying' }, frozen: { until: 'EXPRESS_BRYUZGIN_THAWED' }, states: [{ when: 'EXPRESS_BRYUZGIN_THAWED', visible: false }, { when: { not: 'EXPRESS_BODY_MOVED' }, visible: false }] }),
     napkin: sceneObject({
@@ -87,8 +87,8 @@ export default defineScreen({
     }),
     lekha: sceneObject({
       at: [2495, 882],
-      sprite: { texture: 'lekha_body', ambient: 'ambient.lekha' },
-      click: { size: [120, 335], offset: [5, 28] },
+      sprite: { texture: 'lekha_detective_still', anim: 'lekha_detective', ambient: 'ambient.lekha' },
+      click: { size: [120, 365], offset: [5, 28] },
       approach: { at: [133, 34], face: 'ul' },
       cursor: 'talk',
       async onUse(g) {
@@ -157,7 +157,7 @@ export default defineScreen({
       scale: 0.76,
       sprite: { texture: 'ledenchik_seated', ambient: 'ambient.ledenchik_sleep' },
       states: [{ when: 'EXPRESS_BODY_MOVED', visible: false }],
-      click: { size: [118, 276], offset: [-10, 89] },
+      click: { size: [119, 214], offset: [-10, 27] },
       approach: { at: [-43, 173], face: 'ur' },
       cursor: 'talk',
       highlight: { mode: 'glow', with: ['ledenchik_standing'] },
@@ -180,8 +180,8 @@ export default defineScreen({
       flip: true,
       sprite: { texture: 'fifa_body', anim: 'fifa_sit', speaker: 'fifa', ambient: 'ambient.fifa_guest' },
       states: [{ when: 'EXPRESS_FIFA_STOOD', visible: false }, { when: { not: 'EXPRESS_BODY_MOVED' }, visible: false }],
-      click: { shape: [[-43, -188], [94, -188], [94, -96], [162, -96], [162, 108], [48, 108], [48, 4], [-43, 4]] },
-      approach: { at: [58, 166], face: 'ul' },
+      click: { shape: [[-43, -188], [94, -188], [94, -96], [162, -96], [186, 130], [68, 127], [48, 4], [-43, 4]] },
+      approach: { at: [-85, 143], face: 'ul' },
       cursor: 'talk',
       enabledIf: 'EXPRESS_BODY_MOVED',
       highlight: { mode: 'glow', with: ['fifa_standing'] },
@@ -192,12 +192,12 @@ export default defineScreen({
       onInspect: g => g.say('ksyusha', 'station.fifa.inspect'),
     }),
     bryuzgin_thawed: sceneObject({
-      at: [2045, 748],
+      at: [1956, 757],
       flip: true,
       sprite: { texture: 'bryuzgin_body_gifts', anim: 'bryuzgin_gifts_sit', speaker: 'bryuzgin', ambient: 'ambient.bryuzgin_gifts_sit' },
       states: [{ when: { not: 'EXPRESS_BRYUZGIN_THAWED' }, visible: false }],
       click: { size: [172, 261], offset: [29, 4] },
-      approach: { at: [-160, 214], face: 'ur' },
+      approach: { at: [-134, 150], face: 'ur' },
       cursor: 'talk',
       enabledIf: 'EXPRESS_BRYUZGIN_THAWED',
       onUse: g => g.say('bryuzgin', 'express.bryuzgin.thawed'),

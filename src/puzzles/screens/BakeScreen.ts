@@ -2,9 +2,10 @@ import type { GameObjects } from 'phaser';
 import { getGameData } from '../../game/data/gameData';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
 import { UI_GOLD, UI_INK } from '../../ui/canvasTheme';
-import { ORDERS, createBatch, placeShape, sendTray, toggleNozzle, type BakeFeedback, type BiscuitShape, type Phase, type Station, type TraySlot } from '../logic/bake';
+import { ORDERS, arcadeOrder, arcadeOrderCard, createBatch, placeShape, sendTray, toggleNozzle, type ArcadeOrder, type BakeFeedback, type BakeOrder, type BiscuitShape, type Phase, type Station, type TraySlot } from '../logic/bake';
 import { drawBelt, drawBiscuit, drawFactory, drawMachineEffects, drawTray, SLOT_X, STATION_X, TRAY_Y } from './bakeConveyor';
 import { puzzleButton, puzzleLabel } from './puzzleStyle';
+import { loadArcadeProgress, saveArcadeProgress } from '../../state/SaveService';
 
 const CUTTERS: readonly BiscuitShape[] = ['bell', 'star', 'tree'];
 const SLOTS: readonly TraySlot[] = [0, 1, 2];
@@ -16,6 +17,10 @@ type Button = ReturnType<typeof puzzleButton>;
 
 export class BakeScreen extends OverlayScreen {
     private order = 0;
+    /** Мини-игра после прохождения: заказы бесконечные и случайные, счёт хранится отдельно от сохранения. */
+    private readonly arcade: boolean;
+    private arcadeOrder: ArcadeOrder | null = null;
+    private baked = 0;
     private root!: GameObjects.Container;
     private batch = createBatch();
     private selected: BiscuitShape | null = null;
@@ -29,7 +34,17 @@ export class BakeScreen extends OverlayScreen {
     private belt!: GameObjects.Graphics;
     private effects!: GameObjects.Graphics;
 
-    isSolved(): boolean { return this.batch.phase === 'delivered'; }
+    constructor(arcade = false) {
+        super();
+        this.arcade = arcade;
+        if (!arcade) return;
+        this.baked = loadArcadeProgress().bake;
+        this.arcadeOrder = arcadeOrder(this.baked);
+    }
+
+    private get wanted(): BakeOrder { return this.arcadeOrder ?? ORDERS[this.order]; }
+
+    isSolved(): boolean { return !this.arcade && this.batch.phase === 'delivered'; }
 
     create(container: GameObjects.Container): void {
         const { scene } = this;
@@ -37,7 +52,8 @@ export class BakeScreen extends OverlayScreen {
         this.moving = false;
         this.cutters.clear();
         this.stations.clear();
-        container.add(puzzleLabel(scene, 0, -331, t('title') + '   ·   ' + (this.order + 1) + ' / ' + ORDERS.length, 43, { color: UI_GOLD, fontStyle: 'bold' }));
+        const heading = this.arcade ? t('arcade.title').replace('{n}', String(this.baked + 1)) : t('title') + '   ·   ' + (this.order + 1) + ' / ' + ORDERS.length;
+        container.add(puzzleLabel(scene, 0, -331, heading, 43, { color: UI_GOLD, fontStyle: 'bold' }).setName('bake-title'));
         this.createOrderCard(container);
 
         const factory = scene.add.graphics();
@@ -70,7 +86,8 @@ export class BakeScreen extends OverlayScreen {
                 this.selected = shape;
                 this.refresh('place');
             });
-            button.caption.x += 13;
+            button.caption.x += 17;
+            button.fitTo(118);   // слева иконка формы
             const icon = scene.add.graphics({ x: x - 66, y: 286 }).setScale(0.39);
             drawBiscuit(icon, shape, false, false);
             container.add(icon);
@@ -101,11 +118,14 @@ export class BakeScreen extends OverlayScreen {
             card.fillStyle(0xffdf9a).fillCircle(x - 1, -270, 2);
         }
         const ink = { color: UI_INK, strokeThickness: 0 };
+        const text = this.arcadeOrder
+            ? { title: t(this.arcadeOrder.clues ? 'arcade.card_riddle' : 'arcade.card'), ...arcadeOrderCard(this.arcadeOrder, t) }
+            : { title: t(this.order ? 'second_title' : 'order_title'), shapes: t(this.order ? 'second_shapes' : 'order_shapes'), glaze: t(this.order ? 'second_glaze' : 'order_glaze') };
         layer.add([
             card,
-            puzzleLabel(scene, 0, -261, t(this.order ? 'second_title' : 'order_title'), 26, { ...ink, fontStyle: 'bold' }),
-            puzzleLabel(scene, 0, -225, t(this.order ? 'second_shapes' : 'order_shapes'), 22, ink),
-            puzzleLabel(scene, 0, -196, t(this.order ? 'second_glaze' : 'order_glaze'), 22, ink),
+            puzzleLabel(scene, 0, -261, text.title, 26, { ...ink, fontStyle: 'bold' }),
+            puzzleLabel(scene, 0, -225, text.shapes, 22, ink).setName('bake-order-shapes'),
+            puzzleLabel(scene, 0, -196, text.glaze, 22, ink).setName('bake-order-glaze'),
         ]);
     }
 
@@ -122,7 +142,7 @@ export class BakeScreen extends OverlayScreen {
 
     private runStation(station: Station): void {
         if (this.moving || this.isSolved()) return;
-        const result = sendTray(this.batch, station, this.order);
+        const result = sendTray(this.batch, station, this.wanted);
         if (result.batch === this.batch) {
             this.refresh(result.feedback);
             return;
@@ -152,6 +172,20 @@ export class BakeScreen extends OverlayScreen {
                 this.tray.x = STATION_X[result.batch.phase];
                 this.batch = result.batch;
                 this.moving = false;
+                if (this.arcade && this.batch.phase === 'delivered') {
+                    this.moving = true;   // кнопки молчат, пока не подъедет новый заказ
+                    this.refresh(result.feedback);
+                    this.services.sfx('sfx_solve');
+                    this.baked = saveArcadeProgress({ bake: this.baked + 1 }).bake;
+                    this.scene.time.delayedCall(900, () => {
+                        if (!this.root.active) return;
+                        this.arcadeOrder = arcadeOrder(this.baked);
+                        this.batch = createBatch();
+                        this.root.removeAll(true);
+                        this.create(this.root);
+                    });
+                    return;
+                }
                 if (this.batch.phase === 'delivered' && this.order + 1 < ORDERS.length) {
                     this.order++;
                     this.batch = createBatch();

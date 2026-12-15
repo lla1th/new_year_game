@@ -11,7 +11,7 @@ const data = getGameData()!;
 const t = (k: string) => data.texts.t(k);
 
 const def = computed(() => data.talks[props.talkId]);
-const speakerName = computed(() => (def.value ? data.characters.names[def.value.speaker] : ''));
+const speakerName = computed(() => (def.value ? data.texts.name(def.value.speaker) : ''));
 // While a topic's dialog is on screen the menu is hidden and returns afterwards.
 const playing = ref(false);
 const available = computed(() => (def.value ? availableTopics(def.value, props.talkId, gameState) : []));

@@ -87,6 +87,7 @@ test('маршрут ходячих: точки проходимы и лежат
 test('у каждого жителя есть реплики мимоходом (≥ 2 варианта)', () => {
   for (const { f, map } of maps) for (const s of speakingResidents(map)) {
     if (episodePoses.has(s.name)) continue;
+    if (f === 'square_tree.json' && s.showIf === 'MIDNIGHT') continue; // Гости участвуют в общем финальном диалоге.
     expect(s.ambient, `${f}: ${s.name} ambient`).toBeDefined();
     const n = [1, 2, 3].filter(i => ru[`${s.ambient}.${i}`] !== undefined).length;
     expect(n, `${f}: ${s.name}`).toBeGreaterThanOrEqual(2);

@@ -3,7 +3,7 @@ import { onUnmounted, ref, watch } from 'vue';
 import { bus } from '../events';
 import { getAudio } from '../game/audio/AudioManager';
 import { getGameData } from '../game/data/gameData';
-import { album } from '../game/achievements/album';
+import { album, COMICS_KEY, comicsOpen } from '../game/achievements/album';
 import { gameState } from '../state/gameState';
 import { uiState } from './uiState';
 
@@ -40,7 +40,9 @@ onUnmounted(() => { clearTimeout(timer); offLoading(); offReady(); });
             <span class="text">
                 <small>{{ t('album.toast') }}</small>
                 <b>{{ t(`ach.${current}.title`) }}</b>
-                <small>{{ t('album.toastComic') }} «{{ t(`comic.${current}.title`) }}»</small>
+                <!-- Комиксы — спойлеры: до прохождения игры тост не называет комикс. -->
+                <small v-if="current === COMICS_KEY">{{ t('album.toastAllComics') }}</small>
+                <small v-else-if="comicsOpen()">{{ t('album.toastComic') }} «{{ t(`comic.${current}.title`) }}»</small>
             </span>
         </div>
     </Transition>

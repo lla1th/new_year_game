@@ -3,7 +3,7 @@ import { isPlaceholder } from '../../game/assets/placeholder';
 import { getGameData } from '../../game/data/gameData';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
 import { UI_GOLD, UI_INK } from '../../ui/canvasTheme';
-import { canSubmit, createSacks, heatSample, LABELS, moveLabel, scoop, submit, type SackLabel } from '../logic/sacks';
+import { canScoop, canSubmit, createSacks, heatSample, isConclusive, LABELS, moveLabel, scoop, submit, type SackLabel } from '../logic/sacks';
 import { puzzleButton, puzzleLabel } from './puzzleStyle';
 import { drawBurner, drawGrain, drawSpoon, drawTag, drawWorkbench } from './sacksWorkbench';
 
@@ -217,7 +217,8 @@ export class SacksScreen extends OverlayScreen {
         const enabled = !this.busy && !solved;
         const dragged = this.pressed?.moved ? this.pressed.label : null;
         const allPlaced = LABELS.every(sack => placements[sack] !== null);
-        const message = this.busy ?? (solved ? 'solved' : error ?? (!sample ? 'choose' : !observation ? 'unheated' : allPlaced ? 'check' : 'deduce'));
+        const message = this.busy ?? (solved ? 'solved' : error ?? (!sample ? 'choose' : !observation ? 'unheated'
+            : !isConclusive(this.state) ? 'ambiguous' : allPlaced ? 'check' : 'deduce'));
         this.status.setText(t(message));
         this.result.setText(observation ? t(`result.${observation}`) : '');
         this.grain.setVisible(Boolean(sample));
@@ -235,7 +236,7 @@ export class SacksScreen extends OverlayScreen {
             this.target(rack, enabled && !destination);
             hook.setStrokeStyle(2, this.selected && enabled ? 0xf3cb84 : 0xba9467, this.selected ? 1 : 0.67);
             rack.setStrokeStyle(2, 0xa97c57, 0.75);
-            scoopButton.setState(enabled && !sample);
+            scoopButton.setState(enabled && canScoop(this.state));
             scoopButton.caption.setText(sample?.sack === label ? t('sample_taken') : t('scoop'));
             if (sample?.sack === label) scoopButton.caption.setColor(UI_GOLD).setAlpha(1);
             drawTag(card.paper, TAG_WIDTH, false, selected || solved);

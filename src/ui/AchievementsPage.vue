@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onUnmounted, ref } from 'vue';
 import { getGameData } from '../game/data/gameData';
 import { ACHIEVEMENTS, type Achievement } from '../game/achievements/achievements';
-import { album, markSeen } from '../game/achievements/album';
+import { album, comicsOpen, markAllSeen, markSeen, secretHidden } from '../game/achievements/album';
 import { useMissingComics } from '../game/achievements/useMissingComics';
 import ComicViewer from './ComicViewer.vue';
 
@@ -13,9 +13,11 @@ const missing = useMissingComics();
 const isOpen = (a: Achievement) => album.unlocked.includes(a.id);
 const done = computed(() => album.unlocked.length);
 const percent = computed(() => Math.round(done.value / ACHIEVEMENTS.length * 100));
+const comics = computed(comicsOpen);
+onUnmounted(() => { if (!comics.value) markAllSeen(); });
 
 function show (a: Achievement) {
-    if (!isOpen(a)) return;
+    if (!comics.value || !isOpen(a)) return;
     open.value = a;
     markSeen(a.id);
 }
@@ -27,16 +29,17 @@ function show (a: Achievement) {
             <header>
                 <h2>{{ t('ui.menu.achievements') }}</h2>
                 <p class="counter" data-test="achievements-count">{{ t('ach.page.counter') }} {{ done }} / {{ ACHIEVEMENTS.length }}</p>
+                <p v-if="!comics" class="spoiler" data-test="achievements-spoiler">{{ t('album.afterGame') }}</p>
                 <div class="bar" role="progressbar" :aria-valuenow="done" aria-valuemin="0" :aria-valuemax="ACHIEVEMENTS.length"><i :style="{ width: `${percent}%` }" /></div>
             </header>
             <ul class="list">
                 <li v-for="a in ACHIEVEMENTS" :key="a.id" class="row" :class="{ locked: !isOpen(a), fresh: album.fresh.includes(a.id) }" :data-test="`ach-${a.id}`">
                     <span class="medal" aria-hidden="true">{{ isOpen(a) ? '★' : '?' }}</span>
                     <div class="text">
-                        <b>{{ isOpen(a) || !a.secret ? t(`ach.${a.id}.title`) : t('album.secret') }}</b>
-                        <small>{{ !isOpen(a) && a.secret ? t('album.secretHow') : t(`ach.${a.id}.how`) }}</small>
+                        <b>{{ secretHidden(a) ? t('album.secret') : t(`ach.${a.id}.title`) }}</b>
+                        <small>{{ secretHidden(a) ? t('album.secretHow') : t(`ach.${a.id}.how`) }}</small>
                     </div>
-                    <button v-if="isOpen(a)" class="brass-button comic" :data-test="`ach-comic-${a.id}`" @click="show(a)">{{ t('ach.page.comic') }}</button>
+                    <button v-if="comics && isOpen(a)" class="brass-button comic" :data-test="`ach-comic-${a.id}`" @click="show(a)">{{ t('ach.page.comic') }}</button>
                 </li>
             </ul>
         </template>
@@ -49,6 +52,7 @@ function show (a: Achievement) {
 header { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: var(--ui-space-32); margin-bottom: var(--ui-space-20); }
 h2 { margin: 0; color: var(--ui-wine-ink); font-size: 52px; line-height: 1.1; }
 .counter { margin: 0; justify-self: end; font-size: 32px; color: #855548; }
+.spoiler { grid-column: 1 / -1; margin: var(--ui-space-12) 0 0; font-size: 26px; color: #855548; }
 .bar { grid-column: 1 / -1; height: 18px; margin-top: var(--ui-space-12); border-radius: 9px; background: #e3c9a3; overflow: hidden; }
 .bar i { display: block; height: 100%; background: linear-gradient(90deg, #d9a441, #f0c968); transition: width .4s ease; }
 .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-12) var(--ui-space-20); margin: 0; padding: 0; list-style: none; }

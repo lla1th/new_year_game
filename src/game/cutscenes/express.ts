@@ -1,4 +1,5 @@
 import { UI_FONT } from '../../ui/canvasTheme';
+import { bus } from '../../events';
 import { playVisualOnce } from '../assets/anims';
 import { getGameData } from '../data/gameData';
 import { registerAnim, registerCutscene, registerLevelVisual } from '../scenes/registry';
@@ -33,14 +34,20 @@ registerLevelVisual('STATION', scene => {
     body.setTexture(FROZEN_BRYUZGIN).clearTint();
 });
 
+/** Центры табличек над дверями на фонах обоих коридоров (по арту), к ним и ставим подпись. */
+const PLAQUE_X = [505, 941, 1359];
+
 function labelDoors(scene: LevelScene, ids: string[]): void {
     const texts = getGameData()?.texts;
     for (const id of ids) {
         const hotspot = scene.map.hotspots.find(h => h.id === id);
         if (!hotspot) continue;
-        scene.add.text(hotspot.approach.x, 272, texts?.t(`station.${id}.name`) ?? '', {
+        // Табличка над дверью: только фамилия, без «Купе» (иначе не влезает).
+        const x = PLAQUE_X.reduce((best, px) => Math.abs(px - hotspot.approach.x) < Math.abs(best - hotspot.approach.x) ? px : best);
+        const sign = scene.add.text(x, 272, texts?.t(`station.${id}.sign`) ?? '', {
             fontFamily: UI_FONT, fontSize: '24px', color: '#ffe6ad',
         }).setOrigin(0.5).setDepth(1);
+        sign.setScale(Math.min(1, 168 / Math.max(1, sign.width)));   // внутренняя ширина таблички
     }
 }
 
@@ -103,7 +110,11 @@ registerAnim('express_compartment_intro', async scene => {
     try {
         scene.setFacing('ur', 'r');
         guide.play('samovarova_pour_idle_loop');
-        await scene.dialog('express_intro');
+        const offLine = bus.on('dialog:line', line => {
+            if (guide.active) guide.play(line?.speaker === 'samovarova' ? 'samovarova_pour_talk_loop' : 'samovarova_pour_idle_loop', true);
+        });
+        try { await scene.dialog('express_intro'); }
+        finally { offLine(); }
         if (guide.active) {
             guide.play('samovarova_pour_walk_loop');
             await new Promise<void>(resolve => scene.tweens.add({
@@ -126,7 +137,7 @@ registerCutscene('bryuzgin_gifts', async (scene, skipped) => {
     // Иней растаял в ролике: следующий шаг FINISH_CASE (флаг) не должен повторять таяние лежащей позы.
     scene.map = { ...scene.map, sprites: scene.map.sprites.map(def => def.name === 'bryuzgin_carried'
         ? { ...def, frozenUntil: undefined } : def) };
-});
+}, { video: true });
 
 registerAnim('express_fifa_apology', async scene => {
     const seated = scene.getSprite('fifa_finale');

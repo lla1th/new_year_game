@@ -1,52 +1,66 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted } from 'vue';
+import { onMounted, onUnmounted, ref } from 'vue';
 import { getAudio } from '../game/audio/AudioManager';
 import { getGameData } from '../game/data/gameData';
+import { uiState } from './uiState';
 
+/**
+ * Сцена после титров: ролик «Отправление экспресса» (tools/cutscenes/render_departure.py → express_departure.mp4,
+ * звук в самом ролике), затем крупный план обратного билета — имя Ксюши пишет игра поверх картинки билета.
+ * Не запустился ролик со звуком (браузер не дал) — пробуем без звука; не грузится вовсе — сразу билет.
+ */
 const emit = defineEmits<{ done: [] }>();
 const { texts } = getGameData()!;
 const audio = getAudio();
-const ticketRevealAt = 5400;
-const departureCueLength = 3200;
-let sceneStartedAt = 0;
+const base = import.meta.env.BASE_URL;
+/** Сколько билет держится на экране до возврата в меню (кнопка «Дальше» — раньше). */
+const TICKET_HOLD_MS = 6000;
 
-onMounted(() => {
-    sceneStartedAt = performance.now();
-    audio?.setMuted(true);
-});
-onUnmounted(() => audio?.setMuted(false));
+const video = ref<HTMLVideoElement | null>(null);
+const phase = ref<'film' | 'ticket'>('film');
+let holdTimer = 0;
 
-function playDeparture () {
-    // Пропускаем запоздалый сигнал, если вкладка была неактивна и звук уже не успеет стихнуть.
-    if (performance.now() - sceneStartedAt + departureCueLength < ticketRevealAt) {
-        audio?.playSfx('sfx_express_departure');
+function showTicket () {
+    if (phase.value === 'ticket') return;
+    phase.value = 'ticket';
+    holdTimer = window.setTimeout(() => emit('done'), TICKET_HOLD_MS);
+}
+
+async function play () {
+    const v = video.value;
+    if (!v) return showTicket();
+    const s = uiState.settings;
+    v.volume = Math.min(1, Math.max(0, Math.max(s.musicVolume, s.sfxVolume) / 100));
+    try {
+        await v.play();
+    } catch (e) {
+        if ((e as DOMException).name !== 'NotAllowedError') return showTicket();
+        v.muted = true;
+        try { await v.play(); } catch { showTicket(); }
     }
 }
+
+onMounted(() => {
+    audio?.setMuted(true);
+    void play();
+});
+onUnmounted(() => {
+    window.clearTimeout(holdTimer);
+    audio?.setMuted(false);
+});
 </script>
 
 <template>
-    <div class="post-credits full-bleed" data-test="post-credits" :style="{ '--ticket-delay': `${ticketRevealAt}ms` }" @animationend.self="emit('done')">
-        <div class="platform" aria-hidden="true">
-            <div class="station-clock">
-                <span>23:59</span>
-                <span @animationend="playDeparture">00:00</span>
-            </div>
-        </div>
-        <div class="departure" aria-hidden="true">
-            <div class="carriages">
-                <div class="carriage-art">
-                    <div class="carriage-window">
-                        <div class="window-shadow"></div>
-                    </div>
-                </div>
-            </div>
-            <div class="steam"></div>
-        </div>
-        <div class="ticket-shot">
-            <div class="return-ticket" data-test="return-ticket">
+    <div class="post-credits full-bleed" data-test="post-credits">
+        <video
+            v-if="phase === 'film'" ref="video" class="film" :src="`${base}assets/video/express_departure.mp4`"
+            playsinline preload="auto" @ended="showTicket" @error="showTicket"
+        />
+        <div v-else class="ticket-shot">
+            <div class="return-ticket" data-test="return-ticket" :style="{ backgroundImage: `url(${base}assets/img/ui/ui_return_ticket.webp)` }">
                 <div class="railway">{{ texts.t('postcredits.train') }}</div>
-                <div class="passenger">{{ texts.t('postcredits.passenger') }}</div>
                 <div class="ticket-type">{{ texts.t('postcredits.return') }}</div>
+                <div class="passenger">{{ texts.t('postcredits.passenger') }}</div>
             </div>
             <button type="button" class="brass-button secondary" @click="emit('done')">{{ texts.t('ui.next') }}</button>
         </div>
@@ -55,126 +69,44 @@ function playDeparture () {
 
 <style scoped>
 .post-credits {
-    --station: url('/assets/img/backgrounds/bg_station_t23.webp');
-    --run-time: 12s;
     position: absolute;
     inset: 0;
     overflow: hidden;
-    isolation: isolate;
     background: #070a13;
     pointer-events: auto;
-    animation: fade-out var(--run-time) linear both;
 }
-.platform, .departure, .ticket-shot, .carriages, .steam { position: absolute; inset: 0; }
-.platform {
-    background: linear-gradient(0deg, #070a1377, transparent 56%, #070a1355), var(--station) center / cover no-repeat;
-    animation: platform-shot 3.4s linear both;
-}
-.station-clock {
-    position: absolute;
-    top: 17%;
-    left: 50%;
-    display: grid;
-    transform: translateX(-50%);
-    padding: 8px 26px;
-    border: 2px solid #856540;
-    background: #1c1517;
-    box-shadow: 0 6px 24px #070a13aa, inset 0 0 0 4px #392921;
-    color: #f0c77e;
-    font: 600 50px/1.2 var(--ui-font);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: .12em;
-}
-.station-clock span { grid-area: 1 / 1; }
-.station-clock span:first-child { animation: clock-old 1.65s step-end both; }
-.station-clock span:last-child { animation: clock-new 1.65s step-end both; }
-.departure { overflow: hidden; animation: departure-shot 3.1s 2.85s linear both; }
-.carriages {
-    inset: 0 -75% 0 -25%;
-    animation: depart 3.1s 2.85s ease-in both;
-}
-.carriage-art {
-    position: absolute;
-    left: 81%;
-    top: 51%;
-    width: 155%;
-    aspect-ratio: 2880 / 1080;
-    transform: translate(-81%, -51%);
-    background: var(--station) center / 100% 100% no-repeat;
-}
-.carriage-window {
-    /* Стекло третьего окна в исходном рисунке 2880×1080. Маска сохраняет переплёт рамы. */
-    position: absolute;
-    left: calc(1771 / 2880 * 100%);
-    top: calc(470 / 1080 * 100%);
-    width: calc(57 / 2880 * 100%);
-    height: calc(67 / 1080 * 100%);
-    overflow: hidden;
-    border-radius: 17% 17% 0 0 / 16% 16% 0 0;
-    mask:
-        linear-gradient(#000 0 0) 0 0 / 46% 42% no-repeat,
-        linear-gradient(#000 0 0) 100% 0 / 43% 42% no-repeat,
-        linear-gradient(#000 0 0) 0 100% / 100% 52% no-repeat;
-}
-.window-shadow {
-    position: absolute;
-    inset: 5% -27% -54% 5%;
-    background: url('/assets/img/characters/m_shadow.png') center top / contain no-repeat;
-    filter: brightness(0) blur(1px);
-    animation: glimpse 1.65s 3.2s ease-in-out both;
-}
-.steam {
-    background: radial-gradient(ellipse at 42% 70%, #b8c2d5a8, transparent 54%);
-    mix-blend-mode: screen;
-    animation: steam 3.1s 2.85s ease-out both;
-}
+.film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #070a13; }
 .ticket-shot {
+    position: absolute;
+    inset: 0;
     display: grid;
     place-items: center;
+    /* Ролик кончается наездом на билет на перроне: тот же тёплый свет фонаря */
     background: radial-gradient(ellipse at 50% 50%, #423128 0%, #171521 43%, #070a13 77%);
-    animation: ticket-shot 850ms var(--ticket-delay) ease-out both;
+    animation: ticket-shot 700ms ease-out both, fade-out var(--hold, 6000ms) linear both;
 }
+/* Картинка билета 1200×640: три пустых поля — узкое над линией y 269, узкое над линией 310, крупное над 468 */
 .return-ticket {
     position: relative;
-    width: min(660px, 72%);
-    box-sizing: border-box;
-    padding: 48px 56px;
-    border: 8px double #936849;
-    border-radius: 12px;
-    background: radial-gradient(ellipse at 40% 40%, #f8e6bf, #d2a873);
+    width: 1100px;
+    aspect-ratio: 1200 / 640;
+    background: center / 100% 100% no-repeat;
     color: #482e28;
-    box-shadow: 0 22px 65px #05060bc9;
     text-align: center;
-    animation: turnover 850ms var(--ticket-delay) ease-out both;
+    filter: drop-shadow(0 22px 40px #05060bc9);
+    animation: turnover 850ms ease-out both;
 }
-.return-ticket::after {
-    content: '';
-    position: absolute;
-    right: 30px;
-    bottom: 30px;
-    width: 23px;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: #201921;
-    box-shadow: inset 1px 3px 4px #08080b, 0 1px #fff3bd;
-}
-.railway { padding-bottom: 20px; border-bottom: 1px solid #987250; font-size: 32px; letter-spacing: .14em; text-transform: uppercase; }
-.passenger { padding: 18px 0 10px; font-size: 84px; line-height: 1.05; font-variation-settings: var(--ui-display-style); }
-.ticket-type { color: #782f35; font-size: 35px; letter-spacing: .16em; text-transform: uppercase; }
+.return-ticket > div { position: absolute; left: 0; right: 0; transform: translateY(-50%); white-space: nowrap; }
+.railway { top: calc(248 / 640 * 100%); left: calc(305 / 1200 * 100%); right: calc(315 / 1200 * 100%); font-size: 26px; letter-spacing: .14em; text-transform: uppercase; }
+.ticket-type { top: calc(291 / 640 * 100%); left: calc(122 / 1200 * 100%); right: calc(120 / 1200 * 100%); color: #782f35; font-size: 25px; letter-spacing: .16em; text-transform: uppercase; }
+.passenger { top: calc(400 / 640 * 100%); left: calc(130 / 1200 * 100%); right: calc(240 / 1200 * 100%); font-size: 104px; line-height: 1; font-variation-settings: var(--ui-display-style); }
 button { position: absolute; right: 44px; bottom: 34px; font-size: 29px; }
 
-@keyframes clock-old { to { opacity: 0; } }
-@keyframes clock-new { from { opacity: 0; } to { opacity: 1; } }
-@keyframes platform-shot { 0%, 96% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes departure-shot { 0%, 100% { opacity: 0; } 9%, 84% { opacity: 1; } }
-@keyframes depart { from { transform: translateX(3%); } to { transform: translateX(-29%); } }
-@keyframes glimpse { 0%, 100% { opacity: 0; } 32%, 56% { opacity: .85; } }
-@keyframes steam { from { opacity: 0; transform: translateX(35%); } to { opacity: .85; transform: translateX(-23%); } }
-@keyframes ticket-shot { from { opacity: 0; visibility: hidden; } to { opacity: 1; visibility: visible; } }
-@keyframes turnover { from { transform: perspective(1200px) rotateY(-100deg) rotate(-8deg) scale(.8); } to { transform: rotate(-2deg); } }
-@keyframes fade-out { 0%, 94% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ticket-shot { from { opacity: 0; } to { opacity: 1; } }
+@keyframes turnover { from { transform: perspective(1200px) rotateX(55deg) rotate(-8deg) scale(.7); } to { transform: rotate(-2deg); } }
+@keyframes fade-out { 0%, 92% { filter: none; } 100% { filter: brightness(0); } }
 
 @media (prefers-reduced-motion: reduce) {
-    .carriages, .steam, .return-ticket { animation: none; }
+    .return-ticket { animation: none; }
 }
 </style>

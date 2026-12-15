@@ -7,6 +7,7 @@ import {
     CELLS, SIZE, inPlace, isSolved, scramble, slide, solve, solvedRows, type Board,
 } from '../logic/fifteen';
 import { puzzleButton, puzzleLabel } from './puzzleStyle';
+import { loadArcadeProgress, saveArcadeProgress } from '../../state/SaveService';
 
 const t = (id: string) => getGameData()?.texts.t(id) ?? id;
 
@@ -24,6 +25,9 @@ const ART = { plate: 'lock15_plate', tile: 'lock15_tile' } as const;
 /** У `lock15_plate` (1024×1024) углубление под плашки — центральный квадрат 860×860. */
 const PLATE_ART_SIZE = 1024;
 const PLATE_ART_WELL = 860;
+
+/** Мини-игра после прохождения: расклад заметно глубже, чем у замка в сюжете. */
+export const ARCADE_SCRAMBLE_MOVES = 160;
 
 /** После третьей подсказки и стольких ходов Ксюша предлагает вести до конца. */
 export const GUIDE_AFTER_MOVES = 150;
@@ -75,14 +79,20 @@ export class FifteenScreen extends OverlayScreen {
     private counter!: GameObjects.Text;
     private busy = false;
     private root!: GameObjects.Container;
+    /** Мини-игра после прохождения: без реплик шпица, подсказки Ксюши — текстом сбоку, рекорд по ходам. */
+    private readonly arcade: boolean;
+    private readonly rng: () => number;
+    private note: GameObjects.Text | null = null;
 
-    constructor(rng: () => number = Math.random) {
+    constructor(rng: () => number = Math.random, arcade = false) {
         super();
-        this.start = scramble(rng);
+        this.rng = rng;
+        this.arcade = arcade;
+        this.start = scramble(rng, arcade ? ARCADE_SCRAMBLE_MOVES : undefined);
         this.board = this.start;
     }
 
-    isSolved(): boolean { return this.solved; }
+    isSolved(): boolean { return !this.arcade && this.solved; }
 
     private hasArt(key: string): boolean {
         return this.scene.textures.exists(key) && !isPlaceholder(key);
@@ -94,7 +104,7 @@ export class FifteenScreen extends OverlayScreen {
         this.busy = false;
         this.tiles.clear();
 
-        container.add(puzzleLabel(scene, 0, -350, t('chapel.lock.title'), 42, { color: UI_GOLD }));
+        container.add(puzzleLabel(scene, 0, -350, t(this.arcade ? 'chapel.lock.arcade.title' : 'chapel.lock.title'), 42, { color: UI_GOLD }));
         // Оставляем место справа для кнопки закрытия панели.
         container.add(puzzleLabel(scene, 0, -296, t('chapel.lock.rule'), 24, { wordWrap: { width: 960 } }));
 
@@ -131,9 +141,17 @@ export class FifteenScreen extends OverlayScreen {
         container.add(this.counter);
         puzzleButton(container, SIDE_X, -40, 300, 76, t('chapel.lock.hint'), 26, 'lock-hint', () => void this.hint());
         puzzleButton(container, SIDE_X, 60, 300, 76, t('chapel.lock.reset'), 26, 'lock-reset', () => this.reset());
+        if (this.arcade) {
+            const best = loadArcadeProgress().fifteenBest;
+            container.add(puzzleLabel(scene, SIDE_X, -100, best ? t('chapel.lock.arcade.best').replace('{n}', String(best)) : '', 24, { color: UI_GOLD })
+                .setName('lock-best'));
+            this.note = puzzleLabel(scene, SIDE_X, 240, '', 23, { wordWrap: { width: 330 }, lineSpacing: 4 }).setName('lock-note');
+            container.add(this.note);
+        }
 
         this.paint();
         if (this.solved) return;
+        if (this.arcade) return;
         if (!this.said.has('start')) void this.speak(['start', 'plan']);
     }
 
@@ -242,6 +260,7 @@ export class FifteenScreen extends OverlayScreen {
     private async finish(): Promise<void> {
         this.busy = true;
         this.services.sfx('sfx_solve');
+        if (this.arcade) { this.arcadeWin(); return; }
         const plate = this.root;
         this.scene.tweens.add({ targets: plate, scale: 1.02, duration: 120, yoyo: true });
         await this.speak(['win']);
@@ -281,7 +300,31 @@ export class FifteenScreen extends OverlayScreen {
         }
     }
 
+    /** Мини-игра: итог, рекорд и кнопка нового расклада вместо закрытия окна. */
+    private arcadeWin(): void {
+        const previous = loadArcadeProgress().fifteenBest;
+        const record = previous === null || this.moves < previous;
+        if (record) saveArcadeProgress({ fifteenBest: this.moves });
+        this.scene.tweens.add({ targets: this.root, scale: 1.02, duration: 120, yoyo: true });
+        this.note?.setText(t(record ? 'chapel.lock.arcade.record' : 'chapel.lock.arcade.done').replace('{n}', String(this.moves)));
+        puzzleButton(this.root, SIDE_X, 150, 300, 76, t('chapel.lock.arcade.again'), 26, 'lock-again', () => {
+            this.start = scramble(this.rng, ARCADE_SCRAMBLE_MOVES);
+            this.board = this.start;
+            this.moves = 0;
+            this.solved = false;
+            this.hintStep = 0;
+            this.guide = false;
+            this.path = null;
+            this.root.removeAll(true);
+            this.create(this.root);
+        });
+    }
+
     private async speakAs(speaker: 'spitz' | 'ksyusha', key: string): Promise<void> {
+        if (this.arcade) {
+            if (speaker === 'ksyusha') this.note?.setText(t(key));
+            return;
+        }
         const wasBusy = this.busy;
         this.busy = true;
         try { await this.services.say(speaker, key); } finally { this.busy = wasBusy || this.solved; }
