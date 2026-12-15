@@ -203,7 +203,7 @@ export class SpitzEpisode {
         const points = scene.map.points;
         this.busy = true;
         for (const name of ['stopper', 'tik_cage', 'tak_cage']) scene.getSprite(name)?.setVisible(false);
-        scene.showSpitz(points.cage_box_foot);
+        scene.showSpitz(points.cage_spitz_wait);
 
         const caged = scene.getSprite('ksyusha_caged');
         const front = scene.getSprite('cage_front');
@@ -261,7 +261,6 @@ export class SpitzEpisode {
             scene.setKsyushaHidden(false);
         }
         if (!this.active) return;
-        scene.getSprite('box_l')?.setVisible(false);
         scene.setFacing('ul', 'l');
         this.cleanup(true);
     }

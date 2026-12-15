@@ -137,7 +137,7 @@ test('прогнав близнецов, шпиц открывает пятна�
         await vi.waitFor(() => expect(episode['state'].twinsGone).toBe(true));
         await vi.waitFor(() => expect(episode.isInputBusy).toBe(false));
         expect(episode.supportsHotspot('cage_latch')).toBe(true);
-        for (const id of ['twins', 'box_step', 'box_climb', 'stopper']) expect(episode.supportsHotspot(id)).toBe(false);
+        for (const id of ['twins', 'stopper']) expect(episode.supportsHotspot(id)).toBe(false);
         const latch = tower.spec.hotspots.find(h => h.id === 'cage_latch')!;
         await episode.onClick({ x: 620, y: 800 });   // внутри rect(490, 643, 267, 290)
         expect(scene.walkSpitzTo).toHaveBeenCalledWith(latch.approach);

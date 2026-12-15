@@ -41,8 +41,6 @@ import { rect, type MapSpec } from '../mapSpec.ts';
 
 const CAGED = { showIf: 'CHAPEL_CAGED', hideIf: 'CAGE_DONE' } as const;
 const CAGE_ONLY = { enabledIf: 'CHAPEL_CAGED', hiddenIf: 'CAGE_DONE' } as const;
-const boxStart = { x: 1015, y: 979 };
-const boxBesideCage = { x: 805, y: 946 };
 const nearCage = { x: 863, y: 966 };
 const cageSuspended = { x: 648, y: 645 };
 const cageSettled = { x: 648, y: 938 };
@@ -70,8 +68,6 @@ const spec: MapSpec = {
     { id: 'cage_latch', shape: rect(490, 643, 267, 290), approach: nearCage, facing: 'ul', cursor: 'sniff', ...CAGE_ONLY },
     { id: 'stopper', shape: rect(675, 691, 78, 71), approach: nearCage, facing: 'ul', cursor: 'hand', ...CAGE_ONLY },
     { id: 'twins', shape: rect(550, 546, 201, 111), approach: nearCage, facing: 'ul', cursor: 'bark', ...CAGE_ONLY },
-    { id: 'box_step', shape: rect(958, 774, 114, 204), approach: { x: 1110, y: 998 }, facing: 'ul', cursor: 'hand', ...CAGE_ONLY },
-    { id: 'box_climb', shape: rect(749, 745, 112, 201), approach: nearCage, facing: 'ul', cursor: 'hand', ...CAGE_ONLY },
   ],
   points: {
     spawn: { x: 320, y: 920 }, spitz_spawn: { x: 400, y: 960 }, cage_exit: { x: 976, y: 935 },
@@ -84,9 +80,7 @@ const spec: MapSpec = {
     cage_release_stand: { x: 641, y: 910 },
     cage_bolt: { x: 705, y: 751 },
     cage_threshold: { x: 746, y: 920 },
-    cage_box_target: boxBesideCage,
-    cage_box_top: { x: 811, y: 754 },
-    cage_box_foot: nearCage,
+    cage_spitz_wait: nearCage,
     cage_stopper_released: { x: 720, y: 770 },
     cage_twins_run: { x: 852, y: 610 },
     cage_twins_exit: { x: 946, y: 660 },
@@ -120,7 +114,6 @@ const spec: MapSpec = {
     { name: 'tak_cage', anim: 'tak_shelf', ambient: 'ambient.tak_shelf', texture: 'tak', scale: 0.76, pos: { x: 703, y: 647 }, depthY: 941, speaker: 'tak', ...CAGED },
     // Стопор
     { name: 'stopper', texture: 'prop_stopper', pos: { x: 718, y: 758 }, depthY: 942, scale: 0.72, ...CAGED },
-    { name: 'box_l', texture: 'prop_box_l', pos: boxStart, ...CAGED },
     // Сова-бабушка вяжет на правой полке
     // Сова на полке
     { name: 'owl', anim: 'owl_knit', ambient: 'ambient.owl_knit', texture: 'owl_body', pos: { x: 1570, y: 624 }, scale: 0.82 },

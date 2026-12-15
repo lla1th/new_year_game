@@ -4095,14 +4095,6 @@
    }
   },
   {
-   "key": "prop_box_l",
-   "path": "img/props/prop_clock_box_l.png",
-   "kind": "image",
-   "levels": [
-    "CHAPEL"
-   ]
-  },
-  {
    "key": "prop_box_m",
    "path": "img/props/prop_clock_box_m.png",
    "kind": "image",
