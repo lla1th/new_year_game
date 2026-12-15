@@ -299,7 +299,7 @@ test('завершённое старое сохранение рассажив�
   h.state.setFlag('EXPRESS_SOLVED');
   await h.enter('dining');
   expect(h.state.hasFlag('EXPRESS_BODY_MOVED')).toBe(true);
-  expect(h.log).toEqual(['anim:express_dining_notes', 'checkpoint']);
+  expect(h.log).toEqual(['checkpoint']);
 });
 
 test('неверный вердикт не продвигает сюжет', async () => {

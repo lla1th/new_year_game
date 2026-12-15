@@ -34,7 +34,6 @@ export default defineScreen({
     corridor_rear: { ksyusha: [2320, 880], spitz: [2275, 930] },
   },
   async onEnter(g) {
-    await g.play('express_dining_notes');
     if (g.has('EXPRESS_VERDICT')) {
       // Старые сохранения могли записать оттаивание в купе до переноса финала.
       if (!g.has('EXPRESS_BODY_MOVED') && g.has('EXPRESS_BRYUZGIN_THAWED')) { g.set('EXPRESS_BODY_MOVED'); g.checkpoint(); }
