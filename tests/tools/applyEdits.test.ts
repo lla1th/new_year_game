@@ -140,7 +140,7 @@ describe('реальный файл площади', () => {
     expect(changed.map(([, y]) => y.trim())).toEqual([
       'at: [720, 870], scale: 1.02,',
       "when: 'FAIR_SNOWMAN_NOSE', at: [730, 871], flip: true, name: 'snowman_cork',",
-      'click: { size: [220, 310], offset: [15, 13] }, approach: { at: [-181, 83], face: \'ur\' }, cursor: \'talk\',',
+      'click: { size: [220, 310], offset: [15, 13] }, approach: { at: [236, 68], face: \'ur\' }, cursor: \'talk\',',
     ]);
   });
 

@@ -487,8 +487,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 612,
-          "y": 534,
+          "x": 605,
+          "y": 522,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -512,12 +512,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 810,
+              "value": 803,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 1027,
+              "value": 1015,
               "type": "int"
             },
             {
@@ -1567,8 +1567,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 635,
-          "y": 585,
+          "x": 628,
+          "y": 573,
           "width": 0,
           "height": 0,
           "properties": [

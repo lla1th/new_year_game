@@ -558,8 +558,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 407,
-          "y": 572,
+          "x": 1487,
+          "y": 543,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -583,12 +583,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 356,
+              "value": 1401,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 950,
+              "value": 925,
               "type": "int"
             },
             {
@@ -609,7 +609,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 2421,
+          "x": 2422,
           "y": 572,
           "width": 0,
           "height": 0,
@@ -619,16 +619,16 @@
               "y": 0
             },
             {
-              "x": 128,
+              "x": 132,
               "y": 0
             },
             {
-              "x": 128,
-              "y": 281
+              "x": 132,
+              "y": 278
             },
             {
               "x": 0,
-              "y": 281
+              "y": 278
             }
           ],
           "properties": [
@@ -685,12 +685,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 535,
+              "value": 952,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 950,
+              "value": 935,
               "type": "int"
             },
             {
@@ -1322,12 +1322,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 3680,
+              "value": 3686,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 755,
+              "value": 685,
               "type": "int"
             },
             {
@@ -1541,8 +1541,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 2435,
-          "y": 914,
+          "x": 2441,
+          "y": 919,
           "width": 0,
           "height": 0
         },
@@ -1652,14 +1652,14 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 467,
-          "y": 918,
+          "x": 1547,
+          "y": 889,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 918,
+              "value": 889,
               "type": "int"
             },
             {
@@ -1719,7 +1719,7 @@
             {
               "name": "scale",
               "type": "float",
-              "value": 0.85
+              "value": 0.9
             },
             {
               "name": "ambient",
@@ -2043,14 +2043,14 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 3682,
-          "y": 627,
+          "x": 3688,
+          "y": 613,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 627,
+              "value": 613,
               "type": "int"
             },
             {
@@ -2061,7 +2061,7 @@
             {
               "name": "scale",
               "type": "float",
-              "value": 0.56
+              "value": 0.25
             },
             {
               "name": "hideIf",
@@ -2077,14 +2077,14 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 3682,
-          "y": 627,
+          "x": 3688,
+          "y": 613,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 627,
+              "value": 613,
               "type": "int"
             },
             {
@@ -2095,7 +2095,7 @@
             {
               "name": "scale",
               "type": "float",
-              "value": 0.56
+              "value": 0.25
             },
             {
               "name": "showIf",

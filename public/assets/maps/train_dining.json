@@ -720,7 +720,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1714,
+          "x": 1713.5,
           "y": 551,
           "width": 0,
           "height": 0,
@@ -730,16 +730,16 @@
               "y": 0
             },
             {
-              "x": 118,
+              "x": 119,
               "y": 0
             },
             {
-              "x": 118,
-              "y": 276
+              "x": 119,
+              "y": 214
             },
             {
               "x": 0,
-              "y": 276
+              "y": 214
             }
           ],
           "properties": [
@@ -849,12 +849,12 @@
               "y": 92
             },
             {
-              "x": 205,
-              "y": 296
+              "x": 229,
+              "y": 318
             },
             {
-              "x": 91,
-              "y": 296
+              "x": 111,
+              "y": 315
             },
             {
               "x": 91,
@@ -868,12 +868,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 914,
+              "value": 771,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 895,
+              "value": 872,
               "type": "int"
             },
             {
@@ -899,8 +899,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1988,
-          "y": 491,
+          "x": 1899,
+          "y": 500,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -924,12 +924,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1885,
+              "value": 1822,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 962,
+              "value": 907,
               "type": "int"
             },
             {
@@ -1136,14 +1136,14 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1770,
-          "y": 823,
+          "x": 1786,
+          "y": 784,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 823,
+              "value": 784,
               "type": "int"
             },
             {
@@ -1185,20 +1185,25 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 961,
-          "y": 833,
+          "x": 985,
+          "y": 848,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 833,
+              "value": 848,
               "type": "int"
             },
             {
               "name": "texture",
               "value": "fifa_stand",
               "type": "string"
+            },
+            {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
             },
             {
               "name": "scale",
@@ -1732,14 +1737,14 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 2045,
-          "y": 748,
+          "x": 1956,
+          "y": 757,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 748,
+              "value": 757,
               "type": "int"
             },
             {
