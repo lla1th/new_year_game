@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { ALL_CLUE_IDS, ALL_ITEM_IDS, DISTRICT_ORDER, FLAG_IDS, type ClueId, type FlagId, type ItemId, type LevelId, type PartId } from '../game/data/types';
-import { debugGiveClue, debugGivePart, debugGiveItem, debugGotoLevel, debugSetFlag } from '../game/debug';
+import { debugGiveClue, debugGivePart, debugGiveItem, debugGotoLevel, debugLockAchievements, debugSetFlag, debugUnlockAchievement } from '../game/debug';
+import { ACHIEVEMENT_IDS } from '../game/achievements/achievements';
 
 // Developer tool: English labels on purpose (not player-visible in normal mode).
 const LEVEL_IDS = DISTRICT_ORDER;
@@ -12,6 +13,7 @@ const item = ref<ItemId>(ALL_ITEM_IDS[0]);
 const flag = ref<FlagId>(FLAG_IDS[0]);
 const part = ref<PartId>(PARTS[0]);
 const clue = ref<ClueId>(ALL_CLUE_IDS[0]);
+const ach = ref<string>('ALL');
 </script>
 
 <template>
@@ -28,6 +30,9 @@ const clue = ref<ClueId>(ALL_CLUE_IDS[0]);
                 <button data-test="dbg-clue-give" @click="debugGiveClue(clue)">clue</button></div>
             <div><select v-model="part"><option v-for="p in PARTS" :key="p">{{ p }}</option></select>
                 <button @click="debugGivePart(part)">part</button></div>
+            <div><select v-model="ach" data-test="dbg-ach"><option>ALL</option><option v-for="a in ACHIEVEMENT_IDS" :key="a">{{ a }}</option></select>
+                <button data-test="dbg-ach-unlock" @click="debugUnlockAchievement(ach)">unlock</button>
+                <button data-test="dbg-ach-lock" @click="debugLockAchievements()">lock all</button></div>
         </div>
     </div>
 </template>
