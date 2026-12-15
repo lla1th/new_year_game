@@ -1,8 +1,9 @@
-# Manual publication to GitHub Pages.
-# Trigger is workflow_dispatch only until question T1 (Pages privacy) in docs/OPEN_QUESTIONS.md is resolved.
+# Публикация на GitHub Pages: автоматически при push в master (репозиторий публичный, вопрос T1 снят).
 name: Deploy to GitHub Pages
 
 on:
+  push:
+    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -14,6 +15,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -33,6 +35,10 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          # На своём домене игра в корне: задайте переменную репозитория PAGES_BASE=/ (docs/DEPLOY.md).
+          # Без неё — подпуть репозитория для https://<user>.github.io/new_year_game/
+          VITE_BASE: ${{ vars.PAGES_BASE || '/new_year_game/' }}
 
       - name: Setup Pages
         uses: actions/configure-pages@v6
@@ -44,6 +50,7 @@ jobs:
 
   deploy:
     needs: build
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     permissions:
       contents: read

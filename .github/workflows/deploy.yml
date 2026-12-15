@@ -1,5 +1,6 @@
 # CI/CD: тесты → сборка → выкладка на свой сервер по SSH (rsync).
-# Запускается ТОЛЬКО из ветки master. Настройка сервера и секретов — docs/DEPLOY.md.
+# Запускается ТОЛЬКО из ветки master и ТОЛЬКО если в репозитории задана переменная SERVER_DEPLOY=true
+# (пока свой сервер не настроен — не задана, workflow пропускается). Настройка сервера и секретов — docs/DEPLOY.md.
 name: Deploy to server
 
 on:
@@ -18,7 +19,7 @@ concurrency:
 jobs:
   build:
     # Защита от ручного запуска из другой ветки.
-    if: github.ref == 'refs/heads/master'
+    if: github.ref == 'refs/heads/master' && vars.SERVER_DEPLOY == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -50,7 +51,7 @@ jobs:
 
   deploy:
     needs: build
-    if: github.ref == 'refs/heads/master'
+    if: github.ref == 'refs/heads/master' && vars.SERVER_DEPLOY == 'true'
     runs-on: ubuntu-latest
     environment:
       name: production
