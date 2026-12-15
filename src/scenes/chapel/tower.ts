@@ -100,7 +100,7 @@ export default defineScreen({
       onUse: g => g.say('ksyusha', 'chapel.cage.after'),
     }),
     cage_tinsel: sceneObject({
-      at: [635, 585], depthY: 646, scale: 0.48, sprite: { texture: 'clue_tinsel' }, states: [{ when: 'CHAPEL_CAGED', visible: false }],
+      at: [628, 573], depthY: 646, scale: 0.48, sprite: { texture: 'clue_tinsel' }, states: [{ when: 'CHAPEL_CAGED', visible: false }],
       click: { size: [70, 60], offset: [12, 9] }, approach: { at: [175, 442], face: 'ul' }, cursor: 'eye', hiddenIf: 'CHAPEL_CAGED',
       async onInspect(g) {
         if (!g.hasClue('CLUE_CAGE_TINSEL')) { g.clue('CLUE_CAGE_TINSEL'); g.checkpoint(); }
