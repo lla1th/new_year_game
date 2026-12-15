@@ -40,6 +40,8 @@ jobs:
         run: npm run build
         env:
           VITE_BASE: ${{ vars.DEPLOY_BASE || '/' }}
+          VITE_RELEASE_AT: ${{ vars.RELEASE_AT }}
+          VITE_RELEASE_PREVIEW_KEY: ${{ vars.RELEASE_PREVIEW_KEY }}
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
