@@ -1123,8 +1123,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1825,
-          "y": 785,
+          "x": 1804,
+          "y": 807,
           "width": 0,
           "height": 0,
           "properties": [
@@ -1137,11 +1137,6 @@
               "name": "texture",
               "value": "prop_tower_cabinet_open",
               "type": "string"
-            },
-            {
-              "name": "scale",
-              "type": "float",
-              "value": 0.97
             },
             {
               "name": "showIf",
@@ -1157,8 +1152,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1754,
-          "y": 633,
+          "x": 1774,
+          "y": 635,
           "width": 0,
           "height": 0,
           "properties": [

@@ -59,7 +59,9 @@ const CURSORS: Record<SceneCursor, string> = {
 };
 const CHECKPOINT_ICON_MS = 1500;
 const STUDIO_SPLASH_MS = 2200;
+const DISCLAIMER_MS = 7000;
 const studioArtwork = `${import.meta.env.BASE_URL}assets/img/ui/light-moon.png`;
+const disclaimerSpitz = `${import.meta.env.BASE_URL}assets/img/ui/disclaimer-spitz.webp`;
 
 const stage = useStageRect();
 const debug = isDebug();
@@ -199,8 +201,8 @@ function onUiClick (e: MouseEvent) {
 
 /** Режим редактора `?edit=1` (только dev): весь игровой интерфейс скрыт. */
 const editorMode = import.meta.env.DEV && isEditorMode();
-const showStudioSplash = ref(!editorMode);
-let studioSplashTimer: ReturnType<typeof setTimeout> | undefined;
+const startupScreen = ref<'studio' | 'disclaimer' | null>(editorMode ? null : 'studio');
+let startupTimer: ReturnType<typeof setTimeout> | undefined;
 
 /** Phaser создан: меню получает музыку; в режиме `?edit=1` (только dev) сразу открывается редактор. */
 function onPhaserReady () {
@@ -246,8 +248,11 @@ const offs: (() => void)[] = [];
 const onFsChange = () => { uiState.settings.fullscreen = isFullscreen(); };
 
 onMounted(async () => {
-    if (showStudioSplash.value) {
-        studioSplashTimer = setTimeout(() => { showStudioSplash.value = false; }, STUDIO_SPLASH_MS);
+    if (startupScreen.value === 'studio') {
+        startupTimer = setTimeout(() => {
+            startupScreen.value = 'disclaimer';
+            startupTimer = setTimeout(() => { startupScreen.value = null; }, DISCLAIMER_MS);
+        }, STUDIO_SPLASH_MS);
     }
     offs.push(
         bus.on('cursor', ({ kind }) => { uiState.cursor = kind; }),
@@ -291,7 +296,7 @@ onMounted(async () => {
     }
 });
 onUnmounted(() => {
-    clearTimeout(studioSplashTimer);
+    clearTimeout(startupTimer);
     offs.forEach(off => off());
     window.removeEventListener('keydown', onKey);
     window.removeEventListener('pointerdown', unlockAudio, { capture: true });
@@ -301,12 +306,20 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <div v-if="showStudioSplash" class="studio-splash" data-test="studio-splash">
+    <div v-if="startupScreen === 'studio'" class="startup-splash studio-splash" data-test="studio-splash">
         <figure :style="{ animationDuration: `${STUDIO_SPLASH_MS}ms` }">
             <img :src="studioArtwork" alt="" width="1254" height="1254" />
             <figcaption>Light Moon</figcaption>
         </figure>
     </div>
+    <section v-else-if="startupScreen === 'disclaimer'" class="startup-splash disclaimer" aria-labelledby="disclaimer-title" data-test="startup-disclaimer">
+        <div>
+            <h1 id="disclaimer-title">Дисклеймер</h1>
+            <p>Персонажи игры вымышлены. Любые совпадения с реальными людьми случайны. При создании персонажей характеры реальных людей не учитывались.</p>
+            <img :src="disclaimerSpitz" alt="Шпиц поднимает лапу и невинно косится в сторону" width="480" height="477" />
+            <p class="disclaimer-aside">Шпиц клянётся, что это просто забавное совпадение.</p>
+        </div>
+    </section>
     <div v-else class="root" :class="{ 'cursor-grabbing': itemDragging && uiState.screen === 'game' }">
         <RotateOverlay @change="onRotate" />
         <PhaserGame v-if="uiState.screen !== 'loading' && uiState.screen !== 'error'" :style="{ cursor: sceneCursor }" @ready="onPhaserReady" />
@@ -360,7 +373,7 @@ onUnmounted(() => {
     src: url('/assets/fonts/GermaniaOne-Regular.ttf') format('truetype');
     font-display: swap;
 }
-.studio-splash { position: absolute; inset: 0; display: grid; place-items: center; background: #000; color: #fff; }
+.startup-splash { position: absolute; inset: 0; display: grid; place-items: center; background: #000; color: #fff; }
 .studio-splash figure { display: flex; align-items: center; margin: 0; animation: studio-splash ease-in-out both; }
 .studio-splash img { display: block; width: min(54vw, 79dvh, 480px); height: auto; }
 .studio-splash figcaption {
@@ -373,6 +386,33 @@ onUnmounted(() => {
 }
 @keyframes studio-splash { 0%, 100% { opacity: 0; } 18%, 82% { opacity: 1; } }
 @keyframes studio-name { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+.disclaimer {
+    padding: clamp(12px, 4dvh, 36px) clamp(16px, 5vw, 48px);
+    overflow: auto;
+    text-align: center;
+    font: 400 clamp(16px, 2.4vw, 20px)/1.5 system-ui, sans-serif;
+    color: #e4e0db;
+}
+.disclaimer > div { max-width: 36em; }
+.disclaimer h1 {
+    margin: 0 0 clamp(8px, 2.5dvh, 22px);
+    color: #fff;
+    font-size: clamp(18px, 3vw, 26px);
+    line-height: 1.2;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+.disclaimer p { margin: 0; }
+.disclaimer img {
+    display: block;
+    width: min(40vw, 34dvh, 200px);
+    height: auto;
+    margin: clamp(8px, 3dvh, 24px) auto 0.4em;
+}
+.disclaimer .disclaimer-aside {
+    color: var(--ui-gold);
+    font: 500 1em/1.35 var(--ui-font);
+}
 .root { position: relative; width: 100%; height: 100%; cursor: var(--cursor-default); font-family: var(--ui-font); background: #0a1121; }
 .frame { position: absolute; transform-origin: 0 0; pointer-events: none; overflow: hidden; user-select: none; }
 /* Окна сцены могут выходить за 1920×1080 в поля (затемнение, фон меню) — обрезает их рамка. */

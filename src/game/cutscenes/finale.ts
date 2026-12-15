@@ -40,14 +40,20 @@ registerCutscene('vasilisa_thaw', async (scene, skipped) => {
     placeAwakeVasilisa(scene);
 }, { video: true });
 
+registerAnim('finale_tree_gathering', async scene => {
+    const { finale_ksyusha, finale_spitz } = scene.map.points;
+    scene.placeKsyusha(finale_ksyusha);
+    scene.setFacing('ur');
+    if (scene.spitz?.visible) scene.showSpitz(finale_spitz);
+});
+
 /** Финал: поздравление автора открывает переход к титрам. */
 registerAnim('finale_ending', async () => {
     bus.emit('ending:card');
 });
 
-// «Полночь» (docs/cutscenes/CUTSCENES.md §10): последний кадр — площадь в полночь в том окне, которое игра покажет
-// сразу после перехода (Ксюша у башни).
+// «Полночь» заканчивается панорамой площади. Следующий экран — встреча под ёлкой.
 registerCutscene('midnight', async (_scene, skipped) => playVideo('midnight', skipped), { video: true });
 
-// «Все дома» (docs/cutscenes/CUTSCENES.md §11): эпилог в квартире, последний кадр — bg_apartment_finale_t23 (с 12.12.2026 это h09_party_final).
+// «Все дома»: гости идут по улице к дому Ксюши, затем начинается праздник в квартире.
 registerCutscene('home_party', async (_scene, skipped) => playVideo('home_party', skipped), { video: true });
