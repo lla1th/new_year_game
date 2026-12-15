@@ -1,0 +1,1323 @@
+{
+ "scale": 0.6667,
+ "pictures": {
+  "img/backgrounds/bg_apartment_end_t23.webp": {
+   "path": "m/img/backgrounds/bg_apartment_end_t23.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "4c45be04ca48"
+  },
+  "img/backgrounds/bg_apartment_finale_t23.webp": {
+   "path": "m/img/backgrounds/bg_apartment_finale_t23.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "a3d0c44b74f8"
+  },
+  "img/backgrounds/bg_apartment_t23.webp": {
+   "path": "m/img/backgrounds/bg_apartment_t23.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "b42fc868efc4"
+  },
+  "img/backgrounds/bg_cave_t23.webp": {
+   "path": "m/img/backgrounds/bg_cave_t23.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "d66076c0ca89"
+  },
+  "img/backgrounds/bg_chapel_t23.webp": {
+   "path": "m/img/backgrounds/bg_chapel_t23.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "81b6b033d05d"
+  },
+  "img/backgrounds/bg_factory_hall_t23.webp": {
+   "path": "m/img/backgrounds/bg_factory_hall_t23.webp",
+   "width": 2880,
+   "height": 1080,
+   "source": "89a0d6892005"
+  },
+  "img/backgrounds/bg_factory_storage_t23.webp": {
+   "path": "m/img/backgrounds/bg_factory_storage_t23.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "308c3cb4b9f8"
+  },
+  "img/backgrounds/bg_fair_backyard_wire_t23.webp": {
+   "path": "m/img/backgrounds/bg_fair_backyard_wire_t23.webp",
+   "width": 2304,
+   "height": 768,
+   "source": "e13cf19f7da3"
+  },
+  "img/backgrounds/bg_forest_t23.webp": {
+   "path": "m/img/backgrounds/bg_forest_t23.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "9180c92ddeb1"
+  },
+  "img/backgrounds/bg_square_gate_t23.webp": {
+   "path": "m/img/backgrounds/bg_square_gate_t23.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "ed82d668d58d"
+  },
+  "img/backgrounds/bg_square_midnight_t23.webp": {
+   "path": "m/img/backgrounds/bg_square_midnight_t23.webp",
+   "width": 4320,
+   "height": 1080,
+   "source": "981f63114e94"
+  },
+  "img/backgrounds/bg_square_sleigh_t23.webp": {
+   "path": "m/img/backgrounds/bg_square_sleigh_t23.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "af40a0e05119"
+  },
+  "img/backgrounds/bg_square_t23.webp": {
+   "path": "m/img/backgrounds/bg_square_t23.webp",
+   "width": 4320,
+   "height": 1080,
+   "source": "17938496ffaf"
+  },
+  "img/backgrounds/bg_square_tree_t23.webp": {
+   "path": "m/img/backgrounds/bg_square_tree_t23.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "20a063434ba0"
+  },
+  "img/backgrounds/bg_station_t23.webp": {
+   "path": "m/img/backgrounds/bg_station_t23.webp",
+   "width": 2880,
+   "height": 1080,
+   "source": "ca51d3673508"
+  },
+  "img/backgrounds/bg_street_home_t23.webp": {
+   "path": "m/img/backgrounds/bg_street_home_t23.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "74fae1dae914"
+  },
+  "img/backgrounds/bg_tower_mechanism_t23.webp": {
+   "path": "m/img/backgrounds/bg_tower_mechanism_t23.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "5acc7ed217c4"
+  },
+  "img/backgrounds/bg_train_corridor_rear.webp": {
+   "path": "m/img/backgrounds/bg_train_corridor_rear.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "459a846a2703"
+  },
+  "img/backgrounds/bg_train_corridor_t23.webp": {
+   "path": "m/img/backgrounds/bg_train_corridor_t23.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "8ef247ba3781"
+  },
+  "img/backgrounds/bg_train_dining_t23.webp": {
+   "path": "m/img/backgrounds/bg_train_dining_t23.webp",
+   "width": 2880,
+   "height": 1080,
+   "source": "0513eae02e70"
+  },
+  "img/backgrounds/close_bake.webp": {
+   "path": "m/img/backgrounds/close_bake.webp",
+   "width": 1536,
+   "height": 1024,
+   "source": "7f8f1ae98e1f"
+  },
+  "img/backgrounds/close_clue_board.webp": {
+   "path": "m/img/backgrounds/close_clue_board.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "82e345d5e378"
+  },
+  "img/backgrounds/close_compartment_platform.webp": {
+   "path": "m/img/backgrounds/close_compartment_platform.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "384055fa2894"
+  },
+  "img/backgrounds/close_gears.webp": {
+   "path": "m/img/backgrounds/close_gears.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "4749a6313b23"
+  },
+  "img/backgrounds/close_generator.webp": {
+   "path": "m/img/backgrounds/close_generator.webp",
+   "width": 1536,
+   "height": 1024,
+   "source": "e7dc1a6ea91c"
+  },
+  "img/backgrounds/close_hide.webp": {
+   "path": "m/img/backgrounds/close_hide.webp",
+   "width": 1536,
+   "height": 1024,
+   "source": "d6b16586d3d6"
+  },
+  "img/backgrounds/close_lock15.webp": {
+   "path": "m/img/backgrounds/close_lock15.webp",
+   "width": 1536,
+   "height": 1024,
+   "source": "8f7807d4a32d"
+  },
+  "img/backgrounds/close_sacks.webp": {
+   "path": "m/img/backgrounds/close_sacks.webp",
+   "width": 1536,
+   "height": 1024,
+   "source": "867f3971af37"
+  },
+  "img/backgrounds/fair_dark.webp": {
+   "path": "m/img/backgrounds/fair_dark.webp",
+   "width": 2880,
+   "height": 1080,
+   "source": "83ee3075d0b1"
+  },
+  "img/backgrounds/fair_lit.webp": {
+   "path": "m/img/backgrounds/fair_lit.webp",
+   "width": 2880,
+   "height": 1080,
+   "source": "536b39a26373"
+  },
+  "img/backgrounds/fg_apartment_t23.png": {
+   "path": "m/img/backgrounds/fg_apartment_t23.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "027c6ae00331"
+  },
+  "img/backgrounds/fg_cave_t23.png": {
+   "path": "m/img/backgrounds/fg_cave_t23.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "74193536c76f"
+  },
+  "img/backgrounds/fg_chapel_t23.png": {
+   "path": "m/img/backgrounds/fg_chapel_t23.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "28d293de91ba"
+  },
+  "img/backgrounds/fg_factory_hall_t23.png": {
+   "path": "m/img/backgrounds/fg_factory_hall_t23.webp",
+   "width": 2880,
+   "height": 1080,
+   "source": "cdc1b03ef46b"
+  },
+  "img/backgrounds/fg_factory_storage_t23.png": {
+   "path": "m/img/backgrounds/fg_factory_storage_t23.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "555f21e2ab2c"
+  },
+  "img/backgrounds/fg_fair_entrance_t23.png": {
+   "path": "m/img/backgrounds/fg_fair_entrance_t23.webp",
+   "width": 2880,
+   "height": 1080,
+   "source": "b27461cbb3ac"
+  },
+  "img/backgrounds/fg_forest_t23.png": {
+   "path": "m/img/backgrounds/fg_forest_t23.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "c2292a595626"
+  },
+  "img/backgrounds/fg_square_t23.webp": {
+   "path": "m/img/backgrounds/fg_square_t23.webp",
+   "width": 4320,
+   "height": 1080,
+   "source": "b4176f0e2d8b"
+  },
+  "img/backgrounds/fg_station_t23.png": {
+   "path": "m/img/backgrounds/fg_station_t23.webp",
+   "width": 2880,
+   "height": 1080,
+   "source": "42aab3dfae9e"
+  },
+  "img/backgrounds/fg_street_home_t23.png": {
+   "path": "m/img/backgrounds/fg_street_home_t23.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "a851e3da9a95"
+  },
+  "img/backgrounds/fg_train_dining_t23.png": {
+   "path": "m/img/backgrounds/fg_train_dining_t23.webp",
+   "width": 2880,
+   "height": 1080,
+   "source": "bdee7dc607a4"
+  },
+  "img/backgrounds/train_fifa.webp": {
+   "path": "m/img/backgrounds/train_fifa.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "d8691ea8c30f"
+  },
+  "img/backgrounds/train_ledenchik.webp": {
+   "path": "m/img/backgrounds/train_ledenchik.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "e816d37682ea"
+  },
+  "img/backgrounds/train_peacock.webp": {
+   "path": "m/img/backgrounds/train_peacock.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "8ac05edb4bda"
+  },
+  "img/backgrounds/train_plombir.webp": {
+   "path": "m/img/backgrounds/train_plombir.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "0f65051fd676"
+  },
+  "img/backgrounds/train_samovarova.webp": {
+   "path": "m/img/backgrounds/train_samovarova.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "594da0d27c4e"
+  },
+  "img/characters/bell_busker_idle.webp": {
+   "path": "m/img/characters/bell_busker_idle.webp",
+   "width": 1152,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "b7e2b00f2e79"
+  },
+  "img/characters/bell_busker_talk.webp": {
+   "path": "m/img/characters/bell_busker_talk.webp",
+   "width": 1152,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "efbc6d3b33b1"
+  },
+  "img/characters/beloper_tea_sheet.webp": {
+   "path": "m/img/characters/beloper_tea_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "db51412be58a"
+  },
+  "img/characters/beloper_tea_talk_sheet.webp": {
+   "path": "m/img/characters/beloper_tea_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "c7ce0f13f8e7"
+  },
+  "img/characters/blesk_hung_motion.webp": {
+   "path": "m/img/characters/blesk_hung_motion.webp",
+   "width": 1134,
+   "height": 916,
+   "source": "0ef5110ee6f1"
+  },
+  "img/characters/blesk_hung_talk_motion.webp": {
+   "path": "m/img/characters/blesk_hung_talk_motion.webp",
+   "width": 1152,
+   "height": 928,
+   "source": "60e498d21727"
+  },
+  "img/characters/blesk_sulk_motion.webp": {
+   "path": "m/img/characters/blesk_sulk_motion.webp",
+   "width": 1494,
+   "height": 1092,
+   "source": "cd3b9389c0c0"
+  },
+  "img/characters/blesk_sulk_talk_motion.webp": {
+   "path": "m/img/characters/blesk_sulk_talk_motion.webp",
+   "width": 1500,
+   "height": 1104,
+   "source": "8fb66ab13ddb"
+  },
+  "img/characters/bryuzgin_gifts_sit_sheet.webp": {
+   "path": "m/img/characters/bryuzgin_gifts_sit_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "89789901c7c6"
+  },
+  "img/characters/bryuzgin_gifts_sit_talk_sheet.webp": {
+   "path": "m/img/characters/bryuzgin_gifts_sit_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "4b0e3c5ed8a4"
+  },
+  "img/characters/crow_idle_sheet.png": {
+   "path": "m/img/characters/crow_idle_sheet.webp",
+   "width": 1536,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "3b36196d3aa0"
+  },
+  "img/characters/crow_shout_sheet.png": {
+   "path": "m/img/characters/crow_shout_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "34683462096e"
+  },
+  "img/characters/crow_shout_talk_sheet.png": {
+   "path": "m/img/characters/crow_shout_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "ae73130c2c6d"
+  },
+  "img/characters/crow_talk_sheet.png": {
+   "path": "m/img/characters/crow_talk_sheet.webp",
+   "width": 1152,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "ae3a78996d7c"
+  },
+  "img/characters/fair_barker_polish_motion.webp": {
+   "path": "m/img/characters/fair_barker_polish_motion.webp",
+   "width": 1122,
+   "height": 1456,
+   "source": "be31a30f2905"
+  },
+  "img/characters/fair_barker_polish_talk_motion.webp": {
+   "path": "m/img/characters/fair_barker_polish_talk_motion.webp",
+   "width": 1128,
+   "height": 1448,
+   "source": "7c3429867697"
+  },
+  "img/characters/fair_guest_1_cocoa_motion.webp": {
+   "path": "m/img/characters/fair_guest_1_cocoa_motion.webp",
+   "width": 924,
+   "height": 1372,
+   "source": "11adf5e92d12"
+  },
+  "img/characters/fair_guest_2_dance_motion.webp": {
+   "path": "m/img/characters/fair_guest_2_dance_motion.webp",
+   "width": 1992,
+   "height": 1855,
+   "source": "fafbc9dc7275"
+  },
+  "img/characters/fifa_sit_sheet.webp": {
+   "path": "m/img/characters/fifa_sit_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "af9338478e40"
+  },
+  "img/characters/fifa_sit_talk_sheet.webp": {
+   "path": "m/img/characters/fifa_sit_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "cdf14fc28584"
+  },
+  "img/characters/fifa_sorry_sheet.webp": {
+   "path": "m/img/characters/fifa_sorry_sheet.webp",
+   "width": 1536,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "149310259c3a"
+  },
+  "img/characters/konditer_calm_sheet.webp": {
+   "path": "m/img/characters/konditer_calm_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "2161ff04866d"
+  },
+  "img/characters/konditer_calm_talk_sheet.webp": {
+   "path": "m/img/characters/konditer_calm_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "4f49c6e06f11"
+  },
+  "img/characters/konditer_panic_sheet.webp": {
+   "path": "m/img/characters/konditer_panic_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "403c7ab96032"
+  },
+  "img/characters/konditer_papers_sheet.webp": {
+   "path": "m/img/characters/konditer_papers_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "77529ae019c3"
+  },
+  "img/characters/konditer_papers_talk_sheet.webp": {
+   "path": "m/img/characters/konditer_papers_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "edb7433402c1"
+  },
+  "img/characters/konditer_walk_side_sheet.webp": {
+   "path": "m/img/characters/konditer_walk_side_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "3e765d12a8bb"
+  },
+  "img/characters/ksyusha_caged_sheet.webp": {
+   "path": "m/img/characters/ksyusha_caged_sheet.webp",
+   "width": 1536,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "56570b7b4f89"
+  },
+  "img/characters/ksyusha_caged_talk_sheet.webp": {
+   "path": "m/img/characters/ksyusha_caged_talk_sheet.webp",
+   "width": 1536,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "1c9c5c5dc829"
+  },
+  "img/characters/ksyusha_hihik_sheet.webp": {
+   "path": "m/img/characters/ksyusha_hihik_sheet.webp",
+   "width": 1536,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "19be4644e3c1"
+  },
+  "img/characters/ksyusha_idle_sheet.webp": {
+   "path": "m/img/characters/ksyusha_idle_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "8061b45c2428"
+  },
+  "img/characters/ksyusha_idle_turn_sheet.webp": {
+   "path": "m/img/characters/ksyusha_idle_turn_sheet.webp",
+   "width": 2304,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "169605ae08bd"
+  },
+  "img/characters/ksyusha_talk_sheet.webp": {
+   "path": "m/img/characters/ksyusha_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "0ebb09d6d73d"
+  },
+  "img/characters/ksyusha_use_sheet.webp": {
+   "path": "m/img/characters/ksyusha_use_sheet.webp",
+   "width": 1536,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "e54d07ff0f25"
+  },
+  "img/characters/ksyusha_walk_back_inbetween_sheet.webp": {
+   "path": "m/img/characters/ksyusha_walk_back_inbetween_sheet.webp",
+   "width": 896,
+   "height": 1536,
+   "frameWidth": 149,
+   "frameHeight": 256,
+   "source": "b56f9ad18216"
+  },
+  "img/characters/ksyusha_walk_back_sheet.webp": {
+   "path": "m/img/characters/ksyusha_walk_back_sheet.webp",
+   "width": 1536,
+   "height": 1536,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "615adaec6d55"
+  },
+  "img/characters/ksyusha_walk_back_transition_sheet.webp": {
+   "path": "m/img/characters/ksyusha_walk_back_transition_sheet.webp",
+   "width": 1792,
+   "height": 3072,
+   "frameWidth": 149,
+   "frameHeight": 256,
+   "source": "49fb267edeb5"
+  },
+  "img/characters/ksyusha_walk_front_inbetween_sheet.webp": {
+   "path": "m/img/characters/ksyusha_walk_front_inbetween_sheet.webp",
+   "width": 896,
+   "height": 1536,
+   "frameWidth": 149,
+   "frameHeight": 256,
+   "source": "42d3e47d8222"
+  },
+  "img/characters/ksyusha_walk_front_sheet.webp": {
+   "path": "m/img/characters/ksyusha_walk_front_sheet.webp",
+   "width": 1536,
+   "height": 1536,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "e1f92fe35e78"
+  },
+  "img/characters/ksyusha_walk_front_transition_sheet.webp": {
+   "path": "m/img/characters/ksyusha_walk_front_transition_sheet.webp",
+   "width": 1792,
+   "height": 3072,
+   "frameWidth": 149,
+   "frameHeight": 256,
+   "source": "faf03d390177"
+  },
+  "img/characters/ksyusha_walk_side_inbetween_sheet.webp": {
+   "path": "m/img/characters/ksyusha_walk_side_inbetween_sheet.webp",
+   "width": 1536,
+   "height": 1536,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "66689c575f1f"
+  },
+  "img/characters/ksyusha_walk_side_sheet.webp": {
+   "path": "m/img/characters/ksyusha_walk_side_sheet.webp",
+   "width": 1536,
+   "height": 1536,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "30c047e24187"
+  },
+  "img/characters/ksyusha_walk_side_transition_sheet.webp": {
+   "path": "m/img/characters/ksyusha_walk_side_transition_sheet.webp",
+   "width": 2048,
+   "height": 3072,
+   "frameWidth": 171,
+   "frameHeight": 256,
+   "source": "af2057976522"
+  },
+  "img/characters/lantern_keeper_idle.webp": {
+   "path": "m/img/characters/lantern_keeper_idle.webp",
+   "width": 1152,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "66a6030196b5"
+  },
+  "img/characters/lantern_keeper_talk.webp": {
+   "path": "m/img/characters/lantern_keeper_talk.webp",
+   "width": 1152,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "e15d382d4c05"
+  },
+  "img/characters/ledenchik_sleep_sheet.webp": {
+   "path": "m/img/characters/ledenchik_sleep_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "35ef1cc4d461"
+  },
+  "img/characters/ledenchik_sleep_talk_sheet.webp": {
+   "path": "m/img/characters/ledenchik_sleep_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "10ecea8a7aaf"
+  },
+  "img/characters/lekha_detective_idle_sheet.webp": {
+   "path": "m/img/characters/lekha_detective_idle_sheet.webp",
+   "width": 768,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "23c86fdd3ee7"
+  },
+  "img/characters/lekha_detective_talk_sheet.webp": {
+   "path": "m/img/characters/lekha_detective_talk_sheet.webp",
+   "width": 1152,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "7cac668a72c4"
+  },
+  "img/characters/lekha_idle_sheet.webp": {
+   "path": "m/img/characters/lekha_idle_sheet.webp",
+   "width": 2304,
+   "height": 1536,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "648167400a6c"
+  },
+  "img/characters/lekha_talk_sheet.webp": {
+   "path": "m/img/characters/lekha_talk_sheet.webp",
+   "width": 2304,
+   "height": 1536,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "5beeb9f7086e"
+  },
+  "img/characters/m_shadow_walk_sheet.webp": {
+   "path": "m/img/characters/m_shadow_walk_sheet.webp",
+   "width": 1152,
+   "height": 864,
+   "frameWidth": 192,
+   "frameHeight": 288,
+   "source": "c76ea50ed625"
+  },
+  "img/characters/marmeladych_chew_sheet.webp": {
+   "path": "m/img/characters/marmeladych_chew_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "f21f8ede64c8"
+  },
+  "img/characters/marmeladych_chew_talk_sheet.webp": {
+   "path": "m/img/characters/marmeladych_chew_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "2310045e49bf"
+  },
+  "img/characters/marmeladych_hide_sheet.webp": {
+   "path": "m/img/characters/marmeladych_hide_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "e543f0a4080b"
+  },
+  "img/characters/marmeladych_hide_talk_sheet.webp": {
+   "path": "m/img/characters/marmeladych_hide_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "da0352fe3418"
+  },
+  "img/characters/nika_idle_sheet.webp": {
+   "path": "m/img/characters/nika_idle_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "3baa03184bc6"
+  },
+  "img/characters/nika_pour_motion.webp": {
+   "path": "m/img/characters/nika_pour_motion.webp",
+   "width": 1224,
+   "height": 1464,
+   "source": "1e0e238f4609"
+  },
+  "img/characters/nika_pour_talk_motion.webp": {
+   "path": "m/img/characters/nika_pour_talk_motion.webp",
+   "width": 1230,
+   "height": 1492,
+   "source": "e4371629f5a9"
+  },
+  "img/characters/nika_talk_sheet.webp": {
+   "path": "m/img/characters/nika_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "6da8d6f13ac6"
+  },
+  "img/characters/orange_seller_idle.webp": {
+   "path": "m/img/characters/orange_seller_idle.webp",
+   "width": 1152,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "635b275c1778"
+  },
+  "img/characters/orange_seller_talk.webp": {
+   "path": "m/img/characters/orange_seller_talk.webp",
+   "width": 1152,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "7dffde477963"
+  },
+  "img/characters/owl_knit_sheet.webp": {
+   "path": "m/img/characters/owl_knit_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "eb124de1f5d0"
+  },
+  "img/characters/owl_knit_talk_sheet.webp": {
+   "path": "m/img/characters/owl_knit_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "91fbfd05e009"
+  },
+  "img/characters/owl_shout_sheet.webp": {
+   "path": "m/img/characters/owl_shout_sheet.webp",
+   "width": 1536,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "b0e2a0691a74"
+  },
+  "img/characters/owl_sleep_sheet.webp": {
+   "path": "m/img/characters/owl_sleep_sheet.webp",
+   "width": 1536,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "6a0b10e5f20a"
+  },
+  "img/characters/pendulum_swing_sheet.png": {
+   "path": "m/img/characters/pendulum_swing_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "27ab2626ed92"
+  },
+  "img/characters/pendulum_swing_talk_sheet.webp": {
+   "path": "m/img/characters/pendulum_swing_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "866d4b4d3d8f"
+  },
+  "img/characters/penguin_idle_sheet.png": {
+   "path": "m/img/characters/penguin_idle_sheet.webp",
+   "width": 1536,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "6abaf2548948"
+  },
+  "img/characters/penguin_sort_sheet.webp": {
+   "path": "m/img/characters/penguin_sort_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "758dc49b9f7a"
+  },
+  "img/characters/penguin_sort_talk_sheet.webp": {
+   "path": "m/img/characters/penguin_sort_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "403df4f8e6d0"
+  },
+  "img/characters/penguin_talk_sheet.png": {
+   "path": "m/img/characters/penguin_talk_sheet.webp",
+   "width": 1152,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "401ba2386e2c"
+  },
+  "img/characters/plombir_fan_sheet.webp": {
+   "path": "m/img/characters/plombir_fan_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "23668fe5a222"
+  },
+  "img/characters/plombir_fan_talk_sheet.webp": {
+   "path": "m/img/characters/plombir_fan_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "aa3207459845"
+  },
+  "img/characters/pryanya_big_sleigh_poses.webp": {
+   "path": "m/img/characters/pryanya_big_sleigh_poses.webp",
+   "width": 1536,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "61f21e4cf5b5"
+  },
+  "img/characters/pryanya_strike_sheet.webp": {
+   "path": "m/img/characters/pryanya_strike_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "31d62f89a6b7"
+  },
+  "img/characters/pryanya_strike_talk_sheet.webp": {
+   "path": "m/img/characters/pryanya_strike_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "fb7f955781a0"
+  },
+  "img/characters/samovarova_pour_sheet.webp": {
+   "path": "m/img/characters/samovarova_pour_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "a90d7269e013"
+  },
+  "img/characters/samovarova_pour_talk_sheet.webp": {
+   "path": "m/img/characters/samovarova_pour_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "f279cc8aa1a9"
+  },
+  "img/characters/samovarova_walk_side_sheet.webp": {
+   "path": "m/img/characters/samovarova_walk_side_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "de042f4c27b6"
+  },
+  "img/characters/snail_flower_idle_sheet.webp": {
+   "path": "m/img/characters/snail_flower_idle_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "0c96b44412be"
+  },
+  "img/characters/snail_flower_puff_sheet.webp": {
+   "path": "m/img/characters/snail_flower_puff_sheet.webp",
+   "width": 1152,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "8fe1684f28d9"
+  },
+  "img/characters/snail_flower_talk_sheet.webp": {
+   "path": "m/img/characters/snail_flower_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "72b3b347abf1"
+  },
+  "img/characters/snowman_cork_admire_sheet.webp": {
+   "path": "m/img/characters/snowman_cork_admire_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "d11ffd5fa672"
+  },
+  "img/characters/snowman_cork_admire_talk_sheet.webp": {
+   "path": "m/img/characters/snowman_cork_admire_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "d6a53a0d08e4"
+  },
+  "img/characters/snowman_cork_idle_sheet.webp": {
+   "path": "m/img/characters/snowman_cork_idle_sheet.webp",
+   "width": 1536,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "4844ca1960e2"
+  },
+  "img/characters/snowman_cork_talk_sheet.webp": {
+   "path": "m/img/characters/snowman_cork_talk_sheet.webp",
+   "width": 1152,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "2421d3fe6a7d"
+  },
+  "img/characters/snowman_idle_sheet.webp": {
+   "path": "m/img/characters/snowman_idle_sheet.webp",
+   "width": 1536,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "9e45e19a6f4f"
+  },
+  "img/characters/snowman_sweep_sheet.webp": {
+   "path": "m/img/characters/snowman_sweep_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "78ce6ea1f7d6"
+  },
+  "img/characters/snowman_sweep_talk_sheet.webp": {
+   "path": "m/img/characters/snowman_sweep_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "78c0af3116f1"
+  },
+  "img/characters/snowman_talk_sheet.webp": {
+   "path": "m/img/characters/snowman_talk_sheet.webp",
+   "width": 1152,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "ae2aaac2aba3"
+  },
+  "img/characters/snowman_window_reflection_sheet.webp": {
+   "path": "m/img/characters/snowman_window_reflection_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "f8ef171997a2"
+  },
+  "img/characters/spitz_idle_sheet.webp": {
+   "path": "m/img/characters/spitz_idle_sheet.webp",
+   "width": 1024,
+   "height": 384,
+   "frameWidth": 171,
+   "frameHeight": 128,
+   "source": "1ffbf43b7803"
+  },
+  "img/characters/spitz_walk_side_inbetween_sheet.webp": {
+   "path": "m/img/characters/spitz_walk_side_inbetween_sheet.webp",
+   "width": 1024,
+   "height": 768,
+   "frameWidth": 171,
+   "frameHeight": 128,
+   "source": "c331247151ec"
+  },
+  "img/characters/spitz_walk_side_sheet.webp": {
+   "path": "m/img/characters/spitz_walk_side_sheet.webp",
+   "width": 1024,
+   "height": 768,
+   "frameWidth": 171,
+   "frameHeight": 128,
+   "source": "ce79f3ffb460"
+  },
+  "img/characters/spitz_walk_side_transition_sheet.webp": {
+   "path": "m/img/characters/spitz_walk_side_transition_sheet.webp",
+   "width": 2048,
+   "height": 1536,
+   "frameWidth": 171,
+   "frameHeight": 128,
+   "source": "9a9c61636a65"
+  },
+  "img/characters/street_statues.webp": {
+   "path": "m/img/characters/street_statues.webp",
+   "width": 768,
+   "height": 512,
+   "source": "b5c95dd48ab4"
+  },
+  "img/characters/sveta_idle_sheet.webp": {
+   "path": "m/img/characters/sveta_idle_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "a928cfa98db4"
+  },
+  "img/characters/sveta_sit_sheet.webp": {
+   "path": "m/img/characters/sveta_sit_sheet.webp",
+   "width": 1536,
+   "height": 1024,
+   "frameWidth": 256,
+   "frameHeight": 341,
+   "source": "8a09702982fd"
+  },
+  "img/characters/sveta_sit_talk_sheet.webp": {
+   "path": "m/img/characters/sveta_sit_talk_sheet.webp",
+   "width": 1536,
+   "height": 1024,
+   "frameWidth": 256,
+   "frameHeight": 341,
+   "source": "1f3138bde9ff"
+  },
+  "img/characters/sveta_talk_sheet.webp": {
+   "path": "m/img/characters/sveta_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "00b5beabc6d6"
+  },
+  "img/characters/tak_panic_sheet.png": {
+   "path": "m/img/characters/tak_panic_sheet.webp",
+   "width": 1536,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "1ab4298676a5"
+  },
+  "img/characters/tak_shelf_sheet.webp": {
+   "path": "m/img/characters/tak_shelf_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "01751b19ddc6"
+  },
+  "img/characters/tak_shelf_talk_sheet.webp": {
+   "path": "m/img/characters/tak_shelf_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "97e9b29a6a76"
+  },
+  "img/characters/tik_idle_sheet.png": {
+   "path": "m/img/characters/tik_idle_sheet.webp",
+   "width": 1536,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "5855d6ea41e7"
+  },
+  "img/characters/tik_panic_sheet.png": {
+   "path": "m/img/characters/tik_panic_sheet.webp",
+   "width": 1536,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "8b8ce0d204de"
+  },
+  "img/characters/tik_shelf_sheet.webp": {
+   "path": "m/img/characters/tik_shelf_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "ebf2f42d45c6"
+  },
+  "img/characters/tik_shelf_talk_sheet.webp": {
+   "path": "m/img/characters/tik_shelf_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "cfdcaaa85e4d"
+  },
+  "img/characters/tik_talk_sheet.png": {
+   "path": "m/img/characters/tik_talk_sheet.webp",
+   "width": 1152,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "d831d095625a"
+  },
+  "img/characters/vara_idle.webp": {
+   "path": "m/img/characters/vara_idle.webp",
+   "width": 768,
+   "height": 352,
+   "frameWidth": 171,
+   "frameHeight": 235,
+   "source": "c0b2936eb22a"
+  },
+  "img/characters/vara_talk.webp": {
+   "path": "m/img/characters/vara_talk.webp",
+   "width": 768,
+   "height": 352,
+   "frameWidth": 171,
+   "frameHeight": 235,
+   "source": "374ef94fc2c9"
+  },
+  "img/characters/vasilisa_costume_run_sheet.webp": {
+   "path": "m/img/characters/vasilisa_costume_run_sheet.webp",
+   "width": 1024,
+   "height": 512,
+   "frameWidth": 171,
+   "frameHeight": 171,
+   "source": "993095150359"
+  },
+  "img/characters/vasilisa_cry_smile_sheet.png": {
+   "path": "m/img/characters/vasilisa_cry_smile_sheet.webp",
+   "width": 768,
+   "height": 512,
+   "frameWidth": 171,
+   "frameHeight": 171,
+   "source": "c74294cb046b"
+  },
+  "img/characters/vasilisa_idle_sheet.png": {
+   "path": "m/img/characters/vasilisa_idle_sheet.webp",
+   "width": 1024,
+   "height": 512,
+   "frameWidth": 171,
+   "frameHeight": 171,
+   "source": "9c72ad2f4a46"
+  },
+  "img/characters/vasilisa_in_arms_sheet.webp": {
+   "path": "m/img/characters/vasilisa_in_arms_sheet.webp",
+   "width": 1536,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "0e2d6d104b43"
+  },
+  "img/characters/vasilisa_talk_sheet.png": {
+   "path": "m/img/characters/vasilisa_talk_sheet.webp",
+   "width": 1024,
+   "height": 512,
+   "frameWidth": 171,
+   "frameHeight": 171,
+   "source": "f4c0d62a5f6f"
+  },
+  "img/characters/walrus_tickets_sheet.webp": {
+   "path": "m/img/characters/walrus_tickets_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "4c579c10b34b"
+  },
+  "img/characters/walrus_tickets_talk_sheet.webp": {
+   "path": "m/img/characters/walrus_tickets_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "54d07b5442f9"
+  },
+  "img/gallery/bg_gallery_cabinet.webp": {
+   "path": "m/img/gallery/bg_gallery_cabinet.webp",
+   "width": 1536,
+   "height": 1024,
+   "source": "1447b1c77364"
+  },
+  "img/gallery/bg_gallery_stage.webp": {
+   "path": "m/img/gallery/bg_gallery_stage.webp",
+   "width": 1650,
+   "height": 516,
+   "source": "4db5dc352f59"
+  },
+  "img/props/hide_cookie.webp": {
+   "path": "m/img/props/hide_cookie.webp",
+   "width": 512,
+   "height": 712,
+   "source": "7a5121d92345"
+  },
+  "img/props/hide_pryanya_blink.webp": {
+   "path": "m/img/props/hide_pryanya_blink.webp",
+   "width": 512,
+   "height": 712,
+   "source": "63ac94dc6090"
+  },
+  "img/props/hide_pryanya_peek.webp": {
+   "path": "m/img/props/hide_pryanya_peek.webp",
+   "width": 512,
+   "height": 712,
+   "source": "371329f698b9"
+  },
+  "img/props/lock15_plate.webp": {
+   "path": "m/img/props/lock15_plate.webp",
+   "width": 1024,
+   "height": 1024,
+   "source": "7c7b7f556b90"
+  },
+  "img/props/lock15_tile.webp": {
+   "path": "m/img/props/lock15_tile.webp",
+   "width": 512,
+   "height": 512,
+   "source": "427f629ea27b"
+  },
+  "img/props/prop_fridge_open.webp": {
+   "path": "m/img/props/prop_fridge_open.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "bd6ae2592e5c"
+  },
+  "img/props/prop_garland_lights.png": {
+   "path": "m/img/props/prop_garland_lights.webp",
+   "width": 1920,
+   "height": 1080,
+   "source": "1452e69d47d2"
+  },
+  "img/props/prop_golden_cage_closed.webp": {
+   "path": "m/img/props/prop_golden_cage_closed.webp",
+   "width": 582,
+   "height": 655,
+   "source": "15d89e52fb44"
+  },
+  "img/props/prop_golden_cage_open.webp": {
+   "path": "m/img/props/prop_golden_cage_open.webp",
+   "width": 582,
+   "height": 655,
+   "source": "f116ebfb76e6"
+  },
+  "img/props/prop_nika_sleigh_back.webp": {
+   "path": "m/img/props/prop_nika_sleigh_back.webp",
+   "width": 784,
+   "height": 405,
+   "source": "aca17057b610"
+  },
+  "img/props/prop_nika_sleigh_front.webp": {
+   "path": "m/img/props/prop_nika_sleigh_front.webp",
+   "width": 784,
+   "height": 405,
+   "source": "d6ce50a2c99c"
+  },
+  "img/props/prop_nika_sleigh_wreck.webp": {
+   "path": "m/img/props/prop_nika_sleigh_wreck.webp",
+   "width": 884,
+   "height": 455,
+   "source": "0d597af36d35"
+  },
+  "img/props/sacks_ingredients.webp": {
+   "path": "m/img/props/sacks_ingredients.webp",
+   "width": 1344,
+   "height": 448,
+   "frameWidth": 299,
+   "frameHeight": 299,
+   "source": "d8075bdf8614"
+  },
+  "img/props/streetlamp_states.webp": {
+   "path": "m/img/props/streetlamp_states.webp",
+   "width": 840,
+   "height": 840,
+   "frameWidth": 280,
+   "frameHeight": 560,
+   "source": "aaac515e0666"
+  },
+  "img/ui/ui_courier_window.webp": {
+   "path": "m/img/ui/ui_courier_window.webp",
+   "width": 1008,
+   "height": 656,
+   "source": "1353c169bcd9"
+  }
+ },
+ "videos": {
+  "bryuzgin_gifts": "89202ff635af",
+  "cage_trap": "55dea546aef2",
+  "express_departure": "45f61e385a57",
+  "fair_lights": "26c8642713eb",
+  "home_party": "fb9ff7eeb762",
+  "intro": "24aa3fba3395",
+  "midnight": "d14d972d6318",
+  "pryanya_ride": "6d43619f6056",
+  "sleigh_park": "3a5c2a0583fc",
+  "star_tree": "efc4c66ee938",
+  "street": "d95258951344",
+  "vasilisa_thaw": "3f57a5d6448a"
+ }
+}

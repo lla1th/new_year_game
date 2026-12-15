@@ -5,6 +5,7 @@ import { isTouchDevice } from '../../ui/fullscreen';
 import { MIN_TOUCH_CSS, stageRect } from '../../ui/stage';
 import { puzzleButton, puzzleLabel } from './puzzleStyle';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
+import { queueImage } from '../../game/assets/mobile';
 import {
     GALLERY_COURSE_IDS, GALLERY_COURSES, GALLERY_WIDTH, GALLERY_HEIGHT, GalleryRun,
     galleryPosition, galleryTargetActive, galleryTargetAt, gallerySignRadius, galleryWave,
@@ -47,10 +48,8 @@ export class GalleryScreen extends OverlayScreen {
     preload(scene: Scene): void {
         if (!this.arcade) return;
         const entries = getGameData()?.manifest.entries ?? [];
-        for (const { key, path } of entries) {
-            if (GALLERY_ART.has(key) && !scene.textures.exists(key)) {
-                scene.load.image(key, `${import.meta.env.BASE_URL}assets/${path}`);
-            }
+        for (const entry of entries) {
+            if (GALLERY_ART.has(entry.key) && !scene.textures.exists(entry.key)) queueImage(scene, entry, import.meta.env.BASE_URL);
         }
     }
 
