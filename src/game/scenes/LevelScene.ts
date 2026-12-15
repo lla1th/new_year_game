@@ -1636,6 +1636,8 @@ export class LevelScene extends Scene
                 if (!p) { console.warn(`[LevelScene] unknown point "${point}"`); return; }
                 await this.walkTo(p);
             },
+            walkToXY: p => this.walkTo(p),
+            face: dir => this.setFacing(dir),
             openPuzzle: id => this.openPuzzle(id),
             goto: async (level, screen) => {
                 const next = LevelScene.resolveLevel(level);
