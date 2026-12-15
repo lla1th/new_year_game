@@ -3,6 +3,8 @@ import { gameState } from '../state/gameState';
 import { refreshLevel, startLevel } from './controller';
 import { ACHIEVEMENT_IDS } from './achievements/achievements';
 import { lockAll, unlockIds } from './achievements/album';
+import { applyDebugStage, type DebugStage } from './debugStages';
+import { saveGame } from '../state/SaveService';
 
 /** Debug mode is on when the page URL has `?debug=1`. */
 export function isDebug(search: string = typeof location !== 'undefined' ? location.search : ''): boolean {
@@ -41,4 +43,11 @@ export function debugUnlockAchievement(id: string | 'ALL'): void {
 
 export function debugLockAchievements(): void {
     lockAll();
+}
+
+/** Собрать состояние начала этапа и сохранить его (уровень запускает App через `play`, как «Продолжить»). */
+export function debugPrepareStage(id: string): DebugStage {
+    const stage = applyDebugStage(gameState, id);
+    saveGame(gameState.toSaveData());
+    return stage;
 }

@@ -376,7 +376,7 @@ onUnmounted(() => {
                     <NoteCard />
                     <VideoOverlay />
                     <AchievementToast :hold="introActive || videoActive || !!uiState.ending || uiState.paused" />
-                    <DebugPanel v-if="debug && !introActive && !videoActive" />
+                    <DebugPanel v-if="debug && !introActive && !videoActive" @jump="s => play(s.level, s.screen)" />
                     <EndingCard v-if="uiState.ending === 'card'" @next="endingNext" />
                     <Credits v-if="uiState.ending === 'credits'" @done="creditsDone" />
                     <PostCredits v-if="uiState.ending === 'post'" @done="toMenu" />
