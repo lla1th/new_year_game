@@ -1,6 +1,7 @@
 import { defineScreen, sceneObject, rect } from '../../game/scene/define';
+import { FINALE_TREE } from '../../game/levels/finale';
 import { HANG_STAR, SVETA_STAR_STORY, SVETA_STORY } from '../../game/levels/squareSteps';
-import type { ScreenGame } from '../../game/scene/types';
+import type { Pt, ScreenGame } from '../../game/scene/types';
 
 /*
  * Под ёлкой: Света замерла у левого края бортика (ART_BIBLE T23, «Под ёлкой»).
@@ -16,6 +17,9 @@ const guest = (name: 'woman' | 'boy' | 'man') => async (g: ScreenGame) => {
   await g.say('ksyusha', g.has('MIDNIGHT') ? `square.guests.${name}.happy` : `square.guests.${name}`);
 };
 
+const finaleKsyusha: Pt = [813, 991];
+const finaleSpitz: Pt = [930, 1005];
+
 export default defineScreen({
   id: 'tree', district: 'SQUARE',
   background: 'bg_square_tree', footsteps: 'snow', music: 'mus_square',
@@ -24,17 +28,23 @@ export default defineScreen({
   blockers: [rect(490, 748, 545, 65), rect(794, 826, 162, 47), rect(453, 811, 62, 42), rect(1120, 765, 68, 42)],
   points: {
     spawn: [1350, 905], spitz_spawn: [1430, 912],
+    finale_ksyusha: finaleKsyusha, finale_spitz: finaleSpitz,
     star_ladder_start: [925, 890], star_ladder_foot: [912, 889], star_ladder_lower: [864, 787],
     star_ladder_rung: [873, 742], star_ladder_step: [896, 649], star_mount: [788, 277], star_ladder_clear: [1255, 911],
     pryanya_sleigh_arrival: [2150, 940], pryanya_sleigh_impact: [1556, 828], pryanya_sleigh_landing: [1765, 928],
   },
   arrivals: {
+    tower: { ksyusha: finaleKsyusha, spitz: finaleSpitz },
     square: { ksyusha: [1600, 980], spitz: [1525, 970] },
     sleigh: { ksyusha: [1110, 954], spitz: [1020, 987] },
   },
   async onEnter(g) {
+    if (g.has('MIDNIGHT')) {
+      if (!g.has('GAME_COMPLETED')) await g.run(FINALE_TREE);
+      return;
+    }
     // Удар о фонарь показал ролик pryanya_ride из переулка: здесь уже последствия — сани на боку, Пряня в снегу.
-    if (!g.has('FACTORY_SLEIGH_DEPARTED') || g.has('FACTORY_PRYANYA_RODE') || g.has('MIDNIGHT')) return;
+    if (!g.has('FACTORY_SLEIGH_DEPARTED') || g.has('FACTORY_PRYANYA_RODE')) return;
     g.set('FACTORY_PRYANYA_RODE');
     g.checkpoint();
   },
@@ -139,6 +149,31 @@ export default defineScreen({
       at: [583, 858], depthY: 853, scale: 0.9, flip: true,
       sprite: { texture: 'sveta_body', anim: 'sveta_sit', speaker: 'sveta', ambient: 'ambient.sveta' },
       states: [{ when: { not: 'SVETA_THAWED' }, visible: false }],
+    }),
+    nika: sceneObject({
+      at: [1049, 904], scale: 0.9, flip: true,
+      sprite: { texture: 'nika_body' },
+      states: [{ when: { not: 'MIDNIGHT' }, visible: false }],
+    }),
+    lekha: sceneObject({
+      at: [1278, 933], scale: 0.9, flip: true,
+      sprite: { texture: 'lekha_detective_still', anim: 'lekha_detective' },
+      states: [{ when: { not: 'MIDNIGHT' }, visible: false }],
+    }),
+    snail: sceneObject({
+      at: [414, 957], scale: 0.86, flip: true,
+      sprite: { texture: 'snail_body' },
+      states: [{ when: { not: 'MIDNIGHT' }, visible: false }],
+    }),
+    vasilisa: sceneObject({
+      at: [1108, 1019], scale: 0.65, flip: true,
+      sprite: { texture: 'vasilisa_idle', anim: 'vasilisa' },
+      states: [{ when: { not: 'MIDNIGHT' }, visible: false }],
+    }),
+    pryanya_celebrates: sceneObject({
+      at: [1496, 984], scale: 0.36, flip: true,
+      sprite: { texture: 'pryanya_ready_idle', anim: 'pryanya_ready' },
+      states: [{ when: { not: 'MIDNIGHT' }, visible: false }],
     }),
     to_square: sceneObject({
       at: [1665, 1080], approach: { at: [-55, -60], face: 'dl' }, cursor: 'exit',

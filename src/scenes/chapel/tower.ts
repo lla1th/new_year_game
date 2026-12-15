@@ -32,9 +32,9 @@ export default defineScreen({
   objects: {
     // Слои без клика. До падения клетка висит на крюке, после освобождения — открытая на полу.
     cage_hung: sceneObject({ at: [648, 645], scale: 0.78, sprite: { texture: 'prop_tower_cage_closed' }, states: [{ when: 'CHAPEL_CAGED', visible: false }] }),
-    cabinet_open: sceneObject({ at: [1825, 785], depthY: 820, scale: 0.97, sprite: { texture: 'prop_tower_cabinet_open' }, states: [{ when: { not: 'TOWER_CABINET_OPEN' }, visible: false }] }),
+    cabinet_open: sceneObject({ at: [1804, 807], depthY: 820, sprite: { texture: 'prop_tower_cabinet_open' }, states: [{ when: { not: 'TOWER_CABINET_OPEN' }, visible: false }] }),
     cabinet_loupe: sceneObject({
-      at: [1754, 633], depthY: 821, scale: 0.49, sprite: { texture: 'prop_cabinet_loupe' },
+      at: [1774, 635], depthY: 821, scale: 0.49, sprite: { texture: 'prop_cabinet_loupe' },
       states: [{ when: 'TOWER_LOUPE_GOT', visible: false }, { when: { not: 'TOWER_CABINET_OPEN' }, visible: false }],
     }),
     gap_fur: sceneObject({ at: [798, 780], scale: 0.19, sprite: { texture: 'clue_fur' }, states: [{ when: { not: 'TOWER_GAP_SEEN' }, visible: false }] }),

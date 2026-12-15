@@ -62,6 +62,7 @@ STREAM = (424, 439, 932)                 # e08: струя какао над к�
 CUP_TOP = (440, 915)                     # e08: середина края кружки
 TEAR = ((515, 585), (548, 668))          # e10: дорожка слезы
 E11_MUG = (2046, 588)                    # e11: кружка в руках Брюзгина
+CRACKER_BOX = (1090, 688, 1275, 770)     # e07: хлопушка целиком, между Пломбиром и ногами Леденчика
 
 CUTS = {                                 # вырезки фигур: картинка, рамка, (необязательно) что стереть внутри
     '__fifa_wall': ('e03_passengers_wall', (74, 138, 416, 892), None),
@@ -71,8 +72,8 @@ CUTS = {                                 # вырезки фигур: карти
     '__fifa_gift': ('e06_gifts_samovarova_fifa', (897, 201, 1475, 899), None),
     '__beloper': ('e07_gifts_beloper_plombir_ledenchik', (29, 293, 583, 774), None),
     '__plombir_gift': ('e07_gifts_beloper_plombir_ledenchik', (604, 273, 1064, 792), None),
-    '__ledenchik_gift': ('e07_gifts_beloper_plombir_ledenchik', (1090, 262, 1501, 770), (1040, 688, 1218, 770)),
-    '__cracker': ('e07_gifts_beloper_plombir_ledenchik', (1040, 688, 1218, 770), None),
+    '__ledenchik_gift': ('e07_gifts_beloper_plombir_ledenchik', (1090, 262, 1501, 770), CRACKER_BOX),
+    '__cracker': ('e07_gifts_beloper_plombir_ledenchik', CRACKER_BOX, None),
 }
 SUGAR_HAND = (205, 368)                  # e06: пальцы Самоваровой с сахаром
 TEA_GLASS = (152, 500)                   # e06: середина стакана чая
@@ -406,12 +407,11 @@ def panel_d(img, tl):
 
 def panel_e(img, tl):
     # хлопушка остаётся у кресла, Леденчик на цыпочках пятится прочь (влево)
-    cs = img.height * 0.12 / 82
-    blit(img, '__cracker', img.width * 0.6, img.height - 24, cs, anchor=(0.5, 1.0), flip=True)
     k = seg(tl, 0.4, 2.6)
     step = abs(math.sin(tl * 6)) * 14
     gift_panel(img, tl, '__ledenchik_gift', 0.72, 0.48, dx=-k * img.width * 0.3, dy=-step,
                rot=math.sin(tl * 6) * 3)
+    cs = img.height * 0.12 / R.src('__cracker').height
     blit(img, '__cracker', img.width * 0.6, img.height - 24, cs, anchor=(0.5, 1.0), flip=True)
     sc, al = pop(tl, 1.0, 1.6)
     put_img(img, sfx_word('хи-хи', 50), img.width * 0.22, img.height * 0.18, sc, rot=-8, alpha=al)

@@ -979,7 +979,8 @@
    "path": "img/characters/snail_flower_idle_sheet.webp",
    "kind": "spritesheet",
    "levels": [
-    "CHAPEL"
+    "CHAPEL",
+    "SQUARE"
    ],
    "frameWidth": 384,
    "frameHeight": 384,
@@ -999,7 +1000,8 @@
    "path": "img/characters/snail_flower_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
-    "CHAPEL"
+    "CHAPEL",
+    "SQUARE"
    ],
    "frameWidth": 384,
    "frameHeight": 384,
@@ -1019,7 +1021,8 @@
    "path": "img/characters/snail_flower_puff_sheet.webp",
    "kind": "spritesheet",
    "levels": [
-    "CHAPEL"
+    "CHAPEL",
+    "SQUARE"
    ],
    "frameWidth": 384,
    "frameHeight": 384,
@@ -1345,7 +1348,8 @@
    "path": "img/characters/vasilisa_idle_sheet.png",
    "kind": "spritesheet",
    "levels": [
-    "CAVE"
+    "CAVE",
+    "SQUARE"
    ],
    "frameWidth": 256,
    "frameHeight": 256,
@@ -2304,7 +2308,8 @@
    "path": "img/characters/nika_idle_sheet.webp",
    "kind": "spritesheet",
    "levels": [
-    "FAIR"
+    "FAIR",
+    "SQUARE"
    ],
    "frameWidth": 384,
    "frameHeight": 384,
@@ -2324,7 +2329,8 @@
    "path": "img/characters/nika_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
-    "FAIR"
+    "FAIR",
+    "SQUARE"
    ],
    "frameWidth": 384,
    "frameHeight": 384,
@@ -2532,7 +2538,8 @@
    "path": "img/characters/lekha_detective.webp",
    "kind": "image",
    "levels": [
-    "STATION"
+    "STATION",
+    "SQUARE"
    ]
   },
   {
@@ -2540,7 +2547,8 @@
    "path": "img/characters/lekha_detective_idle_sheet.webp",
    "kind": "spritesheet",
    "levels": [
-    "STATION"
+    "STATION",
+    "SQUARE"
    ],
    "frameWidth": 384,
    "frameHeight": 384,
@@ -2557,7 +2565,8 @@
    "path": "img/characters/lekha_detective_talk_sheet.webp",
    "kind": "spritesheet",
    "levels": [
-    "STATION"
+    "STATION",
+    "SQUARE"
    ],
    "frameWidth": 384,
    "frameHeight": 384,
@@ -4324,7 +4333,7 @@
   },
   {
    "key": "prop_tower_cabinet_open",
-   "path": "img/props/prop_tower_cabinet_open.png",
+   "path": "img/props/prop_tower_cabinet_open_v2.webp",
    "kind": "image",
    "levels": [
     "CHAPEL"

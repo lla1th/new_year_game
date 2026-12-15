@@ -1,5 +1,4 @@
 import { defineScreen, sceneObject, rect } from '../../game/scene/define';
-import { FINALE_SQUARE } from '../../game/levels/finale';
 import { FIRST_VISIT, HANG_STAR_FROM_SQUARE } from '../../game/levels/squareSteps';
 import { collectGift } from '../factory/gifts';
 
@@ -44,11 +43,10 @@ export default defineScreen({
     gate: { ksyusha: [3680, 755], spitz: [3610, 805] },
     sleigh: { ksyusha: [900, 790], spitz: [840, 830] },
   },
-  // Полночь пробили в башне → праздник на площади (один раз); пещера пройдена, а башня ещё нет → ждём;
-  // иначе первый приход (M1).
+  // Сохранения, сделанные в полуночной панораме, продолжают финал под ёлкой.
   onEnter: g => g.run([{
     ifFlag: 'MIDNIGHT',
-    then: [{ ifFlag: 'GAME_COMPLETED', then: [], else: FINALE_SQUARE }],
+    then: [{ ifFlag: 'GAME_COMPLETED', then: [], else: [{ goto: { level: 'SQUARE', screen: 'tree' } }] }],
     else: [{ ifFlag: 'CAVE_DONE', then: [], else: [{ ifFlag: 'SQUARE_REACHED', then: [], else: FIRST_VISIT }] }],
   }]),
 

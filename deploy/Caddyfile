@@ -5,6 +5,14 @@
 	root * /srv/current
 	encode zstd gzip
 
+	# Таймер выхода: release.json лежит вне релизов (${DEPLOY_PATH}/release.json), деплой его не трогает.
+	# Нет файла → 404 → игра открыта без таймера. См. docs/DEPLOY.md → «Таймер выхода».
+	handle /release.json {
+		root * /srv
+		header Cache-Control "no-store"
+		file_server
+	}
+
 	# Хэшированные js/css Vite лежат в /assets/ рядом с нехэшированными игровыми ассетами,
 	# поэтому вечный кэш — только для файлов с хэшем в имени.
 	@hashed path_regexp \-[A-Za-z0-9_-]{8}\.(js|css)$

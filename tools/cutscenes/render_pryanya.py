@@ -25,7 +25,7 @@ from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render_intro as R                                    # noqa: E402
@@ -102,11 +102,26 @@ def _prep():
     R._IMGS['__bell'] = Image.fromarray(bell[BELL[1]:BELL[3], BELL[0]:BELL[2]])
     a[below, 3] = 0
     R._IMGS['__hands'] = Image.fromarray(a)
-    # Кондитер без Пряни (картинка 3): Пряню стираем, рука Кондитера остаётся
-    k = np.array(R.src('r03_konditer_pryanya_walk'))
-    k[770:1190, 30:238, 3] = 0
-    k[955:1190, 30:290, 3] = 0
-    R._IMGS['__konditer'] = Image.fromarray(k)
+    # Пряня закрывает кисть Кондитера на r03. Для погони берём целую кисть с другой руки и отражаем её.
+    walk = R.src('r03_konditer_pryanya_walk')
+    hand_box = (960, 565, 1220, 783)
+    hand = walk.crop(hand_box)
+    hand_outline = ((975, 596), (1035, 579), (1068, 604), (1170, 649), (1210, 680), (1219, 782),
+                    (1015, 782), (1006, 720), (1007, 700), (992, 680), (987, 660), (990, 640))
+    hand_mask = Image.new('L', hand.size)
+    ImageDraw.Draw(hand_mask).polygon([(x - hand_box[0], y - hand_box[1]) for x, y in hand_outline], fill=255)
+    hand.putalpha(ImageChops.multiply(hand.getchannel('A'), hand_mask.filter(ImageFilter.GaussianBlur(2))))
+    R._IMGS['__waving_hand'] = hand
+    konditer = Image.new('RGBA', walk.size)
+    wrist = ((hand_box[2] - 1036) / hand.width, (618 - hand_box[1]) / hand.height)
+    blit(konditer, '__waving_hand', 274, 897, 0.83, anchor=wrist, flip=True, rot=-10)
+    alpha = walk.getchannel('A')
+    ImageDraw.Draw(alpha).polygon(((0, 770), (260, 770), (263, 858), (251, 877), (301, 921), (298, 1190), (0, 1190)),
+                                  fill=0)
+    body = walk.copy()
+    body.putalpha(alpha)
+    konditer.alpha_composite(body)
+    R._IMGS['__konditer'] = konditer
     # Пряня в полёте и сугроб; у сугроба ножки отдельно (по цвету: тесто тёплое, снег холодный)
     r11 = R.src('r11_pryanya_fly_drift')
     R._IMGS['__fly'] = r11.crop(FLY)
@@ -302,21 +317,28 @@ def s01_alley(f, t):
 @shot(4.0, 3.0)
 def s02_key(f, t):
     Cam(f, blurred('r01_alley', 14, 0.7), 0.7, 0.55, 1.4).draw_bg()
-    s = W * 1.03 / 1536 * lerp(1.0, 1.06, ease_io(seg(t, 0, 3)))   # шире кадра: рукав и рука уходят за края
-    x, y = W * 0.5, H * 0.5 + lerp(-60, 0, ease_out(seg(t, 0, 0.9)))
-    blit(f, '__hands', x, y, s)
-    bx = x + (BELL_PIVOT[0] - 768) * s
-    by = y + (BELL_PIVOT[1] - 512) * s
+    hands = R.src('__hands')
+    s = W / hands.width * lerp(1.0, 1.03, ease_io(seg(t, 0, 3)))
+    x, y = W * 0.5, H * 0.53 + lerp(-12, 0, ease_out(seg(t, 0, 0.9)))
+    angle = 6  # ладони целиком в кадре, рукава уходят за бока
+    cos_a, sin_a = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+
+    def hand_pt(px, py):
+        dx, dy = (px - hands.width / 2) * s, (py - hands.height / 2) * s
+        return x + dx * cos_a - dy * sin_a, y + dx * sin_a + dy * cos_a
+
+    blit(f, '__hands', x, y, s, rot=angle)
+    bx, by = hand_pt(*BELL_PIVOT)
     swing = 14 * math.sin((t - 0.8) * 9) * math.exp(-(t - 0.8) * 1.6) if t > 0.8 else 4 * math.sin(t * 6)
     bw, bh = BELL[2] - BELL[0], BELL[3] - BELL[1]
-    blit(f, '__bell', bx, by, s, rot=swing,
+    blit(f, '__bell', bx, by, s, rot=angle + swing,
          anchor=((BELL_PIVOT[0] - BELL[0]) / bw, (BELL_PIVOT[1] - BELL[1]) / bh))
-    kx, ky = x + (KEY_SHINE[0] - 768) * s, y + (KEY_SHINE[1] - 512) * s
+    kx, ky = hand_pt(*KEY_SHINE)
     sparkle(f, kx, ky, 40 * math.sin(math.pi * seg(t, 0.85, 1.6)), math.sin(math.pi * seg(t, 0.85, 1.6)))
     sc, al = pop(t, 0.85, 1.4)
     put_img(f, sfx_word('дзынь', 64, fill=(255, 236, 160)), bx + 270, by + 60, sc, rot=10, alpha=al)
     sc, al = pop(t, 1.5, 9.0)
-    hx, hy = x + (HEART_AT[0] - 768) * s, y + (HEART_AT[1] - 512) * s
+    hx, hy = hand_pt(*HEART_AT)
     bubble(f, hx, hy, 85, al, sc, lambda im, d, cx, cy, r: heart(d, cx, cy + 4, r * 0.6),
            tail=(hx + 40, hy + 260))
     f.alpha_composite(vignette(W, H, 0.45))
@@ -377,7 +399,7 @@ def ride_alley(img, tl):
     speed_lines(img, tl, seg(tl, 0.6, 1.0) * (1 - seg(tl, 2.0, 2.6)), 0, img.height, n=14)  # гаснут, когда сани скрылись
     # Кондитер бежит следом и машет
     kk = ease_out(seg(tl, 0.9, 2.6))
-    ku = lerp(1640, 1330, kk)
+    ku = lerp(1280, 1080, kk)
     cam.put('__konditer', ku, 800, 400, anchor=(0.5, 1.0), rot=math.sin(tl * 9) * 4,
             sy=1 + 0.02 * math.sin(tl * 14))
     sc, al = pop(tl, 0.35, 1.6)
