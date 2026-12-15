@@ -1,0 +1,100 @@
+# CI/CD: тесты → сборка → выкладка на свой сервер по SSH (rsync).
+# Запускается ТОЛЬКО из ветки master. Настройка сервера и секретов — docs/DEPLOY.md.
+name: Deploy to server
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Один деплой за раз; новый не отменяет идущий, чтобы не оборвать выкладку на полпути.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Защита от ручного запуска из другой ветки.
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_BASE: ${{ vars.DEPLOY_BASE || '/' }}
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist
+          retention-days: 7
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.DEPLOY_URL }}
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v7
+        with:
+          name: dist
+          path: dist
+
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Upload release and switch symlink
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER: ${{ secrets.DEPLOY_USER }}
+          PORT: ${{ secrets.DEPLOY_PORT || '22' }}
+          TARGET: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          set -euo pipefail
+          RELEASE="$TARGET/releases/${GITHUB_SHA}"
+          SSH="ssh -i $HOME/.ssh/id_deploy -p $PORT -o StrictHostKeyChecking=yes -o BatchMode=yes"
+
+          $SSH "$USER@$HOST" "mkdir -p '$RELEASE'"
+
+          # --link-dest: неизменившиеся файлы (их большинство, public ~300 МБ) берутся
+          # жёсткими ссылками из текущего релиза и не передаются заново.
+          rsync -az --delete --link-dest="$TARGET/current/" \
+            -e "$SSH" dist/ "$USER@$HOST:$RELEASE/"
+
+          # Атомарное переключение + хранение 3 последних релизов для отката.
+          $SSH "$USER@$HOST" "set -e; cd '$TARGET'; \
+            ln -sfn 'releases/${GITHUB_SHA}' current.tmp && mv -Tf current.tmp current; \
+            ls -1dt releases/* | tail -n +4 | xargs -r rm -rf"
+
+      - name: Cleanup SSH key
+        if: always()
+        run: rm -f ~/.ssh/id_deploy

@@ -1,0 +1,20 @@
+# Пример для nginx. Корень — симлинк current, который переключает CI.
+server {
+    listen 80;
+    server_name example.com;          # заменить; HTTPS — через certbot --nginx
+
+    root /var/www/new_year_game/current;
+    index index.html;
+
+    # Игра — SPA без роутера по путям, но на всякий случай:
+    location / { try_files $uri $uri/ /index.html; }
+
+    # Vite кладёт хэшированные js/css в /assets/ рядом с НЕхэшированными игровыми ассетами
+    # (public/assets), поэтому вечный кэш — только для файлов с хэшем в имени.
+    location ~* "-[A-Za-z0-9_-]{8}\.(js|css)$" { expires 1y; add_header Cache-Control "public, immutable"; }
+    location /assets/ { expires 1h; }
+    location = /index.html { add_header Cache-Control "no-cache"; }
+
+    # Видео катсцен — нужны Range-запросы (nginx их поддерживает по умолчанию)
+    types { video/mp4 mp4; video/webm webm; }
+}
