@@ -89,4 +89,3 @@ JSON
 ## Заметки
 - `vite.config.ts`: `base` берётся из `VITE_BASE`, по умолчанию `/new_year_game/` (поведение для Pages не меняется).
 - Если игра будет в подпути (`https://host/game/`) — задайте `DEPLOY_BASE=/game/` и поправьте `Caddyfile` (`handle_path /game/*`).
-- Ветки `master` в репозитории пока нет — workflow заработает после её создания/слияния `v0.0.2` в `master`.
