@@ -58,7 +58,7 @@ export default defineScreen({
       exit: { to: { district: 'FAIR' }, side: 'up' },
     }),
     square_guest_woman: sceneObject({
-      at: [289, 711], scale: 0.7, sprite: { texture: 'square_guest_woman' }, frozen: { until: 'MIDNIGHT', thawed: 'square_guest_woman_happy' },
+      at: [296, 768], scale: 0.88, sprite: { texture: 'square_guest_woman' }, frozen: { until: 'MIDNIGHT', thawed: 'square_guest_woman_happy' },
       click: { size: [80, 247], offset: [0, 2] }, approach: { at: [9, 70], face: 'ul' }, cursor: 'eye',
       onUse: guest('woman'), onInspect: guest('woman'),
     }),

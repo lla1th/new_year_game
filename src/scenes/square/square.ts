@@ -39,7 +39,7 @@ export default defineScreen({
     hall: { ksyusha: [915, 760], spitz: [845, 802] },
     platform: { ksyusha: [1300, 735], spitz: [1360, 795] },
     tree: { ksyusha: [2072, 883], spitz: [1840, 878] },
-    tower: { ksyusha: [2365, 891], spitz: [2435, 914] },
+    tower: { ksyusha: [2365, 891], spitz: [2441, 919] },
     gate: { ksyusha: [3680, 755], spitz: [3610, 805] },
     sleigh: { ksyusha: [900, 790], spitz: [840, 830] },
   },
@@ -73,18 +73,18 @@ export default defineScreen({
     }),
 
     minutkin: sceneObject({
-      at: [467, 918], scale: 1.02,
+      at: [1547, 889], scale: 1.02,
       sprite: { texture: 'square_minutkin', speaker: 'minutkin', ambient: 'ambient.minutkin' },
-      click: { size: [120, 346] }, approach: { at: [-111, 32], face: 'ur' }, cursor: 'talk',
+      click: { size: [120, 346] }, approach: { at: [-146, 36], face: 'ur' }, cursor: 'talk',
       async onUse(g) {
         await g.dialog(g.has('MIDNIGHT') ? 'square_minutkin_midnight' : 'square_minutkin');
       },
     }),
     bell_busker: sceneObject({
-      at: [2485, 849], scale: 0.85, flip: true,
+      at: [2485, 849], scale: 0.9, flip: true,
       sprite: { texture: 'bell_busker_idle', ambient: 'ambient.bell_busker' },
       frozen: { until: 'MIDNIGHT' },
-      click: { size: [128, 281], offset: [0, 4] },
+      click: { size: [132, 278], offset: [3, 1] },
       approach: { at: [-118, 86], face: 'ur' }, cursor: 'talk',
       onUse: g => g.has('MIDNIGHT')
         ? g.say('bell_busker', 'square.bell_busker.talk')
@@ -101,7 +101,7 @@ export default defineScreen({
         when: 'FAIR_SNOWMAN_NOSE', at: [724, 866], flip: true, name: 'snowman_cork',
         sprite: { anim: 'snowman_cork_admire', ambient: 'ambient.snowman_cork_admire', speaker: 'snowman' },
       }],
-      click: { size: [220, 310], offset: [14, 13] }, approach: { at: [-181, 83], face: 'ur' }, cursor: 'talk',
+      click: { size: [220, 310], offset: [14, 13] }, approach: { at: [236, 68], face: 'ur' }, cursor: 'talk',
       // Меню тем — `talks.json` → `snowman`
       onUse: g => g.openTalk('snowman'),
       onInspect: g => g.say('ksyusha', g.has('FAIR_SNOWMAN_NOSE') ? 'square.snowman.cork.inspect' : 'square.snowman.inspect'),
@@ -197,10 +197,10 @@ export default defineScreen({
 
     // Ворота закрыты / открыты (имена спрайтов для катсцен: gate_closed, gate_open)
     gate: sceneObject({
-      at: [3682, 627], scale: 0.56, sprite: { name: 'gate_closed', texture: 'prop_town_gate_closed' },
+      at: [3688, 613], scale: 0.25, sprite: { name: 'gate_closed', texture: 'prop_town_gate_closed' },
       states: [{ when: 'GATES_OPEN', sprite: { name: 'gate_open', texture: 'prop_town_gate_open' } }],
       click: { absolute: true, shape: [[3480, 672], [3496, 450], [3538, 356], [3550, 247], [3580, 203], [3585, 143], [3630, 112], [3650, 60], [3686, 60], [3705, 116], [3745, 145], [3748, 207], [3774, 264], [3784, 355], [3825, 465], [3842, 672]] },
-      approach: { at: [-2, 128], face: 'ur' },
+      approach: { at: [-2, 72], face: 'ur' },
       exit: { to: { district: 'SQUARE', screen: 'gate' }, side: 'right' },
       onInspect: g => g.goto('SQUARE', 'gate'),
     }),

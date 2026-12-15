@@ -88,10 +88,10 @@ export default defineScreen({
           g.checkpoint();
         },
       },
-      flip: true,
+      flip: false,
     }),
     marmeladych_chew: sceneObject({
-      at: [1137, 738],
+      at: [1153, 727],
       depthY: 747,
       sprite: { texture: 'marmeladych_body', anim: 'marmeladych_chew', speaker: 'marmeladych', canTurn: true, ambient: 'ambient.marmeladych_chew' },
       states: [{ when: { not: 'FACTORY_MARM_COCOA' }, visible: false }],
@@ -108,6 +108,7 @@ export default defineScreen({
         }
         await g.say('marmeladych', g.has('FACTORY_PRYANYA_FOUND') ? 'factory.marmeladych_chew.after' : 'factory.marmeladych_chew.pryanya');
       },
+      flip: true,
     }),
     konditer: sceneObject({
       at: [742, 870],
@@ -162,7 +163,7 @@ export default defineScreen({
       states: [{ when: 'FACTORY_INTRO', visible: false }],
     }),
     // Пряники на ленте: среди них прячется Пряня (P-HIDE). Левее бака, чтобы не закрыть гнездо вентиля.
-    cookie_rows: sceneObject({ at: [1500, 604], depthY: 700, scale: 0.5, sprite: { texture: 'prop_factory_cookie_rows' } }),
+    cookie_rows: sceneObject({ at: [1532, 595], depthY: 700, scale: 0.5, sprite: { texture: 'prop_factory_cookie_rows' } }),
     // Вентиль в гнезде бака и струя глазури на ленту — видно, что бак ожил.
     glaze_flow: sceneObject({
       at: [1807, 604], depthY: 701, scale: 0.35, sprite: { texture: 'prop_factory_glaze_flow' },
