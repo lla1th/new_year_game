@@ -239,13 +239,13 @@ blockquote { margin: 0; text-align: center; font-size: 30px; font-weight: 600; c
 .profile-story { align-self: start; padding: 6px 0; min-width: 0; }
 .field-role { margin: 0 0 7px; color: #805a48; font-size: 27px; }
 .profile-story h3, .gallery-page h3 { margin: 0 0 24px; color: #702b30; font-size: 54px; font-variation-settings: var(--ui-display-style); font-weight: 750; line-height: 1.08; overflow-wrap: anywhere; }
-.description, .interests { font-size: 30px; line-height: 1.4; margin: 0 0 20px; font-weight: 500; }
+.description, .interests { white-space: pre-line; font-size: 30px; line-height: 1.4; margin: 0 0 20px; font-weight: 500; }
 .profile-story h4 { font-size: 25px; color: #8b5a43; margin: 16px 0 10px; }
 .traits { margin: 0 0 25px; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 9px; }
 .traits li { font-size: 25px; font-weight: 600; padding: 5px 12px; border: 1px solid #bd9870; border-radius: 6px; background: #f0dfbd; }
 .gallery-page { min-height: 100%; box-sizing: border-box; padding: 34px 42px; }
 .gallery-page h3 { font-size: 47px; margin-bottom: 12px; }
-.gallery-description { margin: 0 0 28px; font-size: 29px; font-weight: 500; line-height: 1.4; }
+.gallery-description { white-space: pre-line; margin: 0 0 28px; font-size: 29px; font-weight: 500; line-height: 1.4; }
 .pictures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
 .pictures figure { margin: 0; min-width: 0; }
 .gallery-illustration { height: 380px; border: 8px solid #fffaf0; background: #ebd8b8; }
