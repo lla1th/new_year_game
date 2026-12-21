@@ -92,6 +92,9 @@ export class HideScreen extends OverlayScreen {
         return this.scene.textures.exists(key) && !isPlaceholder(key);
     }
 
+    private get rowWidth() { return this.mobile ? 1260 : ROW_W; }
+    private get drawBeltArt() { return this.mobile || !this.hasArt(ART.bg); }
+
     create(container: GameObjects.Container): void {
         const { scene } = this;
         this.root = container;
@@ -99,21 +102,22 @@ export class HideScreen extends OverlayScreen {
         this.row = [];
         const belt = scene.add.graphics();
         // Если есть нарисованный крупный план ленты (close_hide), рисованная заглушка ленты не нужна.
-        if (!this.hasArt(ART.bg)) belt.fillStyle(0x2a1d22).fillRoundedRect(-ROW_W / 2 - 60, BELT_Y - 26, ROW_W + 120, 64, 18);
-        if (!this.hasArt(ART.bg)) {
-            belt.fillStyle(0x4b3a3d).fillRect(-ROW_W / 2 - 40, BELT_Y - 18, ROW_W + 80, 30);
+        const margin = this.mobile ? 34 : 60;
+        if (this.drawBeltArt) belt.fillStyle(0x2a1d22).fillRoundedRect(-this.rowWidth / 2 - margin, BELT_Y - 26, this.rowWidth + margin * 2, 64, 18);
+        if (this.drawBeltArt) {
+            belt.fillStyle(0x4b3a3d).fillRect(-this.rowWidth / 2 - 30, BELT_Y - 18, this.rowWidth + 60, 30);
             belt.fillStyle(0xb9894a);
-            for (let x = -ROW_W / 2 - 30; x <= ROW_W / 2 + 30; x += 70) belt.fillCircle(x, BELT_Y + 26, 11);
+            for (let x = -this.rowWidth / 2 - 30; x <= this.rowWidth / 2 + 30; x += 70) belt.fillCircle(x, BELT_Y + 26, 11);
         }
-        this.stripes = scene.add.graphics().setVisible(!this.hasArt(ART.bg));
+        this.stripes = scene.add.graphics().setVisible(this.drawBeltArt);
         this.drawStripes(0);
         container.add([
             belt, this.stripes,
-            puzzleLabel(scene, 0, -340, t('title'), 42, { color: UI_GOLD }),
+            puzzleLabel(scene, 0, -340, t('title'), this.mobile ? 50 : 42, { color: UI_GOLD }),
         ]);
-        this.rule = puzzleLabel(scene, 0, -260, '', 27, { wordWrap: { width: 980 } });
-        this.progress = puzzleLabel(scene, 0, -190, '', 30);
-        this.status = puzzleLabel(scene, 0, 270, '', 28, { color: UI_GOLD, wordWrap: { width: 1000 } }).setName('hide-status');
+        this.rule = puzzleLabel(scene, 0, -260, '', this.mobile ? 36 : 27, { wordWrap: { width: this.mobile ? 1250 : 980 } });
+        this.progress = puzzleLabel(scene, 0, -190, '', this.mobile ? 38 : 30);
+        this.status = puzzleLabel(scene, 0, 270, '', this.mobile ? 38 : 28, { color: UI_GOLD, wordWrap: { width: this.mobile ? 1250 : 1000 } }).setName('hide-status');
         container.add([this.rule, this.progress, this.status]);
         scene.events.once('shutdown', () => { this.generation++; });
         if (this.state.solved) {
@@ -127,7 +131,7 @@ export class HideScreen extends OverlayScreen {
     private drawStripes(offset: number): void {
         const g = this.stripes.clear();
         g.lineStyle(3, 0x6c5654);
-        for (let x = -ROW_W / 2 - 40 + (offset % 40); x < ROW_W / 2 + 40; x += 40) g.lineBetween(x, BELT_Y - 18, x + 12, BELT_Y + 12);
+        for (let x = -this.rowWidth / 2 - 40 + (offset % 40); x < this.rowWidth / 2 + 40; x += 40) g.lineBetween(x, BELT_Y - 18, x + 12, BELT_Y + 12);
     }
 
     private updateProgress(): void {
@@ -142,16 +146,17 @@ export class HideScreen extends OverlayScreen {
         const { slots, tell } = roundInfo(this.state);
         this.rule.setText(t(this.arcade ? `arcade.rule.${tell}` : `rule.${tell}`));
         this.updateProgress();
-        const step = ROW_W / slots;
+        const step = this.rowWidth / slots;
         this.row = Array.from({ length: slots }, (_, slot) => {
             const hider = slot === this.state.hider;
-            const x = -ROW_W / 2 + step * (slot + 0.5);
-            const baseY = ROW_Y + (Math.random() * 8 - 4);
+            const x = -this.rowWidth / 2 + step * (slot + 0.5);
+            const baseY = ROW_Y + (Math.random() * 8 - 4) - (this.mobile ? 36 : 0);
             const face = this.makeFace();
-            const hit = scene.add.rectangle(0, 0, FIG_W, FIG_H).setName(`hide-${slot}`);
+            const zoom = this.mobile ? Math.min(1.65, (step - 9) / FIG_W) : 1;
+            const hit = scene.add.rectangle(0, 0, this.mobile ? (step - 6) / zoom : FIG_W, this.mobile ? 205 : FIG_H).setName(`hide-${slot}`);
             const box = scene.add.container(x + (outgoing ? SLIDE : 0), baseY, [face, hit]);
             // Чуть разный наклон, чтобы Пряня не выделялся тем, что стоит ровнее всех.
-            box.setAngle(Math.random() * 8 - 4).setScale(0.94 + Math.random() * 0.08);
+            box.setAngle(this.mobile ? 0 : Math.random() * 8 - 4).setScale(zoom * (this.mobile ? 1 : 0.94 + Math.random() * 0.08));
             hit.setInteractive({ cursor: 'var(--cursor-action)' });
             hit.on('pointerdown', () => this.pick(slot));
             this.root.add(box);
@@ -178,7 +183,7 @@ export class HideScreen extends OverlayScreen {
 
     private moveBelt(outgoing: Figure[], incoming: Figure[], done: () => void): void {
         const travel = { x: 0 };
-        const halfWidth = this.hasArt(ART.bg) ? PANEL_W / 2 - 6 : ROW_W / 2 + 60;
+        const halfWidth = this.mobile ? this.rowWidth / 2 + 30 : this.hasArt(ART.bg) ? PANEL_W / 2 - 6 : ROW_W / 2 + 60;
         this.scene.tweens.add({
             targets: travel, x: SLIDE, duration: 700, ease: 'Sine.easeInOut',
             onUpdate: () => {

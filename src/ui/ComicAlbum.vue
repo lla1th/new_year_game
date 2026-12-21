@@ -61,4 +61,9 @@ function show (a: Achievement) {
 .sketch { font-size: 56px; opacity: .55; }
 .card b { font-size: 25px; line-height: 1.15; }
 .card small { font-size: 21px; line-height: 1.2; opacity: .85; }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .spoiler, .card small { font-size: var(--mobile-small); }
+    .card b, .counter { font-size: var(--mobile-text); }
+}
 </style>

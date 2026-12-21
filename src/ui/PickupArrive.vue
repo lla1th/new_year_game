@@ -237,4 +237,8 @@ onUnmounted(() => {
     .dial, .illustration, .caption { animation: none; }
     .spark, .flying .pickup { visibility: hidden; }
 }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+    .caption { max-width: 700px; font-size: var(--mobile-text); }
+    .pickup { left: var(--ui-edge); bottom: calc(var(--min-touch) + 60px); }
+}
 </style>

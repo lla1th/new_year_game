@@ -23,4 +23,7 @@ const pick = (option: 1 | 2 | 3) => bus.emit('name:pick', { option });
 h2 { margin-bottom: var(--ui-space-12); }
 button { font-size: 34px; }
 .brass-button.locked { --button-fill: #39303d; --button-hover: #514052; --button-border: #a38c86; color: #e1ccbd; }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+    .box { width: min(1100px, 100%); padding: 24px 40px; }
+}
 </style>

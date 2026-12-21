@@ -85,4 +85,14 @@ header button { font-size: 30px; }
 .game-label strong { color: var(--ui-cream); font-size: 32px; }
 .game-label em { color: var(--ui-gold); font-style: normal; font-size: 24px; }
 .game:first-child { border-color: var(--ui-gold); }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+    .arcade { display: block; overflow-y: auto; overscroll-behavior: contain; }
+    .catalog { width: min(1900px, calc(100% - 2 * var(--ui-edge))); margin: var(--ui-edge) auto; }
+    header { position: sticky; top: 0; z-index: 1; background: var(--ui-night); padding-block: 12px; margin-bottom: 16px; }
+    h1 { font-size: var(--mobile-title); }
+    .games { gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .game-label { font-size: var(--mobile-small); padding: 12px 16px; }
+    .game-label strong { font-size: var(--mobile-text); }
+    .game-label em { font-size: var(--mobile-small); }
+}
 </style>

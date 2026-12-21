@@ -6,12 +6,14 @@ import { gameState } from '../state/gameState';
 import { uiState } from './uiState';
 import { mapAvailable } from '../game/controller';
 import { stageRect } from './stage';
+import { isTouchDevice } from './fullscreen';
 
 const art = `${import.meta.env.BASE_URL}assets/img`;
 const emit = defineEmits<{ pause: [] }>();
 const t = (k: string) => getGameData()!.texts.t(k);
 /** На ПК в подсказке кнопки — клавиша; на телефоне подсказок при наведении нет, клавиш тоже. */
 const finePointer = typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches;
+const compactIcons = computed(() => stageRect.rails || isTouchDevice());
 const tip = (k: string, key: string) => (finePointer ? `${t(k)} (${key})` : t(k));
 const spitzVisible = computed(() => gameState.hasFlag('HOME_SPITZ_FREED'));
 const notebookVisible = computed(() => gameState.hasFlag('HOME_NOTEBOOK_GOT'));
@@ -54,7 +56,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); offClue(); off
 <template>
     <div class="hud">
         <!-- Индикатор деталей Часов (ClockIndicator) скрыт: в игре не используется. -->
-        <div class="buttons hud-tray" :class="{ rails: stageRect.rails }">
+        <div class="buttons hud-tray" :class="{ rails: stageRect.rails, 'compact-rails': stageRect.compactRails }">
             <template v-if="!uiState.puzzleOpen">
                 <button v-if="spitzVisible" class="btn brass-button" data-test="hint" :title="t('ui.hint')" :aria-label="t('ui.hint')" @click="hint">
                     <span class="hint-medallion">
@@ -63,11 +65,11 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); offClue(); off
                     </span>
                 </button>
                 <button v-if="notebookVisible" class="btn brass-button label" data-test="notebook-btn" :title="tip('ui.notebook', 'B')" :aria-label="t('ui.notebook')" :aria-pressed="uiState.notebookOpen" @click="notebook">
-                    <img v-if="stageRect.rails" :src="`${art}/ui/hud_notebook.png`" alt="" />
+                    <img v-if="compactIcons" :src="`${art}/ui/hud_notebook.png`" alt="" />
                     <template v-else>{{ t('ui.notebook') }}</template><i v-if="uiState.notebookNew" class="dot" />
                 </button>
                 <button v-if="mapVisible" class="btn brass-button label" data-test="map-btn" :title="tip('ui.map', 'M')" :aria-label="t('ui.map')" :aria-pressed="uiState.mapOpen" @click="cityMap">
-                    <img v-if="stageRect.rails" :src="`${art}/ui/hud_map.png`" alt="" />
+                    <img v-if="compactIcons" :src="`${art}/ui/hud_map.png`" alt="" />
                     <template v-else>{{ t('ui.map') }}</template>
                 </button>
                 <button class="btn brass-button" data-test="highlight" :title="tip('ui.highlight', 'Пробел')" :aria-label="t('ui.highlight')" @click="highlight">
@@ -99,6 +101,8 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); offClue(); off
 /* Широкий телефон: столбик кнопок в правом поле (stage.ts `railsFit`), сцена свободна. */
 .buttons.rails { right: calc((var(--ox) - max(54px, var(--min-touch, 0px)) - 2 * var(--ui-space-12) - 2px) / 2); flex-direction: column; }
 .buttons.rails .btn.label { --button-inline-inset: var(--button-inset); width: max(var(--button-size), var(--min-touch, 0px)); padding: 0; }
+.buttons.compact-rails { --target: max(54px, var(--min-touch)); display: grid; grid-template-columns: repeat(2, var(--target)); right: calc((var(--ox) - 2 * var(--target) - 38px) / 2); }
+.btn.label:has(img) { --button-inline-inset: var(--button-inset); width: max(var(--button-size), var(--min-touch, 0px)); padding: 0; }
 .spitz-bar { position: absolute; left: 50%; bottom: var(--ui-edge); transform: translateX(-50%); display: flex; gap: var(--ui-space-12); pointer-events: auto; }
 .btn.wide { --button-inline-inset: 0px; width: auto; padding: 0 24px; font-size: max(30px, calc(var(--min-touch) / 4)); }
 .dot { position: absolute; right: 7px; top: calc(var(--button-inset) + 7px); width: 10px; height: 10px; border: 1px solid var(--ui-cream); border-radius: 50%; background: var(--ui-gold); box-shadow: 0 0 8px #f4bd6f; }

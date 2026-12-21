@@ -6,6 +6,7 @@ import { MIN_TOUCH_CSS, stageRect } from '../../ui/stage';
 import { puzzleButton, puzzleLabel } from './puzzleStyle';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
 import { queueImage } from '../../game/assets/mobile';
+import { MOBILE_PUZZLE } from './mobileLayout';
 import {
     GALLERY_COURSE_IDS, GALLERY_COURSES, GALLERY_WIDTH, GALLERY_HEIGHT, GalleryRun,
     galleryPosition, galleryTargetActive, galleryTargetAt, gallerySignRadius, galleryWave,
@@ -14,6 +15,7 @@ import {
 
 const WIDTH = GALLERY_WIDTH, HEIGHT = GALLERY_HEIGHT;
 const LEFT = -WIDTH / 2, TOP = -162;
+const MOBILE_STAGE_SCALE = 1.18;
 const GOLD = '#ffe088', CREAM = '#fff2d6';
 export const GALLERY_CABINET = 'bg_gallery_cabinet';
 const STAGE = 'bg_gallery_stage';
@@ -71,7 +73,7 @@ export class GalleryScreen extends OverlayScreen {
     }
 
     private label(x: number, y: number, text: string, size: number, color = CREAM) {
-        const label = puzzleLabel(this.scene, x, y, text, size, { color });
+        const label = puzzleLabel(this.scene, x, y, text, this.touch ? Math.max(30, size) : size, { color, ...(this.touch ? { wordWrap: { width: 1310 } } : {}) });
         this.content.add(label);
         return label;
     }
@@ -81,11 +83,11 @@ export class GalleryScreen extends OverlayScreen {
     }
 
     private button(x: number, y: number, width: number, label: string, action: () => void, name: string, size = 30) {
-        const height = this.touch ? Math.max(66, Math.ceil(MIN_TOUCH_CSS / stageRect.scale)) : 66;
+        const height = this.touch ? Math.min(140, Math.max(108, Math.ceil(MIN_TOUCH_CSS / (stageRect.scale * MOBILE_PUZZLE.scale)))) : 66;
         puzzleButton(this.content, x, y, width, height, label, size, name, action);
     }
 
-    private get touchRadius(): number { return this.touch ? MIN_TOUCH_CSS / (2 * stageRect.scale) : 0; }
+    private get touchRadius(): number { return this.touch ? MIN_TOUCH_CSS / (2 * stageRect.scale * MOBILE_PUZZLE.scale * MOBILE_STAGE_SCALE) : 0; }
 
     private frame(subtitle?: string): void {
         this.content.removeAll(true);
@@ -93,7 +95,7 @@ export class GalleryScreen extends OverlayScreen {
             const panel = this.scene.add.rectangle(0, 0, 1188, 788, 0x30191d).setStrokeStyle(4, 0xc89852);
             this.content.add(panel);
         }
-        const titleY = this.touch && subtitle ? -257 : -229;
+        const titleY = this.touch ? -365 : -229;
         this.label(0, titleY, t('title'), 49, GOLD).setFontStyle('bold').setShadow(0, 3, '#24151b', 4);
         if (subtitle) this.label(0, titleY + 55, subtitle, 32);
     }
@@ -101,21 +103,21 @@ export class GalleryScreen extends OverlayScreen {
     private menu(): void {
         this.frame(t('choose'));
         GALLERY_COURSE_IDS.forEach((id, index) => {
-            const x = (index - 1) * 365;
+            const x = (index - 1) * (this.touch ? 435 : 365);
             const score = this.services.state.galleryScores[id];
-            this.button(x, this.touch ? -112 : -104, 335, t(`course.${id}`), () => this.start(id), `gallery-course-${id}`, 27);
-            this.label(x, this.touch ? -14 : -43, t(`motion.${id}`), 24);
-            this.label(x, this.touch ? 21 : -6, `${t('spitzRecord')} ${GALLERY_COURSES[id].record}`, 23);
-            this.label(x, this.touch ? 56 : 30, `${t('best')} ${score ?? '—'}`, 25, GOLD);
+            this.button(x, this.touch ? -210 : -104, this.touch ? 410 : 335, t(`course.${id}`), () => this.start(id), `gallery-course-${id}`, 27);
+            this.label(x, this.touch ? -116 : -43, t(`motion.${id}`), 24);
+            this.label(x, this.touch ? -72 : -6, `${t('spitzRecord')} ${GALLERY_COURSES[id].record}`, 23);
+            this.label(x, this.touch ? -31 : 30, `${t('best')} ${score ?? '—'}`, 25, GOLD);
         });
         const kinds = ['flake', 'bell', 'star', 'spitz'] as const;
         kinds.forEach((kind, index) => {
-            const x = (index - 1.5) * 270;
-            this.content.add(this.sign(kind).setPosition(x, this.touch ? 128 : 101));
-            this.label(x, this.touch ? 201 : 170, t(`target.${kind}`), 23);
+            const x = (index - 1.5) * (this.touch ? 315 : 270);
+            this.content.add(this.sign(kind).setPosition(x, this.touch ? 65 : 101));
+            this.label(x, this.touch ? 140 : 170, t(`target.${kind}`), 23);
         });
-        this.label(0, this.touch ? 254 : 236, t('instructions'), 25);
-        this.label(0, this.touch ? 303 : 290, t('bonusRule'), 24, GOLD);
+        this.label(0, this.touch ? 215 : 236, t('instructions'), 25);
+        this.label(0, this.touch ? 277 : 290, t('bonusRule'), 24, GOLD);
         this.label(0, 344, t(this.touch ? 'controlsTouch' : 'controls'), 24);
     }
 
@@ -124,38 +126,40 @@ export class GalleryScreen extends OverlayScreen {
         this.run = new GalleryRun(id);
         this.services.sfx('sfx_gallery_wave');
         this.frame();
+        const playfield = this.touch ? this.scene.add.container(0, -45).setScale(MOBILE_STAGE_SCALE) : this.content;
+        if (this.touch) this.content.add(playfield);
 
         const stage = this.scene.add.rectangle(0, TOP + HEIGHT / 2, WIDTH, HEIGHT, 0x132334)
             .setStrokeStyle(5, 0xa47449).setInteractive({ cursor: 'var(--cursor-aim)' }).setName('gallery-stage');
         stage.on('pointerdown', (pointer: Input.Pointer, x: number, y: number) => {
             if (!pointer.rightButtonDown()) this.shoot(x, y);
         });
-        this.content.add(stage);
+        playfield.add(stage);
         if (this.hasArt(STAGE)) {
-            this.content.add(this.scene.add.image(0, TOP + HEIGHT / 2, STAGE).setDisplaySize(WIDTH - 4, HEIGHT - 4));
+            playfield.add(this.scene.add.image(0, TOP + HEIGHT / 2, STAGE).setDisplaySize(WIDTH - 4, HEIGHT - 4));
         } else {
             const rails = this.scene.add.graphics();
             for (const y of [66, 171, 276]) {
                 rails.fillStyle(0x243b4b, 0.6).fillRect(LEFT + 4, TOP + y - 32, WIDTH - 8, 64);
                 rails.lineStyle(2, 0x506273, 0.45).lineBetween(LEFT + 8, TOP + y + 27, -LEFT - 8, TOP + y + 27);
             }
-            this.content.add(rails);
+            playfield.add(rails);
         }
         this.targetLayer = this.scene.add.container();
         this.effects = this.scene.add.graphics();
-        this.content.add([this.targetLayer, this.effects]);
+        playfield.add([this.targetLayer, this.effects]);
         this.prepareWave();
-        this.status = this.label(0, -184, '', 28, CREAM);
+        this.status = this.label(0, this.touch ? -286 : -184, '', 28, CREAM);
         this.hud = this.label(0, 210, '', 29);
         const barY = this.touch ? 230 : 242;
         const gutter = this.scene.add.rectangle(0, barY, WIDTH, 12, 0x21131a).setStrokeStyle(2, 0x9b663a);
         this.content.add(gutter);
         this.timeBar = this.scene.add.rectangle(LEFT + 3, barY, WIDTH - 6, 6, 0xf0b961).setOrigin(0, 0.5);
         this.content.add(this.timeBar);
-        this.ammo = this.label(-277, 300, '', 30, GOLD);
-        this.button(305, this.touch ? 313 : 300, 410, t(this.touch ? 'reloadTouch' : 'reload'),
+        this.ammo = this.label(this.touch ? -345 : -277, this.touch ? 315 : 300, '', 30, GOLD);
+        this.button(this.touch ? 338 : 305, this.touch ? 332 : 300, this.touch ? 590 : 410, t(this.touch ? 'reloadTouch' : 'reload'),
             () => this.reload(), 'gallery-reload', this.touch ? 39 : 30);
-        this.feedback = this.label(0, 358, '', 24, GOLD);
+        this.feedback = this.label(this.touch ? -345 : 0, this.touch ? 370 : 358, '', 24, GOLD);
         this.render();
     }
 

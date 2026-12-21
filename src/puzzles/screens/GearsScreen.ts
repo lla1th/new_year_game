@@ -6,6 +6,7 @@ import { boltReleased, canPlace, GEARS_LEVEL, INITIAL_RINGS, lockState, spin, tu
     type GearSize, type Placement, type Ring, type RingOffsets } from '../logic/gears';
 import { createGear, drawAxle, drawBolt, drawDialBase, drawRack, drawRing, RING_ANGLE, RING_RADII, RING_WIDTH } from './cabinetMechanism';
 import { puzzleButton, puzzleLabel } from './puzzleStyle';
+import { localPointer } from './mobileLayout';
 
 const UNIT = 48;
 const AXLE_Y = -110;
@@ -42,6 +43,7 @@ export class GearsScreen extends OverlayScreen {
     private boltButton!: Button;
 
     isSolved(): boolean { return this.released; }
+    private get rackY() { return this.mobile ? 229 : RACK_Y; }
 
     create(container: GameObjects.Container): void {
         this.root = container;
@@ -65,9 +67,9 @@ export class GearsScreen extends OverlayScreen {
     private drawStage(): void {
         this.stage.removeAll(true);
         const { scene, stage } = this;
-        const title = puzzleLabel(scene, 0, -300, t('title'), 40, { color: UI_GOLD, fontStyle: 'bold' });
-        const instructions = puzzleLabel(scene, 0, -247, t(this.exposed ? 'rings_rule' : 'intro'), 23, { wordWrap: { width: 775 } });
-        this.message = puzzleLabel(scene, 0, -202, '', 22, { color: UI_GOLD, wordWrap: { width: 780 } }).setName('gears-status');
+        const title = puzzleLabel(scene, 0, this.mobile ? -373 : -300, t('title'), this.mobile ? 48 : 40, { color: UI_GOLD, fontStyle: 'bold' });
+        const instructions = puzzleLabel(scene, 0, this.mobile ? -313 : -247, t(this.exposed ? 'rings_rule' : 'intro'), this.mobile ? 32 : 23, { wordWrap: { width: this.mobile ? 1280 : 775 } });
+        this.message = puzzleLabel(scene, 0, this.mobile ? -246 : -202, '', this.mobile ? 31 : 22, { color: UI_GOLD, wordWrap: { width: this.mobile ? 1280 : 780 } }).setName('gears-status');
         stage.add([title, instructions, this.message]);
         if (this.exposed) this.drawLock();
         else this.drawDrive();
@@ -77,16 +79,18 @@ export class GearsScreen extends OverlayScreen {
         const { scene, stage } = this;
         const rack = scene.add.graphics();
         drawRack(rack);
+        if (this.mobile) rack.setScale(1.15).setY(-38);
         this.pieces = scene.add.container();
+        if (this.mobile) this.pieces.setScale(1.15).setY(-15);
         stage.add([rack, this.pieces]);
-        stage.add(puzzleLabel(scene, -494, 109, t('drive'), 22));
-        stage.add(puzzleLabel(scene, 494, 109, t('lock'), 22));
-        const handle = scene.add.rectangle(-497, 1, 108, 198).setName('gears-handle')
+        stage.add(puzzleLabel(scene, this.mobile ? -565 : -494, 109, t('drive'), this.mobile ? 28 : 22));
+        stage.add(puzzleLabel(scene, this.mobile ? 565 : 494, 109, t('lock'), this.mobile ? 28 : 22));
+        const handle = scene.add.rectangle(this.mobile ? -565 : -497, 1, this.mobile ? 148 : 108, 198).setName('gears-handle')
             .setInteractive({ cursor: 'var(--cursor-action)' });
         handle.on('pointerdown', () => this.crank());
         stage.add(handle);
-        this.crankButton = puzzleButton(stage, -172, 326, 264, 53, t('crank'), 24, 'gears-crank', () => this.crank());
-        puzzleButton(stage, 172, 326, 242, 53, t('reset'), 24, 'gears-reset', () => {
+        this.crankButton = puzzleButton(stage, this.mobile ? -320 : -172, this.mobile ? 352 : 326, this.mobile ? 550 : 264, this.mobile ? 104 : 53, t('crank'), 24, 'gears-crank', () => this.crank());
+        puzzleButton(stage, this.mobile ? 320 : 172, this.mobile ? 352 : 326, this.mobile ? 550 : 242, this.mobile ? 104 : 53, t('reset'), 24, 'gears-reset', () => {
             if (this.busy || this.press) return;
             this.placement = {};
             this.selected = null;
@@ -114,13 +118,13 @@ export class GearsScreen extends OverlayScreen {
             if (selected || this.selected && !size && this.canMount(this.selected, id)) {
                 axles.lineStyle(2, 0xffcb77, 0.9).strokeCircle(x, y, selected && size ? size * UNIT + 3 : 24);
             }
-            drawAxle(axles, x, y, blocked ? 13 : 11, blocked);
+            drawAxle(axles, x, y, blocked ? 13 : this.mobile ? 17 : 11, blocked);
             if (size) {
                 const gear = createGear(scene, size, size * UNIT).setPosition(x, y);
                 this.gears.set(id, gear);
                 pieces.add(gear);
             }
-            const hit = scene.add.circle(x, y, size ? size * UNIT * 0.79 : 29).setName(`gears-peg-${id}`);
+            const hit = scene.add.circle(x, y, Math.max(this.mobile ? 51 : 0, size ? size * UNIT * 0.79 : 29)).setName(`gears-peg-${id}`);
             if (!blocked && !fixed) {
                 hit.setInteractive({ cursor: size ? 'var(--cursor-grab)' : 'var(--cursor-action)' });
                 hit.on('pointerdown', (p: Input.Pointer) => {
@@ -135,14 +139,14 @@ export class GearsScreen extends OverlayScreen {
         const used = Object.values(this.placement);
         GEARS_LEVEL.spares.forEach((size, pocket) => {
             const x = RACK_X[pocket];
-            const radius = TRAY_RADII[size];
+            const radius = this.mobile ? TRAY_RADII[size] + 7 : TRAY_RADII[size];
             const empty = used.includes(size);
             if (empty) used.splice(used.indexOf(size), 1);
-            axles.fillStyle(0x301f24).fillCircle(x, RACK_Y, radius + 5);
-            axles.lineStyle(2, this.selected?.pocket === pocket ? 0xffce81 : 0x9a6d4b).strokeCircle(x, RACK_Y, radius + 5);
-            const hit = scene.add.circle(x, RACK_Y, radius + 6).setName(`gears-spare-${pocket}`);
+            axles.fillStyle(0x301f24).fillCircle(x, this.rackY, radius + 5);
+            axles.lineStyle(2, this.selected?.pocket === pocket ? 0xffce81 : 0x9a6d4b).strokeCircle(x, this.rackY, radius + 5);
+            const hit = scene.add.circle(x, this.rackY, Math.max(this.mobile ? 51 : 0, radius + 6)).setName(`gears-spare-${pocket}`);
             if (!empty) {
-                pieces.add(createGear(scene, size, radius).setPosition(x, RACK_Y));
+                pieces.add(createGear(scene, size, radius).setPosition(x, this.rackY));
                 hit.setInteractive({ cursor: 'var(--cursor-grab)' });
                 hit.on('pointerdown', (p: Input.Pointer) => this.pick(p, { size, pocket }));
             }
@@ -151,7 +155,7 @@ export class GearsScreen extends OverlayScreen {
     }
 
     private local(p: Input.Pointer): { x: number; y: number } {
-        return { x: p.worldX - this.root.x, y: p.worldY - this.root.y };
+        return localPointer(this.mobile && !this.exposed ? this.pieces : this.root, p);
     }
 
     private pick(p: Input.Pointer, source: Source): void {
@@ -164,9 +168,9 @@ export class GearsScreen extends OverlayScreen {
         if (!press || p.id !== press.pointer || !p.isDown) return;
         const { x, y } = this.local(p);
         if (!press.ghost) {
-            if (Math.hypot(x - press.x, y - press.y) < 11) return;
+            if (Math.hypot(x - press.x, y - press.y) < (this.mobile ? 22 : 11)) return;
             press.ghost = createGear(this.scene, press.source.size, press.source.size * UNIT).setAlpha(0.65);
-            this.root.add(press.ghost);
+            (this.mobile ? this.pieces : this.root).add(press.ghost);
         }
         press.ghost.setPosition(x, y);
     }
@@ -186,10 +190,10 @@ export class GearsScreen extends OverlayScreen {
         const { x, y } = this.local(p);
         const target = GEARS_LEVEL.pegs.find(peg => {
             const point = boardPoint(peg.x, peg.y);
-            return Math.hypot(point.x - x, point.y - y) < 38;
+            return Math.hypot(point.x - x, point.y - y) < (this.mobile ? 52 : 38);
         });
         if (target) this.mount(source, target.id);
-        else if (source.peg && Math.abs(x) < 318 && Math.abs(y - RACK_Y) < 47) {
+        else if (source.peg && Math.abs(x) < 318 && Math.abs(y - this.rackY) < (this.mobile ? 60 : 47)) {
             this.placement = this.without(source);
             this.selected = null;
             this.message.setText('');
@@ -277,36 +281,39 @@ export class GearsScreen extends OverlayScreen {
 
     private drawLock(): void {
         const { scene, stage } = this;
-        const base = scene.add.graphics({ x: DIAL_X, y: DIAL_Y });
+        const dialX = this.mobile ? -335 : DIAL_X;
+        const dialY = this.mobile ? 25 : DIAL_Y;
+        const dialScale = this.mobile ? 1.5 : 1;
+        const base = scene.add.graphics({ x: dialX, y: dialY }).setScale(dialScale);
         drawDialBase(base);
         stage.add(base);
         this.bands.clear();
         RINGS.forEach(ring => {
-            const band = scene.add.graphics({ x: DIAL_X, y: DIAL_Y });
+            const band = scene.add.graphics({ x: dialX, y: dialY }).setScale(dialScale);
             drawRing(band, ring);
             band.rotation = RING_ANGLE * this.offsets[ring];
             stage.add(band);
             this.bands.set(ring, band);
-            puzzleButton(stage, 190, -108 + 68 * ring, 205, 51, t(`ring.${ring}`), 23, `gears-ring-${ring}`, () => this.rotate(ring));
+            puzzleButton(stage, this.mobile ? 315 : 190, this.mobile ? -153 + 119 * ring : -108 + 68 * ring, this.mobile ? 515 : 205, this.mobile ? 103 : 51, t(`ring.${ring}`), 23, `gears-ring-${ring}`, () => this.rotate(ring));
         });
-        const hit = scene.add.rectangle(DIAL_X, DIAL_Y, RING_RADII[0] * 2, RING_RADII[0] * 2).setInteractive({ cursor: 'var(--cursor-action)' });
+        const hit = scene.add.rectangle(dialX, dialY, RING_RADII[0] * 2 * dialScale, RING_RADII[0] * 2 * dialScale).setInteractive({ cursor: 'var(--cursor-action)' });
         hit.on('pointerdown', (p: Input.Pointer) => {
             const { x, y } = this.local(p);
-            const radius = Math.hypot(x - DIAL_X, y - DIAL_Y);
+            const radius = Math.hypot(x - dialX, y - dialY) / dialScale;
             const ring = RINGS.find(i => radius <= RING_RADII[i] && radius >= RING_RADII[i] - RING_WIDTH);
             if (ring !== undefined && !p.rightButtonDown()) this.rotate(ring);
         });
-        this.bolt = scene.add.graphics({ x: 190, y: 145 });
-        const boltHit = scene.add.rectangle(190, 145, 248, 76).setInteractive({ cursor: 'var(--cursor-action)' });
+        this.bolt = scene.add.graphics({ x: this.mobile ? 315 : 190, y: this.mobile ? 216 : 145 }).setScale(this.mobile ? 1.3 : 1);
+        const boltHit = scene.add.rectangle(this.mobile ? 315 : 190, this.mobile ? 216 : 145, this.mobile ? 350 : 248, this.mobile ? 100 : 76).setInteractive({ cursor: 'var(--cursor-action)' });
         boltHit.on('pointerdown', () => this.pullBolt());
         stage.add([hit, this.bolt, boltHit]);
         drawBolt(this.bolt, this.offsets);
-        puzzleButton(stage, -172, 326, 250, 53, t('rings_reset'), 23, 'gears-rings-reset', () => {
+        puzzleButton(stage, this.mobile ? -335 : -172, this.mobile ? 350 : 326, this.mobile ? 520 : 250, this.mobile ? 104 : 53, t('rings_reset'), 23, 'gears-rings-reset', () => {
             if (this.busy || this.released) return;
             this.offsets = INITIAL_RINGS;
             this.drawStage();
         });
-        this.boltButton = puzzleButton(stage, 172, 326, 264, 53, t('bolt'), 24, 'gears-bolt', () => this.pullBolt());
+        this.boltButton = puzzleButton(stage, this.mobile ? 315 : 172, this.mobile ? 350 : 326, this.mobile ? 515 : 264, this.mobile ? 104 : 53, t('bolt'), 24, 'gears-bolt', () => this.pullBolt());
         this.boltButton.setState(true, boltReleased(this.offsets));
     }
 

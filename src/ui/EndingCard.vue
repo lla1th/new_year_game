@@ -43,4 +43,10 @@ const done = computed(() => shown.value.length >= text.length);
 .caption { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--ui-space-32); min-height: 144px; }
 .text { align-self: start; font: 500 35px/1.35 var(--ui-font); white-space: pre-wrap; }
 .next { font-size: 31px; padding-inline: var(--ui-space-32); }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+    .card { width: min(2100px, 100%); height: 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+    .postcard { max-height: 100%; object-fit: contain; }
+    .caption { align-self: stretch; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; align-items: stretch; min-height: 0; padding: 16px; }
+    .text { align-self: stretch; overflow-y: auto; font-size: var(--mobile-text); }
+}
 </style>

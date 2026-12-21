@@ -5,15 +5,13 @@ import { getGameData } from '../game/data/gameData';
 import { INVENTORY_SIZE, type ItemId } from '../game/data/types';
 import { gameState } from '../state/gameState';
 import { currentLevelScene } from '../game/controller';
-import { clientToGame } from './coords';
+import { clientToGame, touchDragLift } from './coords';
 import { canvasRect, stageRect } from './stage';
 import { uiState } from './uiState';
 import Placeholder from './Placeholder.vue';
 import { LONG_PRESS_MS, classifyPress } from './input/press';
 
 const emit = defineEmits<{ inspect: [itemId: ItemId] }>();
-
-const TOUCH_LIFT = 60;   // game px the dragged icon is lifted above a finger
 
 const data = getGameData()!;
 const slots = computed(() => {
@@ -57,7 +55,7 @@ const drag = reactive({
     startX: 0,
     startY: 0,
     dragging: false,
-    touch: false,
+    lift: 0,
     gx: 0,
     gy: 0,
 });
@@ -75,10 +73,11 @@ function toGame (e: PointerEvent) {
 
 function onDown (e: PointerEvent, i: number) {
     const id = slots.value[i];
-    if (!id || disabled.value || e.button === 2) return;
+    if (!id || disabled.value || e.button === 2 || drag.itemId) return;
     e.preventDefault();
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
-    Object.assign(drag, { itemId: id, slot: i, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, dragging: false, touch: e.pointerType === 'touch' });
+    Object.assign(drag, { itemId: id, slot: i, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, dragging: false,
+        lift: e.pointerType === 'touch' ? touchDragLift(canvasRect()?.height ?? stageRect.height) : 0 });
     const g = toGame(e);
     drag.gx = g.x;
     drag.gy = g.y;
@@ -113,22 +112,23 @@ function onMove (e: PointerEvent) {
 let hovering = false;
 function hoverAt (e: PointerEvent) {
     const r = canvasRect();
+    const target = document.elementFromPoint(e.clientX, e.clientY);
     const inside = !!r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom
-        && !document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-slot]');
+        && !!target?.closest('#game-container canvas');
     if (!inside) {
         if (hovering) bus.emit('item:hover', null);
         hovering = false;
         return;
     }
     hovering = true;
-    bus.emit('item:hover', { x: drag.gx, y: drag.gy - (drag.touch ? TOUCH_LIFT : 0) });
+    bus.emit('item:hover', { x: drag.gx, y: drag.gy - drag.lift });
 }
 
 function onUp (e: PointerEvent) {
     if (e.pointerId !== drag.pointerId) return;
     const id = drag.itemId;
     const wasDragging = drag.dragging;
-    const lift = drag.touch ? TOUCH_LIFT : 0;
+    const lift = drag.lift;
     const from = drag.slot;
     reset();
     if (!id || !wasDragging) return;
@@ -140,7 +140,8 @@ function onUp (e: PointerEvent) {
         return;
     }
     const r = canvasRect();
-    if (!r || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    if (!r || !document.elementFromPoint(e.clientX, e.clientY)?.closest('#game-container canvas')
+        || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
     const g = clientToGame(e.clientX, e.clientY, r);
     bus.emit('item:drop', { itemId: id, x: g.x, y: g.y - lift });
 }
@@ -180,7 +181,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <div ref="tray" class="inventory" :class="{ disabled, rails: stageRect.rails, 'over-companion': coversCompanion }" data-test="inventory">
+    <div ref="tray" class="inventory" :class="{ disabled, rails: stageRect.rails, 'compact-rails': stageRect.compactRails, 'over-companion': coversCompanion }" data-test="inventory">
         <div
             v-for="(id, i) in slots" :key="i" class="slot" :data-slot="i" :data-item="id ?? ''"
             :title="id ? data.texts.t(data.items[id].nameKey) : undefined"
@@ -193,7 +194,7 @@ onUnmounted(() => {
     </div>
     <div
         v-if="drag.dragging && drag.itemId" class="ghost"
-        :style="{ left: `${drag.gx + stageRect.offsetX - 60}px`, top: `${drag.gy + stageRect.offsetY - 60 - (drag.touch ? TOUCH_LIFT : 0)}px` }"
+        :style="{ left: `${drag.gx + stageRect.offsetX}px`, top: `${drag.gy + stageRect.offsetY - drag.lift}px` }"
     >
         <Placeholder :src="icon(drag.itemId)" :color-key="drag.itemId" :label="data.texts.t(data.items[drag.itemId].nameKey)" />
     </div>
@@ -206,6 +207,8 @@ onUnmounted(() => {
 .inventory.disabled { opacity: .55; }
 /* Широкий телефон: столбик в левом поле, сцена свободна (stage.ts `railsFit`); рамка — та же, повёрнутая. */
 .inventory.rails { --slot-gap: 12px; --tray-art: url('/assets/img/ui/ui_inventory_bar_vertical.png'); left: calc((var(--ox) - var(--slot) - 40px) / 2); top: auto; bottom: var(--ui-edge); transform: none; flex-direction: column; width: calc(var(--slot) + 40px); height: auto; padding: 52px 0; box-sizing: border-box; }
+.inventory.compact-rails { --tray-width: calc(2 * var(--slot) + 52px); display: grid; grid-template-columns: repeat(2, var(--slot)); width: var(--tray-width); left: calc((var(--ox) - var(--tray-width)) / 2); padding: 20px; }
+.inventory.compact-rails::before { background: var(--ui-panel-fill); border: 2px solid var(--ui-brass); border-radius: 17px; }
 .slot { position: relative; width: var(--slot); height: var(--slot); box-sizing: border-box; border: 1px solid #e6b5705c; border-radius: 10px; background: #20090f73; box-shadow: inset 0 3px 8px #1706088c; padding: 7px; touch-action: none; pointer-events: auto; }
 .slot[data-item]:not([data-item='']) { cursor: var(--cursor-grab); background: #7d354060; }
 .slot[data-item]:not([data-item='']):hover { border-color: #efc880; }
@@ -214,5 +217,5 @@ onUnmounted(() => {
 .inventory.disabled .slot { pointer-events: none; }
 .item-count { position: absolute; right: 4px; bottom: 4px; padding: 2px 7px; border: 1px solid var(--ui-gold); border-radius: 6px; background: var(--ui-panel); color: var(--ui-cream); font-size: 28px; font-weight: bold; line-height: 1.1; pointer-events: none; }
 .slot.lifted { opacity: .35; }
-.ghost { position: absolute; width: 120px; height: 120px; pointer-events: none; opacity: .9; z-index: 10; }
+.ghost { position: absolute; width: max(120px, var(--min-touch)); height: max(120px, var(--min-touch)); transform: translate(-50%, -50%); pointer-events: none; opacity: .9; z-index: 10; }
 </style>

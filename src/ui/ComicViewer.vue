@@ -60,4 +60,12 @@ const pictureStyle = computed(() => {
 .whole-note { color: #855548; }
 .steps { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-20); padding-top: var(--ui-space-20); font-size: 28px; color: #765044; }
 .steps button { --button-size: 56px; --button-fill: #f4e3c2; --button-hover: #ebcf9b; --button-border: #a87d66; min-width: max(110px, var(--min-touch)); color: var(--ui-wine-ink); font-size: 30px; }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+    .viewer { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+    .picture { align-self: center; min-width: 0; }
+    .story h3 { font-size: var(--mobile-title); }
+    .caption { font-size: var(--mobile-text); }
+    .date, .steps, .wip { font-size: var(--mobile-small); }
+    .steps { gap: 8px; flex-wrap: wrap; }
+}
 </style>

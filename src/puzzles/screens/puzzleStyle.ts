@@ -1,6 +1,7 @@
 import type { GameObjects, Scene, Types } from 'phaser';
 import { isPlaceholder } from '../../game/assets/placeholder';
 import { UI_CREAM, UI_FONT, UI_GOLD } from '../../ui/canvasTheme';
+import { isTouchDevice } from '../../ui/fullscreen';
 
 const BUTTON_ART = 'ui_gallery_button';
 
@@ -19,10 +20,15 @@ export function puzzleButton(layer: GameObjects.Container, x: number, y: number,
     const art = scene.textures.exists(BUTTON_ART) && !isPlaceholder(BUTTON_ART)
         ? scene.add.image(x, y, BUTTON_ART).setDisplaySize(width, height)
         : null;
-    const caption = puzzleLabel(scene, x, y, value, size);
+    const touch = isTouchDevice();
+    const caption = puzzleLabel(scene, x, y, value, touch ? Math.max(size, 30) : size);
     // Подпись не должна заходить на торцы кнопки: длинную ужимаем по ширине (и при каждом setText).
     let room = width - 40;
-    const fit = (): void => { caption.setScale(Math.min(1, room / Math.max(1, caption.width))); };
+    const fit = (): void => {
+        // Wrap longer mobile button captions instead of shrinking them to a tiny single line.
+        if (touch) caption.setWordWrapWidth(Math.max(1, room));
+        caption.setScale(Math.min(1, room / Math.max(1, caption.width), touch ? (height - 10) / Math.max(1, caption.height) : 1));
+    };
     const setText = caption.setText.bind(caption);
     caption.setText = (text: string | string[]) => { setText(text); fit(); return caption; };
     fit();

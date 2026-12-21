@@ -53,6 +53,7 @@ export class BakeScreen extends OverlayScreen {
         this.cutters.clear();
         this.stations.clear();
         const heading = this.arcade ? t('arcade.title').replace('{n}', String(this.baked + 1)) : t('title') + '   ·   ' + (this.order + 1) + ' / ' + ORDERS.length;
+        if (this.mobile) { this.createMobile(container, heading); return; }
         container.add(puzzleLabel(scene, 0, -331, heading, 43, { color: UI_GOLD, fontStyle: 'bold' }).setName('bake-title'));
         this.createOrderCard(container);
 
@@ -60,19 +61,7 @@ export class BakeScreen extends OverlayScreen {
         drawFactory(factory);
         this.belt = scene.add.graphics();
         this.effects = scene.add.graphics();
-        this.tray = scene.add.container(STATION_X[this.batch.phase], TRAY_Y).setName('bake-tray');
-        const steel = scene.add.graphics();
-        drawTray(steel);
-        this.tray.add(steel);
-        this.slots = SLOTS.map(index => {
-            const x = SLOT_X[index];
-            const hit = scene.add.rectangle(x, 0, 61, 58).setName(`bake-slot-${index}`);
-            const well = scene.add.graphics({ x });
-            const biscuit = scene.add.graphics({ x, y: -3 });
-            hit.on('pointerdown', () => this.useSlot(index));
-            this.tray.add([hit, well, biscuit]);
-            return { hit, well, biscuit };
-        });
+        this.createTray(STATION_X[this.batch.phase], TRAY_Y);
         container.add([factory, this.belt, this.effects, this.tray]);
         drawBelt(this.belt, this.tray.x - STATION_X.raw);
         container.add(puzzleLabel(scene, STATION_X.raw, 235, t('bench'), 25, { color: UI_GOLD }));
@@ -87,24 +76,88 @@ export class BakeScreen extends OverlayScreen {
                 this.refresh('place');
             });
             button.caption.x += 17;
-            button.fitTo(118);   // слева иконка формы
+            button.fitTo(118);
             const icon = scene.add.graphics({ x: x - 66, y: 286 }).setScale(0.39);
             drawBiscuit(icon, shape, false, false);
             container.add(icon);
             this.cutters.set(shape, button);
         });
-        this.reset = puzzleButton(container, 380, 286, 254, 47, t('reset'), 23, 'bake-reset', () => {
-            this.batch = createBatch();
-            this.selected = null;
-            this.tray.x = STATION_X.raw;
-            drawBelt(this.belt, 0);
-            this.refresh('raw');
-        });
+        this.reset = puzzleButton(container, 380, 286, 254, 47, t('reset'), 23, 'bake-reset', () => this.resetBatch());
         this.info = puzzleLabel(scene, 0, 330, '', 24, {
             color: UI_GOLD, wordWrap: { width: 1000 },
         }).setName('bake-feedback');
         container.add(this.info);
         this.refresh(this.batch.phase);
+    }
+
+    private createTray(x: number, y: number, scale = 1): void {
+        const { scene } = this;
+        this.tray = scene.add.container(x, y).setScale(scale).setName('bake-tray');
+        const steel = scene.add.graphics();
+        drawTray(steel);
+        this.tray.add(steel);
+        this.slots = SLOTS.map(index => {
+            const x = SLOT_X[index];
+            const hit = scene.add.rectangle(x, 0, 61, 58).setName(`bake-slot-${index}`);
+            const well = scene.add.graphics({ x });
+            const biscuit = scene.add.graphics({ x, y: -3 });
+            hit.on('pointerdown', () => this.useSlot(index));
+            this.tray.add([hit, well, biscuit]);
+            return { hit, well, biscuit };
+        });
+    }
+
+    /** A stationary, enlarged tray: the production steps stay identical, without tiny moving targets. */
+    private createMobile(container: GameObjects.Container, heading: string): void {
+        const { scene } = this;
+        const left = -338, right = 338;
+        container.add(puzzleLabel(scene, left, -373, heading, 39, { color: UI_GOLD, wordWrap: { width: 650 } }).setName('bake-title'));
+        const card = scene.add.rectangle(left, -232, 640, 218, 0xebcea0).setStrokeStyle(3, 0xac7449);
+        container.add(card);
+        const order = this.arcadeOrder
+            ? { title: t(this.arcadeOrder.clues ? 'arcade.card_riddle' : 'arcade.card'), ...arcadeOrderCard(this.arcadeOrder, t) }
+            : { title: t(this.order ? 'second_title' : 'order_title'), shapes: t(this.order ? 'second_shapes' : 'order_shapes'), glaze: t(this.order ? 'second_glaze' : 'order_glaze') };
+        const ink = { color: UI_INK, strokeThickness: 0, wordWrap: { width: 610 } };
+        container.add([
+            puzzleLabel(scene, left, -308, order.title, 33, { ...ink, fontStyle: 'bold' }),
+            puzzleLabel(scene, left, -240, order.shapes, 31, ink).setName('bake-order-shapes'),
+            puzzleLabel(scene, left, -162, order.glaze, 29, ink).setName('bake-order-glaze'),
+        ]);
+        container.add(scene.add.rectangle(left, 55, 640, 260, 0x4d302e).setStrokeStyle(3, 0xc18a58));
+        this.belt = scene.add.graphics().setVisible(false);
+        this.effects = scene.add.graphics().setVisible(false);
+        this.createTray(left, 52, 2.95);
+        container.add([this.belt, this.effects, this.tray]);
+        CUTTERS.forEach((shape, i) => {
+            const x = left + (i - 1) * 213;
+            const button = puzzleButton(container, x, 275, 198, 155, t(shape), 31, `bake-shape-${shape}`, () => {
+                this.selected = shape;
+                this.refresh('place');
+            });
+            button.caption.y += 48;
+            button.fitTo(175);
+            const icon = scene.add.graphics({ x, y: 245 }).setScale(.9);
+            drawBiscuit(icon, shape, false, false);
+            container.add(icon);
+            this.cutters.set(shape, button);
+        });
+        STATIONS.forEach((station, i) => {
+            this.stations.set(station, puzzleButton(container, right, -285 + 132 * i, 570, 112, t(station), 38, `bake-${station}`, () => this.runStation(station)));
+        });
+        this.reset = puzzleButton(container, right, 332, 570, 108, t('reset'), 32, 'bake-reset', () => this.resetBatch());
+        this.info = puzzleLabel(scene, right, 157, '', 32, {
+            color: UI_GOLD, wordWrap: { width: 575 },
+        }).setName('bake-feedback');
+        container.add(this.info);
+        this.refresh(this.batch.phase);
+    }
+
+    private resetBatch(): void {
+        this.batch = createBatch();
+        this.selected = null;
+        this.tray.x = this.mobile ? -338 : STATION_X.raw;
+        drawBelt(this.belt, 0);
+        this.refresh('raw');
     }
 
     private createOrderCard(layer: GameObjects.Container): void {
@@ -151,7 +204,7 @@ export class BakeScreen extends OverlayScreen {
         this.selected = null;
         this.refresh(`moving.${station}`);
         const from = this.tray.x;
-        const distance = STATION_X[result.batch.phase] - from;
+        const distance = this.mobile ? 0 : STATION_X[result.batch.phase] - from;
         const travel = { progress: 0 };
         let showsProcessed = false;
         if (station === 'glazer') this.services.sfx('sfx_glaze_flow');
@@ -161,6 +214,7 @@ export class BakeScreen extends OverlayScreen {
                 const p = travel.progress;
                 // The belt slows as the tray comes into position under the machine.
                 this.tray.x = from + distance * (1 - (1 - p) ** 2.4);
+                if (this.mobile) this.tray.setAlpha(1 - .25 * Math.sin(Math.PI * p));
                 drawBelt(this.belt, this.tray.x - STATION_X.raw);
                 drawMachineEffects(this.effects, this.batch.phase, station, p, this.batch.nozzles, this.tray.x);
                 if (!showsProcessed && p > 0.86) {
@@ -169,7 +223,8 @@ export class BakeScreen extends OverlayScreen {
                 }
             },
             onComplete: () => {
-                this.tray.x = STATION_X[result.batch.phase];
+                this.tray.x = this.mobile ? -338 : STATION_X[result.batch.phase];
+                this.tray.setAlpha(1);
                 this.batch = result.batch;
                 this.moving = false;
                 if (this.arcade && this.batch.phase === 'delivered') {

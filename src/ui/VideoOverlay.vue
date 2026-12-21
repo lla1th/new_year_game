@@ -88,4 +88,7 @@ onUnmounted(() => {
 .tap { position: absolute; left: 50%; top: 50%; width: 220px; height: 220px; transform: translate(-50%, -50%); border-radius: 50%; border: 6px solid var(--ui-brass); background: #000a; color: var(--ui-cream); font-size: 96px; cursor: var(--cursor-action); }
 .skip { position: absolute; right: 32px; bottom: 32px; font-size: 30px; opacity: 0.55; transition: opacity 0.2s; }
 .skip:hover, .skip:focus-visible { opacity: 1; }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+    .skip { opacity: 1; right: var(--ui-edge); bottom: var(--ui-edge); }
+}
 </style>

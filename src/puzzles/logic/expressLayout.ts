@@ -39,6 +39,18 @@ export function canPlace(layout: Placement[], item: Placement) {
         Math.abs(other.x - item.x) < CARD_W + 6 && Math.abs(other.y - item.y) < CARD_H + 12);
 }
 
+/** Place a card selected from the mobile list into an ordinary desktop-compatible board slot. */
+export function nextMobilePlacement(layout: Placement[], id: BoardNode): Placement {
+    const existing = layout.find(card => card.id === id);
+    if (existing) return existing;
+    for (let page = 0; ; page++) {
+        for (const y of [-150, -20, 110]) for (const x of [-345, 0, 345]) {
+            const card = { id, x: x + page * STEP, y };
+            if (canPlace(layout, card)) return card;
+        }
+    }
+}
+
 // Keep older manual positions where possible. Move only cards that would overlap at the new size.
 export function restoreLayout(raw: unknown, available: BoardNode[]): Placement[] {
     const layout: Placement[] = [];

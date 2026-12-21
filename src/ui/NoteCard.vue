@@ -45,4 +45,9 @@ onUnmounted(() => { offShow(); clearTimeout(timer); });
 .sign { font: 600 38px var(--ui-font); color: var(--ui-wine-ink); text-align: right; margin: 0; }
 @media (prefers-reduced-motion: reduce) { .paper { animation: none; transform: rotate(-2deg); } }
 @keyframes fall { 0% { transform: translateY(-900px) rotate(-12deg); } 60% { transform: translateY(20px) rotate(4deg); } 100% { transform: rotate(-2deg); } }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+    .paper { width: min(1300px, 90%); padding: 32px 48px; max-height: 88%; overflow-y: auto; }
+    .paper.landed { transform: none; }
+    .text, .sign { font-size: var(--mobile-text); }
+}
 </style>

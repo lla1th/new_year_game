@@ -19,19 +19,24 @@ export class EchoScreen extends OverlayScreen {
 
     create(root: GameObjects.Container) {
         const { scene, fork } = this;
+        const touch = this.mobile;
+        const stepX = touch ? 435 : 320;
+        const buttonWidth = touch ? 392 : 264;
+        const buttonHeight = touch ? 205 : 133;
+        const buttonY = touch ? 24 : 21;
         this.showing = false;
         this.step = 0;
-        const status = puzzleLabel(scene, 0, 172, '', 30, { color: UI_GOLD });
-        const progress = puzzleLabel(scene, 0, -117, '', 32);
+        const status = puzzleLabel(scene, 0, touch ? 199 : 172, '', touch ? 34 : 30, { color: UI_GOLD, wordWrap: { width: touch ? 1250 : 1000 } });
+        const progress = puzzleLabel(scene, 0, -117, '', touch ? 42 : 32);
         root.add([
-            puzzleLabel(scene, 0, -307, fork ? 'Лесное эхо   ·   ' + fork + ' / 3' : 'Защёлка клетки', 42, { color: UI_GOLD }),
+            puzzleLabel(scene, 0, touch ? -355 : -307, fork ? 'Лесное эхо   ·   ' + fork + ' / 3' : 'Защёлка клетки', touch ? 48 : 42, { color: UI_GOLD }),
             puzzleLabel(scene, 0, -217, fork ? 'Повтори, откуда доносится эхо, чтобы услышать Василису.' :
-                'Шпиц заметил, как мигает замок. Повтори порядок нажатий.', 27, { wordWrap: { width: 900 } }),
+                'Шпиц заметил, как мигает замок. Повтори порядок нажатий.', touch ? 36 : 27, { wordWrap: { width: touch ? 1250 : 900 } }),
             progress, status,
         ]);
         const update = () => progress.setText(this.sequence.map((_, i) => i < this.step ? '●' : '○').join('   '));
         const buttons = ['Слева', fork ? 'Прямо' : 'В центре', 'Справа'].map((name, i) =>
-            puzzleButton(root, (i - 1) * 320, 21, 264, 133, name, 32, 'echo-' + i, () => {
+            puzzleButton(root, (i - 1) * stepX, buttonY, buttonWidth, buttonHeight, name, touch ? 44 : 32, 'echo-' + i, () => {
                 if (this.showing || this.isSolved()) return;
                 if (i !== this.sequence[this.step]) {
                     this.step = 0;
@@ -47,7 +52,7 @@ export class EchoScreen extends OverlayScreen {
             }));
         const light = scene.add.graphics();
         root.add(light);
-        const replay = puzzleButton(root, 0, 294, 360, 65, 'Показать ещё раз', 26, 'echo-repeat', () => show());
+        const replay = puzzleButton(root, 0, touch ? 333 : 294, touch ? 560 : 360, touch ? 110 : 65, 'Показать ещё раз', touch ? 36 : 26, 'echo-repeat', () => show());
         const show = () => {
             if (this.showing || this.isSolved()) return;
             this.showing = true;
@@ -58,7 +63,7 @@ export class EchoScreen extends OverlayScreen {
             buttons.forEach(b => b.setState(false));
             this.sequence.forEach((v, index) => {
                 scene.time.delayedCall(750 + 800 * index, () => {
-                    light.lineStyle(7, 0xffdc83).strokeRoundedRect((v - 1) * 320 - 137, -50, 274, 143, 15);
+                    light.lineStyle(7, 0xffdc83).strokeRoundedRect((v - 1) * stepX - buttonWidth / 2 - 5, buttonY - buttonHeight / 2 - 5, buttonWidth + 10, buttonHeight + 10, 15);
                     buttons[v].setState(true, true);
                     scene.time.delayedCall(540, () => { light.clear(); buttons[v].setState(false); });
                 });

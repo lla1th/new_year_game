@@ -8,6 +8,7 @@ import {
 } from '../logic/fifteen';
 import { puzzleButton, puzzleLabel } from './puzzleStyle';
 import { loadArcadeProgress, saveArcadeProgress } from '../../state/SaveService';
+import { mobileBoard, MOBILE_BOARD } from './mobileLayout';
 
 const t = (id: string) => getGameData()?.texts.t(id) ?? id;
 
@@ -79,6 +80,7 @@ export class FifteenScreen extends OverlayScreen {
     private counter!: GameObjects.Text;
     private busy = false;
     private root!: GameObjects.Container;
+    private playfield!: GameObjects.Container;
     /** Мини-игра после прохождения: без реплик шпица, подсказки Ксюши — текстом сбоку, рекорд по ходам. */
     private readonly arcade: boolean;
     private readonly rng: () => number;
@@ -104,15 +106,22 @@ export class FifteenScreen extends OverlayScreen {
         this.busy = false;
         this.tiles.clear();
 
-        container.add(puzzleLabel(scene, 0, -350, t(this.arcade ? 'chapel.lock.arcade.title' : 'chapel.lock.title'), 42, { color: UI_GOLD }));
+        const touch = this.mobile;
+        const side = touch ? MOBILE_BOARD.sideX : SIDE_X;
+        container.add(puzzleLabel(scene, touch ? side : 0, -350, t(this.arcade ? 'chapel.lock.arcade.title' : 'chapel.lock.title'), 42, {
+            color: UI_GOLD, wordWrap: { width: touch ? MOBILE_BOARD.sideWidth : 960 },
+        }));
         // Оставляем место справа для кнопки закрытия панели.
-        container.add(puzzleLabel(scene, 0, -296, t('chapel.lock.rule'), 24, { wordWrap: { width: 960 } }));
+        container.add(puzzleLabel(scene, touch ? side : 0, touch ? -227 : -296, t('chapel.lock.rule'), touch ? 32 : 24, {
+            wordWrap: { width: touch ? MOBILE_BOARD.sideWidth : 960 },
+        }));
 
         // Медная пластина замка: картинка, если есть, иначе рамка кодом. Прорезь стопора — всегда кодом поверх.
         const half = BOARD / 2;
+        this.playfield = touch ? mobileBoard(container, BOARD_X, BOARD_Y, Math.max(BOARD + 60, (BOARD + 16) * PLATE_ART_SIZE / PLATE_ART_WELL)) : container;
         if (this.hasArt(ART.plate)) {
             const size = (BOARD + 16) * PLATE_ART_SIZE / PLATE_ART_WELL;
-            container.add(scene.add.image(BOARD_X, BOARD_Y, ART.plate).setDisplaySize(size, size));
+            this.playfield.add(scene.add.image(BOARD_X, BOARD_Y, ART.plate).setDisplaySize(size, size));
         } else {
             const frame = scene.add.graphics({ x: BOARD_X, y: BOARD_Y });
             frame.fillStyle(0x2a1710).fillRoundedRect(-half - 30, -half - 30, BOARD + 60, BOARD + 60, 26);
@@ -120,16 +129,16 @@ export class FifteenScreen extends OverlayScreen {
             frame.fillStyle(0x3a2216).fillRoundedRect(-half - 8, -half - 8, BOARD + 16, BOARD + 16, 14);
             frame.fillStyle(0xd9a650);
             for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) frame.fillCircle(x * (half + 11), y * (half + 11), 6);
-            container.add(frame);
+            this.playfield.add(frame);
         }
         const slot = this.cellPos(CELLS - 1);
         const bolt = scene.add.graphics({ x: slot.x, y: slot.y });
         bolt.fillStyle(0x150b08).fillRoundedRect(-TILE / 2 + 6, -TILE / 2 + 6, TILE - 12, TILE - 12, 12);
         bolt.fillStyle(0xd9a650).fillCircle(0, -12, 13).fillTriangle(-9, -4, 9, -4, 0, 28);
-        container.add(bolt);
+        this.playfield.add(bolt);
 
         this.glow = scene.add.graphics();
-        container.add(this.glow);
+        this.playfield.add(this.glow);
 
         for (let i = 0; i < CELLS; i++) {
             const value = this.board[i];
@@ -137,15 +146,15 @@ export class FifteenScreen extends OverlayScreen {
             this.tiles.set(value, this.makeTile(value, i));
         }
 
-        this.counter = puzzleLabel(scene, SIDE_X, -150, '', 30);
+        this.counter = puzzleLabel(scene, side, touch ? -113 : -150, '', touch ? 38 : 30);
         container.add(this.counter);
-        puzzleButton(container, SIDE_X, -40, 300, 76, t('chapel.lock.hint'), 26, 'lock-hint', () => void this.hint());
-        puzzleButton(container, SIDE_X, 60, 300, 76, t('chapel.lock.reset'), 26, 'lock-reset', () => this.reset());
+        puzzleButton(container, side, touch ? 16 : -40, touch ? 430 : 300, touch ? 106 : 76, t('chapel.lock.hint'), touch ? 35 : 26, 'lock-hint', () => void this.hint());
+        puzzleButton(container, side, touch ? 139 : 60, touch ? 430 : 300, touch ? 106 : 76, t('chapel.lock.reset'), touch ? 35 : 26, 'lock-reset', () => this.reset());
         if (this.arcade) {
             const best = loadArcadeProgress().fifteenBest;
-            container.add(puzzleLabel(scene, SIDE_X, -100, best ? t('chapel.lock.arcade.best').replace('{n}', String(best)) : '', 24, { color: UI_GOLD })
+            container.add(puzzleLabel(scene, side, touch ? -62 : -100, best ? t('chapel.lock.arcade.best').replace('{n}', String(best)) : '', touch ? 28 : 24, { color: UI_GOLD })
                 .setName('lock-best'));
-            this.note = puzzleLabel(scene, SIDE_X, 240, '', 23, { wordWrap: { width: 330 }, lineSpacing: 4 }).setName('lock-note');
+            this.note = puzzleLabel(scene, side, touch ? 306 : 240, '', touch ? 29 : 23, { wordWrap: { width: touch ? 450 : 330 }, lineSpacing: 4 }).setName('lock-note');
             container.add(this.note);
         }
 
@@ -173,7 +182,7 @@ export class FifteenScreen extends OverlayScreen {
             .setInteractive({ cursor: 'var(--cursor-action)' });
         hit.on('pointerdown', () => this.tap(value));
         const box = scene.add.container(x, y, art ? [art, face, label, hit] : [face, label, hit]);
-        this.root.add(box);
+        this.playfield.add(box);
         return { box, face, art, value };
     }
 
@@ -262,7 +271,7 @@ export class FifteenScreen extends OverlayScreen {
         this.services.sfx('sfx_solve');
         if (this.arcade) { this.arcadeWin(); return; }
         const plate = this.root;
-        this.scene.tweens.add({ targets: plate, scale: 1.02, duration: 120, yoyo: true });
+        this.scene.tweens.add({ targets: plate, scale: plate.scale * 1.02, duration: 120, yoyo: true });
         await this.speak(['win']);
         this.solve();
     }
@@ -305,9 +314,10 @@ export class FifteenScreen extends OverlayScreen {
         const previous = loadArcadeProgress().fifteenBest;
         const record = previous === null || this.moves < previous;
         if (record) saveArcadeProgress({ fifteenBest: this.moves });
-        this.scene.tweens.add({ targets: this.root, scale: 1.02, duration: 120, yoyo: true });
+        this.scene.tweens.add({ targets: this.root, scale: this.root.scale * 1.02, duration: 120, yoyo: true });
         this.note?.setText(t(record ? 'chapel.lock.arcade.record' : 'chapel.lock.arcade.done').replace('{n}', String(this.moves)));
-        puzzleButton(this.root, SIDE_X, 150, 300, 76, t('chapel.lock.arcade.again'), 26, 'lock-again', () => {
+        if (this.mobile) this.note?.setY(365);
+        puzzleButton(this.root, this.mobile ? MOBILE_BOARD.sideX : SIDE_X, this.mobile ? 258 : 150, this.mobile ? 430 : 300, this.mobile ? 106 : 76, t('chapel.lock.arcade.again'), 26, 'lock-again', () => {
             this.start = scramble(this.rng, ARCADE_SCRAMBLE_MOVES);
             this.board = this.start;
             this.moves = 0;

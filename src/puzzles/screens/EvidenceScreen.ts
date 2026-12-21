@@ -13,18 +13,19 @@ export class EvidenceScreen extends OverlayScreen {
 
     create(container: GameObjects.Container): void {
         const { state } = this.services;
+        const touch = this.mobile;
         const name = getGameData()?.texts.name(this.who) ?? this.who;
-        container.add(puzzleLabel(this.scene, 0, -315, name, 42, { color: UI_GOLD }));
+        container.add(puzzleLabel(this.scene, 0, touch ? -360 : -315, name, touch ? 48 : 42, { color: UI_GOLD }));
         const topics = questionsFor(state, this.who);
         if (!topics.length) {
             container.add(puzzleLabel(this.scene, 0, 0, t('express.ask.empty'), 30, { wordWrap: { width: 900 } }));
         }
         topics.forEach((topic, i) => {
             const key = 'record' in topic ? topic.record : topic.clue;
-            const y = -190 + i * 155;
+            const y = touch ? -220 + i * 198 : -190 + i * 155;
             const done = 'flag' in topic ? state.hasFlag(topic.flag) : state.hasSeenTalk(key);
-            container.add(puzzleLabel(this.scene, 0, y, (done ? '✓ ' : '') + t(`clue.${topic.clue}.title`), 24, { color: UI_GOLD }));
-            puzzleButton(container, 0, y + 60, 930, 68, t(`express.question.${key}`), 27,
+            container.add(puzzleLabel(this.scene, 0, y, (done ? '✓ ' : '') + t(`clue.${topic.clue}.title`), touch ? 36 : 24, { color: UI_GOLD, wordWrap: { width: 1220 } }));
+            puzzleButton(container, 0, y + (touch ? 82 : 60), touch ? 1250 : 930, touch ? 112 : 68, t(`express.question.${key}`), touch ? 35 : 27,
                 `ask-card-${topic.clue}`, () => void this.ask(topic));
         });
     }

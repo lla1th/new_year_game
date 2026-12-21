@@ -30,6 +30,7 @@ export class DeduceScreen extends OverlayScreen {
     private feedback: GameObjects.Text;
 
     isSolved(): boolean { return this.stage === 'solved'; }
+    private get cardX() { return this.mobile ? [-438, 0, 438] : CARD_X; }
 
     create(container: GameObjects.Container): void {
         this.board = this.scene.add.container();
@@ -50,26 +51,26 @@ export class DeduceScreen extends OverlayScreen {
             .setStrokeStyle(2, 0xb18a61).setInteractive({ cursor: 'var(--cursor-action)' }).setName(name);
         paper.on('pointerdown', select);
         this.board.add(paper);
-        const label = this.text(x, y, value, 26, '#39231a', width - 28);
+        const label = this.text(x, y, value, this.mobile ? 33 : 26, '#39231a', width - 28);
         // Длинное показание ужимаем шрифтом, чтобы оно целиком лежало на карточке.
-        for (let size = 25; size >= 18 && label.height > height - 14; size--) label.setFontSize(size);
+        for (let size = this.mobile ? 32 : 25; size >= (this.mobile ? 25 : 18) && label.height > height - 14; size--) label.setFontSize(size);
         return { paper, label };
     }
 
     private redraw(): void {
         this.board.removeAll(true);
         const s = this.scene;
-        this.board.add(s.add.rectangle(0, -315, 960, 102, 0x492921).setStrokeStyle(2, 0xb18a61));
-        this.text(0, -336, t('deduce.title'), 39, UI_GOLD, 920);
-        this.text(0, -294, t(`deduce.${this.stage}.instruction`), 24, '#ffe4b2', 920);
+        this.board.add(s.add.rectangle(0, this.mobile ? -333 : -315, this.mobile ? 1300 : 960, this.mobile ? 142 : 102, 0x492921).setStrokeStyle(2, 0xb18a61));
+        this.text(0, this.mobile ? -367 : -336, t('deduce.title'), this.mobile ? 46 : 39, UI_GOLD, this.mobile ? 1250 : 920);
+        this.text(0, this.mobile ? -308 : -294, t(`deduce.${this.stage}.instruction`), this.mobile ? 31 : 24, '#ffe4b2', this.mobile ? 1250 : 920);
 
         if (this.stage === 'timeline') this.drawTimeline();
         else if (this.stage === 'route') this.drawRoute();
         else this.drawEvidence();
 
-        this.board.add(s.add.rectangle(0, 232, 1040, 94, 0x492921).setStrokeStyle(2, 0xb18a61));
-        this.feedback = this.text(0, 232, t(`deduce.${this.stage}.ready`), 25, '#fff3d4', 990);
-        puzzleButton(this.board, 0, 335, 372, 68, t(`deduce.${this.stage}.submit`), 27, 'deduce-go', () => this.check());
+        this.board.add(s.add.rectangle(0, 232, this.mobile ? 1300 : 1040, 94, 0x492921).setStrokeStyle(2, 0xb18a61));
+        this.feedback = this.text(0, 232, t(`deduce.${this.stage}.ready`), this.mobile ? 31 : 25, '#fff3d4', this.mobile ? 1250 : 990);
+        puzzleButton(this.board, 0, this.mobile ? 345 : 335, this.mobile ? 660 : 372, this.mobile ? 105 : 68, t(`deduce.${this.stage}.submit`), 27, 'deduce-go', () => this.check());
     }
 
     private drawTimeline(): void {
@@ -77,8 +78,8 @@ export class DeduceScreen extends OverlayScreen {
         this.board.add(s.add.rectangle(0, -157, 580, 7, 0x963c3b));
         const slots: { moment: typeof MOMENTS[number]; slot: Card }[] = [];
         MOMENTS.forEach((moment, index) => {
-            const x = index === 0 ? -280 : 280;
-            const slot = this.card(`deduce-slot-${moment}`, x, -157, 450, 138, '', () => {
+            const x = index === 0 ? (this.mobile ? -328 : -280) : (this.mobile ? 328 : 280);
+            const slot = this.card(`deduce-slot-${moment}`, x, -157, this.mobile ? 620 : 450, this.mobile ? 162 : 138, '', () => {
                 this.activeMoment = moment;
                 refresh();
             });
@@ -86,7 +87,7 @@ export class DeduceScreen extends OverlayScreen {
         });
 
         const cards = WITNESSES.map((witness, index) => {
-            const card = this.card(`deduce-witness-${witness}`, CARD_X[index], 47, 336, 188, t(`deduce.witness.${witness}`), () => {
+            const card = this.card(`deduce-witness-${witness}`, this.cardX[index], this.mobile ? 54 : 47, this.mobile ? 415 : 336, this.mobile ? 210 : 188, t(`deduce.witness.${witness}`), () => {
                 this.timeline = assignWitness(this.timeline, this.activeMoment, witness);
                 const other = this.activeMoment === 'earlier' ? 'later' : 'earlier';
                 if (!this.timeline[other]) this.activeMoment = other;
@@ -110,12 +111,12 @@ export class DeduceScreen extends OverlayScreen {
     }
 
     private drawEvidence(): void {
-        this.board.add(this.scene.add.rectangle(0, -180, 1040, 91, 0x492921).setStrokeStyle(2, 0xb18a61));
-        this.text(0, -180, t('deduce.evidence.timeline'), 25, '#fff3d4', 980);
+        this.board.add(this.scene.add.rectangle(0, -180, this.mobile ? 1300 : 1040, 91, 0x492921).setStrokeStyle(2, 0xb18a61));
+        this.text(0, -180, t('deduce.evidence.timeline'), this.mobile ? 31 : 25, '#fff3d4', this.mobile ? 1250 : 980);
         const clues = DEDUCTION_CLUES.filter(clue => this.services.state.hasClue(clue));
         const cards = clues.map((clue, index) => ({
             clue,
-            card: this.card(`deduce-card-${clue}`, CARD_X[index % 3], -59 + Math.floor(index / 3) * 112, 336, 94,
+            card: this.card(`deduce-card-${clue}`, this.cardX[index % 3], -59 + Math.floor(index / 3) * 112, this.mobile ? 415 : 336, this.mobile ? 106 : 94,
                 t(`clue.${clue}.title`), () => {
                     if (this.picked.includes(clue)) this.picked = this.picked.filter(selected => selected !== clue);
                     else this.picked = [...this.picked.slice(-1), clue];
@@ -136,11 +137,11 @@ export class DeduceScreen extends OverlayScreen {
 
     private drawRoute(): void {
         const places = ['Ворота', 'Окно купе', 'Склад', 'Ёлка', 'Вагон-ресторан'];
-        this.text(0, -181, 'Мука на лапках появилась до встречи со Светой. У стремянки беглец уже нёс мешок. Куда он побежал дальше?', 26, '#fff3d4', 920);
-        this.text(0, -72, this.route.map(i => places[i]).join('   →   ') || '…   →   …   →   …', 31, UI_GOLD, 1000);
+        this.text(0, -181, 'Мука на лапках появилась до встречи со Светой. У стремянки беглец уже нёс мешок. Куда он побежал дальше?', this.mobile ? 32 : 26, '#fff3d4', this.mobile ? 1250 : 920);
+        this.text(0, -72, this.route.map(i => places[i]).join('   →   ') || '…   →   …   →   …', this.mobile ? 39 : 31, UI_GOLD, this.mobile ? 1250 : 1000);
         places.forEach((place, i) => {
-            const x = i < 3 ? CARD_X[i] : (i - 3.5) * 360;
-            const card = this.card('deduce-place-' + i, x, i < 3 ? 17 : 122, 325, 78, place, () => {
+            const x = i < 3 ? this.cardX[i] : (i - 3.5) * (this.mobile ? 438 : 360);
+            const card = this.card('deduce-place-' + i, x, i < 3 ? 17 : 122, this.mobile ? 415 : 325, this.mobile ? 100 : 78, place, () => {
                 if (this.route.includes(i)) this.route = this.route.filter(n => n !== i);
                 else if (this.route.length < 3) this.route.push(i);
                 this.redraw();

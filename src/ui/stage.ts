@@ -13,6 +13,7 @@ export const stageRect = reactive({
     left: 0, top: 0, width: GAME_WIDTH, height: GAME_HEIGHT, scale: 1,
     frameLeft: 0, frameTop: 0, frameWidth: GAME_WIDTH, frameHeight: GAME_HEIGHT, offsetX: 0, offsetY: 0,
     rails: false,
+    compactRails: false,
 });
 
 /** Минимальная зона касания, CSS px (UI_UX §6). */
@@ -26,12 +27,21 @@ const SLOT_MIN = 106;
  * шесть слотов слева; пять кнопок справа.
  */
 export function railsFit (scale: number, offsetX: number, frameHeight: number): boolean {
-    const slot = Math.max(SLOT_MIN, MIN_TOUCH_CSS / scale);
-    const button = Math.max(54, MIN_TOUCH_CSS / scale);
+    const slot = Math.max(SLOT_MIN, Math.ceil(MIN_TOUCH_CSS / scale));
+    const button = Math.max(54, Math.ceil(MIN_TOUCH_CSS / scale));
     const edge = Math.max(32, slot / 3);
     const inventory = 6 * slot + 5 * 12 + 104;   // Inventory.vue `.inventory.rails`: зазоры 12, поля рамки 52
     const hud = 5 * button + 4 * 12 + 24;   // Hud.vue: кнопки в лотке
     return offsetX >= Math.max(slot + 56, 200) && inventory + 2 * edge <= frameHeight && hud + 2 * edge <= frameHeight;
+}
+
+/** Short, very wide phone: two columns of three controls fit in each side margin. */
+export function compactRailsFit (scale: number, offsetX: number, frameHeight: number): boolean {
+    const slot = Math.max(SLOT_MIN, Math.ceil(MIN_TOUCH_CSS / scale));
+    const edge = Math.max(32, slot / 3);
+    const width = 2 * slot + 12 + 40;
+    const height = 3 * slot + 2 * 12 + 40;
+    return offsetX >= width + 2 * edge && frameHeight >= height + 2 * edge;
 }
 
 /** Размер рамки (в единицах игры) и сдвиг сцены 1920×1080 внутри неё. */
@@ -60,7 +70,9 @@ export function useStageRect () {
         rect.frameHeight = f.frameHeight;
         rect.offsetX = f.offsetX;
         rect.offsetY = f.offsetY;
-        rect.rails = railsFit(scale, f.offsetX, f.frameHeight);
+        const singleRail = railsFit(scale, f.offsetX, f.frameHeight);
+        rect.compactRails = !singleRail && compactRailsFit(scale, f.offsetX, f.frameHeight);
+        rect.rails = singleRail || rect.compactRails;
         rect.width = GAME_WIDTH * scale;
         rect.height = GAME_HEIGHT * scale;
         rect.left = x + (w - rect.width) / 2;
@@ -82,10 +94,12 @@ export function useStageRect () {
     onMounted(() => {
         later();
         window.addEventListener('resize', later); window.addEventListener('orientationchange', later);
+        window.visualViewport?.addEventListener('resize', later);
         domObs?.observe(document.body, { childList: true, subtree: true });
     });
     onUnmounted(() => {
         window.removeEventListener('resize', later); window.removeEventListener('orientationchange', later);
+        window.visualViewport?.removeEventListener('resize', later);
         domObs?.disconnect(); resizeObs?.disconnect();
     });
     return rect;

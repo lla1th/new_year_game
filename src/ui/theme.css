@@ -37,6 +37,23 @@
 
 .frame { --ui-edge: max(var(--ui-space-32), calc(var(--min-touch, 0px) / 3)); }
 
+/* In a fitted scene these lengths resolve to physical CSS pixels, not tiny game pixels. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+    .frame {
+        --mobile-text: max(34px, calc(var(--min-touch) * 14 / 44));
+        --mobile-small: max(28px, calc(var(--min-touch) * 12 / 44));
+        --mobile-title: max(48px, calc(var(--min-touch) * 20 / 44));
+        --ui-edge: max(20px, calc(var(--min-touch) * 8 / 44));
+    }
+    .frame .panel-title { font-size: var(--mobile-title); }
+    .frame .brass-button { font-size: var(--mobile-text); }
+    .frame .close-button { font-size: calc(var(--min-touch) * .65); }
+    .frame .ui-scrim { padding: var(--ui-edge); }
+    .frame .ui-scrim > * { min-width: 0; max-width: 100%; max-height: 100%; }
+    .frame .brass-button::before { inset: 3px; }
+    .frame :is(button, input, select) { -webkit-tap-highlight-color: transparent; }
+}
+
 /*
  * Слои «на весь экран» (затемнение, загрузка, ролик, титры, фон меню) живут в сцене 1920×1080, но
  * растягиваются на поля по бокам/сверху (`--ox/--oy` — сдвиг сцены внутри экрана, задаёт App.vue).
@@ -102,8 +119,8 @@
     --button-inline-inset: var(--button-inset);
     display: grid;
     place-items: center;
-    width: var(--button-size);
-    height: var(--button-size);
+    width: max(var(--button-size), var(--min-touch, 0px));
+    height: max(var(--button-size), var(--min-touch, 0px));
     flex-shrink: 0;
     padding: 0 0 .08em;
     font-size: 38px;

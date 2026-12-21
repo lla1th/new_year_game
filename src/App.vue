@@ -387,7 +387,7 @@ onUnmounted(() => {
                     <LoadingOverlay />
                     <PauseMenu v-if="uiState.paused" @resume="pause(false)" @to-menu="toMenu" />
                 </template>
-                <MainMenu v-else-if="uiState.screen === 'menu'" :key="menuKey" @start="newGame" @continue="continueGame" @arcade="showArcade" />
+                <MainMenu v-else-if="uiState.screen === 'menu'" :key="menuKey" :debug="debug" @start="newGame" @continue="continueGame" @arcade="showArcade" />
                 <ArcadeMenu v-else-if="!closeArcadePuzzle" @play="playArcadePuzzle" @back="toMenu" />
             </div>
         </div>

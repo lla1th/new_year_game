@@ -65,4 +65,8 @@ onUnmounted(() => offDialog?.());
 button { flex: 0 0 auto; width: 100%; font-size: max(31px, calc(var(--min-touch) / 4)); padding-inline: var(--ui-space-32); text-align: center; text-wrap: balance; }
 .bye { margin-top: var(--ui-space-12); }
 .bye::after { content: ''; position: absolute; left: 10%; right: 10%; top: calc(-1 * var(--ui-space-12)); border-top: 1px solid #c8985266; }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+    .box { width: min(1300px, 100%); padding: 24px 32px; max-height: 100%; }
+    .title { font-size: var(--mobile-title); }
+}
 </style>

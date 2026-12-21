@@ -36,4 +36,11 @@ const imageRoot = `${import.meta.env.BASE_URL}assets/img/diary/`;
 .entry { margin: 0; font: 500 36px/48px var(--ui-font); overflow-wrap: break-word; background: repeating-linear-gradient(transparent 0 47px, #b9957442 47px 48px); }
 .picture { margin: 0; padding: 13px 13px 28px; background: #fff8e6; box-shadow: 0 3px 15px #70432655; transform: rotate(2deg); }
 .picture img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; filter: saturate(.86) sepia(.12); }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+    .journal, .illustrated { padding: 24px 32px; }
+    .date { font-size: var(--mobile-small); margin-bottom: 12px; }
+    .journal h2 { font-size: var(--mobile-title); margin-bottom: 16px; }
+    .entry { font-size: var(--mobile-text); line-height: 1.4; background: none; }
+    .illustrated { justify-content: safe center; }
+}
 </style>

@@ -5,6 +5,7 @@ import { loadFrostProgress, saveFrostProgress } from '../../state/SaveService';
 import { adjacent, AURORA, clearGoal, complete, endlessRound, fall, freeSwap, freshTiles, hint, isBonus, SIDE, VERTICAL, wave,
     STAGES, startGoal, swap, toolHits, TOOLS, type FrostGoal, type FrostTool } from '../logic/frost';
 import { puzzleButton, puzzleLabel } from './puzzleStyle';
+import { mobileBoard, MOBILE_BOARD } from './mobileLayout';
 
 const PITCH = 92;
 const x = (i: number) => -497 + i % SIDE * PITCH;
@@ -162,40 +163,47 @@ export class FrostScreen extends OverlayScreen {
 
     create(root: GameObjects.Container) {
         const { scene } = this;
+        const touch = this.mobile;
+        const side = touch ? MOBILE_BOARD.sideX : 330;
+        const playfield = touch ? mobileBoard(root, -221, 22, 660) : root;
         this.selected = -1;
         this.busy = false;
         this.press = undefined;
         this.board = scene.add.graphics();
         this.tool = null;
-        this.title = puzzleLabel(scene, -221, -350, '', 36, { color: UI_GOLD });
-        root.add([this.board, this.title]);
+        this.title = puzzleLabel(scene, touch ? side : -221, touch ? -367 : -350, '', touch ? 32 : 36,
+            { color: UI_GOLD, wordWrap: { width: touch ? 480 : 650 } });
+        playfield.add(this.board);
+        root.add(this.title);
         const label = (v: string, top: number, size = 25) => {
-            const obj = puzzleLabel(scene, 330, top, v, size, { wordWrap: { width: 400 }, lineSpacing: 6 });
+            const obj = puzzleLabel(scene, side, top, v, touch ? Math.max(size, 29) : size, { wordWrap: { width: touch ? 470 : 400 }, lineSpacing: 4 });
             root.add(obj);
             return obj;
         };
-        this.counter = label('', -349, 31).setName('frost-moves');
-        this.status = label('', -277, 28).setColor(UI_GOLD);
-        this.rule = label('', -170, 23);
-        label('Инструменты', -55, 26).setColor(UI_GOLD);
+        this.counter = label('', touch ? -307 : -349, 31).setName('frost-moves');
+        this.status = label('', touch ? -254 : -277, 28).setColor(UI_GOLD);
+        this.rule = label('', touch ? -152 : -170, 23);
+        label('Инструменты', touch ? -47 : -55, 26).setColor(UI_GOLD);
         this.buttons = TOOLS.map((tool, i) => {
-            const cx = 190 + i * 141;
-            const button = puzzleButton(root, cx, 40, 131, 109, '', 18, 'frost-' + tool, () => {
+            const cx = touch ? side + (i - 1) * 157 : 190 + i * 141;
+            const button = puzzleButton(root, cx, 40, touch ? 150 : 131, touch ? 122 : 109, '', touch ? 24 : 18, 'frost-' + tool, () => {
                 if (this.busy || this.press || !this.moves || !this.stock[i] || complete(this.goal)) return;
                 this.selected = -1;
                 this.tool = this.tool === tool ? null : tool;
                 this.message.setText(this.tool ? TOOL_HELP[this.tool] : BONUS_RULE);
                 this.paint();
             });
-            button.caption.y += 31;
-            button.fitTo(110);   // одинаковый размер у всех трёх подписей
-            const icon = scene.add.graphics({ x: cx, y: 23 });
-            drawTool(icon, tool);
-            root.add(icon);
+            button.fitTo(touch ? 138 : 110);   // одинаковый размер у всех трёх подписей
+            if (!touch) {
+                button.caption.y += 31;
+                const icon = scene.add.graphics({ x: cx, y: 23 });
+                drawTool(icon, tool);
+                root.add(icon);
+            }
             return button;
         });
-        this.message = label(BONUS_RULE, 186, 22);
-        this.action = puzzleButton(root, 330, 306, 340, 64, 'Показать ход', 25, 'frost-hint', () => {
+        this.message = label(BONUS_RULE, touch ? 182 : 186, 22);
+        this.action = puzzleButton(root, side, touch ? 337 : 306, touch ? 450 : 340, touch ? 104 : 64, 'Показать ход', 25, 'frost-hint', () => {
             if (this.busy || this.press || this.isSolved()) return;
             this.selected = -1;
             this.tool = null;
@@ -219,11 +227,11 @@ export class FrostScreen extends OverlayScreen {
             cell.on('pointerdown', (p: Input.Pointer) => {
                 if (!this.busy && this.moves > 0 && !complete(this.goal) && !this.press && !p.rightButtonDown()) this.press = { id: p.id, index: i, x: p.x, y: p.y };
             });
-            root.add([piece, cell]);
+            playfield.add([piece, cell]);
             return piece;
         });
         this.markers = scene.add.graphics();
-        root.add(this.markers);
+        playfield.add(this.markers);
         scene.input.on('pointerup', this.release, this);
         scene.input.on('pointerupoutside', this.cancel, this);
         this.paint();
@@ -256,7 +264,7 @@ export class FrostScreen extends OverlayScreen {
             return;
         }
         const dx = p.x - start.x, dy = p.y - start.y;
-        const swipe = this.tool !== 'swap' && Math.max(Math.abs(dx), Math.abs(dy)) > 28;
+        const swipe = this.tool !== 'swap' && Math.max(Math.abs(dx), Math.abs(dy)) > (this.mobile ? 38 : 28);
         const a = swipe ? start.index : this.selected;
         const b = start.index + (swipe ? Math.abs(dx) > Math.abs(dy) ? Math.sign(dx) : Math.sign(dy) * SIDE : 0);
         this.message.setText('');
@@ -333,7 +341,7 @@ export class FrostScreen extends OverlayScreen {
         const lost = !done && !this.busy && this.moves === 0;
         this.counter.setText(`Ходы  ${this.moves} / ${this.moveLimit}`).setColor(this.moves <= 3 && !done ? '#ff937e' : UI_GOLD);
         this.buttons.forEach((button, i) => {
-            button.caption.setText(`${TOOL_NAMES[TOOLS[i]]} ×${this.stock[i]}`);
+            button.caption.setText(`${TOOL_NAMES[TOOLS[i]]}${this.mobile ? '\n' : ' '}×${this.stock[i]}`);
             button.setState(!done && this.moves > 0 && this.stock[i] > 0, this.tool === TOOLS[i]);
         });
         this.action.caption.setText(done ? (this.endless ? 'Следующий раунд' : 'Следующий уровень')

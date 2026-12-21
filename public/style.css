@@ -1,10 +1,16 @@
-body {
+html, body {
     margin: 0;
     padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
     background-color: #0a1121;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
 }
 
 #app {
+    position: relative;
     width: 100%;
     height: 100vh;
     height: 100dvh;   /* mobile browsers: the visible area without the toolbars */
@@ -33,7 +39,8 @@ body {
 }
 
 /* every button of the UI layer is a comfortable touch target (≥ 44×44 CSS px, --min-touch is set by App.vue) */
-.stage button {
+.frame button {
     min-height: max(var(--button-size, 0px), var(--min-touch, 0px));
     min-width: var(--min-touch, 0px);
+    touch-action: manipulation;
 }

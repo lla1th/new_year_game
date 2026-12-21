@@ -8,6 +8,8 @@ import type { GameStateModel } from '../../state/GameStateModel';
 import { canvasButton } from '../../ui/canvasTheme';
 import { getGameData } from '../data/gameData';
 import { queueImage } from '../assets/mobile';
+import { isTouchDevice } from '../../ui/fullscreen';
+import { MOBILE_PUZZLE } from '../../puzzles/screens/mobileLayout';
 
 export const PANEL_W = 1200;
 export const PANEL_H = 800;
@@ -30,6 +32,8 @@ export interface OverlayServices {
 export abstract class OverlayScreen {
     scene: Scene;
     services: OverlayServices;
+    /** A dedicated layout on phones/tablets, not a zoomable camera. */
+    get mobile(): boolean { return isTouchDevice(); }
     readonly closeStyle?: Pick<GameObjects.TextStyle, 'color' | 'backgroundColor' | 'stroke' | 'strokeThickness'>;
     private finishFn: ((solved: boolean) => void) | null = null;
 
@@ -114,24 +118,43 @@ export class OverlayScene extends Scene {
 
     create() {
         const { screen, services } = this.data_;
+        const touch = isTouchDevice();
         const dim = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x0a0d1e, 0.72)
             .setOrigin(0, 0).setInteractive({ cursor: 'var(--cursor-action)' });
-        dim.on('pointerdown', () => this.finish(false));   // click on the dimmed background closes
+        // A missed tap must not close a puzzle on a phone.
+        if (!touch) dim.on('pointerdown', () => this.finish(false));
 
-        const cx = GAME_WIDTH / 2;
-        const cy = GAME_HEIGHT / 2 - 40;
+        const cx = touch ? MOBILE_PUZZLE.x : GAME_WIDTH / 2;
+        const cy = touch ? MOBILE_PUZZLE.y : GAME_HEIGHT / 2 - 40;
+        const panelWidth = touch ? MOBILE_PUZZLE.width * MOBILE_PUZZLE.scale : PANEL_W + 2 * PANEL_PADDING;
+        const panelHeight = touch ? MOBILE_PUZZLE.height * MOBILE_PUZZLE.scale : PANEL_H + 2 * PANEL_PADDING;
         // The panel swallows clicks so they do not reach the background.
-        this.add.rectangle(cx, cy, PANEL_W + 2 * PANEL_PADDING, PANEL_H + 2 * PANEL_PADDING, 0x301a24)
+        this.add.rectangle(cx, cy, panelWidth, panelHeight, 0x301a24)
             .setStrokeStyle(6, 0xc89852).setInteractive();
         const bg = this.data_.bgKey;
-        if (bg && this.textures.exists(bg) && !isPlaceholder(bg)) this.add.image(cx, cy, bg).setDisplaySize(PANEL_W - 12, PANEL_H - 12);
-        const container = this.add.container(cx, cy);
+        if (bg && this.textures.exists(bg) && !isPlaceholder(bg)) {
+            const image = this.add.image(cx, cy, bg);
+            if (touch) image.setDisplaySize(panelWidth - 12, panelHeight - 12).setAlpha(.28);
+            else image.setDisplaySize(PANEL_W - 12, PANEL_H - 12);
+        }
+        const container = this.add.container(cx, cy).setScale(touch ? MOBILE_PUZZLE.scale : 1);
 
-        const close = this.add.text(cx + PANEL_W / 2 + PANEL_PADDING - 24, cy - PANEL_H / 2 - PANEL_PADDING + 24, '×', {
-            ...canvasButton, fontSize: '52px', padding: { x: 30, y: 16 }, ...screen.closeStyle,
-        }).setOrigin(1, 0).setInteractive({ cursor: 'var(--cursor-action)' });
-        close.on('pointerdown', () => this.finish(false));
-        close.setName('overlay-close').setDepth(1);
+        if (touch) {
+            // Dedicated close target in the right gutter, away from the board and the HUD pause button.
+            const canvasScale = this.game.canvas.getBoundingClientRect().width / GAME_WIDTH || 1;
+            const size = Math.min(196, Math.max(100, Math.ceil(44 / canvasScale)));
+            const close = this.add.rectangle(GAME_WIDTH - size / 2 - 6, GAME_HEIGHT - size / 2 - 8, size, size, 0x56272c)
+                .setStrokeStyle(3, 0xc89852).setInteractive({ cursor: 'var(--cursor-action)' }).setName('overlay-close').setDepth(1);
+            this.add.text(close.x, close.y, '×', { ...canvasButton, fontSize: Math.round(size * .65), padding: { x: 0, y: 0 } })
+                .setOrigin(.5).setDepth(2);
+            close.on('pointerdown', () => this.finish(false));
+        } else {
+            const close = this.add.text(cx + PANEL_W / 2 + PANEL_PADDING - 24, cy - PANEL_H / 2 - PANEL_PADDING + 24, '×', {
+                ...canvasButton, fontSize: '52px', padding: { x: 30, y: 16 }, ...screen.closeStyle,
+            }).setOrigin(1, 0).setInteractive({ cursor: 'var(--cursor-action)' });
+            close.on('pointerdown', () => this.finish(false));
+            close.setName('overlay-close').setDepth(1);
+        }
 
         screen.attach(this, services, solved => this.finish(solved));
         screen.create(container);

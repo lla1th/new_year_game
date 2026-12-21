@@ -371,4 +371,14 @@ h2 {
     .party-marker img { animation: none; }
     .name { transition: none; }
 }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+    .atlas { overscroll-behavior: contain; }
+    .atlas-header { position: sticky; top: 0; z-index: 4; min-height: calc(var(--min-touch) + 16px); padding: 8px 24px; }
+    h2 { font-size: var(--mobile-title); }
+    .atlas-footer { flex-wrap: wrap; padding: 16px 24px; font-size: var(--mobile-small); gap: 12px; }
+    .route-status { flex-wrap: wrap; gap: 12px; }
+    .landmark { font-size: max(30px, calc(var(--min-touch) * .25)); }
+    .square .name { font-size: inherit; }
+    .name { padding: 8px; }
+}
 </style>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { frameLayout, railsFit } from '../../src/ui/stage';
+import { compactRailsFit, frameLayout, railsFit } from '../../src/ui/stage';
 
 const fit = (w: number, h: number) => {
     const f = frameLayout(w, h);
@@ -28,5 +28,13 @@ describe('рамка интерфейса на весь экран', () => {
         expect(fit(1440, 900)).toBe(false);  // ноутбук 16:10
         expect(fit(1024, 768)).toBe(false);  // планшет 4:3
         expect(fit(844, 250)).toBe(false);   // слишком низко (панели браузера): нижняя панель
+    });
+
+    it('низкий широкий телефон — две компактные колонки вместо перекрытия сцены', () => {
+        const short = frameLayout(844, 250);
+        expect(railsFit(short.scale, short.offsetX, short.frameHeight)).toBe(false);
+        expect(compactRailsFit(short.scale, short.offsetX, short.frameHeight)).toBe(true);
+        const narrow = frameLayout(667, 375);
+        expect(compactRailsFit(narrow.scale, narrow.offsetX, narrow.frameHeight)).toBe(false);
     });
 });

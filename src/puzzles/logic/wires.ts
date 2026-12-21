@@ -56,6 +56,33 @@ export function drawPath(state: WiresState, color: WireColor, cells: Cell[]): Wi
     return { ...state, paths: { ...state.paths, [color]: cells.map(x => ({ ...x })) } };
 }
 
+export type WirePair = WiresLevel['pairs'][number];
+
+export function joinsPair(cells: Cell[], pair: WirePair): boolean {
+    const first = cells[0], last = cells[cells.length - 1];
+    return cells.length > 1 && (same(first, pair.a) && same(last, pair.b) || same(first, pair.b) && same(last, pair.a));
+}
+
+/** Extend or undo one cell, for both continuous dragging and sequential taps. */
+export function extendWirePath(state: WiresState, pair: WirePair, cells: Cell[], cell: Cell): Cell[] {
+    const last = cells[cells.length - 1];
+    if (!last || !adjacent(last, cell)) return cells;
+    if (cells.length > 1 && same(cells[cells.length - 2], cell)) return cells.slice(0, -1);
+    if (joinsPair(cells, pair)) return cells;
+    const next = [...cells, cell];
+    return drawPath(state, pair.color, next) !== state ? next : cells;
+}
+
+/** A restarted touch cable releases its previous cells even before its next segment is drawn. */
+export function commitTouchPath(state: WiresState, pair: WirePair, cells: Cell[]): WiresState {
+    if (cells.length === 1 && (same(cells[0], pair.a) || same(cells[0], pair.b))) {
+        const paths = { ...state.paths };
+        delete paths[pair.color];
+        return { ...state, paths };
+    }
+    return drawPath(state, pair.color, cells);
+}
+
 /** Не-заклёпанные клетки, по которым не проходит ни один провод. */
 export function emptyCells(state: WiresState): Cell[] {
     const n = state.level.size;

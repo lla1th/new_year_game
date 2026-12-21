@@ -6,6 +6,7 @@ import { UI_GOLD, UI_INK } from '../../ui/canvasTheme';
 import { canScoop, canSubmit, createSacks, heatSample, isConclusive, LABELS, moveLabel, scoop, submit, type SackLabel } from '../logic/sacks';
 import { puzzleButton, puzzleLabel } from './puzzleStyle';
 import { drawBurner, drawGrain, drawSpoon, drawTag, drawWorkbench } from './sacksWorkbench';
+import { localPointer } from './mobileLayout';
 
 const SACK_X: Record<SackLabel, number> = { sugar: -305, salt: 0, mix: 305 };
 const RACK_X: Record<SackLabel, number> = { sugar: -3, salt: 174, mix: 351 };
@@ -53,6 +54,12 @@ export class SacksScreen extends OverlayScreen {
 
     isSolved(): boolean { return this.state.solved; }
 
+    private get sackX() { return this.mobile ? { sugar: -430, salt: 0, mix: 430 } : SACK_X; }
+    private get rackX() { return this.mobile ? { sugar: -22, salt: 241, mix: 504 } : RACK_X; }
+    private get rackY() { return this.mobile ? 220 : RACK_Y; }
+    private get heaterX() { return this.mobile ? -430 : HEATER_X; }
+    private get tagWidth() { return this.mobile ? 234 : TAG_WIDTH; }
+
     create(container: GameObjects.Container): void {
         const { scene } = this;
         this.root = container;
@@ -62,16 +69,17 @@ export class SacksScreen extends OverlayScreen {
         this.labels = scene.add.container();
         const bench = scene.add.graphics();
         drawWorkbench(bench);
+        if (this.mobile) bench.setScale(1.27, 1);
         container.add(bench);
         this.createInstructions();
         this.createHeater();
         LABELS.forEach((sack, index) => this.createSack(sack, index));
         container.add(this.labels);
-        this.returnButton = puzzleButton(container, 21, 278, 177, 52, t('return'), 21, 'sacks-return', () => {
+        this.returnButton = puzzleButton(container, this.mobile ? 0 : 21, this.mobile ? 319 : 278, this.mobile ? 335 : 177, this.mobile ? 98 : 52, t('return'), 21, 'sacks-return', () => {
             if (this.selected) this.place(this.selected, null);
         });
-        this.doneButton = puzzleButton(container, 323, 278, 264, 52, t('done'), 24, 'sacks-done', () => this.check());
-        this.status = puzzleLabel(scene, 0, 343, '', 23, { color: UI_GOLD, wordWrap: { width: 1010 } }).setName('sacks-status');
+        this.doneButton = puzzleButton(container, this.mobile ? 430 : 323, this.mobile ? 319 : 278, this.mobile ? 340 : 264, this.mobile ? 98 : 52, t('done'), 24, 'sacks-done', () => this.check());
+        this.status = puzzleLabel(scene, 0, this.mobile ? 389 : 343, '', this.mobile ? 28 : 23, { color: UI_GOLD, wordWrap: { width: this.mobile ? 1300 : 1010 } }).setName('sacks-status');
         container.add(this.status);
         scene.input.on('pointermove', this.onMove, this);
         scene.input.on('pointerup', this.onUp, this);
@@ -90,32 +98,33 @@ export class SacksScreen extends OverlayScreen {
         plate.fillStyle(0x261822, 0.57).fillRoundedRect(-478, -295, 956, 81, 10);
         plate.fillStyle(0xf0d4a0).fillRoundedRect(-480, -300, 956, 81, 9);
         plate.lineStyle(2, 0xa9774c).strokeRoundedRect(-472, -293, 940, 67, 7);
+        if (this.mobile) plate.setScale(1.32, 1.48).setY(139);
         const ink = { color: UI_INK, strokeThickness: 0 };
         this.root.add([
             plate,
-            puzzleLabel(scene, 0, -343, t('title'), 41, { color: UI_GOLD, fontStyle: 'bold' }),
-            puzzleLabel(scene, 0, -274, t('instructions'), 23, { ...ink, fontStyle: 'bold' }),
-            puzzleLabel(scene, 0, -245, t('rule'), 22, ink),
-            puzzleLabel(scene, 175, 151, t('new_tags'), 24, { color: UI_GOLD }),
+            puzzleLabel(scene, 0, this.mobile ? -366 : -343, t('title'), this.mobile ? 46 : 41, { color: UI_GOLD, fontStyle: 'bold' }),
+            puzzleLabel(scene, 0, this.mobile ? -282 : -274, t('instructions'), this.mobile ? 31 : 23, { ...ink, fontStyle: 'bold', wordWrap: { width: this.mobile ? 1200 : 950 } }),
+            puzzleLabel(scene, 0, this.mobile ? -228 : -245, t('rule'), this.mobile ? 28 : 22, { ...ink, wordWrap: { width: this.mobile ? 1230 : 950 } }),
+            puzzleLabel(scene, this.mobile ? 240 : 175, this.mobile ? 158 : 151, t('new_tags'), this.mobile ? 29 : 24, { color: UI_GOLD }),
         ]);
     }
 
     private createHeater(): void {
         const { scene } = this;
-        this.burner = scene.add.graphics({ x: HEATER_X, y: 189 });
+        this.burner = scene.add.graphics({ x: this.heaterX, y: 189 });
         drawBurner(this.burner, 0);
         const spoonArt = scene.add.graphics();
         drawSpoon(spoonArt);
         this.grain = scene.add.graphics();
-        this.spoon = scene.add.container(HEATER_X, SPOON_Y, [spoonArt, this.grain]);
-        this.result = puzzleLabel(scene, HEATER_X, 237, '', 24, { color: UI_GOLD }).setName('sacks-result');
+        this.spoon = scene.add.container(this.heaterX, SPOON_Y, [spoonArt, this.grain]);
+        this.result = puzzleLabel(scene, this.heaterX, 237, '', this.mobile ? 30 : 24, { color: UI_GOLD }).setName('sacks-result');
         this.root.add([this.burner, this.spoon, this.result]);
-        this.heaterButton = puzzleButton(this.root, HEATER_X, 278, 241, 53, t('heat'), 24, 'sacks-heat', () => this.heat());
+        this.heaterButton = puzzleButton(this.root, this.heaterX, this.mobile ? 319 : 278, this.mobile ? 340 : 241, this.mobile ? 98 : 53, t('heat'), 24, 'sacks-heat', () => this.heat());
     }
 
     private createSack(label: SackLabel, index: number): void {
         const { scene } = this;
-        const x = SACK_X[label];
+        const x = this.sackX[label];
         const floor = scene.add.graphics();
         floor.fillStyle(0x201722, 0.78).fillEllipse(x, 58, 277, 39);
         let sack: Station['sack'];
@@ -129,19 +138,19 @@ export class SacksScreen extends OverlayScreen {
         }
         const old = this.createCard(t(`label.${label}`), true);
         old.piece.setPosition(x, -102).setAngle([-6, 4, -4][index]);
-        const hook = scene.add.rectangle(x, HOOK_Y, TAG_WIDTH + 10, 52, 0x4e372b, 0.75).setName(`sacks-slot-${label}`);
+        const hook = scene.add.rectangle(x, HOOK_Y, this.tagWidth + 10, this.mobile ? 84 : 52, 0x4e372b, 0.75).setName(`sacks-slot-${label}`);
         hook.on('pointerdown', (p: Input.Pointer) => {
             const attached = this.state.placements[label];
             if (this.selected && this.selected !== attached) this.place(this.selected, label);
             else if (attached) this.beginPress(p, attached);
         });
-        const hookText = puzzleLabel(scene, x, HOOK_Y, t('slot'), 18, { color: '#f5e1b5' });
-        const rack = scene.add.rectangle(RACK_X[label], RACK_Y, TAG_WIDTH + 8, 50, 0x342527).setName(`sacks-card-${label}`);
+        const hookText = puzzleLabel(scene, x, HOOK_Y, t('slot'), this.mobile ? 27 : 18, { color: '#f5e1b5' });
+        const rack = scene.add.rectangle(this.rackX[label], this.rackY, this.tagWidth + 8, this.mobile ? 88 : 50, 0x342527).setName(`sacks-card-${label}`);
         rack.on('pointerdown', (p: Input.Pointer) => this.beginPress(p, label));
         this.root.add([floor, sack, old.piece, hook, hookText, rack]);
-        const scoopButton = puzzleButton(this.root, x, 94, 210, 48, t('scoop'), 23, `sacks-scoop-${label}`, () => this.takeSample(label));
+        const scoopButton = puzzleButton(this.root, x, 94, this.mobile ? 330 : 210, this.mobile ? 88 : 48, t('scoop'), 23, `sacks-scoop-${label}`, () => this.takeSample(label));
         const card = this.createCard(t(`label.${label}`));
-        card.piece.setPosition(RACK_X[label], RACK_Y);
+        card.piece.setPosition(this.rackX[label], this.rackY);
         this.labels.add(card.piece);
         this.stations.set(label, { sack, scoopButton, hook, rack, card });
     }
@@ -149,8 +158,9 @@ export class SacksScreen extends OverlayScreen {
     private createCard(value: string, old = false): Card {
         const { scene } = this;
         const paper = scene.add.graphics();
-        drawTag(paper, TAG_WIDTH, old);
-        const title = puzzleLabel(scene, 6, 0, value, 19, { color: UI_INK, strokeThickness: 0, fontStyle: 'bold' });
+        drawTag(paper, this.tagWidth, old);
+        if (this.mobile) paper.setScale(1, 1.6);
+        const title = puzzleLabel(scene, 6, 0, value, this.mobile ? 30 : 19, { color: UI_INK, strokeThickness: 0, fontStyle: 'bold' });
         return { piece: scene.add.container(0, 0, [paper, title]), paper };
     }
 
@@ -160,7 +170,7 @@ export class SacksScreen extends OverlayScreen {
     }
 
     private local(p: Input.Pointer): { x: number; y: number } {
-        return { x: p.worldX - this.root.x, y: p.worldY - this.root.y };
+        return localPointer(this.root, p);
     }
 
     private beginPress(p: Input.Pointer, label: SackLabel): void {
@@ -173,7 +183,7 @@ export class SacksScreen extends OverlayScreen {
         if (!press || p.id !== press.pointer || !p.isDown) return;
         const point = this.local(p);
         if (!press.moved) {
-            if (Math.hypot(point.x - press.x, point.y - press.y) < 11) return;
+            if (Math.hypot(point.x - press.x, point.y - press.y) < (this.mobile ? 22 : 11)) return;
             press.moved = true;
             this.selected = press.label;
             this.refresh();
@@ -194,8 +204,8 @@ export class SacksScreen extends OverlayScreen {
             return;
         }
         const { x, y } = this.local(p);
-        const sack = LABELS.find(label => Math.abs(x - SACK_X[label]) < 125 && y >= -196 && y <= 65);
-        if (sack || (x >= -68 && x <= 462 && y >= 169 && y <= 231)) this.place(press.label, sack ?? null);
+        const sack = LABELS.find(label => Math.abs(x - this.sackX[label]) < (this.mobile ? 150 : 125) && y >= -196 && y <= 65);
+        if (sack || (this.mobile ? x >= -145 && x <= 640 && Math.abs(y - this.rackY) < 50 : x >= -68 && x <= 462 && y >= 169 && y <= 231)) this.place(press.label, sack ?? null);
         else this.refresh(true);
     }
 
@@ -230,8 +240,8 @@ export class SacksScreen extends OverlayScreen {
         for (const [label, { hook, rack, card, scoopButton }] of this.stations) {
             const destination = LABELS.find(sack => placements[sack] === label);
             const selected = this.selected === label;
-            const x = destination ? SACK_X[destination] : RACK_X[label];
-            const y = destination ? HOOK_Y : RACK_Y;
+            const x = destination ? this.sackX[destination] : this.rackX[label];
+            const y = destination ? HOOK_Y : this.rackY;
             this.target(hook, enabled && Boolean(this.selected || placements[label]));
             this.target(rack, enabled && !destination);
             hook.setStrokeStyle(2, this.selected && enabled ? 0xf3cb84 : 0xba9467, this.selected ? 1 : 0.67);
@@ -239,7 +249,7 @@ export class SacksScreen extends OverlayScreen {
             scoopButton.setState(enabled && canScoop(this.state));
             scoopButton.caption.setText(sample?.sack === label ? t('sample_taken') : t('scoop'));
             if (sample?.sack === label) scoopButton.caption.setColor(UI_GOLD).setAlpha(1);
-            drawTag(card.paper, TAG_WIDTH, false, selected || solved);
+            drawTag(card.paper, this.tagWidth, false, selected || solved);
             if (dragged === label) continue;
             this.scene.tweens.killTweensOf(card.piece);
             if (animate && (card.piece.x !== x || card.piece.y !== y)) {
@@ -258,11 +268,11 @@ export class SacksScreen extends OverlayScreen {
         this.pressed = null;
         const { sack } = this.stations.get(label)!;
         this.refresh();
-        this.spoon.setPosition(SACK_X[label], -166).setAngle(-18);
+        this.spoon.setPosition(this.sackX[label], -166).setAngle(-18);
         this.root.bringToTop(this.spoon);
         this.scene.tweens.add({ targets: sack, scaleX: sack.scaleX * 1.035, scaleY: sack.scaleY * 0.978, duration: 160, yoyo: true });
         this.scene.tweens.add({
-            targets: this.spoon, x: HEATER_X, y: SPOON_Y, angle: 0, duration: 610, ease: 'Sine.easeInOut',
+            targets: this.spoon, x: this.heaterX, y: SPOON_Y, angle: 0, duration: 610, ease: 'Sine.easeInOut',
             onComplete: () => { this.busy = null; this.refresh(); },
         });
     }

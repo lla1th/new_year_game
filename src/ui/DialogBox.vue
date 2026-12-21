@@ -207,4 +207,25 @@ defineExpose({ sayLocal, hasChoices });
 .box button:focus-visible { outline-color: var(--ui-wine-ink); }
 @keyframes blink { 50% { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { .next { animation: none; } }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+    /* Decorative desktop frame consumes most of a short screen. Keep the parchment and portrait,
+       but give the actual dialogue and answers the available space. */
+    .box, .box.long-line, .box.with-choices, .box.long-line.with-choices {
+        top: var(--ui-edge); width: min(1920px, calc(100% - 2 * var(--ui-edge)));
+        height: min(430px, calc(100% - 2 * var(--ui-edge))); max-height: calc(100% - 2 * var(--ui-edge));
+        padding: 28px 32px; gap: 24px; border: 3px solid var(--ui-brass); border-radius: 20px;
+        background: var(--ui-page-fill); box-shadow: inset 0 0 0 6px #ca9d6555;
+    }
+    .box.long-line { height: min(670px, calc(100% - 2 * var(--ui-edge))); }
+    .box.with-choices, .box.long-line.with-choices { height: calc(100% - 2 * var(--ui-edge)); }
+    .box:is(.long-line, .with-choices)::before, .box:is(.long-line, .with-choices)::after, .frame-middle { display: none; }
+    .portrait { width: max(164px, calc(var(--min-touch) * 1.15)); height: max(164px, calc(var(--min-touch) * 1.15)); }
+    .body { min-height: 0; overflow-y: auto; }
+    .name { font-size: var(--mobile-small); margin-bottom: 8px; flex: none; }
+    .text { flex: 1 1 auto; font-size: var(--mobile-text); line-height: 1.3; padding-right: calc(var(--min-touch) + 12px); }
+    .with-choices .text { padding-right: 0; min-height: calc(var(--mobile-text) * 2.6); }
+    .choices { flex: 0 1 auto; flex-wrap: wrap; gap: 10px; padding: 12px 0 0; }
+    .choice { flex: 1 1 30%; min-width: 0; padding: 8px 12px; font-size: var(--mobile-text); }
+    .next { right: 24px; bottom: 24px; width: var(--min-touch); height: var(--min-touch); font-size: calc(var(--min-touch) * .65); animation: none; }
+}
 </style>

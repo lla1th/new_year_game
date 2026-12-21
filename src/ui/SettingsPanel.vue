@@ -74,4 +74,14 @@ b { width: 100px; color: var(--ui-gold); text-align: right; font-variant-numeric
 .seg button, .fullscreen, .big { --button-size: 54px; font-size: max(28px, calc(var(--min-touch) / 4)); }
 .fullscreen { min-width: max(124px, var(--min-touch)); }
 .big { justify-self: center; min-width: 212px; }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+    .panel { width: min(1680px, 100%); padding: 24px 32px; gap: 16px; font-size: var(--mobile-text); }
+    .row { flex-wrap: wrap; gap: 16px; padding-block: 8px; }
+    .row > span { min-width: 210px; }
+    input[type=range] { flex: 1 1 280px; min-width: 180px; }
+    b { width: auto; }
+    .seg { flex: 1 1 auto; flex-wrap: wrap; }
+    .seg button { flex: 1 1 auto; }
+    .big { width: min(480px, 100%); }
+}
 </style>

@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { WIRES_LEVEL, countSolutions, createWires, drawPath, emptyCells, isSolved, solveWires, type Cell, type WireColor } from '../../src/puzzles/logic/wires';
+import { WIRES_LEVEL, countSolutions, createWires, drawPath, emptyCells, isSolved, solveWires, extendWirePath, commitTouchPath, type Cell, type WireColor } from '../../src/puzzles/logic/wires';
 
 test('короткое нажатие на клемму сохраняет уже проведённый провод', () => {
   const path = solution().red;
@@ -9,6 +9,33 @@ test('короткое нажатие на клемму сохраняет уж�
 
 const c = (r: number, k: number): Cell => ({ r, c: k });
 const solution = () => solveWires(WIRES_LEVEL)!;
+
+test('последовательные касания решают ту же схему, что и перетаскивание', () => {
+  let state = createWires(WIRES_LEVEL);
+  for (const pair of WIRES_LEVEL.pairs) {
+    const [start, ...steps] = solution()[pair.color];
+    let active = [start];
+    for (const cell of steps) {
+      active = extendWirePath(state, pair, active, cell);
+      state = commitTouchPath(state, pair, active);
+    }
+    expect(active).toEqual(solution()[pair.color]);
+  }
+  expect(isSolved(state)).toBe(true);
+});
+
+test('касания запрещают скачки и препятствия, возвращение на старт освобождает провод', () => {
+  const pair = WIRES_LEVEL.pairs[0];
+  const [start, next] = solution().red;
+  const empty = createWires(WIRES_LEVEL);
+  expect(extendWirePath(empty, pair, [start], { r: 5, c: 5 })).toEqual([start]);
+  expect(extendWirePath(empty, pair, [start], { r: 2, c: 0 })).toEqual([start]);
+  const path = extendWirePath(empty, pair, [start], next);
+  const state = commitTouchPath(empty, pair, path);
+  const undone = extendWirePath(state, pair, path, start);
+  expect(undone).toEqual([start]);
+  expect(commitTouchPath(state, pair, undone).paths.red).toBeUndefined();
+});
 const solved = () => {
   let s = createWires(WIRES_LEVEL);
   for (const [color, cells] of Object.entries(solution()) as [WireColor, Cell[]][]) s = drawPath(s, color, cells);

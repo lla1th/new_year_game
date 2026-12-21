@@ -144,4 +144,17 @@ function close () { uiState.notebookOpen = false; }
 .express-title { grid-column: 1 / -1; margin: 0; font-size: 36px; }
 .shadow-count, .express-empty { grid-column: 1 / -1; margin: 0; font-size: 32px; }
 .unknown { display: flex; height: 100%; align-items: center; justify-content: center; font-size: 96px; opacity: .4; }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+    .book { width: min(2040px, 100%); height: 100%; }
+    .tabs { gap: 8px; padding: 12px 16px 0; overflow-x: auto; }
+    .tabs .close-button { position: sticky; right: 0; z-index: 1; background: var(--ui-panel); }
+    .tabs button:not(.close-button) { flex-shrink: 0; font-size: var(--mobile-small); padding-inline: 12px; }
+    .diary, .index-page { margin: 0 16px 16px; }
+    .pages { padding: 12px 20px; font-size: var(--mobile-small); gap: 12px; }
+    .index-page { padding: 24px; }
+    .tutorial, .shadow-count, .express-empty { font-size: var(--mobile-text); }
+    .clues { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .clue { font-size: var(--mobile-text); }
+    .express-title { font-size: var(--mobile-title); }
+}
 </style>

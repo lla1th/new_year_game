@@ -23,6 +23,11 @@ export const uiState = reactive({
     playAs: 'ksyusha' as 'ksyusha' | 'spitz',   // эпизод за шпица в Часовне: вместо инвентаря — «Гав!»
 });
 
+/** These windows take priority over non-interactive achievement notifications. */
+export function blocksAchievementToast (state: Pick<typeof uiState, 'dialogActive' | 'paused' | 'notebookOpen' | 'mapOpen' | 'puzzleOpen' | 'nameOpen' | 'talkId'>): boolean {
+    return state.dialogActive || state.paused || state.notebookOpen || state.mapOpen || state.puzzleOpen || state.nameOpen || !!state.talkId;
+}
+
 /** Закрывает игровые окна поверх сцены (карта, Блокнот): при выходе в меню и новом старте они не должны «переезжать». */
 export function closeGameOverlays (): void {
     uiState.mapOpen = false;

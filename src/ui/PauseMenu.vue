@@ -24,4 +24,7 @@ const view = ref<'main' | 'settings'>('main');
 .box { display: grid; width: 488px; gap: var(--ui-space-12); padding: var(--ui-space-48) var(--ui-space-64); }
 h2 { margin-bottom: var(--ui-space-12); }
 button { font-size: max(31px, calc(var(--min-touch) / 3.8)); }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+    .box { width: min(1000px, 100%); padding: 24px 40px; }
+}
 </style>
