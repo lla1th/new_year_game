@@ -101,7 +101,7 @@ onUnmounted(() => {
 .railway { top: calc(248 / 640 * 100%); left: calc(305 / 1200 * 100%); right: calc(315 / 1200 * 100%); font-size: 26px; letter-spacing: .14em; text-transform: uppercase; }
 .ticket-type { top: calc(291 / 640 * 100%); left: calc(122 / 1200 * 100%); right: calc(120 / 1200 * 100%); color: #782f35; font-size: 25px; letter-spacing: .16em; text-transform: uppercase; }
 .passenger { top: calc(400 / 640 * 100%); left: calc(130 / 1200 * 100%); right: calc(240 / 1200 * 100%); font-size: 104px; line-height: 1; font-variation-settings: var(--ui-display-style); }
-button { position: absolute; right: 44px; bottom: 34px; font-size: 29px; }
+button { position: absolute; right: 44px; bottom: max(34px, var(--home, 0px)); font-size: 29px; }
 
 @keyframes ticket-shot { from { opacity: 0; } to { opacity: 1; } }
 @keyframes turnover { from { transform: perspective(1200px) rotateX(55deg) rotate(-8deg) scale(.7); } to { transform: rotate(-2deg); } }

@@ -1,3 +1,8 @@
+/* Без увеличения страницы: быстрые касания в диалогах Safari принимает за двойной тап. Прокрутка списков остаётся. */
+html, body, :where(#app, #app *) {
+    touch-action: pan-x pan-y;
+}
+
 html, body {
     margin: 0;
     padding: 0;
@@ -17,12 +22,12 @@ html, body {
     overflow: hidden;
 }
 
-/* The game fits inside the safe area (notches / rounded corners on phones). */
+/* Сцена обходит вырез, но занимает полосу жеста «Домой»: низ экрана нужен картинке, а кнопки поднимает --ui-bottom. */
 #game-container {
     position: absolute;
     top: env(safe-area-inset-top, 0px);
     right: env(safe-area-inset-right, 0px);
-    bottom: env(safe-area-inset-bottom, 0px);
+    bottom: 0;
     left: env(safe-area-inset-left, 0px);
 }
 
@@ -42,5 +47,5 @@ body {
 .frame button {
     min-height: max(var(--button-size, 0px), var(--min-touch, 0px));
     min-width: var(--min-touch, 0px);
-    touch-action: manipulation;
+    touch-action: pan-x pan-y;
 }

@@ -36,7 +36,7 @@ import { hasMatchedNpcLoops, npcAnimKey, npcGestureInProgress, spritesForSpeaker
 import { backgroundFor, isSpriteShown } from '../systems/spriteRules';
 import { GOALS } from '../levels/goals';
 import { canOpenMap, districtAccess } from '../map/cityAccess';
-import { exitSide, hitTestHotspots, hitTestNearbyExits, isHotspotActive } from '../systems/hotspots';
+import { exitSide, hitTestHotspots, hitTestNearbyExits, hitTestTouch, isHotspotActive } from '../systems/hotspots';
 import { gameState } from '../../state/gameState';
 import { saveGame } from '../../state/SaveService';
 import { getAnim, getCutscene, getLevelVisual, isVideoCutscene } from './registry';
@@ -49,6 +49,8 @@ import { characterLighting, createContactShadow } from './characterGrounding';
 import { applyNameChoice, applySpitzName } from '../data/names';
 import { getAudio } from '../audio/AudioManager';
 import { ambientForLevel, musicForScreen } from '../audio/volume';
+import { MIN_TOUCH_CSS } from '../../ui/stage';
+import { isTouchDevice } from '../../ui/fullscreen';
 import { releaseAction, DRAG_THRESHOLD_PX, LONG_PRESS_MS } from '../../ui/input/press';
 import { pixelAlpha, pixelScale } from '../assets/mobile';
 
@@ -1169,12 +1171,18 @@ export class LevelScene extends Scene
             const timer = this.time.delayedCall(LONG_PRESS_MS, () => {
                 const t = this.touch;
                 this.touch = null;
-                if (t && !t.dragged) this.inspectAt(t.pt);
+                if (t && !t.dragged) this.inspectAt(t.pt, true);
             });
             this.touch = { pt, screenPt: { x: p.x, y: p.y }, t0: this.time.now, dragged: false, timer };
             return;
         }
         if (!this.catchShadow(pt)) this.primaryAt(pt);
+    }
+
+    /** Минимальная зона касания (44 CSS px) в единицах игры. */
+    private get touchSize (): number
+    {
+        return MIN_TOUCH_CSS * (this.scale.displayScale.x || 1);
     }
 
     /** Finger movement in CSS pixels since it touched down. */
@@ -1192,12 +1200,12 @@ export class LevelScene extends Scene
         t.timer.remove();
         this.touch = null;
         const action = releaseAction(this.time.now - t.t0, t.dragged ? Infinity : this.movedCss(p, t.screenPt), p.wasCanceled);
-        if (action === 'inspect') { this.inspectAt(t.pt); return; }   // released before the long-press timer ticked
+        if (action === 'inspect') { this.inspectAt(t.pt, true); return; }   // released before the long-press timer ticked
         if (action !== 'use') return;   // cancelled touch or drag (scroll gesture) never uses a hotspot
         if (this.catchShadow(t.pt)) return;
-        const h = this.episode ? this.episode.hotspotAt(t.pt) : this.spitzAt(t.pt) ? null : this.hotspotAt(t.pt, true);
+        const h = this.episode ? this.episode.hotspotAt(t.pt, this.touchSize) : this.spitzAt(t.pt) ? null : this.hotspotAt(t.pt, true, true);
         if (h) this.tapFlash = { id: h.id, until: this.time.now + 400 };   // phones: the first tap briefly outlines it
-        this.primaryAt(t.pt);
+        this.primaryAt(t.pt, true);
     }
 
     private canCatchShadow (): boolean
@@ -1252,7 +1260,7 @@ export class LevelScene extends Scene
         const episodeInput = this.episodeAcceptsInput;
         this.spitzHovered = !this.episode && !this.isBusy && this.spitzAt(pt);
         const h = this.episode ? (episodeInput ? this.episode.hotspotAt(pt) : null)
-            : this.isBusy || this.spitzHovered ? null : this.hotspotAt(pt, tagLift === 0);
+            : this.isBusy || this.spitzHovered ? null : this.hotspotAt(pt, tagLift === 0, tagLift > 0 && isTouchDevice());
         const id = h?.id ?? null;
         if (id !== this.hoverId) this.hoverId = id;
         const canWalk = (episodeInput || !this.isBusy) && this.nav.isWalkable(pt);
@@ -1442,7 +1450,7 @@ export class LevelScene extends Scene
         return leadsAway(steps, gameState) ? exitSide(h, this.pos.x) : null;
     }
 
-    private hotspotAt (pt: Vec2, includeNearbyExits = false): HotspotDef | null
+    private hotspotAt (pt: Vec2, includeNearbyExits = false, touch = false): HotspotDef | null
     {
         const { hotspots } = this.map;
         const has = (flag: FlagId) => gameState.hasFlag(flag);
@@ -1452,7 +1460,9 @@ export class LevelScene extends Scene
             const back = this.sprites.get(current.id);
             return !!front?.visible && !!back?.visible && front.depth > back.depth;
         });
-        if (exact || !includeNearbyExits) return exact;
+        if (exact) return exact;
+        const nearby = touch ? hitTestTouch(hotspots, pt, this.touchSize, has) : null;
+        if (nearby || !includeNearbyExits) return nearby;
         return hitTestNearbyExits(hotspots, pt, h =>
             isHotspotActive(h, has) && !!this.scriptFor(h)?.exitTarget && this.exitDirection(h) !== null);
     }
@@ -1462,16 +1472,16 @@ export class LevelScene extends Scene
         return !!this.episode && !this.episode.isInputBusy && !this.loading && !this.transitioning && this.talking === 0;
     }
 
-    private primaryAt (pt: Vec2)
+    private primaryAt (pt: Vec2, touch = false)
     {
         // Эпизод за шпица идёт внутри скрипта (scriptPhase), поэтому перехватываем клик раньше общих блокировок.
-        if (this.episode) { if (this.episodeAcceptsInput) void this.episode.onClick(pt); return; }
+        if (this.episode) { if (this.episodeAcceptsInput) void this.episode.onClick(pt, touch ? this.touchSize : 0); return; }
         if (this.scriptPhase || this.talking > 0 || this.loading || this.transitioning) return;
         if (!this.busy && this.spitzAt(pt)) {
             void this.runScript([{ openTalk: 'spitz' }]);
             return;
         }
-        const h = this.hotspotAt(pt, true);
+        const h = this.hotspotAt(pt, true, touch);
         if (h) {
             if (this.busy) return;   // already acting on a hotspot: ignore repeated clicks
             void this.interact(h, { kind: 'use' });
@@ -1481,11 +1491,11 @@ export class LevelScene extends Scene
         this.walkTo(pt).catch(ignoreInterrupt);
     }
 
-    private inspectAt (pt: Vec2)
+    private inspectAt (pt: Vec2, touch = false)
     {
-        if (this.episode) { if (this.episodeAcceptsInput) void this.episode.onInspect(pt); return; }
+        if (this.episode) { if (this.episodeAcceptsInput) void this.episode.onInspect(pt, touch ? this.touchSize : 0); return; }
         if (this.busy || this.scriptPhase || this.talking > 0 || this.loading || this.transitioning) return;
-        const h = this.hotspotAt(pt);
+        const h = this.hotspotAt(pt, false, touch);
         if (h) void this.interact(h, { kind: 'inspect' });
     }
 
@@ -1502,7 +1512,7 @@ export class LevelScene extends Scene
         const world = this.cameras.main.getWorldPoint(screenPt.x, screenPt.y);
         const pt = { x: world.x, y: world.y };
         if (this.isBusy || !this.map) return;
-        const h = this.hotspotAt(pt);
+        const h = this.hotspotAt(pt, false, isTouchDevice());
         if (!h) return;   // dropped on empty space: the item simply stays in its slot
         void this.interact(h, { kind: 'item', itemId });
     }

@@ -103,10 +103,10 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); offClue(); off
 .buttons.rails .btn.label { --button-inline-inset: var(--button-inset); width: max(var(--button-size), var(--min-touch, 0px)); padding: 0; }
 .buttons.compact-rails { --target: max(54px, var(--min-touch)); display: grid; grid-template-columns: repeat(2, var(--target)); right: calc((var(--ox) - 2 * var(--target) - 38px) / 2); }
 .btn.label:has(img) { --button-inline-inset: var(--button-inset); width: max(var(--button-size), var(--min-touch, 0px)); padding: 0; }
-.spitz-bar { position: absolute; left: 50%; bottom: var(--ui-edge); transform: translateX(-50%); display: flex; gap: var(--ui-space-12); pointer-events: auto; }
+.spitz-bar { position: absolute; left: 50%; bottom: var(--ui-bottom); transform: translateX(-50%); display: flex; gap: var(--ui-space-12); pointer-events: auto; }
 .btn.wide { --button-inline-inset: 0px; width: auto; padding: 0 24px; font-size: max(30px, calc(var(--min-touch) / 4)); }
 .dot { position: absolute; right: 7px; top: calc(var(--button-inset) + 7px); width: 10px; height: 10px; border: 1px solid var(--ui-cream); border-radius: 50%; background: var(--ui-gold); box-shadow: 0 0 8px #f4bd6f; }
-.checkpoint { position: absolute; right: var(--ui-edge); bottom: var(--ui-edge); font-size: 64px; color: var(--ui-cream); text-shadow: 0 0 14px var(--ui-brass); animation: spin 1.5s linear; }
+.checkpoint { position: absolute; right: var(--ui-edge); bottom: var(--ui-bottom); font-size: 64px; color: var(--ui-cream); text-shadow: 0 0 14px var(--ui-brass); animation: spin 1.5s linear; }
 @keyframes spin { from { transform: rotate(0deg); opacity: 0; } 20% { opacity: 1; } to { transform: rotate(180deg); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .checkpoint { animation: none; } }
 </style>

@@ -3,11 +3,11 @@ import { gameState } from '../../state/gameState';
 import { CAGE_START, cageAct } from '../../puzzles/logic/cage';
 import { playVisualOnce } from '../assets/anims';
 import { depthScaleAt } from '../systems/depthScale';
-import { hitTestHotspots } from '../systems/hotspots';
+import { hitTestHotspots, hitTestTouch } from '../systems/hotspots';
 import type { HotspotDef } from '../map/parseTiledMap';
 import type { Vec2 } from '../nav/geometry';
 import type { LevelScene } from './LevelScene';
-import type { SpeakerId } from '../data/types';
+import type { FlagId, SpeakerId } from '../data/types';
 
 /** У шпица те же подходы, клики и ходьба, что у Ксюши. Меняются доступные действия. */
 export class SpitzEpisode {
@@ -63,16 +63,17 @@ export class SpitzEpisode {
         return id === 'cage_latch';
     }
 
-    hotspotAt (point: Vec2): HotspotDef | null
+    hotspotAt (point: Vec2, touchSize = 0): HotspotDef | null
     {
         const hotspots = this.scene.map.hotspots.filter(h => this.supportsHotspot(h.id));
-        return hitTestHotspots(hotspots, point, flag => gameState.hasFlag(flag));
+        const has = (flag: FlagId) => gameState.hasFlag(flag);
+        return hitTestHotspots(hotspots, point, has) ?? (touchSize ? hitTestTouch(hotspots, point, touchSize, has) : null);
     }
 
-    async onClick (point: Vec2): Promise<void>
+    async onClick (point: Vec2, touchSize = 0): Promise<void>
     {
         if (this.isInputBusy) return;
-        const hotspot = this.hotspotAt(point);
+        const hotspot = this.hotspotAt(point, touchSize);
         if (hotspot?.id === 'twins') return this.bark();
         if (hotspot) {
             if (this.state.twinsGone) await this.unlock(hotspot.approach);
@@ -107,10 +108,10 @@ export class SpitzEpisode {
         try { await this.scene.say(speaker, key); } finally { this.busy = false; }
     }
 
-    async onInspect (point: Vec2): Promise<void>
+    async onInspect (point: Vec2, touchSize = 0): Promise<void>
     {
         if (this.isInputBusy) return;
-        const hotspot = this.hotspotAt(point);
+        const hotspot = this.hotspotAt(point, touchSize);
         if (!hotspot) return;
         this.busy = true;
         try {

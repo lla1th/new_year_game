@@ -7,6 +7,7 @@ import SettingsPanel from './SettingsPanel.vue';
 import AchievementsPage from './AchievementsPage.vue';
 import Artbook from './Artbook.vue';
 import { canAccessArtbook, hasCompletedAdventure } from '../game/artbook';
+import { dismissHomeScreenHint, homeScreenHintNeeded } from './homeScreenHint';
 import AdventureTitle from './AdventureTitle.vue';
 import MenuAmbience from './MenuAmbience.vue';
 import { album } from '../game/achievements/album';
@@ -19,7 +20,7 @@ const [titlePrefix, title] = t('ui.title').split(': ');
 const titleArtwork = `${import.meta.env.BASE_URL}assets/img/ui/adventure-title.png`;
 
 const save = ref(loadGame());
-const view = ref<'main' | 'confirm' | 'settings' | 'achievements' | 'artbook'>('main');
+const view = ref<'main' | 'homeHint' | 'confirm' | 'settings' | 'achievements' | 'artbook'>(homeScreenHintNeeded() ? 'homeHint' : 'main');
 const artbookButton = ref<HTMLButtonElement | null>(null);
 const canPlayArcade = computed(() => hasCompletedAdventure(gameState.completed, save.value));
 const canOpenArtbook = computed(() => canAccessArtbook(canPlayArcade.value, !!props.debug));
@@ -32,6 +33,11 @@ const canContinue = computed(() => {
 function onStart () {
     if (save.value) view.value = 'confirm';
     else emit('start');
+}
+
+function closeHomeHint () {
+    dismissHomeScreenHint();
+    view.value = 'main';
 }
 
 function closeArtbook () {
@@ -55,7 +61,15 @@ function closeArtbook () {
             </div>
         </div>
         <div v-if="view !== 'main'" class="ui-scrim">
-            <section v-if="view === 'confirm'" class="confirm brass-panel" aria-labelledby="restart-title">
+            <section v-if="view === 'homeHint'" class="confirm brass-panel" aria-labelledby="home-hint-title" data-test="home-hint">
+                <h2 id="home-hint-title" class="panel-title">{{ t('ui.homeHint.title') }}</h2>
+                <p>{{ t('ui.homeHint.steps') }}</p>
+                <p>{{ t(save ? 'ui.homeHint.hasSave' : 'ui.homeHint.noSave') }}</p>
+                <div class="confirm-actions">
+                    <button class="brass-button primary" data-test="home-hint-close" @click="closeHomeHint">{{ t('ui.homeHint.close') }}</button>
+                </div>
+            </section>
+            <section v-else-if="view === 'confirm'" class="confirm brass-panel" aria-labelledby="restart-title">
                 <h2 id="restart-title" class="panel-title">{{ t('ui.menu.restart') }}?</h2>
                 <p>{{ t('ui.menu.restartNotice') }}</p>
                 <div class="confirm-actions">

@@ -202,11 +202,11 @@ onUnmounted(() => {
 
 <style scoped>
 /* The illustrated border leaves 6–94% of the width available for the slots. */
-.inventory { --slot: max(106px, var(--min-touch, 0px)); --slot-gap: 16px; --tray-art: url('/assets/img/ui/ui_inventory_bar.png'); position: absolute; left: 50%; bottom: var(--ui-edge); transform: translateX(-50%); width: calc(6 * var(--slot) + 5 * var(--slot-gap) + 128px); height: calc(var(--slot) + var(--ui-space-48)); display: flex; align-items: center; justify-content: center; gap: var(--slot-gap); pointer-events: none; transition: opacity .2s; }
+.inventory { --slot: max(106px, var(--min-touch, 0px)); --slot-gap: 16px; --tray-art: url('/assets/img/ui/ui_inventory_bar.png'); position: absolute; left: 50%; bottom: var(--ui-bottom); transform: translateX(-50%); width: calc(6 * var(--slot) + 5 * var(--slot-gap) + 128px); height: calc(var(--slot) + var(--ui-space-48)); display: flex; align-items: center; justify-content: center; gap: var(--slot-gap); pointer-events: none; transition: opacity .2s; }
 .inventory::before { content: ''; position: absolute; inset: 0; background: var(--tray-art) center / 100% 100% no-repeat; filter: drop-shadow(0 6px 9px #1a0c1a70); transition: opacity .2s; }
 .inventory.disabled { opacity: .55; }
 /* Широкий телефон: столбик в левом поле, сцена свободна (stage.ts `railsFit`); рамка — та же, повёрнутая. */
-.inventory.rails { --slot-gap: 12px; --tray-art: url('/assets/img/ui/ui_inventory_bar_vertical.png'); left: calc((var(--ox) - var(--slot) - 40px) / 2); top: auto; bottom: var(--ui-edge); transform: none; flex-direction: column; width: calc(var(--slot) + 40px); height: auto; padding: 52px 0; box-sizing: border-box; }
+.inventory.rails { --slot-gap: 12px; --tray-art: url('/assets/img/ui/ui_inventory_bar_vertical.png'); left: calc((var(--ox) - var(--slot) - 40px) / 2); top: auto; bottom: var(--ui-bottom); transform: none; flex-direction: column; width: calc(var(--slot) + 40px); height: auto; padding: 52px 0; box-sizing: border-box; }
 .inventory.compact-rails { --tray-width: calc(2 * var(--slot) + 52px); display: grid; grid-template-columns: repeat(2, var(--slot)); width: var(--tray-width); left: calc((var(--ox) - var(--tray-width)) / 2); padding: 20px; }
 .inventory.compact-rails::before { background: var(--ui-panel-fill); border: 2px solid var(--ui-brass); border-radius: 17px; }
 .slot { position: relative; width: var(--slot); height: var(--slot); box-sizing: border-box; border: 1px solid #e6b5705c; border-radius: 10px; background: #20090f73; box-shadow: inset 0 3px 8px #1706088c; padding: 7px; touch-action: none; pointer-events: auto; }

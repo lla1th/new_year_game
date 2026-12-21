@@ -36,6 +36,8 @@
 }
 
 .frame { --ui-edge: max(var(--ui-space-32), calc(var(--min-touch, 0px) / 3)); }
+/* Нижний отступ панелей: не ближе к краю, чем полоса жеста «Домой» на iPhone (`--home` задаёт App.vue). */
+.frame { --ui-bottom: max(var(--ui-edge), var(--home, 0px)); }
 
 /* In a fitted scene these lengths resolve to physical CSS pixels, not tiny game pixels. */
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
