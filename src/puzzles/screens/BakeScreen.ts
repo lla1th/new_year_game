@@ -112,17 +112,25 @@ export class BakeScreen extends OverlayScreen {
         const { scene } = this;
         const left = -338, right = 338;
         container.add(puzzleLabel(scene, left, -373, heading, 39, { color: UI_GOLD, wordWrap: { width: 650 } }).setName('bake-title'));
-        const card = scene.add.rectangle(left, -232, 640, 218, 0xebcea0).setStrokeStyle(3, 0xac7449);
+        const card = scene.add.rectangle(left, -216, 640, 262, 0xebcea0).setStrokeStyle(3, 0xac7449);
         container.add(card);
         const order = this.arcadeOrder
             ? { title: t(this.arcadeOrder.clues ? 'arcade.card_riddle' : 'arcade.card'), ...arcadeOrderCard(this.arcadeOrder, t) }
             : { title: t(this.order ? 'second_title' : 'order_title'), shapes: t(this.order ? 'second_shapes' : 'order_shapes'), glaze: t(this.order ? 'second_glaze' : 'order_glaze') };
         const ink = { color: UI_INK, strokeThickness: 0, wordWrap: { width: 610 } };
-        container.add([
-            puzzleLabel(scene, left, -308, order.title, 33, { ...ink, fontStyle: 'bold' }),
-            puzzleLabel(scene, left, -240, order.shapes, 31, ink).setName('bake-order-shapes'),
-            puzzleLabel(scene, left, -162, order.glaze, 29, ink).setName('bake-order-glaze'),
-        ]);
+        const lines = [
+            puzzleLabel(scene, left, 0, order.title, 33, { ...ink, fontStyle: 'bold' }),
+            puzzleLabel(scene, left, 0, order.shapes, 31, ink).setName('bake-order-shapes'),
+            puzzleLabel(scene, left, 0, order.glaze, 29, ink).setName('bake-order-glaze'),
+        ];
+        // Подсказки разной длины: ставим строки друг под другом, а не на заранее заданные места.
+        const fit = Math.min(1, 244 / lines.reduce((sum, line) => sum + line.height, 0));
+        let y = -216 - lines.reduce((sum, line) => sum + line.height, 0) * fit / 2;
+        for (const line of lines) {
+            line.setScale(fit).setY(y + line.height * fit / 2);
+            y += line.height * fit;
+        }
+        container.add(lines);
         container.add(scene.add.rectangle(left, 55, 640, 260, 0x4d302e).setStrokeStyle(3, 0xc18a58));
         this.belt = scene.add.graphics().setVisible(false);
         this.effects = scene.add.graphics().setVisible(false);
@@ -134,7 +142,7 @@ export class BakeScreen extends OverlayScreen {
                 this.selected = shape;
                 this.refresh('place');
             });
-            button.caption.y += 48;
+            button.caption.y += 41;
             button.fitTo(175);
             const icon = scene.add.graphics({ x, y: 245 }).setScale(.9);
             drawBiscuit(icon, shape, false, false);

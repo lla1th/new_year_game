@@ -108,11 +108,11 @@ export class FifteenScreen extends OverlayScreen {
 
         const touch = this.mobile;
         const side = touch ? MOBILE_BOARD.sideX : SIDE_X;
-        container.add(puzzleLabel(scene, touch ? side : 0, -350, t(this.arcade ? 'chapel.lock.arcade.title' : 'chapel.lock.title'), 42, {
+        container.add(puzzleLabel(scene, touch ? side : 0, touch ? -366 : -350, t(this.arcade ? 'chapel.lock.arcade.title' : 'chapel.lock.title'), 42, {
             color: UI_GOLD, wordWrap: { width: touch ? MOBILE_BOARD.sideWidth : 960 },
         }));
         // Оставляем место справа для кнопки закрытия панели.
-        container.add(puzzleLabel(scene, touch ? side : 0, touch ? -227 : -296, t('chapel.lock.rule'), touch ? 32 : 24, {
+        container.add(puzzleLabel(scene, touch ? side : 0, touch ? -238 : -296, t('chapel.lock.rule'), touch ? 30 : 24, {
             wordWrap: { width: touch ? MOBILE_BOARD.sideWidth : 960 },
         }));
 

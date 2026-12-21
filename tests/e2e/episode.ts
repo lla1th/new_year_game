@@ -86,6 +86,9 @@ export async function playLock15(game: Game) {
     if (!moves) throw new Error('пятнашки не решаются');
     const current = [...board];
     for (const index of moves) {
+        // Пока шпиц говорит, плашки не ходят: лишнее касание пропало бы, и решение разошлось бы с доской.
+        const busy = () => p.evaluate(() => (window as unknown as OverlayWindow).__levelScene.scene.get('OverlayScene').data_.screen.busy as boolean);
+        for (let i = 0; i < 100 && await busy(); i++) await lines(p, 300);
         const point = await p.evaluate(name => {
             const scene = (window as unknown as OverlayWindow).__levelScene.scene.get('OverlayScene');
             const find = (list: any[]): any => {   // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -105,6 +108,7 @@ export async function playLock15(game: Game) {
         current[index] = 0;
         await p.waitForTimeout(30);
     }
+    await lines(p);   // последняя реплика шпица: экран закрывается после неё
     await p.waitForFunction(() => !(window as unknown as OverlayWindow).__levelScene.scene.isActive('OverlayScene'), null, { timeout: 30_000 });
 }
 

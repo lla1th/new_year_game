@@ -47,7 +47,7 @@
     }
     .frame .panel-title { font-size: var(--mobile-title); }
     .frame .brass-button { font-size: var(--mobile-text); }
-    .frame .close-button { font-size: calc(var(--min-touch) * .65); }
+    .frame .brass-button.close-button { font-size: calc(var(--min-touch) * .65); }
     .frame .ui-scrim { padding: var(--ui-edge); }
     .frame .ui-scrim > * { min-width: 0; max-width: 100%; max-height: 100%; }
     .frame .brass-button::before { inset: 3px; }

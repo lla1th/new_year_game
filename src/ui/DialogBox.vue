@@ -76,6 +76,9 @@ function scrollUnreadText (): boolean {
     return true;
 }
 
+/** Phone: the box is as high as the whole line needs, so it does not grow while the text is typed. */
+const phoneLines = computed(() => fullText.value.split('\n').reduce((sum, part) => sum + Math.max(1, Math.ceil(part.length / 52)), 0));
+
 function onClick () {
     if (!line.value) return;
     if (!done.value) { revealed.value = true; return; }
@@ -121,7 +124,7 @@ defineExpose({ sayLocal, hasChoices });
 
 <template>
     <div v-if="line" class="catcher full-bleed" data-test="dialog" @click="onClick" @contextmenu.prevent>
-        <div class="box" :class="{ 'long-line': fullText.length > 120, 'with-choices': hasChoices }">
+        <div class="box" :class="{ 'long-line': fullText.length > 120, 'with-choices': hasChoices }" :style="{ '--lines': phoneLines }">
             <div v-if="fullText.length > 120 || hasChoices" class="frame-middle" aria-hidden="true"></div>
             <div class="portrait"><Placeholder :src="portrait" :color-key="`portrait_${line.speaker}_${line.mood ?? ''}`" :label="name" /></div>
             <div class="body">
@@ -212,11 +215,10 @@ defineExpose({ sayLocal, hasChoices });
        but give the actual dialogue and answers the available space. */
     .box, .box.long-line, .box.with-choices, .box.long-line.with-choices {
         top: var(--ui-edge); width: min(1920px, calc(100% - 2 * var(--ui-edge)));
-        height: min(430px, calc(100% - 2 * var(--ui-edge))); max-height: calc(100% - 2 * var(--ui-edge));
+        height: min(max(calc(var(--mobile-text) * 1.3 * var(--lines) + var(--mobile-small) * 1.4 + 80px), calc(var(--min-touch) * 1.15 + 70px)), calc(100% - 2 * var(--ui-edge))); max-height: calc(100% - 2 * var(--ui-edge));
         padding: 28px 32px; gap: 24px; border: 3px solid var(--ui-brass); border-radius: 20px;
         background: var(--ui-page-fill); box-shadow: inset 0 0 0 6px #ca9d6555;
     }
-    .box.long-line { height: min(670px, calc(100% - 2 * var(--ui-edge))); }
     .box.with-choices, .box.long-line.with-choices { height: calc(100% - 2 * var(--ui-edge)); }
     .box:is(.long-line, .with-choices)::before, .box:is(.long-line, .with-choices)::after, .frame-middle { display: none; }
     .portrait { width: max(164px, calc(var(--min-touch) * 1.15)); height: max(164px, calc(var(--min-touch) * 1.15)); }

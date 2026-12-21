@@ -103,8 +103,8 @@ export class SacksScreen extends OverlayScreen {
         this.root.add([
             plate,
             puzzleLabel(scene, 0, this.mobile ? -366 : -343, t('title'), this.mobile ? 46 : 41, { color: UI_GOLD, fontStyle: 'bold' }),
-            puzzleLabel(scene, 0, this.mobile ? -282 : -274, t('instructions'), this.mobile ? 31 : 23, { ...ink, fontStyle: 'bold', wordWrap: { width: this.mobile ? 1200 : 950 } }),
-            puzzleLabel(scene, 0, this.mobile ? -228 : -245, t('rule'), this.mobile ? 28 : 22, { ...ink, wordWrap: { width: this.mobile ? 1230 : 950 } }),
+            puzzleLabel(scene, 0, this.mobile ? -268 : -274, t('instructions'), this.mobile ? 31 : 23, { ...ink, fontStyle: 'bold', wordWrap: { width: this.mobile ? 1200 : 950 } }),
+            puzzleLabel(scene, 0, this.mobile ? -226 : -245, t('rule'), this.mobile ? 28 : 22, { ...ink, wordWrap: { width: this.mobile ? 1230 : 950 } }),
             puzzleLabel(scene, this.mobile ? 240 : 175, this.mobile ? 158 : 151, t('new_tags'), this.mobile ? 29 : 24, { color: UI_GOLD }),
         ]);
     }

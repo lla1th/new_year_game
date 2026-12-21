@@ -5,6 +5,7 @@ import { getAudio } from '../game/audio/AudioManager';
 import { getGameData } from '../game/data/gameData';
 import { album, COMICS_KEY, comicsOpen } from '../game/achievements/album';
 import { gameState } from '../state/gameState';
+import { stageRect } from './stage';
 import { blocksAchievementToast, uiState } from './uiState';
 
 /** Плашка «Ачивка!» сверху экрана. Не перекрывает реплики и другие игровые окна. */
@@ -57,7 +58,7 @@ onUnmounted(() => { stopTimer(); offLoading(); offReady(); offNote(); offNoteClo
 <template>
     <div v-show="!blocked" class="toast-layer">
         <Transition name="drop">
-            <div v-if="current" class="toast" role="status" data-test="achievement-toast">
+            <div v-if="current" class="toast" :class="{ side: !stageRect.rails }" role="status" data-test="achievement-toast">
                 <span class="badge" aria-hidden="true">★</span>
                 <span class="text">
                     <small>{{ t('album.toast') }}</small>
@@ -84,6 +85,9 @@ onUnmounted(() => { stopTimer(); offLoading(); offReady(); offNote(); offNoteClo
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
     .toast { max-width: calc(100% - 2 * var(--ui-edge)); box-sizing: border-box; padding: 12px 20px; gap: 12px; }
     .badge { flex-shrink: 0; }
+    /* Without side rails the HUD buttons take the top right corner: keep the toast clear of them. */
+    .toast.side { left: var(--ui-edge); top: var(--ui-edge); transform: none; max-width: calc(100% - 5 * var(--min-touch) - 140px); }
+    .toast.side:is(.drop-enter-from, .drop-leave-to) { transform: translateY(-140%); }
     .text small { font-size: var(--mobile-small); }
     .text b { font-size: var(--mobile-text); }
 }

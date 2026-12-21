@@ -379,6 +379,7 @@ h2 {
     .route-status { flex-wrap: wrap; gap: 12px; }
     .landmark { font-size: max(30px, calc(var(--min-touch) * .25)); }
     .square .name { font-size: inherit; }
+    .gate-label { font-size: var(--mobile-small); }
     .name { padding: 8px; }
 }
 </style>

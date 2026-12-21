@@ -39,6 +39,37 @@ export function canPlace(layout: Placement[], item: Placement) {
         Math.abs(other.x - item.x) < CARD_W + 6 && Math.abs(other.y - item.y) < CARD_H + 12);
 }
 
+/** Phone board: every record is on one screen, so a thread can be pulled between any two cards without scrolling. */
+export const MOBILE_FIELD = { left: -676, right: 676, top: -414, bottom: 132 } as const;
+
+export function mobileGrid(count: number) {
+    const columns = count <= 6 ? 3 : count <= 12 ? 4 : 5;
+    const rows = Math.max(count <= 6 ? 2 : count <= 12 ? 3 : 4, Math.ceil(count / columns));
+    const pitchX = (MOBILE_FIELD.right - MOBILE_FIELD.left) / columns;
+    const pitchY = (MOBILE_FIELD.bottom - MOBILE_FIELD.top) / rows;
+    // The gap above every row holds the pins, so threads do not start on top of the text.
+    const width = Math.min(330, pitchX - 26);
+    const height = Math.min(150, pitchY - 32);
+    const cells = Array.from({ length: count }, (_, i) => ({
+        x: MOBILE_FIELD.left + pitchX * (i % columns + .5),
+        y: MOBILE_FIELD.top + pitchY * (Math.floor(i / columns) + .5) + 10,
+    }));
+    return { width, height, cells };
+}
+
+/** Index of the card under a finger; `slack` forgives a release just outside the card. */
+export function mobileCardAt({ width, height, cells }: ReturnType<typeof mobileGrid>, point: Position, slack = 0): number {
+    let best = -1;
+    let distance = Infinity;
+    cells.forEach((cell, i) => {
+        const dx = Math.abs(cell.x - point.x), dy = Math.abs(cell.y - point.y);
+        if (dx > width / 2 + slack || dy > height / 2 + slack || Math.hypot(dx, dy) >= distance) return;
+        best = i;
+        distance = Math.hypot(dx, dy);
+    });
+    return best;
+}
+
 /** Place a card selected from the mobile list into an ordinary desktop-compatible board slot. */
 export function nextMobilePlacement(layout: Placement[], id: BoardNode): Placement {
     const existing = layout.find(card => card.id === id);

@@ -1,5 +1,5 @@
-import { CARD_W, CARD_H, HALF_VIEW, STEP, canPlace, clampPan, fanPosition, HAND_SIZE, nextMobilePlacement, panRange, positionAt, type Position as Point } from '../logic/expressLayout';
-import type { GameObjects, Input } from 'phaser';
+import { CARD_W, CARD_H, HALF_VIEW, STEP, canPlace, clampPan, fanPosition, HAND_SIZE, MOBILE_FIELD, mobileCardAt, mobileGrid, nextMobilePlacement, panRange, positionAt, type Position as Point } from '../logic/expressLayout';
+import { Math as PMath, type GameObjects, type Input } from 'phaser';
 import { getGameData } from '../../game/data/gameData';
 import { UI_FONT } from '../../ui/canvasTheme';
 import { puzzleButton } from './puzzleStyle';
@@ -37,20 +37,28 @@ export class VerdictScreen extends OverlayScreen {
     private overview?: GameObjects.Graphics;
     private onBoard = false;
     private busy = false;
-    private mobilePage = 0;
+    private touchCards = new Map<BoardNode, { paper: GameObjects.Rectangle; pin: GameObjects.Arc }>();
+    private touchOrder: BoardNode[] = [];
+    private touchGrid = mobileGrid(0);
+    private touchActions?: GameObjects.Container;
+    /** Thread being pulled by a finger. */
+    private pull?: { pointer: number; from: BoardNode; start: Point; point: Point; moved: boolean; target?: BoardNode };
+    /** «Протянуть нить» is pressed: the next tapped card gets the thread. */
+    private threading = false;
     private mobileLinksPage = 0;
 
     create(container: GameObjects.Container): void {
         this.root = container;
         this.handPage = 0;
-        this.mobilePage = 0;
+        this.pull = undefined;
+        this.threading = false;
         this.mobileLinksPage = 0;
         this.busy = false;
         this.selected = null;
         this.drag = undefined;
-        container.add(this.scene.add.rectangle(0, 0, this.mobile ? 1350 : 1188, this.mobile ? 816 : 788, 0x3c211a, 0.76));
-        container.add(this.scene.add.rectangle(0, 28, this.mobile ? 1310 : 1146, this.mobile ? 730 : 698, 0x462e23, 0.42).setStrokeStyle(2, 0xbd9252));
-        this.root.add(this.text(0, this.mobile ? -369 : -350, t('express.board.title'), this.mobile ? 46 : 39, 880));
+        container.add(this.scene.add.rectangle(0, 0, this.mobile ? 1366 : 1188, this.mobile ? 830 : 788, 0x3c211a, 0.76));
+        if (!this.mobile) container.add(this.scene.add.rectangle(0, 28, 1146, 698, 0x462e23, 0.42).setStrokeStyle(2, 0xbd9252));
+        if (!this.mobile) this.root.add(this.text(0, -350, t('express.board.title'), 39, 880));
         this.show('board');
         this.scene.events.on('update', this.scrollAtEdge, this);
         this.scene.input.on('wheel', this.wheel, this);
@@ -87,6 +95,9 @@ export class VerdictScreen extends OverlayScreen {
         this.actions = undefined;
         this.selected = null;
         this.drag = undefined;
+        this.pull = undefined;
+        this.threading = false;
+        this.touchCards.clear();
         this.cards.clear();
         this.strings = undefined;
         this.content = this.scene.add.container(0, 0);
@@ -106,73 +117,172 @@ export class VerdictScreen extends OverlayScreen {
         return button;
     }
 
-    /** A paginated, touch-first evidence board: select two large cards rather than dragging little pins. */
+    /** Touch board: all records at once. Pull a thread from card to card with a finger; a tap opens the record. */
     private drawMobileBoard(): void {
         this.content.removeAll(true);
-        const { state } = this.services;
-        const available = records(state);
-        const perPage = 3;
-        const pages = Math.max(1, Math.ceil(available.length / perPage));
-        this.mobilePage = Math.min(this.mobilePage, pages - 1);
-        const left = -246, right = 421;
-        this.content.add(this.text(0, -301, 'Нажми на две улики, чтобы связать их. Выбранная улика видна справа.', 31, 1260));
-        for (const [index, id] of available.slice(this.mobilePage * perPage, (this.mobilePage + 1) * perPage).entries()) {
-            const y = -184 + 174 * index;
-            const selected = this.selected === id;
-            const witness = TOPICS.some(topic => topic.record === id);
-            const paper = this.scene.add.rectangle(left, y, 790, 155, selected ? 0xffe59d : witness ? 0xbce6da : 0xf6e6c6)
-                .setStrokeStyle(selected ? 5 : 2, selected ? 0x963c3b : 0xb78a52)
+        this.touchCards.clear();
+        this.touchActions = undefined;
+        this.touchOrder = records(this.services.state);
+        this.touchGrid = mobileGrid(this.touchOrder.length);
+        const { width, height, cells } = this.touchGrid;
+        const papers: GameObjects.GameObject[] = [];
+        const captions: GameObjects.GameObject[] = [];
+        const pins: GameObjects.GameObject[] = [];
+        this.touchOrder.forEach((id, i) => {
+            const { x, y } = cells[i];
+            const paper = this.scene.add.rectangle(x, y, width, height, 0xf6e6c6)
                 .setName(`verdict-node-${id}`).setInteractive({ cursor: 'var(--cursor-action)' });
-            paper.on('pointerdown', () => this.selectMobileRecord(id));
-            const pinned = state.expressBoard.some(card => card.id === id);
-            this.content.add([paper, this.text(left, y - 28, (selected ? '▶ ' : pinned ? '✓ ' : '') + label(id), 36, 740, INK),
-                this.text(left, y + 34, t(`express.board.source.${id}`), 29, 740, '#694933')]);
-        }
-        if (!available.length) this.content.add(this.text(left, 0, t('express.board.empty'), 36, 740));
-        this.mobileButton(-545, 345, 170, '←', 'verdict-left', () => { this.mobilePage--; this.drawMobileBoard(); }, this.mobilePage > 0);
-        this.content.add(this.text(left, 345, `${this.mobilePage + 1} / ${pages}`, 34, 180));
-        this.mobileButton(53, 345, 170, '→', 'verdict-right', () => { this.mobilePage++; this.drawMobileBoard(); }, this.mobilePage + 1 < pages);
+            paper.on('pointerdown', (pointer: Input.Pointer) => {
+                if (this.busy || this.pull) return;
+                const point = this.local(pointer);
+                this.pull = { pointer: pointer.id, from: id, start: point, point, moved: false };
+            });
+            const caption = this.text(x, y + 4, label(id), 34, width - 14, INK);
+            for (let size = 33; size >= 24 && (caption.height > height - 12 || caption.width > width - 8); size--) caption.setFontSize(size);
+            const pin = this.scene.add.circle(x, y - height / 2, 9, 0xab7844).setStrokeStyle(3, 0x422719);
+            this.touchCards.set(id, { paper, pin });
+            papers.push(paper);
+            captions.push(caption);
+            pins.push(pin);
+        });
+        this.strings = this.scene.add.graphics();
+        this.content.add([...papers, this.strings, ...captions, ...pins]);
+        if (!this.touchOrder.length) this.content.add(this.text(0, -140, t('express.board.touch.empty'), 38, 1100));
+        this.content.add(this.scene.add.rectangle(0, 220, 1340, 160, 0x241413, 0.62));
+        this.message = this.text(0, 220, '', 32, 1300);
+        this.mobileSelection();
+    }
 
+    /** Text of the lower strip, shrunk only when a long testimony needs it. */
+    private setMessage(value: string): void {
+        const { message } = this;
+        if (!message) return;
+        message.setText(value);
+        if (!this.mobile) return;
+        message.setFontSize(32);
+        for (let size = 31; size >= 26 && message.height > 150; size--) message.setFontSize(size);
+    }
+
+    /** Lower strip and buttons for the selected card. */
+    private mobileSelection(): void {
+        const { state } = this.services;
+        if (this.message && !this.message.parentContainer) this.content.add(this.message);
         const id = this.selected;
-        this.content.add(this.text(right, -199, id ? label(id) : 'Выбери улику', 36, 455, '#f5cb91'));
         const topic = TOPICS.find(item => item.record === id);
-        const detail = id ? topic ? t(`express.answer.${id}`) : id === 'TIME_STOPPED'
-            ? t('express.link.time.result') : t(`clue.${id}.text`) : t('express.board.link.start');
-        this.message = this.text(right, -42, detail, 31, 455);
-        // Keep the detail legible without letting unusually long testimony cover the actions.
-        const message = this.message;
-        const setText = message.setText.bind(message);
-        message.setText = (value: string | string[]) => {
-            message.setFontSize(31);
-            setText(value);
-            for (let size = 30; size >= 24 && message.height > 235; size--) message.setFontSize(size);
-            return message;
-        };
-        message.setText(detail);
         const clue = CASE_CLUES.find(c => c === id);
-        if (clue) this.mobileButton(right, 131, 452, t('express.board.link.review'), 'verdict-review', () => void this.review(clue));
-        else if (topic && !state.hasFlag('EXPRESS_VERDICT') && !state.hasFlag(flagOf('ACCUSED', topic.who))) {
-            this.mobileButton(right, 131, 452, t('express.board.link.accuse'), 'verdict-accuse', () => void this.accuse(topic.who));
-        } else if (id) this.mobileButton(right, 131, 452, 'Снять выбор', 'verdict-unselect', () => { this.selected = null; this.drawMobileBoard(); });
+        this.setMessage(!id ? t('express.board.touch.start') : this.threading ? t('express.board.touch.pick').replace('{card}', label(id))
+            : `${t(`express.board.source.${id}`)}\n${topic ? t(`express.answer.${id}`) : t(`clue.${id}.text`)}`);
+        this.touchActions?.destroy();
+        const actions = this.touchActions = this.scene.add.container(0, 0);
+        this.content.add(actions);
+        const button = (x: number, width: number, caption: string, name: string, press: () => void, lit = false) =>
+            puzzleButton(actions, x, 360, width, 104, caption, 32, name, () => { if (!this.busy && !this.pull) press(); }).setState(true, lit);
         const count = CONNECTIONS.filter(edge => state.hasFlag(edge.flag)).length;
-        this.mobileButton(right, 237, 452, t('express.board.link.count') + ' ' + count, 'verdict-connections', () => this.show('connections'));
+        button(-545, 250, `${t('express.board.link.count')} ${count}`, 'verdict-connections', () => this.show('connections'));
+        if (id) {
+            button(-220, 380, t(this.threading ? 'express.board.cancel' : 'express.board.touch.thread'), 'verdict-thread', () => {
+                this.threading = !this.threading;
+                this.mobileSelection();
+            }, this.threading);
+        }
+        if (clue) button(145, 330, t('express.board.link.review'), 'verdict-review', () => void this.review(clue));
+        else if (topic && !state.hasFlag('EXPRESS_VERDICT') && !state.hasFlag(flagOf('ACCUSED', topic.who))) {
+            button(145, 330, t('express.board.link.accuse'), 'verdict-accuse', () => void this.accuse(topic.who));
+        }
         if (isCaseProven(state) && !state.hasFlag('EXPRESS_VERDICT')) {
-            this.mobileButton(right, 345, 452, t('express.board.link.explain'), 'verdict-go', () => this.finishCase());
-        } else if (id && (clue || topic)) {
-            this.mobileButton(right, 345, 452, 'Снять выбор', 'verdict-unselect', () => { this.selected = null; this.drawMobileBoard(); });
+            button(495, 350, t('express.board.link.explain'), 'verdict-go', () => this.finishCase(), true);
+        }
+        this.drawTouchThreads();
+    }
+
+    private touchTarget(): BoardNode | undefined {
+        const { pull } = this;
+        if (!pull?.moved) return;
+        const id = this.touchOrder[mobileCardAt(this.touchGrid, pull.point, 16)];
+        return id === pull.from ? undefined : id;
+    }
+
+    private drawTouchThreads(): void {
+        const { state } = this.services;
+        const strings = this.strings;
+        if (!strings) return;
+        const { pull } = this;
+        const target = this.touchTarget();
+        const active = pull?.moved ? pull.from : this.selected;
+        const linked = new Set<BoardNode>();
+        strings.clear();
+        const pin = (id: BoardNode): Point | undefined => this.touchCards.get(id)?.pin;
+        const thread = (from: BoardNode, to: BoardNode, color: number) => {
+            const a = pin(from), b = pin(to);
+            if (!a || !b) return;
+            const focus = active === from || active === to;
+            if (focus) linked.add(active === from ? to : from);
+            this.drawTouchString(a, b, color, active && !focus ? 0.22 : 1);
+        };
+        for (const [from, to] of state.expressThreads) thread(from, to, 0xff5b47);
+        for (const { flag, pair: [from, to] } of CONNECTIONS) if (state.hasFlag(flag)) thread(from, to, 0x59cf9f);
+        if (pull?.moved) {
+            const end = target ? pin(target)! : {
+                x: Math.max(MOBILE_FIELD.left, Math.min(MOBILE_FIELD.right, pull.point.x)),
+                y: Math.max(MOBILE_FIELD.top, Math.min(MOBILE_FIELD.bottom, pull.point.y)),
+            };
+            this.drawTouchString(pin(pull.from)!, end, 0xffe08a, 1);
+        }
+        for (const [id, { paper, pin: dot }] of this.touchCards) {
+            const lit = id === active || id === target;
+            const witness = TOPICS.some(topic => topic.record === id);
+            paper.setFillStyle(lit ? 0xffe08a : witness ? 0xbce6da : 0xf6e6c6)
+                .setStrokeStyle(lit ? 6 : linked.has(id) ? 5 : 2, lit ? 0x963c3b : linked.has(id) ? 0xf9bd57 : 0xb78a52);
+            dot.setFillStyle(lit || linked.has(id) ? 0xf9bd57 : 0xab7844);
         }
     }
 
-    private selectMobileRecord(id: BoardNode): void {
+    /** A slack thread: the arc keeps threads of one row from running through the pins between their ends. */
+    private drawTouchString(a: Point, b: Point, color: number, alpha: number): void {
+        const bend = Math.abs(a.y - b.y) < 20 ? -Math.min(52, 26 + Math.abs(a.x - b.x) * .03) : 0;
+        const side = Math.abs(a.x - b.x) < 20 ? 60 : 0;
+        const points = Array.from({ length: 21 }, (_, i) => {
+            const p = i / 20;
+            const lift = 4 * p * (1 - p);
+            return new PMath.Vector2(a.x + (b.x - a.x) * p + side * lift, a.y + (b.y - a.y) * p + bend * lift);
+        });
+        this.strings?.lineStyle(11, 0x2b1712, 0.5 * alpha).strokePoints(points);
+        this.strings?.lineStyle(6, color, alpha).strokePoints(points);
+    }
+
+    private pullMove(pointer: Input.Pointer): void {
+        const { pull } = this;
+        if (!pull || pointer.id !== pull.pointer || this.busy) return;
+        pull.point = this.local(pointer);
+        if (!pull.moved && Math.hypot(pull.point.x - pull.start.x, pull.point.y - pull.start.y) < 24) return;
+        const first = !pull.moved;
+        pull.moved = true;
+        const target = this.touchTarget();
+        // The finger hides the card, so its name is repeated in the lower strip.
+        if (first || target !== pull.target) this.setMessage(`${label(pull.from)}   →   ${target ? label(target) : '…'}`);
+        pull.target = target;
+        this.drawTouchThreads();
+    }
+
+    private pullEnd(pointer: Input.Pointer): void {
+        const { pull } = this;
+        if (!pull || pointer.id !== pull.pointer) return;
+        pull.point = this.local(pointer);
+        const target = this.touchTarget();
+        this.pull = undefined;
         if (this.busy) return;
-        const { state, checkpoint } = this.services;
-        if (!state.expressBoard.some(card => card.id === id)) {
-            state.expressBoard = [...state.expressBoard, nextMobilePlacement(state.expressBoard, id)];
-            checkpoint();
+        if (pull.moved) {
+            if (target) void this.connect(pull.from, target);
+            else this.mobileSelection();
+            return;
         }
-        if (this.selected && this.selected !== id) { void this.connect(this.selected, id); return; }
-        this.selected = this.selected === id ? null : id;
-        this.drawMobileBoard();
+        if (this.threading && this.selected && this.selected !== pull.from) {
+            void this.connect(this.selected, pull.from);
+            return;
+        }
+        this.threading = false;
+        this.selected = this.selected === pull.from ? null : pull.from;
+        this.mobileSelection();
     }
 
     private drawMobileConnections(): void {
@@ -416,6 +526,7 @@ export class VerdictScreen extends OverlayScreen {
     }
 
     private move(pointer: Input.Pointer): void {
+        if (this.mobile) { this.pullMove(pointer); return; }
         if (!this.onBoard || this.busy) return;
         const point = this.local(pointer);
         const drag = this.drag;
@@ -453,6 +564,7 @@ export class VerdictScreen extends OverlayScreen {
     }
 
     private release(pointer: Input.Pointer): void {
+        if (this.mobile) { this.pullEnd(pointer); return; }
         const drag = this.drag;
         this.drag = undefined;
         if (!drag || this.busy) return;
@@ -554,16 +666,24 @@ export class VerdictScreen extends OverlayScreen {
         const { state, progress, checkpoint, say } = this.services;
         const result = findConnection(state, from, to);
         this.selected = null;
+        this.threading = false;
+        if (this.mobile) {
+            // Threads belong to pinned cards on the desktop board, which shares the save.
+            for (const id of [from, to]) {
+                if (!state.expressBoard.some(card => card.id === id)) state.expressBoard = [...state.expressBoard, nextMobilePlacement(state.expressBoard, id)];
+            }
+        }
         if (this.mobile) this.drawMobileBoard(); else this.selection();
         if (!result) {
             const added = toggleThread(state.expressThreads, from, to);
             checkpoint();
-            this.message?.setText(t(added ? 'express.board.draft' : 'express.board.unthread'));
+            if (this.mobile) { this.drawTouchThreads(); this.services.sfx('sfx_click'); }
+            this.setMessage(t(added ? 'express.board.draft' : 'express.board.unthread'));
             if (!this.mobile) this.refresh();
             return;
         }
         if (state.hasFlag(result.flag)) {
-            this.message?.setText(t(`express.link.${result.conclusion}.result`));
+            this.setMessage(t(`express.link.${result.conclusion}.result`));
             if (!this.mobile) this.refresh();
             return;
         }
@@ -575,7 +695,7 @@ export class VerdictScreen extends OverlayScreen {
             progress(); checkpoint();
             this.show('board');
             const key = `express.link.${result.conclusion}`;
-            this.message?.setText(t(`${key}.result`));
+            this.setMessage(t(`${key}.result`));
             this.services.sfx('sfx_chime');
             if (!VERDICT_LINKS.includes(result.flag)) return;
             await say('ksyusha', `${key}.result`);

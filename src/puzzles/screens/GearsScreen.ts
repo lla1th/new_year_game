@@ -67,8 +67,8 @@ export class GearsScreen extends OverlayScreen {
     private drawStage(): void {
         this.stage.removeAll(true);
         const { scene, stage } = this;
-        const title = puzzleLabel(scene, 0, this.mobile ? -373 : -300, t('title'), this.mobile ? 48 : 40, { color: UI_GOLD, fontStyle: 'bold' });
-        const instructions = puzzleLabel(scene, 0, this.mobile ? -313 : -247, t(this.exposed ? 'rings_rule' : 'intro'), this.mobile ? 32 : 23, { wordWrap: { width: this.mobile ? 1280 : 775 } });
+        const title = puzzleLabel(scene, 0, this.mobile ? -381 : -300, t('title'), this.mobile ? 48 : 40, { color: UI_GOLD, fontStyle: 'bold' });
+        const instructions = puzzleLabel(scene, 0, this.mobile ? -306 : -247, t(this.exposed ? 'rings_rule' : 'intro'), this.mobile ? 32 : 23, { wordWrap: { width: this.mobile ? 1280 : 775 } });
         this.message = puzzleLabel(scene, 0, this.mobile ? -246 : -202, '', this.mobile ? 31 : 22, { color: UI_GOLD, wordWrap: { width: this.mobile ? 1280 : 780 } }).setName('gears-status');
         stage.add([title, instructions, this.message]);
         if (this.exposed) this.drawLock();

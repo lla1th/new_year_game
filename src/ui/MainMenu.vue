@@ -111,12 +111,19 @@ button { font-size: max(32px, calc(var(--min-touch) / 3.8)); }
         display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(1650px, 100%); gap: 12px;
     }
     .buttons button { min-width: 0; padding: 8px 18px; }
+    .main .buttons > button:nth-child(odd):last-child { grid-column: 1 / -1; }
     .confirm { width: min(1400px, 100%); padding: 32px; }
     .confirm p { font-size: var(--mobile-text); }
-    .album-book { width: min(1900px, 100%); height: 100%; }
+    /* The close button gets its own column: a short screen has no height to spare for a header. */
+    .album-book { width: min(1900px, 100%); height: 100%; padding: 16px calc(var(--min-touch) + 28px) 16px 16px; }
+    .album-book .close-button { top: 14px; right: 14px; }
     .album-page { padding: 24px; }
 }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) and (min-width: 740px) {
-    .main .buttons, .main .buttons:has(> button:nth-child(6)), .main .buttons:has(> button:nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    /* Three buttons stand in one row, four stay 2×2; five or six stand in rows of three, a short last row is centred. */
+    .main .buttons:has(> button:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .main .buttons > button:nth-child(3):last-child { grid-column: auto; }
+    .main .buttons:has(> button:nth-child(5)) { display: flex; flex-wrap: wrap; justify-content: center; }
+    .main .buttons:has(> button:nth-child(5)) button { flex: 0 0 calc((100% - 24px) / 3); }
 }
 </style>
