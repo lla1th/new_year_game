@@ -38,7 +38,7 @@ h2 { font-size: 48px; color: var(--ui-muted); margin: 0 0 38px; }
 .track { font-size: 32px; margin: 16px 0; }
 .track span { color: var(--ui-muted); font-size: 26px; }
 .end { font-size: 64px; color: var(--ui-gold); margin-top: 148px; }
-.skip { position: absolute; right: 32px; bottom: 32px; font-size: 29px; }
+.skip { position: absolute; right: 32px; bottom: max(32px, var(--home, 0px)); font-size: 29px; }
 @media (prefers-reduced-motion: reduce) {
     .roll { inset: 0; overflow: auto; animation: none; padding: 110px 50px 90px; }
 }

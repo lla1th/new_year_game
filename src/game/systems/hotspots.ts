@@ -47,27 +47,54 @@ export function hitTestHotspots(
     return best;
 }
 
-/** Небольшой запас вокруг выхода, когда игрок не попал ни в одну область клика. */
-export function hitTestNearbyExits(list: HotspotDef[], p: Vec2, canExit: (h: HotspotDef) => boolean): HotspotDef | null {
+/** Расстояние от точки до ближайшей стороны многоугольника. */
+function distanceToShape(shape: Vec2[], p: Vec2): number {
+    let best = Infinity;
+    let a = shape.at(-1)!;
+    for (const b of shape) {
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const lengthSquared = dx * dx + dy * dy;
+        const fraction = lengthSquared ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSquared : 0;
+        const t = Math.max(0, Math.min(1, fraction));
+        best = Math.min(best, Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy)));
+        a = b;
+    }
+    return best;
+}
+
+/** Ближайшая к точке область из подходящих; `null` — ни одна не подошла. */
+function nearest(list: HotspotDef[], p: Vec2, fits: (h: HotspotDef, distance: number) => boolean): HotspotDef | null {
     let best: HotspotDef | null = null;
-    let bestDistance = EXIT_CLICK_PADDING;
+    let bestDistance = Infinity;
     for (let i = list.length - 1; i >= 0; i--) {
-        const hotspot = list[i];
-        if (!canExit(hotspot)) continue;
-        const { shape } = hotspot;
-        let a = shape.at(-1)!;
-        for (const b of shape) {
-            const dx = b.x - a.x, dy = b.y - a.y;
-            const lengthSquared = dx * dx + dy * dy;
-            const fraction = lengthSquared ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSquared : 0;
-            const t = Math.max(0, Math.min(1, fraction));
-            const distance = Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
-            if (distance < bestDistance) {
-                best = hotspot;
-                bestDistance = distance;
-            }
-            a = b;
+        const distance = distanceToShape(list[i].shape, p);
+        if (distance < bestDistance && fits(list[i], distance)) {
+            best = list[i];
+            bestDistance = distance;
         }
     }
     return best;
+}
+
+/** Небольшой запас вокруг выхода, когда игрок не попал ни в одну область клика. */
+export function hitTestNearbyExits(list: HotspotDef[], p: Vec2, canExit: (h: HotspotDef) => boolean): HotspotDef | null {
+    return nearest(list, p, (h, distance) => distance < EXIT_CLICK_PADDING && canExit(h));
+}
+
+/**
+ * Палец не попал точно: ближайшая область, которая мельче зоны касания `minSize` (единицы игры). Каждая сторона
+ * такой области дотягивается до `minSize`; крупные области не растут, чтобы рядом с ними можно было ходить.
+ */
+export function hitTestTouch(list: HotspotDef[], p: Vec2, minSize: number, hasFlag: (f: FlagId) => boolean): HotspotDef | null {
+    return nearest(list, p, h => {
+        const xs = h.shape.map(q => q.x), ys = h.shape.map(q => q.y);
+        const within = (v: number, min: number, max: number) => {
+            const pad = Math.max(0, (minSize - (max - min)) / 2);
+            return v >= min - pad && v <= max + pad;
+        };
+        const width = Math.max(...xs) - Math.min(...xs), height = Math.max(...ys) - Math.min(...ys);
+        return Math.min(width, height) < minSize
+            && within(p.x, Math.min(...xs), Math.max(...xs)) && within(p.y, Math.min(...ys), Math.max(...ys))
+            && isHotspotActive(h, hasFlag);
+    });
 }

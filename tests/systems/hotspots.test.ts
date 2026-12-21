@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { exitSide, hitTestHotspots, hitTestNearbyExits } from '../../src/game/systems/hotspots';
+import { exitSide, hitTestHotspots, hitTestNearbyExits, hitTestTouch } from '../../src/game/systems/hotspots';
 import type { HotspotDef } from '../../src/game/map/parseTiledMap';
 
 const sofa: HotspotDef = {
@@ -60,5 +60,26 @@ describe('hitTestHotspots', () => {
     const point = { x: 800, y: 600 };
     expect(hitTestHotspots([front, back], point, () => false, candidate => candidate === front)).toBe(front);
     expect(hitTestHotspots([back, front], point, () => false, candidate => candidate === front)).toBe(front);
+  });
+});
+
+describe('hitTestTouch: палец рядом с мелкой областью', () => {
+  const none = () => false;
+
+  test('мелкая область дотягивается до зоны касания, но не дальше', () => {
+    expect(hitTestTouch([pillow], { x: 880, y: 610 }, 150, none)?.id).toBe('pillow');   // 60 + 2×45 = 150
+    expect(hitTestTouch([pillow], { x: 890, y: 610 }, 150, none)).toBeNull();
+  });
+
+  test('крупная область не растёт: рядом с ней можно ходить', () => {
+    const big: HotspotDef = { ...sofa, shape: [{ x: 0, y: 0 }, { x: 300, y: 0 }, { x: 300, y: 300 }, { x: 0, y: 300 }] };
+    expect(hitTestTouch([big], { x: 305, y: 150 }, 150, none)).toBeNull();
+  });
+
+  test('из двух мелких выбирается ближайшая, спрятанная не считается', () => {
+    const right: HotspotDef = { ...pillow, id: 'right', shape: pillow.shape.map(p => ({ x: p.x + 90, y: p.y })) };
+    expect(hitTestTouch([pillow, right], { x: 850, y: 610 }, 150, none)?.id).toBe('pillow');
+    expect(hitTestTouch([pillow, right], { x: 862, y: 610 }, 150, none)?.id).toBe('right');
+    expect(hitTestTouch([{ ...pillow, hiddenIf: 'HOME_LEFT' }, right], { x: 850, y: 610 }, 150, f => f === 'HOME_LEFT')?.id).toBe('right');
   });
 });

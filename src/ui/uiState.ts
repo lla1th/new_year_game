@@ -9,6 +9,7 @@ export const uiState = reactive({
     screen: 'loading' as Screen,
     dialogActive: false,      // a line or dialog is shown: inventory dimmed, hint button ignored
     paused: false,
+    portrait: false,          // телефон вертикально: поверх игры «Поверните телефон»
     settings: loadSettings() as Settings,
     cursor: 'default' as SceneCursor,
     checkpointVisible: false,

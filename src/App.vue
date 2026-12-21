@@ -93,6 +93,8 @@ const frameStyle = computed(() => ({
     transform: `scale(${stage.scale})`,
     // touch targets at least 44×44 CSS px (UI_UX §6), whatever the scale of the 1920×1080 layer
     '--min-touch': minTouch.value,
+    // полоса жеста «Домой» снизу (iPhone), в единицах игры
+    '--home': `calc(env(safe-area-inset-bottom, 0px) / ${Math.max(stage.scale, 0.01)})`,
     '--ox': `${stage.offsetX}px`, '--oy': `${stage.offsetY}px`,
 }));
 /** Сцена 1920×1080 по центру рамки — там же, где canvas Phaser. */
@@ -162,6 +164,7 @@ function creditsDone () {
 /** Portrait phone: the game is paused under the rotate screen and resumes as it was (unless paused by the player). */
 let pausedByRotation = false;
 function onRotate (portrait: boolean) {
+    uiState.portrait = portrait;
     if (uiState.screen !== 'game' && uiState.screen !== 'arcade') return;
     if (portrait && !uiState.paused) {
         pausedByRotation = true;
@@ -254,6 +257,8 @@ function onKey (e: KeyboardEvent) {
 
 let checkpointTimer: ReturnType<typeof setTimeout> | null = null;
 const offs: (() => void)[] = [];
+/** Safari на iPhone увеличивает страницу щипком и без оглядки на touch-action. */
+const onGesture = (e: Event) => e.preventDefault();
 const onFsChange = () => { uiState.settings.fullscreen = isFullscreen(); };
 
 onMounted(async () => {
@@ -292,6 +297,7 @@ onMounted(async () => {
     window.addEventListener('pointerdown', unlockAudio, { capture: true });
     window.addEventListener('keydown', unlockAudio, { capture: true });
     document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('gesturestart', onGesture, { passive: false });
     try {
         // Phaser draws text into a texture, so the font must be ready before the first scene.
         const [data] = await Promise.all([
@@ -321,6 +327,7 @@ onUnmounted(() => {
     window.removeEventListener('pointerdown', unlockAudio, { capture: true });
     window.removeEventListener('keydown', unlockAudio, { capture: true });
     document.removeEventListener('fullscreenchange', onFsChange);
+    document.removeEventListener('gesturestart', onGesture);
 });
 </script>
 
