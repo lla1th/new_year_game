@@ -15,7 +15,7 @@ function fakeScene(present: string[], frames = 8, json: Record<string, unknown> 
     calls.push({ method, args: [key, ...args] });
     queue.push({ key, kind, args });
   };
-  const scene: AssetSceneLike = {
+  const scene: AssetSceneLike & { textures: { remove(k: string): unknown }; anims: { remove(k: string): unknown } } = {
     load: {
       image: push('image', 'image'),
       audio: push('audio', 'audio'),
@@ -30,18 +30,19 @@ function fakeScene(present: string[], frames = 8, json: Record<string, unknown> 
           if (present.includes(q.key)) { if (q.kind === 'image') textures.set(q.key, {}); else audio.add(q.key); }
           else (handlers.loaderror ?? []).forEach(h => h({ key: q.key }));
         }
-        (handlers.complete ?? []).forEach(h => h());
+        (handlers.complete ?? []).splice(0).forEach(h => h());
       },
     },
     textures: {
       exists: (k: string) => textures.has(k),
+      remove: (k: string) => textures.delete(k),
       get: (k: string) => ({
         setFilter: (f: number) => { textures.get(k)!.filter = f; },
         has: (f: string | number) => Number(f) >= 0 && Number(f) < frames,
       }),
     },
     cache: { audio: { exists: (k: string) => audio.has(k) }, json: { get: (k: string) => json[k] } },
-    anims: { exists: (k: string) => anims.has(k), create: (c: AnimConfig) => { anims.set(c.key, c); } },
+    anims: { exists: (k: string) => anims.has(k), create: (c: AnimConfig) => { anims.set(c.key, c); }, remove: (k: string) => anims.delete(k) },
   };
   return { scene, textures, audio, anims, calls };
 }
@@ -135,34 +136,59 @@ test('isRealFile: json', async () => {
   expect(isRealFile(res('text/html') as never, 'json')).toBe(false);
 });
 
-test('evictOtherLevelBackdrops: выгружает только фоны чужих уровней, персонажи и общие остаются', async () => {
-  const { evictOtherLevelBackdrops } = await import('../../src/game/assets/loadLevelAssets');
+test('evictOtherLevelPictures: выгружает все картинки чужих районов вместе с анимациями; свои и общие остаются', async () => {
+  const { evictOtherLevelPictures } = await import('../../src/game/assets/loadLevelAssets');
+  const sheet = { path: 'x.png', kind: 'spritesheet' as const, frameWidth: 8, frameHeight: 8, anims: { loop: { frames: [0, 1] } } };
   const m: Manifest = { entries: [
     { key: 'bg_square', path: 'a.png', kind: 'image', levels: ['SQUARE'] },
-    { key: 'fg_station', path: 'b.png', kind: 'image', levels: ['STATION'] },
     { key: 'close_gears', path: 'c.png', kind: 'image', levels: ['CHAPEL'] },
-    { key: 'bg_menu', path: 'd.png', kind: 'image', levels: ['common'] },
-    { key: 'nika_idle', path: 'e.png', kind: 'image', levels: ['FAIR'] },
+    { ...sheet, key: 'nika_idle', levels: ['FAIR'] },
+    { ...sheet, key: 'snail_idle', levels: ['CHAPEL', 'SQUARE'] },
+    { ...sheet, key: 'ksyusha_idle', levels: ['common'] },
+    { key: 'sfx_gallery_hit', path: 's', kind: 'audio', levels: ['FAIR'] },
     { key: 'bg_not_loaded', path: 'f.png', kind: 'image', levels: ['CAVE'] },
   ] };
-  const have = new Set(['bg_square', 'fg_station', 'close_gears', 'bg_menu', 'nika_idle']);
-  const removed = evictOtherLevelBackdrops({ exists: k => have.has(k), remove: k => have.delete(k) }, 'SQUARE', m);
-  expect(removed.sort()).toEqual(['close_gears', 'fg_station']);
-  expect([...have].sort()).toEqual(['bg_menu', 'bg_square', 'nika_idle']);
+  const { scene, textures, anims } = fakeScene(m.entries.map(e => e.key));
+  for (const l of ['CHAPEL', 'FAIR'] as const) await loadLevelAssets(scene, l, m, async () => true);
+  const removed = evictOtherLevelPictures(scene, 'SQUARE', m);
+  expect(removed.sort()).toEqual(['close_gears', 'nika_idle']);
+  expect([...textures.keys()].sort()).toEqual(['ksyusha_idle', 'snail_idle']);
+  expect([...anims.keys()].sort()).toEqual(['ksyusha_idle_loop', 'snail_idle_loop']);
+  // возвращение в район: картинка и анимация создаются заново (старая ссылалась бы на удалённые кадры)
+  await loadLevelAssets(scene, 'FAIR', m, async () => true);
+  expect(textures.has('nika_idle')).toBe(true);
+  expect(anims.has('nika_idle_loop')).toBe(true);
 });
 
-test('evictOtherLevelMusic: выгружает темы чужих районов, кроме звучащей; меню и звуки остаются', async () => {
-  const { evictOtherLevelMusic } = await import('../../src/game/assets/loadLevelAssets');
+test('после любого маршрута в памяти столько же картинок, сколько при входе сразу в этот район', async () => {
+  const { evictOtherLevelPictures } = await import('../../src/game/assets/loadLevelAssets');
+  const { parseManifest, isPicture } = await import('../../src/game/assets/manifest');
+  const { DISTRICT_ORDER } = await import('../../src/game/data/types');
+  const { readFileSync } = await import('node:fs');
+  const real = parseManifest(JSON.parse(readFileSync('public/data/assets.json', 'utf8')));
+  const m: Manifest = { entries: real.entries.filter(e => isPicture(e.kind)) };
+  const { scene, textures } = fakeScene(m.entries.map(e => e.key), 999);
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+  for (const level of [...DISTRICT_ORDER, 'SQUARE', 'HOME'] as const) {
+    evictOtherLevelPictures(scene, level, m);
+    await loadLevelAssets(scene, level, m, async () => true);
+    const own = m.entries.filter(e => e.levels.includes(level) || e.levels.includes('common')).map(e => e.key);
+    expect([...textures.keys()].sort()).toEqual(own.sort());
+  }
+  vi.restoreAllMocks();
+});
+
+test('evictIdleMusic: остаётся только звучащая тема, меню и звуки', async () => {
+  const { evictIdleMusic } = await import('../../src/game/assets/loadLevelAssets');
   const m: Manifest = { entries: [
     { key: 'mus_menu', path: 'audio/music/mus_menu', kind: 'audio', levels: ['common'] },
     { key: 'mus_fair', path: 'audio/music/mus_fair', kind: 'audio', levels: ['FAIR'] },
-    { key: 'mus_cave', path: 'audio/music/mus_cave', kind: 'audio', levels: ['CAVE'] },
     { key: 'mus_finale', path: 'audio/music/mus_finale', kind: 'audio', levels: ['SQUARE', 'HOME'] },
     { key: 'mus_square', path: 'audio/music/mus_square', kind: 'audio', levels: ['SQUARE'] },
     { key: 'sfx_gallery_hit', path: 'audio/sfx/sfx_gallery_hit', kind: 'audio', levels: ['FAIR'] },
   ] };
-  const have = new Set(['mus_menu', 'mus_fair', 'mus_cave', 'mus_finale', 'mus_square', 'sfx_gallery_hit']);
-  const removed = evictOtherLevelMusic({ exists: k => have.has(k), remove: k => have.delete(k) }, 'SQUARE', m, k => k === 'mus_fair');
-  expect(removed).toEqual(['mus_cave']);
-  expect([...have].sort()).toEqual(['mus_fair', 'mus_finale', 'mus_menu', 'mus_square', 'sfx_gallery_hit']);
+  const have = new Set(m.entries.map(e => e.key));
+  const removed = evictIdleMusic({ exists: k => have.has(k), remove: k => have.delete(k) }, m, k => k === 'mus_square');
+  expect(removed.sort()).toEqual(['mus_fair', 'mus_finale']);
+  expect([...have].sort()).toEqual(['mus_menu', 'mus_square', 'sfx_gallery_hit']);
 });

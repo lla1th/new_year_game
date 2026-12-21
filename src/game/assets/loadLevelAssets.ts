@@ -1,7 +1,8 @@
 import type { LevelId } from '../data/types';
-import { createAnims, type AnimConfig } from './anims';
+import { createAnims, removeAnims, type AnimConfig } from './anims';
 import { assetsForLevel, audioUrls, dataPath, isPicture, type AssetEntry, type Manifest } from './manifest';
 import { fitTexture, mobileAssets, type TextureLike } from './mobile';
+import { forgetPlaceholder } from './placeholder';
 
 /** NEAREST texture filtering (Phaser.Textures.FilterMode.NEAREST = 1, checked in phaser/src/textures/const.js). */
 const FILTER_NEAREST = 1;
@@ -148,45 +149,45 @@ function mobileCopy(e: AssetEntry) {
     return e.kind === 'audio' ? undefined : mobileAssets()?.pictures[e.path];
 }
 
-/** Full-screen pictures: backgrounds, foregrounds and close-ups. Only a screen's map (or its level's puzzle) shows them. */
-const BACKDROP = /^(bg|fg|close)_/;
-
 /**
- * Frees the GPU memory of backdrops that belong to other levels (8–17 MB each as RGBA; all of them together
- * are several hundred MB, too much for a phone). Call only when nothing on screen uses them: after the old
- * screen's objects are destroyed and before the new level loads. Coming back reloads them from the HTTP cache.
- * Characters and props stay: cutscenes and puzzles may use them across levels.
+ * Frees the memory of every picture that belongs only to other levels — backdrops, characters, props — together
+ * with its animations (their frames point into the removed texture; loading the picture again re-creates them).
+ * Without this the pictures pile up: ~120 MB at home, ~370 MB by the station, and an iPhone reloads the page.
+ * What stays is exactly what a saved game continued in this level has. Call only when nothing on screen uses
+ * them: after the old screen's objects are destroyed and before the new level loads. Coming back reloads them
+ * from the HTTP cache.
  */
-export function evictOtherLevelBackdrops(
-    textures: { exists(key: string): boolean; remove(key: string): unknown }, level: LevelId, manifest: Manifest,
+export function evictOtherLevelPictures(
+    scene: { textures: { exists(key: string): boolean; remove(key: string): unknown }; anims: { remove(key: string): unknown } },
+    level: LevelId, manifest: Manifest,
 ): string[] {
     const removed: string[] = [];
     for (const e of manifest.entries) {
-        if (!BACKDROP.test(e.key) || !isPicture(e.kind) || e.levels.includes(level) || e.levels.includes('common')) continue;
-        if (!textures.exists(e.key)) continue;
-        textures.remove(e.key);
+        if (!isPicture(e.kind) || e.levels.includes(level) || e.levels.includes('common')) continue;
+        if (!scene.textures.exists(e.key)) continue;
+        removeAnims(scene.anims, e.key);
+        scene.textures.remove(e.key);
+        forgetPlaceholder(e.key);
         removed.push(e.key);
     }
     return removed;
 }
 
-/** A district's music theme (`mus_*` not shared by all levels): loaded with its district, not at start. */
+/** A district's music theme (`mus_*` not shared by all levels): loaded only when it has to sound (LevelScene.prepareMusic). */
 export function isDistrictMusic(e: AssetEntry): boolean {
     return e.kind === 'audio' && e.key.startsWith('mus_') && !e.levels.includes('common');
 }
 
 /**
- * Frees the decoded music of other districts (a decoded 2-minute track takes ~40 MB of memory on a phone).
- * `inUse` keeps tracks that still sound (the previous district's theme fades out during the level change).
- * Coming back reloads them from the HTTP cache.
+ * Frees the decoded district music that does not sound (a decoded 2-minute track takes ~46 MB of memory).
+ * `inUse` keeps the current track and the one still fading out. Needed again — reloaded from the HTTP cache.
  */
-export function evictOtherLevelMusic(
-    audio: { exists(key: string): boolean; remove(key: string): unknown }, level: LevelId, manifest: Manifest,
-    inUse: (key: string) => boolean,
+export function evictIdleMusic(
+    audio: { exists(key: string): boolean; remove(key: string): unknown }, manifest: Manifest, inUse: (key: string) => boolean,
 ): string[] {
     const removed: string[] = [];
     for (const e of manifest.entries) {
-        if (!isDistrictMusic(e) || e.levels.includes(level) || inUse(e.key) || !audio.exists(e.key)) continue;
+        if (!isDistrictMusic(e) || inUse(e.key) || !audio.exists(e.key)) continue;
         audio.remove(e.key);
         removed.push(e.key);
     }
