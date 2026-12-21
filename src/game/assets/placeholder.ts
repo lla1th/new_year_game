@@ -38,6 +38,11 @@ export function isPlaceholder(key: string): boolean {
     return placeholders.has(key);
 }
 
+/** The texture with this key was removed: the next one may be the real picture. */
+export function forgetPlaceholder(key: string): void {
+    placeholders.delete(key);
+}
+
 export function ensureTexture(scene: Scene, key: string, w: number, h: number, label: string): string {
     if (scene.textures.exists(key)) return key;
     placeholders.add(key);

@@ -2,7 +2,7 @@ import { Scene, type GameObjects, type Input, type Textures, type Tweens } from 
 import { bus, type GameEvents, type SceneCursor } from '../../events';
 import { GAME_HEIGHT, GAME_WIDTH, type NoteId, type Facing, type FlagId, type ItemId, type LevelId, type MoodId, type PuzzleId, type SpeakerId } from '../data/types';
 import { colorFromKey, ensureTexture, isPlaceholder } from '../assets/placeholder';
-import { evictOtherLevelBackdrops, evictOtherLevelMusic, loadLevelAssets } from '../assets/loadLevelAssets';
+import { evictIdleMusic, evictOtherLevelPictures, isDistrictMusic, loadLevelAssets } from '../assets/loadLevelAssets';
 import { animOwner, firstAnimated, playVisualOnce, showVisual, walkAnimChoices, type WalkChoice } from '../assets/anims';
 import { getGameData } from '../data/gameData';
 import { isDebug } from '../debug';
@@ -47,12 +47,12 @@ import { buildAtmosphere } from './sceneAtmosphere';
 import { buildAmbientMotion } from './ambientMotion';
 import { characterLighting, createContactShadow } from './characterGrounding';
 import { applyNameChoice, applySpitzName } from '../data/names';
-import { getAudio } from '../audio/AudioManager';
+import { CROSSFADE_MS, getAudio } from '../audio/AudioManager';
 import { ambientForLevel, musicForScreen } from '../audio/volume';
 import { MIN_TOUCH_CSS } from '../../ui/stage';
 import { isTouchDevice } from '../../ui/fullscreen';
 import { releaseAction, DRAG_THRESHOLD_PX, LONG_PRESS_MS } from '../../ui/input/press';
-import { pixelAlpha, pixelScale } from '../assets/mobile';
+import { mobileAssets, pixelAlpha, pixelScale } from '../assets/mobile';
 
 /** Rejection reason of walkTo() when the walk is replaced by a new one. */
 export class WalkInterruptedError extends Error {
@@ -222,6 +222,8 @@ export class LevelScene extends Scene
     private loading = false;
     private transitioning = false;
     private levelGeneration = 0;
+    /** District track being prepared or playing (prepareMusic); null — the scene is stopped. */
+    private musicKey: string | null = null;
     /** Камера занята зумом к головоломке — слежение за Ксюшей выключено. */
     private cameraLocked = false;
     /** Режим редактора `?edit=1`: без скриптов, кликов, ходьбы, сохранений и слежения камеры. */
@@ -579,12 +581,14 @@ export class LevelScene extends Scene
             const bgKey = this.map.background;   // a key of public/data/assets.json
             const manifest = getGameData()?.manifest;
             bus.emit('loading', { progress: 0 });
-            // The old screen is destroyed above: other levels' backdrops can go before the new ones arrive (GPU memory).
+            // The old screen is destroyed above: other levels' pictures can go before the new ones arrive (GPU memory).
             if (manifest && this.script?.levelId !== script.levelId && !this.scene.isActive('OverlayScene')) {
-                evictOtherLevelBackdrops(this.textures, script.levelId, manifest);
-                evictOtherLevelMusic(this.cache.audio, script.levelId, manifest, k => getAudio()?.isUsing(k) ?? false);
+                evictOtherLevelPictures(this, script.levelId, manifest);
+                evictIdleMusic(this.cache.audio, manifest, k => getAudio()?.isUsing(k) ?? false);
             }
-            if (manifest) await loadLevelAssets(this, script.levelId, manifest, undefined, p => bus.emit('loading', { progress: p }));
+            // The music is loaded by updateMusic: only the track that has to sound.
+            const files = manifest && { entries: manifest.entries.filter(e => !isDistrictMusic(e)) };
+            if (files) await loadLevelAssets(this, script.levelId, files, undefined, p => bus.emit('loading', { progress: p }));
 
             this.arrivedFrom = this.screenId;
             this.script = script;
@@ -622,8 +626,36 @@ export class LevelScene extends Scene
         if (!this.script || this.transitioning) return;
         const lvl = this.script.levelId;
         const audio = getAudio();
-        audio?.playMusic(musicForScreen(lvl, this.map?.music, gameState.hasFlag('MIDNIGHT')));
+        const music = musicForScreen(lvl, this.map?.music, gameState.hasFlag('MIDNIGHT'));
+        audio?.playMusic(music);   // not loaded yet: the old track fades out, prepareMusic starts the new one
+        void this.prepareMusic(music);
         audio?.playAmbient(ambientForLevel(lvl));
+    }
+
+    /**
+     * Keeps one district track in memory (~46 MB decoded): loads the wanted one and frees the rest once they
+     * have faded out. On a phone the new track is loaded only after the old one is gone, never both at once.
+     */
+    private async prepareMusic (key: string): Promise<void>
+    {
+        const manifest = getGameData()?.manifest;
+        if (!manifest || !this.script || this.musicKey === key) return;
+        this.musicKey = key;
+        const level = this.script.levelId;
+        // window timers: the scene clock stands still while the game is paused.
+        const faded = () => new Promise<void>(resolve => { window.setTimeout(resolve, CROSSFADE_MS + 200); });
+        const evict = () => evictIdleMusic(this.cache.audio, manifest, k => k === key || (getAudio()?.isUsing(k) ?? false));
+        if (!this.cache.audio.exists(key)) {
+            if (mobileAssets()) {
+                await faded();
+                if (this.musicKey !== key) return;
+                evict();
+            }
+            await loadLevelAssets(this, level, { entries: manifest.entries.filter(e => e.key === key) });
+            getAudio()?.refresh();
+        }
+        await faded();
+        if (this.musicKey === key) evict();
     }
 
     /** Camera fade out (true) / in (false), FADE_MS. */
@@ -913,6 +945,7 @@ export class LevelScene extends Scene
             this.busy = false;
             this.scriptPhase = false;
             this.transitioning = false;
+            this.musicKey = null;
             this.updateAmbientMotion = undefined;
             this.dropAmbientBubble();
             this.pendingNpcSpeech.clear();

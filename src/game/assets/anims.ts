@@ -128,6 +128,15 @@ export function createAnims(scene: AnimSceneLike, e: AssetEntry, asepriteJson?: 
     return made;
 }
 
+/** Removes the animations made from this entry (call before its texture is removed). */
+export function removeAnims(anims: { remove(key: string): unknown }, entryKey: string): void {
+    for (const [key, owner] of [...owners]) {
+        if (owner.key !== entryKey) continue;
+        anims.remove(key);
+        owners.delete(key);
+    }
+}
+
 /** Test helper. */
 export function resetAnimOwners(): void {
     owners.clear();
