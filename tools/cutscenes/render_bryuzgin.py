@@ -38,7 +38,7 @@ R.SRC = ROOT / 'docs/cutscenes/bryuzgin_gifts'
 OUT = ROOT / 'public/assets/video/bryuzgin_gifts.mp4'
 W, H, FPS = R.W, R.H, R.FPS
 OUT_W, OUT_H = R.OUT_W, R.OUT_H
-DUR = 41.0
+DUR = 42.6
 SR = R.SR
 
 SHOTS: list = []
@@ -322,9 +322,8 @@ def s01_corridor(f, t):
         add_glow(f, (255, 250, 245), px, py, r * 1.6, 0.6 * math.sin(math.pi * ph))
     for a in (0.6, 2.4):
         sc, al = pop(t, a, 1.3)
-        put_img(f, sfx_word('пых-пых', 70, fill=(250, 250, 255)), lid[0] - 40, lid[1] - 140, sc, rot=-8, alpha=al)
-    f.alpha_composite(vignette(W, H, 0.45))
-    tint(f, (0, 0, 0), seg(t, 4.75, 5.0))
+        put_img(f, sfx_word('пых-пых', 70, fill=(250, 250, 255)), lid[0] - 40, max(60, lid[1] - 140), sc, rot=-8, alpha=al)
+    f.alpha_composite(vignette(f.width, f.height, 0.45))
 
 
 # 2. Вагон-ресторан: Брюзгина опускают в кресло у столика, Белопер и Самоварова помогают
@@ -423,13 +422,6 @@ PAGE = (('a', (40, 40, 600, 500), 0.0, panel_a, (-1, 0)), ('b', (660, 40, 600, 5
         ('e', (970, 570, 910, 470), 11.4, panel_e, (1, 0)))
 
 
-@shot(8.0, 16.0)
-def s03_page(f, t):
-    f.alpha_composite(page_bg('warm'))
-    C.page(f, t, [(rect, at, fn) for _, rect, at, fn, _ in PAGE], 'warm', end=16.0, hold=1.9)
-    tint(f, (0, 0, 0), seg(t, 15.6, 16.0))
-
-
 # 4. Ксюша наливает какао, пар складывается в сердечко; кружка ложится в застывшие ладони Брюзгина
 @shot(24.0, 6.0)
 def s04_cocoa(f, t):
@@ -440,9 +432,9 @@ def s04_cocoa(f, t):
         blit(f, 'e08_ksyusha_cocoa', x, y, s, anchor=(0.5, 1.0), flip=True)
         mx, my = img_pt('e08_ksyusha_cocoa', *CUP_TOP, x, y, s, (0.5, 1.0), True)
         hk = ease_io(seg(t, 1.5, 2.6))
-        steam(f, mx, my, t, 3, n=4, scale=1.1, heart=hk, heart_at=(mx + 380, my - 330), heart_size=105)
+        steam(f, mx, my, t, 3, n=4, scale=1.1, heart=hk, heart_at=(mx + 270, my - 330), heart_size=85)
         sc, al = pop(t, 0.3, 1.4)
-        put_img(f, sfx_word('буль-буль', 72, fill=(225, 175, 130)), mx + 430, my - 20, sc, rot=8, alpha=al)
+        put_img(f, sfx_word('буль-буль', 72, fill=(225, 175, 130)), mx + 230, my + 190, sc, rot=8, alpha=al)
     else:
         tl = t - 3.4
         blur_bg(f, 'e04_dining_table', 8, 0.85, 0.78, 0.6, 1.45)
@@ -462,7 +454,6 @@ def s04_cocoa(f, t):
         put_img(f, sfx_word('тук', 64), bx - 230, by - 120, sc, rot=-10, alpha=al)
         frost_rim(f, 0.4)
     f.alpha_composite(vignette(W, H, 0.42))
-    tint(f, (0, 0, 0), 1 - seg(t, 0, 0.3))   # выход из затемнения страницы — весь кадр целиком
 
 
 # 5–6. Крупно: лицо Брюзгина. Иней тает каплями, глаза оживают, слеза, первая улыбка
@@ -490,7 +481,7 @@ def s05_face(f, t):
     drips(f, (x - 380, y - 380, x + 320, y + 100), t, math.sin(math.pi * melt), seed=4)
     frost_rim(f, 0.55 * (1 - melt))
     sc, al = pop(t, 1.0, 2.2)
-    put_img(f, sfx_word('кап… кап…', 60, fill=(205, 235, 255)), W * 0.82, H * 0.2, sc, rot=6, alpha=al)
+    put_img(f, sfx_word('кап… кап…', 60, fill=(205, 235, 255)), W * 0.72, H * 0.13, sc, rot=6, alpha=al)
     f.alpha_composite(vignette(W, H, 0.45))
 
 
@@ -518,13 +509,14 @@ def s07_all(f, t):
     mx, my = cam.pt(*E11_MUG)
     steam(f, mx, my, t, 31, n=4, scale=0.55)
     f.alpha_composite(vignette(W, H, 0.35))
-    tint(f, (255, 245, 225), 0.6 * (1 - seg(t, 0, 0.3)))   # продолжение вспышки из s06 — весь кадр
-    tint(f, (0, 0, 0), seg(t, 2.6, 3.0))
+    tint(f, (0, 0, 0), ease_io(seg(t, 2.8, 3.5)))
 
 
 # ------------------------------------------------------------------ звук
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-SCORE = [('mus_express', 0.0, 0.0, 7.9, 0.75, 0.2, 0.5), ('mus_menu', 0.0, 8.0, 30.3, 0.95, 0.4, 1.4), ('mus_menu', 24.0, 35.6, 41.0, 1.0, 0.6, 0.9)]
+SCORE = [('mus_menu', 0.0, 0.0, DUR, 1.0, 1.2, 1.8)]     # один трек без склеек: у лица Брюзгина тише, с улыбкой возвращается
+LEVEL = [(0, 0.85), (22.0, 0.9), (28.0, 0.7), (31.0, 0.5), (35.0, 0.5), (38.0, 1.0), (DUR, 1.0)]
+ICE = [(0, 0), (28.0, 0), (31.0, 0.5), (34.5, 0.5), (37.0, 0), (DUR, 0)]
 SAMPLES = [('sfx_steam_hiss', 0.6, 0.35, 1.2), ('sfx_steam_hiss', 2.6, 0.3, 1.2), ('voice_grunt', 34.2, 0.35, 0.95)]   # (звук, момент, громкость, скорость)
 
 
@@ -532,7 +524,7 @@ def build_audio(path: Path):
     n = int(DUR * SR)
     music = np.zeros(n, np.float32)
     fx = np.zeros(n, np.float32)
-    mb, bell, burst = R.music_box, R.bell, R.noise_burst
+    mb, bell, burst = C.in_key(R.music_box, 'mus_menu'), C.in_key(R.bell, 'mus_menu'), R.noise_burst
     # тихая тёплая тема: медленный вальс на всё до лица Брюзгина
     beat = 60 / 84
     mel = (72, 76, 79, 77, 76, 74, 72, 74, 76, 79, 81, 79, 77, 76, 74, 72)
@@ -588,12 +580,50 @@ def build_audio(path: Path):
     music = R.reverb(music)
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
-    C.mixdown(path, music, fx, SCORE)
+    C.mixdown(path, np.zeros(n, np.float32), fx, SCORE, level=LEVEL, ice=ICE, duck_by=0.25, fade_out=1.0)
 
 
 # ------------------------------------------------------------------ режиссура
-FILM = C.Film('bryuzgin', OUT, DUR, SHOTS, build_audio,
-              cuts={8.0: C.whip(-1), 30.0: C.dissolve(0.6), 38.0: C.dissolve(0.9)}, hits=((28.0, 0.3),), settle=1.6,
+def give_mug(f, t):
+    """Руки Ксюши подают кружку слева и вкладывают её в застывшие ладони Брюзгина."""
+    blur_bg(f, 'e04_dining_table', 8, 0.85, 0.78, 0.6, 1.45)
+    x, y = W * 0.6, H * 0.66
+    blit(f, 'e05_bryuzgin_sit_frozen', x, y, 1.05, anchor=(HANDS[0] / 1024, HANDS[1] / 1536), mode='frozen')
+    im = R.src('e12_hands_give_mug')
+    k = ease_io(seg(t, 0.2, 1.5))
+    s = 0.84
+    # рукава обрезаны краем картинки: он всегда левее края кадра
+    hx = lerp(-520, x + 60 - im.width * s, k)
+    blit(f, 'e12_hands_give_mug', hx, y + 60, s, anchor=(0, 0.55))
+    steam(f, hx + im.width * s * 0.82, y - 190, t, 11, n=5, scale=1.0, alpha=0.8 * k)
+    frost_rim(f, 0.35)
+    f.alpha_composite(vignette(W, H, 0.42))
+
+
+def smile_panel(f, t):
+    """Слеза, а за ней — улыбка."""
+    s06_tear(f, t)
+    k = ease_io(seg(t, 1.7, 2.6))
+    if k > 0:
+        z = lerp(1.05, 1.16, ease_io(seg(t, 0, 3)))
+        blit(f, 'e13_bryuzgin_smile', W * 0.5, H * 0.56, FACE_S * z, anchor=(0.42, 0.52), alpha=k)
+
+
+SHOTS[:] = C.comic([
+    (0.0, 'warm', [((60, 50, 1800, 480), 0.0, C.native(s01_corridor), 4.3),
+                   ((60, 560, 885, 470), 5.0, C.view(s02_chair, 0.55, 0.6), 1.5),
+                   ((975, 560, 885, 470), 8.0, C.native(panel_a), 2.0)]),
+    (10.8, 'warm', [((60, 50, 885, 480), 10.8, C.native(panel_b), 1.0),
+                    ((975, 50, 885, 480), 13.6, C.native(panel_c), 2.4),
+                    ((60, 550, 885, 480), 16.6, C.native(panel_d), 1.9),
+                    ((975, 550, 885, 480), 19.4, C.native(panel_e), 1.9)]),
+    (24.0, 'warm', [((60, 50, 640, 980), 24.0, C.view(s04_cocoa, 0.5), 3.2),
+                    ((730, 50, 1130, 480), 27.2, C.view(give_mug, 0.5, 0.52), 99),
+                    ((730, 560, 550, 470), 30.0, C.view(s05_face, 0.5), 4.6),
+                    ((1310, 560, 550, 470), 35.0, C.view(smile_panel, 0.5), 99)]),
+], (39.0, s07_all), DUR)
+
+FILM = C.Film('bryuzgin', OUT, DUR, SHOTS, build_audio, settle=1.6,
               live={'__samovarova': (0.7, 0), '__fifa_gift': (0.9, 1), '__beloper': (1.0, 2), '__plombir_gift': (0.7, 3),
                     '__ledenchik_gift': (0.9, 4), 'e08_ksyusha_cocoa': (0.7, 0)},
               blinks={'e08_ksyusha_cocoa': ([(557, 410, 38, 44, (243, 170, 128), 0), (640, 398, 46, 42, (243, 170, 128), 0)], (24.9, 26.6))})

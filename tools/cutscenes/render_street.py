@@ -240,6 +240,37 @@ def run_bob(t, speed=11.0, amp=10):
     return -abs(math.sin(t * speed)) * amp
 
 
+CELL, FEET = 600, 690                                       # листы бега: 4 клетки 600×724, ноги на y = 690
+KSY_SCARF = ((546, 305), (546, 346), (546, 305), (546, 306))   # свободный конец шарфа у Ксюши по фазам
+DOG_SCARF = ((24, 410), (24, 434), (24, 430), (24, 406))       # конец шарфа у шпица
+DOG_K = 0.56                                                # шпиц относительно Ксюши
+for _name, _key in (('s07_run_cycle', '__krun'), ('s08_spitz_run_cycle', '__drun')):
+    for _i in range(4):
+        _cut(_name, (_i * CELL, 0, (_i + 1) * CELL, 724), f'{_key}{_i}')
+
+
+def runners(img, x, y, s, tl, sy=1.0):
+    """Шпиц тянет Ксюшу за шарф: четыре фазы бега, концы шарфа соединены лентой. x — середина пары, y — земля."""
+    i, j = int(tl * 9) % 4, int(tl * 9 + 2) % 4
+    kx, dx = x - 480 * s, x + 190 * s                       # левые края клеток
+    dy = y + 14 * s                                         # шпиц чуть ближе к зрителю
+    a = (kx + KSY_SCARF[i][0] * s, y - (FEET - KSY_SCARF[i][1]) * s * sy)
+    b = (dx + DOG_SCARF[j][0] * s * DOG_K, dy - (FEET - DOG_SCARF[j][1]) * s * DOG_K * sy)
+    sag = 10 * s * (1 + math.sin(tl * 14))
+    pts = []
+    for n in range(13):
+        k = n / 12
+        pts.append((lerp(a[0], b[0], k) + (n == 0) * -6 * s + (n == 12) * 6 * s,
+                    lerp(a[1], b[1], ease_io(k)) + sag * math.sin(math.pi * k)))
+    layer = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    d.line(pts, fill=(52, 20, 26, 255), width=max(3, round(30 * s)), joint='curve')
+    d.line(pts, fill=(208, 92, 106, 255), width=max(2, round(23 * s)), joint='curve')
+    img.alpha_composite(layer)
+    blit(img, f'__krun{i}', kx, y, s, anchor=(0, FEET / 724), sy=sy)
+    blit(img, f'__drun{j}', dx, dy, s * DOG_K, anchor=(0, FEET / 724), sy=sy)
+
+
 def panel_a(img, tl):
     """Шпиц тянет за шарф по улице, улица мчится назад."""
     cam = Cam(img, 's02_street_wide', clamp(0.15 + tl * 0.11, 0, 1), 0.62, 1.15)
@@ -247,7 +278,7 @@ def panel_a(img, tl):
     for name, u, v, h, lift in STATUES[:1]:
         cam.put(name, u, v, h, mode='frozen')
     hanging_snow(img, cam, 90, 41, (0, 0, 2304, 700), tl)
-    blit(img, 's05_scarf_pull', img.width * 0.55, img.height - 12 + run_bob(tl), lerp(0.42, 0.66, seg(img.height, 480, 1010)), anchor=(0.5, 0.97))
+    runners(img, img.width * 0.55, img.height - 22, 0.6, tl)
     sc, al = pop(tl, 0.35, 99)
     put_img(img, sfx_word('ВЖУХ!', 84), img.width * 0.2, img.height * 0.3, sc, rot=-12, alpha=al)
 
@@ -259,7 +290,7 @@ def panel_b(img, tl):
     cam.put('__aunt', 2140, 610, 160, mode='frozen')
     hanging_snow(img, cam, 70, 53, (1800, 200, 2304, 700), tl, size=1.3)
     x = lerp(-250, img.width + 250, seg(tl, 0.0, 3.2))
-    blit(img, 's05_scarf_pull', x, img.height - 6 + run_bob(tl), 0.4, anchor=(0.5, 0.97))
+    runners(img, x, img.height - 18, 0.5, tl)
 
 
 def panel_c(img, tl):
@@ -271,7 +302,7 @@ def panel_c(img, tl):
     k = seg(tl, 0.0, 3.2)
     x = lerp(-250, img.width + 260, k)
     duck = math.sin(math.pi * clamp((x - img.width * 0.3) / (img.width * 0.45)))
-    blit(img, 's05_scarf_pull', x, img.height - 6 + run_bob(tl), 0.34, anchor=(0.5, 0.97), sy=1 - 0.14 * duck)
+    runners(img, x, img.height - 18, 0.44, tl, sy=1 - 0.14 * duck)
 
 
 # 6. Часовая башня: на одной панели циферблат 23:59, на другой — шпиц у двери Часовни зовёт, Ксюша переводит дух
@@ -318,15 +349,6 @@ def s06_door(f, t):
 
 
 # ------------------------------------------------------------------ страницы
-def native(fn):
-    """Рисовалка, которая сама подстраивается под размер панели."""
-    def draw(size, tl):
-        img = Image.new('RGBA', size, (0, 0, 0, 255))
-        fn(img, tl)
-        return img
-    return draw
-
-
 # страницы ролика: начало страницы и моменты панелей внутри неё
 PAGE2, PAGE3 = 13.2, 20.4
 T_STREET, T_NOSE, T_SNAP = 2.9, 6.9, 9.9
@@ -350,9 +372,9 @@ def page_frozen(f, t):
 def page_run(f, t):
     """Страница 2: бег."""
     C.pieces(f, t, (
-        ((60, 50, 1800, 480), 0.0, native(panel_a), 3.0, (0, 0)),
-        ((60, 570, 860, 460), T_ARCH, native(panel_b), 1.25, (0, 1)),
-        ((960, 570, 900, 460), T_CROW, native(panel_c), 1.75, (0, 1))),
+        ((60, 50, 1800, 480), 0.0, C.native(panel_a), 3.0, (0, 0)),
+        ((60, 570, 860, 460), T_ARCH, C.native(panel_b), 1.25, (0, 1)),
+        ((960, 570, 900, 460), T_CROW, C.native(panel_c), 1.75, (0, 1))),
              out=PAGE3 - PAGE2 - 0.55)
 
 

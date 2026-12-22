@@ -482,7 +482,7 @@ def s01_town(f, t):
 @shot(9.0, 8.0)
 def s02_tower(f, t):
     k = ease_io(seg(t, 0, 8))
-    cam = Cam(f, 'i02_tower_inside', lerp(0.55, 0.5, k), 0.52, lerp(1.0, 1.14, k))
+    cam = Cam(f, 'i02_tower_inside', lerp(0.55, 0.5, k), 0.43, lerp(1.0, 1.08, k))
     cam.draw_bg()
     bob = math.sin(t * 2 * math.pi / 1.7)
     cam.put('i02_snail', 790, 648, 420, sy=1 + 0.018 * bob, sx=1 - 0.01 * bob, mode='warm')
@@ -575,7 +575,7 @@ def s03_spitz_run(cam, t):
 
 @shot(17.0, 5.0)
 def s03_ledge(f, t):
-    sh = shake(t, SPIN_END + 0.1, 0.5, 10)
+    sh = shake(t, SPIN_END + 0.1, 0.4, 3)
     cam = Cam(f, 'i03_ledge', 0.42, 0.55, 1.08 + 0.02 * t, shake=sh)
     cam.draw_bg()
     snow(f, t, 90, 5, speed=1.3)
@@ -643,13 +643,6 @@ def steam(img, cam, t, sources, seed, big=False):
     img.alpha_composite(layer.filter(ImageFilter.GaussianBlur(8)))
 
 
-@shot(22.0, 10.0)
-def s04_page_town(f, t):
-    f.alpha_composite(page_bg('warm'))
-    C.page(f, t, (((40, 40, 900, 1000), 0.0, fair_panel), ((980, 40, 900, 470), 2.8, factory_panel),
-                  ((980, 550, 900, 490), 5.4, station_panel)), 'warm', end=10.0, hold=2.0)
-
-
 @lru_cache(maxsize=None)
 def shadow_screen() -> Image.Image:
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -707,13 +700,7 @@ def s05_shadow(f, t):
 
 @shot(40.0, 8.0)
 def s06_apartment(f, t):
-    if t < 0.8:                                              # влёт в тёплое окно городка
-        k = ease_in(seg(t, 0, 0.8))
-        cam = Cam(f, 'i01_town_top', 892 / 1024, 1316 / 1536, lerp(1.4, 7.0, k))
-        cam.draw_bg()
-        flash(f, (255, 214, 140), seg(t, 0.45, 0.8))
-        return
-    tl = t - 0.8
+    tl = t
     k = ease_io(seg(tl, 0, 7.2))
     cam = Cam(f, 'p1_bg', 0.43, 0.52, lerp(1.28, 1.36, k))
     cam.draw_bg()
@@ -726,7 +713,6 @@ def s06_apartment(f, t):
         sq = 1 - 0.035 * (1 - ease_out(seg(tl, 3.2, 3.5)))
         ornament(f, cam, tl - 3.2)
         cam.put('p1_ksyusha_b', *feet, 615, sy=sq, sx=1 / sq, mode='warm')
-    flash(f, (255, 214, 140), 1 - seg(t, 0.8, 1.2))
 
 
 def snow_window(f, cam, t, frozen_at=None):
@@ -812,20 +798,12 @@ def paw_panel(img, t):
     cam.draw_bg(mode='')
     tint(img, (10, 4, 20), 0.35)
     k = ease_in(seg(t, 0.7, 1.3))
-    sh = shake(t, 1.25, 0.35, 9)
+    sh = shake(t, 1.25, 0.3, 3)
     blit(img, 'i07_paw_gear', img.width * 0.47 + k * 150 + sh[0], img.height * 0.56 - k * 70 + sh[1],
          img.height / src('i07_paw_gear').height * 1.15, rot=-6 * k)
     if t > 1.25:
         s, a = pop(t, 1.25, 1.4)
         put_img(img, sfx_word('ЩЁЛК!', 96), img.width * 0.22, img.height * 0.3, s, rot=-10, alpha=a)
-
-
-@shot(48.0, 8.0)
-def s07_page_alarm(f, t):
-    f.alpha_composite(page_bg('alarm'))
-    C.page(f, t, (((40, 40, 1100, 480), 0.0, fair_flicker_panel), ((1180, 40, 700, 1000), 2.0, gap_panel),
-                  ((40, 560, 1100, 480), 4.9, paw_panel)), 'alarm', end=8.0, hold=1.0)
-    tint(f, (90, 0, 20), 0.06 + 0.04 * math.sin(t * 5))
 
 
 @lru_cache(maxsize=None)
@@ -897,26 +875,16 @@ def nika_panel(img, t):
     cam.put('i09_nika_frozen', 640, 1024, 760, mode='frozen')
 
 
-@shot(60.0, 8.0)
-def s09_page_frozen(f, t):
-    f.alpha_composite(page_bg('cold'))
-    C.page(f, t, (((40, 40, 880, 1000), 0.0, window_frozen_panel), ((960, 40, 920, 480), 2.1, sveta_panel),
-                  ((960, 560, 920, 480), 4.3, nika_panel)), 'cold', end=8.0, hold=1.7)
-    tint(f, (140, 190, 255), 0.12)
-    f.alpha_composite(Image.blend(Image.new('RGBA', f.size, (0, 0, 0, 0)), frost_overlay(W, H), 0.75))
-
-
 @shot(68.0, 5.0)
 def s10_face(f, t):
-    punch = 0.08 * (1 - ease_out(seg(t, 1.2, 1.6))) if t >= 1.2 else 0.0
-    sh = shake(t, 1.2, 0.35, 12)
-    cam = Cam(f, 'p3_bg', 0.5, 0.5, 1.0 + 0.04 * seg(t, 0, 5) + punch, shake=sh)
+    cam = Cam(f, 'p3_bg', 0.5, 0.5, 1.0 + 0.04 * ease_io(seg(t, 0, 5)))
     cam.draw_bg()
-    name = 'p3_ksyusha_smile' if t < 1.2 else 'p3_ksyusha_shock'
-    cam.put(name, 768, 1024, 975, mode='warm')
+    k = ease_io(seg(t, 1.2, 1.6))                            # улыбка наплывом переходит в испуг
+    cam.put('p3_ksyusha_smile', 768, 1024, 975, mode='warm', alpha=1 - ease_io(seg(t, 1.4, 1.7)))
+    cam.put('p3_ksyusha_shock', 768, 1024, 975, mode='warm', alpha=k)
     if t >= 1.2:
-        s, a = pop(t, 1.2, 1.3)
-        put_img(f, sfx_word('?!', 150), W * 0.73, H * 0.22, s, rot=10, alpha=a)
+        s, a = pop(t, 1.2, 99)
+        put_img(f, sfx_word('?!', 130), W * 0.68, H * 0.13, s, rot=10, alpha=a)
     tint(f, (120, 170, 230), 0.12)
     f.alpha_composite(Image.blend(Image.new('RGBA', f.size, (0, 0, 0, 0)), frost_overlay(W, H), 0.45))
 
@@ -952,11 +920,10 @@ def s12_title(f, t):
     f.alpha_composite(glow)
     snow(f, 40.0, 120, 61, frozen_at=40.0, twinkle=True)
     t1, t2 = title_words()
-    s1 = lerp(1.7, 1.0, back(seg(t, 0.3, 0.6), 2.4)) if t >= 0.3 else 0
-    s2 = lerp(1.7, 1.0, back(seg(t, 0.65, 0.95), 2.4)) if t >= 0.65 else 0
-    blit(f, t1, W / 2, H * 0.40, s1, rot=-3, alpha=min(1, seg(t, 0.3, 0.4) * 2))
-    blit(f, t2, W / 2, H * 0.58, s2, rot=2, alpha=min(1, seg(t, 0.65, 0.75) * 2))
-    flash(f, (255, 236, 190), 0.3 * (1 - seg(t, 0.95, 1.3)) if t > 0.95 else 0)
+    s1 = lerp(1.12, 1.0, ease_out(seg(t, 0.4, 1.4)))
+    s2 = lerp(1.12, 1.0, ease_out(seg(t, 0.8, 1.8)))
+    blit(f, t1, W / 2, H * 0.40, s1, rot=-3, alpha=ease_io(seg(t, 0.4, 1.1)))
+    blit(f, t2, W / 2, H * 0.58, s2, rot=2, alpha=ease_io(seg(t, 0.8, 1.5)))
     flash(f, (0, 0, 0), seg(t, 3.2, 4.0))
 
 
@@ -971,7 +938,7 @@ def caption_layer(f: Image.Image, t: float):
         s = lerp(0.92, 1.0, back(k, 2)) if k < 1 else 1.0
         blit_img = plate
         x = 70 + plate.width / 2
-        y = H - 64 - plate.height / 2
+        y = H - 30 - plate.height / 2
         put_img(f, blit_img, x, y, s, rot=-0.8, alpha=(1 - out) * min(1, k * 3))
 
 
@@ -1066,7 +1033,11 @@ def reverb(x: np.ndarray) -> np.ndarray:
 
 
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-SCORE = [('mus_menu', 0.0, 0.0, 31.9, 0.95, 0.8, 0.6), ('mus_home', 2.0, 40.0, 48.0, 1.0, 0.7, 0.25), ('mus_menu', 24.0, 80.1, 84.0, 1.0, 0.2, 0.8)]
+# Один трек на весь ролик, без склеек: в тревоге он тише, с остановкой времени уходит «под лёд», к названию открывается.
+SCORE = [('mus_menu', 0.0, 0.0, DUR, 0.95, 1.2, 1.6)]
+LEVEL = [(0, 0.9), (31.0, 0.9), (33.5, 0.6), (39.0, 0.6), (42.0, 1.0), (46.5, 1.0), (50.0, 0.45), (55.0, 0.4), (58.5, 0.3), (61.0, 0.45),
+         (78.0, 0.45), (81.0, 1.0), (DUR, 1.0)]
+ICE = [(0, 0), (31.0, 0), (33.5, 0.4), (39.0, 0.4), (41.5, 0), (46.5, 0), (50.0, 0.7), (58.5, 0.95), (78.0, 0.95), (81.0, 0), (DUR, 0)]
 SAMPLES = [('voice_spitz', 18.2, 0.6, 1.1), ('voice_spitz', 19.0, 0.6, 1.15), ('sfx_train_horn', 28.0, 0.3, 1.0), ('sfx_steam_hiss', 28.4, 0.2, 1.0)]   # (звук, момент, громкость, скорость)
 
 
@@ -1121,9 +1092,11 @@ def build_audio(path: Path):
     # шумы
     wind(fx, 0.0, 9.0, 0.05)
     wind(fx, 17.0, 22.0, 0.05)
-    bell(fx, 19.7, 93, 0.1)
+    bell(fx, 19.7, 91, 0.1)
     for tb in (22.2, 24.8, 27.4, 48.1, 50.0, 52.2, 60.1, 62.0, 64.0):
         noise_burst(fx, tb, 0.35, 0.18)
+    for k in range(12):                                     # глухое сердце под тревогой: нота ля, она есть в треке
+        music_box(fx, 48.6 + k * beat, 33, 0.12, tau=0.25)
     noise_burst(fx, 54.15, 0.12, 0.3, lp=0.3)                # щелчок шестерёнки
     music = reverb(music)
     # голос
@@ -1142,7 +1115,7 @@ def build_audio(path: Path):
     music *= 1 - 0.55 * np.clip(duck * 3, 0, 1)
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
-    C.mixdown(path, music, fx, SCORE, voice=voice)
+    C.mixdown(path, np.zeros(n, np.float32), fx, SCORE, voice=voice, level=LEVEL, ice=ICE, duck_by=0.3, fade_out=1.0)
 
 
 # ------------------------------------------------------------------ main
@@ -1152,11 +1125,28 @@ def build_audio(path: Path):
 sys.modules.setdefault('render_intro', sys.modules[__name__])   # запуск скриптом: cine должен увидеть этот же модуль
 import cine as C                                            # noqa: E402  (после определений: cine берёт их отсюда)
 
-FILM = C.Film('intro', OUT, DUR, SHOTS, build_audio,
-              cuts={9.0: C.dissolve(0.8), 17.0: C.dissolve(0.5), 22.0: C.iris(0.42, 0.42, 0.55, 0.0), 32.0: C.dissolve(0.6),
-                    48.0: C.whip(-1), 68.0: C.dissolve(0.5)},
-              hits=((54.15, 0.8), (69.2, 1.0)), top=caption_layer,
-              live={'i02_snail': (0.7, 0), 'p1_ksyusha_b': (0.6, 0), 'p3_ksyusha_smile': (0.8, 0), 'p3_ksyusha_shock': (0.8, 0)})
+WARM = {'i02_snail': (0.7, 0), 'p1_ksyusha_b': (0.6, 0), 'p3_ksyusha_smile': (0.8, 0), 'p3_ksyusha_shock': (0.8, 0)}
+SHOTS[:] = C.comic([
+    (0.0, 'warm', [((60, 50, 560, 980), 0.0, C.native(s01_town), 8.6),
+                   ((650, 50, 1210, 500), 9.0, C.native(s02_tower), 7.6),
+                   ((650, 580, 1210, 450), 17.0, C.native(s03_ledge), 4.2)]),
+    (22.0, 'warm', [((60, 50, 885, 980), 22.0, C.native(fair_panel), 7.0),
+                    ((975, 50, 885, 480), 24.8, C.native(factory_panel), 6.0),
+                    ((975, 550, 885, 480), 27.4, C.native(station_panel), 6.0)]),
+    (32.0, 'warm', [((60, 50, 1130, 980), 32.0, C.view(s05_shadow, 0.52), 7.6),
+                    ((1220, 50, 640, 980), 40.0, C.native(s06_apartment), 7.0)]),
+    (48.0, 'alarm', [((60, 50, 1090, 480), 48.0, C.native(fair_flicker_panel), 5.0),
+                     ((1180, 50, 680, 980), 50.0, C.native(gap_panel), 4.0),
+                     ((60, 560, 1090, 470), 52.9, C.native(paw_panel), 2.4)]),
+    (56.0, 'cold', [((60, 50, 885, 480), 56.0, C.view(s08_clock, 0.5), 99),
+                    ((975, 50, 885, 480), 60.0, C.native(window_frozen_panel), 6.0),
+                    ((60, 550, 885, 480), 62.1, C.native(sveta_panel), 5.0),
+                    ((975, 550, 885, 480), 64.3, C.native(nika_panel), 4.0)]),
+    (68.0, 'cold', [((60, 50, 885, 980), 68.0, C.view(s10_face, 0.5), 99),
+                    ((975, 50, 885, 980), 73.0, C.view(s11_sofa, 0.5), 99)]),
+], (80.0, s12_title), DUR)
+
+FILM = C.Film('intro', OUT, DUR, SHOTS, build_audio, top=caption_layer, live=WARM)
 render = FILM.render
 
 if __name__ == '__main__':

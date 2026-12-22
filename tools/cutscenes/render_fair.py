@@ -35,7 +35,7 @@ R.SRC = ROOT / 'docs/cutscenes/fair_lights'
 OUT = ROOT / 'public/assets/video/fair_lights.mp4'
 W, H, FPS = R.W, R.H, R.FPS
 OUT_W, OUT_H = R.OUT_W, R.OUT_H
-DUR = 21.0
+DUR = 21.5
 SR = R.SR
 
 SHOTS: list = []
@@ -215,7 +215,7 @@ SNAP = 1.15
 
 @shot(0.0, 3.0)
 def s01_lever(f, t):
-    sh = shake(t, SNAP, 0.45, 14)
+    sh = shake(t, SNAP, 0.3, 4)
     cam = Cam(f, 'f01_lever_wall', 0.5, 0.5, lerp(1.0, 1.06, ease_io(seg(t, 0, 3))), sh)
     cam.draw_bg()
     tint(f, (10, 14, 40), 0.25)
@@ -241,11 +241,10 @@ def s01_lever(f, t):
         k = seg(t, SNAP, SNAP + 0.5)
         add_glow(f, (255, 220, 150), hx, hy, 340 * (1 - k * 0.5), 1 - k)
         sparks(f, hx, hy, t, SNAP, 26, 3, spread=520)
-        tint(f, (255, 240, 200), 0.35 * (1 - seg(t, SNAP, SNAP + 0.18)))
         # ток пошёл: тёплый отсвет на стене пульсирует
         add_glow(f, (255, 190, 110), hx, hy, 220, 0.25 * seg(t, SNAP + 0.4, SNAP + 0.9) * (0.7 + 0.3 * math.sin(t * 20)))
     sc, al = pop(t, SNAP + 0.03, 1.6)
-    put_img(f, sfx_word('ЩЁЛК!', 150), W * 0.25, H * 0.3, sc, rot=-10, alpha=al)
+    put_img(f, sfx_word('ЩЁЛК!', 150), W * 0.36, H * 0.2, sc, rot=-10, alpha=al)
     f.alpha_composite(vignette(W, H, 0.55))
 
 
@@ -256,7 +255,7 @@ HUM = 2.05
 
 @shot(3.0, 3.0)
 def s02_generator(f, t):
-    hum = 0.0 if t < HUM else (6 * (1 - seg(t, HUM, HUM + 0.3)) + 1.6)
+    hum = 0.0 if t < HUM else (3 * (1 - seg(t, HUM, HUM + 0.3)) + 0.8)
     sh = (math.sin(t * 83) * hum, math.cos(t * 71) * hum * 0.6)
     cam = Cam(f, 'f03_generator', 0.5, 0.47, lerp(1.02, 1.12, ease_io(seg(t, 0, 3))), sh)
     cam.draw_bg()
@@ -341,7 +340,7 @@ def s03_wire(f, t):
         else:                                      # огонёк нырнул за забор — там вспыхивает
             kk = seg(t, RUN[1] + 0.2, 4.0)
             add_glow(f, (255, 210, 130), x + 120, y - 120, 700, 0.6 * kk)
-    f.alpha_composite(vignette(W, H, 0.5))
+    f.alpha_composite(vignette(f.width, f.height, 0.5))
 
 
 # 4. Вход ярмарки: гирлянды загораются волной слева направо — 6 → 7, снег снова падает
@@ -381,9 +380,9 @@ def s04_entrance(f, t):
         add_glow(f, (255, 220, 140), x, y, 420, 0.35)
     falling_snow(f, t, 90, 5, start=WAVE[0] + 1.2)
     sc, al = pop(t, WAVE[1] - 0.1, 1.7)
-    put_img(f, sfx_word('ВЖУХ!', 110), W * 0.78, H * 0.2, sc, rot=8, alpha=al)
+    put_img(f, sfx_word('ВЖУХ!', 110), f.width * 0.78, f.height * 0.2, sc, rot=8, alpha=al)
     tint(f, (10, 14, 40), 0.18 * (1 - k))
-    f.alpha_composite(vignette(W, H, 0.42))
+    f.alpha_composite(vignette(f.width, f.height, 0.42))
 
 
 # 5. Крупно: Ника оттаивает — иней тает, какао плещет, Ника ловит кружку, моргает и улыбается
@@ -415,7 +414,8 @@ def s05_nika(f, t):
     melt = ease_io(seg(t, *MELT))
     jolt = math.sin(math.pi * seg(t, 1.55, 1.85)) * 1.0
     z = lerp(1.0, 1.04, ease_io(seg(t, 0, 4)))
-    if t < SMILE:
+    smile = ease_io(seg(t, SMILE, SMILE + 0.45))
+    if t < SMILE + 0.45:
         x, y = 980, H + 20
         s = 0.86 * z
         blit(f, 'f08_nika_catch', x, y - jolt * 14, s, rot=jolt * 1.5, anchor=(0.5, 1.0))
@@ -435,12 +435,9 @@ def s05_nika(f, t):
         put_img(f, sfx_word('пшшш…', 80, fill=(200, 235, 255)), 380, 260, sc, rot=-8, alpha=al)
         sc, al = pop(t, 1.6, 1.0)
         put_img(f, sfx_word('ПЛЮХ!', 112, fill=(225, 160, 110)), 1520, 300, sc, rot=10, alpha=al)
-    else:
-        k = seg(t, SMILE, SMILE + 0.25)
-        sq = 1 + 0.04 * math.sin(math.pi * k)
-        blit(f, 'f09_nika_smile', 980, H + 20, 0.86 * z, anchor=(0.5, 1.0), sy=sq, sx=2 - sq)
-        steam(f, 1080, 470, t, 5, n=4, scale=1.0)
-        tint(f, (255, 255, 255), 0.4 * (1 - seg(t, SMILE, SMILE + 0.15)))
+    if smile > 0:
+        blit(f, 'f09_nika_smile', 980, H + 20, 0.86 * z, anchor=(0.5, 1.0), alpha=smile)
+        steam(f, 1080, 470, t, 5, n=4, scale=smile)
     if melt < 1:
         put_img(f, R.frost_overlay(W, H), W / 2, H / 2, 1.0, alpha=0.6 * (1 - melt))
     f.alpha_composite(vignette(W, H, 0.4))
@@ -472,7 +469,7 @@ def s06_meet(f, t):
     sc2, al = pop(t, 1.15, 9)
     put_img(f, heart_balloon(), hx + 150, hy - 70 + math.sin(t * 3) * 6, sc2 * 0.95, alpha=al)
     f.alpha_composite(vignette(W, H, 0.35))
-    tint(f, (0, 0, 0), seg(t, 2.65, 3.0))
+    tint(f, (0, 0, 0), ease_io(seg(t, 2.5, 3.2)))
 
 
 # ------------------------------------------------------------------ звук
@@ -488,15 +485,18 @@ def hum(buf, t0, t1, gain):
 
 
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-SCORE = [('mus_fair', 0.0, 10.1, 21.0, 1.0, 0.25, 0.9)]
-SAMPLES = [('sfx_glaze_flow', 14.3, 0.5, 0.8)]   # (звук, момент, громкость, скорость)
+# один трек: пока ярмарка замёрзла, он тихий и глухой, и открывается вместе со светом
+SCORE = [('mus_fair', 0.0, 0.0, DUR, 1.0, 1.2, 1.6)]
+LEVEL = [(0, 0.35), (3.0, 0.4), (6.0, 0.55), (10.8, 1.0), (DUR, 1.0)]
+ICE = [(0, 0.95), (3.0, 0.9), (6.0, 0.7), (11.2, 0), (DUR, 0)]
+SAMPLES = [('sfx_glaze_flow', 14.5, 0.5, 0.8)]   # (звук, момент, громкость, скорость)
 
 
 def build_audio(path: Path):
     n = int(DUR * SR)
     music = np.zeros(n, np.float32)
     fx = np.zeros(n, np.float32)
-    mb, bell, burst, drone, wind = R.music_box, R.bell, R.noise_burst, R.drone, R.wind
+    mb, bell, burst, drone, wind = C.in_key(R.music_box, 'mus_fair'), C.in_key(R.bell, 'mus_fair'), R.noise_burst, R.drone, R.wind
     # 0–3: тишина замёрзшей ярмарки, усилие, щелчок и треск искры
     wind(fx, 0, 6.5, 0.03)
     drone(music, 0, 3.2, 38, 0.05)
@@ -532,8 +532,8 @@ def build_audio(path: Path):
     for tb in (10.6, 11.2, 11.8, 12.4):
         mb(fx, tb, 96 + (tb * 10) % 5, 0.05, tau=0.4)                         # огоньки
     # 14–18: шипение тающего инея, «плюх»
-    burst(fx, 14.3, 1.5, 0.07, lp=0.95)
-    burst(fx, 15.6, 0.18, 0.35, lp=0.08)
+    burst(fx, 14.5, 1.5, 0.07, lp=0.95)
+    burst(fx, 15.8, 0.18, 0.35, lp=0.08)
     # 18–21: тёплый аккорд
     for m, g in ((60, 0.14), (64, 0.12), (67, 0.12), (72, 0.1), (76, 0.08)):
         mb(music, 18.05, m, g, tau=2.2)
@@ -542,16 +542,38 @@ def build_audio(path: Path):
     music = R.reverb(music)
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
-    C.mixdown(path, music, fx, SCORE)
+    C.mixdown(path, np.zeros(n, np.float32), fx, SCORE, level=LEVEL, ice=ICE, duck_by=0.25, fade_out=1.0)
 
 
 # ------------------------------------------------------------------ режиссура
+def girls_watch(img, t):
+    """Ксюша со шпицем смотрят, как по ярмарке расходится свет."""
+    k = ease_io(seg(t, 0.2, 2.0))
+    cam = Cam(img, 'f06_entrance_dark', 0.62, 0.5, 1.25)
+    cam.draw_bg()
+    blit(img, 'f07_entrance_lit', *cam.pt(0, 0), cam.s, anchor=(0, 0), alpha=k)
+    tint(img, (10, 14, 40), 0.18 * (1 - k))
+    falling_snow(img, t + 2, 60, 21, start=0)
+    bb = R.bbox('f11_ksyusha_watch_lights')
+    blit(img, 'f11_ksyusha_watch_lights', img.width * 0.34, img.height + 12, img.height * 0.97 / (bb[3] - bb[1]),
+         anchor=R.banchor('f11_ksyusha_watch_lights', 0.5, 1.0))
+    add_glow(img, (255, 205, 130), img.width * 0.75, img.height * 0.3, img.height * 0.9, 0.22 * k)
+
+
+SHOTS[:] = C.comic([
+    (0.0, 'cold', [((60, 50, 640, 470), 0.0, C.view(s01_lever, 0.55), 2.6),
+                   ((730, 50, 1130, 470), 3.0, C.view(s02_generator, 0.5, 0.45), 2.75),
+                   ((60, 550, 1800, 480), 6.0, C.native(s03_wire), 3.5)]),
+    (10.0, 'warm', [((60, 50, 1800, 490), 10.0, C.native(s04_entrance), 3.3),
+                    ((60, 570, 885, 460), 12.0, C.native(girls_watch), 5.0),
+                    ((975, 570, 885, 460), 14.2, C.view(s05_nika, 0.5, 0.35, 1.15), 99)]),
+], (18.2, s06_meet), DUR)
+
 FILM = C.Film('fair', OUT, DUR, SHOTS, build_audio,
-              cuts={3.0: C.whip(-1), 6.0: C.dissolve(0.4), 14.0: C.dissolve(0.5), 18.0: C.dissolve(0.6)},
-              hits=((SNAP, 1.2), (3 + HUM, 0.7), (15.6, 0.5)),
-              live={'f08_nika_catch': (0.8, 0), 'f09_nika_smile': (1.0, 0), 'f10_ksyusha_spitz_back': (0.8, 1)},
-              blinks={'f09_nika_smile': ([(674, 356, 54, 52, (243, 180, 142), 0), (782, 366, 30, 48, (243, 180, 142), 0)], (17.2, 18.9, 20.1)),
-                      'f08_nika_catch': ([(686, 372, 52, 52, (243, 180, 142), 0), (783, 388, 30, 48, (243, 180, 142), 0)], (15.25, 15.5))})
+              live={'f08_nika_catch': (0.8, 0), 'f09_nika_smile': (1.0, 0), 'f10_ksyusha_spitz_back': (0.8, 1),
+                    'f11_ksyusha_watch_lights': (0.7, 2)},
+              blinks={'f09_nika_smile': ([(674, 356, 54, 52, (243, 180, 142), 0), (782, 366, 30, 48, (243, 180, 142), 0)], (17.6, 19.1, 20.3)),
+                      'f08_nika_catch': ([(686, 372, 52, 52, (243, 180, 142), 0), (783, 388, 30, 48, (243, 180, 142), 0)], (15.45, 15.7))})
 render = FILM.render
 
 if __name__ == '__main__':

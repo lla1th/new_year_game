@@ -511,7 +511,36 @@ def build_audio(path: Path):
         w.writeframes((mix * 32767).astype(np.int16).tobytes())
 
 
-FILM = C.Film('departure', OUT, DUR, [], build_audio, raw=frame, hits=((T_HORN, 0.7),), cuts={CUT_WIDE: C.whip(1)})
+def part_of(t0):
+    """Кусок ролика с крупностью, которая была в монтаже (framing), как содержимое панели."""
+    def fn(f, t):
+        f.paste(frame(t0 + t).convert('RGBA'))
+    return fn
+
+
+@lru_cache(maxsize=1)
+def _window_m_src():
+    R._IMGS['__window_m'] = _load('g3_window_m_closeup')
+
+
+def window_m(img, t):
+    """В окне вагона — силуэт М.: крупно, медленный наезд, снег за окном."""
+    _window_m_src()
+    cam = R.Cam(img, '__window_m', 0.5, 0.5, lerp(1.0, 1.08, ease_io(seg(t, 0, 3))))
+    cam.draw_bg()
+    R.snow(img, t, 30, 41)
+    img.alpha_composite(R.vignette(*img.size, 0.4))
+
+
+CUT_FINAL = 7.6
+SHOTS = C.comic([
+    (0.0, 'cold', [((60, 50, 1130, 480), 0.0, C.view(part_of(0.0), 0.5, 0.42), CUT_DOOR - 0.02),
+                   ((1220, 50, 640, 480), CUT_DOOR, C.view(part_of(CUT_DOOR), 0.5), CUT_LOCO - CUT_DOOR - 0.02),
+                   ((60, 550, 885, 480), CUT_LOCO, C.view(part_of(CUT_LOCO), 0.5), CUT_WINDOW - CUT_LOCO - 0.02),
+                   ((975, 550, 885, 480), CUT_WINDOW, C.native(window_m), 99)]),
+], (CUT_FINAL, part_of(CUT_FINAL)), DUR)
+
+FILM = C.Film('departure', OUT, DUR, SHOTS, build_audio)
 render = FILM.render
 
 if __name__ == '__main__':

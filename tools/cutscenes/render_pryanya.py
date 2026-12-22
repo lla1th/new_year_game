@@ -38,7 +38,7 @@ R.SRC = ROOT / 'docs/cutscenes/pryanya_ride'
 OUT = ROOT / 'public/assets/video/pryanya_ride.mp4'
 W, H, FPS = R.W, R.H, R.FPS
 OUT_W, OUT_H = R.OUT_W, R.OUT_H
-DUR = 35.0
+DUR = 35.4
 SR = R.SR
 
 SHOTS: list = []
@@ -368,7 +368,7 @@ def s03_board(f, t):
 @shot(10.0, 3.0)
 def s04_turn(f, t):
     Cam(f, blurred('r01_alley', 12, 0.75), POCKET[0] / 1536, 0.45, 1.8).draw_bg()
-    sh = shake(t, 1.3, 0.5, 14)
+    sh = shake(t, 1.3, 0.35, 4)
     s = H * 1.08 / 1024 * lerp(1.0, 1.08, ease_io(seg(t, 0, 3)))
     x, y = W * 0.52 + sh[0], H * 0.54 + sh[1]
     blit(f, 'r06_pryanya_key', x, y, s, rot=-1.5 * math.sin(math.pi * seg(t, 0.4, 1.3)))
@@ -384,7 +384,6 @@ def s04_turn(f, t):
     sc, al = pop(t, 1.3, 1.6)
     put_img(f, sfx_word('ДЗЫНЬ!', 104, fill=(255, 230, 140)), W * 0.44, H * 0.13, sc, rot=-6, alpha=al)
     f.alpha_composite(vignette(W, H, 0.45))
-    tint(f, (255, 255, 255), seg(t, 2.8, 3.0) * 0.6)
 
 
 # 5. Страница из трёх панелей: поездка
@@ -401,8 +400,8 @@ def ride_alley(img, tl):
     # Кондитер бежит следом и машет
     kk = ease_out(seg(tl, 0.9, 2.6))
     ku = lerp(1800, 1150, kk)          # вбегает из-за края, чтобы не закрывать отъезжающие сани
-    cam.put('__konditer', ku, 800, 400, anchor=(0.5, 1.0), rot=math.sin(tl * 9) * 4,
-            sy=1 + 0.02 * math.sin(tl * 14))
+    if kk > 0:
+        konditer_run(cam, tl, ku, 800, 400)
     sc, al = pop(tl, 0.35, 1.6)
     put_img(img, sfx_word('ВЖУХ!', 80), img.width * 0.3, img.height * 0.25, sc, rot=-8, alpha=al)
 
@@ -468,19 +467,12 @@ def ride_turn(img, tl):
                 x + math.cos(a) * (r0 + 50), img.height * 0.96 + math.sin(a) * (r0 + 50) * 0.5),
                fill=(255, 230, 150, 255), width=4)
     sc, al = pop(tl, 0.35, 2.0)
-    put_img(img, sfx_word('ВЖУ-У-УХ!', 96), img.width * 0.24, img.height * 0.15, sc, rot=-6, alpha=al)
+    put_img(img, sfx_word('ВЖУ-У-УХ!', 84), img.width * 0.33, img.height * 0.15, sc, rot=-6, alpha=al)
 
 
+T_TURN = 5.4                    # от начала страницы поездки: сани на одном полозе
 PAGE = (((40, 40, 900, 480), 0.0, ride_alley, (-1, 0)), ((980, 40, 900, 480), 2.8, ride_fair, (1, 0)),
         ((40, 560, 1840, 480), 5.6, ride_turn, (0, 1)))
-
-
-@shot(13.0, 9.0)
-def s05_ride(f, t):
-    f.alpha_composite(page_bg('warm'))
-    C.page(f, t, PAGE, 'warm')
-    tint(f, (255, 255, 255), 0.6 * (1 - seg(t, 0, 0.2)))
-    tint(f, (0, 0, 0), seg(t, 8.75, 9.0))
 
 
 # 6–7. Площадь: впереди фонарь — «!» — БУМ; Пряня вылетает и летит дугой
@@ -521,39 +513,6 @@ def s06_lamp(f, t):
     f.alpha_composite(vignette(W, H, 0.4))
 
 
-@shot(25.0, 3.0)
-def s07_crash(f, t):
-    sh = shake(t, 0.0, 0.7, 30)
-    cam = Cam(f, 'r09_square_run', 0.62, 0.52, 1.22, shake=sh)
-    cam.draw_bg()
-    x, y, h = lamp_at(cam, approach(3.0))
-    lamp = '__lamp1'
-    blit(f, lamp, x, y, h / R.src('__lamp0').height, anchor=(0.5, 1.0), rot=math.sin(t * 20) * 3 * (1 - seg(t, 0, 0.8)))
-    gx, gy = x + h * 0.18, y - h * 0.72
-    add_glow(f, (255, 220, 140), gx, gy, h * 0.18, 0.35 + 0.35 * (math.sin(t * 37) > 0))
-    shards(f, gx, gy, t, 0.02, s=1.0)
-    sc, al = pop(t, 0.02, 1.5)
-    put_img(f, sfx_word('БУМ!', 170, fill=(255, 210, 140)), W * 0.85, H * 0.45, sc, rot=-8, alpha=al)
-    # Пряня вылетает из-за кадра снизу левее фонаря и улетает дугой влево-вверх, к ёлке (не сквозь фонарь)
-    k = seg(t, 0.35, 2.75)
-    if 0 < k < 1:
-        px = lerp(W * 0.4, -300, k)
-        py = H + 200 - math.sin(math.pi * k * 0.9) * (H + 120)
-        fs = lerp(0.95, 0.5, k)
-        blit(f, '__fly', px, py, fs, rot=-k * 540)
-        for j in range(5):
-            kk = k - j * 0.03
-            if kk > 0:
-                cx = lerp(W * 0.4, -300, kk)
-                cy = H + 200 - math.sin(math.pi * kk * 0.9) * (H + 120)
-                R.pen(f).ellipse((cx - 5, cy - 5, cx + 5, cy + 5), fill=(160, 90, 40, 200 - j * 35))
-        sc, al = pop(t, 0.6, 1.6)
-        put_img(f, sfx_word('у-и-и-и!', 72), W * 0.46, H * 0.12, sc, rot=10, alpha=al)
-    tint(f, (255, 255, 255), 0.8 * (1 - seg(t, 0, 0.12)))
-    f.alpha_composite(vignette(W, H, 0.42))
-    tint(f, (0, 0, 0), seg(t, 2.8, 3.0))
-
-
 # 8. Сугроб: Пряня втыкается вверх ногами — «ПЛЮХ», пауза, ножки радостно дрыгают
 @shot(28.0, 3.0)
 def s08_drift(f, t):
@@ -581,7 +540,6 @@ def s08_drift(f, t):
             sc, al = pop(t, 1.6, 1.4)
             put_img(f, sfx_word('дрыг-дрыг', 60), W * 0.76, H * 0.22, sc, rot=8, alpha=al)
     falling_snow(f, t + 28, 40, alpha=0.6)
-    tint(f, (0, 0, 0), 1 - seg(t, 0, 0.15))
     f.alpha_composite(vignette(W, H, 0.42))
 
 
@@ -596,7 +554,7 @@ def s09_final(f, t):
         sparkle(f, px + (i - 1.5) * 50, py - 140 - ph * 90, 16 * math.sin(math.pi * ph), math.sin(math.pi * ph))
     falling_snow(f, t + 31, 70, alpha=0.7)
     f.alpha_composite(vignette(W, H, 0.35))
-    tint(f, (0, 0, 0), seg(t, 3.6, 4.0))
+    tint(f, (0, 0, 0), ease_io(seg(t, 3.4, 4.1)))
 
 
 # ------------------------------------------------------------------ звук
@@ -628,15 +586,17 @@ def jingle(buf, t0, dur, gain=0.03, rate=8.0):
 
 
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-SCORE = [('mus_factory', 0.0, 0.0, 12.95, 0.9, 0.2, 0.2), ('mus_factory', 12.0, 13.0, 24.9, 1.1, 0.05, 0.06), ('mus_factory', 40.0, 31.0, 35.0, 0.95, 0.4, 0.7)]
-SAMPLES = [('sfx_couplings', 25.02, 1.0, 1.0), ('sfx_train_door', 25.0, 1.0, 0.85)]   # (звук, момент, громкость, скорость)
+SCORE = [('mus_factory', 0.0, 0.0, DUR, 1.0, 0.8, 1.8)]     # один трек без склеек: громкость плавно идёт за действием
+LEVEL = [(0, 0.75), (12.0, 0.75), (14.0, 1.0), (23.5, 1.0), (25.0, 0.6), (28.5, 0.5), (31.5, 0.85), (DUR, 0.85)]
+ICE = None
+SAMPLES = [('sfx_couplings', 25.02, 0.55, 1.0), ('sfx_train_door', 25.0, 0.5, 0.85)]   # (звук, момент, громкость, скорость)
 
 
 def build_audio(path: Path):
     n = int(DUR * SR)
     music = np.zeros(n, np.float32)
     fx = np.zeros(n, np.float32)
-    mb, bell, burst = R.music_box, R.bell, R.noise_burst
+    mb, bell, burst = C.in_key(R.music_box, 'mus_factory'), C.in_key(R.bell, 'mus_factory'), R.noise_burst
     # тема Пряни «на цыпочках» (0–13): до мажор, стаккато
     mel = (72, 74, 76, None, 76, 77, 79, None, 79, 77, 76, 74, 72, None, 67, None)
     tb, i = 0.2, 0
@@ -675,20 +635,19 @@ def build_audio(path: Path):
         tb += 0.16
         i += 1
     jingle(fx, 13.3, 8.6)
-    for a in (13.35, 13 + 5.6 + 0.35):
+    for a in (13.35, 13 + T_TURN + 0.35):
         burst(fx, a, 0.6, 0.12, lp=0.3)
     # 22–25: впереди фонарь, музыка обрывается на вдохе
     mel3 = (79, 81, 83, 84, 86, 88)
     for j, m_ in enumerate(mel3):
         mb(music, 22.1 + j * 0.2, m_, 0.1, tau=0.2)
     mb(fx, 23.45, 96, 0.08, tau=0.3)
-    whistle(fx, 23.5, 0.9, 900, 1600, 0.03)
     # 25–28: БУМ, звон стекла, свист полёта
-    thump(fx, 25.02, 0.8)
+    thump(fx, 25.02, 0.4)
     burst(fx, 25.02, 0.6, 0.22, lp=0.06)
     for j, m_ in enumerate((100, 103, 98, 105, 101)):
         bell(fx, 25.05 + j * 0.05, m_, 0.05)
-    whistle(fx, 25.4, 1.8, 600, 1500, 0.06)
+    whistle(fx, 26.4, 1.4, 600, 1200, 0.025)
     # 28–31: ПЛЮХ, тишина, смешок трубы
     burst(fx, 28.25, 0.5, 0.25, lp=0.04)
     thump(fx, 28.25, 0.3, 60)
@@ -701,13 +660,75 @@ def build_audio(path: Path):
     music = R.reverb(music)
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
-    C.mixdown(path, music, fx, SCORE)
+    C.mixdown(path, np.zeros(n, np.float32), fx, SCORE, level=LEVEL, ice=ICE, duck_by=0.25, fade_out=1.0)
 
 
 # ------------------------------------------------------------------ режиссура
-FILM = C.Film('pryanya', OUT, DUR, SHOTS, build_audio,
-              cuts={4.0: C.dissolve(0.4), 7.0: C.dissolve(0.4), 10.0: C.whip(1), 22.0: C.whip(1), 28.0: C.whip(1), 31.0: C.dissolve(0.5)},
-              hits=((11.3, 0.7), (13.3, 0.6), (25.05, 2.0), (28.15, 0.9)),
+def konditer_run(cam, t, u, v, h):
+    """Кондитер бежит влево: две фазы бега с картинки r15."""
+    cam.put(f'__krun{int(t * 6) % 2}', u, v - abs(math.sin(t * 6 * math.pi)) * 8, h, anchor=(0.5, 1.0))
+
+
+_im = R.src('r15_konditer_run')
+for _i in range(2):
+    R._IMGS[f'__krun{_i}'] = _im.crop((_i * _im.width // 2, 0, (_i + 1) * _im.width // 2, _im.height))
+
+
+def ride_front(img, t):
+    """Сани летят прямо на зрителя."""
+    cam = Cam(img, 'r09_square_run', 0.62, 0.52, 1.1 + 0.03 * t)
+    cam.draw_bg()
+    speed_lines(img, t, 0.5, img.height * 0.5, img.height, n=12, seed=16, length=300)
+    k = ease_out(seg(t, 0.0, 1.8))
+    bb = R.bbox('r14_sleigh_front')
+    s = min(img.height * 0.96 / (bb[3] - bb[1]), img.width * 0.92 / (bb[2] - bb[0])) * lerp(0.72, 1.0, k)
+    blit(img, 'r14_sleigh_front', img.width * 0.5, img.height * lerp(0.93, 1.0, k) + math.sin(t * 15) * 3, s,
+         anchor=R.banchor('r14_sleigh_front', 0.5, 1.0), rot=math.sin(t * 5) * 1.5)
+
+
+def crash(img, t):
+    """Нос саней в погнутом фонаре, Пряня и подарки взлетают."""
+    Cam(img, blurred('r09_square_run', 3, 0.9), 0.6, 0.5, 1.15, shake=shake(t, 0.0, 0.5, 6)).draw_bg()
+    bb = R.bbox('r13_sleigh_crash')
+    s = min(img.height * 0.97 / (bb[3] - bb[1]), img.width * 0.94 / (bb[2] - bb[0]))
+    blit(img, 'r13_sleigh_crash', img.width * 0.5, img.height * 0.985, s * lerp(0.97, 1.0, ease_out(seg(t, 0, 0.5))),
+         anchor=R.banchor('r13_sleigh_crash', 0.5, 1.0))
+    shards(img, img.width * 0.3, img.height * 0.3, t, 0.02, s=0.8)
+    falling_snow(img, t + 25, 40, alpha=0.6)
+    sc, al = pop(t, 0.02, 99)
+    put_img(img, sfx_word('БУМ!', 130, fill=(255, 210, 140)), img.width * 0.8, img.height * 0.82, sc, rot=-8, alpha=al)
+
+
+def fly(img, t):
+    """Пряня летит дугой над площадью к ёлке."""
+    Cam(img, blurred('r09_square_run', 4, 0.85), 0.75, 0.1, 1.5).draw_bg()
+    k = ease_out(seg(t, 0.0, 1.6))
+    trail = [(lerp(1.05, 0.42, q), 0.95 - math.sin(math.pi * 0.62 * q) * 0.5) for q in (k * j / 9 for j in range(10))]
+    d = R.pen(img)
+    for x, y in trail[:-1]:
+        d.ellipse((x * img.width - 5, y * img.height - 5, x * img.width + 5, y * img.height + 5), fill=(255, 226, 170, 190))
+    x, y = trail[-1]
+    blit(img, '__fly', x * img.width, y * img.height, img.height * 0.5 / R.src('__fly').height, rot=-18 - 40 * (1 - k))
+    sc, al = pop(t, 0.3, 99)
+    put_img(img, sfx_word('у-и-и-и!', 56), img.width * 0.3, img.height * 0.17, sc, rot=-6, alpha=al)
+
+
+SHOTS[:] = C.comic([
+    (0.0, 'warm', [((60, 50, 885, 480), 0.0, C.view(s01_alley), 3.4),
+                   ((975, 50, 885, 480), 4.0, C.view(s02_key), 2.0),
+                   ((60, 550, 885, 480), 7.0, C.view(s03_board), 1.75),
+                   ((975, 550, 885, 480), 10.0, C.view(s04_turn), 2.2)]),
+    (13.0, 'warm', [((60, 50, 1130, 480), 13.0, C.native(ride_alley), 2.6),
+                    ((1220, 50, 640, 480), 15.8, C.native(ride_fair), 1.5),
+                    ((60, 550, 885, 480), 13.0 + T_TURN, C.native(ride_turn), 1.6),
+                    ((975, 550, 885, 480), 20.0, C.native(ride_front), 1.7)]),
+    (22.4, 'cold', [((60, 50, 560, 980), 22.4, C.view(s06_lamp, 0.6), 2.95),
+                    ((650, 50, 1210, 560), 25.0, C.native(crash), 99),
+                    ((650, 640, 590, 390), 26.4, C.native(fly), 1.6),
+                    ((1270, 640, 590, 390), 28.0, C.view(s08_drift), 2.4)]),
+], (31.2, s09_final), DUR)
+
+FILM = C.Film('pryanya', OUT, DUR, SHOTS, build_audio, hits=((25.05, 0.35),),
               live={'r05_boarding': (0.35, 0), 'r06_pryanya_key': (0.5, 1), 'r12_tree_final': (0.0, 0)})
 render = FILM.render
 
