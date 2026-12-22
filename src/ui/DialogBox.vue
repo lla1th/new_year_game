@@ -160,7 +160,7 @@ defineExpose({ sayLocal, hasChoices });
     display: flex;
     align-items: center;
     gap: var(--ui-space-32);
-    padding: 162px 134px 134px 124px;
+    padding: 178px 134px 126px 124px;
     background: var(--dialog-art) center / 100% 100% no-repeat;
     filter: drop-shadow(0 7px 12px #1c102078);
     color: var(--ui-ink);
@@ -202,8 +202,8 @@ defineExpose({ sayLocal, hasChoices });
 .portrait :deep(img[src*="/konditer_"]) { object-position: right top; transform: scale(1.28); transform-origin: 65% 0; }
 .portrait :deep(img[src$="konditer_happy.webp"]) { transform-origin: 65% 20%; }
 .body { flex: 1; align-self: stretch; display: flex; flex-direction: column; min-width: 0; }
-.name { font-size: 35px; font-weight: bold; color: var(--ui-wine-ink); margin-bottom: var(--ui-space-16); }
-.text { min-height: 0; font: 500 38px/1.23 var(--ui-font); white-space: pre-wrap; overflow-y: auto; scrollbar-color: #b7814c transparent; padding: 0 max(120px, calc(var(--min-touch) + 8px)) 5px 0; }
+.name { font-size: 35px; font-weight: bold; color: var(--ui-wine-ink); margin-bottom: var(--ui-space-8); }
+.text { min-height: 0; font: 500 36px/1.18 var(--ui-font); white-space: pre-wrap; overflow-y: auto; scrollbar-color: #b7814c transparent; padding: 0 max(120px, calc(var(--min-touch) + 8px)) 5px 0; }
 .with-choices .text { padding-right: 0; }
 .choices { display: flex; gap: var(--ui-space-24); margin-top: auto; padding: 16px 0 3px; flex: none; }
 .choice { flex: 0 1 auto; min-width: max(156px, var(--min-touch)); padding-inline: var(--ui-space-24); font-size: max(27px, calc(var(--min-touch) / 4)); text-wrap: balance; }
