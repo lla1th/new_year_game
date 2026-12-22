@@ -254,7 +254,7 @@ test('ярмарка и фабрика руками: лампочки, пров�
     for (let i = 0; i < 3 && (await game.state())?.level !== 'STATION'; i++) await fh.click(...hc('square', 'to_station'));
     await game.waitLevel('STATION');
     expect((await game.state())?.level).toBe('STATION');
-    await fh.click(...hc('station_platform', 'to_square'));
+    for (let i = 0; i < 3 && (await game.state())?.level !== 'SQUARE'; i++) await fh.click(...hc('station_platform', 'to_square'));   // и здесь тень
     await game.waitLevel('SQUARE', 'square');
     expect((await game.state())?.level).toBe('SQUARE');
     expectNoErrors(game.errors);
