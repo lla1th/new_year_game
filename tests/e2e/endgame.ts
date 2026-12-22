@@ -73,7 +73,13 @@ export async function playEndgame(game: Game) {
         await game.act(() => game.click(...hotspotCenter('forest_path', 'call')));   // позвать
         await repeatEcho(game);
         await game.settle();
-        await game.act(() => game.click(...hotspotCenter('forest_path', road)));      // верная дорога
+        // Верная дорога. Тень на первой развилке может перехватить клик своей сценкой: тогда идём ещё раз.
+        const passed = async () => {
+            const flags = (await game.state())?.flags ?? [];
+            return flags.includes(road === 'path_right' ? 'FOREST_FORK_1' : road === 'path_left' ? 'FOREST_FORK_2' : 'CAVE_FOUND');
+        };
+        for (let i = 0; i < 3 && !(await passed()); i++) await game.act(() => game.click(...hotspotCenter('forest_path', road)));
+        expect(await passed()).toBe(true);
         if (road !== 'path_ahead') await game.waitLevel('FOREST', 'path');
     }
     expect((await game.state())?.flags).toContain('CAVE_FOUND');

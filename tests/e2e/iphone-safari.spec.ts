@@ -46,9 +46,13 @@ test('сцена во всю высоту, панель выше полосы «
     await game.waitLevel('SQUARE', 'tree');
     const canvas = (await page.locator('canvas').boundingBox())!;
     expect(canvas.height).toBeCloseTo(340, 0);
+    const bag = page.locator('[data-test=bag]');
+    await bag.tap();   // на телефоне инвентарь открывается кнопкой
     const tray = (await page.locator('[data-test=inventory]').boundingBox())!;
     expect(tray.y + tray.height).toBeLessThanOrEqual(340 - 21 + 0.5);
     await page.screenshot({ path: 'test-results/iphone-scene.png' });
+    await bag.tap();
+    await expect(page.locator('[data-test=inventory]')).toBeHidden();
 
     // Ни один слой не разрешает увеличение страницы.
     expect(await page.evaluate(() => [...document.querySelectorAll('html, body, #app, #app *')]

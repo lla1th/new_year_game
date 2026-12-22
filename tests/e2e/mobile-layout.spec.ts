@@ -28,8 +28,11 @@ for (const viewport of [{ width: 667, height: 375 }, { width: 844, height: 250 }
             await expectTouchTarget(page.locator('[data-test=menu-start]'));
             await expectTouchTarget(page.locator('[data-test=menu-settings]'));
             const title = (await page.locator('[data-test=adventure-title]').boundingBox())!;
-            const settings = (await page.locator('[data-test=menu-settings]').boundingBox())!;
-            expect(Math.abs(title.y - (viewport.height - settings.y - settings.height))).toBeLessThan(2);
+            // Логотип слева, кнопки справа; обе колонки стоят по центру экрана по высоте.
+            const buttons = (await page.locator('[data-test=main-menu] .buttons').boundingBox())!;
+            expect(title.x + title.width).toBeLessThanOrEqual(buttons.x);
+            expect(Math.abs(title.y + title.height / 2 - viewport.height / 2)).toBeLessThan(2);
+            expect(Math.abs(buttons.y + buttons.height / 2 - viewport.height / 2)).toBeLessThan(2);
             await page.locator('[data-test=menu-settings]').tap();
             await expectTouchTarget(page.locator('[data-test=settings-back]'));
             await page.locator('[data-test=settings-back]').tap();
