@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { hotspotCenter, startNewGame, type Game } from './helpers';
 import { solve as solveFifteen } from '../../src/puzzles/logic/fifteen';
 
@@ -80,34 +80,45 @@ type OverlayWindow = { __levelScene: { scene: { get(k: string): any; isActive(k:
 export async function playLock15(game: Game) {
     await game.overlay();
     const p = game.p;
-    const board = await p.evaluate(() =>
-        (window as unknown as OverlayWindow).__levelScene.scene.get('OverlayScene').data_.screen.board as number[]);
-    const moves = solveFifteen(board);
-    if (!moves) throw new Error('пятнашки не решаются');
-    const current = [...board];
-    for (const index of moves) {
-        // Пока шпиц говорит, плашки не ходят: лишнее касание пропало бы, и решение разошлось бы с доской.
-        const busy = () => p.evaluate(() => (window as unknown as OverlayWindow).__levelScene.scene.get('OverlayScene').data_.screen.busy as boolean);
-        for (let i = 0; i < 100 && await busy(); i++) await lines(p, 300);
-        const point = await p.evaluate(name => {
-            const scene = (window as unknown as OverlayWindow).__levelScene.scene.get('OverlayScene');
-            const find = (list: any[]): any => {   // eslint-disable-line @typescript-eslint/no-explicit-any
-                for (const o of list) {
-                    if (o.name === name) return o;
-                    const inner = o.list && find(o.list);
-                    if (inner) return inner;
-                }
-                return null;
-            };
-            const b = find(scene.children.list).getBounds();
+    const read = () => p.evaluate(() => {
+        const screen = (window as unknown as OverlayWindow).__levelScene.scene.get('OverlayScene').data_.screen;
+        return { board: [...screen.board] as number[], busy: screen.busy as boolean, solved: screen.solved as boolean };
+    });
+    let path: number[] = [];
+    let expected = '';
+    for (let step = 0; step < 600; step++) {
+        const { board, busy, solved } = await read();
+        if (solved) break;
+        // Пока шпиц говорит, плашки не ходят: лишнее касание пропало бы.
+        if (busy) { await lines(p, 300); continue; }
+        // На телефоне реплика лежит поверх плашек: касание по закрывающейся реплике может сдвинуть плашку под ней.
+        // Поэтому решение сверяется с настоящей доской и при расхождении строится заново.
+        if (board.join() !== expected) {
+            const moves = solveFifteen(board);
+            if (!moves) throw new Error('пятнашки не решаются');
+            path = [...moves];
+        }
+        const index = path.shift()!;
+        const next = [...board];
+        next[board.indexOf(0)] = board[index];
+        next[index] = 0;
+        expected = next.join();
+        // Плашка может ещё ехать: ждём, пока она встанет в свою клетку, иначе клик попадёт мимо.
+        const at = await p.waitForFunction(({ value, index }) => {
+            const screen = (window as unknown as OverlayWindow).__levelScene.scene.get('OverlayScene').data_.screen;
+            const box = screen.tiles.get(value).box, cell = screen.cellPos(index);
+            if (box.x !== cell.x || box.y !== cell.y) return null;
+            const b = box.list.find((o: { name: string }) => o.name === `lock-tile-${value}`).getBounds();
             return { x: b.centerX, y: b.centerY };
-        }, `lock-tile-${current[index]}`);
+        }, { value: board[index], index }, { timeout: 20_000 });
+        const point = (await at.jsonValue())!;
         await game.click(point.x, point.y);
-        const empty = current.indexOf(0);
-        current[empty] = current[index];
-        current[index] = 0;
-        await p.waitForTimeout(30);
+        await p.waitForFunction(was => {
+            const got = (window as unknown as OverlayWindow).__levelScene.scene.get('OverlayScene').data_.screen.board as number[];
+            return got.join() !== was;
+        }, board.join(), { timeout: 3000 }).catch(() => {});   // касание пропало — следующий круг повторит
     }
+    expect((await read()).solved).toBe(true);
     await lines(p);   // последняя реплика шпица: экран закрывается после неё
     await p.waitForFunction(() => !(window as unknown as OverlayWindow).__levelScene.scene.isActive('OverlayScene'), null, { timeout: 30_000 });
 }
