@@ -21,7 +21,7 @@ function fakeAudio () {
     t += CROSSFADE_MS;
     am.update();
     setAudio(am);
-    return { music: () => sounds.find(s => s.key === 'mus_town')! };
+    return { music: () => sounds.find(s => s.key === 'mus_town')!, advance: (ms: number) => { t += ms; am.update(); } };
 }
 
 const tick = () => new Promise(r => setTimeout(r, 0));
@@ -29,7 +29,7 @@ const tick = () => new Promise(r => setTimeout(r, 0));
 describe('ролик-катсцена', () => {
     afterEach(() => setAudio(null));
 
-    test('игра ждёт video:done, музыка на время ролика молчит и возвращается', async () => {
+    test('игра ждёт video:done, музыка на время ролика молчит и плавно возвращается', async () => {
         const a = fakeAudio();
         const played: string[] = [];
         const off = bus.on('video:play', ({ id }) => played.push(id));
@@ -41,6 +41,10 @@ describe('ролик-катсцена', () => {
         expect(done).toBe(false);
         bus.emit('video:done');
         await p;
+        expect(a.music().volume).toBe(0);
+        a.advance(CROSSFADE_MS / 2);
+        expect(a.music().volume).toBeCloseTo(0.35);
+        a.advance(CROSSFADE_MS / 2);
         expect(a.music().volume).toBeCloseTo(0.7);
         off();
     });

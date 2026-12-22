@@ -92,9 +92,15 @@ export class AudioManager {
         this.update();
     }
 
-    /** Ролик со своим звуком: музыка и фоновый шум уровня приглушаются до тишины и возвращаются после. */
+    /** Ролик со своим звуком: музыка и фоновый шум уровня приглушаются до тишины и возвращаются после —
+     *  нарастанием: иначе старая тема на полной громкости наложилась бы на музыку следующей локации. */
     setMuted(m: boolean): void {
+        if (m === this.muted) return;
         this.muted = m;
+        if (m) {
+            for (const f of this.fading) { f.sound.stop(); f.sound.destroy(); }
+            this.fading = [];
+        } else if (this.music) Object.assign(this.music, { from: 0, t0: this.now() });
         this.update();
     }
 
@@ -114,7 +120,7 @@ export class AudioManager {
         if (this.music) {
             const m = this.music;
             m.to = target;
-            const k = Math.min(1, (t - m.t0) / CROSSFADE_MS);
+            const k = this.muted ? 1 : Math.min(1, (t - m.t0) / CROSSFADE_MS);
             m.sound.setVolume(m.from + (m.to - m.from) * k);
         }
         this.fading = this.fading.filter(f => {
