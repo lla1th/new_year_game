@@ -123,16 +123,17 @@ export function saveArcadeGalleryScores(scores: NonNullable<SaveData['gallerySco
 
 /**
  * Мини-игры после прохождения: сколько заказов испечено, панелей собрано, раундов пряток пройдено
- * и лучший результат пятнашек (меньше ходов — лучше). Хранится отдельно от сохранения игры.
+ * и лучший результат пятнашек (меньше ходов — лучше) и пряток (миллисекунды). Хранится отдельно от сохранения игры.
  */
-export interface ArcadeProgress { bake: number; wires: number; hide: number; fifteenBest: number | null }
+export interface ArcadeProgress { bake: number; wires: number; hide: number; hideBest: number | null; fifteenBest: number | null }
 
 export function loadArcadeProgress(storage: Storage | undefined = defaultStorage()): ArcadeProgress {
     const v = read(storage, ARCADE_PROGRESS_KEY);
     const count = (n: unknown) => (intIn(n, 0, Number.MAX_SAFE_INTEGER) ? n : 0);
-    if (!isRecord(v)) return { bake: 0, wires: 0, hide: 0, fifteenBest: null };
+    if (!isRecord(v)) return { bake: 0, wires: 0, hide: 0, hideBest: null, fifteenBest: null };
     return {
         bake: count(v.bake), wires: count(v.wires), hide: count(v.hide),
+        hideBest: intIn(v.hideBest, 1, Number.MAX_SAFE_INTEGER) ? v.hideBest : null,
         fifteenBest: intIn(v.fifteenBest, 1, Number.MAX_SAFE_INTEGER) ? v.fifteenBest : null,
     };
 }

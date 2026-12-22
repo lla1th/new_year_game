@@ -14,6 +14,7 @@ import { MOBILE_PUZZLE } from '../../puzzles/screens/mobileLayout';
 export const PANEL_W = 1200;
 export const PANEL_H = 800;
 const PANEL_PADDING = 28;
+const FULL_CLOSE = { x: 1690, y: 88 };
 
 /** What an overlay screen may do with the game. */
 export interface OverlayServices {
@@ -34,12 +35,14 @@ export abstract class OverlayScreen {
     services: OverlayServices;
     /** A dedicated layout on phones/tablets, not a zoomable camera. */
     get mobile(): boolean { return isTouchDevice(); }
+    /** The puzzle is a place of its own: it fills the whole 1920×1080 stage, `create` gets stage coordinates. */
+    readonly fullscreen: boolean = false;
     readonly closeStyle?: Pick<GameObjects.TextStyle, 'color' | 'backgroundColor' | 'stroke' | 'strokeThickness'>;
     private finishFn: ((solved: boolean) => void) | null = null;
 
     preload?(scene: Scene): void;
 
-    /** Build the screen inside `container` (origin = panel centre, panel is PANEL_W×PANEL_H). */
+    /** Build the screen inside `container` (origin = panel centre, panel is PANEL_W×PANEL_H; `fullscreen` — origin = stage corner). */
     abstract create(container: GameObjects.Container): void;
 
     /**
@@ -117,8 +120,13 @@ export class OverlayScene extends Scene {
     }
 
     create() {
-        const { screen, services } = this.data_;
+        const { screen } = this.data_;
         const touch = isTouchDevice();
+        if (screen.fullscreen) {
+            this.createFullscreen(touch);
+            this.start();
+            return;
+        }
         const dim = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x0a0d1e, 0.72)
             .setOrigin(0, 0).setInteractive({ cursor: 'var(--cursor-action)' });
         // A missed tap must not close a puzzle on a phone.
@@ -141,8 +149,7 @@ export class OverlayScene extends Scene {
 
         if (touch) {
             // Dedicated close target in the right gutter, away from the board and the HUD pause button.
-            const canvasScale = this.game.canvas.getBoundingClientRect().width / GAME_WIDTH || 1;
-            const size = Math.min(196, Math.max(100, Math.ceil(44 / canvasScale)));
+            const size = Math.min(196, Math.max(100, Math.ceil(44 / this.canvasScale())));
             const close = this.add.rectangle(GAME_WIDTH - size / 2 - 6, GAME_HEIGHT - size / 2 - 8, size, size, 0x56272c)
                 .setStrokeStyle(3, 0xc89852).setInteractive({ cursor: 'var(--cursor-action)' }).setName('overlay-close').setDepth(1);
             this.add.text(close.x, close.y, '×', { ...canvasButton, fontSize: Math.round(size * .65), padding: { x: 0, y: 0 } })
@@ -156,6 +163,30 @@ export class OverlayScene extends Scene {
             close.setName('overlay-close').setDepth(1);
         }
 
+        this.start(container);
+    }
+
+    /** No panel and no dimming: the picture is the whole stage. Close stands left of the HUD pause button. */
+    private createFullscreen(touch: boolean) {
+        this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x101427).setOrigin(0, 0).setInteractive();
+        const bg = this.data_.bgKey;
+        if (bg && this.textures.exists(bg) && !isPlaceholder(bg)) {
+            this.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2, bg).setDisplaySize(GAME_WIDTH, GAME_HEIGHT);
+        }
+        const size = touch ? Math.min(140, Math.max(88, Math.ceil(44 / this.canvasScale()))) : 72;
+        const close = this.add.circle(FULL_CLOSE.x, FULL_CLOSE.y, size / 2, 0x56272c)
+            .setStrokeStyle(4, 0xc89852).setInteractive({ cursor: 'var(--cursor-action)' }).setName('overlay-close').setDepth(1);
+        this.add.text(close.x, close.y, '×', { ...canvasButton, backgroundColor: undefined, fontSize: Math.round(size * .7), padding: { x: 0, y: 0 } })
+            .setOrigin(.5).setDepth(2);
+        close.on('pointerdown', () => this.finish(false));
+    }
+
+    private canvasScale(): number {
+        return this.game.canvas.getBoundingClientRect().width / GAME_WIDTH || 1;
+    }
+
+    private start(container = this.add.container(0, 0)) {
+        const { screen, services } = this.data_;
         screen.attach(this, services, solved => this.finish(solved));
         screen.create(container);
         const offItem = bus.on('item:drop', ({ itemId, x, y }) => screen.dropItem?.(itemId, { x, y }));

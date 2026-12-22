@@ -1,284 +1,326 @@
-import type { GameObjects } from 'phaser';
-import { isPlaceholder } from '../../game/assets/placeholder';
+import type { GameObjects, Scene } from 'phaser';
 import { getGameData } from '../../game/data/gameData';
-import { OverlayScreen, PANEL_W } from '../../game/scenes/OverlayScene';
-import { UI_GOLD } from '../../ui/canvasTheme';
-import { createHide, guess, ROUNDS, roundInfo, tellStrength, type HideState, type Tell } from '../logic/hide';
-import { puzzleLabel } from './puzzleStyle';
+import { GAME_HEIGHT, GAME_WIDTH } from '../../game/data/types';
+import { OverlayScreen } from '../../game/scenes/OverlayScene';
 import { loadArcadeProgress, saveArcadeProgress } from '../../state/SaveService';
+import { UI_GOLD, UI_INK } from '../../ui/canvasTheme';
+import { ask, choosing, COOKIES, createArcadeRound, createHide, impostors, PRYANYA, STORY_CLUES, tap, type ArcadeRound, type Clue, type Cookie, type HideState } from '../logic/hide';
+import { hasArt, outline, seeded, zone } from './fullScene';
+import { puzzleButton, puzzleLabel } from './puzzleStyle';
 
-const t = (id: string) => getGameData()?.texts.t(`factory.hide.${id}`) ?? id;
-
-const BELT_Y = 150;
-const ROW_Y = 40;
-const ROW_W = 960;
-const FIG_W = 130;
-const FIG_H = 180;
-const SLIDE = 1250;
-const EDGE_FADE = 48;
-
-// Картинки по заданию docs/fix/FACTORY_CHATGPT.md. Пока их нет — фигурки рисуются кодом.
-// Пряня и пряники — одна и та же картинка: в покое его не отличить, выдают только кадры blink/peek.
-const ART = {
-    bg: 'close_hide',
-    cookie: 'hide_cookie',
-    blink: 'hide_pryanya_blink',
-    peek: 'hide_pryanya_peek',
-} as const;
-
+const BG = 'pz_hide_bg';
+const SPEECH = zone(4, 76, 3, 20);
+const ROWS = [zone(4, 76, 24, 52), zone(4, 76, 60, 88)] as const;
+const ASK = zone(79, 97, 24, 40);
+const NOTE = zone(79, 97, 46, 92);
+const PER_ROW = 6;
+const KONDITER = 'hide_konditer';
 /** Сколько реплик «Попался!» у бесконечных пряток (`factory.hide.arcade.caught.N`). */
 export const ARCADE_CAUGHT_LINES = 6;
 
-type Eyes = 'open' | 'closed' | 'left' | 'right';
+const t = (id: string) => getGameData()?.texts.t(`factory.hide.${id}`) ?? id;
+const clueKey = ({ trait, value }: Clue) => `${trait}.${value}`;
+type Pen = GameObjects.Graphics;
+type Mood = 'calm' | 'peek' | 'angry';
 
-interface Figure {
-    box: GameObjects.Container;
-    face: GameObjects.Graphics | GameObjects.Image;
-    hider: boolean;
-    baseX: number;
-    baseY: number;
-}
-
-/** Пряничный человечек для заглушки: все одинаковые, отличается только «живое» движение. */
-function drawCookie(g: GameObjects.Graphics, eyes: Eyes): void {
-    const dough = 0xc8742f, edge = 0x6b3416, icing = 0xfff4dc;
+/** Пряник: тело у всех одно, отличаются завиток, рукава, пуговицы и бабочка. */
+function drawCookie(g: Pen, cookie: Cookie, mood: Mood = 'calm', back = false): void {
+    const dough = back ? 0xae5c58 : 0xcf7c33, light = 0xe2994c, edge = back ? 0x8d4147 : 0x5c2c12, icing = 0xfff6e0;
     g.clear();
-    g.fillStyle(0x1d1218, 0.45).fillEllipse(0, 84, 96, 18);
-    g.fillStyle(dough).lineStyle(4, edge);
-    g.fillEllipse(-19, 62, 28, 44).strokeEllipse(-19, 62, 28, 44);
-    g.fillEllipse(19, 62, 28, 44).strokeEllipse(19, 62, 28, 44);
-    g.fillEllipse(-41, 4, 40, 22).strokeEllipse(-41, 4, 40, 22);
-    g.fillEllipse(41, 4, 40, 22).strokeEllipse(41, 4, 40, 22);
-    g.fillRoundedRect(-31, -14, 62, 76, 22).strokeRoundedRect(-31, -14, 62, 76, 22);
-    g.fillCircle(0, -44, 36).strokeCircle(0, -44, 36);
-    g.lineStyle(3, icing);
-    for (const [x, y] of [[-55, 4], [55, 4], [-19, 78], [19, 78]] as const) {
-        g.beginPath().moveTo(x - 7, y - 4).lineTo(x - 2, y + 4).lineTo(x + 3, y - 4).lineTo(x + 8, y + 4).strokePath();
-    }
-    g.fillStyle(icing).fillCircle(0, 8, 5).fillCircle(0, 30, 5);
-    g.lineStyle(3, edge).beginPath().arc(0, -34, 11, 0.25, Math.PI - 0.25).strokePath();
-    for (const x of [-13, 13]) {
-        if (eyes === 'closed') {
-            g.lineStyle(3, edge).beginPath().arc(x, -52, 6, 0.2, Math.PI - 0.2).strokePath();
-            continue;
+    g.fillStyle(0x3d1420, .3).fillEllipse(0, 139, 150, 26);
+    g.fillStyle(dough).lineStyle(6, edge);
+    for (const side of [-1, 1]) g.fillEllipse(side * 30, 98, 48, 82).strokeEllipse(side * 30, 98, 48, 82);
+    for (const side of [-1, 1]) g.fillEllipse(side * 66, 12, 62, 40).strokeEllipse(side * 66, 12, 62, 40);
+    g.fillRoundedRect(-48, -28, 96, 122, 36).strokeRoundedRect(-48, -28, 96, 122, 36);
+    g.fillCircle(0, -78, 58).strokeCircle(0, -78, 58);
+    if (back) return;
+    g.fillStyle(light, .55).fillEllipse(-16, -98, 58, 40).fillEllipse(-16, 6, 34, 54);
+    const wave = (x: number, y: number, dx: number, dy: number) => {
+        for (const [width, color] of [[11, edge], [7, icing]] as const) {
+            g.lineStyle(width, color).beginPath().moveTo(x - dx * 1.5 - dy * .5, y - dy * 1.5 + dx * .5);
+            for (let i = -1; i <= 1.5; i += .5) g.lineTo(x + dx * i + (Math.round(i * 2) % 2 ? -dy : dy) * .5, y + dy * i + (Math.round(i * 2) % 2 ? dx : -dx) * .5);
+            g.strokePath();
         }
-        g.fillStyle(icing).fillCircle(x, -52, 7);
-        const dx = eyes === 'left' ? -3 : eyes === 'right' ? 3 : 0;
-        g.fillStyle(0x2a1610).fillCircle(x + dx, -51, 3.4);
+    };
+    for (const side of [-1, 1]) wave(side * 30, 122, 15, 0);
+    if (cookie.sleeves) for (const side of [-1, 1]) wave(side * 80, 12, 0, 14);
+    if (cookie.hair === 'curl') {
+        for (const [width, color] of [[21, edge], [14, icing]] as const) {
+            g.lineStyle(width, color);
+            g.beginPath().arc(-6, -96, 47, Math.PI * .98, Math.PI * 1.55).strokePath();
+            g.beginPath().arc(10, -148, 19, Math.PI * .7, Math.PI * 2.45).strokePath();
+        }
+    } else {
+        for (const [width, color] of [[17, edge], [11, icing]] as const) {
+            g.lineStyle(width, color).beginPath().moveTo(-48, -104);
+            for (const [x, y] of [[-34, -122], [-20, -103], [-4, -125], [12, -104], [28, -123], [48, -104]]) g.lineTo(x, y);
+            g.strokePath();
+        }
     }
+    for (let i = 0; i < cookie.buttons; i++) {
+        const y = cookie.buttons === 2 ? 28 + i * 34 : 16 + i * 28;
+        g.fillStyle(edge).fillCircle(0, y, 12).fillStyle(icing).fillCircle(0, y, 9);
+    }
+    if (cookie.bow) {
+        g.fillStyle(0xc4283a).lineStyle(5, 0x4f0f1a);
+        for (const side of [-1, 1]) g.fillTriangle(0, -17, side * 36, -36, side * 36, 3).strokeTriangle(0, -17, side * 36, -36, side * 36, 3);
+        g.fillCircle(0, -17, 10).strokeCircle(0, -17, 10);
+    }
+    for (const x of [-21, 21]) {
+        g.fillStyle(0xfffdf6).lineStyle(3, edge).fillEllipse(x, -80, 25, 29).strokeEllipse(x, -80, 25, 29);
+        g.fillStyle(0x2a1208).fillCircle(x + (mood === 'peek' ? 6 : 0), -79, 8).fillStyle(0xffffff).fillCircle(x - 3 + (mood === 'peek' ? 6 : 0), -83, 3);
+        g.lineStyle(6, icing);
+        const inner = mood === 'angry' ? -96 : -104, outer = mood === 'angry' ? -108 : -103;
+        g.lineBetween(x - Math.sign(x) * 11, inner, x + Math.sign(x) * 11, outer);
+    }
+    if (mood === 'angry') g.fillStyle(0x4f1712).lineStyle(4, icing).fillEllipse(0, -48, 27, 21).strokeEllipse(0, -48, 27, 21);
+    else g.lineStyle(5, icing).beginPath().arc(0, -57, 13, .3, Math.PI - .3).strokePath();
 }
 
-export class HideScreen extends OverlayScreen {
-    private state: HideState;
-    private root!: GameObjects.Container;
-    private row: Figure[] = [];
-    private rule!: GameObjects.Text;
-    private status!: GameObjects.Text;
-    private progress!: GameObjects.Text;
-    private stripes!: GameObjects.Graphics;
-    private busy = false;
-    /** Номер ряда: таймеры прошлых рядов проверяют его и замолкают. */
-    private generation = 0;
+interface Figure { box: GameObjects.Container; face: Pen; x: number; y: number }
 
-    /** Мини-игра после прохождения: раунды бесконечные, номер раунда хранится отдельно от сохранения. */
+/** Две ленты с пряниками: по приметам рассеянного Кондитера найти среди них Пряню. */
+export class HideScreen extends OverlayScreen {
+    readonly fullscreen = true;
+    private state = createHide();
+    private round: ArcadeRound | null = null;
+    private roundNumber = 0;
+    private startedAt = 0;
+    private busy = false;
+    private root!: GameObjects.Container;
+    private row!: GameObjects.Container;
+    private figures: Figure[] = [];
+    private speech!: GameObjects.Text;
+    private notes!: GameObjects.Container;
+    private askButton: ReturnType<typeof puzzleButton> | null = null;
+    private timer: GameObjects.Text | null = null;
+
+    /** Мини-игра после прохождения: приметы верные и сразу все, раунды бесконечные, на время. */
     constructor(private readonly arcade = false) {
         super();
-        this.state = createHide(Math.random, arcade, arcade ? loadArcadeProgress().hide : 0);
+        if (arcade) this.roundNumber = loadArcadeProgress().hide;
     }
 
     isSolved(): boolean { return this.state.solved; }
 
-    private hasArt(key: string): boolean {
-        return this.scene.textures.exists(key) && !isPlaceholder(key);
+    private get cookies(): readonly Cookie[] { return this.round?.cookies ?? COOKIES; }
+
+    preload(scene: Scene): void {
+        if (!scene.textures.exists(KONDITER)) scene.load.image(KONDITER, `${import.meta.env.BASE_URL}assets/img/portraits/portrait_konditer.png`);
     }
 
-    private get rowWidth() { return this.mobile ? 1260 : ROW_W; }
-    private get drawBeltArt() { return this.mobile || !this.hasArt(ART.bg); }
-
-    create(container: GameObjects.Container): void {
+    create(root: GameObjects.Container): void {
         const { scene } = this;
-        this.root = container;
+        this.root = root;
         this.busy = false;
-        this.row = [];
-        const belt = scene.add.graphics();
-        // Если есть нарисованный крупный план ленты (close_hide), рисованная заглушка ленты не нужна.
-        const margin = this.mobile ? 34 : 60;
-        if (this.drawBeltArt) belt.fillStyle(0x2a1d22).fillRoundedRect(-this.rowWidth / 2 - margin, BELT_Y - 26, this.rowWidth + margin * 2, 64, 18);
-        if (this.drawBeltArt) {
-            belt.fillStyle(0x4b3a3d).fillRect(-this.rowWidth / 2 - 30, BELT_Y - 18, this.rowWidth + 60, 30);
-            belt.fillStyle(0xb9894a);
-            for (let x = -this.rowWidth / 2 - 30; x <= this.rowWidth / 2 + 30; x += 70) belt.fillCircle(x, BELT_Y + 26, 11);
-        }
-        this.stripes = scene.add.graphics().setVisible(this.drawBeltArt);
-        this.drawStripes(0);
-        container.add([
-            belt, this.stripes,
-            puzzleLabel(scene, 0, -340, t('title'), this.mobile ? 50 : 42, { color: UI_GOLD }),
-        ]);
-        this.rule = puzzleLabel(scene, 0, -260, '', this.mobile ? 36 : 27, { wordWrap: { width: this.mobile ? 1250 : 980 } });
-        this.progress = puzzleLabel(scene, 0, -190, '', this.mobile ? 38 : 30);
-        this.status = puzzleLabel(scene, 0, 270, '', this.mobile ? 38 : 28, { color: UI_GOLD, wordWrap: { width: this.mobile ? 1250 : 1000 } }).setName('hide-status');
-        container.add([this.rule, this.progress, this.status]);
-        scene.events.once('shutdown', () => { this.generation++; });
-        if (this.state.solved) {
-            this.status.setText(t('solved'));
-            this.updateProgress();
-            return;
-        }
-        this.buildRow();
-    }
-
-    private drawStripes(offset: number): void {
-        const g = this.stripes.clear();
-        g.lineStyle(3, 0x6c5654);
-        for (let x = -this.rowWidth / 2 - 40 + (offset % 40); x < this.rowWidth / 2 + 40; x += 40) g.lineBetween(x, BELT_Y - 18, x + 12, BELT_Y + 12);
-    }
-
-    private updateProgress(): void {
-        this.progress.setText(this.arcade ? t('arcade.round').replace('{n}', String(this.state.round + 1))
-            : ROUNDS.map((_, i) => (i < this.state.round ? '●' : '○')).join('   '));
-    }
-
-    /** Новый ряд въезжает справа, когда с ленты уходит предыдущий. */
-    private buildRow(outgoing?: Figure[]): void {
-        const { scene } = this;
-        const generation = ++this.generation;
-        const { slots, tell } = roundInfo(this.state);
-        this.rule.setText(t(this.arcade ? `arcade.rule.${tell}` : `rule.${tell}`));
-        this.updateProgress();
-        const step = this.rowWidth / slots;
-        this.row = Array.from({ length: slots }, (_, slot) => {
-            const hider = slot === this.state.hider;
-            const x = -this.rowWidth / 2 + step * (slot + 0.5);
-            const baseY = ROW_Y + (Math.random() * 8 - 4) - (this.mobile ? 36 : 0);
-            const face = this.makeFace();
-            const zoom = this.mobile ? Math.min(1.65, (step - 9) / FIG_W) : 1;
-            const hit = scene.add.rectangle(0, 0, this.mobile ? (step - 6) / zoom : FIG_W, this.mobile ? 205 : FIG_H).setName(`hide-${slot}`);
-            const box = scene.add.container(x + (outgoing ? SLIDE : 0), baseY, [face, hit]);
-            // Чуть разный наклон, чтобы Пряня не выделялся тем, что стоит ровнее всех.
-            box.setAngle(this.mobile ? 0 : Math.random() * 8 - 4).setScale(zoom * (this.mobile ? 1 : 0.94 + Math.random() * 0.08));
-            hit.setInteractive({ cursor: 'var(--cursor-action)' });
-            hit.on('pointerdown', () => this.pick(slot));
-            this.root.add(box);
-            if (outgoing) box.setAlpha(0);
-            return { box, face, hider, baseX: x, baseY };
-        });
-        if (!outgoing) { this.scheduleTell(generation); return; }
-        this.busy = true;
-        this.status.setText(t('moving'));
-        this.moveBelt(outgoing, this.row, () => {
-            if (generation !== this.generation) return;
-            this.busy = false;
-            this.status.setText('');
-            this.scheduleTell(generation);
-        });
-    }
-
-    private makeFace(): GameObjects.Graphics | GameObjects.Image {
-        if (this.hasArt(ART.cookie)) return this.scene.add.image(0, 0, ART.cookie).setDisplaySize(FIG_W, FIG_H);
-        const g = this.scene.add.graphics();
-        drawCookie(g, 'open');
-        return g;
-    }
-
-    private moveBelt(outgoing: Figure[], incoming: Figure[], done: () => void): void {
-        const travel = { x: 0 };
-        const halfWidth = this.mobile ? this.rowWidth / 2 + 30 : this.hasArt(ART.bg) ? PANEL_W / 2 - 6 : ROW_W / 2 + 60;
-        this.scene.tweens.add({
-            targets: travel, x: SLIDE, duration: 700, ease: 'Sine.easeInOut',
-            onUpdate: () => {
-                this.drawStripes(-travel.x);
-                for (const f of outgoing) this.moveFigure(f, -travel.x, halfWidth);
-                for (const f of incoming) this.moveFigure(f, SLIDE - travel.x, halfWidth);
-            },
-            onComplete: () => {
-                for (const f of outgoing) f.box.destroy();
-                done();
-            },
-        });
-    }
-
-    private moveFigure(figure: Figure, offset: number, halfWidth: number): void {
-        const { box } = figure;
-        const x = figure.baseX + offset;
-        // Тень рисованной фигурки на 3 пикселя ниже её обычной высоты.
-        const halfHeight = FIG_H / 2 + 3;
-        const extent = FIG_W / 2 * box.scaleX * Math.abs(Math.cos(box.rotation))
-            + halfHeight * box.scaleY * Math.abs(Math.sin(box.rotation));
-        const spaceToEdge = halfWidth - Math.abs(x) - extent;
-        box.x = x;
-        box.setAlpha(Math.max(0, Math.min(1, spaceToEdge / EDGE_FADE)));
-    }
-
-    private setEyes(f: Figure, eyes: Eyes): void {
-        if (!('setTexture' in f.face)) { drawCookie(f.face, eyes); return; }
-        const frame = eyes === 'closed' ? ART.blink : eyes === 'open' ? ART.cookie : ART.peek;
-        const key = this.hasArt(frame) ? frame : ART.cookie;
-        f.face.setTexture(key).setDisplaySize(FIG_W, FIG_H).setFlipX(eyes === 'left');
-    }
-
-    private scheduleTell(generation: number): void {
-        const clear = tellStrength(this.state) === 'clear';
-        const later = this.arcade ? Math.min(this.state.round, 12) * 60 : 0;   // в мини-игре Пряня с каждым раундом терпеливее
-        const wait = clear ? 900 + Math.random() * 600 : 1500 + later + Math.random() * 1300;
-        this.scene.time.delayedCall(wait, () => {
-            if (generation !== this.generation || this.state.solved) return;
-            if (!this.busy) this.doTell(roundInfo(this.state).tell, clear);
-            this.scheduleTell(generation);
-        });
-    }
-
-    private doTell(tell: Tell, clear: boolean): void {
-        const f = this.row.find(r => r.hider);
-        if (!f) return;
-        const hold = clear ? 900 : this.arcade ? Math.max(220, 380 - this.state.round * 12) : 380;
-        if (tell === 'blink') this.setEyes(f, 'closed');
-        if (tell === 'peek' || (tell === 'wiggle' && clear)) this.setEyes(f, Math.random() < 0.5 ? 'left' : 'right');
-        if (tell === 'wiggle') {
-            this.scene.tweens.add({ targets: f.box, y: f.baseY - (clear ? 16 : 8), duration: 90, yoyo: true, repeat: clear ? 3 : 1 });
-        }
-        if (clear) this.sparkle(f);
-        this.scene.time.delayedCall(hold, () => { if (f.box.active) this.setEyes(f, 'open'); });
-    }
-
-    /** Явная подсказка: блик глазури над Пряней. */
-    private sparkle(f: Figure): void {
-        const glint = this.scene.add.graphics({ x: f.box.x + 34, y: f.box.y - 92 });
-        glint.fillStyle(0xffe7a3).fillTriangle(-4, 0, 4, 0, 0, -18).fillTriangle(-4, 0, 4, 0, 0, 18)
-            .fillTriangle(0, -4, 0, 4, -18, 0).fillTriangle(0, -4, 0, 4, 18, 0);
-        this.root.add(glint);
-        this.scene.tweens.add({ targets: glint, alpha: 0, scale: 1.6, duration: 700, onComplete: () => glint.destroy() });
-    }
-
-    private pick(slot: number): void {
-        if (this.busy || this.state.solved) return;
-        const figure = this.row[slot];
-        this.state = guess(this.state, slot);
-        if (this.state.result === 'miss') {
-            this.services.sfx('sfx_nope');
-            this.scene.tweens.add({ targets: figure.box, angle: figure.box.angle + 5, duration: 70, yoyo: true, repeat: 1 });
-            this.status.setText(t(tellStrength(this.state) === 'clear' ? 'miss_clear' : 'miss'));
-            return;
-        }
-        this.busy = true;
-        this.generation++;
-        this.updateProgress();
-        this.setEyes(figure, 'open');
-        this.scene.tweens.add({ targets: figure.box, y: figure.baseY - 60, angle: 0, duration: 220, yoyo: true, ease: 'Quad.easeOut' });
-        if (this.state.solved) {
-            this.services.sfx('sfx_solve');
-            this.status.setText(t('solved'));
-            this.scene.time.delayedCall(1400, () => this.solve());
-            return;
-        }
-        this.services.sfx('sfx_click');
+        if (!hasArt(scene, BG)) this.drawMachine();
+        this.drawSpeech();
+        this.drawNote();
+        this.row = scene.add.container();
+        this.notes = scene.add.container();
+        root.add([this.row, this.notes]);
         if (this.arcade) {
-            saveArcadeProgress({ hide: this.state.round });
-            this.status.setText(t(`arcade.caught.${this.state.round % ARCADE_CAUGHT_LINES}`));
-        } else this.status.setText(t(`caught.${this.state.round}`));
-        this.scene.time.delayedCall(1500, () => {
-            if (!this.root.active) return;
-            this.buildRow(this.row);
+            this.timer = puzzleLabel(scene, ASK.cx, ASK.cy, '', 40, { strokeThickness: 5 }).setName('hide-time');
+            root.add(this.timer);
+            scene.events.on('update', this.tick, this);
+            scene.events.once('shutdown', () => scene.events.off('update', this.tick, this));
+            this.nextRound();
+            return;
+        }
+        this.askButton = puzzleButton(root, ASK.cx, ASK.cy, ASK.w - 6, 150, t('ask'), 34, 'hide-ask', () => this.askKonditer());
+        this.buildRow();
+        this.refresh();
+        const { asked, solved } = this.state;
+        this.say(solved ? 'solved' : asked ? `clue.${clueKey(STORY_CLUES[asked - 1])}` : 'intro');
+    }
+
+    private drawMachine(): void {
+        const { scene, root } = this;
+        const g = scene.add.graphics();
+        g.fillGradientStyle(0xd98a95, 0xd98a95, 0xb9606f, 0xb9606f).fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+        for (let x = 0; x < GAME_WIDTH; x += 160) g.fillStyle(0xffffff, .045).fillRect(x, 0, 80, GAME_HEIGHT);
+        // Глазурь стекает с крыши пряничного домика.
+        g.fillStyle(0xfff4e4).fillRect(0, 0, GAME_WIDTH, 16);
+        const rng = seeded(12);
+        for (let x = 24; x < GAME_WIDTH; x += 76) g.fillRoundedRect(x - 26, -30, 54, 58 + rng() * 26, 26);
+        for (const { y, h } of ROWS) {
+            const top = y + h;
+            g.fillStyle(0x3a1c26, .35).fillRect(0, top + 40, GAME_WIDTH, 22);
+            g.fillStyle(0x7fc6ae).lineStyle(6, 0x23493f).fillRoundedRect(-20, top - 2, 1530, 54, 18).strokeRoundedRect(-20, top - 2, 1530, 54, 18);
+            g.fillStyle(0x4b3038).fillRect(0, top, 1490, 18);
+            for (let x = 34; x < 1480; x += 92) g.fillStyle(0xfff4e4).fillCircle(x, top + 34, 11).fillStyle(0x23493f).fillCircle(x, top + 34, 4);
+        }
+        // Леденцовая колонна между лентами и пультом.
+        g.fillStyle(0xfff6ea).lineStyle(6, 0x5a2331).fillRoundedRect(1474, 200, 30, 840, 15).strokeRoundedRect(1474, 200, 30, 840, 15);
+        for (let y = 216; y < 1000; y += 62) g.fillStyle(0xcf3345).fillPoints(outline([[1477, y + 26], [1501, y], [1501, y + 26], [1477, y + 52]]), true);
+        root.add(g);
+    }
+
+    private drawSpeech(): void {
+        const { scene, root } = this;
+        const g = scene.add.graphics();
+        const { x, y, w, h } = SPEECH;
+        g.fillStyle(0x3a1c26, .35).fillRoundedRect(x + 6, y + 14, w, h, 30);
+        g.fillStyle(0xfff3d6).lineStyle(5, 0x5a3b27).fillRoundedRect(x, y + 6, w, h, 30).strokeRoundedRect(x, y + 6, w, h, 30);
+        root.add(g);
+        const portrait = !this.arcade && scene.textures.exists(KONDITER);
+        if (portrait) root.add(scene.add.image(x + 108, y + h / 2 + 4, KONDITER).setDisplaySize(176, 176));
+        const left = x + (portrait ? 214 : 40), width = x + w - 34 - left;
+        root.add(puzzleLabel(scene, left, y + 40, t(this.arcade ? 'arcade.title' : 'title'), 27, { color: '#9a5a2c', strokeThickness: 0, fontStyle: 'bold' }).setOrigin(0, .5));
+        this.speech = puzzleLabel(scene, left, y + h / 2 + 24, '', 36, { color: UI_INK, strokeThickness: 0, align: 'left', wordWrap: { width } }).setOrigin(0, .5).setName('hide-status');
+        root.add(this.speech);
+    }
+
+    private drawNote(): void {
+        const g = this.scene.add.graphics();
+        const { x, y, w, h } = NOTE;
+        g.fillStyle(0x3a1c26, .35).fillRoundedRect(x + 7, y + 9, w, h, 12);
+        g.fillStyle(0xfff3d6).lineStyle(4, 0x5a3b27).fillRoundedRect(x, y, w, h, 12).strokeRoundedRect(x, y, w, h, 12);
+        for (let line = y + 118; line < y + h - 20; line += 92) g.lineStyle(2, 0xc9a878, .7).lineBetween(x + 20, line, x + w - 20, line);
+        this.root.add([g, puzzleLabel(this.scene, x + w / 2, y + 48, t('traits'), 32, { color: '#9a5a2c', strokeThickness: 0, fontStyle: 'bold' })]);
+    }
+
+    private buildRow(): void {
+        const { scene } = this;
+        this.row.removeAll(true);
+        this.figures = this.cookies.map((cookie, i) => {
+            const z = ROWS[Math.floor(i / PER_ROW)];
+            const step = z.w / PER_ROW;
+            const x = z.x + step * (i % PER_ROW + .5), y = z.y + z.h - 146;
+            const face = scene.add.graphics();
+            const hit = scene.add.rectangle(0, -10, step - 12, 308).setName(`hide-${i}`).setInteractive({ cursor: 'var(--cursor-action)' });
+            hit.on('pointerdown', () => this.pick(i));
+            const box = scene.add.container(x, y, [face, hit]);
+            drawCookie(face, cookie);
+            this.row.add(box);
+            return { box, face, x, y };
         });
+    }
+
+    private say(key: string): void { this.speech.setText(t(key)); }
+
+    private writeNotes(clues: readonly Clue[]): void {
+        this.notes.removeAll(true);
+        clues.forEach((clue, i) => {
+            const wrong = this.state.solved && !this.arcade && clue === STORY_CLUES[3];
+            const text = puzzleLabel(this.scene, NOTE.cx, NOTE.y + 118 + 92 * i + 46, t(`note.${clueKey(clue)}`), 32, { color: wrong ? '#b3262f' : UI_INK, strokeThickness: 0, wordWrap: { width: NOTE.w - 30 } });
+            this.notes.add(text);
+        });
+    }
+
+    private refresh(): void {
+        const { removed, asked, solved } = this.state;
+        this.figures.forEach(({ face, box }, i) => {
+            const out = removed.includes(i);
+            drawCookie(face, this.cookies[i], 'calm', out);
+            box.setScale(out ? .84 : 1);
+        });
+        const done = solved || choosing(this.state);
+        this.askButton?.setState(!done, !done && (asked === 0 || removed.length > 0) && impostors(this.state).length === 0);
+        this.askButton?.caption.setText(t(done ? 'ask_done' : asked ? 'ask_more' : 'ask'));
+        this.writeNotes(STORY_CLUES.slice(0, asked));
+    }
+
+    private askKonditer(): void {
+        const before = this.state;
+        this.state = ask(before);
+        if (this.state === before) return;
+        const { asked, result } = this.state;
+        this.services.sfx(asked > before.asked ? 'sfx_click' : 'sfx_nope');
+        this.say(result ?? `clue.${clueKey(STORY_CLUES[asked - 1])}`);
+        this.refresh();
+        if (result === 'spitz') this.shakeChanged(before);
+    }
+
+    private pick(i: number): void {
+        if (this.busy) return;
+        if (this.round) { this.pickArcade(i); return; }
+        const before = this.state;
+        this.state = tap(before, i);
+        if (this.state === before) return;
+        if (this.state.solved) { this.reveal(i); return; }
+        const { result } = this.state;
+        this.services.sfx(result === 'ask_first' ? 'sfx_nope' : 'sfx_click');
+        if (result === 'snort') this.services.sfx('sfx_hihik');
+        this.say(result!);
+        this.refresh();
+        if (result === 'ask_first' || result === 'snort') this.shake(i);
+    }
+
+    /** Кого шпиц убрал или вернул. */
+    private shakeChanged(before: HideState): void {
+        const { removed } = this.state;
+        this.figures.forEach((_, i) => { if (removed.includes(i) !== before.removed.includes(i)) this.shake(i); });
+    }
+
+    private shake(i: number): void {
+        const { box } = this.figures[i];
+        this.scene.tweens.killTweensOf(box);
+        box.setAngle(0);
+        this.scene.tweens.add({ targets: box, angle: 7, duration: 80, yoyo: true, repeat: 3, onComplete: () => box.setAngle(0) });
+    }
+
+    /** Осталось двое. Кого бы ни взяли — Пряня не выдерживает: пуговиц две, а не три. */
+    private reveal(picked: number): void {
+        const { scene } = this;
+        this.busy = true;
+        this.refresh();
+        const right = picked === PRYANYA;
+        this.say(right ? 'picked_pryanya' : 'picked_cookie');
+        this.services.sfx(right ? 'sfx_click' : 'sfx_nope');
+        this.shake(picked);
+        const { box, face, y } = this.figures[PRYANYA];
+        this.row.bringToTop(box);
+        drawCookie(face, COOKIES[PRYANYA], 'peek');
+        scene.time.delayedCall(right ? 900 : 1500, () => {
+            this.services.sfx('sfx_solve');
+            this.say('outburst');
+            drawCookie(face, COOKIES[PRYANYA], 'angry');
+            scene.tweens.add({ targets: box, y: y - 46, scale: 1.16, duration: 190, yoyo: true, repeat: 2, ease: 'Quad.easeOut' });
+            scene.time.delayedCall(3200, () => this.solve());
+        });
+    }
+
+    // --- мини-игра ---
+
+    private nextRound(): void {
+        this.round = createArcadeRound();
+        this.busy = false;
+        this.buildRow();
+        this.writeNotes(this.round.clues);
+        this.say('arcade.rule');
+        this.startedAt = this.scene.time.now;
+    }
+
+    private tick(): void {
+        if (!this.timer || this.busy) return;
+        const best = loadBest();
+        const time = this.scene.time.now - this.startedAt;
+        this.timer.setText(`${t('arcade.round').replace('{n}', String(this.roundNumber + 1))}\n${seconds(time)}${best ? `\n${t('arcade.best').replace('{t}', seconds(best))}` : ''}`);
+    }
+
+    private pickArcade(i: number): void {
+        const { hider, cookies } = this.round!;
+        if (i !== hider) {
+            this.services.sfx('sfx_nope');
+            this.shake(i);
+            this.say('miss');
+            return;
+        }
+        this.busy = true;
+        const time = Math.max(1, Math.round(this.scene.time.now - this.startedAt));
+        const best = loadBest();
+        this.roundNumber++;
+        saveArcadeProgress({ hide: this.roundNumber, ...(best === null || time < best ? { hideBest: time } : {}) });
+        this.services.sfx('sfx_solve');
+        this.say(`arcade.caught.${this.roundNumber % ARCADE_CAUGHT_LINES}`);
+        const { box, face, y } = this.figures[i];
+        drawCookie(face, cookies[i], 'peek');
+        this.timer?.setText(seconds(time)).setColor(UI_GOLD);
+        this.scene.tweens.add({ targets: box, y: y - 46, duration: 200, yoyo: true, repeat: 1, ease: 'Quad.easeOut' });
+        this.scene.time.delayedCall(1700, () => { this.timer?.setColor('#fff0cf'); this.nextRound(); });
     }
 }
+
+const loadBest = (): number | null => loadArcadeProgress().hideBest;
+const seconds = (ms: number): string => `${(ms / 1000).toFixed(1).replace('.', ',')} с`;

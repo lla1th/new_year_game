@@ -20,7 +20,7 @@ const GAMES: Record<ArcadePuzzle, { screen: () => OverlayScreen; bgKey?: string;
     'X1-GALLERY': { screen: () => new GalleryScreen(true), bgKey: GALLERY_CABINET },
     'P-BAKE': { screen: () => new BakeScreen(true), bgKey: 'close_bake' },
     'P-GEN': { screen: () => new WiresScreen(true), bgKey: 'close_generator' },
-    'P-HIDE': { screen: () => new HideScreen(true), bgKey: 'close_hide', assets: ['hide_cookie', 'hide_pryanya_blink', 'hide_pryanya_peek'] },
+    'P-HIDE': { screen: () => new HideScreen(true), bgKey: 'pz_hide_bg' },
     'P-LOCK15': { screen: () => new FifteenScreen(Math.random, true), bgKey: 'close_lock15', assets: ['lock15_plate', 'lock15_tile'] },
 };
 

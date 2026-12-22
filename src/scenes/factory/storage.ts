@@ -56,7 +56,7 @@ export default defineScreen({
           else await g.say('ksyusha', g.has('FACTORY_VALVE_ON') ? 'factory.bake.ready' : 'factory.need.glaze');
           g.checkpoint();
         }
-        // Старые сохранения могли записать ошибки, пока игрок ещё не увидел М3.
+        // Старые сохранения могли попросить помощь, пока игрок ещё не увидел М3.
         if (g.has('FACTORY_SACKS_HELP') && !g.has('FACTORY_HINT_NOTED')) {
           g.set('FACTORY_HINT_NOTED');
           await g.note('NOTE_M3');

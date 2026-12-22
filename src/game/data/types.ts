@@ -31,8 +31,8 @@ export const EXPRESS_CLUE_IDS: readonly ExpressClueId[] = ['CLUE_HOTDOG', 'CLUE_
   'CLUE_SALT', 'CLUE_WATCH_HAT', 'CLUE_PEACOCK_CRY', 'CLUE_WET_TRACKS', 'CLUE_WRAPPER', 'CLUE_EARPLUGS', 'CLUE_BOOTS', 'CLUE_CRACKER',
   ...EXPRESS_OBJECT_CLUES];
 
-/** Дополнительные улики (не входят в 7 слотов сетки): волос у звезды и две находки в башне. */
-export const EXTRA_CLUE_IDS = ['CLUE_STAR_HAIR', 'CLUE_CAGE_TINSEL', 'CLUE_GAP_FUR'] as const;
+/** Дополнительные улики (не входят в 7 слотов сетки): волос у звезды, шляпная коробка Фифы и две находки в башне. */
+export const EXTRA_CLUE_IDS = ['CLUE_STAR_HAIR', 'CLUE_HATBOX', 'CLUE_CAGE_TINSEL', 'CLUE_GAP_FUR'] as const;
 export type ClueId = MainClueId | ExpressClueId | typeof EXTRA_CLUE_IDS[number];
 export const ALL_CLUE_IDS: readonly ClueId[] = [...MAIN_CLUE_IDS, ...EXPRESS_CLUE_IDS, ...EXTRA_CLUE_IDS];
 
@@ -63,7 +63,7 @@ export const FLAG_IDS = [
   'EXPRESS_VERDICT', 'EXPRESS_BODY_MOVED', 'EXPRESS_BRYUZGIN_THAWED', 'EXPRESS_GUESTS_LEFT',
   'EXPRESS_VERDICT_EXPLAINED', 'EXPRESS_FIFA_STOOD',
   'EXPRESS_LINK_SAMPLE', 'EXPRESS_LINK_POUR', 'EXPRESS_LINK_ORDER', 'EXPRESS_LINK_THEFT',
-  'EXPRESS_LINK_CRY', 'EXPRESS_LINK_SNOW', 'EXPRESS_LINK_PRANK',
+  'EXPRESS_LINK_CRY', 'EXPRESS_LINK_SNOW', 'EXPRESS_LINK_PRANK', 'EXPRESS_VISITS_DONE', 'EXPRESS_LINK_ALONE',
   'EXPRESS_LEKHA_BRIEFED', 'EXPRESS_LINK_STAIN', 'EXPRESS_LINK_FROZEN', 'EXPRESS_LINK_TIME', 'EXPRESS_LINK_TEA', 'EXPRESS_LINK_SALT',
   'EXPRESS_LINK_FIFA', 'EXPRESS_LINK_PEACOCK', 'EXPRESS_LINK_PLOMBIR', 'EXPRESS_LINK_LEDENCHIK',
   // планы 4–5: клетка, озарение, лес, пещера, финал
