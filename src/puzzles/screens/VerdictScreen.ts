@@ -512,11 +512,12 @@ export class VerdictScreen extends OverlayScreen {
             hand.add(paper);
             const face = sprite(this.scene, PAPERS, PAPER_OF[id] ?? 0, 430, 288).setRotation(angle).setTint(isStatement(id) ? STATEMENT_TINT : 0xffffff)
                 .setName(`verdict-add-${id}`).setInteractive({ cursor: 'var(--cursor-grab)' });
+            face.scaleY *= paperOf(id).tall;
             const shift = paperOf(id).shift * 430;
             const kind = id === 'TIME_STOPPED' ? 'deduction' : isStatement(id) ? 'statement' : 'entry';
             paper.add([
                 face, this.text(shift, -80, PAPER_OF[id] === 2 ? '' : t(`express.board.${kind}`), 20, 300, '#885433'),
-                this.text(shift, -20, label(id), 34, 330, INK).setFontStyle('bold'), this.text(shift, PAPER_OF[id] === 2 ? 36 : 62, t(`express.board.source.${id}`), 26, 330, '#71472d'),
+                this.text(shift, PAPER_OF[id] === 2 ? -24 : -20, label(id), 34, 330, INK).setFontStyle('bold'), this.text(shift, PAPER_OF[id] === 2 ? 34 : 62, t(`express.board.source.${id}`), 26, 330, '#71472d'),
             ]);
             face.on('pointerover', () => {
                 paper.setY(y - 10).setScale(1.04);

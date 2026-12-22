@@ -1185,7 +1185,7 @@
    "path": "m/img/clues/clue_close_snapshot.webp",
    "width": 1670,
    "height": 941,
-   "source": "12d422a3f8c4"
+   "source": "1dbc0a7d91d6"
   },
   "img/clues/clue_close_snowflake.webp": {
    "path": "m/img/clues/clue_close_snowflake.webp",
@@ -1427,17 +1427,17 @@
   }
  },
  "videos": {
-  "bryuzgin_gifts": "db24d4e580e2",
-  "cage_trap": "e08efa7b8979",
-  "express_departure": "08f5c799616b",
-  "fair_lights": "a175d7f84c84",
-  "home_party": "628529f6d7a1",
+  "bryuzgin_gifts": "6d6b3486d1c5",
+  "cage_trap": "395c4661d9b6",
+  "express_departure": "5cb2715c999e",
+  "fair_lights": "94fd72472ba4",
+  "home_party": "0b4b1903ee90",
   "intro": "f8ab22d8a2e2",
-  "midnight": "9631aba711d4",
-  "pryanya_ride": "f1811608265f",
-  "sleigh_park": "a40c05247a59",
-  "star_tree": "5f3b52486126",
-  "street": "bd570a8f90ff",
-  "vasilisa_thaw": "76c3bbeda69f"
+  "midnight": "a66359e6ce3f",
+  "pryanya_ride": "f924a74a32aa",
+  "sleigh_park": "a029da5b5555",
+  "star_tree": "f48a398fbbdc",
+  "street": "40914a4a838c",
+  "vasilisa_thaw": "2dc71a3a4e8b"
  }
 }

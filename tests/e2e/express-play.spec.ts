@@ -242,7 +242,7 @@ for (const finale of [false, true]) test(finale ? 'экспресс: поряд�
             group += Math.sign(target - group);
         }
     };
-    const seats = [[-520,-220],[-262,-212],[4,-222],[262,-215],[520,-220],[-400,-30],[-130,-26],[140,-32]];
+    const seats = [[-530,-220],[-265,-216],[0,-220],[265,-217],[530,-220],[-530,-34],[-265,-32],[0,-36]];
     const leave = async () => { await hit('overlay-close'); await game.overlayClosed(); };
     const board = async () => { await spot('train_dining', 'lekha'); await game.overlay(); };
     for (const [index, { flag, pair: [from, to] }] of pairs.entries()) {
