@@ -433,7 +433,7 @@ def s03_page(f, t):
 # 4. Ксюша наливает какао, пар складывается в сердечко; кружка ложится в застывшие ладони Брюзгина
 @shot(24.0, 6.0)
 def s04_cocoa(f, t):
-    if t < 3.4:
+    if t < 2.7:
         blur_bg(f, 'e04_dining_table', 12, 0.8, 0.62, 0.55, 1.5)
         s = 1.25 * H / 1536 * lerp(1.0, 1.04, seg(t, 0, 3.4))
         x, y = W * 0.42, H + 260
@@ -443,14 +443,21 @@ def s04_cocoa(f, t):
         steam(f, mx, my, t, 3, n=4, scale=1.1, heart=hk, heart_at=(mx + 380, my - 330), heart_size=105)
         sc, al = pop(t, 0.3, 1.4)
         put_img(f, sfx_word('буль-буль', 72, fill=(225, 175, 130)), mx + 430, my - 20, sc, rot=8, alpha=al)
+    elif t < 3.9:                                           # руки Ксюши бережно подают кружку
+        tl = t - 2.7
+        blur_bg(f, 'e04_dining_table', 12, 0.8, 0.7, 0.58, 1.5)
+        k = ease_out(seg(tl, 0, 1.0))
+        s, x, y = 1.12, lerp(-700, 0, k), H * 0.56 + math.sin(tl * 3) * 5
+        blit(f, 'e12_hands_give_mug', x, y, s, anchor=(0, 0.5))
+        steam(f, x + 1200 * s, y - 215 * s, t, 5, n=4, scale=1.2)
     else:
-        tl = t - 3.4
+        tl = t - 3.9
         blur_bg(f, 'e04_dining_table', 8, 0.85, 0.78, 0.6, 1.45)
         s = 1.05
         x, y = W * 0.42, H * 0.64
         bx, by = x, y
         blit(f, 'e05_bryuzgin_sit_frozen', bx, by, s, anchor=(HANDS[0] / 1024, HANDS[1] / 1536), mode='frozen')
-        k = ease_out(seg(tl, 0.2, 0.9))
+        k = ease_out(seg(tl, 0.0, 0.4))
         mug_s = s * 0.92
         # кружку подносят слева (оттуда, где стоит Ксюша) и бережно ставят в ладони
         mx = lerp(bx - 330, bx + 6, k)
@@ -458,7 +465,7 @@ def s04_cocoa(f, t):
         blit(f, '__mug', mx, my, mug_s, anchor=(0.5, 0.95), alpha=min(1.0, k * 4))
         if k >= 1:
             steam(f, bx + 6, by - 160 * mug_s, tl, 11, n=5, scale=1.0)
-        sc, al = pop(tl, 0.9, 1.2)
+        sc, al = pop(tl, 0.4, 1.4)
         put_img(f, sfx_word('тук', 64), bx - 230, by - 120, sc, rot=-10, alpha=al)
         frost_rim(f, 0.4)
     f.alpha_composite(vignette(W, H, 0.42))
@@ -499,9 +506,12 @@ def s06_tear(f, t):
     cross = ease_io(seg(t, 0.15, 1.0))
     z = lerp(1.05, 1.16, ease_io(seg(t, 0, 3)))
     x, y, anc = face(f, t, z, cross, 1.0)
+    smile = ease_io(seg(t, 1.7, 2.2))                       # первая, неумелая улыбка
+    if smile > 0:
+        blit(f, 'e13_bryuzgin_smile', x, y, FACE_S * z, anchor=anc, alpha=smile)
     steam(f, W * 0.25, H + 40, t + 5, 21, n=6, scale=1.6, alpha=0.6)
     # блеск слезы скатывается по её дорожке
-    k = seg(t, 1.1, 2.4)
+    k = seg(t, 0.7, 1.7)
     if 0 < k < 1:
         tx = lerp(TEAR[0][0], TEAR[1][0], k)
         ty = lerp(TEAR[0][1], TEAR[1][1], ease_in(k))

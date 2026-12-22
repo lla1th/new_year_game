@@ -192,8 +192,25 @@ def s02_key(f, t):
 
 
 # 3. Рывок: сани срываются с места куда резвее, чем ждали — «ВЖУХ!», снег веером, шарф и уши назад
+def dash_front(f, t):
+    """Спереди: у Ксюши азарт, у шпица ужас."""
+    tl = t - 2.0
+    sh = (math.sin(t * 47) * 7, math.cos(t * 39) * 6)
+    Cam(f, motion_blurred('r01_alley', 46, 0.85), 0.5, 0.45, 1.5 + 0.12 * tl, shake=sh).draw_bg()
+    P.speed_lines(f, -t, 0.7, y0=0, y1=H * 0.8, n=26, seed=9)
+    C.figure(f, 'k07_ksyusha_wheel_front', W * 0.5 + math.sin(t * 5) * 22, lerp(0.92, 1.0, seg(tl, 0, 2)),
+             sink=40 + math.sin(t * 17) * 7, rot=math.sin(t * 5) * 2.2)
+    for side, seed in ((-1.0, 5), (1.0, 6)):
+        P.snow_spray(f, W / 2 + side * W * 0.44, H + 10, t, 0.0, s=1.6, n=18, seed=seed, dir_=side)
+    sc, al = pop(tl, 0.1, 1.6)
+    put_img(f, sfx_word('а-а-а!', 96, fill=(255, 250, 240)), W * 0.17, H * 0.24, sc, rot=-8, alpha=al)
+    f.alpha_composite(vignette(W, H, 0.42))
+
+
 @shot(5.0, 4.0)
 def s03_dash(f, t):
+    if t >= 2.0:
+        return dash_front(f, t)
     go = ease_in(seg(t, 0.0, 0.35))
     sh = (math.sin(t * 47) * 6 * go, math.cos(t * 39) * 5 * go)
     u = lerp(ACROSS[0], ACROSS[0] + 900, seg(t, 0, 4) * ease_io(seg(t, 0, 0.35)))
@@ -214,8 +231,6 @@ def s03_dash(f, t):
     P.snow_spray(f, x - 300 * s, y + 10, t + 0.3, 0.0, s=1.2, n=12, seed=8, dir_=-1.0, amount=go)
     sc, al = pop(t, 0.25, 1.6)
     put_img(f, sfx_word('ВЖУХ!', 150, fill=(255, 238, 170)), W * 0.76, H * 0.2, sc, rot=7, alpha=al)
-    sc, al = pop(t, 1.9, 1.6)
-    put_img(f, sfx_word('а-а-а!', 70, fill=(255, 250, 240)), W * 0.3, H * 0.16, sc, rot=-6, alpha=al)
     f.alpha_composite(vignette(W, H, 0.42))
 
 
@@ -348,7 +363,7 @@ def build_audio(path: Path):
 FILM = C.Film('park', OUT, DUR, SHOTS, build_audio,
               cuts={3.0: C.dissolve(0.3), 5.0: C.whip(-1), 9.0: C.whip(-1), 12.0: C.dissolve(0.3)},
               hits=((3.55, 0.6), (5.25, 1.0), (11.45, 1.0)),
-              live={'k03_dash': (0.6, 0), 'k06_parked': (0.4, 0)})
+              live={'k03_dash': (0.6, 0), 'k06_parked': (0.4, 0), 'k07_ksyusha_wheel_front': (0.8, 0)})
 render = FILM.render
 
 if __name__ == '__main__':

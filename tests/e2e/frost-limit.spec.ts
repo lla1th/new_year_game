@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { openGame, startNewGame, expectNoErrors } from './helpers';
+import { press } from './story-puzzles';
 import { AURORA, HORIZONTAL, VERTICAL, hint, matches, startGoal, STAGES, swap, type FrostGoal } from '../../src/puzzles/logic/frost';
 
 interface Screen {
@@ -11,6 +12,8 @@ interface Screen {
     busy: boolean;
     action: {caption: {text: string}};
     paint(): void;
+    setChallenge(): void;
+    startAttempt(): void;
 }
 type DebugWindow = { __levelScene: {
     openPuzzle(id: string): Promise<boolean>;
@@ -23,7 +26,7 @@ test('последний ход, повтор второго уровня и п�
     await page.evaluate(() => { void (window as unknown as DebugWindow).__levelScene.openPuzzle('P-FROST'); });
     await game.overlay();
     const screen = await page.evaluateHandle(() => (window as unknown as DebugWindow).__levelScene.scene.get('OverlayScene').data_.screen);
-    const cell = (i: number) => game.click(463 + i % 7 * 92, 246 + Math.floor(i / 7) * 92);
+    const cell = (i: number) => press(game, `frost-${i}`);
     const read = () => screen.evaluate(s => ({ moves: s.moves, stage: s.stage, stock: s.stock, goal: s.goal, action: s.action.caption.text }));
     const play = async (pair: number[]) => {
         for (const i of pair) await cell(i);
@@ -32,6 +35,8 @@ test('последний ход, повтор второго уровня и п�
     // Place the player one move away from losing, independent of random cascades.
     const tiles = await screen.evaluate((s, goal) => {
         s.stage = 1;
+        s.setChallenge();
+        s.startAttempt();
         s.goal = goal;
         s.moves = 1;
         s.stock = [0, 1, 0];
@@ -40,13 +45,13 @@ test('последний ход, повтор второго уровня и п�
     }, { ...startGoal(1), stars: 999 });
     const good = hint(tiles, []);
     const bad = tiles.findIndex((_, i) => i % 7 < 6 && !swap(tiles, i, i+1));
-    await game.click(1290, 806);
+    await press(game, 'frost-hint');
     await play([bad, bad+1]);
     expect((await read()).moves).toBe(1);
     await play(good);
     expect(await read()).toMatchObject({ moves: 0, stage: 1, action: 'Переиграть уровень' });
     if (process.env.SHOTS_DIR) await page.screenshot({path: process.env.SHOTS_DIR + '/frost-retry.png'});
-    await game.click(1290, 806);
+    await press(game, 'frost-hint');
     expect(await read()).toMatchObject({ moves: STAGES[1].moves, stage: 1, stock: STAGES[1].stock, goal: startGoal(1) });
     const board = await screen.evaluate(s => s.tiles);
     const pair = hint(board, []);
@@ -58,7 +63,7 @@ test('последний ход, повтор второго уровня и п�
     }, [...matches(swap(board, pair[0], pair[1])!)][0]);
     await play(pair);
     expect(await read()).toMatchObject({ moves: 0, action: 'Следующий уровень' });
-    await game.click(1290, 806);
+    await press(game, 'frost-hint');
     expect(await read()).toMatchObject({ moves: STAGES[2].moves, stage: 2, goal: startGoal(2) });
     expectNoErrors(game.errors);
 });
@@ -70,7 +75,7 @@ test('четвёрка, пятёрка и объединение соседни�
     await game.overlay();
     const screen = await page.evaluateHandle(() => (window as unknown as DebugWindow).__levelScene.scene.get('OverlayScene').data_.screen);
     const play = async (a: number, b: number) => {
-        for (const i of [a,b]) await game.click(463 + i % 7 * 92, 246 + Math.floor(i / 7) * 92);
+        for (const i of [a,b]) await press(game, `frost-${i}`);
         await page.waitForFunction(s => !s.busy, screen);
     };
     const board = () => Array.from({length: 49}, (_, i) => (Math.floor(i / 7) + i % 7) % 5);

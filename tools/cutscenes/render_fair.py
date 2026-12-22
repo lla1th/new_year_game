@@ -379,6 +379,9 @@ def s04_entrance(f, t):
         front = (ease_in(k) * 0.35 + k * 0.65) * (2880 + 700) - 350
         x, y = cam.pt(front - 120, 330)
         add_glow(f, (255, 220, 140), x, y, 420, 0.35)
+    # Ксюша и шпиц на переднем плане смотрят, как загорается ярмарка
+    come = ease_out(seg(t, 0.5, 1.3))
+    C.figure(f, 'f11_ksyusha_watch_lights', W * lerp(-0.2, 0.17, come), 0.68, sink=8)
     falling_snow(f, t, 90, 5, start=WAVE[0] + 1.2)
     sc, al = pop(t, WAVE[1] - 0.1, 1.7)
     put_img(f, sfx_word('ВЖУХ!', 110), W * 0.78, H * 0.2, sc, rot=8, alpha=al)
@@ -549,7 +552,7 @@ def build_audio(path: Path):
 FILM = C.Film('fair', OUT, DUR, SHOTS, build_audio,
               cuts={3.0: C.whip(-1), 6.0: C.dissolve(0.4), 14.0: C.dissolve(0.5), 18.0: C.dissolve(0.6)},
               hits=((SNAP, 1.2), (3 + HUM, 0.7), (15.6, 0.5)),
-              live={'f08_nika_catch': (0.8, 0), 'f09_nika_smile': (1.0, 0), 'f10_ksyusha_spitz_back': (0.8, 1)},
+              live={'f08_nika_catch': (0.8, 0), 'f09_nika_smile': (1.0, 0), 'f10_ksyusha_spitz_back': (0.8, 1), 'f11_ksyusha_watch_lights': (0.8, 0)},
               blinks={'f09_nika_smile': ([(674, 356, 54, 52, (243, 180, 142), 0), (782, 366, 30, 48, (243, 180, 142), 0)], (17.2, 18.9, 20.1)),
                       'f08_nika_catch': ([(686, 372, 52, 52, (243, 180, 142), 0), (783, 388, 30, 48, (243, 180, 142), 0)], (15.25, 15.5))})
 render = FILM.render

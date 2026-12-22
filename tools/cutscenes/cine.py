@@ -197,6 +197,24 @@ def look(im, t, amount):
 
 
 # ------------------------------------------------------------------ жизнь персонажей
+def figure(f, name, x, height, sink=0.0, fx=0.5, **kw):
+    """Фигура по пояс на переднем плане: низ — у нижнего края кадра (sink — насколько ниже), height — доля высоты кадра."""
+    bb = R.bbox(name)
+    s = f.height * height / (bb[3] - bb[1])
+    R.blit(f, name, x, f.height + sink, s, anchor=R.banchor(name, fx, 1.0), **kw)
+    return s
+
+
+def strip(name, n):
+    """Лист из n поз в ряд → имена отдельных кадров (ячейки одинаковые, поэтому позы не прыгают)."""
+    im = R.src(name)
+    w = im.width // n
+    keys = [f'__{name}_{i}' for i in range(n)]
+    for i, key in enumerate(keys):
+        R._IMGS[key] = im.crop((i * w, 0, (i + 1) * w, im.height))
+    return keys
+
+
 def make_blink(name, eyes, key=None):
     """Вариант картинки с закрытыми глазами. eyes — [(cx, cy, rx, ry, (кожа RGB), наклон°)], пиксели исходника."""
     key = key or f'__blink_{name}'

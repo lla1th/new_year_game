@@ -103,26 +103,6 @@ def _prep():
     R._IMGS['__bell'] = Image.fromarray(bell[BELL[1]:BELL[3], BELL[0]:BELL[2]])
     a[below, 3] = 0
     R._IMGS['__hands'] = Image.fromarray(a)
-    # Пряня закрывает кисть Кондитера на r03. Для погони берём целую кисть с другой руки и отражаем её.
-    walk = R.src('r03_konditer_pryanya_walk')
-    hand_box = (960, 565, 1220, 783)
-    hand = walk.crop(hand_box)
-    hand_outline = ((975, 596), (1035, 579), (1068, 604), (1170, 649), (1210, 680), (1219, 782),
-                    (1015, 782), (1006, 720), (1007, 700), (992, 680), (987, 660), (990, 640))
-    hand_mask = Image.new('L', hand.size)
-    ImageDraw.Draw(hand_mask).polygon([(x - hand_box[0], y - hand_box[1]) for x, y in hand_outline], fill=255)
-    hand.putalpha(ImageChops.multiply(hand.getchannel('A'), hand_mask.filter(ImageFilter.GaussianBlur(2))))
-    R._IMGS['__waving_hand'] = hand
-    konditer = Image.new('RGBA', walk.size)
-    wrist = ((hand_box[2] - 1036) / hand.width, (618 - hand_box[1]) / hand.height)
-    blit(konditer, '__waving_hand', 274, 897, 0.83, anchor=wrist, flip=True, rot=-10)
-    alpha = walk.getchannel('A')
-    ImageDraw.Draw(alpha).polygon(((0, 770), (260, 770), (263, 858), (251, 877), (301, 921), (298, 1190), (0, 1190)),
-                                  fill=0)
-    body = walk.copy()
-    body.putalpha(alpha)
-    konditer.alpha_composite(body)
-    R._IMGS['__konditer'] = konditer
     # Пряня в полёте и сугроб; у сугроба ножки отдельно (по цвету: тесто тёплое, снег холодный)
     r11 = R.src('r11_pryanya_fly_drift')
     R._IMGS['__fly'] = r11.crop(FLY)
@@ -388,6 +368,9 @@ def s04_turn(f, t):
 
 
 # 5. Страница из трёх панелей: поездка
+KONDITER = C.strip('r15_konditer_run', 2)
+
+
 def ride_alley(img, tl):
     cam = Cam(img, 'r01_alley', 0.66, 0.6, 1.25)
     cam.draw_bg()
@@ -401,8 +384,10 @@ def ride_alley(img, tl):
     # Кондитер бежит следом и машет
     kk = ease_out(seg(tl, 0.9, 2.6))
     ku = lerp(1800, 1150, kk)          # вбегает из-за края, чтобы не закрывать отъезжающие сани
-    cam.put('__konditer', ku, 800, 400, anchor=(0.5, 1.0), rot=math.sin(tl * 9) * 4,
-            sy=1 + 0.02 * math.sin(tl * 14))
+    name = KONDITER[int(tl * 6) % 2]
+    im = R.src(name)
+    x, y = cam.pt(ku, 800 - abs(math.sin(tl * 6 * math.pi)) * 8)
+    blit(img, name, x, y, cam.s * 400 / 820, anchor=(0.5, 858 / im.height))
     sc, al = pop(tl, 0.35, 1.6)
     put_img(img, sfx_word('ВЖУХ!', 80), img.width * 0.3, img.height * 0.25, sc, rot=-8, alpha=al)
 
@@ -450,7 +435,25 @@ def _src_patch():
 _src_patch()
 
 
+def ride_front(img, tl):
+    """Сани летят прямо на зрителя, Пряня хохочет за штурвалом."""
+    vib = (math.sin(tl * 43) * 5, math.cos(tl * 37) * 5)
+    Cam(img, blurred('r09_square_run', 6, 0.85), 0.55, 0.5, 1.15 + 0.12 * tl, shake=vib).draw_bg()
+    speed_lines(img, tl, 0.6, 0, img.height, n=16, seed=12, length=500)
+    k = ease_in(seg(tl, -0.6, 1.5))
+    x = img.width * 0.5 + math.sin(tl * 6) * 30
+    s = img.height * lerp(0.6, 1.12, k) / 1000
+    y = img.height * lerp(0.86, 1.08, k)
+    for side, seed in ((-1.0, 3), (1.0, 4)):
+        snow_spray(img, x + side * 520 * s, y - 10, tl, -1.0, s=1.1, n=16, seed=seed, dir_=side)
+    blit(img, 'r14_sleigh_front', x, y, s, anchor=R.banchor('r14_sleigh_front', 0.5, 1.0), rot=math.sin(tl * 6) * 3)
+    sc, al = pop(tl, 0.1, 9.0)
+    put_img(img, sfx_word('ха-ха-ха!', 100), img.width * 0.2, img.height * 0.2, sc, rot=-8, alpha=al)
+
+
 def ride_turn(img, tl):
+    if tl >= 1.9:
+        return ride_front(img, tl - 1.9)
     Cam(img, blurred('r09_square_run', 6, 0.85), 0.6, 0.55, 1.2).draw_bg()
     speed_lines(img, tl, 0.9, 0, img.height, n=20, seed=8, length=600)
     tilt = ease_out(seg(tl, 0.3, 0.9)) * (1 - ease_io(seg(tl, 2.0, 2.8)))
@@ -521,9 +524,23 @@ def s06_lamp(f, t):
     f.alpha_composite(vignette(W, H, 0.4))
 
 
+T_FLY = 0.95                   # до этого — сам удар крупно
+
+
 @shot(25.0, 3.0)
 def s07_crash(f, t):
     sh = shake(t, 0.0, 0.7, 30)
+    if t < T_FLY:
+        Cam(f, blurred('r09_square_run', 4, 0.85), 0.62, 0.52, 1.3, shake=sh).draw_bg()
+        rock = math.sin(math.pi * seg(t, 0, 0.5)) * -5
+        s = H * lerp(0.96, 1.02, ease_out(seg(t, 0, T_FLY))) / 1000
+        blit(f, 'r13_sleigh_crash', W * 0.46 + sh[0], H * 0.99 + sh[1], s, anchor=R.banchor('r13_sleigh_crash', 0.4, 1.0), rot=rock)
+        shards(f, W * 0.24, H * 0.36, t, 0.02, s=1.1)
+        sc, al = pop(t, 0.02, 1.5)
+        put_img(f, sfx_word('БУМ!', 170, fill=(255, 210, 140)), W * 0.86, H * 0.62, sc, rot=-8, alpha=al)
+        tint(f, (255, 255, 255), 0.8 * (1 - seg(t, 0, 0.12)))
+        f.alpha_composite(vignette(W, H, 0.42))
+        return
     cam = Cam(f, 'r09_square_run', 0.62, 0.52, 1.22, shake=sh)
     cam.draw_bg()
     x, y, h = lamp_at(cam, approach(3.0))
@@ -535,7 +552,7 @@ def s07_crash(f, t):
     sc, al = pop(t, 0.02, 1.5)
     put_img(f, sfx_word('БУМ!', 170, fill=(255, 210, 140)), W * 0.85, H * 0.45, sc, rot=-8, alpha=al)
     # Пряня вылетает из-за кадра снизу левее фонаря и улетает дугой влево-вверх, к ёлке (не сквозь фонарь)
-    k = seg(t, 0.35, 2.75)
+    k = seg(t, T_FLY - 0.25, 2.85)
     if 0 < k < 1:
         px = lerp(W * 0.4, -300, k)
         py = H + 200 - math.sin(math.pi * k * 0.9) * (H + 120)
@@ -547,7 +564,7 @@ def s07_crash(f, t):
                 cx = lerp(W * 0.4, -300, kk)
                 cy = H + 200 - math.sin(math.pi * kk * 0.9) * (H + 120)
                 R.pen(f).ellipse((cx - 5, cy - 5, cx + 5, cy + 5), fill=(160, 90, 40, 200 - j * 35))
-        sc, al = pop(t, 0.6, 1.6)
+        sc, al = pop(t, T_FLY + 0.1, 1.5)
         put_img(f, sfx_word('у-и-и-и!', 72), W * 0.46, H * 0.12, sc, rot=10, alpha=al)
     tint(f, (255, 255, 255), 0.8 * (1 - seg(t, 0, 0.12)))
     f.alpha_composite(vignette(W, H, 0.42))
@@ -688,7 +705,7 @@ def build_audio(path: Path):
     burst(fx, 25.02, 0.6, 0.22, lp=0.06)
     for j, m_ in enumerate((100, 103, 98, 105, 101)):
         bell(fx, 25.05 + j * 0.05, m_, 0.05)
-    whistle(fx, 25.4, 1.8, 600, 1500, 0.06)
+    whistle(fx, 25.8, 1.8, 600, 1500, 0.06)
     # 28–31: ПЛЮХ, тишина, смешок трубы
     burst(fx, 28.25, 0.5, 0.25, lp=0.04)
     thump(fx, 28.25, 0.3, 60)

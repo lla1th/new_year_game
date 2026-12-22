@@ -65,28 +65,19 @@ CLOCK_C = (778, 521)           # p2_clock: ось стрелок
 FLAT_WIN = (872, 197)          # фон квартиры: окно
 
 
-def _figures():
-    """h02: силуэты по одному — по просветам между ними (чтобы каждый шагал в своей фазе)."""
-    a = np.array(R.src('h02_procession'))
-    col = (a[..., 3] > 24).any(0)
-    xs = np.nonzero(col)[0]
-    runs, s, p = [], xs[0], xs[0]
-    for x in xs[1:]:
-        if x > p + 3:
-            runs.append((s, p + 1))
-            s = x
-        p = x
-    runs.append((s, p + 1))
-    out = []
-    for i, (x0, x1) in enumerate(runs):
-        piece = R.src('h02_procession').crop((x0, 0, x1, a.shape[0]))
-        R._IMGS[f'__fig{i}'] = piece
-        out.append((x0, x1))
-    return out
+PROC = 'h10_guests_procession_color'
+PROC_TALL = R.bbox(PROC)[3] - R.bbox(PROC)[1]
 
 
-FIGS = _figures()
-H02_TALL = 673                 # h02: рост самого высокого силуэта, px
+def marching(t):
+    """Гости шагают: вся вереница одним листом, по ней бежит мягкая волна — каждый подпрыгивает в своей фазе."""
+    im = R.src(PROC)
+    n = 28
+    xs = [round(im.width * i / n) for i in range(n + 1)]
+    dy = [9 * math.sin(t * 9 - x * 2 * math.pi / 640) for x in xs]
+    mesh = [((xs[i], 0, xs[i + 1], im.height),
+             (xs[i], dy[i], xs[i], im.height + dy[i], xs[i + 1], im.height + dy[i + 1], xs[i + 1], dy[i + 1])) for i in range(n)]
+    return im.transform(im.size, Image.Transform.MESH, mesh, Image.Resampling.BICUBIC)
 
 
 @lru_cache(maxsize=None)
@@ -129,15 +120,14 @@ def s01_street(f, t):
     dx, dy = cam.pt(DOOR_X, 560)
     P.add_glow(f, (255, 190, 110), dx, dy, 260 * cam.s, 0.35 * seg(t, 1.5, 2.5))
     # шествие: голова колонны (правый край) от x 1150 до двери и дальше — там силуэты «входят» и пропадают
-    k = FIG_H / H02_TALL
+    k = FIG_H * 1.12 / PROC_TALL
     head = lerp(1100, DOOR_X + 650, seg(t, 0, 6.0))
-    total = FIGS[-1][1]
+    total = R.src(PROC).width
     layer = Image.new('RGBA', f.size, (0, 0, 0, 0))
-    for i, (x0, x1) in enumerate(FIGS):
-        u = head - (total - (x0 + x1) / 2) * k
-        step = math.sin(t * 9 + i * 1.3)
-        x, y = cam.pt(u, WALK_Y - abs(step) * 6)
-        blit(layer, f'__fig{i}', x, y, cam.s * k, anchor=(0.5, 1.0), rot=step * 2.5)
+    x, y = cam.pt(head - total * k / 2, WALK_Y)
+    walk = marching(t).resize((round(total * k * cam.s), round(R.src(PROC).height * k * cam.s)), Image.Resampling.LANCZOS)
+    layer.alpha_composite(walk.crop((max(0, round(walk.width / 2 - x)), 0, walk.width, walk.height)),
+                          (max(0, round(x - walk.width / 2)), round(y - walk.height * R.bbox(PROC)[3] / R.src(PROC).height)))
     # кто дошёл до двери — вошёл
     door_sx = cam.pt(DOOR_X, 0)[0]
     a = np.array(layer.getchannel('A')).astype(np.float32)
@@ -267,7 +257,17 @@ GUESTS = (((30, 30, 600, 500), 0.2, pn_fifa, (-1, 0)), ((660, 30, 600, 500), 2.7
 @shot(10.0, 18.0)
 def s03_guests(f, t):
     f.alpha_composite(page_bg('warm'))
-    C.page(f, t, GUESTS, 'warm', end=17.8, hold=2.4)
+    C.page(f, t, GUESTS, 'warm', end=16.4, hold=1.5)
+    if t > 16.0:                                         # дома: Ксюша смотрит на гостей
+        tl = t - 16.0
+        warm = Image.new('RGBA', f.size, (0, 0, 0, 255))
+        _room(warm, 0.6, 0.45, 1.7)
+        P.add_glow(warm, (255, 200, 130), W * 0.45, H * 0.4, 1000, 0.35)
+        s = C.figure(warm, 'h11_ksyusha_warm', W * 0.5, lerp(0.95, 1.0, ease_io(seg(tl, 0, 2))), sink=10)
+        bb = R.bbox('h11_ksyusha_warm')
+        steam(warm, W * 0.5 + (775 - (bb[0] + bb[2]) / 2) * s, H + 10 + (610 - bb[3]) * s, tl, s=1.1)
+        warm.alpha_composite(vignette(W, H, 0.35))
+        f.paste(Image.blend(f, warm, ease_io(seg(tl, 0, 0.45))))
     tint(f, (0, 0, 0), seg(t, 17.6, 18.0))
 
 
@@ -382,7 +382,7 @@ def build_audio(path: Path):
 FILM = C.Film('home', OUT, DUR, SHOTS, build_audio,
               cuts={6.0: C.dissolve(0.6), 10.0: C.whip(-1)}, settle=2.0,
               live={'h03_fifa_ornament': (0.8, 0), 'h04_bryuzgin_cocoa': (0.7, 1), 'h06_snail_table': (0.6, 2),
-                    'h07_friends_toast': (0.7, 3), 'h08_spitz_vasilisa': (0.8, 4)})
+                    'h07_friends_toast': (0.7, 3), 'h08_spitz_vasilisa': (0.8, 4), 'h11_ksyusha_warm': (0.8, 2)})
 render = FILM.render
 
 if __name__ == '__main__':

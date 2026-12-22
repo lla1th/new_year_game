@@ -27,6 +27,7 @@ import MainMenu from './ui/MainMenu.vue';
 import ArcadeMenu from './ui/ArcadeMenu.vue';
 import NameChoice from './ui/NameChoice.vue';
 import NoteCard from './ui/NoteCard.vue';
+import ClueCloseup from './ui/ClueCloseup.vue';
 import VideoOverlay from './ui/VideoOverlay.vue';
 import PickupArrive from './ui/PickupArrive.vue';
 import AchievementToast from './ui/AchievementToast.vue';
@@ -381,6 +382,7 @@ onUnmounted(() => {
                     <NameChoice v-if="uiState.nameOpen" />
                     <TalkMenu v-if="uiState.talkId" :key="uiState.talkId" :talk-id="uiState.talkId" />
                     <PickupArrive :inventory-visible="inventoryVisible" :hold="pickupHold" />
+                    <ClueCloseup />
                     <DialogBox ref="dialogBox" />
                     <Notebook v-if="uiState.notebookOpen" />
                     <CityMap v-if="uiState.mapOpen" />

@@ -52,7 +52,7 @@
         --line: calc(2 * var(--css));
     }
     .frame .panel-title { font-size: var(--mobile-title); }
-    .frame .brass-button { font-size: var(--mobile-text); }
+    .frame .brass-button { --plate: calc(12 * var(--css)); font-size: var(--mobile-text); }
     .frame .brass-panel > .corner { top: calc(12 * var(--css)); right: calc(16 * var(--css)); }
     .frame .brass-panel > .panel-title { min-height: calc(30 * var(--css)); align-content: center; }   /* ряд под крестиком не заходит */
     .frame .brass-button { border-radius: calc(10 * var(--css)); }
@@ -80,11 +80,15 @@
 /*
  * Кнопки. Вид — слой ::before: зона касания может быть больше нарисованной кнопки.
  * Обычная — малиновая, `.primary` и нажатая — золотая, `.secondary` — тёмная, `.round` — круглая латунная.
- * Рисованные заготовки вместо градиентов: docs/UI_BUTTONS_CHATGPT.md.
+ * Красная и золотая — рисованные таблички (нарезка на 9 частей), круглая — рисованный медальон.
+ * `.plain` — без картинки: цвет задают `--button-fill` и `--button-border`.
  */
 .brass-button {
     --button-size: 64px;
     --button-inset: max(0px, min(calc((var(--min-touch, 0px) - var(--button-size)) / 2), calc(var(--min-touch, 0px) * .14)));
+    --button-art: url('/assets/img/ui/ui_btn_red.webp');
+    --plate-fill: #a44458, #88303f;
+    --plate: 26px;   /* толщина рисованных углов */
     --button-fill: linear-gradient(180deg, #b04559, #9c384b 50%, #7a2738);
     --button-border: #f0c778;
     position: relative;
@@ -119,12 +123,26 @@
 .brass-button:not(:disabled):active::before { filter: brightness(.92); }
 .brass-button:disabled { opacity: .48; }
 
+/* Рисованная табличка: углы не тянутся. */
+.brass-button:not(.round, .secondary, .plain)::before {
+    border: 1px solid transparent;
+    border-image: var(--button-art) 46 fill / min(var(--plate), 48%) stretch;
+    /* Подложка того же цвета: без неё на стыках частей просвечивает фон. */
+    background: linear-gradient(var(--plate-fill)) center / calc(100% - 1.4 * var(--plate)) calc(100% - 10px) no-repeat;
+    box-shadow: none;
+    filter: brightness(var(--lit, 1)) drop-shadow(0 6px 5px #0a051080);
+}
+@media (hover: hover) { .brass-button:not(:disabled):hover { --lit: 1.14; } }
+.brass-button:not(:disabled):active { --lit: .92; }
+
 .brass-button:is(.primary, [aria-pressed='true']) {
+    --button-art: url('/assets/img/ui/ui_btn_gold.webp');
+    --plate-fill: #efc987, #d7a35d;
     --button-border: var(--ui-cream);
     --button-fill: linear-gradient(180deg, #ffe9b8, #efbf72 50%, #cf9246);
     color: var(--ui-ink);
 }
-.brass-button.primary::before { box-shadow: 0 0 0 var(--line, 3px) #3e1d12, inset 0 2px #ffffff55, inset 0 -5px #00000038, 0 9px 14px #0a051080, 0 0 28px #ffc86a80; }
+.brass-button.primary:not(.round, .secondary, .plain)::before { filter: brightness(var(--lit, 1)) drop-shadow(0 6px 5px #0a051080) drop-shadow(0 0 12px #ffc86a70); }
 
 .brass-button.secondary { --button-fill: linear-gradient(180deg, #4a2433, #301724); --button-border: #a37a45; }
 
@@ -145,10 +163,16 @@
     border-width: var(--line, 4px);
     box-shadow: 0 0 0 var(--line, 3px) #3e1d12, inset 0 3px #ffffff40, inset 0 -6px 8px #00000066, 0 8px 14px #0a051099;
 }
+/* Медальон. Нажатая остаётся золотой, цвет — кодом. */
+.brass-button.round:not([aria-pressed='true'])::before {
+    border: 0;
+    background: url('/assets/img/ui/ui_btn_round.webp') center / 100% 100% no-repeat;
+    box-shadow: 0 8px 14px #0a051099;
+}
 .brass-button.round[aria-pressed='true'] { --button-border: var(--ui-cream); --button-fill: radial-gradient(circle at 50% 30%, #ffe9b8, #d69a45 65%, #8a5423); }
 
 .brass-button.close-button { --button-size: 64px; }
-.close-button svg { width: 50%; height: 50%; fill: none; stroke: #ffe2a6; stroke-width: 3.4; stroke-linecap: round; }
+.close-button img { width: 44%; height: 44%; object-fit: contain; pointer-events: none; }
 
 /* Окно: винный бархат в латунной рамке. Картинка нарезана на девять частей и не зависит от толщины границы. */
 .brass-panel {
@@ -165,15 +189,15 @@
 .root .game-scroll { position: absolute; z-index: 2; width: 32px; cursor: var(--cursor-grab); pointer-events: auto; touch-action: none; }
 .game-scroll:active { cursor: var(--cursor-grabbing); }
 .game-scroll::before { content: ''; position: absolute; inset: 0 10px; border: 1px solid #8a5a2b; border-radius: 6px; background: #24070f; box-shadow: inset 0 2px 4px #000000a0; }
-.game-scroll i { position: absolute; inset: 0 3px auto; box-sizing: border-box; display: grid; place-items: center; border: 2px solid #3e1d12; border-radius: 13px; background: linear-gradient(90deg, #f7dc9c, #d9a553 55%, #a8712f); box-shadow: 0 2px 4px #00000080, inset 0 1px #fff3cf; }
-.game-scroll svg { width: 18px; height: 18px; fill: none; }
+.game-scroll i { position: absolute; inset: 0 3px auto; box-sizing: border-box; display: grid; place-items: center; border: 1px solid transparent; border-image: url('/assets/img/ui/ui_scroll_thumb.webp') 48 fill / 13px stretch; filter: drop-shadow(0 2px 2px #00000080); }
+.game-scroll img { width: 26px; }
 
 /* Ползунок громкости. */
 .root input[type='range'] { appearance: none; -webkit-appearance: none; background: none; --knob: max(40px, calc(var(--min-touch, 0px) * .7)); }
 .root input[type='range']::-webkit-slider-runnable-track { height: 16px; border: 2px solid var(--ui-brass); border-radius: 8px; background: #1d0810; }
-.root input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: var(--knob); height: var(--knob); margin-top: calc((12px - var(--knob)) / 2); border: 2px solid #3e1d12; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #ffe9b8, #d69a45 60%, #8a5423); }
+.root input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: var(--knob); height: var(--knob); margin-top: calc((12px - var(--knob)) / 2); border: 0; background: url('/assets/img/ui/ui_slider_knob.webp') center / contain no-repeat; }
 .root input[type='range']::-moz-range-track { height: 12px; border: 2px solid var(--ui-brass); border-radius: 8px; background: #1d0810; }
-.root input[type='range']::-moz-range-thumb { width: 36px; height: 36px; border: 2px solid #3e1d12; border-radius: 50%; background: #e0ad5c; }
+.root input[type='range']::-moz-range-thumb { width: 40px; height: 40px; border: 0; background: url('/assets/img/ui/ui_slider_knob.webp') center / contain no-repeat; }
 
 .hud-tray {
     position: absolute;

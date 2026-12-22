@@ -240,6 +240,36 @@ def run_bob(t, speed=11.0, amp=10):
     return -abs(math.sin(t * speed)) * amp
 
 
+KSY_RUN, DOG_RUN = C.strip('s07_run_cycle', 4), C.strip('s08_spitz_run_cycle', 4)
+SCARF_K = ((544, 304), (545, 346), (545, 304), (544, 306))      # конец шарфа у Ксюши в каждой фазе
+SCARF_D = ((21, 410), (21, 432), (22, 427), (21, 405))          # начало шарфа у шпица
+KSY_GROUND, DOG_GROUND = 686, 602                               # линия земли в ячейках
+
+
+def runners(img, x, y, s, t, squash=1.0):
+    """Ксюша и шпиц бегут по фазам, между ними натянут шарф. (x, y) — земля под Ксюшей."""
+    i, j = int(t * 11) % 4, int(t * 13 + 1) % 4
+    ds, dx = s * 0.58, x + 470 * s                              # шпиц меньше и впереди
+    kx, ky = x + (SCARF_K[i][0] - 300) * s, y + (SCARF_K[i][1] - KSY_GROUND) * s * squash
+    gx, gy = dx + (SCARF_D[j][0] - 300) * ds, y + 14 * s + (SCARF_D[j][1] - DOG_GROUND) * ds
+    blit(img, KSY_RUN[i], x, y, s, anchor=(0.5, KSY_GROUND / 724), sy=squash)
+    blit(img, DOG_RUN[j], dx, y + 14 * s, ds, anchor=(0.5, DOG_GROUND / 724))
+    # шарф: плавная лента от одного конца к другому
+    x0, x1, wave = kx - 14 * s, gx + 26 * ds, math.sin(t * 17) * 8 * s
+    top, bot = [], []
+    for q in range(17):
+        k = q / 16
+        m = ease_io(k)
+        px, py = lerp(x0, x1, k), lerp(ky, gy, m) + math.sin(math.pi * k) * wave
+        half = lerp(14, 12.5, k) * s
+        top.append((px, py - half))
+        bot.append((px, py + half))
+    d = R.pen(img)
+    d.polygon(top + bot[::-1], fill=(214, 92, 98, 255))
+    for side in (top, bot):
+        d.line(side, fill=(88, 28, 40, 255), width=max(2, round(3.4 * s)), joint='curve')
+
+
 def panel_a(img, tl):
     """Шпиц тянет за шарф по улице, улица мчится назад."""
     cam = Cam(img, 's02_street_wide', clamp(0.15 + tl * 0.11, 0, 1), 0.62, 1.15)
@@ -247,7 +277,7 @@ def panel_a(img, tl):
     for name, u, v, h, lift in STATUES[:1]:
         cam.put(name, u, v, h, mode='frozen')
     hanging_snow(img, cam, 90, 41, (0, 0, 2304, 700), tl)
-    blit(img, 's05_scarf_pull', img.width * 0.55, img.height - 12 + run_bob(tl), lerp(0.42, 0.66, seg(img.height, 480, 1010)), anchor=(0.5, 0.97))
+    runners(img, img.width * 0.46, img.height - 26, 0.62 * img.height / 480, tl)
     sc, al = pop(tl, 0.35, 99)
     put_img(img, sfx_word('ВЖУХ!', 84), img.width * 0.2, img.height * 0.3, sc, rot=-12, alpha=al)
 
@@ -259,7 +289,7 @@ def panel_b(img, tl):
     cam.put('__aunt', 2140, 610, 160, mode='frozen')
     hanging_snow(img, cam, 70, 53, (1800, 200, 2304, 700), tl, size=1.3)
     x = lerp(-250, img.width + 250, seg(tl, 0.0, 3.2))
-    blit(img, 's05_scarf_pull', x, img.height - 6 + run_bob(tl), 0.4, anchor=(0.5, 0.97))
+    runners(img, x, img.height - 16, 0.5, tl)
 
 
 def panel_c(img, tl):
@@ -271,7 +301,7 @@ def panel_c(img, tl):
     k = seg(tl, 0.0, 3.2)
     x = lerp(-250, img.width + 260, k)
     duck = math.sin(math.pi * clamp((x - img.width * 0.3) / (img.width * 0.45)))
-    blit(img, 's05_scarf_pull', x, img.height - 6 + run_bob(tl), 0.34, anchor=(0.5, 0.97), sy=1 - 0.14 * duck)
+    runners(img, x, img.height - 16, 0.42, tl, squash=1 - 0.12 * duck)
 
 
 # 6. Часовая башня: на одной панели циферблат 23:59, на другой — шпиц у двери Часовни зовёт, Ксюша переводит дух

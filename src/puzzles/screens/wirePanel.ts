@@ -37,7 +37,8 @@ export function drawMount(g: GameObjects.Graphics, { x, y }: Point): void {
     g.lineStyle(1, 0xd6ae87).lineBetween(x - 9, y + 6, x + 6, y - 9);
 }
 
-export function drawTerminal(g: GameObjects.Graphics, color: WireColor, bulb: boolean, powered: boolean): void {
+/** Клемма, к которой тянут провод; лампочка на другом конце — картинка. */
+export function drawTerminal(g: GameObjects.Graphics, color: WireColor, powered: boolean): void {
     const { dark, coat, shine } = CABLES[color];
     g.clear();
     if (powered) g.fillStyle(shine, 0.29).fillCircle(0, -2, 44);
@@ -45,17 +46,10 @@ export function drawTerminal(g: GameObjects.Graphics, color: WireColor, bulb: bo
     g.fillStyle(0x6a483d).fillCircle(0, 0, 34);
     g.lineStyle(2, 0xd0a47b).strokeCircle(0, 0, 32);
     g.fillStyle(0x33282d).fillCircle(0, 0, 28);
-    if (bulb) {
-        g.fillStyle(dark).fillEllipse(0, -3, 52, 48);
-        g.fillStyle(powered ? shine : coat).fillEllipse(0, -4, 47, 42);
-        g.fillStyle(shine, powered ? 0.9 : 0.55).fillEllipse(-11, -16, 15, 8);
-        g.fillStyle(0xf6d8a5, 0.58).fillRoundedRect(-11, 18, 22, 8, 3);
-    } else {
-        g.fillStyle(0x15151e).fillCircle(0, 0, 24);
-        g.lineStyle(5, powered ? shine : coat).strokeCircle(0, 0, 21);
-        g.fillStyle(0xad7854).fillCircle(-1, -1, 13);
-        g.fillStyle(powered ? coat : dark).fillCircle(0, 0, 11);
-    }
+    g.fillStyle(0x15151e).fillCircle(0, 0, 24);
+    g.lineStyle(5, powered ? shine : coat).strokeCircle(0, 0, 21);
+    g.fillStyle(0xad7854).fillCircle(-1, -1, 13);
+    g.fillStyle(powered ? coat : dark).fillCircle(0, 0, 11);
 }
 
 export function drawCable(g: GameObjects.Graphics, knots: Point[], color: WireColor, loose: boolean, blocked: boolean): void {

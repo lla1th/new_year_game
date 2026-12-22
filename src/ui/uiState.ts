@@ -7,6 +7,7 @@ export type Screen = 'loading' | 'error' | 'menu' | 'game' | 'arcade';
 /** UI-only state shared by Vue components (not saved with the game). */
 export const uiState = reactive({
     screen: 'loading' as Screen,
+    clueCloseup: false,       // находка показана крупно: реплика уходит вниз экрана
     dialogActive: false,      // a line or dialog is shown: inventory dimmed, hint button ignored
     paused: false,
     portrait: false,          // телефон вертикально: поверх игры «Поверните телефон»

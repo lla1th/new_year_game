@@ -6,6 +6,7 @@ import { notebookView } from '../game/notebook/view';
 import type { ClueId } from '../game/data/types';
 import { gameState } from '../state/gameState';
 import { uiState } from './uiState';
+import { clueCloseup } from './clueCloseup';
 import CloseButton from './CloseButton.vue';
 import { vGameScroll } from './gameScroll';
 import DiaryPage from './DiaryPage.vue';
@@ -81,9 +82,9 @@ function close () { uiState.notebookOpen = false; }
                     </div>
                 </div>
                 <nav v-if="view.diary.length" class="pages" :aria-label="t('notebook.tab.diary')">
-                    <button class="brass-button" :disabled="page === 0" data-test="diary-prev" @click="turn(-1)">← {{ t('notebook.diary.prev') }}</button>
+                    <button class="brass-button plain" :disabled="page === 0" data-test="diary-prev" @click="turn(-1)">← {{ t('notebook.diary.prev') }}</button>
                     <span data-test="diary-page" aria-live="polite">{{ page + 1 }} / {{ view.diary.length }}</span>
-                    <button class="brass-button" :disabled="page >= view.diary.length - 1" data-test="diary-next" @click="turn(1)">{{ t('notebook.diary.next') }} →</button>
+                    <button class="brass-button plain" :disabled="page >= view.diary.length - 1" data-test="diary-next" @click="turn(1)">{{ t('notebook.diary.next') }} →</button>
                 </nav>
             </div>
             <div v-else v-game-scroll.outside class="index-page">
@@ -92,7 +93,8 @@ function close () { uiState.notebookOpen = false; }
                     <p v-if="sightings" class="shadow-count" data-test="shadow-count">{{ t('shadow.count') }} {{ sightings }} / {{ SHADOW_FLAGS.length }}</p>
                     <div v-for="(c, i) in view.clues" :key="i" class="clue" :data-test="`nb-clue-${i}`">
                         <template v-if="c.id">
-                            <img v-if="clueArt[c.id]" class="clue-art" :src="clueArt[c.id]" alt="" />
+                            <img v-if="clueCloseup(c.id)" class="closeup" :src="clueCloseup(c.id)!" loading="lazy" alt="" />
+                            <img v-else-if="clueArt[c.id]" class="clue-art" :src="clueArt[c.id]" alt="" />
                             <b>{{ t(`clue.${c.id}.title`) }}</b>
                             <p>{{ clueText(c.id) }}</p>
                         </template>
@@ -103,6 +105,7 @@ function close () { uiState.notebookOpen = false; }
                     <h3 class="express-title">{{ t('notebook.express.title') }}</h3>
                     <p v-if="!view.express.length" class="express-empty">{{ t('notebook.empty.murder') }}</p>
                     <div v-for="c in view.express" :key="c" class="clue express" :data-test="`nb-express-${c}`">
+                        <img v-if="clueCloseup(c)" class="closeup" :src="clueCloseup(c)!" loading="lazy" alt="" />
                         <b>{{ t(`clue.${c}.title`) }}</b><p>{{ t(`clue.${c}.text`) }}</p>
                     </div>
                 </div>
@@ -141,6 +144,7 @@ function close () { uiState.notebookOpen = false; }
 .clue:has(.unknown) { background: none; border: 3px dashed #b08d57; box-shadow: none; }
 .clue b { display: block; color: var(--ui-wine-ink); font-size: 32px; line-height: 1.15; }
 .clue-art { float: right; width: 76px; height: 76px; object-fit: contain; margin: -4px 0 2px 6px; }
+.closeup { display: block; width: calc(100% + 2 * var(--ui-space-24)); margin: calc(-1 * var(--ui-space-24)) calc(-1 * var(--ui-space-24)) var(--ui-space-16); aspect-ratio: 16 / 9; object-fit: cover; border-radius: 13px 13px 0 0; }
 .clue p { margin: var(--ui-space-16) 0 0; }
 .express-title { grid-column: 1 / -1; margin: 0; font-size: 36px; }
 .shadow-count, .express-empty { grid-column: 1 / -1; margin: 0; font-size: 32px; }
@@ -156,6 +160,7 @@ function close () { uiState.notebookOpen = false; }
     .tutorial { margin-bottom: 16px; }
     .clues { gap: calc(10 * var(--css)); }
     .clue { min-height: calc(110 * var(--css)); padding: calc(10 * var(--css)); border-radius: calc(8 * var(--css)); font-size: var(--mobile-text); }
+    .closeup { width: calc(100% + 20 * var(--css)); margin: calc(-10 * var(--css)) calc(-10 * var(--css)) calc(6 * var(--css)); }
     .clue b { font-size: calc(16 * var(--css)); }
     .express-title { font-size: var(--mobile-title); }
 }

@@ -85,9 +85,9 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); offClue(); off
             </button>
         </nav>
         <div v-if="uiState.playAs === 'spitz'" class="spitz-bar" data-test="spitz-bar">
-            <button class="wide brass-button" data-test="spitz-bark" @click="bus.emit('spitz:bark')">{{ t('ui.spitz.bark') }}</button>
+            <button class="wide brass-button" data-test="spitz-bark" @click="bus.emit('spitz:bark')"><img :src="`${art}/ui/hud_bark.webp`" alt="" />{{ t('ui.spitz.bark') }}</button>
         </div>
-        <div v-if="uiState.checkpointVisible" class="checkpoint" data-test="checkpoint">❄</div>
+        <div v-if="uiState.checkpointVisible" class="checkpoint" data-test="checkpoint"><img :src="`${art}/ui/ui_checkpoint.webp`" alt="" /></div>
     </div>
 </template>
 
@@ -112,9 +112,11 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); offClue(); off
 .buttons.phone.solo { top: var(--ui-edge); transform: none; }
 .buttons.phone.away { opacity: 0; }
 .spitz-bar { position: absolute; left: 50%; bottom: var(--ui-bottom); transform: translateX(-50%); display: flex; gap: var(--ui-space-16); pointer-events: auto; }
-.wide { --button-size: 72px; padding-inline: var(--ui-space-32); font-size: max(32px, calc(var(--min-touch) / 2.75)); }
+.wide { --button-size: 72px; display: flex; align-items: center; gap: var(--ui-space-16); padding-inline: var(--ui-space-32); font-size: max(32px, calc(var(--min-touch) / 2.75)); }
+.wide img { height: 1.9em; margin-block: -.4em; pointer-events: none; }
 .dot { position: absolute; right: calc(var(--button-inset) + 4%); top: calc(var(--button-inset) + 4%); width: 20%; height: 20%; border: 2px solid var(--ui-cream); border-radius: 50%; background: #d8434f; box-shadow: 0 0 8px #f4bd6f; }
-.checkpoint { position: absolute; right: var(--ui-edge); bottom: var(--ui-bottom); font-size: 64px; color: var(--ui-cream); text-shadow: 0 0 14px var(--ui-brass); animation: spin 1.5s linear; }
+.checkpoint { position: absolute; right: var(--ui-edge); bottom: var(--ui-bottom); width: 72px; filter: drop-shadow(0 0 8px var(--ui-brass)); animation: spin 1.5s linear; }
+.checkpoint img { display: block; width: 100%; }
 @keyframes spin { from { transform: rotate(0deg); opacity: 0; } 20% { opacity: 1; } to { transform: rotate(180deg); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .checkpoint { animation: none; } }
 </style>

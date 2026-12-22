@@ -1,10 +1,9 @@
 import type { GameObjects } from 'phaser';
 import { getGameData } from '../../game/data/gameData';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
-import { UI_GOLD, UI_INK } from '../../ui/canvasTheme';
 import { ORDERS, arcadeOrder, arcadeOrderCard, createBatch, placeShape, sendTray, toggleNozzle, type ArcadeOrder, type BakeFeedback, type BakeOrder, type BiscuitShape, type Phase, type Station, type TraySlot } from '../logic/bake';
-import { drawBelt, drawBiscuit, drawFactory, drawMachineEffects, drawTray, SLOT_X, STATION_X, TRAY_Y } from './bakeConveyor';
-import { puzzleButton, puzzleLabel } from './puzzleStyle';
+import { boxText, INK, sprite, statusPill, thing, zone, type Zone } from './fullScene';
+import { puzzleButton } from './puzzleStyle';
 import { loadArcadeProgress, saveArcadeProgress } from '../../state/SaveService';
 
 const CUTTERS: readonly BiscuitShape[] = ['bell', 'star', 'tree'];
@@ -13,9 +12,25 @@ const STATIONS: readonly Station[] = ['oven', 'glazer', 'dispatch'];
 const NEXT_STATION: Partial<Record<Phase, Station>> = { raw: 'oven', baked: 'glazer', glazed: 'dispatch' };
 const t = (id: string) => getGameData()?.texts.t(`factory.bake.${id}`) ?? id;
 
-type Button = ReturnType<typeof puzzleButton>;
+const COOKIES = 'pz_bake_cookies', CUTTER_ART = 'pz_bake_cutters', TRAY = 'pz_bake_tray';
+/** Кадры листа печенья: столбцы — формы в порядке CUTTERS, ряды — сырое, печёное, политое. */
+const frameOf = (shape: BiscuitShape, baked: boolean, iced: boolean) => CUTTERS.indexOf(shape) + (iced ? 6 : baked ? 3 : 0);
+
+/** Противень лежит на муке; к печи и миске он ездит уменьшенным, готовый остаётся в коробке. */
+const FLOUR = { x: 902, y: 616 };
+const TRAY_W = 860;
+const SLOT_X = [-255, 0, 255];
+const HEADING = zone(3.5, 22.5, 18, 29);
+const PAPER = zone(28, 68, 12.5, 32.5);
+const CUTTER_ZONES: readonly Zone[] = [zone(5, 21, 31, 44), zone(5, 21, 47.5, 60.5), zone(5, 21, 64, 77)];
+const STATION_ZONES: Record<Station, Zone> = {
+    oven: zone(72.5, 95.5, 12.5, 38), glazer: zone(74, 95, 42.5, 63.5), dispatch: zone(73.5, 97.5, 67.5, 91.5),
+};
 
 export class BakeScreen extends OverlayScreen {
+    readonly fullscreen = true;
+    readonly bg = 'pz_bake_bg';
+    readonly art = [COOKIES, CUTTER_ART, TRAY];
     private order = 0;
     /** Мини-игра после прохождения: заказы бесконечные и случайные, счёт хранится отдельно от сохранения. */
     private readonly arcade: boolean;
@@ -25,13 +40,12 @@ export class BakeScreen extends OverlayScreen {
     private batch = createBatch();
     private selected: BiscuitShape | null = null;
     private moving = false;
-    private slots: { hit: GameObjects.Rectangle; well: GameObjects.Graphics; biscuit: GameObjects.Graphics }[] = [];
-    private cutters = new Map<BiscuitShape, Button>();
-    private stations = new Map<Station, Button>();
-    private reset!: Button;
-    private info!: GameObjects.Text;
+    private slots: { hit: GameObjects.Rectangle; well: GameObjects.Graphics; biscuit: GameObjects.Image }[] = [];
+    private cutters = new Map<BiscuitShape, ReturnType<typeof thing>>();
+    private stations = new Map<Station, ReturnType<typeof thing>>();
+    private reset!: ReturnType<typeof puzzleButton>;
+    private info!: ReturnType<typeof statusPill>;
     private tray!: GameObjects.Container;
-    private belt!: GameObjects.Graphics;
     private effects!: GameObjects.Graphics;
 
     constructor(arcade = false) {
@@ -53,141 +67,67 @@ export class BakeScreen extends OverlayScreen {
         this.cutters.clear();
         this.stations.clear();
         const heading = this.arcade ? t('arcade.title').replace('{n}', String(this.baked + 1)) : t('title') + '   ·   ' + (this.order + 1) + ' / ' + ORDERS.length;
-        if (this.mobile) { this.createMobile(container, heading); return; }
-        container.add(puzzleLabel(scene, 0, -331, heading, 43, { color: UI_GOLD, fontStyle: 'bold' }).setName('bake-title'));
-        this.createOrderCard(container);
-
-        const factory = scene.add.graphics();
-        drawFactory(factory);
-        this.belt = scene.add.graphics();
-        this.effects = scene.add.graphics();
-        this.createTray(STATION_X[this.batch.phase], TRAY_Y);
-        container.add([factory, this.belt, this.effects, this.tray]);
-        drawBelt(this.belt, this.tray.x - STATION_X.raw);
-        container.add(puzzleLabel(scene, STATION_X.raw, 235, t('bench'), 25, { color: UI_GOLD }));
-        STATIONS.forEach((station, index) => {
-            const x = STATION_X.raw + (index + 1) * (STATION_X.baked - STATION_X.raw);
-            this.stations.set(station, puzzleButton(container, x, 235, 230, 48, t(station), 24, `bake-${station}`, () => this.runStation(station)));
-        });
+        boxText(container, HEADING, 36, { ...INK, fontStyle: 'bold' }, 'bake-title').set(heading.replace(/\s+·\s+/, '\n'));
+        this.createOrder(container);
+        STATIONS.forEach(station => this.stations.set(station, thing(container, STATION_ZONES[station], t(station), 32, `bake-${station}`, () => this.runStation(station))));
         CUTTERS.forEach((shape, index) => {
-            const x = -377 + index * 189;
-            const button = puzzleButton(container, x, 286, 176, 47, t(shape), 22, `bake-shape-${shape}`, () => {
+            const z = CUTTER_ZONES[index];
+            const button = thing(container, z, t(shape), 32, `bake-shape-${shape}`, () => {
                 this.selected = shape;
                 this.refresh('place');
             });
-            button.caption.x += 17;
-            button.fitTo(118);
-            const icon = scene.add.graphics({ x: x - 66, y: 286 }).setScale(0.39);
-            drawBiscuit(icon, shape, false, false);
-            container.add(icon);
+            container.add(sprite(scene, CUTTER_ART, index, 124).setPosition(z.cx, z.cy - 8));
             this.cutters.set(shape, button);
         });
-        this.reset = puzzleButton(container, 380, 286, 254, 47, t('reset'), 23, 'bake-reset', () => this.resetBatch());
-        this.info = puzzleLabel(scene, 0, 330, '', 24, {
-            color: UI_GOLD, wordWrap: { width: 1000 },
-        }).setName('bake-feedback');
-        container.add(this.info);
+        this.effects = scene.add.graphics();
+        this.createTray();
+        container.add([this.effects, this.tray]);
+        this.info = statusPill(container, FLOUR.x, 868, 900, 32, 'bake-feedback');
+        this.reset = puzzleButton(container, FLOUR.x, 966, 400, 104, t('reset'), 32, 'bake-reset', () => this.resetBatch());
         this.refresh(this.batch.phase);
     }
 
-    private createTray(x: number, y: number, scale = 1): void {
+    private createTray(): void {
         const { scene } = this;
-        this.tray = scene.add.container(x, y).setScale(scale).setName('bake-tray');
-        const steel = scene.add.graphics();
-        drawTray(steel);
-        this.tray.add(steel);
+        this.tray = scene.add.container(FLOUR.x, FLOUR.y).setName('bake-tray');
+        const steel = scene.add.image(0, 0, TRAY);
+        this.tray.add(steel.setScale(TRAY_W / steel.width));
         this.slots = SLOTS.map(index => {
             const x = SLOT_X[index];
-            const hit = scene.add.rectangle(x, 0, 61, 58).setName(`bake-slot-${index}`);
+            const hit = scene.add.rectangle(x, 0, 236, 270).setName(`bake-slot-${index}`);
             const well = scene.add.graphics({ x });
-            const biscuit = scene.add.graphics({ x, y: -3 });
+            const biscuit = sprite(scene, COOKIES, 0, 200).setX(x);
             hit.on('pointerdown', () => this.useSlot(index));
             this.tray.add([hit, well, biscuit]);
             return { hit, well, biscuit };
         });
     }
 
-    /** A stationary, enlarged tray: the production steps stay identical, without tiny moving targets. */
-    private createMobile(container: GameObjects.Container, heading: string): void {
-        const { scene } = this;
-        const left = -338, right = 338;
-        container.add(puzzleLabel(scene, left, -373, heading, 39, { color: UI_GOLD, wordWrap: { width: 650 } }).setName('bake-title'));
-        const card = scene.add.rectangle(left, -216, 640, 262, 0xebcea0).setStrokeStyle(3, 0xac7449);
-        container.add(card);
+    /** Листок заказа: строки разной длины стоят друг под другом и целиком помещаются на бумаге. */
+    private createOrder(container: GameObjects.Container): void {
         const order = this.arcadeOrder
             ? { title: t(this.arcadeOrder.clues ? 'arcade.card_riddle' : 'arcade.card'), ...arcadeOrderCard(this.arcadeOrder, t) }
             : { title: t(this.order ? 'second_title' : 'order_title'), shapes: t(this.order ? 'second_shapes' : 'order_shapes'), glaze: t(this.order ? 'second_glaze' : 'order_glaze') };
-        const ink = { color: UI_INK, strokeThickness: 0, wordWrap: { width: 610 } };
-        const lines = [
-            puzzleLabel(scene, left, 0, order.title, 33, { ...ink, fontStyle: 'bold' }),
-            puzzleLabel(scene, left, 0, order.shapes, 31, ink).setName('bake-order-shapes'),
-            puzzleLabel(scene, left, 0, order.glaze, 29, ink).setName('bake-order-glaze'),
-        ];
-        // Подсказки разной длины: ставим строки друг под другом, а не на заранее заданные места.
-        const fit = Math.min(1, 244 / lines.reduce((sum, line) => sum + line.height, 0));
-        let y = -216 - lines.reduce((sum, line) => sum + line.height, 0) * fit / 2;
-        for (const line of lines) {
-            line.setScale(fit).setY(y + line.height * fit / 2);
-            y += line.height * fit;
+        const line = (value: string, size: number, name: string, bold = false) => {
+            const text = boxText(container, PAPER, size, bold ? { ...INK, fontStyle: 'bold' } : INK, name);
+            text.set(value);
+            return text.text;
+        };
+        const lines = [line(order.title, 34, '', true), line(order.shapes, 32, 'bake-order-shapes'), line(order.glaze, 32, 'bake-order-glaze')];
+        const total = lines.reduce((sum, text) => sum + text.height, 0);
+        const fit = Math.min(1, PAPER.h / total);
+        let y = PAPER.cy - total * fit / 2;
+        for (const text of lines) {
+            text.setScale(fit).setY(y + text.height * fit / 2);
+            y += text.height * fit;
         }
-        container.add(lines);
-        container.add(scene.add.rectangle(left, 55, 640, 260, 0x4d302e).setStrokeStyle(3, 0xc18a58));
-        this.belt = scene.add.graphics().setVisible(false);
-        this.effects = scene.add.graphics().setVisible(false);
-        this.createTray(left, 52, 2.95);
-        container.add([this.belt, this.effects, this.tray]);
-        CUTTERS.forEach((shape, i) => {
-            const x = left + (i - 1) * 213;
-            const button = puzzleButton(container, x, 275, 198, 155, t(shape), 31, `bake-shape-${shape}`, () => {
-                this.selected = shape;
-                this.refresh('place');
-            });
-            button.caption.y += 41;
-            button.fitTo(175);
-            const icon = scene.add.graphics({ x, y: 245 }).setScale(.9);
-            drawBiscuit(icon, shape, false, false);
-            container.add(icon);
-            this.cutters.set(shape, button);
-        });
-        STATIONS.forEach((station, i) => {
-            this.stations.set(station, puzzleButton(container, right, -285 + 132 * i, 570, 112, t(station), 38, `bake-${station}`, () => this.runStation(station)));
-        });
-        this.reset = puzzleButton(container, right, 332, 570, 108, t('reset'), 32, 'bake-reset', () => this.resetBatch());
-        this.info = puzzleLabel(scene, right, 157, '', 32, {
-            color: UI_GOLD, wordWrap: { width: 575 },
-        }).setName('bake-feedback');
-        container.add(this.info);
-        this.refresh(this.batch.phase);
     }
 
     private resetBatch(): void {
         this.batch = createBatch();
         this.selected = null;
-        this.tray.x = this.mobile ? -338 : STATION_X.raw;
-        drawBelt(this.belt, 0);
+        this.tray.setPosition(FLOUR.x, FLOUR.y).setScale(1).setAlpha(1);
         this.refresh('raw');
-    }
-
-    private createOrderCard(layer: GameObjects.Container): void {
-        const { scene } = this;
-        const card = scene.add.graphics();
-        card.fillStyle(0x291716, 0.6).fillRoundedRect(-496, -280, 1000, 114, 7);
-        card.fillStyle(0xebcea0).fillRoundedRect(-502, -286, 1000, 114, 7);
-        card.lineStyle(2, 0xac7449).strokeRoundedRect(-493, -279, 982, 100, 6);
-        for (const x of [-477, 473]) {
-            card.fillStyle(0x995734).fillCircle(x, -269, 5);
-            card.fillStyle(0xffdf9a).fillCircle(x - 1, -270, 2);
-        }
-        const ink = { color: UI_INK, strokeThickness: 0 };
-        const text = this.arcadeOrder
-            ? { title: t(this.arcadeOrder.clues ? 'arcade.card_riddle' : 'arcade.card'), ...arcadeOrderCard(this.arcadeOrder, t) }
-            : { title: t(this.order ? 'second_title' : 'order_title'), shapes: t(this.order ? 'second_shapes' : 'order_shapes'), glaze: t(this.order ? 'second_glaze' : 'order_glaze') };
-        layer.add([
-            card,
-            puzzleLabel(scene, 0, -261, text.title, 26, { ...ink, fontStyle: 'bold' }),
-            puzzleLabel(scene, 0, -225, text.shapes, 22, ink).setName('bake-order-shapes'),
-            puzzleLabel(scene, 0, -196, text.glaze, 22, ink).setName('bake-order-glaze'),
-        ]);
     }
 
     private useSlot(index: TraySlot): void {
@@ -198,7 +138,8 @@ export class BakeScreen extends OverlayScreen {
         this.refresh(phase === 'raw' && this.selected ? 'place' : phase);
         const biscuit = this.slots[index].biscuit;
         this.scene.tweens.killTweensOf(biscuit);
-        this.scene.tweens.add({ targets: biscuit.setScale(0.88), scale: 1, duration: 210, ease: 'Back.Out' });
+        const scale = 200 / biscuit.width;
+        this.scene.tweens.add({ targets: biscuit.setScale(scale * .86), scale, duration: 210, ease: 'Back.Out' });
     }
 
     private runStation(station: Station): void {
@@ -211,8 +152,8 @@ export class BakeScreen extends OverlayScreen {
         this.moving = true;
         this.selected = null;
         this.refresh(`moving.${station}`);
-        const from = this.tray.x;
-        const distance = this.mobile ? 0 : STATION_X[result.batch.phase] - from;
+        const { cx, cy } = STATION_ZONES[station];
+        const away = station === 'dispatch';   // из коробки противень не возвращается
         const travel = { progress: 0 };
         let showsProcessed = false;
         if (station === 'glazer') this.services.sfx('sfx_glaze_flow');
@@ -220,19 +161,18 @@ export class BakeScreen extends OverlayScreen {
             targets: travel, progress: 1, duration: station === 'dispatch' ? 850 : 1450,
             onUpdate: () => {
                 const p = travel.progress;
-                // The belt slows as the tray comes into position under the machine.
-                this.tray.x = from + distance * (1 - (1 - p) ** 2.4);
-                if (this.mobile) this.tray.setAlpha(1 - .25 * Math.sin(Math.PI * p));
-                drawBelt(this.belt, this.tray.x - STATION_X.raw);
-                drawMachineEffects(this.effects, this.batch.phase, station, p, this.batch.nozzles, this.tray.x);
-                if (!showsProcessed && p > 0.86) {
+                const near = away ? 1 - (1 - p) ** 2.4 : Math.min(1, 1.35 * Math.sin(Math.PI * p));
+                this.tray.setPosition(FLOUR.x + (cx - (away ? 90 : 0) - FLOUR.x) * near, FLOUR.y + (cy - FLOUR.y) * near).setScale(1 - .72 * near);
+                if (station === 'oven') this.tray.setAlpha(1 - .85 * Math.max(0, near - .6) / .4);
+                drawHeat(this.effects, station, near, p, cx, cy);
+                if (!showsProcessed && p > 0.5) {
                     showsProcessed = true;
                     this.paintSlots(result.batch.phase);
                 }
             },
             onComplete: () => {
-                this.tray.x = this.mobile ? -338 : STATION_X[result.batch.phase];
-                this.tray.setAlpha(1);
+                this.effects.clear();
+                if (!away) this.tray.setPosition(FLOUR.x, FLOUR.y).setScale(1).setAlpha(1);
                 this.batch = result.batch;
                 this.moving = false;
                 if (this.arcade && this.batch.phase === 'delivered') {
@@ -272,22 +212,26 @@ export class BakeScreen extends OverlayScreen {
             const nozzle = this.batch.nozzles[index];
             const selectable = phase === 'raw' && this.selected && !this.moving;
             const marked = phase === 'baked' && nozzle;
-            const color = marked ? 0x9d8b63 : selectable ? 0x70564a : 0x41353d;
-            well.clear().fillStyle(color).fillRoundedRect(-28, -22, 56, 46, 7);
-            well.lineStyle(marked ? 2 : 1, marked ? 0xffe6a7 : selectable ? 0xe7ad65 : 0x997064, 0.88)
-                .strokeRoundedRect(-27, -21, 54, 44, 7);
-            if (phase === 'baked') well.fillStyle(marked ? 0xffe8a9 : 0x2d2327).fillCircle(22, 17, 4);
-            biscuit.clear();
-            if (shape) drawBiscuit(biscuit, shape, phase !== 'raw', nozzle && (phase === 'glazed' || phase === 'delivered'));
+            well.clear();
+            if (selectable || !shape) {
+                well.fillStyle(0xfff3d6, selectable ? .34 : .14).fillRoundedRect(-108, -118, 216, 236, 26);
+                well.lineStyle(selectable ? 6 : 3, selectable ? 0xffce62 : 0xfff3d6, selectable ? 1 : .5).strokeRoundedRect(-108, -118, 216, 236, 26);
+            }
+            if (phase === 'baked') {
+                // Капля над фигуркой: золотая — её польют глазурью.
+                if (marked) well.lineStyle(7, 0xffce62).strokeRoundedRect(-108, -118, 216, 236, 26);
+                well.fillStyle(0x5a3b27).fillCircle(78, -90, 27).fillStyle(marked ? 0xfff6df : 0x9a7a5e).fillCircle(78, -84, 13).fillTriangle(78, -110, 66, -89, 90, -89);
+            }
+            biscuit.setVisible(Boolean(shape));
+            if (shape) biscuit.setFrame(frameOf(shape, phase !== 'raw', nozzle && (phase === 'glazed' || phase === 'delivered')));
         });
     }
 
     private refresh(message: BakeFeedback | 'place' | `moving.${Station}`): void {
-        const { phase, nozzles } = this.batch;
+        const { phase } = this.batch;
         const interactive = !this.moving && !this.isSolved();
-        this.info.setText(t(message));
+        this.info.set(t(message));
         this.paintSlots(phase);
-        drawMachineEffects(this.effects, phase, undefined, 0, nozzles);
         for (const { hit } of this.slots) {
             if (interactive && (phase === 'baked' || phase === 'raw' && this.selected)) hit.setInteractive({ cursor: 'var(--cursor-action)' });
             else hit.disableInteractive();
@@ -296,4 +240,12 @@ export class BakeScreen extends OverlayScreen {
         for (const [station, button] of this.stations) button.setState(interactive, station === NEXT_STATION[phase]);
         this.reset.setState(interactive);
     }
+}
+
+/** Жар из печи и блеск глазури, пока противень рядом. */
+function drawHeat(g: GameObjects.Graphics, station: Station, near: number, progress: number, x: number, y: number): void {
+    g.clear();
+    if (station === 'dispatch') return;
+    const color = station === 'oven' ? 0xff9a3d : 0xfff6df;
+    for (const [r, alpha] of [[230, .12], [170, .18], [110, .24]] as const) g.fillStyle(color, alpha * near).fillCircle(x, y, r + 10 * Math.sin(progress * 30));
 }

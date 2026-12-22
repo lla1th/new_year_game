@@ -38,6 +38,8 @@ const portrait = computed(() => {
     return p ? `${import.meta.env.BASE_URL}assets/${p}` : undefined;
 });
 
+const nextIcon = `${import.meta.env.BASE_URL}assets/img/ui/ui_icon_next.webp`;
+
 function tick () {
     now.value = performance.now();
     raf = requestAnimationFrame(tick);
@@ -124,7 +126,7 @@ defineExpose({ sayLocal, hasChoices });
 
 <template>
     <div v-if="line" class="catcher full-bleed" data-test="dialog" @click="onClick" @contextmenu.prevent>
-        <div class="box" :class="{ 'long-line': fullText.length > 120, 'with-choices': hasChoices }" :style="{ '--lines': phoneLines }">
+        <div class="box" :class="{ 'long-line': fullText.length > 120, 'with-choices': hasChoices, low: uiState.clueCloseup }" :style="{ '--lines': phoneLines }">
             <div v-if="fullText.length > 120 || hasChoices" class="frame-middle" aria-hidden="true"></div>
             <div class="portrait"><Placeholder :src="portrait" :color-key="`portrait_${line.speaker}_${line.mood ?? ''}`" :label="name" /></div>
             <div class="body">
@@ -135,7 +137,7 @@ defineExpose({ sayLocal, hasChoices });
                 </div>
             </div>
             <button v-if="done && !choices.length" class="next brass-button round" :aria-label="data.texts.t('ui.next')">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+                <img :src="nextIcon" alt="" />
             </button>
         </div>
     </div>
@@ -207,8 +209,10 @@ defineExpose({ sayLocal, hasChoices });
 .with-choices .text { padding-right: 0; }
 .choices { display: flex; gap: var(--ui-space-24); margin-top: auto; padding: 16px 0 3px; flex: none; }
 .choice { flex: 0 1 auto; min-width: max(156px, var(--min-touch)); padding-inline: var(--ui-space-24); font-size: max(27px, calc(var(--min-touch) / 4)); text-wrap: balance; }
+/* Крупный план улики: предмет в верхней части картинки, поэтому реплика внизу. */
+.box.low { top: auto; bottom: calc(var(--ui-edge) - 40px); }
 .next { --button-size: 72px; position: absolute; right: 124px; bottom: 124px; animation: blink 1.6s infinite; }
-.next svg { width: 50%; height: 50%; fill: none; stroke: #ffe2a6; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.next img { width: 46%; transform: rotate(-90deg); pointer-events: none; }
 .box button:focus-visible { outline-color: var(--ui-wine-ink); }
 @keyframes blink { 50% { opacity: .65; } }
 @media (prefers-reduced-motion: reduce) { .next { animation: none; } }
@@ -221,6 +225,7 @@ defineExpose({ sayLocal, hasChoices });
         padding: 28px 32px; gap: 24px; border: 3px solid var(--ui-brass); border-radius: 20px;
         background: var(--ui-page-fill); box-shadow: inset 0 0 0 6px #ca9d6555;
     }
+    .box.low, .box.low.long-line { top: auto; bottom: max(var(--ui-edge), var(--home, 0px)); }
     .box.with-choices, .box.long-line.with-choices { height: calc(100% - 2 * var(--ui-edge)); }
     .box:is(.long-line, .with-choices)::before, .box:is(.long-line, .with-choices)::after, .frame-middle { display: none; }
     .portrait { width: max(164px, calc(var(--min-touch) * 1.15)); height: max(164px, calc(var(--min-touch) * 1.15)); }

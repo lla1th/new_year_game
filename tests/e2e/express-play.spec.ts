@@ -209,7 +209,7 @@ test('экспресс: шесть купе, проверка нитей, цеп
             group += Math.sign(target - group);
         }
     };
-    const seats = [[-372,-184],[15,-181],[388,-189],[343,-60],[-6,-58],[-378,-64],[-330,92],[27,126]];
+    const seats = [[-520,-220],[-262,-212],[4,-222],[262,-215],[520,-220],[-400,-30],[-130,-26],[140,-32]];
     const leave = async () => { await hit('overlay-close'); await game.overlayClosed(); };
     const board = async () => { await spot('train_dining', 'lekha'); await game.overlay(); };
     for (const [index, { flag, pair: [from, to] }] of pairs.entries()) {
@@ -246,7 +246,7 @@ test('экспресс: шесть купе, проверка нитей, цеп
             await goTo(Math.floor(seat / seats.length));
             await take(id);
             const [dx, dy] = seats[seat++ % seats.length];
-            await game.click(960 + dx, 500 + dy);
+            await game.click(960 + dx, 504 + dy);
             placed.set(id, group);
         }
         if (index === 0) {

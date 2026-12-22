@@ -1,4 +1,4 @@
-import { playHide, playSacks } from './story-puzzles';
+import { field, playHide, playSacks } from './story-puzzles';
 import { test, expect, type Page } from '@playwright/test';
 import { expectNoErrors, hotspotCenter as hc, openGame, startNewGame, type Game } from './helpers';
 import { WIRES_LEVEL, RETURN_CIRCUIT, solveWires } from '../../src/puzzles/logic/wires';
@@ -178,9 +178,10 @@ test('выход из цеха через карту открывается по
     expectNoErrors(game.errors);
 });
 
-/** P-GEN: клетка (r, c) сетки 6×6 по 100 px, панель по центру (960, 500). */
+/** P-GEN: клетка (r, c) сетки 6×6; место и увеличение панели берём из экрана. */
 async function drawWire(p: Page, cells: [number, number][]) {
-    const at = (r: number, c: number) => toScreen(p, 710 + c * 100, 250 + r * 100);
+    const board = await field<{ x: number; y: number; scale: { x: number } }>(p, 'playfield');
+    const at = (r: number, c: number) => toScreen(p, board.x + (c - 2.5) * 100 * board.scale.x, board.y + (r - 2.5) * 100 * board.scale.x);
     const s = await at(...cells[0]);
     await p.mouse.move(s.x, s.y);
     await p.mouse.down();
@@ -312,6 +313,7 @@ async function completeFactory(game: Game) {
     await game.waitLevel('FACTORY', 'hall');
     expect(await fh.useSprite('konditer')).toBe('overlay');
     await game.overlay();
+    const trayReady = (phase: string) => expect.poll(async () => await field<boolean>(page, 'moving') ? '' : (await field<{ phase: string }>(page, 'batch')).phase).toBe(phase);
     await press('bake-dispatch');
     expect((await overlayControl(page, 'bake-feedback'))?.text).toContain('Тесто сырое');
     for (const [index, shape] of ['star', 'tree', 'bell'].entries()) {
@@ -319,25 +321,25 @@ async function completeFactory(game: Game) {
         await press(`bake-slot-${index}`);
     }
     await press('bake-oven');
-    await expect.poll(async () => (await overlayControl(page, 'bake-tray'))?.x).toBe(830);
+    await trayReady('baked');
     await press('bake-slot-0');
     await press('bake-glazer');
     expect((await overlayControl(page, 'bake-feedback'))?.text).toContain('Заслонки выставлены не по заказу');
     await press('bake-slot-2');
     await press('bake-glazer');
-    await expect.poll(async () => (await overlayControl(page, 'bake-tray'))?.x).toBe(1090);
+    await trayReady('glazed');
     await press('bake-dispatch');
-    await expect.poll(async () => (await overlayControl(page, 'bake-tray'))?.x).toBe(570);
+    await trayReady('raw');
     for (const [index, shape] of ['bell', 'star', 'tree'].entries()) {
         await press(`bake-shape-${shape}`);
         await press(`bake-slot-${index}`);
     }
     await press('bake-oven');
-    await expect.poll(async () => (await overlayControl(page, 'bake-tray'))?.x).toBe(830);
+    await trayReady('baked');
     await press('bake-slot-1');
     await press('bake-slot-2');
     await press('bake-glazer');
-    await expect.poll(async () => (await overlayControl(page, 'bake-tray'))?.x).toBe(1090);
+    await trayReady('glazed');
     await press('bake-dispatch');
     await game.overlayClosed();
     expect(await fh.click(...hc('factory_hall', 'conveyor'))).toBe('overlay');

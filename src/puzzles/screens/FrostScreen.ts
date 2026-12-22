@@ -1,59 +1,45 @@
-import { Math as PMath, type GameObjects, type Input } from 'phaser';
+import type { GameObjects, Input } from 'phaser';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
-import { UI_GOLD } from '../../ui/canvasTheme';
 import { loadFrostProgress, saveFrostProgress } from '../../state/SaveService';
 import { adjacent, AURORA, clearGoal, complete, endlessRound, fall, freeSwap, freshTiles, hint, isBonus, SIDE, VERTICAL, wave,
     STAGES, startGoal, swap, toolHits, TOOLS, type FrostGoal, type FrostTool } from '../logic/frost';
-import { puzzleButton, puzzleLabel } from './puzzleStyle';
-import { mobileBoard, MOBILE_BOARD } from './mobileLayout';
+import { boxText, fitBoard, sprite, thing, zone, type Zone } from './fullScene';
+import { puzzleButton } from './puzzleStyle';
 
 const PITCH = 92;
 const x = (i: number) => -497 + i % SIDE * PITCH;
 const y = (i: number) => 22 + (Math.floor(i / SIDE) - 3) * PITCH;
+const PIECES = 'pz_frost_pieces', ICE = 'pz_frost_ice', TOOL_ART = 'pz_frost_tools';
+/** Кадр листа для каждой фигурки: шар, ёлка, звезда, подарок, кристалл. */
+const PIECE_FRAME = [0, 2, 1, 3, 4];
+/** Синий лёд на картинке и светлые окошки инея слева от него. */
+const SHEET = zone(49.8, 89.2, 18.8, 84.4);
+const TITLE = zone(18, 45, 14, 19.5), COUNTER = zone(7, 22.5, 20, 25), STATUS = zone(22.5, 45, 20, 25), RULE = zone(7.5, 44.5, 25.5, 40.5);
+const TOOL_ZONES: readonly Zone[] = [zone(6.3, 17.7, 41.5, 58), zone(19, 30.6, 41.5, 58), zone(32, 43.4, 41.5, 58)];
+const MESSAGE = zone(9, 40.5, 65.5, 74.5);
+const DEEP = { color: '#14305c', stroke: '#e6f2ff', strokeThickness: 3 };
 const COLORS = [0xe24b63, 0x37b68b, 0xffbb39, 0x9681ed, 0x4ab4ee];
 
 const BONUS_RULE = '4 в ряд — Вспышка, 5 — Сияние. Меняй бонусы с фигурками или друг с другом.';
 
-function candy(g: GameObjects.Graphics, kind: number) {
+/** Вспышка и Сияние: бонусы рисует код, фигурки — картинки. */
+function drawBonus(g: GameObjects.Graphics, kind: number) {
     g.clear().setAngle(0);
-    if (isBonus(kind)) {
-        g.fillStyle(0xffe6a0, 0.22).fillCircle(0, 0, 36);
-        g.fillStyle(0x301b39).fillCircle(0, 0, 31);
-        g.lineStyle(3, 0xffdf8f).strokeCircle(0, 0, 31);
-        if (kind === AURORA) {
-            COLORS.forEach((color, i) => {
-                const angle = 2 * Math.PI * i / COLORS.length;
-                g.fillStyle(color).fillCircle(17 * Math.sin(angle), -17 * Math.cos(angle), 10);
-            });
-            g.fillStyle(0xfff6d5).fillCircle(0, 0, 9);
-        } else {
-            if (kind === VERTICAL) g.setAngle(90);
-            g.fillStyle(0xffb03a).fillRoundedRect(-21, -7, 42, 14, 5);
-            for (const sign of [-1, 1]) g.fillTriangle(sign*31, 0, sign*12, -16, sign*12, 16);
-            g.fillStyle(0xfff7cc).fillRect(-18, -2, 36, 4).fillCircle(0, 0, 7);
-        }
+    g.fillStyle(0xffe6a0, 0.22).fillCircle(0, 0, 36);
+    g.fillStyle(0x301b39).fillCircle(0, 0, 31);
+    g.lineStyle(3, 0xffdf8f).strokeCircle(0, 0, 31);
+    if (kind === AURORA) {
+        COLORS.forEach((color, i) => {
+            const angle = 2 * Math.PI * i / COLORS.length;
+            g.fillStyle(color).fillCircle(17 * Math.sin(angle), -17 * Math.cos(angle), 10);
+        });
+        g.fillStyle(0xfff6d5).fillCircle(0, 0, 9);
         return;
     }
-    for (const offset of [5, 0]) {
-        g.fillStyle(offset ? 0x10172b : COLORS[kind]);
-        if (kind === 0) g.fillCircle(0, offset, 28);
-        if (kind === 1) {
-            g.fillRoundedRect(-5, 17 + offset, 10, 14, 2);
-            for (const [top, w] of [[-33, 22], [-16, 29]]) g.fillTriangle(0, top + offset, -w, top + 37 + offset, w, top + 37 + offset);
-        }
-        if (kind === 2) {
-            const points = Array.from({ length: 10 }, (_, j) => {
-                const radius = j % 2 ? 16 : 33;
-                return new PMath.Vector2(radius * Math.sin(j * Math.PI / 5), offset - radius * Math.cos(j * Math.PI / 5));
-            });
-            g.fillPoints(points, true);
-        }
-        if (kind === 3) g.fillRoundedRect(-25, -25 + offset, 50, 50, 9);
-        if (kind === 4) g.fillTriangle(0, offset - 33, 27, offset, -27, offset).fillTriangle(0, offset + 33, 27, offset, -27, offset);
-    }
-    g.fillStyle(0xffffff, 0.6);
-    if (kind === 3) g.fillRect(-4, -25, 8, 50).fillRect(-25, -4, 50, 8);
-    else g.fillEllipse(kind === 0 ? -10 : -4, -10, 9, 12);
+    if (kind === VERTICAL) g.setAngle(90);
+    g.fillStyle(0xffb03a).fillRoundedRect(-21, -7, 42, 14, 5);
+    for (const sign of [-1, 1]) g.fillTriangle(sign*31, 0, sign*12, -16, sign*12, 16);
+    g.fillStyle(0xfff7cc).fillRect(-18, -2, 36, 4).fillCircle(0, 0, 7);
 }
 
 const TOOL_NAMES = { hammer: 'Молоток', cross: 'Вихрь', swap: 'Обмен' };
@@ -63,27 +49,12 @@ const TOOL_HELP = {
     swap: 'Выбери две разные фигурки в любых местах поля.',
 };
 
-function drawTool(g: GameObjects.Graphics, tool: FrostTool) {
-    if (tool === 'hammer') {
-        g.setAngle(32).fillStyle(0xd58a4a).fillRoundedRect(-5, -12, 10, 39, 3);
-        g.fillStyle(0xc3e6ee).fillRoundedRect(-21, -22, 42, 18, 4);
-        g.fillStyle(0x57839a).fillRect(-13, -22, 4, 18).fillRect(9, -22, 4, 18);
-    } else if (tool === 'cross') {
-        for (const sign of [-1, 1]) {
-            g.fillStyle(0xffcd6b).fillRect(-4, -18, 8, 36).fillRect(-18, -4, 36, 8);
-            g.fillTriangle(-10, sign*14, 10, sign*14, 0, sign*26);
-            g.fillTriangle(sign*14, -10, sign*14, 10, sign*14, 0);
-        }
-        g.fillStyle(0xfff5db).fillCircle(0, 0, 7);
-    } else {
-        for (const sign of [-1, 1]) {
-            g.fillStyle(sign === 1 ? 0x84e1bc : 0xbba4ff).fillRect(-17, -sign*10-4, 34, 8);
-            g.fillTriangle(sign*26, -sign*10, sign*10, -sign*20, sign*10, 0);
-        }
-    }
-}
+type Label = ReturnType<typeof boxText>;
 
 export class FrostScreen extends OverlayScreen {
+    readonly fullscreen = true;
+    readonly bg = 'pz_frost_bg';
+    readonly art = [PIECES, ICE, TOOL_ART];
     private tiles!: number[];
     // Closing during an animation must not cancel an already paid move.
     private pending?: ReturnType<typeof wave>;
@@ -91,23 +62,23 @@ export class FrostScreen extends OverlayScreen {
     private kind = 0;
     private moveLimit = 0;
     private moves = 0;
-    private counter!: GameObjects.Text;
+    private counter!: Label;
     private initialGoal!: FrostGoal;
     private goal!: FrostGoal;
     private stock: number[] = [];
     private refillSeed = 0;
     private tool: FrostTool | null = null;
-    private buttons: ReturnType<typeof puzzleButton>[] = [];
+    private buttons: ReturnType<typeof thing>[] = [];
     private action!: ReturnType<typeof puzzleButton>;
-    private title!: GameObjects.Text;
-    private rule!: GameObjects.Text;
+    private title!: Label;
+    private rule!: Label;
     private markers!: GameObjects.Graphics;
     private selected = -1;
     private busy = false;
-    private pieces: GameObjects.Graphics[] = [];
+    private pieces: { box: GameObjects.Container; image: GameObjects.Image; bonus: GameObjects.Graphics; ice: GameObjects.Image }[] = [];
     private board!: GameObjects.Graphics;
-    private status!: GameObjects.Text;
-    private message!: GameObjects.Text;
+    private status!: Label;
+    private message!: Label;
     private press?: { id: number; index: number; x: number; y: number };
 
     constructor(private readonly endless = false) {
@@ -163,47 +134,32 @@ export class FrostScreen extends OverlayScreen {
 
     create(root: GameObjects.Container) {
         const { scene } = this;
-        const touch = this.mobile;
-        const side = touch ? MOBILE_BOARD.sideX : 330;
-        const playfield = touch ? mobileBoard(root, -221, 22, 660) : root;
+        const playfield = fitBoard(root, SHEET, PITCH * SIDE, PITCH * SIDE, x(3), y(24));
         this.selected = -1;
         this.busy = false;
         this.press = undefined;
         this.board = scene.add.graphics();
         this.tool = null;
-        this.title = puzzleLabel(scene, touch ? side : -221, touch ? -367 : -350, '', touch ? 32 : 36,
-            { color: UI_GOLD, wordWrap: { width: touch ? 480 : 650 } });
         playfield.add(this.board);
-        root.add(this.title);
-        const label = (v: string, top: number, size = 25) => {
-            const obj = puzzleLabel(scene, side, top, v, touch ? Math.max(size, 29) : size, { wordWrap: { width: touch ? 470 : 400 }, lineSpacing: 4 });
-            root.add(obj);
-            return obj;
-        };
-        this.counter = label('', touch ? -307 : -349, 31).setName('frost-moves');
-        this.status = label('', touch ? -254 : -277, 28).setColor(UI_GOLD);
-        this.rule = label('', touch ? -152 : -170, 23);
-        label('Инструменты', touch ? -47 : -55, 26).setColor(UI_GOLD);
+        this.title = boxText(root, TITLE, 40, { ...DEEP, fontStyle: 'bold' });
+        this.counter = boxText(root, COUNTER, 36, DEEP, 'frost-moves');
+        this.status = boxText(root, STATUS, 34, DEEP);
+        this.rule = boxText(root, RULE, 32, DEEP);
         this.buttons = TOOLS.map((tool, i) => {
-            const cx = touch ? side + (i - 1) * 157 : 190 + i * 141;
-            const button = puzzleButton(root, cx, 40, touch ? 150 : 131, touch ? 122 : 109, '', touch ? 24 : 18, 'frost-' + tool, () => {
+            const z = TOOL_ZONES[i];
+            const button = thing(root, z, TOOL_NAMES[tool], 30, 'frost-' + tool, () => {
                 if (this.busy || this.press || !this.moves || !this.stock[i] || complete(this.goal)) return;
                 this.selected = -1;
                 this.tool = this.tool === tool ? null : tool;
-                this.message.setText(this.tool ? TOOL_HELP[this.tool] : BONUS_RULE);
+                this.message.set(this.tool ? TOOL_HELP[this.tool] : BONUS_RULE);
                 this.paint();
             });
-            button.fitTo(touch ? 138 : 110);   // одинаковый размер у всех трёх подписей
-            if (!touch) {
-                button.caption.y += 31;
-                const icon = scene.add.graphics({ x: cx, y: 23 });
-                drawTool(icon, tool);
-                root.add(icon);
-            }
+            root.add(sprite(scene, TOOL_ART, i, 128).setPosition(z.cx, z.cy - 12));
             return button;
         });
-        this.message = label(BONUS_RULE, touch ? 182 : 186, 22);
-        this.action = puzzleButton(root, side, touch ? 337 : 306, touch ? 450 : 340, touch ? 104 : 64, 'Показать ход', 25, 'frost-hint', () => {
+        this.message = boxText(root, MESSAGE, 32, DEEP);
+        this.message.set(BONUS_RULE);
+        this.action = puzzleButton(root, 470, 878, 440, 116, 'Показать ход', 34, 'frost-hint', () => {
             if (this.busy || this.press || this.isSolved()) return;
             this.selected = -1;
             this.tool = null;
@@ -214,21 +170,23 @@ export class FrostScreen extends OverlayScreen {
                     this.setChallenge(this.kind);
                 }
                 this.startAttempt();
-                this.message.setText(advance ? 'Запас инструментов пополнен.' : 'Новая попытка. Удачи!');
+                this.message.set(advance ? 'Запас инструментов пополнен.' : 'Новая попытка. Удачи!');
                 this.paint();
                 return;
             }
             this.paint(hint(this.tiles, this.goal.ice, this.goal));
-            this.message.setText('Поменяй выделенную пару.');
+            this.message.set('Поменяй выделенную пару.');
         });
         this.pieces = this.tiles.map((_, i) => {
-            const piece = scene.add.graphics({ x: x(i), y: y(i) });
+            const image = sprite(scene, PIECES, 0, 82), bonus = scene.add.graphics();
+            const box = scene.add.container(x(i), y(i), [image, bonus]);
+            const ice = sprite(scene, ICE, 0, 92).setPosition(x(i), y(i)).setVisible(false);
             const cell = scene.add.rectangle(x(i), y(i), PITCH, PITCH).setName(`frost-${i}`).setInteractive({ cursor: 'var(--cursor-action)' });
             cell.on('pointerdown', (p: Input.Pointer) => {
                 if (!this.busy && this.moves > 0 && !complete(this.goal) && !this.press && !p.rightButtonDown()) this.press = { id: p.id, index: i, x: p.x, y: p.y };
             });
-            playfield.add([piece, cell]);
-            return piece;
+            playfield.add([box, ice, cell]);
+            return { box, image, bonus, ice };
         });
         this.markers = scene.add.graphics();
         playfield.add(this.markers);
@@ -249,7 +207,7 @@ export class FrostScreen extends OverlayScreen {
         this.stock[TOOLS.indexOf(tool)]--;
         this.selected = -1;
         this.tool = null;
-        this.message.setText('');
+        this.message.set('');
         this.paint();
     }
 
@@ -267,18 +225,18 @@ export class FrostScreen extends OverlayScreen {
         const swipe = this.tool !== 'swap' && Math.max(Math.abs(dx), Math.abs(dy)) > (this.mobile ? 38 : 28);
         const a = swipe ? start.index : this.selected;
         const b = start.index + (swipe ? Math.abs(dx) > Math.abs(dy) ? Math.sign(dx) : Math.sign(dy) * SIDE : 0);
-        this.message.setText('');
+        this.message.set('');
         this.selected = -1;
         if (this.tool === 'swap' && (a < 0 || a === b || (this.tiles[a] === this.tiles[b] && !isBonus(this.tiles[a])))) {
             this.selected = a === b ? -1 : b;
-            this.message.setText(this.selected < 0 ? TOOL_HELP.swap : 'Выбери другую фигурку.');
+            this.message.set(this.selected < 0 ? TOOL_HELP.swap : 'Выбери другую фигурку.');
             this.paint();
             return;
         }
         if (!this.tool && !adjacent(a, b)) {
             if (!swipe && a !== b) this.selected = b;
             const kind = this.tiles[this.selected];
-            this.message.setText(kind === AURORA ? 'Обменяй Сияние с нужным цветом или с другим бонусом.'
+            this.message.set(kind === AURORA ? 'Обменяй Сияние с нужным цветом или с другим бонусом.'
                 : isBonus(kind) ? 'Стрелки показывают линию очистки. Обменяй Вспышку с соседом.'
                 : BONUS_RULE);
             this.paint();
@@ -297,29 +255,29 @@ export class FrostScreen extends OverlayScreen {
             this.saveProgress();
         }
         for (const [from, to] of [[a, b], [b, a]]) {
-            this.scene.tweens.add({ targets: this.pieces[from], x: x(to), y: y(to), duration: 130, yoyo: !next,
+            this.scene.tweens.add({ targets: this.pieces[from].box, x: x(to), y: y(to), duration: 130, yoyo: !next,
                 onComplete: () => {
                     if (from !== b) return;
                     this.paint();
                     if (next) this.resolve(1, this.pending);
-                    else { this.busy = false; this.message.setText('Так ряд не получится.'); }
+                    else { this.busy = false; this.message.set('Так ряд не получится.'); }
                 } });
         }
     }
 
     private paint(marked = [this.selected]) {
         const g = this.board.clear();
-        g.fillStyle(0x121c30).fillRoundedRect(-551, -308, 660, 660, 22);
-        g.lineStyle(3, 0xc49863).strokeRoundedRect(-551, -308, 660, 660, 22);
         this.tiles.forEach((v, i) => {
             const ice = this.goal.ice[i];
-            g.fillStyle(ice ? 0x487fa2 : i % 2 ? 0x253448 : 0x202c40).fillRoundedRect(x(i)-43, y(i)-43, 86, 86, 12);
-            for (let j = 0; j < ice; j++) {
-                const r = 42 - j * 6;
-                g.lineStyle(3, 0xb9f6ff).strokeRoundedRect(x(i)-r, y(i)-r, 2*r, 2*r, 11);
-            }
+            g.fillStyle(i % 2 ? 0x0a2350 : 0x123469, .5).fillRoundedRect(x(i)-43, y(i)-43, 86, 86, 12);
+            const { box, image, bonus, ice: sheet } = this.pieces[i];
+            sheet.setVisible(ice > 0).setFrame(ice > 1 ? 1 : 0);
             if (marked.includes(i)) g.lineStyle(6, 0xffda73).strokeRoundedRect(x(i)-43, y(i)-43, 86, 86, 12);
-            candy(this.pieces[i].setPosition(x(i), y(i)).setScale(1), v);
+            box.setPosition(x(i), y(i)).setScale(1);
+            image.setVisible(!isBonus(v));
+            bonus.setVisible(isBonus(v));
+            if (isBonus(v)) drawBonus(bonus, v);
+            else image.setFrame(PIECE_FRAME[v]);
         });
         const { ice, keys, stars, gifts } = this.goal;
         const mark = this.markers.clear();
@@ -332,16 +290,17 @@ export class FrostScreen extends OverlayScreen {
         }
         const config = STAGES[this.kind];
         const progress = this.endless ? `Раунд ${this.stage + 1}` : `${this.stage + 1} / ${STAGES.length}`;
-        this.title.setText(`${progress}   ·   ${config.title}`);
-        this.rule.setText(config.rule);
+        this.title.set(`${progress}   ·   ${config.title}`);
+        this.rule.set(config.rule);
         const layers = ice.reduce((a,b) => a+b, 0);
-        this.status.setText(this.kind === 1 ? `Звёзды  ${stars}   ·   Подарки  ${gifts}`
+        this.status.set(this.kind === 1 ? `Звёзды  ${stars}   ·   Подарки  ${gifts}`
             : this.kind === 2 ? `Ключи  ${keys.length}   ·   Лёд  ${layers}` : `Слоёв льда осталось  ${layers}`);
         const done = complete(this.goal);
         const lost = !done && !this.busy && this.moves === 0;
-        this.counter.setText(`Ходы  ${this.moves} / ${this.moveLimit}`).setColor(this.moves <= 3 && !done ? '#ff937e' : UI_GOLD);
+        this.counter.set(`Ходы  ${this.moves} / ${this.moveLimit}`);
+        this.counter.text.setColor(this.moves <= 3 && !done ? '#b3202c' : DEEP.color);
         this.buttons.forEach((button, i) => {
-            button.caption.setText(`${TOOL_NAMES[TOOLS[i]]}${this.mobile ? '\n' : ' '}×${this.stock[i]}`);
+            button.caption.setText(`${TOOL_NAMES[TOOLS[i]]} ×${this.stock[i]}`);
             button.setState(!done && this.moves > 0 && this.stock[i] > 0, this.tool === TOOLS[i]);
         });
         this.action.caption.setText(done ? (this.endless ? 'Следующий раунд' : 'Следующий уровень')
@@ -352,22 +311,22 @@ export class FrostScreen extends OverlayScreen {
     private ensureMove() {
         if (this.isSolved()) {
             this.busy = true;
-            this.message.setText('Снимок оттаял!');
+            this.message.set('Снимок оттаял!');
             this.services.sfx('sfx_solve');
             this.scene.time.delayedCall(650, () => this.solve());
         } else if (complete(this.goal)) {
             this.busy = false;
             this.paint();
-            this.message.setText(this.endless ? 'Задание выполнено!' : this.stage === 0 ? 'Иней растаял!' : 'Заказ собран!');
+            this.message.set(this.endless ? 'Задание выполнено!' : this.stage === 0 ? 'Иней растаял!' : 'Заказ собран!');
         } else if (this.moves === 0) {
             this.busy = false;
-            this.message.setText('Ходы закончились. Попробуй ещё раз с новой раскладкой.');
+            this.message.set('Ходы закончились. Попробуй ещё раз с новой раскладкой.');
             this.paint();
         } else {
             if (!hint(this.tiles, this.goal.ice).length) {
                 this.tiles = freshTiles(this.endless ? this.refillRandom : Math.random);
                 this.saveProgress();
-                this.message.setText('Нет комбинаций. Поле обновлено!');
+                this.message.set('Нет комбинаций. Поле обновлено!');
                 this.paint();
             }
             this.busy = false;
@@ -397,14 +356,14 @@ export class FrostScreen extends OverlayScreen {
             }
             this.scene.tweens.add({ targets: glow, alpha: 0, duration: 330, onComplete: () => glow.destroy() });
         }
-        if (message) this.message.setText(message);
-        else if (rewards.size) this.message.setText([...rewards.values()].includes(AURORA)
+        if (message) this.message.set(message);
+        else if (rewards.size) this.message.set([...rewards.values()].includes(AURORA)
             ? 'Сияние! Обменяй его с цветом или бонусом.'
             : 'Вспышка! Обменяй её с соседом, чтобы очистить линию.');
-        else if (chain > 1) this.message.setText('Каскад × ' + chain);
-        else this.message.setText(BONUS_RULE);
+        else if (chain > 1) this.message.set('Каскад × ' + chain);
+        else this.message.set(BONUS_RULE);
         this.services.sfx('sfx_click');
-        this.scene.tweens.add({ targets: [...hits].map(i => this.pieces[i]), scale: 0, duration: 155, onComplete: () => {
+        this.scene.tweens.add({ targets: [...hits].map(i => this.pieces[i].box), scale: 0, duration: 155, onComplete: () => {
             this.goal = clearGoal(this.goal, this.tiles, hits);
             if (this.endless && complete(this.goal)) this.services.sfx('sfx_solve');
             const { next, distance } = fall(this.tiles, hits, rewards, this.endless ? this.refillRandom : Math.random);
@@ -415,7 +374,7 @@ export class FrostScreen extends OverlayScreen {
             this.paint();
             distance.forEach((d, i) => {
                 if (!d) return;
-                const piece = this.pieces[i].setY(y(i) - Math.min(d, Math.floor(i / SIDE) + 0.4) * PITCH);
+                const piece = this.pieces[i].box.setY(y(i) - Math.min(d, Math.floor(i / SIDE) + 0.4) * PITCH);
                 this.scene.tweens.add({ targets: piece, y: y(i), duration: 190, ease: 'Quad.easeIn' });
             });
             this.scene.time.delayedCall(215, () => this.resolve(chain + 1));

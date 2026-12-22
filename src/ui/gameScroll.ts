@@ -18,7 +18,6 @@ export function scrollTopFor (offset: number, client: number, content: number, t
     return Math.min(1, Math.max(0, offset / (track - thumb.size))) * (content - client);
 }
 
-const SNOWFLAKE = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .5v9M1.1 2.75l7.8 4.5M8.9 2.75l-7.8 4.5" stroke="#6b3a1c" stroke-width="1.4" stroke-linecap="round"/></svg>';
 const cleanups = new WeakMap<HTMLElement, { update: () => void; stop: () => void }>();
 
 /**
@@ -31,7 +30,7 @@ export const vGameScroll: ObjectDirective<HTMLElement> = {
         const rail = document.createElement('div');
         rail.className = 'game-scroll';
         rail.setAttribute('aria-hidden', 'true');
-        rail.innerHTML = `<i>${SNOWFLAKE}</i>`;
+        rail.innerHTML = `<i><img src="${import.meta.env.BASE_URL}assets/img/ui/ui_scroll_flake.webp" alt=""></i>`;
         const thumb = rail.firstElementChild as HTMLElement;
         el.classList.add('game-scroller');
         el.parentElement?.append(rail);

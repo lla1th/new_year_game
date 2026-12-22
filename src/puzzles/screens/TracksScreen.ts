@@ -1,15 +1,16 @@
 import type { GameObjects, Input } from 'phaser';
 import { getGameData } from '../../game/data/gameData';
-import { GAME_HEIGHT, GAME_WIDTH } from '../../game/data/types';
+import { GAME_WIDTH } from '../../game/data/types';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
 import { UI_INK } from '../../ui/canvasTheme';
 import { canChoose, canSniff, choose, clearSpot, createTracks, FORKS, SIDES, sniff, SPOTS, SPOTS_TO_CHOOSE, type Fork, type Print, type Side, type Trail } from '../logic/tracks';
-import { hasArt, outline, seeded, statusPill, zone } from './fullScene';
+import { seeded, sprite, statusPill, zone } from './fullScene';
 import { localPointer } from './mobileLayout';
 import { puzzleButton, puzzleLabel } from './puzzleStyle';
 
-const BG = 'pz_tracks_bg';
-const PAPER = zone(3, 22, 62, 93);
+const PRINTS = 'pz_tracks_prints';
+const FRAME: Record<Print | 'groove', number> = { cat: 0, fox: 1, dog: 2, hare: 3, crow: 4, groove: 5 };
+const PAPER = zone(2, 22, 61, 89);
 const NOTE = zone(74, 97, 76, 92);
 /** Тропы: от развилки внизу к лесу; ширина полосы — 14 % сцены. */
 const PATH: Record<Side, { from: [number, number]; to: [number, number]; sign: [number, number] }> = {
@@ -22,45 +23,19 @@ const WIPE_RADIUS = 82;
 const WIPE_LENGTH = 170;
 
 const t = (id: string) => getGameData()?.texts.t(`forest.tracks.${id}`) ?? id;
-type Pen = GameObjects.Graphics;
 
 interface Spot { side: Side; index: number; x: number; y: number; snow: GameObjects.Container; wiped: number }
-
-/** След: вмятина в снегу, пальцы смотрят вверх. Кошка прячет когти, у лисы и собаки они видны. */
-function drawPrint(g: Pen, print: Print, x: number, y: number, dent = 0x4d5a9a, rim = 0xf4f8ff): void {
-    const pad = (dx: number, dy: number, w: number, h: number) => {
-        g.fillStyle(rim, .9).fillEllipse(x + dx, y + dy + 3, w + 3, h + 3);
-        g.fillStyle(dent).fillEllipse(x + dx, y + dy, w, h);
-    };
-    const claw = (dx: number, dy: number) => g.fillStyle(dent).fillTriangle(x + dx - 4, y + dy, x + dx + 4, y + dy, x + dx, y + dy - 13);
-    if (print === 'cat') {
-        pad(0, 15, 42, 33);
-        for (const [dx, dy] of [[-25, -8], [-9, -23], [9, -23], [25, -8]]) pad(dx, dy, 17, 19);
-    } else if (print === 'dog') {
-        pad(0, 17, 38, 30);
-        for (const [dx, dy] of [[-24, -5], [-9, -22], [9, -22], [24, -5]]) { pad(dx, dy, 16, 22); claw(dx, dy - 10); }
-    } else if (print === 'fox') {
-        pad(0, 23, 25, 27);
-        for (const [dx, dy] of [[-15, -1], [-7, -24], [7, -24], [15, -1]]) { pad(dx, dy, 12, 25); claw(dx, dy - 11); }
-    } else if (print === 'hare') {
-        pad(-17, -18, 18, 50); pad(17, -18, 18, 50); pad(0, 22, 16, 18); pad(0, 45, 16, 18);
-    } else {
-        const toe = (dx: number, dy: number) => {
-            g.lineStyle(9, rim, .8).lineBetween(x, y + 9, x + dx, y + dy + 3);
-            g.lineStyle(7, dent).lineBetween(x, y + 6, x + dx, y + dy);
-        };
-        toe(0, -36); toe(-26, -20); toe(26, -20); toe(0, 34);
-    }
-}
 
 /** Развилка сверху: игрок смахивает порошу, сверяет следы с отпечатком и выбирает тропу Василисы. */
 export class TracksScreen extends OverlayScreen {
     readonly fullscreen = true;
+    readonly bg = 'pz_tracks_bg';
+    readonly art = [PRINTS];
     private state;
     private root!: GameObjects.Container;
     private spots: Spot[] = [];
     private signs = new Map<Side, ReturnType<typeof puzzleButton>>();
-    private crosses!: Pen;
+    private crosses!: GameObjects.Graphics;
     private status!: ReturnType<typeof statusPill>;
     private sniffButton!: ReturnType<typeof puzzleButton>;
     private last: { x: number; y: number } | null = null;
@@ -78,7 +53,6 @@ export class TracksScreen extends OverlayScreen {
         this.root = root;
         this.spots = [];
         this.last = null;
-        if (!hasArt(scene, BG)) this.drawClearing();
         for (const side of SIDES) this.createTrail(side);
         for (const side of SIDES) {
             const [x, y] = PATH[side].sign;
@@ -108,56 +82,6 @@ export class TracksScreen extends OverlayScreen {
         else this.status.set(t(`start.${fork}`));
     }
 
-    /** Пока картинки нет: ночная поляна сверху — тропы, круглые макушки ёлок, пни и камень под листок. */
-    private drawClearing(): void {
-        const g = this.scene.add.graphics();
-        g.fillGradientStyle(0x223a63, 0x223a63, 0x5b77a9, 0x5b77a9).fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
-        const lanes = SIDES.map(side => {
-            const { from, to } = PATH[side];
-            return { x1: from[0] * 19.2, y1: from[1] * 10.8, x2: to[0] * 19.2, y2: to[1] * 10.8 };
-        });
-        for (const [width, color, alpha] of [[330, 0x7f9bc9, .5], [286, 0xb9cdec, 1], [230, 0xcfdef5, 1]] as const) {
-            g.lineStyle(width, color, alpha);
-            for (const l of lanes) {
-                const far = 1.45;   // тропа уходит за край сцены
-                g.lineBetween(l.x1, l.y1, l.x1 + (l.x2 - l.x1) * far, l.y1 + (l.y2 - l.y1) * far);
-            }
-            g.fillStyle(color, alpha).fillCircle(GAME_WIDTH / 2, 860, width * .62).fillRect(GAME_WIDTH / 2 - width / 2, 860, width, 240);
-        }
-        const distance = (x: number, y: number) => Math.min(...lanes.map(l => {
-            const dx = l.x2 - l.x1, dy = l.y2 - l.y1;
-            const k = Math.max(0, Math.min(1.45, ((x - l.x1) * dx + (y - l.y1) * dy) / (dx * dx + dy * dy)));
-            return Math.hypot(x - l.x1 - dx * k, y - l.y1 - dy * k);
-        }), Math.hypot(x - GAME_WIDTH / 2, y - 1000));
-        const rng = seeded(41);
-        const trees: [number, number, number][] = [];
-        for (let i = 0; i < 900 && trees.length < 95; i++) {
-            const x = rng() * 2000 - 40, y = rng() * 1140 - 30, r = 46 + rng() * 52;
-            if (distance(x, y) < 165 + r || trees.some(([a, b, c]) => Math.hypot(a - x, b - y) < (r + c) * .68)) continue;
-            trees.push([x, y, r]);
-        }
-        for (const [x, y, r] of trees.sort((a, b) => a[1] - b[1])) {
-            g.fillStyle(0x14264a, .45).fillEllipse(x + 12, y + r * .5, r * 2.1, r * 1.5);
-            for (let ring = 0; ring < 4; ring++) {
-                const size = r * (1 - ring * .23), cy = y - ring * r * .2;
-                g.fillStyle([0x16343d, 0x1d454b, 0x27575a, 0x33696a][ring]).lineStyle(3, 0x0d1f2c, .8);
-                const points = outline(Array.from({ length: 22 }, (_, i) => {
-                    const angle = i / 22 * Math.PI * 2, radius = size * (i % 2 ? .82 : 1);
-                    return [x + Math.cos(angle) * radius, cy + Math.sin(angle) * radius * .82] as const;
-                }));
-                g.fillPoints(points, true).strokePoints(points, true);
-                g.fillStyle(0xe4eefc, .85).fillEllipse(x - size * .18, cy - size * .34, size * .95, size * .34);
-            }
-        }
-        for (const [x, y] of [[640, 160], [1270, 170], [1420, 1010], [560, 1010]]) {
-            for (let i = 0; i < 7; i++) g.fillStyle(0xb92f3c).fillCircle(x + Math.cos(i * 2.4) * 24, y + Math.sin(i * 2.4) * 15, 7);
-        }
-        g.fillStyle(0x182a4c, .5).fillEllipse(PAPER.cx + 10, PAPER.cy + 34, PAPER.w * 1.2, PAPER.h * 1.08);
-        g.fillStyle(0x7c8bad).lineStyle(5, 0x24345a).fillEllipse(PAPER.cx, PAPER.cy + 16, PAPER.w * 1.18, PAPER.h * 1.06).strokeEllipse(PAPER.cx, PAPER.cy + 16, PAPER.w * 1.18, PAPER.h * 1.06);
-        g.fillStyle(0xe6effc).fillEllipse(PAPER.cx, PAPER.cy, PAPER.w * 1.12, PAPER.h * .98);
-        this.root.add(g);
-    }
-
     private createTrail(side: Side): void {
         const { scene, root } = this;
         const { from, to } = PATH[side];
@@ -169,17 +93,12 @@ export class TracksScreen extends OverlayScreen {
         for (let index = 0; index < SPOTS; index++) {
             const at = .24 + index * .165;
             const x = x1 + dx * at, y = y1 + dy * at;
-            const g = scene.add.graphics();
             const step = index % 2 ? 1 : -1;
             const shift = trail.groove && trail.print ? -34 : 0;
-            if (trail.groove) {
-                g.fillStyle(0xf4f8ff, .9).fillRoundedRect(shift ? 14 : -22, -62, 48, 128, 20);
-                g.fillStyle(0x6573ae).fillRoundedRect(shift ? 17 : -19, -64, 42, 126, 19);
-                g.lineStyle(3, 0x4d5a9a, .7);
-                for (const line of [10, 21, 32]) g.lineBetween((shift ? 17 : -19) + line, -54, (shift ? 17 : -19) + line, 52);
-            }
-            if (trail.print) drawPrint(g, trail.print, shift + (trail.print === 'hare' ? 0 : step * (shift ? 10 : 26)), 0);
-            const print = scene.add.container(x, y, [g]).setRotation(angle).setScale(1.12);
+            const marks: GameObjects.Image[] = [];
+            if (trail.groove) marks.push(sprite(scene, PRINTS, FRAME.groove, 200, 176).setX(shift ? 42 : 0));
+            if (trail.print) marks.push(sprite(scene, PRINTS, FRAME[trail.print], 100, 128).setX(shift + (trail.print === 'hare' ? 0 : step * (shift ? 8 : 26))));
+            const print = scene.add.container(x, y, marks).setRotation(angle);
             const snow = scene.add.graphics();
             for (let i = 0; i < 9; i++) {
                 const a = i / 9 * Math.PI * 2;
@@ -206,8 +125,7 @@ export class TracksScreen extends OverlayScreen {
         g.fillStyle(0xfff3d6).lineStyle(4, 0x5a3b27).fillRoundedRect(-w / 2, -h / 2, w, h, 10).strokeRoundedRect(-w / 2, -h / 2, w, h, 10);
         for (let y = -h / 2 + 26; y < h / 2; y += 34) g.fillStyle(0x7f93bd).fillCircle(-w / 2 + 16, y, 6);
         g.setAngle(-3).setPosition(PAPER.cx, PAPER.cy);
-        const paw = scene.add.graphics({ x: PAPER.cx + 8, y: PAPER.cy - 22 }).setScale(1.35);
-        drawPrint(paw, 'cat', 0, 0, 0x7a5236, 0xfff3d6);
+        const paw = sprite(scene, PRINTS, FRAME.cat, 150, 150).setPosition(PAPER.cx + 8, PAPER.cy - 14).setAngle(-3);
         const ink = { color: UI_INK, strokeThickness: 0, wordWrap: { width: 285 } };
         root.add([g, paw,
             puzzleLabel(scene, PAPER.cx + 8, PAPER.cy - 116, t('paper.title'), 27, { ...ink, fontStyle: 'bold' }),

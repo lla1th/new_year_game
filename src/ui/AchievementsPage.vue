@@ -40,7 +40,7 @@ function show (a: Achievement) {
                         <b>{{ secretHidden(a) ? t('album.secret') : t(`ach.${a.id}.title`) }}</b>
                         <small>{{ secretHidden(a) ? t('album.secretHow') : t(`ach.${a.id}.how`) }}</small>
                     </div>
-                    <button v-if="comics && isOpen(a)" class="brass-button comic" :data-test="`ach-comic-${a.id}`" @click="show(a)">{{ t('ach.page.comic') }}</button>
+                    <button v-if="comics && isOpen(a)" class="brass-button plain comic" :data-test="`ach-comic-${a.id}`" @click="show(a)">{{ t('ach.page.comic') }}</button>
                 </li>
             </ul>
         </template>

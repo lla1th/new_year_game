@@ -1,80 +1,37 @@
 import type { GameObjects, Time } from 'phaser';
 import { getGameData } from '../../game/data/gameData';
-import { GAME_HEIGHT, GAME_WIDTH } from '../../game/data/types';
+import { GAME_WIDTH } from '../../game/data/types';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
 import { UI_CREAM } from '../../ui/canvasTheme';
 import { CAPACITY, CART, createSacks, HELP_AFTER, press, resetSacks, solveSacks, TAGS, type Sack, type SackKind } from '../logic/sacks';
-import { hasArt, outline, seeded, statusPill, zone, type Zone } from './fullScene';
+import { INK, seeded, sprite, statusPill, zone, type Zone } from './fullScene';
 import { puzzleButton, puzzleLabel } from './puzzleStyle';
 
-const BG = 'pz_sacks_bg';
-const PLACES: readonly Zone[] = [zone(4, 23, 24, 79), zone(27, 46, 24, 79), zone(50, 69, 24, 79), zone(75, 96, 24, 79)];
-const TAG_ZONES: readonly Zone[] = [zone(5, 22, 83, 92), zone(28, 45, 83, 92), zone(51, 68, 83, 92)];
-const RESET = zone(64, 82, 2, 14);
-const RAIL_Y = 190;
-const SACK = { w: 316, h: 226, step: 192 };
-const HELD_Y = 392;
+const SET = 'pz_sacks_set';
+const FRAME: Record<SackKind | 'dusty' | 'hook', number> = { sugar: 0, salt: 1, flour: 2, dusty: 3, hook: 4 };
+const PLACES: readonly Zone[] = [zone(5, 26, 24, 78), zone(28, 48.5, 24, 78), zone(50.5, 71, 24, 78), zone(74, 96.5, 24, 78)];
+const TAG_ZONES: readonly Zone[] = [zone(10, 20.5, 82, 89), zone(32.7, 43.4, 82, 89), zone(55.2, 66, 82, 89)];
+const RESET = zone(63, 81, 2, 14);
+const RAIL_Y = 205;
+/** Верх поддона и дно тележки. */
+const FLOOR_Y = 836;
+const SACK = { size: 256, step: 166 };
+const HELD_Y = 390;
+const HOOK = { size: 116, idle: 290 };
 const IDLE_HELP = 5000;
 
 const t = (id: string) => getGameData()?.texts.t(`factory.sacks.${id}`) ?? id;
-type Pen = GameObjects.Graphics;
-
-const CLOTH: Record<SackKind | 'dusty', readonly [number, number]> = {
-    sugar: [0xf0dcb4, 0xc9a878], salt: [0x93a8c4, 0x65799a], flour: [0xd89c4c, 0xa66c2c], dusty: [0xb59678, 0x8a6b50],
-};
-
-function drawEmblem(g: Pen, kind: SackKind): void {
-    if (kind === 'sugar') {
-        // Леденец-трость: красно-белая дуга и ножка.
-        for (const [width, color] of [[34, 0x5a2a22], [25, 0xfffaf0]] as const) {
-            g.lineStyle(width, color).lineBetween(20, 62, 20, -16);
-            g.beginPath().arc(-6, -16, 26, Math.PI, 0).strokePath();
-        }
-        g.lineStyle(9, 0xd1313d);
-        for (const y of [52, 26, 0]) g.lineBetween(10, y + 7, 30, y - 7);
-        g.lineBetween(14, -36, 0, -46).lineBetween(-17, -46, -26, -30);
-    } else if (kind === 'salt') {
-        g.fillStyle(0x20365f).lineStyle(5, 0x13213d).fillRoundedRect(-28, -14, 56, 76, 14).strokeRoundedRect(-28, -14, 56, 76, 14);
-        g.fillStyle(0xe6edf8).fillRoundedRect(-23, -46, 46, 32, 14).strokeRoundedRect(-23, -46, 46, 32, 14);
-        for (const [x, y] of [[-10, -34], [0, -38], [10, -34], [-5, -26], [6, -26]]) g.fillStyle(0x13213d).fillCircle(x, y, 3.4);
-        g.fillStyle(0xe6edf8, .9).fillRoundedRect(-14, 8, 28, 30, 6);
-    } else {
-        g.lineStyle(7, 0x5b3310).lineBetween(0, 66, 0, -40);
-        for (let i = 0; i < 4; i++) for (const side of [-1, 1]) {
-            const y = -34 + i * 22;
-            const leaf = outline([[0, y + 12], [side * 24, y + 2], [side * 28, y - 18], [side * 8, y - 8]]);
-            g.fillStyle(0xffd65e).lineStyle(4, 0x5b3310).fillPoints(leaf, true).strokePoints(leaf, true);
-        }
-        g.fillStyle(0xffd65e).fillEllipse(0, -48, 17, 30).strokeEllipse(0, -48, 17, 30);
-        g.fillStyle(0x3b7a4b).fillRoundedRect(-22, 46, 44, 13, 5);
-    }
-}
-
-function drawSack(g: Pen, kind: SackKind | 'dusty'): void {
-    const [cloth, shade] = CLOTH[kind];
-    const { w, h } = SACK;
-    g.clear();
-    g.fillStyle(0x15101c, .4).fillEllipse(0, h / 2 - 8, w * .95, 34);
-    const body = outline([[-.36, -.26], [-.47, .06], [-.49, .32], [-.4, .47], [0, .49], [.4, .47], [.49, .32], [.47, .06], [.36, -.26], [.12, -.33], [-.12, -.33]], w, h);
-    g.fillStyle(cloth).lineStyle(6, 0x3a2119).fillPoints(body, true).strokePoints(body, true);
-    g.fillStyle(shade, .55).fillEllipse(w * .3, h * .16, w * .25, h * .5).fillEllipse(0, h * .4, w * .72, h * .12);
-    const neck = outline([[-.15, -.33], [-.22, -.48], [-.08, -.43], [0, -.5], [.09, -.43], [.22, -.47], [.15, -.33]], w, h);
-    g.fillStyle(cloth).fillPoints(neck, true).strokePoints(neck, true);
-    g.fillStyle(0xb98343).fillRoundedRect(-.17 * w, -.37 * h, .34 * w, 15, 7).lineStyle(4, 0x3a2119).strokeRoundedRect(-.17 * w, -.37 * h, .34 * w, 15, 7);
-    if (kind !== 'dusty') return;
-    const rng = seeded(5);
-    for (let i = 0; i < 26; i++) g.fillStyle(0xfffaf0, .28 + rng() * .4).fillEllipse((rng() - .5) * w * .78, (rng() - .32) * h * .72, 30 + rng() * 62, 16 + rng() * 26);
-}
-
 /** Склад: лебёдка на рельсе переставляет верхние мешки, на тележке нужны три мешка сахара. */
 export class SacksScreen extends OverlayScreen {
     readonly fullscreen = true;
+    readonly bg = 'pz_sacks_bg';
+    readonly art = [SET];
     private state = createSacks();
-    private sacks = new Map<number, GameObjects.Container>();
+    private sacks = new Map<number, GameObjects.Image>();
     private root!: GameObjects.Container;
-    private hook!: GameObjects.Container;
-    private rope!: Pen;
-    private frames!: Pen;
+    private hook!: GameObjects.Image;
+    private rope!: GameObjects.Graphics;
+    private frames!: GameObjects.Graphics;
     private status!: ReturnType<typeof statusPill>;
     private counter!: GameObjects.Text;
     private idle: Time.TimerEvent | null = null;
@@ -86,17 +43,12 @@ export class SacksScreen extends OverlayScreen {
         this.root = root;
         this.sacks.clear();
         this.idle = null;
-        if (!hasArt(scene, BG)) this.drawWarehouse();
         this.frames = scene.add.graphics();
         this.rope = scene.add.graphics();
-        const iron = scene.add.graphics();
-        iron.lineStyle(14, 0x241c26).beginPath().arc(0, 30, 24, -Math.PI / 2, Math.PI * .75).strokePath();
-        iron.lineStyle(7, 0x9aa3b5).beginPath().arc(0, 30, 24, -Math.PI / 2, Math.PI * .75).strokePath();
-        iron.fillStyle(0x59627a).lineStyle(4, 0x241c26).fillRoundedRect(-20, -26, 40, 36, 8).strokeRoundedRect(-20, -26, 40, 36, 8);
-        this.hook = scene.add.container(PLACES[0].cx, 250, [iron]);
+        this.hook = sprite(scene, SET, FRAME.hook, HOOK.size).setPosition(PLACES[0].cx, HOOK.idle);
         root.add([this.frames, this.rope]);
-        TAG_ZONES.forEach((z, i) => root.add(puzzleLabel(scene, z.cx, z.cy, t(`label.${TAGS[i]}`), 40, { color: '#3e271d', strokeThickness: 0, fontStyle: 'bold' }).setAngle([-2, 2, -1][i])));
-        root.add(puzzleLabel(scene, PLACES[CART].cx, TAG_ZONES[0].cy + 6, t('cart'), 34, { strokeThickness: 6 }));
+        TAG_ZONES.forEach((z, i) => root.add(puzzleLabel(scene, z.cx, z.cy, t(`label.${TAGS[i]}`), 40, { ...INK, fontStyle: 'bold' })));
+        root.add(puzzleLabel(scene, PLACES[CART].cx, FLOOR_Y + 19, t('cart'), 30, { strokeThickness: 5 }));
         for (const sack of this.state.places.flat()) this.createSack(sack);
         root.add(this.hook);
         PLACES.forEach((z, place) => {
@@ -119,54 +71,19 @@ export class SacksScreen extends OverlayScreen {
         this.refresh();
     }
 
-    private drawWarehouse(): void {
-        const { scene, root } = this;
-        const g = scene.add.graphics();
-        if (hasArt(scene, 'bg_factory_storage')) {
-            root.add(scene.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2, 'bg_factory_storage').setDisplaySize(GAME_WIDTH, GAME_HEIGHT).setTint(0x59627f));
-            g.fillStyle(0x161a2d, .66).fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
-        } else g.fillGradientStyle(0x232a40, 0x232a40, 0x3c3a4a, 0x3c3a4a).fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
-        g.fillStyle(0x3a2c30).fillRect(0, 852, GAME_WIDTH, 230);
-        g.fillStyle(0x241c26).fillRect(0, RAIL_Y - 20, GAME_WIDTH, 40);
-        g.fillStyle(0x6d768c).fillRect(0, RAIL_Y - 14, GAME_WIDTH, 11);
-        for (let x = 60; x < GAME_WIDTH; x += 150) g.fillStyle(0xa9b1c2).fillCircle(x, RAIL_Y + 8, 6);
-        PLACES.forEach((z, i) => {
-            if (i === CART) {
-                g.fillStyle(0x4fa089).lineStyle(6, 0x1e3a35).fillRoundedRect(z.x - 8, 846, z.w + 16, 54, 14).strokeRoundedRect(z.x - 8, 846, z.w + 16, 54, 14);
-                for (const x of [z.x + 60, z.x + z.w - 60]) {
-                    g.fillStyle(0x241c26).fillCircle(x, 916, 34).fillStyle(0x8d96aa).fillCircle(x, 916, 21).fillStyle(0x241c26).fillCircle(x, 916, 7);
-                }
-                return;
-            }
-            g.fillStyle(0x8c5e38).lineStyle(5, 0x3a2119);
-            g.fillRect(z.x - 4, 850, z.w + 8, 26).strokeRect(z.x - 4, 850, z.w + 8, 26);
-            const tag = TAG_ZONES[i];
-            g.fillStyle(0xe2bf86).fillRoundedRect(tag.x + 14, tag.y - 4, tag.w - 28, tag.h + 6, 12).strokeRoundedRect(tag.x + 14, tag.y - 4, tag.w - 28, tag.h + 6, 12);
-        });
-        root.add(g);
-    }
-
     private createSack(sack: Sack): void {
-        const { scene } = this;
-        const cloth = scene.add.graphics();
-        const emblem = scene.add.graphics({ x: 0, y: 26 });
-        const box = scene.add.container(0, 0, [cloth, emblem]);
+        const box = sprite(this.scene, SET, FRAME.dusty, SACK.size);
         this.sacks.set(sack.id, box);
         this.root.add(box);
         this.paint(sack);
     }
 
     private paint(sack: Sack): void {
-        const [cloth, emblem] = this.sacks.get(sack.id)!.list as Pen[];
-        const seen = this.state.seen.includes(sack.id);
-        drawSack(cloth, seen ? sack.kind : 'dusty');
-        emblem.clear();
-        if (seen) drawEmblem(emblem, sack.kind);
+        this.sacks.get(sack.id)!.setFrame(FRAME[this.state.seen.includes(sack.id) ? sack.kind : 'dusty']);
     }
 
     private at(place: number, level: number): { x: number; y: number } {
-        const bottom = place === CART ? 848 : 852;
-        return { x: PLACES[place].cx, y: bottom - SACK.h / 2 + 6 - level * SACK.step };
+        return { x: PLACES[place].cx, y: FLOOR_Y - SACK.size / 2 - level * SACK.step };
     }
 
     private press(place: number): void {
@@ -217,7 +134,7 @@ export class SacksScreen extends OverlayScreen {
             this.paint(sack);
             this.root.moveBelow(box, this.hook);
             const lifted = held === place && level === sacks.length - 1;
-            const { x, y } = lifted ? { x: PLACES[place].cx, y: HELD_Y - 40 } : this.at(place, level);
+            const { x, y } = lifted ? { x: PLACES[place].cx, y: HELD_Y } : this.at(place, level);
             scene.tweens.killTweensOf(box);
             if (!animate) box.setPosition(x, y);
             else if (box.x !== x) {
@@ -227,10 +144,12 @@ export class SacksScreen extends OverlayScreen {
             } else scene.tweens.add({ targets: box, y, duration: 180, ease: 'Sine.easeOut' });
         }));
         const hookX = held === null ? this.hook.x : PLACES[held].cx;
-        const hookY = held === null ? 250 : HELD_Y - 40 - SACK.h / 2 - 34;
+        const hookY = held === null ? HOOK.idle : HELD_Y - SACK.size / 2 - 24;
         scene.tweens.killTweensOf(this.hook);
         this.hook.setPosition(hookX, hookY);
-        this.rope.clear().lineStyle(9, 0x3a2119).lineBetween(hookX, RAIL_Y, hookX, hookY - 20).lineStyle(4, 0xc79a5c).lineBetween(hookX, RAIL_Y, hookX, hookY - 20);
+        const top = hookY - HOOK.size / 2 + 6;
+        this.rope.clear();
+        if (top > RAIL_Y) this.rope.lineStyle(12, 0x3a2119).lineBetween(hookX, RAIL_Y, hookX, top).lineStyle(7, 0xc79a5c).lineBetween(hookX, RAIL_Y, hookX, top);
         this.frames.clear();
         if (held !== null) places.forEach((sacks, place) => {
             if (place !== held && sacks.length < CAPACITY) this.frame(place, .5);
@@ -242,7 +161,7 @@ export class SacksScreen extends OverlayScreen {
 
     private frame(place: number, alpha: number): void {
         const z = PLACES[place];
-        this.frames.lineStyle(6, 0xf3cf89, alpha).strokeRoundedRect(z.x - 6, z.y, z.w + 12, 852 - z.y, 24);
+        this.frames.lineStyle(6, 0xf3cf89, alpha).strokeRoundedRect(z.x - 6, z.y, z.w + 12, FLOOR_Y - z.y + 12, 24);
     }
 
     /** Шпиц показывает один ход: откуда взять или куда поставить. */

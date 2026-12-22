@@ -1,10 +1,11 @@
 import type { Game } from './helpers';
 import { expect } from '@playwright/test';
-import { complete, hint, STAGES, type FrostGoal } from '../../src/puzzles/logic/frost';
+import { press } from './story-puzzles';
+import { complete, hint, STAGES, TOOLS, type FrostGoal } from '../../src/puzzles/logic/frost';
 
 export async function playFrost(game: Game) {
     await game.overlay();
-    const cell = (i: number) => game.click(463 + i % 7 * 92, 246 + Math.floor(i / 7) * 92);
+    const cell = (i: number) => press(game, `frost-${i}`);
     let stage = -1;
     let expectedMoves = 0;
     let newAttempt = true;
@@ -29,7 +30,7 @@ export async function playFrost(game: Game) {
             expect(state.stock).toEqual(STAGES[stage].stock);
             if (process.env.SHOTS_DIR) await game.p.screenshot({path: process.env.SHOTS_DIR + '/frost-' + stage + '.png'});
             const used = stage;
-            await game.click(1150 + 141 * used, 540);
+            await press(game, `frost-${TOOLS[used]}`);
             if (used === 2) {
                 await cell(0);
                 await cell(state.tiles.findIndex((v,i) => i > 7 && v !== state.tiles[0]));
@@ -41,11 +42,11 @@ export async function playFrost(game: Game) {
         expect(state.stock).toEqual(STAGES[stage].stock.map((n, i) => i === stage ? n - 1 : n));
         if (complete(state.goal)) {
             if (stage === STAGES.length - 1) break;
-            await game.click(1290, 806);
+            await press(game, 'frost-hint');
             continue;
         }
         if (state.moves === 0) {
-            await game.click(1290, 806);
+            await press(game, 'frost-hint');
             newAttempt = true;
             continue;
         }
@@ -59,7 +60,7 @@ export async function playFrost(game: Game) {
 
 export async function playSignals(game: Game) {
     await game.overlay();
-    for (const i of [0, 2, 3, 4, 7, 8]) await game.click(560 + i % 3 * 170, 345 + Math.floor(i / 3) * 170);
+    for (const i of [0, 2, 3, 4, 7, 8]) await press(game, `signal-${i}`);
     await game.overlayClosed();
     await game.settle();
 }

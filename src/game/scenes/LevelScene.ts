@@ -2709,17 +2709,7 @@ export function isHihik (text: string): boolean
 /** Background picture of each close-up screen (ASSET_REQUIREMENTS §2), drawn under the screen when it exists. */
 /** Background of a close-up screen (key of assets.json); plans 2–4 add theirs. */
 const CLOSEUP_BG: Partial<Record<PuzzleId, string>> = {
-    'X1-GALLERY': 'bg_gallery_cabinet',
     fridge: 'close_fridge',
-    'P-GEN': 'close_generator',   // ART_BIBLE T21; until the picture exists the panel stays plain
-    'P-ECHO-1': 'pz_tracks_bg', 'P-ECHO-2': 'pz_tracks_bg', 'P-ECHO-3': 'pz_tracks_bg',   // docs/PUZZLES_CHATGPT.md
-    'P-SACKS': 'pz_sacks_bg',
-    'P-HIDE': 'pz_hide_bg',
-    'P-BAKE': 'close_bake',
-    'P-GEARS': 'close_gears',
-    'P-LOCK15': 'close_lock15',   // docs/fix/LOCK15_CHATGPT.md
-    'P-DEDUCE': 'close_clue_board',
-    'P-VERDICT': 'close_clue_board',
 };
 
 function centroid (poly: readonly Vec2[]): Vec2

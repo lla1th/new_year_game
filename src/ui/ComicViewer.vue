@@ -36,10 +36,10 @@ const pictureStyle = computed(() => {
             <p v-if="step < COMIC_PANELS" class="caption" data-test="comic-caption">{{ t(`comic.${id}.${step + 1}`) }}</p>
             <p v-else class="caption whole-note">{{ t('album.whole') }}</p>
             <nav class="steps">
-                <button class="brass-button" :disabled="step === 0" data-test="comic-prev" @click="step--">←</button>
+                <button class="brass-button plain" :disabled="step === 0" data-test="comic-prev" @click="step--">←</button>
                 <span>{{ step < COMIC_PANELS ? `${step + 1} / ${COMIC_PANELS}` : '★' }}</span>
-                <button v-if="step < COMIC_PANELS" class="brass-button" data-test="comic-next" @click="step++">→</button>
-                <button v-else class="brass-button" data-test="comic-back" @click="emit('back')">{{ backLabel }}</button>
+                <button v-if="step < COMIC_PANELS" class="brass-button plain" data-test="comic-next" @click="step++">→</button>
+                <button v-else class="brass-button plain" data-test="comic-back" @click="emit('back')">{{ backLabel }}</button>
             </nav>
         </aside>
     </div>

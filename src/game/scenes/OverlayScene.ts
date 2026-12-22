@@ -5,7 +5,6 @@ import type { Vec2 } from '../nav/geometry';
 import { closeResult } from './overlayClose';
 import { isPlaceholder } from '../assets/placeholder';
 import type { GameStateModel } from '../../state/GameStateModel';
-import { canvasButton } from '../../ui/canvasTheme';
 import { getGameData } from '../data/gameData';
 import { queueImage } from '../assets/mobile';
 import { isTouchDevice } from '../../ui/fullscreen';
@@ -37,10 +36,11 @@ export abstract class OverlayScreen {
     get mobile(): boolean { return isTouchDevice(); }
     /** The puzzle is a place of its own: it fills the whole 1920×1080 stage, `create` gets stage coordinates. */
     readonly fullscreen: boolean = false;
-    readonly closeStyle?: Pick<GameObjects.TextStyle, 'color' | 'backgroundColor' | 'stroke' | 'strokeThickness'>;
+    /** Manifest key of the background picture (else the opener may pass its own). */
+    readonly bg?: string;
+    /** Manifest keys of the other pictures of this screen. */
+    readonly art: readonly string[] = [];
     private finishFn: ((solved: boolean) => void) | null = null;
-
-    preload?(scene: Scene): void;
 
     /** Build the screen inside `container` (origin = panel centre, panel is PANEL_W×PANEL_H; `fullscreen` — origin = stage corner). */
     abstract create(container: GameObjects.Container): void;
@@ -92,8 +92,6 @@ export interface OverlaySceneData {
     onFinish: (solved: boolean) => void;
     /** Close-up background picture (manifest key); drawn only if the file was loaded. */
     bgKey?: string;
-    /** Manifest keys to load first if they are not in memory (mini-games from the main menu: no district is loaded). */
-    assets?: readonly string[];
 }
 
 /** Runs on top of LevelScene: dimmed background, panel, close button, and the screen itself. */
@@ -101,6 +99,8 @@ export class OverlayScene extends Scene {
     private data_: OverlaySceneData;
     private finished = false;
     private offDrop: (() => void) | null = null;
+    /** Pictures this screen brought into memory ('demand' in the manifest): they leave with it. */
+    private brought: string[] = [];
 
     constructor() {
         super('OverlayScene');
@@ -111,12 +111,17 @@ export class OverlayScene extends Scene {
         this.finished = false;
     }
 
+    private get background(): string | undefined { return this.data_.screen.bg ?? this.data_.bgKey; }
+
     preload() {
-        const wanted = new Set([...(this.data_.assets ?? []), ...(this.data_.bgKey ? [this.data_.bgKey] : [])]);
+        const { screen } = this.data_;
+        const wanted = new Set([...screen.art, this.background]);
+        this.brought = [];
         for (const entry of getGameData()?.manifest.entries ?? []) {
-            if (wanted.has(entry.key) && !this.textures.exists(entry.key)) queueImage(this, entry, import.meta.env.BASE_URL);
+            if (!wanted.has(entry.key) || this.textures.exists(entry.key)) continue;
+            queueImage(this, entry, import.meta.env.BASE_URL);
+            if (entry.levels.includes('demand')) this.brought.push(entry.key);
         }
-        this.data_.screen.preload?.(this);
     }
 
     create() {
@@ -139,7 +144,7 @@ export class OverlayScene extends Scene {
         // The panel swallows clicks so they do not reach the background.
         this.add.rectangle(cx, cy, panelWidth, panelHeight, 0x301a24)
             .setStrokeStyle(6, 0xc89852).setInteractive();
-        const bg = this.data_.bgKey;
+        const bg = this.background;
         if (bg && this.textures.exists(bg) && !isPlaceholder(bg)) {
             const image = this.add.image(cx, cy, bg);
             if (touch) image.setDisplaySize(panelWidth - 12, panelHeight - 12).setAlpha(.28);
@@ -150,17 +155,9 @@ export class OverlayScene extends Scene {
         if (touch) {
             // Dedicated close target in the right gutter, away from the board and the HUD pause button.
             const size = Math.min(196, Math.max(100, Math.ceil(44 / this.canvasScale())));
-            const close = this.add.rectangle(GAME_WIDTH - size / 2 - 6, GAME_HEIGHT - size / 2 - 8, size, size, 0x56272c)
-                .setStrokeStyle(3, 0xc89852).setInteractive({ cursor: 'var(--cursor-action)' }).setName('overlay-close').setDepth(1);
-            this.add.text(close.x, close.y, '×', { ...canvasButton, fontSize: Math.round(size * .65), padding: { x: 0, y: 0 } })
-                .setOrigin(.5).setDepth(2);
-            close.on('pointerdown', () => this.finish(false));
+            this.addClose(GAME_WIDTH - size / 2 - 6, GAME_HEIGHT - size / 2 - 8, size);
         } else {
-            const close = this.add.text(cx + PANEL_W / 2 + PANEL_PADDING - 24, cy - PANEL_H / 2 - PANEL_PADDING + 24, '×', {
-                ...canvasButton, fontSize: '52px', padding: { x: 30, y: 16 }, ...screen.closeStyle,
-            }).setOrigin(1, 0).setInteractive({ cursor: 'var(--cursor-action)' });
-            close.on('pointerdown', () => this.finish(false));
-            close.setName('overlay-close').setDepth(1);
+            this.addClose(cx + PANEL_W / 2 + PANEL_PADDING - 30, cy - PANEL_H / 2 - PANEL_PADDING + 30, 76);
         }
 
         this.start(container);
@@ -169,15 +166,19 @@ export class OverlayScene extends Scene {
     /** No panel and no dimming: the picture is the whole stage. Close stands left of the HUD pause button. */
     private createFullscreen(touch: boolean) {
         this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x101427).setOrigin(0, 0).setInteractive();
-        const bg = this.data_.bgKey;
+        const bg = this.background;
         if (bg && this.textures.exists(bg) && !isPlaceholder(bg)) {
             this.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2, bg).setDisplaySize(GAME_WIDTH, GAME_HEIGHT);
         }
         const size = touch ? Math.min(140, Math.max(88, Math.ceil(44 / this.canvasScale()))) : 72;
-        const close = this.add.circle(FULL_CLOSE.x, FULL_CLOSE.y, size / 2, 0x56272c)
-            .setStrokeStyle(4, 0xc89852).setInteractive({ cursor: 'var(--cursor-action)' }).setName('overlay-close').setDepth(1);
-        this.add.text(close.x, close.y, '×', { ...canvasButton, backgroundColor: undefined, fontSize: Math.round(size * .7), padding: { x: 0, y: 0 } })
-            .setOrigin(.5).setDepth(2);
+        this.addClose(FULL_CLOSE.x, FULL_CLOSE.y, size);
+    }
+
+    /** Round brass button with a cross (docs/UI_BUTTONS_CHATGPT.md). */
+    private addClose(x: number, y: number, size: number) {
+        this.add.image(x, y, 'ui_btn_round').setDisplaySize(size, size * 1.02).setDepth(1);
+        this.add.image(x, y - size * .02, 'ui_icon_close').setDisplaySize(size * .46, size * .46).setDepth(2);
+        const close = this.add.circle(x, y, size / 2).setInteractive({ cursor: 'var(--cursor-action)' }).setName('overlay-close').setDepth(3);
         close.on('pointerdown', () => this.finish(false));
     }
 
@@ -196,6 +197,9 @@ export class OverlayScene extends Scene {
             this.input.resetCursor();
             this.offDrop?.();
             this.offDrop = null;
+            // The scene has already destroyed its objects: nothing on screen uses these textures.
+            for (const key of this.brought) if (this.textures.exists(key)) this.textures.remove(key);
+            this.brought = [];
         });
     }
 

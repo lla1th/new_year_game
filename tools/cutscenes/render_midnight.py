@@ -440,8 +440,27 @@ SALUTE = ((0.4, 2300, 230, 0, 260), (0.9, 3350, 170, 1, 220), (1.6, 2850, 250, 2
           (9.5, 2500, 170, 2, 290), (9.65, 1800, 160, 3, 260), (10.8, 1650, 180, 1, 240))
 
 
+FACES = (3.3, 5.5)             # врезка: лица к небу
+
+
+def salute_faces(f, t):
+    """Крупно: Ксюша, шпиц и Василиса смотрят на салют, залпы подсвечивают лица."""
+    k = seg(t, *FACES)
+    cam = Cam(f, blurred(PANO, 7, 0.85), 2300 / 4320, 0.1, 1.5)
+    cam.draw_bg()
+    fireworks(f, cam, t, ((3.35, 1850, 170, 0, 200), (3.9, 2720, 200, 1, 210), (4.6, 1880, 230, 3, 220), (5.1, 2700, 130, 2, 220)))
+    C.figure(f, 'm12_faces_firework', W * 0.5, lerp(0.9, 0.96, k), sink=6)
+    for tb, x, ci in ((3.35, 0.3, 0), (3.9, 0.72, 1), (4.6, 0.3, 3), (5.1, 0.7, 2)):
+        if 0 <= t - tb < 0.7:
+            P.add_glow(f, FW_COLORS[ci], W * x, H * 0.35, 1000, 0.36 * (1 - (t - tb) / 0.7))
+    P.falling_snow(f, t + 27, 40, alpha=0.6)
+    f.alpha_composite(vignette(W, H, 0.35))
+
+
 @shot(27.0, 13.0)
 def s06_salute(f, t):
+    if FACES[0] <= t < FACES[1]:
+        return salute_faces(f, t)
     k = ease_io(seg(t, 0, 7.0))
     cx = lerp(CLOCK_X, GAME_CX, k)
     zoom = lerp(1.18, 1.0, k)
@@ -462,6 +481,9 @@ def s06_salute(f, t):
         if al and tb in (0.4, 1.6, 3.5, 5.2):
             x, y = cam.pt(u, v)
             put_img(f, sfx_word('БУМ!', 90, fill=FW_COLORS[ci]), x + 160, y + 120, sc * 0.9, rot=8, alpha=al)
+    # друзья на переднем плане; камера уходит влево — они уплывают вправо, и к концу площадь пуста, как в игре
+    if t < 7.0:
+        C.figure(f, 'm11_friends_watch_sky', W * (0.4 + 1.1 * k), 0.6, sink=10)
     P.falling_snow(f, t + 27, 60, alpha=0.6)
     f.alpha_composite(vignette(W, H, 0.25 * (1 - seg(t, 7, 8))))
     tint(f, (0, 0, 0), seg(t, 12.5, 13.0))
@@ -556,7 +578,8 @@ def build_audio(path: Path):
 FILM = C.Film('midnight', OUT, DUR, SHOTS, build_audio,
               cuts={6.0: C.whip(-1), 11.0: C.dissolve(0.35), 15.0: C.whip(1), 21.0: C.whip(-1), 27.0: C.dissolve(0.7)}, settle=2.0,
               hits=((11 + BOM1, 1.4), (15 + BOMS4[0], 0.8), (15 + BOMS4[1], 0.8), (PUSH_AT[2] + 0.15, 0.8)),
-              live={'m03_ksyusha_insert': (0.5, 0), 'm09_friends_run': (0.6, 0), 'm10_ksyusha_laugh': (0.9, 0)})
+              live={'m03_ksyusha_insert': (0.5, 0), 'm09_friends_run': (0.6, 0), 'm10_ksyusha_laugh': (0.9, 0),
+                    'm11_friends_watch_sky': (0.35, 0), 'm12_faces_firework': (0.6, 1)})
 render = FILM.render
 
 if __name__ == '__main__':

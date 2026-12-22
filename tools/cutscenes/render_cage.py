@@ -505,8 +505,33 @@ def s04_lower(f, t):
 
 
 # 5. Ксюша в клетке разглядывает щеколду изнутри; над прутьями начинает качаться Маятник
+def pendulum(f, t):
+    """Маятник раскачивается всё сильнее, тиканье ускоряется."""
+    amp = lerp(3, 24, seg(t, 0.4, 3.8))
+    sw = math.sin(t * lerp(2.0, 5.0, seg(t, 0, 4)) * math.pi * 0.5) * amp
+    blit(f, '__pend', W * 0.83, -60, 0.95, anchor=(0.5, 0.02), rot=sw)
+    tk = [0.5, 1.4, 2.1, 2.6, 3.0, 3.3, 3.55, 3.8]
+    for j, a in enumerate(tk):
+        sc, al = pop(t, a, 0.4)
+        put_img(f, sfx_word('тик' if j % 2 == 0 else 'так', 40 + j * 4), W * 0.83 + (-90 if j % 2 else 90), 560 - j * 8,
+                sc, alpha=al)
+
+
+def ksyusha_close(f, name, zoom, dy=0.0):
+    """Крупно в клетке: прутья за спиной, фигура перед ними."""
+    Cam(f, blurred('c01_tower_bg', 12, 0.6), CAGE_U / 1536, 0.62, 2.2).draw_bg()
+    f.alpha_composite(bars_layer())
+    tint(f, (30, 14, 26), 0.35)
+    C.figure(f, name, W * 0.42, zoom, sink=10 + dy)
+
+
 @shot(22.0, 4.0)
 def s05_inside(f, t):
+    if t >= 1.7:
+        ksyusha_close(f, 'c11_ksyusha_in_cage', lerp(0.95, 1.02, ease_io(seg(t, 1.7, 4.0))))
+        pendulum(f, t)
+        f.alpha_composite(vignette(W, H, 0.42))
+        return
     cam = Cam(f, blurred('c01_tower_bg', 3, 0.85), lerp(CAGE_U, CAGE_U + 60, ease_io(seg(t, 0, 4))) / 1536, lerp(665, 640, ease_io(seg(t, 0, 4))) / 1024,
               lerp(1.75, 2.25, ease_io(seg(t, 0.2, 3.9))))
     cam.draw_bg()
@@ -521,15 +546,7 @@ def s05_inside(f, t):
         blit(f, 'c07_ksyusha_latch', px, py, s * KS_IN / (bb[3] - bb[1]), anchor=R.banchor('c07_ksyusha_latch', 0.42, 1.0),
              rot=lean)
     draw_cage(f, x, y, s, closed=False, inner=ksyusha)
-    # Маятник над клеткой раскачивается всё сильнее, тиканье ускоряется
-    amp = lerp(3, 24, seg(t, 0.4, 3.8))
-    sw = math.sin(t * lerp(2.0, 5.0, seg(t, 0, 4)) * math.pi * 0.5) * amp
-    blit(f, '__pend', W * 0.83, -60, 0.95, anchor=(0.5, 0.02), rot=sw)
-    tk = [0.5, 1.4, 2.1, 2.6, 3.0, 3.3, 3.55, 3.8]
-    for j, a in enumerate(tk):
-        sc, al = pop(t, a, 0.4)
-        put_img(f, sfx_word('тик' if j % 2 == 0 else 'так', 40 + j * 4), W * 0.83 + (-90 if j % 2 else 90), 560 - j * 8,
-                sc, alpha=al)
+    pendulum(f, t)
     f.alpha_composite(vignette(W, H, 0.42))
 
 
@@ -593,8 +610,19 @@ def cage_fall(t):
     return v, sq, t >= T_HIT + 0.12
 
 
+T_REACT = 2.15                 # Ксюша поняла, что заперта
+
+
 @shot(29.0, 3.0)
 def s07_fall(f, t):
+    if t >= T_REACT:
+        tl = t - T_REACT
+        jump = math.sin(math.pi * seg(tl, 0, 0.32)) * 70
+        ksyusha_close(f, 'c12_ksyusha_startled', 0.98, dy=30 - jump)
+        sc, al = pop(tl, 0.05, 2.0)
+        put_img(f, sfx_word('?!', 170, fill=(255, 220, 150)), W * 0.8, H * 0.3, sc, rot=10, alpha=al)
+        f.alpha_composite(vignette(W, H, 0.42))
+        return
     sh = shake(t, T_HIT, 0.6, 26)
     cam = wide_cam(f, 1.5, CAGE_U / 1536, 0.64, sh)
     cam.draw_bg()
@@ -862,7 +890,7 @@ FILM = C.Film('cage', OUT, DUR, SHOTS, build_audio,
               cuts={22.0: C.dissolve(0.5), 26.0: C.whip(-1), 29.0: C.whip(1), 35.0: C.whip(-1), 38.0: C.whip(-1)},
               hits=((27.6, 0.8), (29 + T_HIT, 1.8), (38.85, 0.6)),
               live={'c06_ksyusha_look_up': (0.7, 0), 'c09_ksyusha_hands_on_hips': (0.7, 1), 'c05_twins_stopper': (0.8, 0),
-                    'c07_ksyusha_latch': (0.6, 0)},
+                    'c07_ksyusha_latch': (0.6, 0), 'c11_ksyusha_in_cage': (0.8, 0)},
               blinks={'c06_ksyusha_look_up': ([(429, 233, 21, 31, (240, 165, 122), 0), (511, 246, 35, 28, (240, 165, 122), 0)], (1.9, 3.1, 19.2, 20.6))})
 render = FILM.render
 

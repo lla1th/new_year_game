@@ -182,8 +182,22 @@ def climb_k(t):
     return min(1.0, (i + fr) / steps)
 
 
+def look_down(f, t):
+    """Вид вниз с макушки: площадь крошечная, картинка чуть плывёт — голова кружится."""
+    k = ease_io(seg(t, 0, 1.4))
+    wob = math.sin(t * 5) * 1.6
+    s = max(W / 1536, H / 1024) * lerp(1.22, 1.08, k)
+    blit(f, 't10_square_from_top', W / 2, H / 2, s, rot=wob, anchor=(0.5, lerp(0.53, 0.5, k)))
+    P.falling_snow(f, t + 7, 40, alpha=0.6)
+    sc, al = pop(t, 0.15, 1.2)
+    put_img(f, sfx_word('ой…', 92, fill=(220, 232, 255)), W * 0.2, H * 0.45, sc, rot=-8, alpha=al)
+    f.alpha_composite(vignette(W, H, 0.5))
+
+
 @shot(4.0, 4.0)
 def s02_climb(f, t):
+    if t >= 2.9:
+        return look_down(f, t - 2.9)
     k = climb_k(t)
     fx = lerp(LADDER_FOOT[0], lerp(LADDER_FOOT[0], LADDER_TOP[0], 0.55), k)
     fy = lerp(LADDER_FOOT[1] + 10, lerp(LADDER_FOOT[1], LADDER_TOP[1], 0.55), k)
