@@ -32,7 +32,7 @@ Files: `src/scenes/station/*`, `src/game/cutscenes/express.ts`, `goals.ts`, `Fro
 - [x] `tests/levels/station.test.ts` обновлён → код → `maps:build` → коммит
 
 ### Task 4: проверка в браузере
-- [ ] `express-play.spec.ts` проходит всю цепочку, снимки экранов на ПК и телефоне просмотрены
+- [x] `express-play.spec.ts` проходит всю цепочку, снимки экранов на ПК и телефоне просмотрены
 
 ### Task 5: документы и задание ChatGPT
 Files: `docs/fix/EXPRESS_CLUES_CHATGPT.md`, `CHATGPT_QUEUE.md`, `PUZZLES_CHATGPT.md`, `CASE_FILE.md`, `QUESTS.md`, `GAMEPLAY.md`, `DECISIONS.md`.
