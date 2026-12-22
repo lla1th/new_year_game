@@ -7,5 +7,7 @@ test.use({ viewport: { width: 915, height: 412 }, userAgent: pixel.userAgent, de
 
 test('финал в альбомном режиме на Pixel 7: от клетки до обратного билета после титров', async ({ page }) => {
     test.setTimeout(900_000);
-    await playEndgame(await openGame(page));
+    const game = await openGame(page);
+    await page.addStyleTag({ content: '[data-test=debug-panel] { display: none }' });   // на телефоне закрывает «Налево» в лесу
+    await playEndgame(game);
 });
