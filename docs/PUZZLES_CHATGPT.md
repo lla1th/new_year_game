@@ -1,9 +1,9 @@
-# Загадки: у каждой свой облик — задание для ChatGPT (23 картинки ★ и 2 ☆)
+# Загадки: у каждой свой облик — задание для ChatGPT (25 картинок ★ и 2 ☆)
 
 > 22.12.2026. Статус: **[PROPOSED]**. Автор отклонил макет, где все мини-игры сидят в одинаковом бархатном окне
 > с латунной рамкой: «дизайн очень одинаковый». Здесь у каждой загадки своя вещь, форма, цвет и точка зрения.
 > Старые фоны `close_*.webp` будут заменены. Правила, сложность и тексты загадок не меняются.
-> **★ — нужны** (№ 1–23), **☆ — по желанию** (№ 24–25).
+> **★ — нужны** (№ 1–23, 26, 27), **☆ — по желанию** (№ 24–25).
 
 ## 0. Для ChatGPT: как работать
 
@@ -35,8 +35,8 @@
 | Хронология теней | театр теней | из зала | чёрная бумага, медовый свет |
 | Иней на столике | замёрзший столик вагона | строго сверху | белый, ледяной голубой |
 | Питание гирлянды | распахнутый электрошкаф в снегу | прямо | бирюзовый, медные провода |
-| Складская проба | печка и мешки в погребе | от прилавка | сизый полумрак, рыжий огонь |
-| Прятки | пряничная машина с лентой | прямо | розовая карамель, мята |
+| Завал на складе (вместо «Складской пробы») | склад с рельсом, поддоны и тележка | прямо, как сцена | сизый полумрак, мятная тележка |
+| Который из них Пряня? (вместо «Пряток») | пряничная машина с двумя лентами | прямо | розовая карамель, мята |
 | Пятнашки | навесной замок между прутьями клетки | снизу, глазами шпица | золото на фиолетовой ночи |
 | След Василисы (вместо «Лесного эха») | нетронутый снег на развилке, следы под порошей | с высоты, глазами совы | лунный голубой, тёмные ели, красные ягоды |
 | Вопросы пассажиру | блокнот Ксюши поверх купе | из-за блокнота | кремовая бумага, у каждого купе свои |
@@ -202,43 +202,43 @@ EMPTY ZONES (percent of the 16:9 picture, exactly as in the attached layout imag
 ```
 Схема: `wires.png`. Лампочки — № 18.
 
-#### 8. ★ `pz_sacks_bg.png` — погреб с печкой (Складская проба)
+#### 8. ★ `pz_sacks_bg.png` — склад с лебёдкой (Завал на складе)
 ```
 [PZ_SCENE]
-SUBJECT: a vaulted stone cellar seen from behind a rough wooden counter. Dusky grey-blue shadows and one source of light: a small
-round iron stove on the right with an open door and orange fire, a flat hot plate on its top. On the left a low stone bench
-where three sacks will stand, with no sacks on it. Dried herbs, ropes and empty jars hang at the very edges. The front
-counter is wide, plain, worn wood.
+SUBJECT: a tall old warehouse loft of a gingerbread factory, straight front view like a small stage. Dusky grey-blue stone and dark
+wood, moonlight from a small open window high above, one warm orange lantern at the left edge. A thick iron rail runs across
+the whole width in the upper part, y 15-20%. Under it, on the floor in one row: THREE low wooden pallets, all the same, and on
+the right ONE mint-green iron cart on wheels with low sides. The tall space above each pallet and above the cart is empty wall.
+On the front of each pallet hangs one blank wooden tag. A little flour is spilled on the floor.
 EMPTY ZONES (percent of the 16:9 picture, exactly as in the attached layout image):
-- empty place on the bench: x 4-22%, y 17-56%
-- empty place on the bench: x 25-43%, y 17-56%
-- empty place on the bench: x 46-64%, y 17-56%
-- the stove is drawn here: x 70-96%, y 18-66%
-- calm dark vault: x 4-60%, y 3-13%
-- plain counter: x 4-64%, y 77-91%
-- plain wood: x 4-22%, y 59-72%
-- plain wood: x 25-43%, y 59-72%
-- plain wood: x 46-64%, y 59-72%
-- plain wood: x 70-82%, y 77-91%
-- plain wood: x 84-96%, y 77-91%
+- empty wall above the first pallet: x 4-23%, y 24-79%
+- empty wall above the second pallet: x 27-46%, y 24-79%
+- empty wall above the third pallet: x 50-69%, y 24-79%
+- empty wall above the cart floor: x 75-96%, y 24-79%
+- blank wooden tag: x 5-22%, y 83-92%
+- blank wooden tag: x 28-45%, y 83-92%
+- blank wooden tag: x 51-68%, y 83-92%
+- calm dark beams: x 4-60%, y 2-13%
+- calm dark beams: x 64-82%, y 2-14%
 ```
-Схема: `sacks.png`. Мешки возьмём готовые (`sacks_ingredients.webp`), ложка и ярлык — № 19.
+Схема: `sacks.png`. Низ каждой зоны — верх поддона или дно тележки. Мешков, крюка и верёвки на фоне нет: они — № 19.
 
-#### 9. ★ `pz_hide_bg.png` — пряничная машина (Прятки на конвейере)
+#### 9. ★ `pz_hide_bg.png` — пряничная машина (Который из них Пряня?)
 ```
 [PZ_SCENE]
-SUBJECT: a whimsical candy machine shaped like a gingerbread house, filling the whole picture, front view. A long conveyor belt runs
-from the left edge to the right edge. Behind it a pink caramel wall with mint-green pipes, white icing swirls, glass tubes
-with candy balls, candy-cane columns at the sides. At the top center three empty round cookie moulds in a row. Soft evening
-light. Colors: caramel pink, mint, cream, a little chocolate brown.
+SUBJECT: a whimsical candy machine shaped like a gingerbread house, filling the whole picture, strict front view. It has TWO long
+conveyor belts one above the other, like two shelves: the top of the upper belt is at y 53%, the top of the lower belt is at
+y 89%. Behind both belts a calm caramel-pink wall. Mint-green pipes, white icing swirls, glass tubes with candy balls and
+candy-cane columns only at the far left edge, at the right side and between the zones. Soft evening light. Colors: caramel
+pink, mint, cream, a little chocolate brown.
 EMPTY ZONES (percent of the 16:9 picture, exactly as in the attached layout image):
-- the flat top of the belt, empty: x 0-100%, y 66-76%
-- calm even pink wall right behind the cookies: x 5-95%, y 28-66%
-- the three empty moulds are drawn here: x 41-59%, y 8-20%
-- calm wall: x 4-38%, y 4-15%
-- calm front side of the machine: x 20-80%, y 80-92%
+- even pink wall above the upper belt, empty: x 4-76%, y 24-52%
+- even pink wall above the lower belt, empty: x 4-76%, y 60-88%
+- calm darker pink wall: x 4-76%, y 3-20%
+- calm mint metal: x 79-97%, y 24-40%
+- one blank sheet of cream paper stuck to the machine: x 79-97%, y 46-92%
 ```
-Схема: `hide.png`; оранжевое на ней — места пяти пряников, их ставит игра (`hide_cookie.webp`). Самих пряников не рисуй.
+Схема: `hide.png`. Пряников не рисуй: они — № 26 и 27.
 
 #### 10. ★ `pz_lock_bg.png` — клетка глазами шпица (Пятнашки)
 ```
@@ -273,7 +273,7 @@ EMPTY ZONES (percent of the 16:9 picture, exactly as in the attached layout imag
 Схема: `tracks.png`, бежевые полосы — тропы. Эталон места: `public/assets/img/backgrounds/bg_forest_t23.webp`.
 Следи: **на снегу нет ни одного следа**, их ставит игра. Тропы одинаковы: ни одна не светлее и не шире.
 
-### Предметы: № 12–23
+### Предметы: № 12–23 и 26–27
 
 #### 12. ★ `pz_signals_lamp.png` — лампа щита, два состояния
 ```
@@ -330,12 +330,15 @@ Top row is off: dark muted glass. Bottom row is on: bright glass with a light ce
 front of every bulb is smooth: a small symbol will be placed there.
 ```
 
-#### 19. ★ `pz_sacks_kit.png` — ложка и ярлык
+#### 19. ★ `pz_sacks_set.png` — мешки и крюк
 ```
 [PZ_SPRITE]
-SUBJECT: six objects on a grid of 3 columns and 2 rows, equal scale. Cells 1-4: the same iron spoon in the same position, first empty,
-then with a few grey-white grains, then with one glossy amber caramel drop, then with a small matte white crystal lump. Cell
-5: a blank paper tag on a short string, wide and empty. Cell 6 is empty.
+SUBJECT: five objects on a grid of 3 columns and 2 rows, the last cell is empty. Cells 1-4: FOUR fat burlap sacks of exactly the same shape,
+size and light, low and wide (about 440x330 px) so that they can stand on top of each other, tied with a rope. Cell 1: warm
+cream sack, a big embroidered red-and-white candy cane on the front. Cell 2: blue-grey sack, a big embroidered dark-blue salt
+shaker. Cell 3: ochre sack, a big embroidered golden wheat ear with a green ribbon. Cell 4: plain brown sack completely
+covered with white flour dust, NO picture on it. Cell 5: an iron lifting hook on a short piece of rope. The embroidery is
+bold and readable at 60x60 px.
 ```
 
 #### 20. ★ `pz_lock_plate.png` — навесной замок
@@ -377,6 +380,33 @@ the LEFT side, a ribbon bookmark, a tiny pressed fir twig in the lower right cor
 The page is plain and light from x 15% to 95% and from y 6% to 84%: questions will be written there.
 ```
 Фоны не нужны: за блокнотом будет купе самого пассажира (`train_fifa.webp` и другие), поэтому пять разговоров тоже разные.
+
+#### 26. ★ `pz_hide_cookies.png` — двенадцать пряников
+Приложи к запросу `public/assets/img/props/hide_cookie.webp`: поза, глаза и пропорции отсюда.
+```
+[PZ_SPRITE]
+SUBJECT: twelve gingerbread men on an even grid of 6 columns and 2 rows, all with the same body, pose, size and calm face as in the
+attached cookie, each about 220x400 px. They differ ONLY in four details, exactly as listed:
+HAIR: "curl" = one big white icing curl on top; "zigzag" = a flat white icing zigzag across the forehead.
+SLEEVES: "iced" = white wavy icing on the wrists; "plain" = no icing on the wrists.
+BUTTONS: two or three white icing buttons in a vertical line.
+BOW: a red bow tie, or no bow tie.
+Row 1: (1) curl, iced, 2 buttons, no bow. (2) zigzag, iced, 3 buttons, no bow. (3) zigzag, plain, 2 buttons, bow. (4) curl,
+plain, 3 buttons, no bow. (5) curl, iced, 2 buttons, bow. (6) zigzag, iced, 2 buttons, no bow.
+Row 2: (7) zigzag, iced, 3 buttons, bow. (8) curl, plain, 2 buttons, no bow. (9) curl, plain, 3 buttons, bow. (10) curl, iced,
+3 buttons, no bow. (11) zigzag, plain, 2 buttons, no bow. (12) zigzag, iced, 2 buttons, bow.
+```
+Следи: сверь каждого по списку. Одна ошибка в завитке, рукаве, пуговицах или бабочке — и загадка не решается.
+
+#### 27. ★ `pz_hide_pryanya.png` — Пряня выдал себя
+Приложи `public/assets/img/props/hide_cookie.webp` и `public/assets/img/portraits/portrait_pryanya.png`.
+```
+[PZ_SPRITE]
+SUBJECT: the same gingerbread man in three poses in one row, equal size, about 440x800 px each. He always has one white icing curl on top,
+white wavy icing on the wrists, exactly TWO white buttons and no bow tie. Pose 1: stands still, but one eye peeks to the side
+and the cheeks are puffed. Pose 2: outraged, mouth open, both hands pointing at his two buttons. Pose 3: gives up, arms
+down, a shy crooked smile.
+```
 
 ## 4. По желанию ☆
 
