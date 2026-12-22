@@ -2,20 +2,10 @@ import { defineScreen, sceneObject } from '../../game/scene/define';
 import type { ScreenGame } from '../../game/scene/types';
 
 /*
- * Тёмный лес (`docs/WORLD_MAP.md` §3 (8)): три развилки. Верная дорога — справа, слева, прямо; её подсказывает мяуканье
- * после зова «Василиса!» (`call`). Неверная — «мы тут уже были», без сброса развилки.
+ * Тёмный лес (`docs/WORLD_MAP.md` §3 (8)): три развилки. Верная дорога — справа, слева, прямо; её находят по следам
+ * на снегу после зова «Василиса!» (`call`). Неверная — «мы тут уже были», без сброса развилки.
  * `at` — подошвы в пикселях; `click`, `approach` — смещения от `at`.
  */
-
-/** Зов на развилке: мяуканье с нужной стороны (панорама звука), снег осыпается с ветки, подпись читается без звука. */
-async function echo(g: ScreenGame, n: 1 | 2 | 3, side: 'left' | 'ahead' | 'right'): Promise<void> {
-  await g.say('ksyusha', `forest.call.${n}`);
-  if (!g.has('FOREST_HEARD') && !await g.openPuzzle(`P-ECHO-${n}`)) return;
-  g.sfx('sfx_meow', side === 'left' ? -1 : side === 'right' ? 1 : 0);
-  await g.play(`snow_${side}`);
-  await g.say('ksyusha', `forest.echo.${n}`);
-  g.set('FOREST_HEARD');
-}
 
 /** Верная дорога: затемнение (перезаход на экран), следующая развилка, нужен новый зов. */
 async function advance(g: ScreenGame, flag: 'FOREST_FORK_1' | 'FOREST_FORK_2'): Promise<void> {
@@ -26,7 +16,6 @@ async function advance(g: ScreenGame, flag: 'FOREST_FORK_1' | 'FOREST_FORK_2'): 
 
 /** Третий зов: мяуканье из пещеры, записка М4, тропа открыта (`docs/GAMEPLAY.md` §12б). */
 async function thirdCall(g: ScreenGame): Promise<void> {
-  await g.say('ksyusha', 'forest.call.3');
   g.sfx('sfx_meow');
   await g.say('spitz', 'forest.call.3b');
   g.set('CAVE_FOUND');
@@ -42,6 +31,21 @@ const road = (right: (g: ScreenGame) => Promise<void>) => async (g: ScreenGame) 
   if (!g.has('FOREST_HEARD')) return g.say('ksyusha', 'forest.echo.first');
   await right(g);
 };
+
+/** Зов: эхо отвечает со всех сторон. Дорогу показывают следы под снегом (P-ECHO-n), дальше Ксюша идёт сама. */
+async function follow(g: ScreenGame, n: 1 | 2 | 3, side: 'left' | 'ahead' | 'right', go: (g: ScreenGame) => Promise<void>): Promise<void> {
+  if (!g.has('FOREST_HEARD')) {   // уже найденная тропа — из старого сохранения
+    await g.say('ksyusha', `forest.call.${n}`);
+    g.sfx('sfx_meow');
+    if (n === 1) await g.say('ksyusha', 'forest.call.everywhere');
+    if (!await g.openPuzzle(`P-ECHO-${n}`)) return;
+    g.set('FOREST_HEARD');
+  }
+  await g.play(`snow_${side}`);
+  await g.say('ksyusha', `forest.echo.${n}`);
+  await go(g);
+}
+
 const wrong = (g: ScreenGame) => g.say('ksyusha', 'forest.echo.wrong');
 // Нет зова — стрелка вниз по центру зоны, как раньше у зон без контура на фоне.
 const downArrow = (h: number) => ({ mode: { arrow: [0, -h / 2] as [number, number], dir: 'down' as const } });
@@ -70,9 +74,9 @@ export default defineScreen({
       async onUse(g) {
         if (g.has('CAVE_DONE')) await g.say('ksyusha', 'forest.call.rescued');
         else if (g.has('CAVE_FOUND')) await g.say('ksyusha', 'forest.call.after');
-        else if (g.has('FOREST_FORK_2')) await echo(g, 3, 'ahead');
-        else if (g.has('FOREST_FORK_1')) await echo(g, 2, 'left');
-        else await echo(g, 1, 'right');
+        else if (g.has('FOREST_FORK_2')) await follow(g, 3, 'ahead', thirdCall);
+        else if (g.has('FOREST_FORK_1')) await follow(g, 2, 'left', g => advance(g, 'FOREST_FORK_2'));
+        else await follow(g, 1, 'right', g => advance(g, 'FOREST_FORK_1'));
       },
     }),
     path_left: sceneObject({

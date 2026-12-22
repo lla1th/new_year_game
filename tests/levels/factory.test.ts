@@ -294,13 +294,13 @@ test('до обоих ремонтов Кондитер называет и са
   expect(h.log).not.toContain('puzzle:P-BAKE');
 });
 
-test('после двух ошибок в мешках записка М3 — ровно один раз', async () => {
+test('старое сохранение с просьбой о помощи: записка М3 — ровно один раз', async () => {
   const h = harness(FACTORY, { puzzles: { 'P-SACKS': false } });
   h.state.setFlag('FACTORY_STORAGE_OPEN');
   await h.enter('storage');
   await h.click('sacks');
   expect(h.log.filter(l => l === 'note:NOTE_M3')).toHaveLength(0);
-  h.state.setFlag('FACTORY_SACKS_HELP');                          // экран P-SACKS ставит после 2 ошибок
+  h.state.setFlag('FACTORY_SACKS_HELP');                          // новый экран показывает М3 сам, старый оставлял только флаг
   await h.click('sacks');
   await h.click('sacks');
   expect(h.log.filter(l => l === 'note:NOTE_M3')).toHaveLength(1);
