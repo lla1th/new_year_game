@@ -19,11 +19,12 @@ const pick = (option: 1 | 2 | 3) => bus.emit('name:pick', { option });
 </template>
 
 <style scoped>
-.box { display: grid; width: 580px; gap: var(--ui-space-12); padding: var(--ui-space-48) var(--ui-space-64); }
-h2 { margin-bottom: var(--ui-space-12); }
-button { font-size: 34px; }
-.brass-button.locked { --button-fill: #39303d; --button-hover: #514052; --button-border: #a38c86; color: #e1ccbd; }
+.box { display: grid; width: 746px; gap: var(--ui-space-24); padding: 64px 76px 76px; }
+h2 { margin-bottom: var(--ui-space-16); }
+button { --button-size: 72px; font-size: max(32px, calc(var(--min-touch) / 2.75)); }
+.brass-button.locked { --button-fill: #39303d; --button-border: #a38c86; color: #e1ccbd; }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
-    .box { width: min(1100px, 100%); padding: 24px 40px; }
+    .box { width: min(calc(420 * var(--css)), 100%); gap: calc(10 * var(--css)); padding: calc(22 * var(--css)) calc(40 * var(--css)) calc(30 * var(--css)); }
+    h2 { margin-bottom: calc(6 * var(--css)); }
 }
 </style>

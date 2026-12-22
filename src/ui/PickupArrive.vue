@@ -55,7 +55,9 @@ function fly () {
     if (!current.value) return;
     const { itemId } = current.value;
     const selector = itemId ? `[data-test="inventory"] [data-item="${itemId}"]` : '[data-test="notebook-btn"]';
-    const target = document.querySelector(selector)?.getBoundingClientRect();
+    let target = document.querySelector(selector)?.getBoundingClientRect();
+    // Телефон: инвентарь закрыт — предмет улетает в кнопку-сумку.
+    if (itemId && !target?.width) target = document.querySelector('[data-test="bag"]')?.getBoundingClientRect();
     const image = art.value?.getBoundingClientRect();
     if (target?.width && image) {
         const scale = stageRect.scale || 1;
@@ -239,6 +241,6 @@ onUnmounted(() => {
 }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
     .caption { max-width: 700px; font-size: var(--mobile-text); }
-    .pickup { left: var(--ui-edge); bottom: calc(var(--min-touch) + 60px); }
+    .pickup { left: var(--ui-edge); bottom: calc(66 * var(--css) + var(--home, 0px)); }
 }
 </style>

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { getGameData } from '../game/data/gameData';
 import { saveSettings } from '../state/SaveService';
+import CloseButton from './CloseButton.vue';
+import { vGameScroll } from './gameScroll';
 import { fullscreenSupported, setFullscreen } from './fullscreen';
 import { uiState } from './uiState';
 import type { TextSpeed } from './typewriter';
@@ -32,8 +34,9 @@ async function toggleFullscreen () {
 
 <template>
     <div class="panel brass-panel" data-test="settings">
+        <CloseButton class="corner" :label="t('ui.back')" data-test="settings-close" @click="emit('back')" />
         <h2 class="panel-title">{{ t('ui.settings.title') }}</h2>
-        <div class="options">
+        <div v-game-scroll.outside class="options">
             <label class="row">
                 <span>{{ t('ui.settings.music') }}</span>
                 <input type="range" min="0" max="100" :value="uiState.settings.musicVolume" data-test="music" @input="setVolume('musicVolume', $event)" />
@@ -59,29 +62,26 @@ async function toggleFullscreen () {
                 </button>
             </div>
         </div>
-        <button class="big brass-button secondary" data-test="settings-back" @click="emit('back')">{{ t('ui.back') }}</button>
+        <button class="big brass-button" data-test="settings-back" @click="emit('back')">{{ t('ui.back') }}</button>
     </div>
 </template>
 
 <style scoped>
-.panel { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--ui-space-32); width: 1160px; padding: var(--ui-space-48) var(--ui-space-64); font-size: max(34px, calc(var(--min-touch) / 3.7)); pointer-events: auto; }
-.options { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--ui-brass) var(--ui-panel); padding-inline: var(--ui-space-12); }
-.row { display: flex; align-items: center; gap: var(--ui-space-20); min-height: 74px; padding-block: 14px; border-top: 1px solid #c8985252; }
-.row > span { flex: 1; }
-input[type=range] { width: 380px; height: max(42px, var(--min-touch)); margin: 0; accent-color: var(--ui-gold); }
-b { width: 100px; color: var(--ui-gold); text-align: right; font-variant-numeric: tabular-nums; }
-.seg { display: flex; gap: var(--ui-space-12); }
-.seg button, .fullscreen, .big { --button-size: 54px; font-size: max(28px, calc(var(--min-touch) / 4)); }
-.fullscreen { min-width: max(124px, var(--min-touch)); }
-.big { justify-self: center; min-width: 212px; }
+.panel { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--ui-space-32); width: 1208px; padding: 64px 80px; font-size: 32px; pointer-events: auto; }
+.options { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.row { display: grid; grid-template-columns: 380px minmax(0, 1fr) auto; align-items: center; gap: var(--ui-space-24); min-height: 96px; border-top: 2px solid #c8985250; font-weight: 600; }
+input[type=range] { width: 100%; min-width: 0; height: max(48px, var(--min-touch)); margin: 0; }
+b { width: 3em; color: var(--ui-gold); text-align: right; font-variant-numeric: tabular-nums; }
+.seg { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-16); padding: 6px; }
+.seg button, .fullscreen, .big { font-size: max(28px, calc(var(--min-touch) / 3)); }
+.seg button { padding-inline: 8px; }
+.fullscreen { grid-column: 2 / -1; justify-self: end; width: max(200px, calc(var(--min-touch) * 1.5)); margin-right: 6px; }
+.big { justify-self: center; width: 400px; }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
-    .panel { width: min(1680px, 100%); padding: 24px 32px; gap: 16px; font-size: var(--mobile-text); }
-    .row { flex-wrap: wrap; gap: 16px; padding-block: 8px; }
-    .row > span { min-width: 210px; }
-    input[type=range] { flex: 1 1 280px; min-width: 180px; }
-    b { width: auto; }
-    .seg { flex: 1 1 auto; flex-wrap: wrap; }
-    .seg button { flex: 1 1 auto; }
-    .big { width: min(480px, 100%); }
+    .panel { width: min(calc(620 * var(--css)), 100%); gap: calc(6 * var(--css)); padding: calc(22 * var(--css)) calc(32 * var(--css)) calc(26 * var(--css)); font-size: calc(16 * var(--css)); }
+    .row { grid-template-columns: minmax(0, 30%) minmax(0, 1fr) auto; gap: calc(12 * var(--css)); min-height: calc(54 * var(--css)); }
+    .seg { gap: calc(8 * var(--css)); }
+    .seg button { font-size: calc(15 * var(--css)); }
+    .big { width: calc(200 * var(--css)); font-size: calc(16 * var(--css)); }
 }
 </style>

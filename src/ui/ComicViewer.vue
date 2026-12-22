@@ -55,11 +55,11 @@ const pictureStyle = computed(() => {
 @media (prefers-reduced-motion: reduce) { .picture { transition: none; } }
 .story { display: flex; flex-direction: column; min-height: 0; }
 .date { margin: 0 0 8px; color: #855548; font-size: 26px; }
-.story h3 { margin: 0 0 var(--ui-space-20); color: var(--ui-wine-ink); font-size: 44px; line-height: 1.1; }
+.story h3 { margin: 0 0 var(--ui-space-24); color: var(--ui-wine-ink); font-size: 44px; line-height: 1.1; }
 .caption { flex: 1; margin: 0; font: 500 34px/1.35 var(--ui-font); white-space: pre-line; overflow: auto; }
 .whole-note { color: #855548; }
-.steps { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-20); padding-top: var(--ui-space-20); font-size: 28px; color: #765044; }
-.steps button { --button-size: 56px; --button-fill: #f4e3c2; --button-hover: #ebcf9b; --button-border: #a87d66; min-width: max(110px, var(--min-touch)); color: var(--ui-wine-ink); font-size: 30px; }
+.steps { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-24); padding-top: var(--ui-space-24); font-size: 28px; color: #765044; }
+.steps button { --button-size: 56px; --button-fill: #f4e3c2; --button-border: #a87d66; min-width: max(110px, var(--min-touch)); color: var(--ui-wine-ink); font-size: 30px; }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
     .viewer { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
     .picture { align-self: center; min-width: 0; }

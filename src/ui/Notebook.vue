@@ -6,6 +6,8 @@ import { notebookView } from '../game/notebook/view';
 import type { ClueId } from '../game/data/types';
 import { gameState } from '../state/gameState';
 import { uiState } from './uiState';
+import CloseButton from './CloseButton.vue';
+import { vGameScroll } from './gameScroll';
 import DiaryPage from './DiaryPage.vue';
 import ComicAlbum from './ComicAlbum.vue';
 import { album } from '../game/achievements/album';
@@ -63,11 +65,11 @@ function close () { uiState.notebookOpen = false; }
 
 <template>
     <div class="ui-scrim" data-test="notebook" @click.self="close">
-        <section ref="book" class="book" role="dialog" tabindex="-1" :aria-label="t('notebook.title')" @keydown.left.prevent="turn(-1)" @keydown.right.prevent="turn(1)">
+        <section ref="book" class="book brass-panel" role="dialog" tabindex="-1" :aria-label="t('notebook.title')" @keydown.left.prevent="turn(-1)" @keydown.right.prevent="turn(1)">
             <div class="tabs">
-                <button v-for="k in tabs" :key="k" :class="{ on: tab === k, fresh: k === 'album' && album.fresh.length }" :aria-pressed="tab === k" :data-test="`nb-tab-${k}`" @click="selectTab(k)">{{ t(`notebook.tab.${k}`) }}</button>
-                <button class="close-button brass-button secondary" :aria-label="t('notebook.diary.close')" data-test="nb-close" @click="close">×</button>
+                <button v-for="k in tabs" :key="k" class="tab brass-button" :class="{ fresh: k === 'album' && album.fresh.length }" :aria-pressed="tab === k" :data-test="`nb-tab-${k}`" @click="selectTab(k)">{{ t(`notebook.tab.${k}`) }}</button>
             </div>
+            <CloseButton class="corner" :label="t('notebook.diary.close')" data-test="nb-close" @click="close" />
             <div v-if="tab === 'diary'" class="diary" :class="{ turning: flipping }">
                 <div class="spread">
                     <DiaryPage side="journal" :entry="flipping?.direction === -1 ? destination : entry" />
@@ -84,7 +86,7 @@ function close () { uiState.notebookOpen = false; }
                     <button class="brass-button" :disabled="page >= view.diary.length - 1" data-test="diary-next" @click="turn(1)">{{ t('notebook.diary.next') }} →</button>
                 </nav>
             </div>
-            <div v-else class="index-page">
+            <div v-else v-game-scroll.outside class="index-page">
                 <p v-if="tutorial && tab === 'clues'" class="tutorial" data-test="nb-tutorial">{{ t(`ui.notebook.tutorial.${tab}`) }}</p>
                 <div v-if="tab === 'clues'" class="clues">
                     <p v-if="sightings" class="shadow-count" data-test="shadow-count">{{ t('shadow.count') }} {{ sightings }} / {{ SHADOW_FLAGS.length }}</p>
@@ -111,15 +113,12 @@ function close () { uiState.notebookOpen = false; }
 </template>
 
 <style scoped>
-.book { width: 1500px; height: 904px; max-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; background: var(--ui-panel-fill); border: 3px solid var(--ui-brass); border-radius: 20px; box-shadow: 0 30px 70px #1c1020b0, inset 0 0 0 7px #3a2229; color: var(--ui-ink); }
-.tabs { display: flex; align-items: stretch; gap: var(--ui-space-12); padding: var(--ui-space-20) var(--ui-space-32) 0; flex: none; }
-.tabs button:not(.close-button) { min-width: max(138px, var(--min-touch)); min-height: max(56px, var(--min-touch)); padding: 0 18px; font-size: max(29px, calc(var(--min-touch) / 4)); border-radius: 12px 12px 0 0; border: 2px solid #c79973; background: #d7b893; color: var(--ui-ink); }
-.tabs button:not(.close-button):hover { background: #edd4ae; }
-.tabs button:not(.close-button).on { background: var(--ui-paper); color: var(--ui-wine-ink); border-bottom-color: var(--ui-paper); }
-.tabs button.fresh { position: relative; }
-.tabs button.fresh::after { content: ''; position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; border-radius: 50%; background: #d8434f; border: 3px solid var(--ui-paper); }
-.tabs .close-button { margin: 0 0 var(--ui-space-12) auto; }
-.diary, .index-page { flex: 1; min-height: 0; margin: 0 var(--ui-space-20) var(--ui-space-32); border-radius: 7px; background: var(--ui-paper); box-shadow: 0 5px #b38b6c, 0 9px #dbc09a, 0 13px #8f634e; }
+.book { position: relative; width: 1516px; height: 984px; max-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; padding: 48px 64px 64px; overflow: visible !important; color: var(--ui-ink); }
+.tabs { display: flex; gap: var(--ui-space-16); padding: 0 96px var(--ui-space-24) 40px; flex: none; }
+.tab { font-size: max(28px, calc(var(--min-touch) / 3)); }
+.tab.fresh::after { content: ''; position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; border-radius: 50%; background: #d8434f; border: 3px solid var(--ui-paper); }
+.diary, .index-page { flex: 1; min-height: 0; border-radius: 16px; background: var(--ui-page-fill); box-shadow: 0 4px 12px #0a051080; }
+.diary { position: relative; overflow: hidden; }
 .diary { display: flex; flex-direction: column; }
 .spread { position: relative; perspective: 2200px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1; min-height: 0; }
 .turning-leaf { position: absolute; z-index: 1; inset: 0 auto 0 0; width: 50%; pointer-events: none; transform-style: preserve-3d; animation-duration: 580ms; animation-timing-function: cubic-bezier(.33, .05, .26, 1); animation-fill-mode: both; }
@@ -131,30 +130,33 @@ function close () { uiState.notebookOpen = false; }
 @keyframes turn-forward { to { transform: rotateY(-180deg); } }
 @keyframes turn-backward { to { transform: rotateY(180deg); } }
 @media (prefers-reduced-motion: reduce) { .turning-leaf { animation-duration: 1ms; } }
-.pages { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-20); padding: var(--ui-space-20) var(--ui-space-48); border-top: 1px solid #be957069; color: #765044; font-size: 28px; font-variant-numeric: tabular-nums; }
-.pages button { --button-size: 52px; --button-fill: #f4e3c2; --button-hover: #ebcf9b; --button-border: #a87d66; min-width: max(140px, var(--min-touch)); padding-inline: 14px; color: var(--ui-wine-ink); font-size: max(27px, calc(var(--min-touch) / 4)); }
+.pages { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-24); padding: var(--ui-space-24) var(--ui-space-48); border-top: 1px solid #be957069; color: #765044; font-size: 28px; font-variant-numeric: tabular-nums; }
+.pages button { --button-size: 52px; --button-fill: #f4e3c2; --button-border: #a87d66; min-width: max(140px, var(--min-touch)); padding-inline: 14px; color: var(--ui-wine-ink); font-size: max(27px, calc(var(--min-touch) / 4)); }
 .book:focus { outline: none; }
 .book button:focus-visible { outline: 3px solid #a35369; outline-offset: -5px; }
-.index-page { padding: var(--ui-space-48); overflow: auto; }
+.index-page { padding: 40px; overflow: auto; overscroll-behavior: contain; }
 .tutorial { font: 500 34px/1.2 var(--ui-font); color: var(--ui-wine-ink); margin: 0 0 var(--ui-space-32); }
-.clues { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ui-space-20); }
-.clue { min-height: 220px; padding: var(--ui-space-20); background: #fff5dc; border: 3px dashed #b08d57; border-radius: 10px; font-size: 28px; line-height: 1.28; overflow-wrap: anywhere; }
+.clues { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-24); }
+.clue { min-height: 264px; box-sizing: border-box; padding: var(--ui-space-24); background: #fffaf0; border: 2px solid #c79973; border-radius: 16px; box-shadow: 0 4px #dbc09a; font-size: 28px; line-height: 1.3; overflow-wrap: anywhere; }
+.clue:has(.unknown) { background: none; border: 3px dashed #b08d57; box-shadow: none; }
+.clue b { display: block; color: var(--ui-wine-ink); font-size: 32px; line-height: 1.15; }
 .clue-art { float: right; width: 76px; height: 76px; object-fit: contain; margin: -4px 0 2px 6px; }
-.clue p { margin: var(--ui-space-12) 0 0; }
+.clue p { margin: var(--ui-space-16) 0 0; }
 .express-title { grid-column: 1 / -1; margin: 0; font-size: 36px; }
 .shadow-count, .express-empty { grid-column: 1 / -1; margin: 0; font-size: 32px; }
 .unknown { display: flex; height: 100%; align-items: center; justify-content: center; font-size: 96px; opacity: .4; }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
-    .book { width: min(2040px, 100%); height: 100%; }
-    .tabs { gap: 8px; padding: 12px 16px 0; overflow-x: auto; }
-    .tabs .close-button { position: sticky; right: 0; z-index: 1; background: var(--ui-panel); }
-    .tabs button:not(.close-button) { flex-shrink: 0; font-size: var(--mobile-small); padding-inline: 12px; }
-    .diary, .index-page { margin: 0 16px 16px; }
+    .book { width: 100%; height: 100%; padding: calc(12 * var(--css)) calc(30 * var(--css)) calc(20 * var(--css)) calc(20 * var(--css)); }
+    .book > .corner { top: calc(11 * var(--css)); right: calc(20 * var(--css)); }
+    .tabs { gap: calc(8 * var(--css)); padding: 0 calc(54 * var(--css)) calc(8 * var(--css)) calc(14 * var(--css)); }
+    .tab { padding-inline: calc(12 * var(--css)); font-size: calc(15 * var(--css)); }
     .pages { padding: 12px 20px; font-size: var(--mobile-small); gap: 12px; }
-    .index-page { padding: 24px; }
+    .index-page { padding: calc(12 * var(--css)); }
     .tutorial, .shadow-count, .express-empty { font-size: var(--mobile-text); }
-    .clues { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .clue { font-size: var(--mobile-text); }
+    .tutorial { margin-bottom: 16px; }
+    .clues { gap: calc(10 * var(--css)); }
+    .clue { min-height: calc(110 * var(--css)); padding: calc(10 * var(--css)); border-radius: calc(8 * var(--css)); font-size: var(--mobile-text); }
+    .clue b { font-size: calc(16 * var(--css)); }
     .express-title { font-size: var(--mobile-title); }
 }
 </style>

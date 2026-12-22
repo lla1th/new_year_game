@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import { bus } from '../events';
 import { getGameData } from '../game/data/gameData';
 import { INVENTORY_SIZE, type ItemId } from '../game/data/types';
@@ -24,12 +24,26 @@ const icon = (id: ItemId) => `${import.meta.env.BASE_URL}assets/${data.items[id]
 const tray = ref<HTMLElement | null>(null);
 const coversCompanion = ref(false);
 
+/** Телефон: инвентарь открывается кнопкой-сумкой и закрывается, когда Ксюша пошла. */
+const open = ref(false);
+const itemCount = computed(() => slots.value.filter(Boolean).length);
+// Головоломка ждёт предметы — ячейки нужны сразу.
+watch(() => uiState.puzzleOpen && uiState.puzzleTakesItems, on => { open.value = on; });
+let wasWalking = false;
+function closeOnWalk () {
+    const walking = currentLevelScene()?.isWalking === true;
+    // Закрывает начало ходьбы: открытый на ходу инвентарь остаётся. Предмет в руке — ждём, пока его отпустят.
+    if (walking && !wasWalking && drag.itemId) return;
+    if (walking && !wasWalking) open.value = false;
+    wasWalking = walking;
+}
+
 function updateTrayOpacity () {
     const scene = currentLevelScene();
     const canvas = canvasRect();
     const bar = tray.value?.getBoundingClientRect();
     const camera = scene?.cameras.main;
-    if (stageRect.rails || !scene || !camera || !canvas?.width || !bar?.width || uiState.puzzleOpen) {
+    if (stageRect.rails || stageRect.bag || !scene || !camera || !canvas?.width || !bar?.width || uiState.puzzleOpen) {
         coversCompanion.value = false;
         return;
     }
@@ -172,7 +186,7 @@ function onContext (i: number) {
 let trayTimer: ReturnType<typeof setInterval> | undefined;
 onMounted(() => {
     updateTrayOpacity();
-    trayTimer = setInterval(updateTrayOpacity, 80);
+    trayTimer = setInterval(() => { updateTrayOpacity(); closeOnWalk(); }, 80);
 });
 onUnmounted(() => {
     clearInterval(trayTimer);
@@ -181,7 +195,18 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <div ref="tray" class="inventory" :class="{ disabled, rails: stageRect.rails, 'compact-rails': stageRect.compactRails, 'over-companion': coversCompanion }" data-test="inventory">
+    <button
+        v-if="stageRect.bag" type="button" class="bag brass-button round" data-test="bag" :aria-label="data.texts.t('ui.inventory')"
+        :aria-expanded="open" :disabled="disabled" @click="open = !open"
+    >
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path class="handle" d="M10 12V9a6 6 0 0 1 12 0v3" /><path class="handle brass" d="M10 12V9a6 6 0 0 1 12 0v3" />
+            <path class="leather" d="M5 12h22l1.5 14a3 3 0 0 1-3 3h-19a3 3 0 0 1-3-3z" /><path class="flap" d="M5 12h22l.6 6q-11.6 7-23.2 0z" />
+            <circle cx="16" cy="21" r="2.6" />
+        </svg>
+        <span v-if="itemCount" class="total" data-test="bag-count">{{ itemCount }}</span>
+    </button>
+    <div v-show="!stageRect.bag || open" ref="tray" class="inventory" :class="{ disabled, rails: stageRect.rails, 'compact-rails': stageRect.compactRails, phone: stageRect.bag, 'over-companion': coversCompanion }" data-test="inventory">
         <div
             v-for="(id, i) in slots" :key="i" class="slot" :data-slot="i" :data-item="id ?? ''"
             :title="id ? data.texts.t(data.items[id].nameKey) : undefined"
@@ -202,15 +227,28 @@ onUnmounted(() => {
 
 <style scoped>
 /* The illustrated border leaves 6–94% of the width available for the slots. */
-.inventory { --slot: max(106px, var(--min-touch, 0px)); --slot-gap: 16px; --tray-art: url('/assets/img/ui/ui_inventory_bar.png'); position: absolute; left: 50%; bottom: var(--ui-bottom); transform: translateX(-50%); width: calc(6 * var(--slot) + 5 * var(--slot-gap) + 128px); height: calc(var(--slot) + var(--ui-space-48)); display: flex; align-items: center; justify-content: center; gap: var(--slot-gap); pointer-events: none; transition: opacity .2s; }
+.inventory { --slot: max(104px, var(--min-touch, 0px)); --slot-gap: 16px; --tray-art: url('/assets/img/ui/ui_inventory_bar.png'); position: absolute; left: 50%; bottom: max(var(--ui-space-24), var(--home, 0px)); transform: translateX(-50%); width: calc(6 * var(--slot) + 5 * var(--slot-gap) + 196px); height: calc(var(--slot) + 44px); display: flex; align-items: center; justify-content: center; gap: var(--slot-gap); pointer-events: none; transition: opacity .2s; }
 .inventory::before { content: ''; position: absolute; inset: 0; background: var(--tray-art) center / 100% 100% no-repeat; filter: drop-shadow(0 6px 9px #1a0c1a70); transition: opacity .2s; }
 .inventory.disabled { opacity: .55; }
 /* Широкий телефон: столбик в левом поле, сцена свободна (stage.ts `railsFit`); рамка — та же, повёрнутая. */
 .inventory.rails { --slot-gap: 12px; --tray-art: url('/assets/img/ui/ui_inventory_bar_vertical.png'); left: calc((var(--ox) - var(--slot) - 40px) / 2); top: auto; bottom: var(--ui-bottom); transform: none; flex-direction: column; width: calc(var(--slot) + 40px); height: auto; padding: 52px 0; box-sizing: border-box; }
 .inventory.compact-rails { --tray-width: calc(2 * var(--slot) + 52px); display: grid; grid-template-columns: repeat(2, var(--slot)); width: var(--tray-width); left: calc((var(--ox) - var(--tray-width)) / 2); padding: 20px; }
 .inventory.compact-rails::before { background: var(--ui-panel-fill); border: 2px solid var(--ui-brass); border-radius: 17px; }
-.slot { position: relative; width: var(--slot); height: var(--slot); box-sizing: border-box; border: 1px solid #e6b5705c; border-radius: 10px; background: #20090f73; box-shadow: inset 0 3px 8px #1706088c; padding: 7px; touch-action: none; pointer-events: auto; }
-.slot[data-item]:not([data-item='']) { cursor: var(--cursor-grab); background: #7d354060; }
+/* iPhone: полоска выезжает из сумки вправо. */
+.inventory.phone { --slot-gap: calc(6 * var(--css)); left: calc(62 * var(--css)); bottom: max(calc(4 * var(--css)), var(--home, 0px)); transform: none; justify-content: flex-start; width: calc(6 * var(--slot) + 5 * var(--slot-gap) + 40 * var(--css)); height: calc(var(--slot) + 16 * var(--css)); padding-inline: calc(20 * var(--css)); box-sizing: border-box; animation: slide-out .16s ease-out; }
+.inventory.phone::before { border: 1px solid transparent; border-image: url('/assets/img/ui/ui_window_frame.webp') 96 fill / calc(20 * var(--css)) stretch; background: none; }
+@keyframes slide-out { from { opacity: 0; transform: translateX(-40px); } }
+.bag { --button-size: calc(52 * var(--css)); position: absolute; left: calc(2 * var(--css)); bottom: max(calc(8 * var(--css)), calc(var(--home, 0px) + 4 * var(--css))); pointer-events: auto; }
+.bag svg { width: 62%; height: 62%; stroke: #3e1d12; stroke-width: 2; stroke-linejoin: round; }
+.bag .handle { fill: none; stroke-width: 5; }
+.bag .handle.brass { stroke: #e0ad5c; stroke-width: 2.4; }
+.bag .leather { fill: #b5803c; }
+.bag .flap { fill: #e0ad5c; }
+.bag circle { fill: #8c3a4b; stroke-width: 1.5; }
+.total { position: absolute; top: calc(-3 * var(--css)); right: calc(-3 * var(--css)); min-width: calc(20 * var(--css)); height: calc(20 * var(--css)); box-sizing: border-box; border: var(--line) solid #3e1d12; border-radius: calc(10 * var(--css)); background: #ffe2a6; color: var(--ui-ink); font-size: calc(13 * var(--css)); font-weight: 750; line-height: calc(16 * var(--css)); text-align: center; }
+@media (prefers-reduced-motion: reduce) { .inventory.phone { animation: none; } }
+.slot { position: relative; flex: none; width: var(--slot); height: var(--slot); box-sizing: border-box; border: 2px solid #8a6238; border-radius: 12px; background: radial-gradient(circle at 50% 40%, #38101c, #22070f); box-shadow: inset 0 4px 10px #000000a0, 0 1px #ffffff24; padding: 6px; touch-action: none; pointer-events: auto; }
+.slot[data-item]:not([data-item='']) { cursor: var(--cursor-grab); border-color: #d9a95c; background: radial-gradient(circle at 50% 40%, #7a3445, #22070f); }
 .slot[data-item]:not([data-item='']):hover { border-color: #efc880; }
 .inventory.over-companion:not(:hover)::before { opacity: .18; }
 .inventory.over-companion:not(:hover) .slot { background: transparent; box-shadow: none; border-color: #e6b57038; }

@@ -11,6 +11,7 @@ const emit = defineEmits<{ jump: [stage: DebugStage] }>();
 const LEVEL_IDS = DISTRICT_ORDER;
 const PARTS: PartId[] = ['PART_SPRING', 'PART_GEAR', 'PART_HANDS'];
 const open = ref(false);
+const grid = ref(false);
 const level = ref<LevelId>('HOME');
 const item = ref<ItemId>(ALL_ITEM_IDS[0]);
 const flag = ref<FlagId>(FLAG_IDS[0]);
@@ -32,8 +33,11 @@ function step (delta: number): void {
 </script>
 
 <template>
+    <!-- Сетка интерфейса: поля 48, 12 колонок, промежуток 24 (docs/UI_UX.md). -->
+    <div v-if="grid" class="ui-grid" data-test="ui-grid" aria-hidden="true"><i v-for="n in 12" :key="n" /></div>
     <div class="debug" data-test="debug-panel">
         <button class="toggle" @click="open = !open">DEBUG</button>
+        <button class="toggle" data-test="dbg-grid" :aria-pressed="grid" @click="grid = !grid">СЕТКА</button>
         <div v-if="open" class="body">
             <div class="stage-row"><select v-model="stageId" data-test="dbg-stage"><option v-for="(s, i) in DEBUG_STAGES" :key="s.id" :value="s.id">{{ i + 1 }}. {{ s.label }}</option></select>
                 <button data-test="dbg-stage-go" @click="jump(stageId)">этап</button>
@@ -57,6 +61,8 @@ function step (delta: number): void {
 </template>
 
 <style scoped>
+.ui-grid { position: absolute; z-index: 19; inset: 0; display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; padding: 0 48px; outline: 2px solid #5fd0ff; outline-offset: -48px; pointer-events: none; }
+.ui-grid i { background: #5fd0ff2e; }
 .debug { position: absolute; left: 24px; top: 120px; pointer-events: auto; font: 22px monospace; color: #fff; z-index: 20; }
 .toggle { font: 20px monospace; background: #a00; color: #fff; border: 0; padding: 6px 12px; cursor: var(--cursor-action); }
 select[data-test=dbg-stage] { max-width: 520px; }

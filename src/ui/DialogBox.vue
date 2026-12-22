@@ -134,7 +134,9 @@ defineExpose({ sayLocal, hasChoices });
                     <button v-for="c in choices" :key="c.key" class="choice brass-button" @click.stop="choose(c)">{{ data.texts.t(c.key) }}</button>
                 </div>
             </div>
-            <button v-if="done && !choices.length" class="next" :aria-label="data.texts.t('ui.next')">▾</button>
+            <button v-if="done && !choices.length" class="next brass-button round" :aria-label="data.texts.t('ui.next')">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+            </button>
         </div>
     </div>
 </template>
@@ -142,7 +144,7 @@ defineExpose({ sayLocal, hasChoices });
 <style scoped>
 .catcher { position: absolute; inset: 0; pointer-events: auto; cursor: var(--cursor-action); }
 .box {
-    --dialog-top: max(96px, calc(var(--ui-edge) + 52px));
+    --dialog-top: max(96px, calc(var(--ui-edge) + 48px));
     --frame-max: calc(1080px - var(--dialog-top) - var(--ui-edge));
     --frame-height: 504px;
     --dialog-art: url('/assets/img/ui/ui_dialog_frame.png');
@@ -200,15 +202,15 @@ defineExpose({ sayLocal, hasChoices });
 .portrait :deep(img[src*="/konditer_"]) { object-position: right top; transform: scale(1.28); transform-origin: 65% 0; }
 .portrait :deep(img[src$="konditer_happy.webp"]) { transform-origin: 65% 20%; }
 .body { flex: 1; align-self: stretch; display: flex; flex-direction: column; min-width: 0; }
-.name { font-size: 35px; font-weight: bold; color: var(--ui-wine-ink); margin-bottom: var(--ui-space-12); }
+.name { font-size: 35px; font-weight: bold; color: var(--ui-wine-ink); margin-bottom: var(--ui-space-16); }
 .text { min-height: 0; font: 500 38px/1.23 var(--ui-font); white-space: pre-wrap; overflow-y: auto; scrollbar-color: #b7814c transparent; padding: 0 max(120px, calc(var(--min-touch) + 8px)) 5px 0; }
 .with-choices .text { padding-right: 0; }
-.choices { display: flex; gap: var(--ui-space-20); margin-top: auto; padding: 16px 0 3px; flex: none; }
-.choice { flex: 0 1 auto; min-width: max(156px, var(--min-touch)); padding-inline: var(--ui-space-20); font-size: max(27px, calc(var(--min-touch) / 4)); text-wrap: balance; }
-.next { display: grid; place-items: center; position: absolute; right: 128px; bottom: 132px; width: 74px; height: 56px; padding: 0; border: 0; border-radius: 8px; background: transparent; font-size: 48px; color: var(--ui-wine-ink); animation: blink 1.6s infinite; }
-.next:hover { background: #b7814c35; }
+.choices { display: flex; gap: var(--ui-space-24); margin-top: auto; padding: 16px 0 3px; flex: none; }
+.choice { flex: 0 1 auto; min-width: max(156px, var(--min-touch)); padding-inline: var(--ui-space-24); font-size: max(27px, calc(var(--min-touch) / 4)); text-wrap: balance; }
+.next { --button-size: 72px; position: absolute; right: 124px; bottom: 124px; animation: blink 1.6s infinite; }
+.next svg { width: 50%; height: 50%; fill: none; stroke: #ffe2a6; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
 .box button:focus-visible { outline-color: var(--ui-wine-ink); }
-@keyframes blink { 50% { opacity: .25; } }
+@keyframes blink { 50% { opacity: .65; } }
 @media (prefers-reduced-motion: reduce) { .next { animation: none; } }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
     /* Decorative desktop frame consumes most of a short screen. Keep the parchment and portrait,
@@ -228,6 +230,6 @@ defineExpose({ sayLocal, hasChoices });
     .with-choices .text { padding-right: 0; min-height: calc(var(--mobile-text) * 2.6); }
     .choices { flex: 0 1 auto; flex-wrap: wrap; gap: 10px; padding: 12px 0 0; }
     .choice { flex: 1 1 30%; min-width: 0; padding: 8px 12px; font-size: var(--mobile-text); }
-    .next { right: 24px; bottom: 24px; width: var(--min-touch); height: var(--min-touch); font-size: calc(var(--min-touch) * .65); animation: none; }
+    .next { right: 24px; bottom: 24px; animation: none; }
 }
 </style>

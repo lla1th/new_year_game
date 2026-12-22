@@ -14,12 +14,16 @@ export const stageRect = reactive({
     frameLeft: 0, frameTop: 0, frameWidth: GAME_WIDTH, frameHeight: GAME_HEIGHT, offsetX: 0, offsetY: 0,
     rails: false,
     compactRails: false,
+    /** Телефон без широких полей: инвентарь убран в кнопку-сумку, кнопки HUD — столбиком у края. */
+    bag: false,
 });
 
 /** Минимальная зона касания, CSS px (UI_UX §6). */
 export const MIN_TOUCH_CSS = 44;
 /** Слот инвентаря не меньше этого в единицах игры (Inventory.vue `--slot`). */
-const SLOT_MIN = 106;
+const SLOT_MIN = 104;
+/** Телефон боком: тот же признак, что у медиа-запросов в стилях. */
+export const PHONE_QUERY = '(pointer: coarse) and (orientation: landscape) and (max-height: 600px)';
 
 /**
  * «Рельсы»: поля по бокам сцены так широки (телефон 19,5:9, монитор 21:9), что инвентарь встаёт столбиком
@@ -28,10 +32,10 @@ const SLOT_MIN = 106;
  */
 export function railsFit (scale: number, offsetX: number, frameHeight: number): boolean {
     const slot = Math.max(SLOT_MIN, Math.ceil(MIN_TOUCH_CSS / scale));
-    const button = Math.max(54, Math.ceil(MIN_TOUCH_CSS / scale));
-    const edge = Math.max(32, slot / 3);
+    const button = Math.max(80, Math.ceil(MIN_TOUCH_CSS / scale));
+    const edge = Math.max(24, slot / 3);
     const inventory = 6 * slot + 5 * 12 + 104;   // Inventory.vue `.inventory.rails`: зазоры 12, поля рамки 52
-    const hud = 5 * button + 4 * 12 + 24;   // Hud.vue: кнопки в лотке
+    const hud = 5 * button + 4 * 16;   // Hud.vue: пять кнопок с зазором 16
     return offsetX >= Math.max(slot + 56, 200) && inventory + 2 * edge <= frameHeight && hud + 2 * edge <= frameHeight;
 }
 
@@ -73,6 +77,7 @@ export function useStageRect () {
         const singleRail = railsFit(scale, f.offsetX, f.frameHeight);
         rect.compactRails = !singleRail && compactRailsFit(scale, f.offsetX, f.frameHeight);
         rect.rails = singleRail || rect.compactRails;
+        rect.bag = !rect.rails && window.matchMedia?.(PHONE_QUERY).matches === true;
         rect.width = GAME_WIDTH * scale;
         rect.height = GAME_HEIGHT * scale;
         rect.left = x + (w - rect.width) / 2;

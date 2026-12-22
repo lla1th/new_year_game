@@ -4,6 +4,7 @@ import { getGameData } from '../game/data/gameData';
 import { loadGame } from '../state/SaveService';
 import { gameState } from '../state/gameState';
 import SettingsPanel from './SettingsPanel.vue';
+import CloseButton from './CloseButton.vue';
 import AchievementsPage from './AchievementsPage.vue';
 import Artbook from './Artbook.vue';
 import { canAccessArtbook, hasCompletedAdventure } from '../game/artbook';
@@ -55,9 +56,9 @@ function closeArtbook () {
                 <button v-if="canContinue" class="brass-button primary" data-test="menu-continue" @click="emit('continue')">{{ t('ui.menu.continue') }}</button>
                 <button v-if="canPlayArcade" class="brass-button" :class="{ primary: !canContinue }" data-test="menu-arcade" @click="emit('arcade')">{{ t('ui.arcade.title') }}</button>
                 <button class="brass-button" :class="{ primary: !canContinue && !canPlayArcade }" data-test="menu-start" @click="onStart">{{ t(save ? 'ui.menu.restart' : 'ui.menu.start') }}</button>
-                <button class="brass-button secondary" :class="{ fresh: album.fresh.length }" data-test="menu-achievements" @click="view = 'achievements'">{{ t('ui.menu.achievements') }} <small class="count">{{ album.unlocked.length }}/{{ ACHIEVEMENTS.length }}</small></button>
-                <button v-if="canOpenArtbook" ref="artbookButton" class="brass-button secondary" data-test="menu-artbook" @click="view = 'artbook'">{{ t('ui.menu.artbook') }}</button>
-                <button class="brass-button secondary" data-test="menu-settings" @click="view = 'settings'">{{ t('ui.menu.settings') }}</button>
+                <button class="brass-button" :class="{ fresh: album.fresh.length }" data-test="menu-achievements" @click="view = 'achievements'">{{ t('ui.menu.achievements') }} <small class="count">{{ album.unlocked.length }}/{{ ACHIEVEMENTS.length }}</small></button>
+                <button v-if="canOpenArtbook" ref="artbookButton" class="brass-button" data-test="menu-artbook" @click="view = 'artbook'">{{ t('ui.menu.artbook') }}</button>
+                <button class="brass-button" data-test="menu-settings" @click="view = 'settings'">{{ t('ui.menu.settings') }}</button>
             </div>
         </div>
         <div v-if="view !== 'main'" class="ui-scrim">
@@ -77,8 +78,8 @@ function closeArtbook () {
                     <button class="brass-button" data-test="confirm-yes" @click="emit('start')">{{ t('ui.menu.restart') }}</button>
                 </div>
             </section>
-            <section v-else-if="view === 'achievements'" class="album-book" :aria-label="t('ui.menu.achievements')">
-                <button class="close-button brass-button secondary" :aria-label="t('ui.back')" data-test="achievements-close" @click="view = 'main'">×</button>
+            <section v-else-if="view === 'achievements'" class="album-book brass-panel" :aria-label="t('ui.menu.achievements')">
+                <CloseButton class="corner" :label="t('ui.back')" data-test="achievements-close" @click="view = 'main'" />
                 <div class="album-page"><AchievementsPage /></div>
             </section>
             <Artbook v-else-if="view === 'artbook' && canOpenArtbook" @back="closeArtbook" />
@@ -94,50 +95,33 @@ function closeArtbook () {
    On short screens auto margins collapse to zero, keeping the top reachable by scrolling. */
 .main > :first-child { margin-block-start: auto; }
 .main.dimmed { visibility: hidden; }
-.buttons { display: grid; gap: var(--ui-space-12); width: 390px; max-width: 100%; flex: none; margin-block-end: auto; }
-.buttons:has(> button:nth-child(6)) { display: flex; flex-wrap: wrap; justify-content: center; width: 890px; }
-.buttons:has(> button:nth-child(6)) button { flex: 0 0 calc(50% - 6px); }
-@media (orientation: landscape) and (max-height: 700px) {
-    .buttons:has(> button:nth-child(5)) { display: flex; flex-wrap: wrap; justify-content: center; width: 890px; }
-    .buttons:has(> button:nth-child(5)) button { flex: 0 0 calc(50% - 6px); }
-}
-@media (orientation: landscape) and (max-height: 560px) {
-    .main { gap: 18px; }
-    .buttons { display: flex; flex-wrap: wrap; justify-content: center; width: 890px; }
-    .buttons button { flex: 0 0 calc(50% - 6px); }
-}
-button { font-size: max(32px, calc(var(--min-touch) / 3.8)); }
-.confirm { width: 900px; padding: var(--ui-space-48) var(--ui-space-64); text-align: center; }
-.confirm p { margin: var(--ui-space-20) 0 var(--ui-space-32); color: var(--ui-muted); font-size: 34px; line-height: 1.35; }
-.confirm-actions { display: flex; justify-content: center; gap: var(--ui-space-20); }
-.confirm-actions button { flex: 1; }
-.buttons .count { opacity: .7; font-size: .75em; }
+/* Главное действие — крупная золотая кнопка во всю ширину, остальные парами; непарная последняя — тоже во всю ширину. */
+.buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-16); width: 640px; max-width: 100%; flex: none; margin-block-end: auto; }
+.buttons button { --button-size: 72px; padding-inline: 12px; font-size: max(28px, calc(var(--min-touch) / 4)); }
+.buttons .primary { --button-size: 88px; grid-column: 1 / -1; margin-bottom: var(--ui-space-8); font-size: max(40px, calc(var(--min-touch) / 3)); }
+.buttons > button:nth-child(even):last-child { grid-column: 1 / -1; }
+.confirm { width: 900px; padding: 64px 76px 76px; text-align: center; }
+.confirm p { margin: var(--ui-space-24) 0 var(--ui-space-32); color: var(--ui-muted); font-size: 32px; line-height: 1.35; }
+.confirm-actions { display: flex; justify-content: center; gap: var(--ui-space-24); }
+.confirm-actions button { --button-size: 72px; flex: 1; font-size: max(32px, calc(var(--min-touch) / 3.8)); }
+.buttons .count { opacity: .8; font-size: .8em; }
 .buttons .fresh::after { content: ''; position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; background: #d8434f; border: 3px solid var(--ui-cream); }
-.menu > .ui-scrim { inset: 0; padding: var(--ui-edge); }
-.album-book { position: relative; width: 1500px; height: 860px; box-sizing: border-box; padding: 70px var(--ui-space-20) var(--ui-space-32); background: var(--ui-panel-fill); border: 3px solid var(--ui-brass); border-radius: 20px; box-shadow: 0 30px 70px #1c1020b0; color: var(--ui-ink); }
-.album-book { max-width: 100%; max-height: 100%; padding-top: max(70px, calc(var(--min-touch) + 22px)); }
-.album-book .close-button { position: absolute; top: 10px; right: 26px; }
-.album-page { height: 100%; box-sizing: border-box; padding: var(--ui-space-32) var(--ui-space-48); overflow: auto; border-radius: 7px; background: var(--ui-paper); }
+.menu > .ui-scrim { inset: 0; padding: var(--ui-edge) var(--ui-edge) max(var(--ui-edge), var(--home, 0px)); }
+.album-book { position: relative; width: 1516px; height: 984px; padding: max(128px, calc(var(--min-touch) + 72px)) 64px 64px; color: var(--ui-ink); }
+.album-page { height: 100%; box-sizing: border-box; padding: 40px; border-radius: 16px; background: var(--ui-page-fill); }
+@media (orientation: landscape) and (max-height: 560px) { .main { gap: 18px; } }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
-    .main { padding: var(--ui-edge); gap: 16px; }
-    .main :deep(.adventure-title) { height: min(525px, 42%); }
-    .main .buttons, .main .buttons:has(> button:nth-child(6)), .main .buttons:has(> button:nth-child(5)) {
-        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(1650px, 100%); gap: 12px;
-    }
-    .buttons button { min-width: 0; padding: 8px 18px; }
-    .main .buttons > button:nth-child(odd):last-child { grid-column: 1 / -1; }
-    .confirm { width: min(1400px, 100%); padding: 32px; }
-    .confirm p { font-size: var(--mobile-text); }
-    /* The close button gets its own column: a short screen has no height to spare for a header. */
-    .album-book { width: min(1900px, 100%); height: 100%; padding: 16px calc(var(--min-touch) + 28px) 16px 16px; }
-    .album-book .close-button { top: 14px; right: 14px; }
-    .album-page { padding: 24px; }
-}
-@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) and (min-width: 740px) {
-    /* Three buttons stand in one row, four stay 2×2; five or six stand in rows of three, a short last row is centred. */
-    .main .buttons:has(> button:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .main .buttons > button:nth-child(3):last-child { grid-column: auto; }
-    .main .buttons:has(> button:nth-child(5)) { display: flex; flex-wrap: wrap; justify-content: center; }
-    .main .buttons:has(> button:nth-child(5)) button { flex: 0 0 calc((100% - 24px) / 3); }
+    /* Телефон: логотип слева, кнопки справа — вертикали на оба не хватает. */
+    .main { display: grid; grid-template-columns: minmax(0, 54fr) minmax(0, 46fr); align-content: safe center; align-items: center; gap: calc(16 * var(--css)); padding: var(--ui-edge) var(--ui-edge) max(var(--ui-edge), var(--home, 0px)); }
+    .main > :first-child, .buttons { margin-block: 0; }
+    .main :deep(.adventure-title) { width: 100%; height: auto; }
+    .buttons { width: 100%; gap: calc(10 * var(--css)); }
+    .buttons button { min-width: 0; padding: 4px 8px; font-size: calc(15 * var(--css)); }
+    .buttons .primary { --button-size: calc(52 * var(--css)); margin-bottom: 0; font-size: calc(21 * var(--css)); }
+    .confirm { width: min(calc(620 * var(--css)), 100%); padding: calc(20 * var(--css)) calc(32 * var(--css)) calc(26 * var(--css)); }
+    .confirm p { margin: calc(8 * var(--css)) 0; font-size: var(--mobile-text); }
+    .album-book { width: 100%; height: 100%; padding: calc(20 * var(--css)) calc(80 * var(--css)) calc(20 * var(--css)) calc(20 * var(--css)); }
+    .album-book > .corner { top: calc(18 * var(--css)); right: calc(20 * var(--css)); }
+    .album-page { padding: calc(12 * var(--css)); border-radius: calc(8 * var(--css)); }
 }
 </style>

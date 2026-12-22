@@ -5,13 +5,15 @@ import { getGameData } from '../game/data/gameData';
 import { DISTRICT_ORDER, type LevelId } from '../game/data/types';
 import { districtAccess } from '../game/map/cityAccess';
 import { gameState } from '../state/gameState';
+import CloseButton from './CloseButton.vue';
+import { vGameScroll } from './gameScroll';
 import { uiState } from './uiState';
 
 const t = (key: string) => getGameData()!.texts.t(key);
 const art = `${import.meta.env.BASE_URL}assets/img/city-map/`;
 const access = computed(() => districtAccess(gameState));
 const reason = ref<string | null>(null);
-const closeButton = ref<HTMLButtonElement | null>(null);
+const closeButton = ref<InstanceType<typeof CloseButton> | null>(null);
 let previousFocus: HTMLElement | null = null;
 
 type MapPoint = [x: number, y: number];
@@ -105,12 +107,11 @@ function applyKeys(event: KeyboardEvent) {
 
 <template>
     <div class="ui-scrim" data-test="city-map" @click.self="close">
-        <section class="atlas" role="dialog" aria-modal="true" aria-labelledby="city-map-title"
+        <section v-game-scroll class="atlas" role="dialog" aria-modal="true" aria-labelledby="city-map-title"
             @keydown="applyKeys">
             <header class="atlas-header">
                 <h2 id="city-map-title">{{ t('map.title') }}</h2>
-                <button ref="closeButton" type="button" class="close-button brass-button secondary" :aria-label="t('map.close')"
-                    data-test="map-close" @click="close">×</button>
+                <CloseButton ref="closeButton" :label="t('map.close')" data-test="map-close" @click="close" />
             </header>
 
             <div class="board">
@@ -166,11 +167,11 @@ function applyKeys(event: KeyboardEvent) {
     max-height: 100%;
     box-sizing: border-box;
     overflow: hidden auto;
-    border: 2px solid var(--ui-brass);
-    border-radius: 26px;
-    background: #101e2e;
+    border: 4px solid var(--ui-brass);
+    border-radius: 24px;
+    background: #2c0d17;
     color: var(--ui-cream);
-    box-shadow: 0 32px 100px #02070c, inset 0 0 0 7px #172738;
+    box-shadow: 0 32px 100px #02070c, inset 0 0 0 7px #3e1d12;
 }
 
 .atlas::before {
@@ -192,12 +193,12 @@ function applyKeys(event: KeyboardEvent) {
     justify-content: space-between;
     gap: var(--ui-space-32);
     border-bottom: 1px solid #ab885370;
-    background: linear-gradient(100deg, #192e40, #101c2c);
+    background: linear-gradient(100deg, #642836, #2c0d17);
 }
 
 h2 {
     margin: 0;
-    font-size: 58px;
+    font-size: 48px;
     line-height: 1;
     font-weight: 750;
     font-variation-settings: var(--ui-display-style);
@@ -210,7 +211,7 @@ h2 {
     position: relative;
     width: 1360px;
     height: 660px;
-    padding-bottom: var(--ui-space-20);
+    padding-bottom: var(--ui-space-24);
     margin: 0 auto;
     isolation: isolate;
 }
@@ -346,13 +347,13 @@ h2 {
     align-items: center;
     justify-content: space-between;
     gap: var(--ui-space-32);
-    padding: var(--ui-space-20) var(--ui-space-48);
+    padding: var(--ui-space-24) var(--ui-space-48);
     box-sizing: border-box;
     border-top: 1px solid #ab885370;
-    background: #101e2e;
-    font-size: 29px;
+    background: #2c0d17;
+    font-size: 28px;
 }
-.location, .route-status, .legend { display: flex; align-items: center; gap: var(--ui-space-12); }
+.location, .route-status, .legend { display: flex; align-items: center; gap: var(--ui-space-16); }
 .location { flex-shrink: 0; }
 .location > span:nth-child(2) { color: #c4ab86; }
 .location strong { font-weight: 700; }

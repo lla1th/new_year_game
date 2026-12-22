@@ -38,7 +38,7 @@ const done = computed(() => shown.value.length >= text.length);
 .camera-flash { position: absolute; inset: 0; background: #fff5e3; animation: shutter-flash ease-out both; }
 @keyframes shutter-flash { from { opacity: .85; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .camera-flash { display: none; } }
-.card { display: grid; width: min(1360px, 88%); gap: var(--ui-space-20); color: var(--ui-cream); }
+.card { display: grid; width: min(1360px, 88%); gap: var(--ui-space-24); color: var(--ui-cream); }
 .postcard { display: block; width: 100%; height: auto; border-radius: 22px; box-shadow: 0 16px 48px #100c19c9; }
 .caption { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--ui-space-32); min-height: 144px; }
 .text { align-self: start; font: 500 35px/1.35 var(--ui-font); white-space: pre-wrap; }

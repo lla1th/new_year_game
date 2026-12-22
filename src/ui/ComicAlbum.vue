@@ -48,9 +48,9 @@ function show (a: Achievement) {
 
 <style scoped>
 .album { height: 100%; display: flex; flex-direction: column; }
-.spoiler { margin: calc(-1 * var(--ui-space-12)) 0 var(--ui-space-20); font-size: 26px; color: #855548; }
-.counter { margin: 0 0 var(--ui-space-20); font-size: 32px; color: var(--ui-wine-ink); }
-.grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--ui-space-20); }
+.spoiler { margin: calc(-1 * var(--ui-space-16)) 0 var(--ui-space-24); font-size: 26px; color: #855548; }
+.counter { margin: 0 0 var(--ui-space-24); font-size: 32px; color: var(--ui-wine-ink); }
+.grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--ui-space-24); }
 .card { position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 280px; padding: 10px 10px 14px; text-align: left; color: var(--ui-ink); background: #fff8e6; border: 3px solid #c79973; border-radius: 10px; box-shadow: 0 3px 10px #70432633; }
 .card:not(:disabled):hover { background: #fff2cf; transform: rotate(-1deg); }
 .card.locked { background: #ead7b6; border-style: dashed; color: #7b5a48; }

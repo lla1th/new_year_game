@@ -5,6 +5,8 @@ import { getGameData } from '../game/data/gameData';
 import type { TalkTopic } from '../game/data/schemas';
 import { availableTopics, talkKey, topicMarksSeen } from '../game/talk/topics';
 import { gameState } from '../state/gameState';
+import CloseButton from './CloseButton.vue';
+import { vGameScroll } from './gameScroll';
 
 const props = defineProps<{ talkId: string }>();
 const data = getGameData()!;
@@ -49,24 +51,30 @@ onUnmounted(() => offDialog?.());
 
 <template>
     <div v-show="!playing" class="ui-scrim" data-test="talk-menu">
-        <div class="box brass-panel">
-            <div v-if="speakerName" class="title">{{ speakerName }}</div>
-            <button class="brass-button" v-for="topic in topics" :key="topic.id" :data-test="topic.chat ? 'talk-chat' : `talk-${topic.id}`" @click="pick(topic)">
+        <div class="box brass-panel" :class="{ many: topics.length > 5 }">
+            <CloseButton class="corner" :label="t('talk.bye')" data-test="talk-close" @click="bye" />
+            <h2 class="panel-title">{{ speakerName }}</h2>
+            <div v-game-scroll.outside class="topics"><button class="brass-button" v-for="topic in topics" :key="topic.id" :data-test="topic.chat ? 'talk-chat' : `talk-${topic.id}`" @click="pick(topic)">
                 {{ label(topic) }}<span v-if="seen(topic)"> ✓</span>
-            </button>
+            </button></div>
             <button class="bye brass-button secondary" data-test="talk-bye" @click="bye">{{ t('talk.bye') }}</button>
         </div>
     </div>
 </template>
 
 <style scoped>
-.box { display: flex; flex-direction: column; gap: var(--ui-space-12); width: 720px; max-height: 960px; overflow-y: auto; padding: var(--ui-space-32) var(--ui-space-48) var(--ui-space-48); }
-.title { margin-bottom: var(--ui-space-12); text-align: center; font-size: 36px; font-weight: 700; color: var(--ui-gold); }
-button { flex: 0 0 auto; width: 100%; font-size: max(31px, calc(var(--min-touch) / 4)); padding-inline: var(--ui-space-32); text-align: center; text-wrap: balance; }
-.bye { margin-top: var(--ui-space-12); }
-.bye::after { content: ''; position: absolute; left: 10%; right: 10%; top: calc(-1 * var(--ui-space-12)); border-top: 1px solid #c8985266; }
+.box { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--ui-space-32); width: 746px; padding: 64px 76px 76px; }
+.box.many { width: 1208px; }
+.panel-title { padding-inline: 80px; min-height: 1.1em; }
+.topics { display: grid; grid-auto-rows: max-content; gap: var(--ui-space-24); min-height: 0; padding: 6px 6px 16px; overflow-y: auto; overscroll-behavior: contain; }
+.many .topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.box button:not(.corner) { --button-size: 72px; font-size: max(32px, calc(var(--min-touch) / 2.75)); text-wrap: balance; }
+.many button:not(.corner) { font-size: max(28px, calc(var(--min-touch) / 2.75)); }
+.bye { justify-self: center; width: 400px; }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
-    .box { width: min(1300px, 100%); padding: 24px 32px; max-height: 100%; }
-    .title { font-size: var(--mobile-title); }
+    .box, .box.many { width: min(calc(640 * var(--css)), 100%); gap: calc(8 * var(--css)); padding: calc(22 * var(--css)) calc(32 * var(--css)) calc(26 * var(--css)); }
+    .topics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(10 * var(--css)); }
+    .topics > :only-child { grid-column: 1 / -1; }
+    .bye { width: calc(200 * var(--css)); }
 }
 </style>

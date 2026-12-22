@@ -72,12 +72,12 @@ onUnmounted(reset);
 </template>
 
 <style scoped>
-.clock { left: var(--ui-edge); padding-inline-end: var(--ui-space-20); }
+.clock { left: var(--ui-edge); padding-inline-end: var(--ui-space-24); }
 .socket { width: max(62px, var(--min-touch, 0px)); height: max(62px, var(--min-touch, 0px)); box-sizing: border-box; border-radius: 50%; border: 2px solid #a47746; background: radial-gradient(circle, #4a2530, #24121b); box-shadow: inset 0 2px 6px #160e1b; display: grid; place-items: center; touch-action: none; }
 .socket.filled { border-color: #efc880; cursor: var(--cursor-grab); }
 .socket.dragging { opacity: .35; cursor: var(--cursor-grabbing); }
 /* Широкий телефон: компактно внизу правого поля, под кнопками; детали отсюда не тащат (во время головоломок индикатор скрыт). */
-.clock.rails { left: auto; top: auto; right: calc((var(--ox) - 2 * var(--ui-space-12) - 3 * 52px - 2 * 4px) / 2); bottom: var(--ui-edge); gap: 4px; padding: var(--ui-space-12); }
+.clock.rails { left: auto; top: auto; right: calc((var(--ox) - 2 * var(--ui-space-16) - 3 * 52px - 2 * 4px) / 2); bottom: var(--ui-edge); gap: 4px; padding: var(--ui-space-16); }
 .clock.rails .socket { width: 52px; height: 52px; border-width: 1px; }
 .clock.rails .count { display: none; }
 .count { color: var(--ui-cream); font-size: 30px; font-weight: bold; font-variant-numeric: tabular-nums; margin-left: 6px; }
