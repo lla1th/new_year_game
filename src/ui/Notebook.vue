@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { getGameData } from '../game/data/gameData';
 import { SHADOW_FLAGS, shadowCount } from '../game/systems/shadowSightings';
+import { currentGoalKey } from '../game/levels/goals';
 import { notebookView } from '../game/notebook/view';
 import type { ClueId } from '../game/data/types';
 import { gameState } from '../state/gameState';
@@ -26,6 +27,7 @@ const clueText = (id: ClueId) => t((id === 'CLUE_STAR_HAIR' || id === 'CLUE_HATB
     : `clue.${id}.text`);
 const tab = ref<Tab>('diary');
 const sightings = computed(() => shadowCount(gameState));
+const goal = computed(() => currentGoalKey(flag => gameState.hasFlag(flag)));
 const book = ref<HTMLElement | null>(null);
 const view = computed(() => notebookView(gameState));
 // «Убийство?» есть только пока идёт расследование в экспрессе.
@@ -83,7 +85,8 @@ function close () { uiState.notebookOpen = false; }
                 </div>
                 <nav v-if="view.diary.length" class="pages" :aria-label="t('notebook.tab.diary')">
                     <button class="brass-button plain" :disabled="page === 0" data-test="diary-prev" @click="turn(-1)">← {{ t('notebook.diary.prev') }}</button>
-                    <span data-test="diary-page" aria-live="polite">{{ page + 1 }} / {{ view.diary.length }}</span>
+                    <span v-if="goal" class="goal" data-test="diary-goal"><b>{{ t('notebook.goal') }}</b> {{ t(goal) }}</span>
+                    <span class="count" data-test="diary-page" aria-live="polite">{{ page + 1 }} / {{ view.diary.length }}</span>
                     <button class="brass-button plain" :disabled="page >= view.diary.length - 1" data-test="diary-next" @click="turn(1)">{{ t('notebook.diary.next') }} →</button>
                 </nav>
             </div>
@@ -134,6 +137,8 @@ function close () { uiState.notebookOpen = false; }
 @keyframes turn-backward { to { transform: rotateY(180deg); } }
 @media (prefers-reduced-motion: reduce) { .turning-leaf { animation-duration: 1ms; } }
 .pages { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-24); padding: var(--ui-space-24) var(--ui-space-48); border-top: 1px solid #be957069; color: #765044; font-size: 28px; font-variant-numeric: tabular-nums; }
+.goal { flex: 1; min-width: 0; text-align: center; color: var(--ui-ink); line-height: 1.15; }
+.count { white-space: nowrap; }
 .pages button { --button-size: 52px; --button-fill: #f4e3c2; --button-border: #a87d66; min-width: max(140px, var(--min-touch)); padding-inline: 14px; color: var(--ui-wine-ink); font-size: max(27px, calc(var(--min-touch) / 4)); }
 .book:focus { outline: none; }
 .book button:focus-visible { outline: 3px solid #a35369; outline-offset: -5px; }

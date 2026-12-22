@@ -43,7 +43,9 @@ async function snailTalk(g: ScreenGame): Promise<void> {
   }
 }
 
-const talker = (who: 'tik' | 'tak' | 'pendulum') => async (g: ScreenGame) => { await g.say(who, `chapel.${who}.talk`); };
+const talker = (who: 'tik' | 'tak' | 'pendulum') => async (g: ScreenGame) => {
+  await g.say(who, who !== 'pendulum' && g.has('CAGE_DONE') ? `chapel.${who}.sorry` : `chapel.${who}.talk`);
+};
 const sprite = (texture: string, anim: string): SpriteSpec => ({ texture, anim, ambient: `ambient.${anim}` });
 
 export default defineScreen({

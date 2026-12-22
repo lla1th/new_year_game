@@ -27,3 +27,14 @@ function forestHint(hasFlag: (flag: FlagId) => boolean): string | undefined {
     if (hasFlag('FOREST_FORK_1')) return 'hint.CAVE_FOUND.left';
     return 'hint.CAVE_FOUND.right';
 }
+
+/** Текст текущей цели для Дневника. Про дело в экспрессе не говорим, пока Ксюша не вошла в купе. */
+export function currentGoalKey(hasFlag: (flag: FlagId) => boolean): string | null {
+    const flag = ORDER.find(f => !hasFlag(f));
+    if (!flag) return null;
+    if (flag === 'EXPRESS_SOLVED') {
+        if (hasFlag('EXPRESS_BRYUZGIN_THAWED')) return 'goal.EXPRESS_SOLVED.star';
+        if (!hasFlag('EXPRESS_ENTERED')) return 'goal.EXPRESS_SOLVED.train';
+    }
+    return `goal.${flag}`;
+}

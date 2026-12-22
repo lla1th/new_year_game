@@ -4,7 +4,7 @@ import { boxText, INK, zone, type Zone } from './fullScene';
 import { puzzleButton } from './puzzleStyle';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
 import type { ClueId } from '../../game/data/types';
-import { assignWitness, checkCatEvidence, checkTimeline, DEDUCTION_CLUES, MOMENTS, WITNESSES, type Timeline } from '../logic/deduce';
+import { assignWitness, checkCatEvidence, checkRoute, checkTimeline, DEDUCTION_CLUES, MOMENTS, PLACES, WITNESSES, type Timeline } from '../logic/deduce';
 
 const t = (key: string) => getGameData()?.texts.t(key) ?? key;
 /** Светящийся экран театра теней: заголовок, задание и места для ответа. */
@@ -13,7 +13,6 @@ const SCREEN = { top: 326, bottom: 556 };
 /** Карточки стоят на полке перед экраном. */
 const SHELF = { cy: 676, height: 204, left: 84, right: 1836 };
 const FEEDBACK = zone(5, 63, 82, 94);
-const PLACES = ['Ворота', 'Окно купе', 'Склад', 'Ёлка', 'Вагон-ресторан'];
 const LIGHT = { color: '#ffe9bd' };
 
 interface Card {
@@ -136,12 +135,12 @@ export class DeduceScreen extends OverlayScreen {
     }
 
     private drawRoute(): void {
-        boxText(this.board, zone(10, 90, 28, 35.5), 32).set('Мука на лапках появилась до встречи со Светой. У стремянки беглец уже нёс мешок. Куда он побежал дальше?');
-        this.answer([0, 1, 2].map(i => PLACES[this.route[i]]), true, 400);
+        boxText(this.board, zone(10, 90, 28, 35.5), 32).set('Мука на лапках появилась до встречи со Светой. У стремянки беглец уже нёс мешок. Где его видели потом?');
+        this.answer([0, 1, 2, 3].map(i => PLACES[this.route[i]]), true, 300);
         this.shelf(PLACES, 330, (place, x, width, i) => {
             const card = this.card('deduce-place-' + i, x, SHELF.cy, width, 150, place, () => {
                 if (this.route.includes(i)) this.route = this.route.filter(n => n !== i);
-                else if (this.route.length < 3) this.route.push(i);
+                else if (this.route.length < 4) this.route.push(i);
                 this.redraw();
             });
             showSelection(card, this.route.includes(i));
@@ -164,8 +163,9 @@ export class DeduceScreen extends OverlayScreen {
             this.redraw();
             return;
         }
-        if (this.route.join() !== '2,3,0') {
-            this.feedback.set(this.route.length < 3 ? 'Выбери три места.' : 'Сверь следы в муке и рассказ Светы. У окна купе была другая тень.');
+        const route = checkRoute(this.route);
+        if (route !== 'ok') {
+            this.feedback.set(route === 'incomplete' ? 'Выбери четыре места.' : 'Сверь следы в муке, рассказ Светы и слова Самоваровой. У окна купе была другая тень.');
             return;
         }
         this.stage = 'solved';
