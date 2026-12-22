@@ -38,7 +38,7 @@
 | Складская проба | печка и мешки в погребе | от прилавка | сизый полумрак, рыжий огонь |
 | Прятки | пряничная машина с лентой | прямо | розовая карамель, мята |
 | Пятнашки | навесной замок между прутьями клетки | снизу, глазами шпица | золото на фиолетовой ночи |
-| Лесное эхо | развилка трёх троп | с тропы | сине-зелёный лес, белый снег |
+| След Василисы (вместо «Лесного эха») | нетронутый снег на развилке, следы под порошей | с высоты, глазами совы | лунный голубой, тёмные ели, красные ягоды |
 | Вопросы пассажиру | блокнот Ксюши поверх купе | из-за блокнота | кремовая бумага, у каждого купе свои |
 
 Тир остаётся как есть: у него уже свой облик.
@@ -254,20 +254,24 @@ EMPTY ZONES (percent of the 16:9 picture, exactly as in the attached layout imag
 ```
 Схема: `lock.png`. Следи: ни Ксюши, ни шпица, ни лап. Сам замок — № 20.
 
-#### 11. ★ `pz_echo_bg.png` — развилка (Лесное эхо)
+#### 11. ★ `pz_tracks_bg.png` — заснеженная развилка (След Василисы)
 ```
 [PZ_SCENE]
-SUBJECT: a deep winter forest at night, a fork of THREE snowy paths seen from the middle of the trail. All three paths are equally
-wide and go into the dark between huge old firs: left, straight ahead, right. Blue-green forest, white snow, pale mist, a
-few tiny stars above. The trunks bend a little toward each other as if they were listening. Quiet, magical, not scary.
+SUBJECT: a snowy clearing in a deep winter forest at night, seen from high above, as an owl on a branch sees it (steep view, about 65
+degrees down). THREE equally wide snowy paths leave the bottom center: one goes up-left, one straight up, one up-right, and
+each disappears between dark firs. The snow on the paths is smooth, fresh and untouched, pale blue in the moonlight. Between
+the paths: round snowy fir tops, stumps with snow caps, bushes with frozen red berries. In the lower left corner a large flat
+snow-covered stone with an even top. Colors: pale moonlit blue, deep blue-green firs, tiny red accents.
 EMPTY ZONES (percent of the 16:9 picture, exactly as in the attached layout image):
-- entrance of the left path, empty: x 7-27%, y 38-72%
-- entrance of the middle path, empty: x 40-60%, y 38-72%
-- entrance of the right path, empty: x 73-93%, y 38-72%
-- calm dark sky and branches: x 30-70%, y 4-24%
-- plain snow: x 36-64%, y 80-92%
+- left path, a straight even band about 14% wide: from (50%, 84%) to (10%, 27%)
+- middle path, a straight even band about 14% wide: from (50%, 72%) to (50%, 16%)
+- right path, a straight even band about 14% wide: from (50%, 84%) to (90%, 27%)
+- the even top of the stone: x 3-22%, y 62-93%
+- calm dark firs: x 4-32%, y 3-13%
+- calm dark firs: x 74-97%, y 76-92%
 ```
-Схема: `echo.png`. Эталон места: `public/assets/img/backgrounds/bg_forest_t23.webp`. Следи: тропы равны, ни одна не светлее.
+Схема: `tracks.png`, бежевые полосы — тропы. Эталон места: `public/assets/img/backgrounds/bg_forest_t23.webp`.
+Следи: **на снегу нет ни одного следа**, их ставит игра. Тропы одинаковы: ни одна не светлее и не шире.
 
 ### Предметы: № 12–23
 
@@ -343,12 +347,18 @@ perfectly even, about 700x700 px, with straight sides: sliding tiles will be pla
 ```
 Плашки остаются прежние (`lock15_tile.webp`).
 
-#### 21. ★ `pz_echo_lantern.png` — фонарь у тропы, два состояния
+#### 21. ★ `pz_tracks_prints.png` — следы на снегу
 ```
 [PZ_SPRITE]
-SUBJECT: two identical small forest lanterns side by side, each hanging on a crooked snowy stick stuck in the snow. LEFT is off, dark
-glass. RIGHT is on, warm golden glass. Shape, size, stick and snow are exactly the same.
+SUBJECT: six kinds of tracks pressed into snow, seen strictly from above, on a grid of 3 columns and 2 rows, every track points UP. Each
+is a soft dent: deep blue-violet inside, a thin light rim at the lower edge, no snow around it, no outline. Cell 1: ONE cat
+paw print, round, a wide pad and four round toes, NO claw marks. Cell 2: ONE fox paw print, narrow and long, four toes, sharp
+claw marks. Cell 3: ONE small fluffy dog paw print, round, four toes, short claw marks. Cell 4: one hare group, two long hind
+prints side by side in front and two small round prints one behind the other below them. Cell 5: one crow print, three thin
+toes forward and one back. Cell 6: a straight vertical shallow groove left by a dragged sack, same width at the top and at
+the bottom. All six are readable at 60x60 px and clearly different from each other.
 ```
+Главное: у кошки **нет когтей**, у лисы и собаки они есть. На этом держится загадка.
 
 #### 22. ★ `pz_verdict_cards.png` — бумажки сыщика
 ```
