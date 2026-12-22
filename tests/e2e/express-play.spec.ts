@@ -1,6 +1,7 @@
 import { playFrost, playSignals } from './express-puzzles';
 import { expect, test } from '@playwright/test';
 import { TOPICS } from '../../src/puzzles/logic/case';
+import { CONNECTIONS, VERSIONS } from '../../src/puzzles/logic/expressBoard';
 import { expectNoErrors, openGame, startNewGame } from './helpers';
 import { GameStateModel } from '../../src/state/GameStateModel';
 import { SAVE_KEY } from '../../src/state/SaveService';
@@ -41,7 +42,7 @@ test('в экспрессе табличка над дверью открыва�
     expectNoErrors(game.errors);
 });
 
-test('экспресс: шесть купе, проверка нитей, сохранённый вывод и звезда от Лёхи', async ({ page }) => {
+test('экспресс: шесть купе, проверка нитей, цепочка вопросов, ложная версия и звезда от Фифы', async ({ page }) => {
     test.setTimeout(600_000);
     const game = await openGame(page);
     const expectScreen = (screen: string) => expect.poll(async () => (await game.state())?.screen, { timeout: 15_000 }).toBe(screen);
@@ -72,10 +73,9 @@ test('экспресс: шесть купе, проверка нитей, сох
     await spot('station_platform', 'train_door');
     await expectScreen('compartment');
     await spot('train_compartment', 'tea');
-    await playFrost(game);
     await spot('train_compartment', 'pillow');
     await spot('train_compartment', 'bryuzgin');
-    expect(await clues()).toContain('CLUE_SNOWFLAKE');
+    expect(await clues()).not.toContain('CLUE_SNOWFLAKE');
     await spot('train_compartment', 'to_corridor');
     await spot('train_corridor', 'to_platform');
     await expectScreen('platform');
@@ -85,7 +85,7 @@ test('экспресс: шесть купе, проверка нитей, сох
 
     for (const [corridor, door, cabin, evidence] of [
         ['train_corridor', 'door_left', 'samovarova', ['order_drawer', 'saucer']],
-        ['train_corridor', 'door_third', 'fifa', ['hat', 'watch_case']],
+        ['train_corridor', 'door_third', 'fifa', ['hat', 'watch_case', 'hatbox']],
         ['train_corridor_rear', 'door_peacock', 'peacock', ['music_stand', 'earplug_packet']],
         ['train_corridor_rear', 'door_plombir', 'plombir', ['sandals', 'slippers']],
         ['train_corridor_rear', 'door_ledenchik', 'ledenchik', ['wrapper']],
@@ -98,6 +98,11 @@ test('экспресс: шесть купе, проверка нитей, сох
         await spot(corridor, door);
         await expectScreen(cabin);
         for (const id of evidence) await spot(`train_${cabin}`, id);
+        if (cabin === 'plombir') {
+            await spot('train_plombir', 'snapshot');
+            await playFrost(game);
+            expect(await clues()).toContain('CLUE_SNAPSHOT');
+        }
         await spot(`train_${cabin}`, 'to_corridor');
     }
     await spot('train_corridor_rear', 'station_time');
@@ -137,16 +142,22 @@ test('экспресс: шесть купе, проверка нитей, сох
             return page.evaluate(() => (window as unknown as { __levelScene: Scene }).__levelScene.scene.get('OverlayScene').data_.screen.busy);
         }, { timeout: 30_000 }).toBe(false);
     };
-    for (const { who, clue, flag } of TOPICS) {
+    const ask = async ({ who, clue, flag }: typeof TOPICS[number]) => {
         await spot('train_dining', who);
         await game.overlay();
-        await expect(control('ask-card-' + (who === 'fifa' ? 'CLUE_SALT' : 'CLUE_WATCH_HAT'))).rejects.toThrow('Missing');
         await hit('ask-card-' + clue);
         await expect.poll(async () => {
             await game.settle();
             return (await game.state())?.flags;
         }, { timeout: 60_000 }).toContain(flag);
-    }
+        await game.overlayClosed();
+    };
+    // Пока вопрос о пятне открыт, к Фифе главного вопроса нет.
+    await spot('train_dining', 'fifa');
+    await game.overlay();
+    await expect(control('ask-card-CLUE_WATCH_HAT')).rejects.toThrow('Missing');
+    await hit('overlay-close');
+    await game.overlayClosed();
     await spot('train_dining', 'lekha');
     await game.overlay();
     await expect(control('verdict-node-CLUE_STAIN')).rejects.toThrow('Missing');
@@ -184,14 +195,12 @@ test('экспресс: шесть купе, проверка нитей, сох
     const savedThreads = () => page.evaluate(() => JSON.parse(localStorage.getItem('onye-save-v1') ?? '{}').expressThreads);
     expect(await savedThreads()).toEqual([['CLUE_DINNER_TICKET', 'CLUE_EARPLUGS']]);
     await hit('verdict-right');
+    // Перед некоторыми нитями надо спросить пассажира, перед последними — расставить визиты и осмотреть Брюзгина.
     const pairs = [
-        ['SAMPLE', 'CLUE_STAIN', 'CLUE_NAPKIN'], ['STAIN', 'CLUE_NAPKIN', 'CLUE_HOTDOG'],
-        ['TIME', 'CLUE_WATCH_HAT', 'CLUE_STATION_TIME'], ['POUR', 'POUR', 'CLUE_TEA'],
-        ['FROZEN', 'CLUE_SNOWFLAKE', 'POUR'], ['ORDER', 'SALT', 'CLUE_TEA_ORDER'],
-        ['THEFT', 'THEFT', 'CLUE_WATCH_CASE'], ['CRY', 'REHEARSAL', 'CLUE_CRY_STATEMENT'],
-        ['SNOW', 'SNOW', 'CLUE_SLIPPERS'], ['PRANK', 'PRANK', 'CLUE_CRACKER'],
+        ...CONNECTIONS.slice(0, 2), VERSIONS[0], ...CONNECTIONS.slice(2),
     ];
-    const placed = new Map<string, number>();
+    const placed = new Map<string, number>([['CLUE_DINNER_TICKET', -2]]);
+    let seat = 0;
     let group = 0;
     const goTo = async (target: number) => {
         while (group !== target) {
@@ -200,13 +209,42 @@ test('экспресс: шесть купе, проверка нитей, сох
         }
     };
     const seats = [[-372,-184],[15,-181],[388,-189],[343,-60],[-6,-58],[-378,-64],[-330,92],[27,126]];
-    for (const [index, [key, from, to]] of pairs.entries()) {
-        const flag = 'EXPRESS_LINK_' + key;
+    const leave = async () => { await hit('overlay-close'); await game.overlayClosed(); };
+    const board = async () => { await spot('train_dining', 'lekha'); await game.overlay(); };
+    for (const [index, { flag, pair: [from, to] }] of pairs.entries()) {
+        const topic = TOPICS.find(q => q.record === from);
+        if (topic && !(await game.state())?.flags.includes(topic.flag)) {
+            await leave();
+            await ask(topic);
+            await board();
+        }
+        if (flag === 'EXPRESS_LINK_TIME') {
+            await hit('verdict-visits');
+            for (const visit of ['plombir', 'ledenchik', 'peacock', 'samovarova', 'fifa']) await hit(`visits-card-${visit}`);
+            await hit('visits-go');
+            expect((await game.state())?.flags).not.toContain('EXPRESS_VISITS_DONE');
+            if (process.env.SHOTS_DIR) await page.screenshot({ path: process.env.SHOTS_DIR + '/visits.png' });
+            await hit('visits-slot-0');
+            await hit('visits-slot-1');
+            for (const visit of ['ledenchik', 'plombir']) await hit(`visits-card-${visit}`);
+            await hit('visits-go');
+            await waitForBoard();
+            expect((await game.state())?.flags).toContain('EXPRESS_VISITS_DONE');
+            await leave();
+            await spot('train_dining', 'to_corridor');
+            await spot('train_corridor', 'door_bryuzgin');
+            await spot('train_compartment', 'bryuzgin');
+            expect(await clues()).toContain('CLUE_SNOWFLAKE');
+            if (process.env.SHOTS_DIR) await page.screenshot({ path: process.env.SHOTS_DIR + '/frost-found.png' });
+            await spot('train_compartment', 'to_corridor');
+            await spot('train_corridor', 'to_dining');
+            await board();
+        }
         for (const id of [from, to]) {
             if (placed.has(id)) continue;
-            await goTo(Math.floor(placed.size / seats.length));
+            await goTo(Math.floor(seat / seats.length));
             await take(id);
-            const [dx, dy] = seats[placed.size % seats.length];
+            const [dx, dy] = seats[seat++ % seats.length];
             await game.click(960 + dx, 500 + dy);
             placed.set(id, group);
         }
@@ -225,6 +263,13 @@ test('экспресс: шесть купе, проверка нитей, сох
         }
         await waitForBoard();
         expect((await game.state())?.flags).toContain(flag);
+        if (flag === VERSIONS[0].flag) {
+            await goTo(placed.get(to)!);
+            await hit(`verdict-node-${to}`);
+            await hit('verdict-accuse');
+            await expect.poll(async () => (await game.state())?.flags, { timeout: 30_000 }).toContain('EXP_ACCUSED_SAMOVAROVA');
+            await waitForBoard();
+        }
         if (index === 0) {
             const saved = await page.evaluate(key => JSON.parse(localStorage.getItem('onye-save-v1') ?? '{}').flags?.[key], flag);
             expect(saved).toBe(true);

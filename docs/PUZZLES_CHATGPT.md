@@ -33,7 +33,7 @@
 | Срочные заказы | кухонный стол в муке | строго сверху | светлый: сливки, корица, мята |
 | Доска дела | раскрытый саквояж сыщика | чуть сверху | табачная кожа, пробка, изумруд |
 | Хронология теней | театр теней | из зала | чёрная бумага, медовый свет |
-| Иней на столике | замёрзший столик вагона | строго сверху | белый, ледяной голубой |
+| Иней на снимке | замёрзшее окно купе снеговика | прямо | белый, ледяной голубой |
 | Питание гирлянды | распахнутый электрошкаф в снегу | прямо | бирюзовый, медные провода |
 | Складская проба | печка и мешки в погребе | от прилавка | сизый полумрак, рыжий огонь |
 | Прятки | пряничная машина с лентой | прямо | розовая карамель, мята |
@@ -169,12 +169,14 @@ EMPTY ZONES (percent of the 16:9 picture, exactly as in the attached layout imag
 ```
 Схема: `deduce.png`. Следи: на экране **нет никаких силуэтов** — это выдало бы разгадку.
 
-#### 6. ★ `pz_frost_bg.png` — замёрзший столик (Иней на столике)
+#### 6. ★ `pz_frost_bg.png` — замёрзшее окно (Иней на снимке)
 ```
 [PZ_SCENE]
-SUBJECT: a small train table seen STRICTLY FROM ABOVE, completely covered with frost. White, ice-blue and a little silver. Lacy frost
-ferns grow from the edges to the middle. On the right a clean square sheet of clear dark-blue ice. Around it, frozen into the
-frost: a teacup with a saucer, a silver spoon, a slice of lemon, a folded white napkin. Cold morning light.
+SUBJECT: a frozen train window seen straight on from inside a snowman's cabin. White, ice-blue and a little silver. Lacy frost
+ferns grow from the edges to the middle. On the right a clean square sheet of clear dark-blue ice, and only the white paper
+corners of an instant photo stick out from under it. Frozen into the frost at the edges: a small straw sun hat, a paper
+cocktail umbrella, a wooden ice-cream stick. Icicles on the brass window frame, cold night light. The photo picture itself is
+hidden by the ice.
 EMPTY ZONES (percent of the 16:9 picture, exactly as in the attached layout image):
 - the square sheet of dark-blue ice, perfectly flat: x 50-92%, y 16-91%
 - even pale frost: x 5-45%, y 8-34%

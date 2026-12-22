@@ -21,15 +21,15 @@
 Files: `src/puzzles/logic/{case,expressBoard,visits}.ts`, `src/game/data/types.ts`; tests `tests/puzzles/{case,visits}.test.ts`.
 Produces: `stageOf(state): StageId`, `leadOpen(state, who)`, `VERSIONS`, `versionAgainst(state, node)`, `activeRecords(state)`,
 `checkVisits(order): 'ok' | 'incomplete' | 'photo' | 'tracks' | 'grumble' | 'teapot'`.
-- [ ] тест «цепочка проходится жадно из любого порядка находок» → красный → код → зелёный → коммит
+- [x] тест «цепочка проходится жадно из любого порядка находок» → красный → код → зелёный → коммит
 
 ### Task 2: доска, допрос, загадка «Кто когда заходил»
 Files: `VerdictScreen.ts`, `EvidenceScreen.ts`, новый `visitsPage.ts`, тексты.
-- [ ] тексты всех ключей существуют (тест) → код → коммит
+- [x] тексты всех ключей существуют (тест) → код → коммит
 
 ### Task 3: сцены поезда, иней, табло, снимок, звезда
 Files: `src/scenes/station/*`, `src/game/cutscenes/express.ts`, `goals.ts`, `FrostScreen.ts`, `frost.ts`, карты.
-- [ ] `tests/levels/station.test.ts` обновлён → код → `maps:build` → коммит
+- [x] `tests/levels/station.test.ts` обновлён → код → `maps:build` → коммит
 
 ### Task 4: проверка в браузере
 - [ ] `express-play.spec.ts` проходит всю цепочку, снимки экранов на ПК и телефоне просмотрены
