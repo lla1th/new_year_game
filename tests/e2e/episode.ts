@@ -123,6 +123,21 @@ export async function repeatEcho(game: Game) {
     });
     const steps = await sequence.jsonValue();
     if (!steps) throw new Error('Нет последовательности');
-    for (const i of steps) await game.click(960 + (i - 1) * 320, 521);
+    for (const i of steps) {   // по имени кнопки: на телефоне они стоят шире, чем на ПК
+        const point = await game.p.evaluate(name => {
+            const scene = (window as unknown as OverlayWindow).__levelScene.scene.get('OverlayScene');
+            const find = (list: any[]): any => {   // eslint-disable-line @typescript-eslint/no-explicit-any
+                for (const o of list) {
+                    if (o.name === name) return o;
+                    const inner = o.list && find(o.list);
+                    if (inner) return inner;
+                }
+                return null;
+            };
+            const b = find(scene.children.list).getBounds();
+            return { x: b.centerX, y: b.centerY };
+        }, `echo-${i}`);
+        await game.click(point.x, point.y);
+    }
     await game.p.waitForFunction(() => !(window as unknown as { __levelScene: { scene: { isActive(k: string): boolean } } }).__levelScene.scene.isActive('OverlayScene'));
 }
