@@ -4,16 +4,18 @@ import { getGameData } from '../../game/data/gameData';
 import { UI_FONT } from '../../ui/canvasTheme';
 import { puzzleButton } from './puzzleStyle';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
-import { CASE_CLUES, CONNECTIONS, VERDICT_LINKS, findConnection, isCaseProven, records, toggleThread, type BoardNode } from '../logic/expressBoard';
+import { activeRecords, CASE_CLUES, CONNECTIONS, findConnection, isCaseProven, records, stageOf, toggleThread, versionAgainst, VERSIONS, visitsOpen, type BoardNode } from '../logic/expressBoard';
 import { flagOf, noteFor, TOPICS, type SuspectId } from '../logic/case';
 import { localPointer } from './mobileLayout';
+import { checkVisits } from '../logic/visits';
+import { drawVisits, type VisitOrder } from './visitsPage';
 
 const t = (key: string) => getGameData()?.texts.t(key) ?? key;
 const label = (id: BoardNode) => t(`express.board.card.${id}`);
 const PAPER = '#f1dfb8';
 const INK = '#39231a';
 
-type Page = 'board' | 'connections';
+type Page = 'board' | 'connections' | 'visits';
 
 type Card = { text: GameObjects.Text; source: GameObjects.Text; pin: GameObjects.Arc };
 
@@ -46,6 +48,7 @@ export class VerdictScreen extends OverlayScreen {
     /** «Протянуть нить» is pressed: the next tapped card gets the thread. */
     private threading = false;
     private mobileLinksPage = 0;
+    private visits: VisitOrder = [];
 
     create(container: GameObjects.Container): void {
         this.root = container;
@@ -102,6 +105,10 @@ export class VerdictScreen extends OverlayScreen {
         this.strings = undefined;
         this.content = this.scene.add.container(0, 0);
         this.root.add(this.content);
+        if (page === 'visits') {
+            this.drawVisitsPage();
+            return;
+        }
         if (this.mobile) {
             if (page === 'board') this.drawMobileBoard();
             else this.drawMobileConnections();
@@ -122,7 +129,7 @@ export class VerdictScreen extends OverlayScreen {
         this.content.removeAll(true);
         this.touchCards.clear();
         this.touchActions = undefined;
-        this.touchOrder = records(this.services.state);
+        this.touchOrder = this.shownRecords();
         this.touchGrid = mobileGrid(this.touchOrder.length);
         const { width, height, cells } = this.touchGrid;
         const papers: GameObjects.GameObject[] = [];
@@ -170,7 +177,7 @@ export class VerdictScreen extends OverlayScreen {
         const id = this.selected;
         const topic = TOPICS.find(item => item.record === id);
         const clue = CASE_CLUES.find(c => c === id);
-        this.setMessage(!id ? t('express.board.touch.start') : this.threading ? t('express.board.touch.pick').replace('{card}', label(id))
+        this.setMessage(!id ? `${this.question()}\n${t('express.board.touch.start')}` : this.threading ? t('express.board.touch.pick').replace('{card}', label(id))
             : `${t(`express.board.source.${id}`)}\n${topic ? t(`express.answer.${id}`) : t(`clue.${id}.text`)}`);
         this.touchActions?.destroy();
         const actions = this.touchActions = this.scene.add.container(0, 0);
@@ -185,10 +192,10 @@ export class VerdictScreen extends OverlayScreen {
                 this.mobileSelection();
             }, this.threading);
         }
-        if (clue) button(145, 330, t('express.board.link.review'), 'verdict-review', () => void this.review(clue));
-        else if (topic && !state.hasFlag('EXPRESS_VERDICT') && !state.hasFlag(flagOf('ACCUSED', topic.who))) {
-            button(145, 330, t('express.board.link.accuse'), 'verdict-accuse', () => void this.accuse(topic.who));
-        }
+        const suspect = this.accusable(id);
+        if (suspect) button(145, 330, t('express.board.link.accuse'), 'verdict-accuse', () => void this.accuse(suspect), true);
+        else if (clue) button(145, 330, t('express.board.link.review'), 'verdict-review', () => void this.review(clue));
+        if (visitsOpen(state)) button(495, 350, t('express.board.visits'), 'verdict-visits', () => this.show('visits'), true);
         if (isCaseProven(state) && !state.hasFlag('EXPRESS_VERDICT')) {
             button(495, 350, t('express.board.link.explain'), 'verdict-go', () => this.finishCase(), true);
         }
@@ -220,6 +227,7 @@ export class VerdictScreen extends OverlayScreen {
             this.drawTouchString(a, b, color, active && !focus ? 0.22 : 1);
         };
         for (const [from, to] of state.expressThreads) thread(from, to, 0xff5b47);
+        for (const { flag, pair: [from, to] } of VERSIONS) if (state.hasFlag(flag)) thread(from, to, 0xffb347);
         for (const { flag, pair: [from, to] } of CONNECTIONS) if (state.hasFlag(flag)) thread(from, to, 0x59cf9f);
         if (pull?.moved) {
             const end = target ? pin(target)! : {
@@ -305,9 +313,8 @@ export class VerdictScreen extends OverlayScreen {
 
     private drawBoard(): void {
         const { state } = this.services;
-        const available = records(state);
         const layout = state.expressBoard;
-        const pending = available.filter(id => !layout.some(card => card.id === id)).length;
+        const pending = this.shownRecords().filter(id => !layout.some(card => card.id === id)).length;
         this.content.add(this.text(0, -290, t('express.board.link.instructions'), 21, 920));
         for (const dir of [-1, 1]) {
             this.button(dir * 520, -290, dir < 0 ? '←' : '→', 78, dir < 0 ? 'verdict-left' : 'verdict-right',
@@ -372,7 +379,10 @@ export class VerdictScreen extends OverlayScreen {
             return;
         }
         if (!id) {
-            this.message?.setText(t('express.board.link.start'));
+            this.message?.setText(`${this.question()}\n${t('express.board.link.start')}`);
+            if (visitsOpen(state)) {
+                puzzleButton(this.actions, 333, 323, 415, 46, t('express.board.visits'), 23, 'verdict-visits', () => this.show('visits'), 'pointerup');
+            }
             if (isCaseProven(state) && !state.hasFlag('EXPRESS_VERDICT')) {
                 puzzleButton(this.actions, 333, 323, 415, 46, t('express.board.link.explain'), 23, 'verdict-go', () => this.finishCase(), 'pointerup');
             }
@@ -394,10 +404,51 @@ export class VerdictScreen extends OverlayScreen {
             this.saveLayout();
         });
         const clue = CASE_CLUES.find(c => c === id);
-        if (clue) action(418, t('express.board.link.review'), 'verdict-review', () => void this.review(clue));
-        if (topic && !state.hasFlag('EXPRESS_VERDICT') && !state.hasFlag(flagOf('ACCUSED', topic.who))) {
-            action(418, t('express.board.link.accuse'), 'verdict-accuse', () => void this.accuse(topic.who));
-        }
+        const suspect = this.accusable(id);
+        if (suspect) action(418, t('express.board.link.accuse'), 'verdict-accuse', () => void this.accuse(suspect));
+        else if (clue) action(418, t('express.board.link.review'), 'verdict-review', () => void this.review(clue));
+    }
+
+    /** Пока дело идёт, под рукой только нужные записи; раскрытое дело видно целиком. */
+    private shownRecords(): BoardNode[] {
+        const { state } = this.services;
+        return isCaseProven(state) ? records(state) : activeRecords(state);
+    }
+
+    private question(): string {
+        return t(`express.stage.${stageOf(flag => this.services.state.hasFlag(flag))}`);
+    }
+
+    private accusable(id: BoardNode | null): SuspectId | undefined {
+        const { state } = this.services;
+        const who = id && !state.hasFlag('EXPRESS_VERDICT') ? versionAgainst(state, id) : undefined;
+        return who && !state.hasFlag(flagOf('ACCUSED', who)) ? who : undefined;
+    }
+
+    private drawVisitsPage(): void {
+        const setMessage = drawVisits(this.content, {
+            mobile: this.mobile, order: this.visits,
+            change: order => { this.visits = order; this.services.sfx('sfx_click'); },
+            submit: () => {
+                if (this.busy) return;
+                const result = checkVisits(this.visits);
+                if (result === 'ok') void this.finishVisits();
+                else setMessage(t(`express.visits.wrong.${result}`));
+            },
+            back: () => { if (!this.busy) this.show('board'); },
+        });
+    }
+
+    private async finishVisits(): Promise<void> {
+        const { state, progress, checkpoint, say, sfx } = this.services;
+        this.busy = true;
+        try {
+            state.setFlag('EXPRESS_VISITS_DONE'); progress(); checkpoint();
+            sfx('sfx_chime');
+            await say('ksyusha', 'express.visits.result');
+            if (!state.hasClue('CLUE_SNOWFLAKE')) await say('lekha', 'express.visits.lekha');
+            if (this.root.active) this.show('board');
+        } finally { this.busy = false; }
     }
 
     private saveLayout(): void {
@@ -419,7 +470,7 @@ export class VerdictScreen extends OverlayScreen {
 
     private openHand(page = this.handPage): void {
         const { state } = this.services;
-        const pending = records(state).filter(id => !state.expressBoard.some(card => card.id === id));
+        const pending = this.shownRecords().filter(id => !state.expressBoard.some(card => card.id === id));
         const pages = Math.max(1, Math.ceil(pending.length / HAND_SIZE));
         this.handPage = Math.max(0, Math.min(page, pages - 1));
         this.hand?.destroy();
@@ -634,6 +685,7 @@ export class VerdictScreen extends OverlayScreen {
         for (const [from, to] of state.expressThreads) {
             thread(from, to, 0xff7763);
         }
+        for (const { flag, pair: [from, to] } of VERSIONS) if (state.hasFlag(flag)) thread(from, to, 0xffb347);
         for (const { flag, pair: [from, to] } of CONNECTIONS) {
             if (!state.hasFlag(flag)) continue;
             thread(from, to, TOPICS.some(item => item.record === from) ? 0x87dcca : 0xf0bb71);
@@ -674,6 +726,11 @@ export class VerdictScreen extends OverlayScreen {
             }
         }
         if (this.mobile) this.drawMobileBoard(); else this.selection();
+        if (result?.after && !state.hasFlag(result.after)) {
+            this.setMessage(t('express.board.later'));
+            if (!this.mobile) this.refresh();
+            return;
+        }
         if (!result) {
             const added = toggleThread(state.expressThreads, from, to);
             checkpoint();
@@ -697,7 +754,6 @@ export class VerdictScreen extends OverlayScreen {
             const key = `express.link.${result.conclusion}`;
             this.setMessage(t(`${key}.result`));
             this.services.sfx('sfx_chime');
-            if (!VERDICT_LINKS.includes(result.flag)) return;
             await say('ksyusha', `${key}.result`);
             if (result.witness) await say(result.witness, `${key}.witness`);
             await say('lekha', `${key}.lekha`);
@@ -714,7 +770,7 @@ export class VerdictScreen extends OverlayScreen {
     private async accuse(id: SuspectId): Promise<void> {
         const { state, progress, say, note, checkpoint } = this.services;
         const flag = flagOf('ACCUSED', id);
-        if (state.hasFlag('EXPRESS_VERDICT') || state.hasFlag(flag) || !TOPICS.some(topic => topic.who === id && state.hasFlag(topic.flag))) return;
+        if (state.hasFlag('EXPRESS_VERDICT') || state.hasFlag(flag)) return;
         this.busy = true;
         try {
             state.setFlag(flag); progress(); checkpoint();

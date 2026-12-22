@@ -14,7 +14,10 @@ export default defineScreen({
     ledenchik: { ksyusha: [1346, 900], spitz: [1286, 945] },
     dining: { ksyusha: [190, 880], spitz: [242, 935] },
   },
-  onEnter: async g => { await g.play('express_rear_labels'); },
+  async onEnter(g) {
+    await g.play('express_rear_labels');
+    if (g.hasClue('CLUE_STATION_TIME')) await g.play('express_station_time');
+  },
   objects: {
     door_peacock: sceneObject({
       at: [530, 780],
