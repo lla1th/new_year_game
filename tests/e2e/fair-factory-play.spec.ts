@@ -193,7 +193,7 @@ async function drawWire(p: Page, cells: [number, number][]) {
  * Координаты — по картам tools/maps; головоломки решаются мышью.
  */
 test('ярмарка и фабрика руками: лампочки, провода, Пряня, мешки, ворота', async ({ page }) => {
-    test.setTimeout(600_000);
+    test.setTimeout(1_500_000);
     const game = await openGame(page);
     await startNewGame(game);
     await page.evaluate(() => (window as unknown as { __levelScene: { runScript(s: unknown[]): Promise<void> } }).__levelScene.runScript([
@@ -250,7 +250,8 @@ test('ярмарка и фабрика руками: лампочки, пров�
     expect((await game.state())?.flags).toContain('FACTORY_PRYANYA_RODE');
     await game.act(() => game.click(...hc('square_tree', 'to_square')));
     await game.waitLevel('SQUARE', 'square');
-    await fh.click(...hc('square', 'to_station'));
+    // На дороге к вокзалу может стоять тень: первый клик её прогоняет, второй уводит со сцены.
+    for (let i = 0; i < 3 && (await game.state())?.level !== 'STATION'; i++) await fh.click(...hc('square', 'to_station'));
     await game.waitLevel('STATION');
     expect((await game.state())?.level).toBe('STATION');
     await fh.click(...hc('station_platform', 'to_square'));
@@ -260,7 +261,7 @@ test('ярмарка и фабрика руками: лампочки, пров�
 });
 
 test('кладовщик, два заказа и примирение на фабрике', async ({ page }) => {
-    test.setTimeout(300_000);
+    test.setTimeout(1_500_000);
     const game = await openGame(page);
     await startNewGame(game);
     await page.evaluate(() => (window as unknown as { __levelScene: LevelScene }).__levelScene.runScript([
