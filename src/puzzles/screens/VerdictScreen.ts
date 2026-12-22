@@ -474,10 +474,12 @@ export class VerdictScreen extends OverlayScreen {
             const x = i % 2 ? 380 : -380, y = i < 2 ? -204 : 76;
             const result = this.text(x, y + 32, t(`express.link.${conclusion}.result`), 31, 680, INK);
             for (let size = 30; size >= 24 && result.height > 170; size--) result.setFontSize(size);
+            const title = this.text(x, y - 84, `${label(pair[0])} · ${label(pair[1])}`, 28, 1200, '#96342c').setFontStyle('bold');
+            for (let size = 27; size >= 22 && title.width > 700; size--) title.setFontSize(size);
             this.panel.add([
                 this.scene.add.rectangle(x + 6, y + 9, 730, 256, 0x2a160d, .35),
                 this.scene.add.rectangle(x, y, 730, 256, 0xfff3d6).setStrokeStyle(3, 0x8a5a32),
-                this.text(x, y - 84, `${label(pair[0])} · ${label(pair[1])}`, 28, 710, '#96342c').setFontStyle('bold'), result,
+                title, result,
                 this.scene.add.circle(x, y - 124, 10, 0xf9bd57).setStrokeStyle(3, 0x422719),
             ]);
         });

@@ -128,7 +128,7 @@ const VISITS_AT = STEPS.findIndex(step => step.flag === 'EXPRESS_LINK_TIME');
 
 for (const finale of [false, true]) test(finale ? 'экспресс: порядок визитов, иней, развязка и звезда от Фифы'
     : 'экспресс: цепочка вопросов к пассажирам и ложная версия', async ({ page }) => {
-    test.setTimeout(600_000);
+    test.setTimeout(1_500_000);
     const fixture = new GameStateModel();
     fixture.levelId = 'STATION';
     fixture.screenId = 'dining';

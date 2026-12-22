@@ -97,7 +97,7 @@ export class GalleryScreen extends OverlayScreen {
     private menu(): void {
         this.frame(t('choose'));
         const touch = this.touch;
-        const height = touch ? 466 : 318, pitch = touch ? 300 : 232, left = touch ? -515 : -440, top = touch ? -285 : -152;
+        const height = touch ? 466 : 318, pitch = touch ? 300 : 228, left = touch ? -515 : -420, top = touch ? -285 : -152;
         GALLERY_COURSE_IDS.forEach((id, index) => {
             const x = left + index * pitch;
             const poster = this.scene.add.image(x, top + height / 2, POSTERS, index).setName(`gallery-course-${id}`)

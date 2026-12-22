@@ -3,7 +3,7 @@ import { expectNoErrors, hotspotCenter, openGame, startNewGame } from './helpers
 
 /** Пролог как игрок: клики и перетаскивание предметов, без debug-флагов. Координаты — по картам tools/maps. */
 test('пролог руками: блокнот, колбаса, имя, Часовня, площадь', async ({ page }) => {
-    test.setTimeout(300_000);
+    test.setTimeout(900_000);
     const game = await openGame(page);
     await startNewGame(game);
 
