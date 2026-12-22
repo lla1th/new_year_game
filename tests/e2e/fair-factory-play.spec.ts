@@ -372,7 +372,8 @@ async function completeFactory(game: Game) {
     await game.overlayClosed();
     await fh.useSprite('pryanya');
     expect((await game.state())?.flags).toContain('FACTORY_PRYANYA_HEARD');
-    await fh.useSprite('konditer', 'ITEM_SLEIGH_KEY');
+    // Кондитер ходит от печи к столу; на медленной машине он успевает уйти, пока ключ тащат, — целимся заново.
+    for (let i = 0; i < 10 && !(await game.inv()).includes('ITEM_VALVE'); i++) await fh.useSprite('konditer', 'ITEM_SLEIGH_KEY');
     expect(await game.inv()).toContain('ITEM_VALVE');
     await fh.drag('ITEM_VALVE', ...hc('factory_hall', 'vat'));
     await fh.click(...hc('factory_hall', 'konditer_calm'));
