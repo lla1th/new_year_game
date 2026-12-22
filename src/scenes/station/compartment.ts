@@ -1,9 +1,18 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
+import type { ScreenGame } from '../../game/scene/types';
 import { clueActions } from './steps';
 
 
 const teaClue = clueActions('CLUE_TEA');
 const frostClue = clueActions('CLUE_SNOWFLAKE');
+
+/** Иней виден, только когда Фифа сказала, что Брюзгин холодный: до этого разгадку не подсказываем. */
+async function examine(g: ScreenGame): Promise<void> {
+  if (g.hasClue('CLUE_SNOWFLAKE')) return g.say('ksyusha', 'express.find.CLUE_SNOWFLAKE');
+  if (!g.has('EXP_FIFA_CONFESSED')) return g.say('ksyusha', 'express.bryuzgin.still');
+  await g.say('ksyusha', 'express.bryuzgin.frozen');
+  await frostClue.onInspect(g);
+}
 
 export default defineScreen({
   id: 'compartment', district: 'STATION',
@@ -44,14 +53,15 @@ export default defineScreen({
       at: [1430, 675],
       depthY: 858,
       sprite: { texture: 'bryuzgin_lying' },
+      // Он неподвижен с самого начала, а синеву инея показывает cutscenes/express.ts после находки.
       frozen: { until: 'EXPRESS_BRYUZGIN_THAWED' },
       states: [{ when: 'EXPRESS_VERDICT', visible: false }],
       click: { size: [628, 184], offset: [-2, -1] },
       approach: { at: [-395, 245], face: 'ur' },
       cursor: 'talk',
       hiddenIf: 'EXPRESS_VERDICT',
-      onUse: async g => { await g.say('ksyusha', 'express.bryuzgin.frozen'); await frostClue.onInspect(g); },
-      onInspect: frostClue.onInspect,
+      onUse: examine,
+      onInspect: examine,
     }),
     stain: sceneObject({
       at: [1524, 555],

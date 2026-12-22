@@ -13,7 +13,7 @@ async function verdict(g: ScreenGame): Promise<void> {
 
 /** Разговор и предъявление находок пассажиру: первый раз — расспрос, дальше — сразу карточки. */
 const suspect = (id: SuspectId) => async (g: ScreenGame) => {
-  if (g.has('EXPRESS_SOLVED')) return g.say(id, `express.${id}.after`);
+  if (g.has('EXPRESS_BRYUZGIN_THAWED')) return g.say(id, `express.${id}.after`);
   const asked = flagOf('ASKED', id);
   if (!g.has(asked)) {
     await g.dialog(`express_ask_${id}`);

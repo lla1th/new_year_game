@@ -1,3 +1,4 @@
+import { playHide, playSacks } from './story-puzzles';
 import { test, expect, type Page } from '@playwright/test';
 import { expectNoErrors, hotspotCenter as hc, openGame, startNewGame, type Game } from './helpers';
 import { WIRES_LEVEL, RETURN_CIRCUIT, solveWires } from '../../src/puzzles/logic/wires';
@@ -305,25 +306,7 @@ async function completeFactory(game: Game) {
         if (!control) throw new Error(`Missing factory control ${name}`);
         await game.click(control.x, control.y);
     };
-    const status = async () => (await overlayControl(page, 'sacks-status'))?.text;
-    await press('sacks-scoop-salt');                                                                          // неоднозначная проба
-    await expect.poll(status).toContain('Проба в ложке');
-    await press('sacks-heat');
-    await expect.poll(status).toContain('могла быть из смеси');
-    await press('sacks-scoop-mix');
-    await expect.poll(async () => (await overlayControl(page, 'sacks-status'))?.text).toContain('Проба в ложке');
-    await press('sacks-heat');
-    const sample = async () => (await overlayControl(page, 'sacks-result'))?.text;
-    await expect.poll(sample).toMatch(/Янтарная капля|Белый кристалл/);
-    const labels = await sample() === 'Янтарная капля'
-        ? [['salt', 'sugar'], ['mix', 'salt'], ['sugar', 'mix']]
-        : [['mix', 'sugar'], ['sugar', 'salt'], ['salt', 'mix']];
-    for (const [card, sack] of labels) {
-        await press(`sacks-card-${card}`);
-        await press(`sacks-slot-${sack}`);
-    }
-    await press('sacks-done');
-    await game.overlayClosed();
+    await playSacks(game);
     expect((await game.state())?.flags).not.toContain('FACTORY_DONE');
     await game.act(() => game.click(...hc('factory_storage', 'to_hall')));
     await game.waitLevel('FACTORY', 'hall');
@@ -358,18 +341,7 @@ async function completeFactory(game: Game) {
     await press('bake-dispatch');
     await game.overlayClosed();
     expect(await fh.click(...hc('factory_hall', 'conveyor'))).toBe('overlay');
-    for (let round = 0; round < 3; round++) {
-        const hider = await page.waitForFunction(expected => {
-            interface HideOverlay { data_: { screen: { busy: boolean; state: { round: number; hider: number } } } }
-            const scene = (window as unknown as { __levelScene: LevelScene }).__levelScene;
-            const { busy, state } = (scene.scene.get('OverlayScene') as unknown as HideOverlay).data_.screen;
-            return !busy && state.round === expected ? `hide-${state.hider}` : null;
-        }, round);
-        const control = await hider.jsonValue();
-        if (control === null) throw new Error('Пряня не появился на конвейере');
-        await press(control);
-    }
-    await game.overlayClosed();
+    await playHide(game);
     await fh.useSprite('pryanya');
     expect((await game.state())?.flags).toContain('FACTORY_PRYANYA_HEARD');
     // Кондитер ходит от печи к столу; на медленной машине он успевает уйти, пока ключ тащат, — целимся заново.

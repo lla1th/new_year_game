@@ -13,6 +13,11 @@ const FROZEN_BRYUZGIN = 'bryuzgin_lying_frozen';
 registerLevelVisual('STATION', scene => {
     const body = scene.getSprite('bryuzgin') ?? scene.getSprite('bryuzgin_carried');
     if (!body?.visible || body.texture.key !== 'bryuzgin_lying' || scene.registryState().hasFlag('EXPRESS_BRYUZGIN_THAWED')) return;
+    // В купе иней становится виден, когда Ксюша нашла его лупой (`docs/CASE_FILE.md` §5.3).
+    if (body === scene.getSprite('bryuzgin') && !scene.registryState().hasClue('CLUE_SNOWFLAKE')) {
+        body.clearTint();
+        return;
+    }
     if (!scene.textures.exists(FROZEN_BRYUZGIN)) {
         const source = body.texture.getSourceImage();
         if (!(source instanceof HTMLImageElement || source instanceof HTMLCanvasElement || source instanceof ImageBitmap)) return;
@@ -59,8 +64,21 @@ registerAnim('express_front_labels', async scene => {
 
 registerAnim('express_rear_labels', async scene => {
     labelDoors(scene, ['door_peacock', 'door_plombir', 'door_ledenchik']);
+});
+
+/** Табло загорается после ремонта. */
+registerAnim('express_station_time', async scene => {
     scene.add.text(296, 464, '23:59', { fontFamily: 'monospace', fontSize: '24px', color: '#ffd985' })
         .setOrigin(0.5).setDepth(1);
+});
+
+/** Из-под крышки шляпной коробки Фифы светит спрятанная звезда. */
+registerAnim('express_hatbox_glow', async scene => {
+    const box = scene.map.hotspots.find(hotspot => hotspot.id === 'hatbox');
+    if (!box) return;
+    const glow = scene.add.graphics({ x: 504, y: 634 }).setDepth(1).setBlendMode('ADD');
+    for (let i = 9; i > 0; i--) glow.fillStyle(0xffd76a, 0.06).fillEllipse(0, 0, 17 * i, 5 * i);
+    scene.tweens.add({ targets: glow, alpha: 0.4, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 });
 
 registerAnim('express_samovarova_label', async scene => {
@@ -141,9 +159,9 @@ registerAnim('express_fifa_apology', async scene => {
 });
 
 registerAnim('express_star_handover', async scene => {
-    const lekha = scene.getSprite('lekha');
-    if (!lekha?.visible || !scene.textures.exists('item_star')) return;
-    const star = scene.add.image(lekha.x - 39, lekha.y - 140, 'item_star').setDisplaySize(78, 78).setDepth(1100);
+    const fifa = scene.getSprite('fifa_standing');
+    if (!fifa?.visible || !scene.textures.exists('item_star')) return;
+    const star = scene.add.image(fifa.x - 30, fifa.y - 105, 'item_star').setDisplaySize(78, 78).setDepth(1100);
     try {
         await new Promise<void>(resolve => scene.tweens.add({
             targets: star, x: scene.ksyusha.x + 41, y: scene.ksyusha.y - 112, angle: -22, duration: 720,

@@ -119,14 +119,16 @@ test('мини-игры после прохождения: фабрика, ге�
     await expect.poll(() => screen(p, s => (s.container as { list: { name: string; text?: string }[] }).list.find(o => o.name === 'wires-step')?.text)).toBe('Панель 2');
     await closeArcade(p);
 
-    // Прятки: поймать Пряню два раза — раунды идут дальше, окно не закрывается.
+    // Прятки: найти Пряню по приметам два раза — раунды идут дальше, окно не закрывается.
     await openArcade(p, 'hide');
     for (let n = 1; n <= 2; n++) {
         await expect.poll(() => screen(p, s => s.busy as boolean), { timeout: 10_000 }).toBe(false);
-        const hider = await screen(p, s => (s.state as { hider: number }).hider);
+        const hider = await screen(p, s => (s.round as { hider: number }).hider);
         await clickNamed(p, `hide-${hider}`);
         await expect.poll(() => progress(p).then(v => v.hide)).toBe(n);
     }
+    expect((await progress(p)).hideBest).toBeGreaterThan(0);
+    if (process.env.SHOTS_DIR) await p.screenshot({ path: `${process.env.SHOTS_DIR}/arcade-hide.png` });
     expect(await screen(p, s => (s.state as { solved: boolean }).solved)).toBe(false);
     await closeArcade(p);
 

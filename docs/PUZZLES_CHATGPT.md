@@ -33,7 +33,7 @@
 | Срочные заказы | кухонный стол в муке | строго сверху | светлый: сливки, корица, мята |
 | Доска дела | раскрытый саквояж сыщика | чуть сверху | табачная кожа, пробка, изумруд |
 | Хронология теней | театр теней | из зала | чёрная бумага, медовый свет |
-| Иней на столике | замёрзший столик вагона | строго сверху | белый, ледяной голубой |
+| Иней на снимке | замёрзшее окно купе снеговика | прямо | белый, ледяной голубой |
 | Питание гирлянды | распахнутый электрошкаф в снегу | прямо | бирюзовый, медные провода |
 | Завал на складе (вместо «Складской пробы») | склад с рельсом, поддоны и тележка | прямо, как сцена | сизый полумрак, мятная тележка |
 | Который из них Пряня? (вместо «Пряток») | пряничная машина с двумя лентами | прямо | розовая карамель, мята |
@@ -50,7 +50,7 @@
 ```
 [PZ_SCENE]
 STYLE: full-screen background for one puzzle of a cozy winter fairy-tale point-and-click adventure. Hand-painted 2D
-cartoon, bold dark-brown ink outline of even weight, soft painted shading in 2-3 tones, rich hand-made texture. Take the
+cartoon, lively dark ink outline of varying weight (thicker on the silhouette), soft painted shading in 2-3 tones, rich hand-made texture. Take the
 drawing manner from the attached references, but use ONLY the colors named in SUBJECT.
 FORMAT: opaque landscape PNG, 16:9 composition (1920x1080). If only 3:2 is available, keep the whole composition inside
 the central 16:9 band and simply continue the scenery above and below it. The scene fills the picture edge to edge.
@@ -63,8 +63,8 @@ a rectangular brass frame around the picture, burgundy velvet, corner screws, ph
 
 ```
 [PZ_SPRITE]
-STYLE: game object of a cozy winter fairy-tale point-and-click adventure. Hand-painted 2D cartoon, bold dark-brown ink
-outline of even weight, soft painted shading in 2-3 tones, light from the top left.
+STYLE: game object of a cozy winter fairy-tale point-and-click adventure. Hand-painted 2D cartoon, lively dark ink
+outline of varying weight (thicker on the silhouette), soft painted shading in 2-3 tones, light from the top left.
 FORMAT: PNG 1536x1024, fully TRANSPARENT background (real alpha), strict front view, nothing cropped. If several objects
 are asked for, place them on an even invisible grid with wide empty gaps, all the same size and the same light.
 AVOID: letters, numbers, background, checkerboard, shadow on the ground, glow outside the object, photorealism,
@@ -169,12 +169,14 @@ EMPTY ZONES (percent of the 16:9 picture, exactly as in the attached layout imag
 ```
 Схема: `deduce.png`. Следи: на экране **нет никаких силуэтов** — это выдало бы разгадку.
 
-#### 6. ★ `pz_frost_bg.png` — замёрзший столик (Иней на столике)
+#### 6. ★ `pz_frost_bg.png` — замёрзшее окно (Иней на снимке)
 ```
 [PZ_SCENE]
-SUBJECT: a small train table seen STRICTLY FROM ABOVE, completely covered with frost. White, ice-blue and a little silver. Lacy frost
-ferns grow from the edges to the middle. On the right a clean square sheet of clear dark-blue ice. Around it, frozen into the
-frost: a teacup with a saucer, a silver spoon, a slice of lemon, a folded white napkin. Cold morning light.
+SUBJECT: a frozen train window seen straight on from inside a snowman's cabin. White, ice-blue and a little silver. Lacy frost
+ferns grow from the edges to the middle. On the right a clean square sheet of clear dark-blue ice, and only the white paper
+corners of an instant photo stick out from under it. Frozen into the frost at the edges: a small straw sun hat, a paper
+cocktail umbrella, a wooden ice-cream stick. Icicles on the brass window frame, cold night light. The photo picture itself is
+hidden by the ice.
 EMPTY ZONES (percent of the 16:9 picture, exactly as in the attached layout image):
 - the square sheet of dark-blue ice, perfectly flat: x 50-92%, y 16-91%
 - even pale frost: x 5-45%, y 8-34%

@@ -398,12 +398,20 @@
    "key": "express_verdict.2"
   },
   {
+   "speaker": "ksyusha",
+   "key": "express_verdict.frozen"
+  },
+  {
    "speaker": "samovarova",
    "key": "express_verdict.3"
   },
   {
    "speaker": "peacock",
    "key": "express_verdict.4"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "express_verdict.ticket"
   },
   {
    "speaker": "ksyusha",
@@ -430,6 +438,10 @@
   {
    "speaker": "ledenchik",
    "key": "express_gifts.5"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "express_gifts.6"
   }
  ],
  "express_thaw": [
@@ -1835,6 +1847,20 @@
   {
    "speaker": "crow",
    "key": "talk.crow.midnight.4"
+  }
+ ],
+ "express_fifa_sorry_plain": [
+  {
+   "speaker": "fifa",
+   "key": "express_fifa_sorry.plain"
+  },
+  {
+   "speaker": "fifa",
+   "key": "express_fifa_sorry.theft"
+  },
+  {
+   "speaker": "fifa",
+   "key": "express_fifa_sorry.return"
   }
  ]
 }
