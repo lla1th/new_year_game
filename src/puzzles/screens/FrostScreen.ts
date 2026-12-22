@@ -352,7 +352,7 @@ export class FrostScreen extends OverlayScreen {
     private ensureMove() {
         if (this.isSolved()) {
             this.busy = true;
-            this.message.setText('Столик оттаял!');
+            this.message.setText('Снимок оттаял!');
             this.services.sfx('sfx_solve');
             this.scene.time.delayedCall(650, () => this.solve());
         } else if (complete(this.goal)) {

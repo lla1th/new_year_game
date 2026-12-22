@@ -3,7 +3,7 @@ import { getGameData } from '../../game/data/gameData';
 import { UI_GOLD } from '../../ui/canvasTheme';
 import { puzzleButton, puzzleLabel } from './puzzleStyle';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
-import { questionsFor, type SuspectId, type Question } from '../logic/case';
+import { questionsFor, topicStatus, type SuspectId, type Question } from '../logic/case';
 
 const t = (k: string) => getGameData()?.texts.t(k) ?? k;
 
@@ -17,8 +17,12 @@ export class EvidenceScreen extends OverlayScreen {
         const name = getGameData()?.texts.name(this.who) ?? this.who;
         container.add(puzzleLabel(this.scene, 0, touch ? -360 : -315, name, touch ? 48 : 42, { color: UI_GOLD }));
         const topics = questionsFor(state, this.who);
-        if (!topics.length) {
-            container.add(puzzleLabel(this.scene, 0, 0, t('express.ask.empty'), 30, { wordWrap: { width: 900 } }));
+        // Главного вопроса ещё нет — подсказываем, что сделать раньше.
+        const status = topicStatus(state, this.who);
+        if (status !== 'open') {
+            const y = topics.length ? (touch ? -190 + topics.length * 198 : -145 + topics.length * 155) : 0;
+            container.add(puzzleLabel(this.scene, 0, y, t(status === 'early' ? 'express.ask.early' : `express.ask.search.${this.who}`),
+                touch ? 38 : 30, { wordWrap: { width: touch ? 1240 : 900 } }));
         }
         topics.forEach((topic, i) => {
             const key = 'record' in topic ? topic.record : topic.clue;

@@ -5,7 +5,8 @@ import { FACTORY } from '../../src/game/levels/FACTORY';
 import { NavGrid } from '../../src/game/nav/NavGrid';
 import { screenMap } from '../../src/game/script/screenMap';
 import { STATION } from '../../src/game/levels/STATION';
-import { CASE_CLUES, CONNECTIONS, VERDICT_LINKS, findConnection, isCaseProven } from '../../src/puzzles/logic/expressBoard';
+import { CASE_CLUES, CONNECTIONS, findConnection, isCaseProven, VERSIONS } from '../../src/puzzles/logic/expressBoard';
+import { GOALS } from '../../src/game/levels/goals';
 import { GameStateModel } from '../../src/state/GameStateModel';
 import { isSpriteShown } from '../../src/game/systems/spriteRules';
 import { hitTestHotspots } from '../../src/game/systems/hotspots';
@@ -183,7 +184,7 @@ test('находки Брюзгина доступны по всему поез�
   expect(compartment.hotspots.map(({ id }) => id).sort()).toEqual(['bryuzgin', 'pillow', 'stain', 'tea', 'to_corridor']);
 });
 
-test('доска проверяет все пары, находки и показания объясняют состояние Брюзгина', () => {
+test('доска принимает нить только с находками и показаниями с обеих сторон', () => {
   const state = new GameStateModel();
   for (const clue of ['CLUE_STAIN', 'CLUE_HOTDOG', 'CLUE_TEA'] as const) state.addClue(clue);
   expect(findConnection(state, 'CLUE_STAIN', 'CLUE_HOTDOG')).toBeUndefined();
@@ -191,15 +192,75 @@ test('доска проверяет все пары, находки и пока�
   expect(findConnection(state, 'POUR', 'CLUE_TEA')).toBeUndefined();
   for (const topic of TOPICS) state.setFlag(topic.flag);
   expect(findConnection(state, 'CLUE_SALT', 'CLUE_STAIN')).toBeUndefined();
-  for (const edge of CONNECTIONS) {
+  for (const edge of [...CONNECTIONS, ...VERSIONS]) {
     const [from, to] = edge.pair;
     expect(findConnection(state, to, from)).toBe(edge);
-    state.setFlag(edge.flag);
-    // Дело закрывают только три вопроса Лёхи; нити пассажиров вердикт не блокируют.
-    expect(isCaseProven(state)).toBe(VERDICT_LINKS.every(flag => state.hasFlag(flag)));
   }
-  expect(VERDICT_LINKS).toHaveLength(5);
+  // Версии против пассажиров вердикт не приближают, а каждая нить цепочки нужна.
+  for (const { flag } of VERSIONS) state.setFlag(flag);
+  state.setFlag('EXPRESS_VISITS_DONE');
+  for (const { flag } of CONNECTIONS) {
+    expect(isCaseProven(state)).toBe(false);
+    state.setFlag(flag);
+  }
   expect(isCaseProven(state)).toBe(true);
+});
+
+test('иней на Брюзгине находится только после признания Фифы', async () => {
+  const h = harness(STATION);
+  h.state.setFlag('EXPRESS_ENTERED');
+  h.setScreen('compartment');
+  for (const look of [h.click, h.inspect]) {
+    await look('bryuzgin');
+    expect(h.log.at(-1)).toBe('say:ksyusha:express.bryuzgin.still');
+  }
+  expect(h.state.hasClue('CLUE_SNOWFLAKE')).toBe(false);
+  h.state.setFlag('EXP_FIFA_CONFESSED');
+  await h.click('bryuzgin');
+  expect(h.state.hasClue('CLUE_SNOWFLAKE')).toBe(true);
+});
+
+test('коробка Фифы светится и запоминается один раз, но открыть её нельзя', async () => {
+  const h = harness(STATION);
+  await h.enter('fifa');
+  expect(h.log).toContain('anim:express_hatbox_glow');
+  await h.click('hatbox');
+  await h.click('hatbox');
+  expect(h.state.hasClue('CLUE_HATBOX')).toBe(true);
+  expect(h.log.at(-1)).toBe('say:ksyusha:station.hatbox.again');
+  h.state.setFlag('EXPRESS_FIFA_STOOD');
+  h.state.setFlag('EXPRESS_SOLVED');
+  const length = h.log.length;
+  await h.enter('fifa');
+  expect(h.log.slice(length)).toEqual([]);
+  await h.click('hatbox');
+  expect(h.log.at(-1)).toBe('say:ksyusha:station.hatbox.empty');
+});
+
+test('без волоса со стремянки Ксюша вспоминает о коробке, и Фифа отдаёт звезду', async () => {
+  const h = harness(STATION);
+  h.setScreen('dining');
+  h.state.setFlag('EXPRESS_VERDICT');
+  h.state.setFlag('EXPRESS_BRYUZGIN_THAWED');
+  h.state.addClue('CLUE_HATBOX');
+  await h.click('fifa_finale');
+  expect(h.log).toContain('say:ksyusha:express.fifa.ask_star_box');
+  expect(h.log).toContain('dialog:express_fifa_sorry_plain');
+  expect(h.state.itemCount('ITEM_STAR')).toBe(1);
+});
+
+test('подсказка ведёт по текущему вопросу дела', () => {
+  const state = new GameStateModel();
+  const goal = GOALS.find(item => item.flag === 'EXPRESS_SOLVED')!;
+  const hint = () => goal.contextualHint!(flag => state.hasFlag(flag));
+  expect(hint()).toBeUndefined();
+  state.setFlag('EXPRESS_ENTERED');
+  expect(hint()).toBe('hint.EXPRESS_SOLVED.blood');
+  state.setFlag('EXPRESS_LINK_SAMPLE');
+  state.setFlag('EXPRESS_LINK_STAIN');
+  expect(hint()).toBe('hint.EXPRESS_SOLVED.tea');
+  state.setFlag('EXPRESS_BRYUZGIN_THAWED');
+  expect(hint()).toBe('hint.EXPRESS_SOLVED.star');
 });
 
 test('верный вердикт: перенос и оттаивание Брюзгина в ресторане, У5 и звезда', async () => {
@@ -233,10 +294,10 @@ test('верный вердикт: перенос и оттаивание Брю
   expect(h.log).toContain('say:ksyusha:express.fifa.ask_star_hair');
   expect(h.state.hasFlag('EXPRESS_SOLVED')).toBe(true);
   expect(h.state.hasItem('ITEM_STAR')).toBe(true);
-  const handover = h.log.indexOf('say:lekha:express.lekha.star_handover');
-  expect(handover).toBeGreaterThan(h.log.indexOf('dialog:express_fifa_sorry'));
-  expect(h.log.slice(handover, handover + 4)).toEqual([
-    'say:lekha:express.lekha.star_handover', 'anim:express_star_handover', 'say:ksyusha:express.star.next', 'checkpoint',
+  const handover = h.log.indexOf('anim:express_star_handover');
+  expect(h.log.slice(handover - 1)).toEqual([
+    'dialog:express_fifa_sorry', 'anim:express_star_handover', 'walkTo:award_lookout',
+    'say:lekha:express.lekha.star_handover', 'say:ksyusha:express.star.next', 'checkpoint',
   ]);
   await h.click('lekha');
   expect(h.log.at(-1)).toBe('say:lekha:express.lekha.return_star');
@@ -313,7 +374,7 @@ test('тексты, хотспоты, точки экспресса соглас
 
 test('закрытие мини-игры не даёт улику, успешный осмотр сохраняется и не повторяется', async () => {
   for (const [screen, id, puzzle, clue] of [
-    ['compartment', 'tea', 'P-FROST', 'CLUE_TEA'],
+    ['plombir', 'snapshot', 'P-FROST', 'CLUE_SNAPSHOT'],
     ['corridor_rear', 'station_time', 'P-SIGNALS', 'CLUE_STATION_TIME'],
   ] as const) {
     const puzzles = { 'P-FROST': false, 'P-SIGNALS': false };
