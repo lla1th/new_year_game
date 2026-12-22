@@ -29,6 +29,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render_intro as R                                    # noqa: E402
+import cine as C                                            # noqa: E402
 from render_intro import (Cam, blit, clamp, lerp, seg, ease_io, ease_out, ease_in, hashf,  # noqa: E402
                           put_img, sfx_word, panel, pop, shake, tint, vignette, page_bg)
 
@@ -185,7 +186,7 @@ def speed_lines(f, t, alpha, y0=0, y1=None, n=26, seed=1, length=420):
     if alpha <= 0.01:
         return
     y1 = y1 if y1 is not None else f.height
-    d = ImageDraw.Draw(f)
+    d = R.pen(f)
     for i in range(n):
         ph = (t * 2.2 + hashf(seed + i)) % 1
         y = lerp(y0, y1, hashf(seed + i * 3.1))
@@ -214,7 +215,7 @@ def burst_snow(f, x, y, t, t0, s=1.0, n=22, seed=5):
     k = (t - t0) / 1.0
     if k <= 0 or k >= 1:
         return
-    d = ImageDraw.Draw(f)
+    d = R.pen(f)
     for i in range(n):
         a = math.pi * (1.05 + 0.9 * hashf(seed + i))
         sp = (260 + 380 * hashf(seed + i * 2)) * s
@@ -229,7 +230,7 @@ def shards(f, x, y, t, t0, s=1.0, n=16, seed=9):
     k = (t - t0) / 1.1
     if k <= 0 or k >= 1:
         return
-    d = ImageDraw.Draw(f)
+    d = R.pen(f)
     for i in range(n):
         a = math.tau * hashf(seed + i)
         sp = (200 + 300 * hashf(seed + i * 2)) * s
@@ -254,7 +255,7 @@ def bubble(f, x, y, r, alpha, scale, draw_in, tail=None):
     draw_in(im, d, c, c, r)
     put_img(f, im, x, y, scale, alpha=alpha)
     if tail:
-        dd = ImageDraw.Draw(f)
+        dd = R.pen(f)
         for j, rr in enumerate((16, 10, 6)):
             k = 0.55 + j * 0.15
             px, py = lerp(x, tail[0], k), lerp(y, tail[1], k)
@@ -273,7 +274,7 @@ def heart(d, cx, cy, r, fill=(226, 60, 80, 255)):
 
 
 def falling_snow(f, t, n=60, seed=3, alpha=0.8):
-    d = ImageDraw.Draw(f)
+    d = R.pen(f)
     for i in range(n):
         ph = (t * (0.08 + 0.05 * hashf(seed + i)) + hashf(seed + i * 2)) % 1
         x = hashf(seed + i * 5) * W + math.sin(t * 1.3 + i) * 20
@@ -381,7 +382,7 @@ def s04_turn(f, t):
     sc, al = pop(t, 0.5, 0.8)
     put_img(f, sfx_word('крк…', 46), kx + 160, ky - 200, sc, rot=-6, alpha=al)
     sc, al = pop(t, 1.3, 1.6)
-    put_img(f, sfx_word('ДЗЫНЬ!', 120, fill=(255, 230, 140)), W * 0.74, H * 0.2, sc, rot=8, alpha=al)
+    put_img(f, sfx_word('ДЗЫНЬ!', 104, fill=(255, 230, 140)), W * 0.44, H * 0.13, sc, rot=-6, alpha=al)
     f.alpha_composite(vignette(W, H, 0.45))
     tint(f, (255, 255, 255), seg(t, 2.8, 3.0) * 0.6)
 
@@ -399,7 +400,7 @@ def ride_alley(img, tl):
     speed_lines(img, tl, seg(tl, 0.6, 1.0) * (1 - seg(tl, 2.0, 2.6)), 0, img.height, n=14)  # гаснут, когда сани скрылись
     # Кондитер бежит следом и машет
     kk = ease_out(seg(tl, 0.9, 2.6))
-    ku = lerp(1280, 1080, kk)
+    ku = lerp(1800, 1150, kk)          # вбегает из-за края, чтобы не закрывать отъезжающие сани
     cam.put('__konditer', ku, 800, 400, anchor=(0.5, 1.0), rot=math.sin(tl * 9) * 4,
             sy=1 + 0.02 * math.sin(tl * 14))
     sc, al = pop(tl, 0.35, 1.6)
@@ -415,7 +416,7 @@ def ride_fair(img, tl):
         s = gs / g.height
         wave = math.sin(tl * 7 + i * 1.7) * 5
         blit(img, f'__guest{i}', img.width * gx, img.height * 0.98, s, anchor=(0.5, 1.0), rot=wave)
-    k = seg(tl, 0.3, 2.7)
+    k = seg(tl, 0.2, 3.1)
     x = lerp(img.width + 400, -500, k)
     s = img.height * 0.62 / 899
     blit(img, 'r07_sleigh_ride', x, img.height + 30 + math.sin(tl * 30) * 3, s, anchor=(0.5, 908 / 977))
@@ -423,7 +424,7 @@ def ride_fair(img, tl):
     speed_lines(img, tl, 0.7 * (1 - seg(tl, 2.7, 3.2)), img.height * 0.55, img.height, n=10, seed=4)
     for i in range(3):
         sc, al = pop(tl, 0.9 + i * 0.35, 1.0)
-        put_img(img, sfx_word('динь!', 40, fill=(255, 236, 160)), x + (i - 1) * 90, img.height * 0.3 - i * 20, sc,
+        put_img(img, sfx_word('динь!', 40, fill=(255, 236, 160)), x + (0.2 - i * 0.12) * img.width, img.height * (0.34 - 0.1 * (i % 2)), sc,
                 rot=(i - 1) * 10, alpha=al)
 
 
@@ -454,12 +455,12 @@ def ride_turn(img, tl):
     speed_lines(img, tl, 0.9, 0, img.height, n=20, seed=8, length=600)
     tilt = ease_out(seg(tl, 0.3, 0.9)) * (1 - ease_io(seg(tl, 2.0, 2.8)))
     k = seg(tl, 0.0, 3.0)
-    x = lerp(img.width * 0.85, img.width * 0.2, k)
-    s = img.height * 0.78 / 899
+    x = lerp(img.width * 0.75, img.width * 0.12, k)
+    s = img.height * 0.66 / 899
     # нос саней (слева внизу) — опора; корма задирается: сани встают на передний край полозьев
     blit(img, 'r07_sleigh_ride', x, img.height * 0.97, s, anchor=(170 / 1609, 900 / 977), rot=-14 * tilt)
     snow_spray(img, x + 40, img.height * 0.95, tl, 0, s=0.9, n=18, amount=tilt)
-    d = ImageDraw.Draw(img)
+    d = R.pen(img)
     for i in range(int(10 * tilt)):
         a = math.pi * (1.1 + 0.6 * hashf(i + int(tl * 24)))
         r0 = 20 + 60 * hashf(i * 3 + int(tl * 24))
@@ -467,7 +468,7 @@ def ride_turn(img, tl):
                 x + math.cos(a) * (r0 + 50), img.height * 0.96 + math.sin(a) * (r0 + 50) * 0.5),
                fill=(255, 230, 150, 255), width=4)
     sc, al = pop(tl, 0.35, 2.0)
-    put_img(img, sfx_word('ВЖУ-У-УХ!', 96), img.width * 0.62, img.height * 0.22, sc, rot=6, alpha=al)
+    put_img(img, sfx_word('ВЖУ-У-УХ!', 96), img.width * 0.24, img.height * 0.15, sc, rot=-6, alpha=al)
 
 
 PAGE = (((40, 40, 900, 480), 0.0, ride_alley, (-1, 0)), ((980, 40, 900, 480), 2.8, ride_fair, (1, 0)),
@@ -477,8 +478,7 @@ PAGE = (((40, 40, 900, 480), 0.0, ride_alley, (-1, 0)), ((980, 40, 900, 480), 2.
 @shot(13.0, 9.0)
 def s05_ride(f, t):
     f.alpha_composite(page_bg('warm'))
-    for rect, at, fn, frm in PAGE:
-        panel(f, rect, t, at, fn, frm=frm)
+    C.page(f, t, PAGE, 'warm')
     tint(f, (255, 255, 255), 0.6 * (1 - seg(t, 0, 0.2)))
     tint(f, (0, 0, 0), seg(t, 8.75, 9.0))
 
@@ -504,8 +504,9 @@ def s06_lamp(f, t):
     blit(f, '__lamp0', x, y, h / R.src('__lamp0').height, anchor=(0.5, 1.0))
     add_glow(f, (255, 220, 140), x + h * 0.15, y - h * 0.8, h * 0.25, 0.7)
     # вставка: Пряня видит фонарь — «!»
-    if t > 1.2:
-        k = ease_out(seg(t, 1.2, 1.5))
+    speed_lines(f, t, 0.5 * seg(t, 0.2, 0.8), H * 0.55, H, n=12, seed=6, length=300)
+    if t > 0.6:
+        k = ease_out(seg(t, 0.6, 0.9))
         pw, ph = 520, 420
         px, py = 60 - (1 - k) * 600, H - ph - 60
         ins = Image.new('RGBA', (pw, ph), (60, 40, 70, 255))
@@ -515,7 +516,7 @@ def s06_lamp(f, t):
         dd = ImageDraw.Draw(ins)
         dd.rectangle((0, 0, pw - 1, ph - 1), outline=(250, 246, 232, 255), width=8)
         f.alpha_composite(ins, (int(px), int(py)))
-        sc, al = pop(t, 1.45, 9.0)
+        sc, al = pop(t, 0.85, 9.0)
         put_img(f, sfx_word('!', 150, fill=(255, 90, 80)), px + pw + 70, py + 60, sc, rot=10, alpha=al)
     f.alpha_composite(vignette(W, H, 0.4))
 
@@ -534,7 +535,7 @@ def s07_crash(f, t):
     sc, al = pop(t, 0.02, 1.5)
     put_img(f, sfx_word('БУМ!', 170, fill=(255, 210, 140)), W * 0.85, H * 0.45, sc, rot=-8, alpha=al)
     # Пряня вылетает из-за кадра снизу левее фонаря и улетает дугой влево-вверх, к ёлке (не сквозь фонарь)
-    k = seg(t, 0.35, 2.3)
+    k = seg(t, 0.35, 2.75)
     if 0 < k < 1:
         px = lerp(W * 0.4, -300, k)
         py = H + 200 - math.sin(math.pi * k * 0.9) * (H + 120)
@@ -545,7 +546,7 @@ def s07_crash(f, t):
             if kk > 0:
                 cx = lerp(W * 0.4, -300, kk)
                 cy = H + 200 - math.sin(math.pi * kk * 0.9) * (H + 120)
-                ImageDraw.Draw(f).ellipse((cx - 5, cy - 5, cx + 5, cy + 5), fill=(160, 90, 40, 200 - j * 35))
+                R.pen(f).ellipse((cx - 5, cy - 5, cx + 5, cy + 5), fill=(160, 90, 40, 200 - j * 35))
         sc, al = pop(t, 0.6, 1.6)
         put_img(f, sfx_word('у-и-и-и!', 72), W * 0.46, H * 0.12, sc, rot=10, alpha=al)
     tint(f, (255, 255, 255), 0.8 * (1 - seg(t, 0, 0.12)))
@@ -598,32 +599,6 @@ def s09_final(f, t):
     tint(f, (0, 0, 0), seg(t, 3.6, 4.0))
 
 
-def render(t: float) -> Image.Image:
-    f = Image.new('RGBA', (W, H), (0, 0, 0, 255))
-    for start, dur, fn in SHOTS:
-        if start <= t < start + dur or (fn is SHOTS[-1][2] and t >= start):
-            fn(f, t - start)
-            break
-    return f.convert('RGB')
-
-
-def _chunk(args):
-    idx, frames, path = args
-    proc = subprocess.Popen(
-        ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
-         '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', '-g', str(FPS * 2),
-         path], stdin=subprocess.PIPE)
-    for n in frames:
-        proc.stdin.write(render(n / FPS).tobytes())
-        if n % 96 == 0:
-            print(f'[pryanya] кадр {n}', flush=True)
-    proc.stdin.close()
-    proc.wait()
-    if proc.returncode:
-        raise RuntimeError(f'ffmpeg chunk {idx} failed')
-    return path
-
-
 # ------------------------------------------------------------------ звук
 def thump(buf, t0, gain=0.5, f0=90.0):
     n = int(0.6 * SR)
@@ -650,6 +625,11 @@ def jingle(buf, t0, dur, gain=0.03, rate=8.0):
         R.bell(buf, t, 96 + (i % 3), gain)
         t += 1 / rate * (0.85 + 0.3 * hashf(i))
         i += 1
+
+
+# музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
+SCORE = [('mus_factory', 0.0, 0.0, 12.95, 0.9, 0.2, 0.2), ('mus_factory', 12.0, 13.0, 24.9, 1.1, 0.05, 0.06), ('mus_factory', 40.0, 31.0, 35.0, 0.95, 0.4, 0.7)]
+SAMPLES = [('sfx_couplings', 25.02, 1.0, 1.0), ('sfx_train_door', 25.0, 1.0, 0.85)]   # (звук, момент, громкость, скорость)
 
 
 def build_audio(path: Path):
@@ -719,54 +699,17 @@ def build_audio(path: Path):
         mb(music, 31.05, m_, g, tau=2.5)
     bell(fx, 31.6, 91, 0.06)
     music = R.reverb(music)
-    mix = music * 0.9 + fx
-    tt = np.arange(n) / SR
-    mix *= np.minimum(1, tt / 0.1) * np.clip((DUR - tt) / 0.6, 0, 1)
-    mix /= max(1.0, np.abs(mix).max() / 0.89)
-    with wave.open(str(path), 'wb') as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(SR)
-        w.writeframes((mix * 32767).astype(np.int16).tobytes())
+    for name, at_, gain, rate in SAMPLES:
+        C.sample(fx, name, at_, gain, rate)
+    C.mixdown(path, music, fx, SCORE)
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--stills', help='секунды через запятую: сохранить кадры PNG и выйти')
-    ap.add_argument('--out', default=str(OUT))
-    ap.add_argument('--jobs', type=int, default=os.cpu_count() or 2)
-    args = ap.parse_args()
-    if args.stills:
-        outdir = Path(tempfile.gettempdir()) / 'pryanya_stills'
-        outdir.mkdir(exist_ok=True)
-        for s in args.stills.split(','):
-            p = outdir / f'still_{float(s):05.2f}.png'
-            render(float(s)).save(p)
-            print(p)
-        return
-    total = int(DUR * FPS)
-    work = Path(tempfile.mkdtemp(prefix='pryanya_'))
-    jobs = max(1, args.jobs)
-    step = math.ceil(total / jobs)
-    chunks = [(i, range(i * step, min(total, (i + 1) * step)), str(work / f'c{i}.mp4')) for i in range(jobs)]
-    with Pool(jobs) as pool:
-        parts = pool.map(_chunk, chunks)
-    lst = work / 'list.txt'
-    lst.write_text(''.join(f"file '{p}'\n" for p in parts))
-    video = work / 'video.mp4'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(lst), '-c', 'copy', str(video)],
-                   check=True)
-    audio = work / 'audio.wav'
-    build_audio(audio)
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(video), '-i', str(audio),
-                    '-vf', f'scale={OUT_W}:{OUT_H}:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27',
-                    '-tune', 'animation', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-level', '4.1', '-g', str(FPS * 2),
-                    '-c:a', 'aac', '-b:a', '128k', '-ac', '2', '-shortest', '-movflags', '+faststart', str(out)], check=True)
-    shutil.rmtree(work, ignore_errors=True)
-    print(f'[pryanya] готово: {out} ({out.stat().st_size / 1e6:.1f} МБ)')
-
+# ------------------------------------------------------------------ режиссура
+FILM = C.Film('pryanya', OUT, DUR, SHOTS, build_audio,
+              cuts={4.0: C.dissolve(0.4), 7.0: C.dissolve(0.4), 10.0: C.whip(1), 22.0: C.whip(1), 28.0: C.whip(1), 31.0: C.dissolve(0.5)},
+              hits=((11.3, 0.7), (13.3, 0.6), (25.05, 2.0), (28.15, 0.9)),
+              live={'r05_boarding': (0.35, 0), 'r06_pryanya_key': (0.5, 1), 'r12_tree_final': (0.0, 0)})
+render = FILM.render
 
 if __name__ == '__main__':
-    main()
+    FILM.main()

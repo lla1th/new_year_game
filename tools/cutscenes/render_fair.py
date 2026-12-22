@@ -26,6 +26,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render_intro as R                                    # noqa: E402
+import cine as C                                            # noqa: E402
 from render_intro import (Cam, blit, clamp, lerp, seg, ease_io, ease_out, ease_in, back, hashf,  # noqa: E402
                           put_img, sfx_word, pop, shake, tint, vignette)
 
@@ -474,32 +475,6 @@ def s06_meet(f, t):
     tint(f, (0, 0, 0), seg(t, 2.65, 3.0))
 
 
-def render(t: float) -> Image.Image:
-    f = Image.new('RGBA', (W, H), (0, 0, 0, 255))
-    for start, dur, fn in SHOTS:
-        if start <= t < start + dur or (fn is SHOTS[-1][2] and t >= start):
-            fn(f, t - start)
-            break
-    return f.convert('RGB')
-
-
-def _chunk(args):
-    idx, frames, path = args
-    proc = subprocess.Popen(
-        ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
-         '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', '-g', str(FPS * 2),
-         path], stdin=subprocess.PIPE)
-    for n in frames:
-        proc.stdin.write(render(n / FPS).tobytes())
-        if n % 96 == 0:
-            print(f'[fair] кадр {n}', flush=True)
-    proc.stdin.close()
-    proc.wait()
-    if proc.returncode:
-        raise RuntimeError(f'ffmpeg chunk {idx} failed')
-    return path
-
-
 # ------------------------------------------------------------------ звук
 def hum(buf, t0, t1, gain):
     """Гул мотора генератора: низкая пила с биением."""
@@ -510,6 +485,11 @@ def hum(buf, t0, t1, gain):
     s *= 0.75 + 0.25 * np.sin(2 * np.pi * 7 * tt)
     env = np.minimum(1, tt / 0.25) * np.minimum(1, (tt[-1] - tt) / 0.6)
     buf[i0:i1] += gain * env * s
+
+
+# музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
+SCORE = [('mus_fair', 0.0, 10.1, 21.0, 1.0, 0.25, 0.9)]
+SAMPLES = [('sfx_glaze_flow', 14.3, 0.5, 0.8)]   # (звук, момент, громкость, скорость)
 
 
 def build_audio(path: Path):
@@ -560,54 +540,19 @@ def build_audio(path: Path):
     mb(music, 19.2, 84, 0.08, tau=1.5)
     bell(fx, 18.3, 100, 0.04)
     music = R.reverb(music)
-    mix = music * 0.9 + fx
-    tt = np.arange(n) / SR
-    mix *= np.minimum(1, tt / 0.15) * np.clip((DUR - tt) / 0.8, 0, 1)
-    mix /= max(1.0, np.abs(mix).max() / 0.89)
-    with wave.open(str(path), 'wb') as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(SR)
-        w.writeframes((mix * 32767).astype(np.int16).tobytes())
+    for name, at_, gain, rate in SAMPLES:
+        C.sample(fx, name, at_, gain, rate)
+    C.mixdown(path, music, fx, SCORE)
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--stills', help='секунды через запятую: сохранить кадры PNG и выйти')
-    ap.add_argument('--out', default=str(OUT))
-    ap.add_argument('--jobs', type=int, default=os.cpu_count() or 2)
-    args = ap.parse_args()
-    if args.stills:
-        outdir = Path(tempfile.gettempdir()) / 'fair_stills'
-        outdir.mkdir(exist_ok=True)
-        for s in args.stills.split(','):
-            p = outdir / f'still_{float(s):05.2f}.png'
-            render(float(s)).save(p)
-            print(p)
-        return
-    total = int(DUR * FPS)
-    work = Path(tempfile.mkdtemp(prefix='fair_'))
-    jobs = max(1, args.jobs)
-    step = math.ceil(total / jobs)
-    chunks = [(i, range(i * step, min(total, (i + 1) * step)), str(work / f'c{i}.mp4')) for i in range(jobs)]
-    with Pool(jobs) as pool:
-        parts = pool.map(_chunk, chunks)
-    lst = work / 'list.txt'
-    lst.write_text(''.join(f"file '{p}'\n" for p in parts))
-    video = work / 'video.mp4'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(lst), '-c', 'copy', str(video)],
-                   check=True)
-    audio = work / 'audio.wav'
-    build_audio(audio)
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(video), '-i', str(audio),
-                    '-vf', f'scale={OUT_W}:{OUT_H}:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27',
-                    '-tune', 'animation', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-level', '4.1', '-g', str(FPS * 2),
-                    '-c:a', 'aac', '-b:a', '128k', '-ac', '2', '-shortest', '-movflags', '+faststart', str(out)], check=True)
-    shutil.rmtree(work, ignore_errors=True)
-    print(f'[fair] готово: {out} ({out.stat().st_size / 1e6:.1f} МБ)')
-
+# ------------------------------------------------------------------ режиссура
+FILM = C.Film('fair', OUT, DUR, SHOTS, build_audio,
+              cuts={3.0: C.whip(-1), 6.0: C.dissolve(0.4), 14.0: C.dissolve(0.5), 18.0: C.dissolve(0.6)},
+              hits=((SNAP, 1.2), (3 + HUM, 0.7), (15.6, 0.5)),
+              live={'f08_nika_catch': (0.8, 0), 'f09_nika_smile': (1.0, 0), 'f10_ksyusha_spitz_back': (0.8, 1)},
+              blinks={'f09_nika_smile': ([(674, 356, 54, 52, (243, 180, 142), 0), (782, 366, 30, 48, (243, 180, 142), 0)], (17.2, 18.9, 20.1)),
+                      'f08_nika_catch': ([(686, 372, 52, 52, (243, 180, 142), 0), (783, 388, 30, 48, (243, 180, 142), 0)], (15.25, 15.5))})
+render = FILM.render
 
 if __name__ == '__main__':
-    main()
+    FILM.main()

@@ -26,6 +26,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render_intro as R                                    # noqa: E402
+import cine as C                                            # noqa: E402
 from render_intro import (Cam, blit, clamp, lerp, seg, ease_io, ease_out, ease_in, back, hashf,  # noqa: E402
                           put_img, sfx_word, panel, pop, shake, tint, vignette, page_bg)
 
@@ -257,7 +258,7 @@ def panel_a(img, tl):
     for name, u, v, h, lift in STATUES[:1]:
         cam.put(name, u, v, h, mode='frozen')
     hanging_snow(img, cam, 90, 41, (0, 0, 2304, 700), tl)
-    blit(img, 's05_scarf_pull', img.width * 0.55, img.height - 12 + run_bob(tl), 0.42, anchor=(0.5, 0.97))
+    blit(img, 's05_scarf_pull', img.width * 0.55, img.height - 12 + run_bob(tl), lerp(0.42, 0.66, seg(img.height, 480, 1010)), anchor=(0.5, 0.97))
     sc, al = pop(tl, 0.35, 1.3)
     put_img(img, sfx_word('ВЖУХ!', 84), img.width * 0.2, img.height * 0.3, sc, rot=-12, alpha=al)
 
@@ -287,9 +288,8 @@ def panel_c(img, tl):
 @shot(13.6, 6.8)
 def s05_page(f, t):
     f.alpha_composite(page_bg('cold'))
-    panel(f, (60, 50, 1800, 480), t, 0.0, panel_a, frm=(-1, 0))
-    panel(f, (60, 570, 860, 460), t, 2.0, panel_b, frm=(0, 1))
-    panel(f, (960, 570, 900, 460), t, 3.9, panel_c, frm=(1, 0))
+    C.page(f, t, (((60, 50, 1800, 480), 0.0, panel_a), ((60, 570, 860, 460), 2.0, panel_b),
+                  ((960, 570, 900, 460), 3.9, panel_c)), 'cold')
     tint(f, (0, 0, 0), seg(t, 6.45, 6.8))
 
 
@@ -333,33 +333,12 @@ def s06_tower(f, t):
     tint(f, (0, 0, 0), seg(t, 4.1, 4.6))
 
 
-def render(t: float) -> Image.Image:
-    f = Image.new('RGBA', (W, H), (0, 0, 0, 255))
-    for start, dur, fn in SHOTS:
-        if start <= t < start + dur or (fn is SHOTS[-1][2] and t >= start):
-            fn(f, t - start)
-            break
-    return f.convert('RGB')
-
-
-def _chunk(args):
-    idx, frames, path = args
-    proc = subprocess.Popen(
-        ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
-         '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', '-g', str(FPS * 2),
-         path], stdin=subprocess.PIPE)
-    for n in frames:
-        proc.stdin.write(render(n / FPS).tobytes())
-        if n % 96 == 0:
-            print(f'[street] кадр {n}', flush=True)
-    proc.stdin.close()
-    proc.wait()
-    if proc.returncode:
-        raise RuntimeError(f'ffmpeg chunk {idx} failed')
-    return path
-
-
 # ------------------------------------------------------------------ звук
+# музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
+SCORE = [('mus_home', 28.0, 0.0, 3.1, 0.95, 0.05, 0.08), ('mus_express', 22.0, 13.55, 20.45, 1.0, 0.05, 0.25)]
+SAMPLES = [('voice_spitz', 0.5, 0.8, 1.0), ('voice_spitz', 0.8, 0.8, 1.05), ('voice_spitz', 22.7, 0.9, 0.95), ('sfx_wind_platform', 3.4, 0.35, 1.0)]   # (звук, момент, громкость, скорость)
+
+
 def build_audio(path: Path):
     n = int(DUR * SR)
     music = np.zeros(n, np.float32)
@@ -404,54 +383,20 @@ def build_audio(path: Path):
     mb(music, 23.2, 72, 0.08, tau=1.5)
     mb(music, 23.5, 76, 0.07, tau=1.5)
     music = R.reverb(music)
-    mix = music * 0.9 + fx
-    tt = np.arange(n) / SR
-    mix *= np.minimum(1, tt / 0.15) * np.clip((DUR - tt) / 0.7, 0, 1)
-    mix /= max(1.0, np.abs(mix).max() / 0.89)
-    with wave.open(str(path), 'wb') as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(SR)
-        w.writeframes((mix * 32767).astype(np.int16).tobytes())
+    for name, at_, gain, rate in SAMPLES:
+        C.sample(fx, name, at_, gain, rate)
+    C.mixdown(path, music, fx, SCORE)
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--stills', help='секунды через запятую: сохранить кадры PNG и выйти')
-    ap.add_argument('--out', default=str(OUT))
-    ap.add_argument('--jobs', type=int, default=os.cpu_count() or 2)
-    args = ap.parse_args()
-    if args.stills:
-        outdir = Path(tempfile.gettempdir()) / 'street_stills'
-        outdir.mkdir(exist_ok=True)
-        for s in args.stills.split(','):
-            p = outdir / f'still_{float(s):05.2f}.png'
-            render(float(s)).save(p)
-            print(p)
-        return
-    total = int(DUR * FPS)
-    work = Path(tempfile.mkdtemp(prefix='street_'))
-    jobs = max(1, args.jobs)
-    step = math.ceil(total / jobs)
-    chunks = [(i, range(i * step, min(total, (i + 1) * step)), str(work / f'c{i}.mp4')) for i in range(jobs)]
-    with Pool(jobs) as pool:
-        parts = pool.map(_chunk, chunks)
-    lst = work / 'list.txt'
-    lst.write_text(''.join(f"file '{p}'\n" for p in parts))
-    video = work / 'video.mp4'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(lst), '-c', 'copy', str(video)],
-                   check=True)
-    audio = work / 'audio.wav'
-    build_audio(audio)
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(video), '-i', str(audio),
-                    '-vf', f'scale={OUT_W}:{OUT_H}:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27',
-                    '-tune', 'animation', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-level', '4.1', '-g', str(FPS * 2),
-                    '-c:a', 'aac', '-b:a', '128k', '-ac', '2', '-shortest', '-movflags', '+faststart', str(out)], check=True)
-    shutil.rmtree(work, ignore_errors=True)
-    print(f'[street] готово: {out} ({out.stat().st_size / 1e6:.1f} МБ)')
-
+# ------------------------------------------------------------------ режиссура
+FILM = C.Film('street', OUT, DUR, SHOTS, build_audio,
+              cuts={3.2: C.dissolve(0.5), 11.2: C.whip(-1), 13.6: C.whip(-1)},
+              hits=((0.15, 1.0), (11.82, 0.5), (20.75, 0.6)),
+              live={'s04_ksyusha_snap': (1.0, 0), 's03_spitz_nose': (0.9, 1), 's06_ksyusha_breath': (0.8, 0),
+                    's06_spitz_point': (1.2, 2)},
+              blinks={'s03_spitz_nose': ([(945, 598, 106, 108, (226, 134, 62), 0), (1062, 556, 20, 58, (226, 134, 62), 0)], (8.75, 10.05)),
+                      's04_ksyusha_snap': ([(650, 445, 64, 52, (238, 160, 116), -4), (786, 405, 32, 52, (238, 160, 116), 0)], (11.5, 12.9, 13.15))})
+render = FILM.render
 
 if __name__ == '__main__':
-    main()
+    FILM.main()

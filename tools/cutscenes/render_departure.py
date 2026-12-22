@@ -18,16 +18,10 @@
 """
 from __future__ import annotations
 
-import argparse
 import math
-import os
-import shutil
-import subprocess
 import sys
-import tempfile
 import wave
 from functools import lru_cache
-from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
@@ -35,6 +29,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render_intro as R                                    # noqa: E402
+import cine as C                                            # noqa: E402
 from render_intro import lerp, seg, ease_io, ease_out, hashf  # noqa: E402
 
 ROOT = R.ROOT
@@ -85,12 +80,15 @@ GO_DUR = 5.6                   # за это время хвост уходит 
 CAR_LAG = 0.075                # каждый вагон трогается позже предыдущего
 T_TICKET = (7.6, 9.3)          # полёт билетика
 CAM = ((0.0, 600.0), (4.2, 540.0), (9.4, 300.0))   # левый край камеры по миру
+CUT_DOOR, CUT_LOCO, CUT_WINDOW, CUT_WIDE = 1.5, 2.95, 4.75, 6.5     # монтаж: дверь, паровоз, окно с тенью М., общий план
 ZOOM = (10.4, 11.9, 2.4)       # наезд на билет: начало, конец, увеличение
-WALRUS_TIMES = (0.0, 0.35, 0.7, 1.1, 1.6, 1.9, 2.15, 2.4, 2.55)   # смена кадров листа Моржика
+WALRUS_TIMES = (0.0, 0.35, 0.7, 1.1, 1.6, 1.9, 2.15, 2.4)   # смена кадров листа Моржика (8-й — обрывок силуэта, не берём)
 
 
 def cam_x(t: float) -> float:
     (t0, x0), (t1, x1), (t2, x2) = CAM
+    if CUT_DOOR <= t < CUT_LOCO:                    # крупный план двери: общий кадр до неё не достаёт
+        return 940.0
     if t < t1:
         return lerp(x0, x1, ease_io(seg(t, t0, t1)))
     return lerp(x1, x2, ease_io(seg(t, t1, t2)))
@@ -117,7 +115,7 @@ def car_shift(i: int, t: float) -> float:
 
 
 def walrus_index(t: float) -> int | None:
-    for i in range(8):
+    for i in range(len(WALRUS_TIMES) - 1):
         if WALRUS_TIMES[i] <= t < WALRUS_TIMES[i + 1]:
             return i
     return None
@@ -439,17 +437,34 @@ def world_frame(t: float) -> Image.Image:
     return f
 
 
-def render(t: float) -> Image.Image:
-    f = world_frame(t)
-    # наезд на билет
+def framing(t: float) -> tuple[float, float, float]:
+    """Крупность: (центр x, центр y в кадре, увеличение). Общий план → Моржик у двери → паровоз на гудке → окно с тенью
+    М. → общий план с уходящим хвостом → наезд на билет."""
+    cam = cam_x(t)
+    if t < CUT_DOOR:
+        k = ease_io(seg(t, 0, CUT_DOOR))
+        return W / 2, H / 2, lerp(1.0, 1.07, k)
+    if t < CUT_LOCO:
+        return WALRUS_FEET[0] - 40 - cam, WALRUS_FEET[1] - 130, lerp(1.9, 2.05, seg(t, CUT_DOOR, CUT_LOCO))
+    if t < CUT_WINDOW:                              # труба и гудок сверху, буксующие колёса снизу
+        k = ease_io(seg(t, 3.45, 4.0))
+        return lerp(900, 930, k) - cam, lerp(330, 590, k), lerp(1.5, 1.75, k)
+    if t < CUT_WIDE:                                # камера едет вместе со вторым вагоном
+        x = CARS[1][1] + 235 - car_shift(2, t)
+        return x - cam, 430, lerp(2.0, 2.2, seg(t, CUT_WINDOW, CUT_WIDE))
     z0, z1, zmax = ZOOM
-    if t > z0:
-        k = ease_io(seg(t, z0, z1))
-        z = lerp(1.0, zmax, k)
-        fx, fy = TICKET_AT[0] - cam_x(t), TICKET_AT[1] - 30
-        cx, cy = lerp(W / 2, fx, k), lerp(H / 2, fy, k)
+    k = ease_io(seg(t, z0, z1))
+    return lerp(W / 2, TICKET_AT[0] - cam, k), lerp(H / 2, TICKET_AT[1] - 30, k), lerp(1.0, zmax, k)
+
+
+def frame(t: float) -> Image.Image:
+    f = world_frame(t)
+    cx, cy, z = framing(t)
+    if z > 1.001:
         w, h = W / z, H / z
-        f = f.resize((W, H), Image.Resampling.BICUBIC, box=(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2))
+        x0, y0 = min(max(cx - w / 2, 0), W - w), min(max(cy - h / 2, 0), H - h)
+        f = f.resize((W, H), Image.Resampling.BICUBIC, box=(x0, y0, x0 + w, y0 + h))
+        f = f.filter(ImageFilter.UnsharpMask(1.6, 60, 2))
     R.snow(f, t, 110, 41)
     f.alpha_composite(R.vignette(W, H, 0.6))
     # табло вокзальных часов: 23:59 → 00:00 с гудком
@@ -461,23 +476,6 @@ def render(t: float) -> Image.Image:
     # затемнение в начале и в конце (на весь кадр, последним)
     R.tint(f, (7, 10, 19), max(1 - seg(t, 0, 0.5), seg(t, DUR - 0.5, DUR)))
     return f.convert('RGB')
-
-
-def _chunk(args):
-    idx, frames, path = args
-    proc = subprocess.Popen(
-        ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
-         '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', '-g', str(FPS * 2),
-         path], stdin=subprocess.PIPE)
-    for n in frames:
-        proc.stdin.write(render(n / FPS).tobytes())
-        if n % 48 == 0:
-            print(f'[departure] кадр {n}', flush=True)
-    proc.stdin.close()
-    proc.wait()
-    if proc.returncode:
-        raise RuntimeError(f'ffmpeg chunk {idx} failed')
-    return path
 
 
 # ------------------------------------------------------------------ звук
@@ -513,43 +511,8 @@ def build_audio(path: Path):
         w.writeframes((mix * 32767).astype(np.int16).tobytes())
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--stills', help='моменты через запятую → PNG в /tmp/departure_stills')
-    ap.add_argument('--out', default=str(OUT))
-    ap.add_argument('--jobs', type=int, default=os.cpu_count() or 2)
-    args = ap.parse_args()
-    if args.stills:
-        outdir = Path(tempfile.gettempdir()) / 'departure_stills'
-        outdir.mkdir(exist_ok=True)
-        for s in args.stills.split(','):
-            p = outdir / f'still_{float(s):05.2f}.png'
-            render(float(s)).save(p)
-            print(p)
-        return
-    total = int(DUR * FPS)
-    work = Path(tempfile.mkdtemp(prefix='departure_'))
-    jobs = max(1, args.jobs)
-    step = math.ceil(total / jobs)
-    chunks = [(i, range(i * step, min(total, (i + 1) * step)), str(work / f'c{i}.mp4')) for i in range(jobs)]
-    with Pool(jobs) as pool:
-        parts = pool.map(_chunk, chunks)
-    lst = work / 'list.txt'
-    lst.write_text(''.join(f"file '{p}'\n" for p in parts))
-    video = work / 'video.mp4'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(lst), '-c', 'copy', str(video)],
-                   check=True)
-    audio = work / 'audio.wav'
-    build_audio(audio)
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(video), '-i', str(audio),
-                    '-vf', f'scale={OUT_W}:{OUT_H}:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '25',
-                    '-tune', 'animation', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-level', '4.1', '-g', str(FPS * 2),
-                    '-c:a', 'aac', '-b:a', '128k', '-ac', '2', '-shortest', '-movflags', '+faststart', str(out)], check=True)
-    shutil.rmtree(work, ignore_errors=True)
-    print(f'[departure] готово: {out} ({out.stat().st_size / 1e6:.1f} МБ)')
-
+FILM = C.Film('departure', OUT, DUR, [], build_audio, raw=frame, hits=((T_HORN, 0.7),), cuts={CUT_WIDE: C.whip(1)})
+render = FILM.render
 
 if __name__ == '__main__':
-    main()
+    FILM.main()

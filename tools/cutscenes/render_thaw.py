@@ -28,6 +28,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render_intro as R                                    # noqa: E402
+import cine as C                                            # noqa: E402
 import render_pryanya as P                                  # noqa: E402  (искры, пузырь, сердечко, звуки)
 from render_intro import (Cam, blit, clamp, lerp, seg, ease_io, ease_out, ease_in, hashf,  # noqa: E402
                           put_img, sfx_word, pop, tint, vignette)
@@ -387,32 +388,6 @@ def s06_final(f, t):
     tint(f, (0, 0, 0), seg(t, 3.6, 4.0))
 
 
-def render(t: float) -> Image.Image:
-    f = Image.new('RGBA', (W, H), (0, 0, 0, 255))
-    for start, dur, fn in SHOTS:
-        if start <= t < start + dur or (fn is SHOTS[-1][2] and t >= start):
-            fn(f, t - start)
-            break
-    return f.convert('RGB')
-
-
-def _chunk(args):
-    idx, frames, path = args
-    proc = subprocess.Popen(
-        ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
-         '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', '-g', str(FPS * 2),
-         path], stdin=subprocess.PIPE)
-    for n in frames:
-        proc.stdin.write(render(n / FPS).tobytes())
-        if n % 96 == 0:
-            print(f'[thaw] кадр {n}', flush=True)
-    proc.stdin.close()
-    proc.wait()
-    if proc.returncode:
-        raise RuntimeError(f'ffmpeg chunk {idx} failed')
-    return path
-
-
 # ------------------------------------------------------------------ звук
 def purr(buf, t0, dur, gain=0.08):
     """Мурлыканье: низкий шум, пульсирующий ~24 раза в секунду, с вдохом-выдохом."""
@@ -431,6 +406,11 @@ def purr(buf, t0, dur, gain=0.08):
     seg_ /= max(1e-6, np.abs(seg_).max())
     end = min(len(buf), i0 + n)
     buf[i0:end] += seg_[:end - i0] * gain
+
+
+# музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
+SCORE = [('mus_cave', 24.0, 0.0, 12.0, 0.5, 1.2, 1.4), ('mus_menu', 0.0, 14.6, 25.0, 0.95, 1.6, 1.0)]
+SAMPLES = [('voice_cat', 17.0, 0.45, 0.88)]   # (звук, момент, громкость, скорость)
 
 
 def build_audio(path: Path):
@@ -469,54 +449,16 @@ def build_audio(path: Path):
     for m_, g in ((48, 0.1), (55, 0.09), (60, 0.09), (64, 0.08), (67, 0.07), (72, 0.06)):
         mb(music, 21.2, m_, g, tau=2.8)
     music = R.reverb(music)
-    mix = music * 0.9 + fx
-    tt = np.arange(n) / SR
-    mix *= np.minimum(1, tt / 0.3) * np.clip((DUR - tt) / 0.8, 0, 1)
-    mix /= max(1.0, np.abs(mix).max() / 0.89)
-    with wave.open(str(path), 'wb') as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(SR)
-        w.writeframes((mix * 32767).astype(np.int16).tobytes())
+    for name, at_, gain, rate in SAMPLES:
+        C.sample(fx, name, at_, gain, rate)
+    C.mixdown(path, music, fx, SCORE)
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--stills', help='секунды через запятую: сохранить кадры PNG и выйти')
-    ap.add_argument('--out', default=str(OUT))
-    ap.add_argument('--jobs', type=int, default=os.cpu_count() or 2)
-    args = ap.parse_args()
-    if args.stills:
-        outdir = Path(tempfile.gettempdir()) / 'thaw_stills'
-        outdir.mkdir(exist_ok=True)
-        for s in args.stills.split(','):
-            p = outdir / f'still_{float(s):05.2f}.png'
-            render(float(s)).save(p)
-            print(p)
-        return
-    total = int(DUR * FPS)
-    work = Path(tempfile.mkdtemp(prefix='thaw_'))
-    jobs = max(1, args.jobs)
-    step = math.ceil(total / jobs)
-    chunks = [(i, range(i * step, min(total, (i + 1) * step)), str(work / f'c{i}.mp4')) for i in range(jobs)]
-    with Pool(jobs) as pool:
-        parts = pool.map(_chunk, chunks)
-    lst = work / 'list.txt'
-    lst.write_text(''.join(f"file '{p}'\n" for p in parts))
-    video = work / 'video.mp4'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(lst), '-c', 'copy', str(video)],
-                   check=True)
-    audio = work / 'audio.wav'
-    build_audio(audio)
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(video), '-i', str(audio),
-                    '-vf', f'scale={OUT_W}:{OUT_H}:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27',
-                    '-tune', 'animation', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-level', '4.1', '-g', str(FPS * 2),
-                    '-c:a', 'aac', '-b:a', '128k', '-ac', '2', '-shortest', '-movflags', '+faststart', str(out)], check=True)
-    shutil.rmtree(work, ignore_errors=True)
-    print(f'[thaw] готово: {out} ({out.stat().st_size / 1e6:.1f} МБ)')
-
+# ------------------------------------------------------------------ режиссура
+FILM = C.Film('thaw', OUT, DUR, SHOTS, build_audio,
+              cuts={18.0: C.dissolve(0.5), 21.0: C.dissolve(0.8)}, settle=1.6, drift=0.7,
+              live={'v03_ksyusha_kneel': (0.6, 0), 'v07_spitz_teary': (0.9, 0)})
+render = FILM.render
 
 if __name__ == '__main__':
-    main()
+    FILM.main()

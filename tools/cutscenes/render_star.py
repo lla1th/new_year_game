@@ -29,6 +29,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render_intro as R                                    # noqa: E402
+import cine as C                                            # noqa: E402
 import render_pryanya as P                                  # noqa: E402  (снег, искры, пузыри, звуки)
 from render_intro import (Cam, blit, clamp, lerp, seg, ease_io, ease_out, ease_in, hashf,  # noqa: E402
                           put_img, sfx_word, panel, pop, tint, vignette, page_bg)
@@ -312,8 +313,8 @@ def pn_ksyusha(img, tl):
                   math.sin(math.pi * ph))
 
 
-PAGE = (((40, 40, 560, 1000), 0.0, pn_sveta, (-1, 0)), ((640, 40, 540, 1000), 0.6, pn_spitz, (0, 1)),
-        ((1220, 40, 660, 1000), 1.2, pn_ksyusha, (1, 0)))
+PAGE = (((40, 40, 560, 1000), 0.0, pn_sveta, (-1, 0)), ((640, 40, 540, 1000), 0.16, pn_spitz, (0, 1)),
+        ((1220, 40, 660, 1000), 0.32, pn_ksyusha, (1, 0)))
 
 
 @shot(14.0, 4.0)
@@ -330,7 +331,7 @@ def game_tree_layers():
     layers = (
         ('__tree_game', 'backgrounds/bg_square_tree_t23.webp', None),
         ('__tree_star', 'props/prop_tree_star_lit.png', None),
-        ('__tree_ladder', 'props/prop_stepladder.webp', None),
+        ('__tree_ladder', 'props/prop_tree_ladder.webp', None),
         ('__tree_seat', 'props/prop_clock_box_s.png', None),
         ('__tree_sveta', 'characters/sveta_sit_sheet.webp', (0, 0, 384, 512)),
         ('__tree_ksyusha', 'characters/ksyusha_full_side.png', None),
@@ -343,7 +344,7 @@ def game_tree_layers():
         ('__tree_star', (788, 289), 0.33, 1, False),
         ('__tree_seat', (604, 832), 1.3, 1, False),
         ('__tree_sveta', (583, 858), 0.9, 378 / 384, True),
-        ('__tree_ladder', (733, 865), 0.52, 1, False),
+        ('__tree_ladder', (733.5, 859), 1.0, 1, False),
         ('__tree_ksyusha', (925, 890), 0.93, 378 / 384, True),
         ('__tree_spitz', (1016, 914), 0.95, 184 / 192, True),
     )
@@ -365,33 +366,12 @@ def s06_final(f, t):
     tint(f, (0, 0, 0), seg(t, 3.65, 4.0))
 
 
-def render(t: float) -> Image.Image:
-    f = Image.new('RGBA', (W, H), (0, 0, 0, 255))
-    for start, dur, fn in SHOTS:
-        if start <= t < start + dur or (fn is SHOTS[-1][2] and t >= start):
-            fn(f, t - start)
-            break
-    return f.convert('RGB')
-
-
-def _chunk(args):
-    idx, frames, path = args
-    proc = subprocess.Popen(
-        ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
-         '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', '-g', str(FPS * 2),
-         path], stdin=subprocess.PIPE)
-    for n in frames:
-        proc.stdin.write(render(n / FPS).tobytes())
-        if n % 96 == 0:
-            print(f'[star] кадр {n}', flush=True)
-    proc.stdin.close()
-    proc.wait()
-    if proc.returncode:
-        raise RuntimeError(f'ffmpeg chunk {idx} failed')
-    return path
-
-
 # ------------------------------------------------------------------ звук
+# музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
+SCORE = [('mus_menu', 0.0, 0.0, 11.0, 0.85, 0.6, 0.35), ('mus_square', 26.0, 11.35, 22.0, 1.05, 0.35, 0.8)]
+SAMPLES = [('voice_spitz', 15.0, 0.8, 1.0), ('voice_spitz', 15.35, 0.8, 1.05), ('voice_spitz', 16.6, 0.7, 1.0)]   # (звук, момент, громкость, скорость)
+
+
 def build_audio(path: Path):
     n = int(DUR * SR)
     music = np.zeros(n, np.float32)
@@ -438,54 +418,19 @@ def build_audio(path: Path):
     bell(fx, 18.8, 98, 0.05)
     bell(fx, 19.9, 103, 0.04)
     music = R.reverb(music)
-    mix = music * 0.9 + fx
-    tt = np.arange(n) / SR
-    mix *= np.minimum(1, tt / 0.1) * np.clip((DUR - tt) / 0.6, 0, 1)
-    mix /= max(1.0, np.abs(mix).max() / 0.89)
-    with wave.open(str(path), 'wb') as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(SR)
-        w.writeframes((mix * 32767).astype(np.int16).tobytes())
+    for name, at_, gain, rate in SAMPLES:
+        C.sample(fx, name, at_, gain, rate)
+    C.mixdown(path, music, fx, SCORE)
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--stills', help='секунды через запятую: сохранить кадры PNG и выйти')
-    ap.add_argument('--out', default=str(OUT))
-    ap.add_argument('--jobs', type=int, default=os.cpu_count() or 2)
-    args = ap.parse_args()
-    if args.stills:
-        outdir = Path(tempfile.gettempdir()) / 'star_stills'
-        outdir.mkdir(exist_ok=True)
-        for s in args.stills.split(','):
-            p = outdir / f'still_{float(s):05.2f}.png'
-            render(float(s)).save(p)
-            print(p)
-        return
-    total = int(DUR * FPS)
-    work = Path(tempfile.mkdtemp(prefix='star_'))
-    jobs = max(1, args.jobs)
-    step = math.ceil(total / jobs)
-    chunks = [(i, range(i * step, min(total, (i + 1) * step)), str(work / f'c{i}.mp4')) for i in range(jobs)]
-    with Pool(jobs) as pool:
-        parts = pool.map(_chunk, chunks)
-    lst = work / 'list.txt'
-    lst.write_text(''.join(f"file '{p}'\n" for p in parts))
-    video = work / 'video.mp4'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(lst), '-c', 'copy', str(video)],
-                   check=True)
-    audio = work / 'audio.wav'
-    build_audio(audio)
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(video), '-i', str(audio),
-                    '-vf', f'scale={OUT_W}:{OUT_H}:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27',
-                    '-tune', 'animation', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-level', '4.1', '-g', str(FPS * 2),
-                    '-c:a', 'aac', '-b:a', '128k', '-ac', '2', '-shortest', '-movflags', '+faststart', str(out)], check=True)
-    shutil.rmtree(work, ignore_errors=True)
-    print(f'[star] готово: {out} ({out.stat().st_size / 1e6:.1f} МБ)')
-
+# ------------------------------------------------------------------ режиссура
+FILM = C.Film('star', OUT, DUR, SHOTS, build_audio,
+              cuts={4.0: C.dissolve(0.5), 8.0: C.dissolve(0.5), 14.0: C.whip(-1), 18.0: C.dissolve(0.8)}, settle=1.6,
+              hits=((11.05, 0.9),),
+              live={'t02_ksyusha_climb': (0.35, 0), 't03_spitz_worry': (0.9, 1), 't07_sveta_clap': (0.6, 2), 't08_ksyusha_proud': (0.9, 0)},
+              blinks={'t08_ksyusha_proud': ([(516, 422, 40, 58, (247, 175, 125), 0), (682, 422, 66, 54, (247, 175, 125), 4)], (15.6, 17.2)),
+                      't03_spitz_worry': ([(762, 368, 68, 68, (226, 134, 62), 0), (893, 335, 46, 58, (226, 134, 62), 0)], (6.0, 7.3, 16.2))})
+render = FILM.render
 
 if __name__ == '__main__':
-    main()
+    FILM.main()

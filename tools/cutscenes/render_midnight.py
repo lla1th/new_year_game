@@ -29,6 +29,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render_intro as R                                    # noqa: E402
+import cine as C                                            # noqa: E402
 import render_pryanya as P                                  # noqa: E402  (снег, искры, сердечки, звуки)
 from render_intro import (Cam, blit, clamp, lerp, seg, ease_io, ease_out, ease_in, hashf,  # noqa: E402
                           put_img, sfx_word, pop, tint, vignette)
@@ -181,7 +182,7 @@ def fireworks(f, cam, t, shots, glow=True):
     for i, (tb, u, v, ci, r) in enumerate(shots):
         x, y = cam.pt(u, v)
         age = t - tb
-        firework(layer, d, x, y, age, FW_COLORS[ci], r * 1.1 * cam.s, seed=i + 1)
+        firework(layer, d, x, y, age, FW_COLORS[ci], r * 1.35 * cam.s, seed=i + 1)
         if glow and 0 <= age < 0.6:
             P.add_glow(f, FW_COLORS[ci], x, y, 360 * cam.s, 0.55 * (1 - age / 0.6))
     f.alpha_composite(layer.filter(ImageFilter.GaussianBlur(7)))
@@ -434,7 +435,9 @@ def s05_friends(f, t):
 SALUTE = ((0.4, 2300, 230, 0, 260), (0.9, 3350, 170, 1, 220), (1.6, 2850, 250, 2, 240), (2.3, 1650, 200, 3, 250),
           (2.9, 2500, 150, 4, 280), (3.5, 2050, 260, 0, 300), (4.1, 1450, 170, 1, 230), (4.6, 2700, 180, 2, 250),
           (5.2, 2150, 120, 3, 320), (5.8, 1750, 230, 4, 260), (6.4, 2450, 220, 0, 270), (7.1, 2000, 180, 2, 300),
-          (8.0, 2600, 240, 1, 240), (9.0, 1600, 210, 4, 250), (10.2, 2200, 160, 0, 220))
+          (8.0, 2600, 240, 1, 240), (9.0, 1600, 210, 4, 250), (10.2, 2200, 160, 0, 220), (2.6, 3050, 190, 0, 230), (4.8, 1900, 130, 4, 260),
+          (6.7, 1700, 150, 1, 280), (7.6, 2350, 130, 3, 300), (7.75, 1550, 240, 0, 240), (8.6, 2050, 140, 4, 320),
+          (9.5, 2500, 170, 2, 290), (9.65, 1800, 160, 3, 260), (10.8, 1650, 180, 1, 240))
 
 
 @shot(27.0, 13.0)
@@ -448,6 +451,11 @@ def s06_salute(f, t):
     tw = 0.5 + 0.5 * math.sin(t * 2.4)
     tx, ty = cam.pt(TREE_X, 60)
     P.add_glow(f, (255, 214, 120), tx, ty, 150 * cam.s, 0.35 + 0.2 * tw)
+    # вспышка каждого залпа подкрашивает небо, крыши и снег
+    for tb, u, v, ci, r in SALUTE:
+        if 0 <= t - tb < 0.8:
+            x, y = cam.pt(u, v)
+            P.add_glow(f, FW_COLORS[ci], x, y + 260, 1100 * cam.s, 0.34 * (1 - (t - tb) / 0.8) ** 1.5)
     fireworks(f, cam, t, SALUTE)
     for tb, u, v, ci, r in SALUTE[:9]:
         sc, al = pop(t, tb, 0.8)
@@ -459,32 +467,6 @@ def s06_salute(f, t):
     tint(f, (0, 0, 0), seg(t, 12.5, 13.0))
 
 
-def render(t: float) -> Image.Image:
-    f = Image.new('RGBA', (W, H), (0, 0, 0, 255))
-    for start, dur, fn in SHOTS:
-        if start <= t < start + dur or (fn is SHOTS[-1][2] and t >= start):
-            fn(f, t - start)
-            break
-    return f.convert('RGB')
-
-
-def _chunk(args):
-    idx, frames, path = args
-    proc = subprocess.Popen(
-        ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
-         '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', '-g', str(FPS * 2),
-         path], stdin=subprocess.PIPE)
-    for n in frames:
-        proc.stdin.write(render(n / FPS).tobytes())
-        if n % 96 == 0:
-            print(f'[midnight] кадр {n}', flush=True)
-    proc.stdin.close()
-    proc.wait()
-    if proc.returncode:
-        raise RuntimeError(f'ffmpeg chunk {idx} failed')
-    return path
-
-
 # ------------------------------------------------------------------ звук
 def big_bom(buf, t0, gain=0.5):
     """Удар больших часов: низкий колокол, гул и толчок."""
@@ -492,6 +474,11 @@ def big_bom(buf, t0, gain=0.5):
     R.bell(buf, t0 + 0.01, 57, gain * 0.5)
     R.bell(buf, t0 + 0.02, 64, gain * 0.25)
     P.thump(buf, t0, gain * 0.9, 55.0)
+
+
+# музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
+SCORE = [('mus_chapel', 0.0, 0.0, 6.0, 0.7, 0.2, 0.3), ('mus_finale', 24.0, 20.9, 40.0, 1.1, 0.1, 1.0)]
+SAMPLES = [('voice_spitz', 24.9, 0.8, 1.0), ('voice_spitz', 25.2, 0.8, 1.06), ('voice_grunt', 6.4, 0.2, 1.4)]   # (звук, момент, громкость, скорость)
 
 
 def build_audio(path: Path):
@@ -560,54 +547,17 @@ def build_audio(path: Path):
     for m_, g in ((48, 0.1), (55, 0.09), (60, 0.09), (64, 0.08), (67, 0.07), (72, 0.06)):
         mb(music, 36.2, m_, g, tau=2.6)
     music = R.reverb(music)
-    mix = music * 0.9 + fx
-    tt = np.arange(n) / SR
-    mix *= np.minimum(1, tt / 0.1) * np.clip((DUR - tt) / 0.8, 0, 1)
-    mix /= max(1.0, np.abs(mix).max() / 0.89)
-    with wave.open(str(path), 'wb') as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(SR)
-        w.writeframes((mix * 32767).astype(np.int16).tobytes())
+    for name, at_, gain, rate in SAMPLES:
+        C.sample(fx, name, at_, gain, rate)
+    C.mixdown(path, music, fx, SCORE)
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--stills', help='секунды через запятую: сохранить кадры PNG и выйти')
-    ap.add_argument('--out', default=str(OUT))
-    ap.add_argument('--jobs', type=int, default=os.cpu_count() or 2)
-    args = ap.parse_args()
-    if args.stills:
-        outdir = Path(tempfile.gettempdir()) / 'midnight_stills'
-        outdir.mkdir(exist_ok=True)
-        for s in args.stills.split(','):
-            p = outdir / f'still_{float(s):05.2f}.png'
-            render(float(s)).save(p)
-            print(p)
-        return
-    total = int(DUR * FPS)
-    work = Path(tempfile.mkdtemp(prefix='midnight_'))
-    jobs = max(1, args.jobs)
-    step = math.ceil(total / jobs)
-    chunks = [(i, range(i * step, min(total, (i + 1) * step)), str(work / f'c{i}.mp4')) for i in range(jobs)]
-    with Pool(jobs) as pool:
-        parts = pool.map(_chunk, chunks)
-    lst = work / 'list.txt'
-    lst.write_text(''.join(f"file '{p}'\n" for p in parts))
-    video = work / 'video.mp4'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(lst), '-c', 'copy', str(video)],
-                   check=True)
-    audio = work / 'audio.wav'
-    build_audio(audio)
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(video), '-i', str(audio),
-                    '-vf', f'scale={OUT_W}:{OUT_H}:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27',
-                    '-tune', 'animation', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-level', '4.1', '-g', str(FPS * 2),
-                    '-c:a', 'aac', '-b:a', '128k', '-ac', '2', '-shortest', '-movflags', '+faststart', str(out)], check=True)
-    shutil.rmtree(work, ignore_errors=True)
-    print(f'[midnight] готово: {out} ({out.stat().st_size / 1e6:.1f} МБ)')
-
+# ------------------------------------------------------------------ режиссура
+FILM = C.Film('midnight', OUT, DUR, SHOTS, build_audio,
+              cuts={6.0: C.whip(-1), 11.0: C.dissolve(0.35), 15.0: C.whip(1), 21.0: C.whip(-1), 27.0: C.dissolve(0.7)}, settle=2.0,
+              hits=((11 + BOM1, 1.4), (15 + BOMS4[0], 0.8), (15 + BOMS4[1], 0.8), (PUSH_AT[2] + 0.15, 0.8)),
+              live={'m03_ksyusha_insert': (0.5, 0), 'm09_friends_run': (0.6, 0), 'm10_ksyusha_laugh': (0.9, 0)})
+render = FILM.render
 
 if __name__ == '__main__':
-    main()
+    FILM.main()
