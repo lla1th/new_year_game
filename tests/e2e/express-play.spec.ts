@@ -1,8 +1,8 @@
 import { playFrost, playSignals } from './express-puzzles';
-import { expect, test } from '@playwright/test';
-import { TOPICS } from '../../src/puzzles/logic/case';
-import { CONNECTIONS, VERSIONS } from '../../src/puzzles/logic/expressBoard';
-import { expectNoErrors, openGame, startNewGame } from './helpers';
+import { expect, test, type Page } from '@playwright/test';
+import { flagOf, SUSPECT_IDS, TOPICS } from '../../src/puzzles/logic/case';
+import { CASE_CLUES, CONNECTIONS, stageOf, VERSIONS } from '../../src/puzzles/logic/expressBoard';
+import { expectNoErrors, openGame, startNewGame, type Game } from './helpers';
 import { GameStateModel } from '../../src/state/GameStateModel';
 import { SAVE_KEY } from '../../src/state/SaveService';
 
@@ -42,8 +42,28 @@ test('в экспрессе табличка над дверью открыва�
     expectNoErrors(game.errors);
 });
 
-test('экспресс: шесть купе, проверка нитей, цепочка вопросов, ложная версия и звезда от Фифы', async ({ page }) => {
-    test.setTimeout(1_800_000);
+function driver(page: Page, game: Game) {
+    const spot = (map: string, id: string) => test.step(`${map}: ${id}`, async () => {
+        const center = () => page.evaluate(name => {
+            const scene = (window as unknown as { __levelScene: Scene }).__levelScene;
+            const shape = scene.map.hotspots.find(h => h.id === name)!.shape;
+            const mid = (values: number[]) => (Math.min(...values) + Math.max(...values)) / 2;
+            return { x: mid(shape.map(p => p.x)) - scene.cameras.main.scrollX, y: mid(shape.map(p => p.y)) };
+        }, id);
+        let point = await center();
+        // Вагон-ресторан длиннее экрана: до дальней двери подходим в несколько шагов.
+        for (let n = 0; n < 4 && (point.x > 1900 || point.x < 20); n++) {
+            await game.act(() => game.click(point.x < 20 ? 180 : 1790, 1000));
+            point = await center();
+        }
+        return game.act(() => game.click(point.x, point.y));
+    });
+    const clues = () => page.evaluate(() => (window as unknown as { __levelScene: Scene }).__levelScene.registryState().clues);
+    return { spot, clues };
+}
+
+test('экспресс: осмотр поезда даёт все находки, снимок оттаивает, табло чинится', async ({ page }) => {
+    test.setTimeout(600_000);
     const game = await openGame(page);
     const expectScreen = (screen: string) => expect.poll(async () => (await game.state())?.screen, { timeout: 15_000 }).toBe(screen);
     await startNewGame(game);
@@ -54,22 +74,7 @@ test('экспресс: шесть купе, проверка нитей, цеп
     ]));
     await expectScreen('platform');
 
-    const spot = (map: string, id: string) => test.step(`${map}: ${id}`, async () => {
-        const center = () => page.evaluate(name => {
-            const scene = (window as unknown as { __levelScene: Scene }).__levelScene;
-            const shape = scene.map.hotspots.find(h => h.id === name)!.shape;
-            const mid = (values: number[]) => (Math.min(...values) + Math.max(...values)) / 2;
-            return { x: mid(shape.map(p => p.x)) - scene.cameras.main.scrollX, y: mid(shape.map(p => p.y)) };
-        }, id);
-        let point = await center();
-        // Вагон-ресторан длиннее экрана: до дальней двери подходим в несколько шагов.
-        for (let i = 0; i < 4 && (point.x > 1900 || point.x < 20); i++) {
-            await game.act(() => game.click(point.x < 20 ? 180 : 1790, 1000));
-            point = await center();
-        }
-        return game.act(() => game.click(point.x, point.y));
-    });
-    const clues = () => page.evaluate(() => (window as unknown as { __levelScene: Scene }).__levelScene.registryState().clues);
+    const { spot, clues } = driver(page, game);
     await spot('station_platform', 'walrus');
     await spot('station_platform', 'train_door');
     await expectScreen('compartment');
@@ -114,6 +119,34 @@ test('экспресс: шесть купе, проверка нитей, цеп
     expect(await clues()).toEqual(expect.arrayContaining([
         'CLUE_TEA_ORDER', 'CLUE_WATCH_CASE', 'CLUE_EARPLUGS', 'CLUE_SLIPPERS', 'CLUE_DINNER_TICKET', 'CLUE_NAPKIN',
     ]));
+    expectNoErrors(game.errors);
+});
+
+// Перед некоторыми нитями надо спросить пассажира, перед последними — расставить визиты и осмотреть Брюзгина.
+const STEPS = [...CONNECTIONS.slice(0, 2), VERSIONS[0], ...CONNECTIONS.slice(2)];
+const VISITS_AT = STEPS.findIndex(step => step.flag === 'EXPRESS_LINK_TIME');
+
+for (const finale of [false, true]) test(finale ? 'экспресс: порядок визитов, иней, развязка и звезда от Фифы'
+    : 'экспресс: цепочка вопросов к пассажирам и ложная версия', async ({ page }) => {
+    test.setTimeout(600_000);
+    const fixture = new GameStateModel();
+    fixture.levelId = 'STATION';
+    fixture.screenId = 'dining';
+    for (const flag of ['TOWER_LOUPE_GOT', 'STATION_TURNSTILE_OPEN', 'EXPRESS_ENTERED', 'EXPRESS_LEKHA_BRIEFED',
+        ...SUSPECT_IDS.map(id => flagOf('ASKED', id))] as const) fixture.setFlag(flag);
+    for (const clue of CASE_CLUES) if (clue !== 'CLUE_SNOWFLAKE') fixture.addClue(clue);
+    const pairs = finale ? STEPS.slice(VISITS_AT) : STEPS.slice(0, VISITS_AT);
+    if (finale) {
+        for (const { flag } of STEPS.slice(0, VISITS_AT)) fixture.setFlag(flag);
+        for (const { flag } of TOPICS) fixture.setFlag(flag);
+    }
+    await page.addInitScript(({ key, save }) => {
+        if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(save));
+    }, { key: SAVE_KEY, save: fixture.toSaveData() });
+    const game = await openGame(page);
+    await page.locator('[data-test=menu-continue]').click();
+    await game.waitLevel('STATION', 'dining');
+    const { spot, clues } = driver(page, game);
 
     const control = (name: string) => page.evaluate((name) => {
         const level = (window as unknown as { __levelScene: Scene }).__levelScene;
@@ -153,12 +186,14 @@ test('экспресс: шесть купе, проверка нитей, цеп
         }, { timeout: 60_000 }).toContain(flag);
         await game.overlayClosed();
     };
-    // Пока вопрос о пятне открыт, к Фифе главного вопроса нет.
-    await spot('train_dining', 'fifa');
-    await game.overlay();
-    await expect(control('ask-card-CLUE_WATCH_HAT')).rejects.toThrow('Missing');
-    await hit('overlay-close');
-    await game.overlayClosed();
+    if (!finale) {
+        // Пока вопрос о пятне открыт, к Фифе главного вопроса нет.
+        await spot('train_dining', 'fifa');
+        await game.overlay();
+        await expect(control('ask-card-CLUE_WATCH_HAT')).rejects.toThrow('Missing');
+        await hit('overlay-close');
+        await game.overlayClosed();
+    }
     await spot('train_dining', 'lekha');
     await game.overlay();
     await expect(control('verdict-node-CLUE_STAIN')).rejects.toThrow('Missing');
@@ -177,30 +212,28 @@ test('экспресс: шесть купе, проверка нитей, цеп
         const paper = await inHand(id);
         await game.click(paper.x, paper.y);
     };
-    await take('CLUE_EARPLUGS');
-    await hit('verdict-left');
-    await game.click(1110, 435);
-    expect((await control('verdict-node-CLUE_EARPLUGS')).x).toBeCloseTo(1110, -1);
-    expect((await control('verdict-source-CLUE_EARPLUGS')).text).toContain('Белопера');
-    await hit('verdict-left');
-    const paper = await pointer(await inHand('CLUE_DINNER_TICKET'));
-    const drop = await pointer({x: 1310, y: 640});
-    await page.mouse.move(paper.x, paper.y);
-    await page.mouse.down();
-    await page.mouse.move(drop.x, drop.y, {steps: 10});
-    await page.mouse.up();
-    expect((await control('verdict-node-CLUE_DINNER_TICKET')).x).toBeCloseTo(1310, -1);
-    await hit('verdict-node-CLUE_DINNER_TICKET');
-    await hit('verdict-right');
-    await hit('verdict-node-CLUE_EARPLUGS');
-    const savedThreads = () => page.evaluate(() => JSON.parse(localStorage.getItem('onye-save-v1') ?? '{}').expressThreads);
-    expect(await savedThreads()).toEqual([['CLUE_DINNER_TICKET', 'CLUE_EARPLUGS']]);
-    await hit('verdict-right');
-    // Перед некоторыми нитями надо спросить пассажира, перед последними — расставить визиты и осмотреть Брюзгина.
-    const pairs = [
-        ...CONNECTIONS.slice(0, 2), VERSIONS[0], ...CONNECTIONS.slice(2),
-    ];
-    const placed = new Map<string, number>([['CLUE_DINNER_TICKET', -2]]);
+    if (!finale) {
+        await take('CLUE_EARPLUGS');
+        await hit('verdict-left');
+        await game.click(1110, 435);
+        expect((await control('verdict-node-CLUE_EARPLUGS')).x).toBeCloseTo(1110, -1);
+        expect((await control('verdict-source-CLUE_EARPLUGS')).text).toContain('Белопера');
+        await hit('verdict-left');
+        const paper = await pointer(await inHand('CLUE_DINNER_TICKET'));
+        const drop = await pointer({x: 1310, y: 640});
+        await page.mouse.move(paper.x, paper.y);
+        await page.mouse.down();
+        await page.mouse.move(drop.x, drop.y, {steps: 10});
+        await page.mouse.up();
+        expect((await control('verdict-node-CLUE_DINNER_TICKET')).x).toBeCloseTo(1310, -1);
+        await hit('verdict-node-CLUE_DINNER_TICKET');
+        await hit('verdict-right');
+        await hit('verdict-node-CLUE_EARPLUGS');
+        const savedThreads = () => page.evaluate(() => JSON.parse(localStorage.getItem('onye-save-v1') ?? '{}').expressThreads);
+        expect(await savedThreads()).toEqual([['CLUE_DINNER_TICKET', 'CLUE_EARPLUGS']]);
+        await hit('verdict-right');
+    }
+    const placed = new Map<string, number>();
     let seat = 0;
     let group = 0;
     const goTo = async (target: number) => {
@@ -249,7 +282,7 @@ test('экспресс: шесть купе, проверка нитей, цеп
             await game.click(960 + dx, 500 + dy);
             placed.set(id, group);
         }
-        if (index === 0) {
+        if (!finale && index === 0) {
             const start = await pointer(await control(`verdict-node-${from}`));
             const end = await pointer(await control(`verdict-node-${to}`));
             await page.mouse.move(start.x, start.y);
@@ -271,7 +304,7 @@ test('экспресс: шесть купе, проверка нитей, цеп
             await expect.poll(async () => (await game.state())?.flags, { timeout: 30_000 }).toContain('EXP_ACCUSED_SAMOVAROVA');
             await waitForBoard();
         }
-        if (index === 0) {
+        if (!finale && index === 0) {
             const saved = await page.evaluate(key => JSON.parse(localStorage.getItem('onye-save-v1') ?? '{}').flags?.[key], flag);
             expect(saved).toBe(true);
             await hit('overlay-close');
@@ -280,6 +313,12 @@ test('экспресс: шесть купе, проверка нитей, цеп
             await game.overlay();
             expect((await control('verdict-count')).text).toContain('1');
         }
+    }
+    if (!finale) {
+        const seen = new Set<string>((await game.state())!.flags);
+        expect(stageOf(flag => seen.has(flag))).toBe('visits');
+        expectNoErrors(game.errors);
+        return;
     }
     await hit('verdict-go');
     await game.overlayClosed();
