@@ -151,23 +151,11 @@
    "height": 1024,
    "source": "e7dc1a6ea91c"
   },
-  "img/backgrounds/close_hide.webp": {
-   "path": "m/img/backgrounds/close_hide.webp",
-   "width": 1536,
-   "height": 1024,
-   "source": "d6b16586d3d6"
-  },
   "img/backgrounds/close_lock15.webp": {
    "path": "m/img/backgrounds/close_lock15.webp",
    "width": 1536,
    "height": 1024,
    "source": "8f7807d4a32d"
-  },
-  "img/backgrounds/close_sacks.webp": {
-   "path": "m/img/backgrounds/close_sacks.webp",
-   "width": 1536,
-   "height": 1024,
-   "source": "867f3971af37"
   },
   "img/backgrounds/fair_dark.webp": {
    "path": "m/img/backgrounds/fair_dark.webp",
@@ -1211,24 +1199,6 @@
    "height": 516,
    "source": "4db5dc352f59"
   },
-  "img/props/hide_cookie.webp": {
-   "path": "m/img/props/hide_cookie.webp",
-   "width": 512,
-   "height": 712,
-   "source": "7a5121d92345"
-  },
-  "img/props/hide_pryanya_blink.webp": {
-   "path": "m/img/props/hide_pryanya_blink.webp",
-   "width": 512,
-   "height": 712,
-   "source": "63ac94dc6090"
-  },
-  "img/props/hide_pryanya_peek.webp": {
-   "path": "m/img/props/hide_pryanya_peek.webp",
-   "width": 512,
-   "height": 712,
-   "source": "371329f698b9"
-  },
   "img/props/lock15_plate.webp": {
    "path": "m/img/props/lock15_plate.webp",
    "width": 1024,
@@ -1283,14 +1253,6 @@
    "height": 455,
    "source": "0d597af36d35"
   },
-  "img/props/sacks_ingredients.webp": {
-   "path": "m/img/props/sacks_ingredients.webp",
-   "width": 1344,
-   "height": 448,
-   "frameWidth": 299,
-   "frameHeight": 299,
-   "source": "d8075bdf8614"
-  },
   "img/props/streetlamp_states.webp": {
    "path": "m/img/props/streetlamp_states.webp",
    "width": 840,
@@ -1307,17 +1269,17 @@
   }
  },
  "videos": {
-  "bryuzgin_gifts": "db24d4e580e2",
-  "cage_trap": "e08efa7b8979",
-  "express_departure": "08f5c799616b",
-  "fair_lights": "a175d7f84c84",
-  "home_party": "628529f6d7a1",
-  "intro": "f8ab22d8a2e2",
-  "midnight": "9631aba711d4",
-  "pryanya_ride": "f1811608265f",
-  "sleigh_park": "a40c05247a59",
-  "star_tree": "5f3b52486126",
-  "street": "bd570a8f90ff",
-  "vasilisa_thaw": "76c3bbeda69f"
+  "bryuzgin_gifts": "925a79c58b28",
+  "cage_trap": "a9875484789c",
+  "express_departure": "d8700320a89b",
+  "fair_lights": "2643e2d740a5",
+  "home_party": "208541c124a5",
+  "intro": "bb2d710777ea",
+  "midnight": "edc97b6590f4",
+  "pryanya_ride": "00a5c26634c2",
+  "sleigh_park": "b45995ab40ad",
+  "star_tree": "3336e6a3000e",
+  "street": "d7998c3a65bb",
+  "vasilisa_thaw": "ed0c13e1f232"
  }
 }
