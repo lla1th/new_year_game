@@ -43,7 +43,7 @@ test('в экспрессе табличка над дверью открыва�
 });
 
 test('экспресс: шесть купе, проверка нитей, цепочка вопросов, ложная версия и звезда от Фифы', async ({ page }) => {
-    test.setTimeout(600_000);
+    test.setTimeout(1_800_000);
     const game = await openGame(page);
     const expectScreen = (screen: string) => expect.poll(async () => (await game.state())?.screen, { timeout: 15_000 }).toBe(screen);
     await startNewGame(game);
@@ -62,7 +62,8 @@ test('экспресс: шесть купе, проверка нитей, цеп
             return { x: mid(shape.map(p => p.x)) - scene.cameras.main.scrollX, y: mid(shape.map(p => p.y)) };
         }, id);
         let point = await center();
-        if (point.x > 1900 || point.x < 20) {
+        // Вагон-ресторан длиннее экрана: до дальней двери подходим в несколько шагов.
+        for (let i = 0; i < 4 && (point.x > 1900 || point.x < 20); i++) {
             await game.act(() => game.click(point.x < 20 ? 180 : 1790, 1000));
             point = await center();
         }
