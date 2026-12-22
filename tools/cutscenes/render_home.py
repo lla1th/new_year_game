@@ -27,6 +27,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render_intro as R                                    # noqa: E402
+import cine as C                                            # noqa: E402
 import render_pryanya as P                                  # noqa: E402  (снег, искры, сердечки, звуки)
 import render_midnight as M                                 # noqa: E402  (салют)
 from render_intro import (Cam, blit, clamp, lerp, seg, ease_io, ease_out, ease_in, hashf,  # noqa: E402
@@ -214,9 +215,12 @@ def pn_bryuzgin(img, tl):
 
 
 def pn_pryanya(img, tl):
-    _room(img, 0.55, 0.6)
+    _room(img, 0.22, 0.45)
     hop = abs(math.sin(tl * 5.5)) * 26
-    _guest(img, 'h05_pryanya_gift', tl, fx=0.46, bob=hop, rot=math.sin(tl * 5.5) * 3)
+    # рукав Ксюши обрезан краем картинки — прижимаем его к краю кадра, иначе рука висит в воздухе
+    bb = R.bbox('h05_pryanya_gift')
+    half = (bb[2] - bb[0]) / 2 * min(img.height * 0.92 / (bb[3] - bb[1]), img.width * 0.92 / (bb[2] - bb[0]))
+    _guest(img, 'h05_pryanya_gift', tl, fx=(img.width + 34 - half) / img.width, bob=hop, rot=math.sin(tl * 5.5) * 3)
     sc, al = pop(tl, 0.6, 2.2)
     put_img(img, sfx_word('тадам!', 58), img.width * 0.3, img.height * 0.13, sc, rot=-8, alpha=al)
     for j in range(3):
@@ -234,17 +238,17 @@ def pn_snail(img, tl):
 
 
 def pn_toast(img, tl):
-    _room(img, 0.55, 0.5)
+    _room(img, 0.3, 0.4)
     clink = math.sin(math.pi * seg(tl % 1.6, 0.6, 0.9))
     _guest(img, 'h07_friends_toast', tl, fit=0.95, sx=1 - 0.02 * clink, sy=1 + 0.015 * clink)
     if tl % 1.6 > 0.7:
         P.sparkle(img, img.width * 0.5, img.height * 0.5, 40 * clink, clink)
     sc, al = pop(tl, 0.7, 2.4)
-    put_img(img, sfx_word('дзынь!', 58), img.width * 0.5, img.height * 0.12, sc, rot=-5, alpha=al)
+    put_img(img, sfx_word('дзынь!', 58), img.width * 0.15, img.height * 0.16, sc, rot=-8, alpha=al)
 
 
 def pn_pets(img, tl):
-    _room(img, 0.5, 0.85)
+    _room(img, 0.8, 0.45)
     breathe = 1 + 0.02 * math.sin(tl * 1.8)
     _guest(img, 'h08_spitz_vasilisa', tl, fit=0.78, sy=breathe)
     sc, al = pop(tl, 0.5, 2.6)
@@ -263,21 +267,14 @@ GUESTS = (((30, 30, 600, 500), 0.2, pn_fifa, (-1, 0)), ((660, 30, 600, 500), 2.7
 @shot(10.0, 18.0)
 def s03_guests(f, t):
     f.alpha_composite(page_bg('warm'))
-    last = max(at for _, at, _, _ in GUESTS if t >= at) if t >= GUESTS[0][1] else -1
-    for rect, at, fn, frm in GUESTS:
-        panel(f, rect, t, at, fn, frm=frm)
-        # пока появляются новые гости, прежние чуть в тени
-        dim = 0.3 * (at < last) * (1 - seg(t, 14.5, 15.2))
-        if dim > 0:
-            x, y, w, h = rect
-            f.alpha_composite(Image.new('RGBA', (w, h), (20, 10, 26, int(255 * dim))), (x, y))
+    C.page(f, t, GUESTS, 'warm', end=17.8, hold=2.4)
     tint(f, (0, 0, 0), seg(t, 17.6, 18.0))
 
 
 # 4. Часы квартиры: секундная стрелка пошла дальше XII — время идёт
 @shot(28.0, 5.0)
 def s04_clock(f, t):
-    cam = Cam(f, 'p2_clock', 0.506, 0.52, lerp(1.0, 1.06, seg(t, 0, 5)))
+    cam = Cam(f, 'p2_clock', 0.506, 0.52, lerp(1.0, 1.32, ease_io(seg(t, 0, 5))))
     cam.draw_bg()
     ticks = int(t / 0.6)
     ang = 6.0 * ticks + 6.0 * R.back(seg(t - ticks * 0.6, 0, 0.12), 3) + 6.0
@@ -312,33 +309,11 @@ def s05_flat(f, t):
     tint(f, (0, 0, 0), seg(t, 6.6, 7.0))
 
 
-def render(t: float) -> Image.Image:
-    f = Image.new('RGBA', (W, H), (0, 0, 0, 255))
-    for start, dur, fn in SHOTS:
-        if start <= t < start + dur or (fn is SHOTS[-1][2] and t >= start):
-            fn(f, t - start)
-            break
-    return f.convert('RGB')
-
-
-def _chunk(args):
-    idx, frames, path = args
-    proc = subprocess.Popen(
-        ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
-         '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', '-g', str(FPS * 2),
-         path], stdin=subprocess.PIPE)
-    for n in frames:
-        proc.stdin.write(render(n / FPS).tobytes())
-        if n % 96 == 0:
-            print(f'[home] кадр {n}', flush=True)
-    proc.stdin.close()
-    proc.wait()
-    if proc.returncode:
-        raise RuntimeError(f'ffmpeg chunk {idx} failed')
-    return path
-
-
 # ------------------------------------------------------------------ звук
+# музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
+SCORE = [('mus_finale', 0.0, 0.0, 28.0, 0.95, 0.6, 0.7), ('mus_finale', 33.0, 33.0, 40.0, 1.0, 0.3, 0.9)]
+
+
 def build_audio(path: Path):
     n = int(DUR * SR)
     music = np.zeros(n, np.float32)
@@ -397,54 +372,18 @@ def build_audio(path: Path):
     for m_, g in ((41, 0.08), (53, 0.07), (60, 0.06), (69, 0.05), (72, 0.05)):
         mb(music, 37.0, m_, g, tau=2.8)
     music = R.reverb(music)
-    mix = music * 0.9 + fx
-    tt = np.arange(n) / SR
-    mix *= np.minimum(1, tt / 0.3) * np.clip((DUR - tt) / 0.8, 0, 1)
-    mix /= max(1.0, np.abs(mix).max() / 0.89)
-    with wave.open(str(path), 'wb') as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(SR)
-        w.writeframes((mix * 32767).astype(np.int16).tobytes())
+    SAMPLES = [('voice_cat', 10 + at[pn_pets] + 0.5, 0.35, 0.8), ('sfx_steam_hiss', 10 + at[pn_bryuzgin] + 0.5, 0.12, 1.3)]   # (звук, момент, громкость, скорость)
+    for name, at_, gain, rate in SAMPLES:
+        C.sample(fx, name, at_, gain, rate)
+    C.mixdown(path, music, fx, SCORE)
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--stills', help='секунды через запятую: сохранить кадры PNG и выйти')
-    ap.add_argument('--out', default=str(OUT))
-    ap.add_argument('--jobs', type=int, default=os.cpu_count() or 2)
-    args = ap.parse_args()
-    if args.stills:
-        outdir = Path(tempfile.gettempdir()) / 'home_stills'
-        outdir.mkdir(exist_ok=True)
-        for s in args.stills.split(','):
-            p = outdir / f'still_{float(s):05.2f}.png'
-            render(float(s)).save(p)
-            print(p)
-        return
-    total = int(DUR * FPS)
-    work = Path(tempfile.mkdtemp(prefix='home_'))
-    jobs = max(1, args.jobs)
-    step = math.ceil(total / jobs)
-    chunks = [(i, range(i * step, min(total, (i + 1) * step)), str(work / f'c{i}.mp4')) for i in range(jobs)]
-    with Pool(jobs) as pool:
-        parts = pool.map(_chunk, chunks)
-    lst = work / 'list.txt'
-    lst.write_text(''.join(f"file '{p}'\n" for p in parts))
-    video = work / 'video.mp4'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(lst), '-c', 'copy', str(video)],
-                   check=True)
-    audio = work / 'audio.wav'
-    build_audio(audio)
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(video), '-i', str(audio),
-                    '-vf', f'scale={OUT_W}:{OUT_H}:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27',
-                    '-tune', 'animation', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-level', '4.1', '-g', str(FPS * 2),
-                    '-c:a', 'aac', '-b:a', '128k', '-ac', '2', '-shortest', '-movflags', '+faststart', str(out)], check=True)
-    shutil.rmtree(work, ignore_errors=True)
-    print(f'[home] готово: {out} ({out.stat().st_size / 1e6:.1f} МБ)')
-
+# ------------------------------------------------------------------ режиссура
+FILM = C.Film('home', OUT, DUR, SHOTS, build_audio,
+              cuts={6.0: C.dissolve(0.6), 10.0: C.whip(-1)}, settle=2.0,
+              live={'h03_fifa_ornament': (0.8, 0), 'h04_bryuzgin_cocoa': (0.7, 1), 'h06_snail_table': (0.6, 2),
+                    'h07_friends_toast': (0.7, 3), 'h08_spitz_vasilisa': (0.8, 4)})
+render = FILM.render
 
 if __name__ == '__main__':
-    main()
+    FILM.main()

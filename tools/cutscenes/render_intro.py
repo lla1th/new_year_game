@@ -134,13 +134,83 @@ def scaled(name: str, q: int, mode: str = '', flip: bool = False) -> tuple[Image
     return im, s
 
 
+# Режиссура (cine.py) выставляет их перед каждым кадром
+NOW = 0.0                              # секунда ролика
+DRIFT = 0.0                            # «живая» камера: сила лёгкого дрейфа
+LIVE: dict[str, tuple] = {}            # картинка → (сила дыхания, фаза)
+BLINK: dict[str, str] = {}             # картинка → вариант с закрытыми глазами (только в кадры моргания)
+
+
+class Surf:
+    """Холст панели с повышенным разрешением: рисовалка думает, что он size пикселей, а на деле он в ss раз больше."""
+
+    def __init__(self, im: Image.Image, size, ss: float):
+        self.im, self.size, self.ss = im, size, ss
+        self.width, self.height = size
+
+    def alpha_composite(self, layer: Image.Image, at=(0, 0)):
+        w, h = round(layer.width * self.ss), round(layer.height * self.ss)
+        if layer.size == self.size:
+            w, h = self.im.size
+        self.im.alpha_composite(layer.resize((w, h), Image.Resampling.BILINEAR),
+                                (round(at[0] * self.ss), round(at[1] * self.ss)))
+
+
+class Pen:
+    """ImageDraw для Surf: те же вызовы, координаты и толщины пересчитываются в увеличенный холст."""
+
+    def __init__(self, s: Surf):
+        self.d, self.ss = ImageDraw.Draw(s.im), s.ss
+
+    def _pts(self, xy):
+        return [tuple(c * self.ss for c in p) if isinstance(p, tuple) else p * self.ss for p in xy]
+
+    def __getattr__(self, name):
+        def call(xy, **kw):
+            if kw.get('width'):
+                kw['width'] = max(1, round(kw['width'] * self.ss))
+            return getattr(self.d, name)(self._pts(xy), **kw)
+        return call
+
+
+def pen(dst):
+    return Pen(dst) if isinstance(dst, Surf) else ImageDraw.Draw(dst)
+
+
+def alive(im: Image.Image, amp: float, phase: float) -> Image.Image:
+    """Дыхание вырезанной фигуры: низ неподвижен, голова чуть качается, волосы и шарф по краям отстают."""
+    w, h = im.size
+    nx, ny = 6, 10
+    t = NOW
+
+    def back_map(x, y):
+        u, v = x / w, y / h
+        top = (1 - v) ** 1.4
+        edge = (2 * u - 1) ** 2 * math.sin(math.pi * min(1, v * 1.1))
+        dx = 0.0075 * math.sin(t * 1.9 + phase) * top + 0.0055 * edge * math.sin(t * 2.9 + phase - 4 * v)
+        dy = 0.0055 * math.sin(t * 2.5 + phase) * top
+        return x - dx * amp * h, y - dy * amp * h
+    xs = [round(w * i / nx) for i in range(nx + 1)]
+    ys = [round(h * i / ny) for i in range(ny + 1)]
+    mesh = []
+    for j in range(ny):
+        for i in range(nx):
+            a, b, c, d = xs[i], ys[j], xs[i + 1], ys[j + 1]
+            mesh.append(((a, b, c, d), (*back_map(a, b), *back_map(a, d), *back_map(c, d), *back_map(c, b))))
+    return im.transform(im.size, Image.Transform.MESH, mesh, Image.Resampling.BICUBIC)
+
+
 def blit(dst: Image.Image, name: str, x: float, y: float, s: float, rot: float = 0.0, anchor=(0.5, 0.5),
          alpha: float = 1.0, mode: str = '', flip: bool = False, sx: float = 1.0, sy: float = 1.0):
     """Кладёт картинку `name` так, что её точка anchor (доли) оказывается в (x, y) dst; s — масштаб от исходника."""
     if s <= 0 or alpha <= 0.003:
         return
+    if isinstance(dst, Surf):
+        x, y, s, dst = x * dst.ss, y * dst.ss, s * dst.ss, dst.im
     q = round(math.log(s) / math.log(1.12))
-    im, base = scaled(name, q, mode, flip)
+    im, base = scaled(BLINK.get(name, name), q, mode, flip)
+    if name in LIVE and mode != 'frozen':
+        im = alive(im, *LIVE[name])
     k = s / base
     kx, ky = k * sx, k * sy
     ax, ay = anchor[0] * im.width, anchor[1] * im.height
@@ -175,8 +245,10 @@ class Cam:
         self.w, self.h = im.width, im.height
         self.s = max(dst.width / self.w, dst.height / self.h) * zoom
         hw, hh = dst.width / (2 * self.s), dst.height / (2 * self.s)
-        self.u = clamp(cx * self.w, hw, self.w - hw)
-        self.v = clamp(cy * self.h, hh, self.h - hh)
+        du = DRIFT * (5 * math.sin(NOW * 0.83) + 3 * math.sin(NOW * 1.71 + 1)) / self.s
+        dv = DRIFT * (4 * math.sin(NOW * 0.97 + 2) + 2 * math.sin(NOW * 2.03)) / self.s
+        self.u = clamp(cx * self.w + du, hw, self.w - hw)
+        self.v = clamp(cy * self.h + dv, hh, self.h - hh)
         self.ox, self.oy = dst.width / 2 + shake[0], dst.height / 2 + shake[1]
         self.dst, self.bg = dst, bg
 
@@ -372,7 +444,7 @@ def panel(page: Image.Image, rect, t: float, appear: float, draw, frm=(1, 0), bo
     k = seg(t, appear, appear + 0.45)
     img = Image.new('RGBA', (w, h), (0, 0, 0, 255))
     draw(img, t - appear)
-    d = ImageDraw.Draw(img)
+    d = pen(img)
     d.rectangle((0, 0, w - 1, h - 1), outline=(250, 246, 232, 255), width=border)
     d.rectangle((border, border, w - 1 - border, h - 1 - border), outline=(18, 10, 16, 255), width=3)
     off = (1 - back(k, 1.3)) if k < 1 else 0.0
@@ -574,9 +646,8 @@ def steam(img, cam, t, sources, seed, big=False):
 @shot(22.0, 10.0)
 def s04_page_town(f, t):
     f.alpha_composite(page_bg('warm'))
-    panel(f, (40, 40, 900, 1000), t, 0.2, fair_panel, frm=(-1, 0))
-    panel(f, (980, 40, 900, 470), t, 2.8, factory_panel, frm=(1, 0))
-    panel(f, (980, 550, 900, 490), t, 5.4, station_panel, frm=(0, 1))
+    C.page(f, t, (((40, 40, 900, 1000), 0.0, fair_panel), ((980, 40, 900, 470), 2.8, factory_panel),
+                  ((980, 550, 900, 490), 5.4, station_panel)), 'warm', end=10.0, hold=2.0)
 
 
 @lru_cache(maxsize=None)
@@ -752,9 +823,8 @@ def paw_panel(img, t):
 @shot(48.0, 8.0)
 def s07_page_alarm(f, t):
     f.alpha_composite(page_bg('alarm'))
-    panel(f, (40, 40, 1100, 480), t, 0.1, fair_flicker_panel, frm=(-1, 0))
-    panel(f, (1180, 40, 700, 1000), t, 2.0, gap_panel, frm=(1, 0))
-    panel(f, (40, 560, 1100, 480), t, 4.2, paw_panel, frm=(0, 1))
+    C.page(f, t, (((40, 40, 1100, 480), 0.0, fair_flicker_panel), ((1180, 40, 700, 1000), 2.0, gap_panel),
+                  ((40, 560, 1100, 480), 4.9, paw_panel)), 'alarm', end=8.0, hold=1.0)
     tint(f, (90, 0, 20), 0.06 + 0.04 * math.sin(t * 5))
 
 
@@ -830,9 +900,8 @@ def nika_panel(img, t):
 @shot(60.0, 8.0)
 def s09_page_frozen(f, t):
     f.alpha_composite(page_bg('cold'))
-    panel(f, (40, 40, 880, 1000), t, 0.1, window_frozen_panel, frm=(-1, 0))
-    panel(f, (960, 40, 920, 480), t, 2.0, sveta_panel, frm=(1, 0))
-    panel(f, (960, 560, 920, 480), t, 4.0, nika_panel, frm=(0, 1))
+    C.page(f, t, (((40, 40, 880, 1000), 0.0, window_frozen_panel), ((960, 40, 920, 480), 2.1, sveta_panel),
+                  ((960, 560, 920, 480), 4.3, nika_panel)), 'cold', end=8.0, hold=1.7)
     tint(f, (140, 190, 255), 0.12)
     f.alpha_composite(Image.blend(Image.new('RGBA', f.size, (0, 0, 0, 0)), frost_overlay(W, H), 0.75))
 
@@ -904,33 +973,6 @@ def caption_layer(f: Image.Image, t: float):
         x = 70 + plate.width / 2
         y = H - 64 - plate.height / 2
         put_img(f, blit_img, x, y, s, rot=-0.8, alpha=(1 - out) * min(1, k * 3))
-
-
-def render(t: float) -> Image.Image:
-    f = Image.new('RGBA', (W, H), (0, 0, 0, 255))
-    for start, dur, fn in SHOTS:
-        if start <= t < start + dur or (fn is SHOTS[-1][2] and t >= start):
-            fn(f, t - start)
-            break
-    caption_layer(f, t)
-    return f.convert('RGB')
-
-
-def _chunk(args):
-    idx, frames, path = args
-    proc = subprocess.Popen(
-        ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
-         '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', '-g', str(FPS * 2),
-         '-profile:v', 'high', '-level', '4.1', path], stdin=subprocess.PIPE)
-    for n in frames:
-        proc.stdin.write(render(n / FPS).tobytes())
-        if n % 96 == 0:
-            print(f'[intro] кадр {n}', flush=True)
-    proc.stdin.close()
-    proc.wait()
-    if proc.returncode:
-        raise RuntimeError(f'ffmpeg chunk {idx} failed')
-    return path
 
 
 # ------------------------------------------------------------------ audio
@@ -1023,6 +1065,11 @@ def reverb(x: np.ndarray) -> np.ndarray:
     return y
 
 
+# музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
+SCORE = [('mus_menu', 0.0, 0.0, 31.9, 0.95, 0.8, 0.6), ('mus_home', 2.0, 40.0, 48.0, 1.0, 0.7, 0.25), ('mus_menu', 24.0, 80.1, 84.0, 1.0, 0.2, 0.8)]
+SAMPLES = [('voice_spitz', 18.2, 0.6, 1.1), ('voice_spitz', 19.0, 0.6, 1.15), ('sfx_train_horn', 28.0, 0.3, 1.0), ('sfx_steam_hiss', 28.4, 0.2, 1.0)]   # (звук, момент, громкость, скорость)
+
+
 def build_audio(path: Path):
     n = int(DUR * SR)
     music = np.zeros(n, np.float32)
@@ -1077,7 +1124,7 @@ def build_audio(path: Path):
     bell(fx, 19.7, 93, 0.1)
     for tb in (22.2, 24.8, 27.4, 48.1, 50.0, 52.2, 60.1, 62.0, 64.0):
         noise_burst(fx, tb, 0.35, 0.18)
-    noise_burst(fx, 53.45, 0.12, 0.3, lp=0.3)                # щелчок шестерёнки
+    noise_burst(fx, 54.15, 0.12, 0.3, lp=0.3)                # щелчок шестерёнки
     music = reverb(music)
     # голос
     voice = np.zeros(n, np.float32)
@@ -1093,57 +1140,24 @@ def build_audio(path: Path):
                 break
     duck = np.convolve((np.abs(voice) > 0.02).astype(np.float32), np.ones(SR // 4) / (SR // 4), mode='same')
     music *= 1 - 0.55 * np.clip(duck * 3, 0, 1)
-    mix = music * 0.9 + fx + voice
-    # затухание в начале и в конце
-    tt = np.arange(n) / SR
-    mix *= np.minimum(1, tt / 0.6) * np.clip((DUR - tt) / 0.8, 0, 1)
-    mix /= max(1.0, np.abs(mix).max() / 0.89)
-    with wave.open(str(path), 'wb') as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(SR)
-        w.writeframes((mix * 32767).astype(np.int16).tobytes())
+    for name, at_, gain, rate in SAMPLES:
+        C.sample(fx, name, at_, gain, rate)
+    C.mixdown(path, music, fx, SCORE, voice=voice)
 
 
 # ------------------------------------------------------------------ main
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--stills', help='секунды через запятую: сохранить кадры PNG и выйти')
-    ap.add_argument('--out', default=str(OUT))
-    ap.add_argument('--jobs', type=int, default=os.cpu_count() or 2)
-    args = ap.parse_args()
-    if args.stills:
-        outdir = Path(tempfile.gettempdir()) / 'intro_stills'
-        outdir.mkdir(exist_ok=True)
-        for s in args.stills.split(','):
-            p = outdir / f'still_{float(s):05.1f}.png'
-            render(float(s)).save(p)
-            print(p)
-        return
-    total = int(DUR * FPS)
-    work = Path(tempfile.mkdtemp(prefix='intro_'))
-    jobs = max(1, args.jobs)
-    step = math.ceil(total / jobs)
-    chunks = [(i, range(i * step, min(total, (i + 1) * step)), str(work / f'c{i}.mp4')) for i in range(jobs)]
-    with Pool(jobs) as pool:
-        parts = pool.map(_chunk, chunks)
-    lst = work / 'list.txt'
-    lst.write_text(''.join(f"file '{p}'\n" for p in parts))
-    video = work / 'video.mp4'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(lst), '-c', 'copy', str(video)],
-                   check=True)
-    audio = work / 'audio.wav'
-    build_audio(audio)
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    # Итог: 1600×900 (сцена игры всё равно масштабируется под окно), ≈22 МБ на 84 с вместо ≈58 МБ в 1080p.
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(video), '-i', str(audio),
-                    '-vf', f'scale={OUT_W}:{OUT_H}:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27',
-                    '-tune', 'animation', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-level', '4.1', '-g', str(FPS * 2),
-                    '-c:a', 'aac', '-b:a', '128k', '-ac', '2', '-shortest', '-movflags', '+faststart', str(out)], check=True)
-    shutil.rmtree(work, ignore_errors=True)
-    print(f'[intro] готово: {out} ({out.stat().st_size / 1e6:.1f} МБ)')
 
+
+# ------------------------------------------------------------------ режиссура
+sys.modules.setdefault('render_intro', sys.modules[__name__])   # запуск скриптом: cine должен увидеть этот же модуль
+import cine as C                                            # noqa: E402  (после определений: cine берёт их отсюда)
+
+FILM = C.Film('intro', OUT, DUR, SHOTS, build_audio,
+              cuts={9.0: C.dissolve(0.8), 17.0: C.dissolve(0.5), 22.0: C.iris(0.42, 0.42, 0.55, 0.0), 32.0: C.dissolve(0.6),
+                    48.0: C.whip(-1), 68.0: C.dissolve(0.5)},
+              hits=((54.15, 0.8), (69.2, 1.0)), top=caption_layer,
+              live={'i02_snail': (0.7, 0), 'p1_ksyusha_b': (0.6, 0), 'p3_ksyusha_smile': (0.8, 0), 'p3_ksyusha_shock': (0.8, 0)})
+render = FILM.render
 
 if __name__ == '__main__':
-    main()
+    FILM.main()

@@ -7,7 +7,7 @@
 
 ## 0. Для ChatGPT: что прочитать и откуда брать файлы
 
-Репозиторий `lla1th/new_year_game`, **ветка `v0.0.2`**. Только читать, ничего не менять.
+Репозиторий `lla1th/new_year_game`, **ветка `master`**. Только читать, ничего не менять.
 
 **Эталоны манеры (открой перед первой картинкой и держи в голове):**
 `docs/refs/PREVIEW_SCREENSHOT7_493907.png`, `docs/refs/darkestville-castle-screenshot-file-c4eb7ea2.jpg.webp`.

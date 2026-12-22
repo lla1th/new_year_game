@@ -29,6 +29,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render_intro as R                                    # noqa: E402
+import cine as C                                            # noqa: E402
 from render_intro import (Cam, blit, clamp, lerp, seg, ease_io, ease_out, ease_in, back, hashf,  # noqa: E402
                           put_img, sfx_word, panel, pop, shake, tint, vignette, page_bg)
 
@@ -151,7 +152,7 @@ def draw_cage(f, x, y, s, closed, inner=None, sy=1.0):
 
 def chain(f, p0, p1, s, broken=0.0, t=0.0):
     """Цепь из звеньев от крюка p0 до шпиля p1; broken > 0 — разорвалась: нижний кусок падает, звенья разлетаются."""
-    d = ImageDraw.Draw(f)
+    d = R.pen(f)
     n = max(2, int(math.dist(p0, p1) / (16 * s)))
     for i in range(n):
         k = (i + 0.5) / n
@@ -246,7 +247,7 @@ def sparks(f, x, y, t, t0, s=1.0, n=10, seed=3):
     k = (t - t0) / 0.5
     if k <= 0 or k >= 1:
         return
-    d = ImageDraw.Draw(f)
+    d = R.pen(f)
     for i in range(n):
         a = hashf(seed + i) * math.tau
         r0, r1 = 20 * s + 140 * s * k, 40 * s + 190 * s * k
@@ -288,7 +289,7 @@ def thought(f, x, y, rw, rh, tail, alpha, draw_in=None, scale=1.0):
     if draw_in:
         draw_in(im, d, cx, cy)
     put_img(f, im, x, y, scale, alpha=alpha)
-    dd = ImageDraw.Draw(f)
+    dd = R.pen(f)
     for j, rr in enumerate((22, 14, 9)):
         k = 0.45 + j * 0.2
         px, py = lerp(x, tail[0], k), lerp(y + rh * 0.6 * scale, tail[1], k)
@@ -385,6 +386,8 @@ def chalk_item(f, cam, i, tl):
     iw, ih = (box[2] - box[0]) * s, (box[3] - box[1]) * s
     x0, x1 = int(max(0, x - iw / 2 - 40)), int(min(W, x + iw / 2 + 40))
     y0, y1 = int(max(0, y - ih / 2 - 40)), int(min(H, y + ih / 2 + 40))
+    if x1 <= x0 or y1 <= y0:                                  # рисунок ушёл за кадр (камера приблизилась)
+        return
     if k < 1:
         edge = lerp(x - iw / 2 - 30, x + iw / 2 + 30, k)
         reg = np.array(layer.crop((x0, y0, x1, y1)))
@@ -393,7 +396,7 @@ def chalk_item(f, cam, i, tl):
         reg[..., 3] = (reg[..., 3] * m[None, :]).astype(np.uint8)
         layer.paste(Image.fromarray(reg), (x0, y0))
         # мел крошится у кромки
-        d = ImageDraw.Draw(f)
+        d = R.pen(f)
         for j in range(6):
             px = edge + (hashf(i * 31 + j + int(tl * 24)) - 0.5) * 20
             py = y + (hashf(i * 17 + j * 3 + int(tl * 24)) - 0.5) * ih * 0.8
@@ -407,7 +410,7 @@ def s02_plan(f, t):
     cu, cv, cz = 0.5, 0.48, 1.0
     for a, (box, (u, v)) in zip(PLAN_AT, CHALK):
         k = ease_io(seg(t, a - 0.45, a + 0.35))
-        cu, cv, cz = lerp(cu, lerp(0.5, u / 1536, 0.35), k), lerp(cv, lerp(0.48, v / 1024, 0.35), k), lerp(cz, 1.1, k)
+        cu, cv, cz = lerp(cu, lerp(0.5, u / 1536, 0.95), k), lerp(cv, lerp(0.48, v / 1024, 0.9), k), lerp(cz, 1.75, k)
     k = ease_io(seg(t, 9.0, 9.7))
     cam_u, cam_v, cam_z = lerp(cu, 0.5, k), lerp(cv, 0.47, k), lerp(cz, 1.0, k)
     cam = Cam(f, 'c03_plan_board', cam_u, cam_v, cam_z)
@@ -447,7 +450,7 @@ def s03_deal(f, t):
     # пылинка с шестерёнки — облачком вправо
     k = seg(t, 1.8, 2.7)
     if 0 < k < 1:
-        d = ImageDraw.Draw(f)
+        d = R.pen(f)
         for i in range(9):
             px = sx + 30 + k * (140 + 90 * hashf(i)) + math.sin(k * 6 + i) * 8
             py = sy - 20 - k * (40 + 60 * hashf(i + 9)) + (hashf(i + 4) - 0.5) * 40
@@ -504,7 +507,8 @@ def s04_lower(f, t):
 # 5. Ксюша в клетке разглядывает щеколду изнутри; над прутьями начинает качаться Маятник
 @shot(22.0, 4.0)
 def s05_inside(f, t):
-    cam = Cam(f, blurred('c01_tower_bg', 3, 0.85), CAGE_U / 1536, 665 / 1024, 1.75)
+    cam = Cam(f, blurred('c01_tower_bg', 3, 0.85), lerp(CAGE_U, CAGE_U + 60, ease_io(seg(t, 0, 4))) / 1536, lerp(665, 640, ease_io(seg(t, 0, 4))) / 1024,
+              lerp(1.75, 2.25, ease_io(seg(t, 0.2, 3.9))))
     cam.draw_bg()
     x, y = cam.pt(CAGE_U, V_LOWERED)
     s = cam.s * CAGE_K
@@ -533,7 +537,7 @@ def s05_inside(f, t):
 def slot_handle(f, cam, k):
     """Ручка в правой прорези панели: k = 0 вверху, 1 внизу."""
     x, y = cam.pt(SLOT[0], lerp(SLOT[1], SLOT[2], k))
-    d = ImageDraw.Draw(f)
+    d = R.pen(f)
     sw, r = 7 * cam.s, 11 * cam.s
     d.rectangle((x - sw / 2 - 2, y - 2, x + sw / 2 + 2, y + 26 * cam.s), fill=(50, 24, 12, 255))
     d.rectangle((x - sw / 2, y, x + sw / 2, y + 24 * cam.s), fill=(214, 150, 60, 255))
@@ -718,32 +722,6 @@ def s10_spitz(f, t):
     tint(f, (0, 0, 0), seg(t, 1.7, 2.0))
 
 
-def render(t: float) -> Image.Image:
-    f = Image.new('RGBA', (W, H), (0, 0, 0, 255))
-    for start, dur, fn in SHOTS:
-        if start <= t < start + dur or (fn is SHOTS[-1][2] and t >= start):
-            fn(f, t - start)
-            break
-    return f.convert('RGB')
-
-
-def _chunk(args):
-    idx, frames, path = args
-    proc = subprocess.Popen(
-        ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
-         '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', '-g', str(FPS * 2),
-         path], stdin=subprocess.PIPE)
-    for n in frames:
-        proc.stdin.write(render(n / FPS).tobytes())
-        if n % 96 == 0:
-            print(f'[cage] кадр {n}', flush=True)
-    proc.stdin.close()
-    proc.wait()
-    if proc.returncode:
-        raise RuntimeError(f'ffmpeg chunk {idx} failed')
-    return path
-
-
 # ------------------------------------------------------------------ звук
 def click(buf, t0, gain=0.2, f0=2400.0):
     """Сухой щелчок: короткий затухающий тон с шумом."""
@@ -785,6 +763,11 @@ def growl(buf, t0, dur, gain=0.12):
     tone = np.sin(2 * np.pi * np.cumsum(140 + 20 * np.sin(2 * np.pi * 3 * tt)) / SR)
     env = np.minimum(1, tt / 0.05) * np.clip((dur - tt) / 0.2, 0, 1)
     buf[i0:i0 + m] += gain * env * am * (0.6 * y / (np.abs(y).max() + 1e-9) + 0.5 * tone)
+
+
+# музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
+SCORE = [('mus_chapel', 0.0, 0.0, 26.9, 0.85, 0.2, 0.12), ('mus_chapel', 32.0, 32.0, 35.1, 0.95, 0.03, 0.15)]
+SAMPLES = [('sfx_couplings', 29 + T_HIT - 0.03, 1.0, 0.9), ('sfx_train_door', 29 + T_HIT + 0.1, 0.9, 1.1), ('voice_spitz', 38.3, 0.9, 1.0), ('voice_spitz', 38.6, 0.9, 1.04)]   # (звук, момент, громкость, скорость)
 
 
 def build_audio(path: Path):
@@ -869,54 +852,19 @@ def build_audio(path: Path):
     burst(fx, 38.4, 0.5, 0.1, lp=0.25)
     growl(fx, 38.85, 0.9)
     music = R.reverb(music)
-    mix = music * 0.9 + fx
-    tt = np.arange(n) / SR
-    mix *= np.minimum(1, tt / 0.1) * np.clip((DUR - tt) / 0.5, 0, 1)
-    mix /= max(1.0, np.abs(mix).max() / 0.89)
-    with wave.open(str(path), 'wb') as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(SR)
-        w.writeframes((mix * 32767).astype(np.int16).tobytes())
+    for name, at_, gain, rate in SAMPLES:
+        C.sample(fx, name, at_, gain, rate)
+    C.mixdown(path, music, fx, SCORE)
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--stills', help='секунды через запятую: сохранить кадры PNG и выйти')
-    ap.add_argument('--out', default=str(OUT))
-    ap.add_argument('--jobs', type=int, default=os.cpu_count() or 2)
-    args = ap.parse_args()
-    if args.stills:
-        outdir = Path(tempfile.gettempdir()) / 'cage_stills'
-        outdir.mkdir(exist_ok=True)
-        for s in args.stills.split(','):
-            p = outdir / f'still_{float(s):05.2f}.png'
-            render(float(s)).save(p)
-            print(p)
-        return
-    total = int(DUR * FPS)
-    work = Path(tempfile.mkdtemp(prefix='cage_'))
-    jobs = max(1, args.jobs)
-    step = math.ceil(total / jobs)
-    chunks = [(i, range(i * step, min(total, (i + 1) * step)), str(work / f'c{i}.mp4')) for i in range(jobs)]
-    with Pool(jobs) as pool:
-        parts = pool.map(_chunk, chunks)
-    lst = work / 'list.txt'
-    lst.write_text(''.join(f"file '{p}'\n" for p in parts))
-    video = work / 'video.mp4'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(lst), '-c', 'copy', str(video)],
-                   check=True)
-    audio = work / 'audio.wav'
-    build_audio(audio)
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(video), '-i', str(audio),
-                    '-vf', f'scale={OUT_W}:{OUT_H}:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27',
-                    '-tune', 'animation', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-level', '4.1', '-g', str(FPS * 2),
-                    '-c:a', 'aac', '-b:a', '128k', '-ac', '2', '-shortest', '-movflags', '+faststart', str(out)], check=True)
-    shutil.rmtree(work, ignore_errors=True)
-    print(f'[cage] готово: {out} ({out.stat().st_size / 1e6:.1f} МБ)')
-
+# ------------------------------------------------------------------ режиссура
+FILM = C.Film('cage', OUT, DUR, SHOTS, build_audio,
+              cuts={22.0: C.dissolve(0.5), 26.0: C.whip(-1), 29.0: C.whip(1), 35.0: C.whip(-1), 38.0: C.whip(-1)},
+              hits=((27.6, 0.8), (29 + T_HIT, 1.8), (38.85, 0.6)),
+              live={'c06_ksyusha_look_up': (0.7, 0), 'c09_ksyusha_hands_on_hips': (0.7, 1), 'c05_twins_stopper': (0.8, 0),
+                    'c07_ksyusha_latch': (0.6, 0)},
+              blinks={'c06_ksyusha_look_up': ([(429, 233, 21, 31, (240, 165, 122), 0), (511, 246, 35, 28, (240, 165, 122), 0)], (1.9, 3.1, 19.2, 20.6))})
+render = FILM.render
 
 if __name__ == '__main__':
-    main()
+    FILM.main()

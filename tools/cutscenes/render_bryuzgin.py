@@ -29,6 +29,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render_intro as R                                    # noqa: E402
+import cine as C                                            # noqa: E402
 from render_intro import (Cam, blit, clamp, lerp, seg, ease_io, ease_out, ease_in, back, hashf,  # noqa: E402
                           put_img, sfx_word, panel, pop, tint, vignette, page_bg)
 
@@ -371,7 +372,7 @@ def panel_a(img, tl):
             k = seg(tl, 0.5 + i * 0.6, 0.9 + i * 0.6)
             if 0 < k < 1:
                 cx, cy = lerp(hx, gx, k), lerp(hy, gy - 10, ease_in(k))
-                d = ImageDraw.Draw(img)
+                d = R.pen(img)
                 r = 11 * s / 0.6
                 d.rectangle((cx - r, cy - r, cx + r, cy + r), fill=(255, 252, 240), outline=(60, 30, 30), width=3)
             sc, al = pop(tl, 0.9 + i * 0.6, 0.5)
@@ -425,8 +426,7 @@ PAGE = (('a', (40, 40, 600, 500), 0.0, panel_a, (-1, 0)), ('b', (660, 40, 600, 5
 @shot(8.0, 16.0)
 def s03_page(f, t):
     f.alpha_composite(page_bg('warm'))
-    for _, rect, at, fn, frm in PAGE:
-        panel(f, rect, t, at, fn, frm=frm)
+    C.page(f, t, [(rect, at, fn) for _, rect, at, fn, _ in PAGE], 'warm', end=16.0, hold=1.9)
     tint(f, (0, 0, 0), seg(t, 15.6, 16.0))
 
 
@@ -508,7 +508,6 @@ def s06_tear(f, t):
         sx, sy = img_pt('e10_bryuzgin_tear', tx, ty, x, y, FACE_S * z, anc)
         sparkle(f, sx, sy, 22, math.sin(math.pi * k))
     f.alpha_composite(vignette(W, H, 0.45))
-    tint(f, (255, 245, 225), 0.6 * seg(t, 2.7, 3.0))
 
 
 # 7. Общий план ресторана: все вокруг Брюзгина, стоп-кадр
@@ -523,33 +522,12 @@ def s07_all(f, t):
     tint(f, (0, 0, 0), seg(t, 2.6, 3.0))
 
 
-def render(t: float) -> Image.Image:
-    f = Image.new('RGBA', (W, H), (0, 0, 0, 255))
-    for start, dur, fn in SHOTS:
-        if start <= t < start + dur or (fn is SHOTS[-1][2] and t >= start):
-            fn(f, t - start)
-            break
-    return f.convert('RGB')
-
-
-def _chunk(args):
-    idx, frames, path = args
-    proc = subprocess.Popen(
-        ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
-         '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', '-g', str(FPS * 2),
-         path], stdin=subprocess.PIPE)
-    for n in frames:
-        proc.stdin.write(render(n / FPS).tobytes())
-        if n % 96 == 0:
-            print(f'[bryuzgin] кадр {n}', flush=True)
-    proc.stdin.close()
-    proc.wait()
-    if proc.returncode:
-        raise RuntimeError(f'ffmpeg chunk {idx} failed')
-    return path
-
-
 # ------------------------------------------------------------------ звук
+# музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
+SCORE = [('mus_express', 0.0, 0.0, 7.9, 0.75, 0.2, 0.5), ('mus_menu', 0.0, 8.0, 30.3, 0.95, 0.4, 1.4), ('mus_menu', 24.0, 35.6, 41.0, 1.0, 0.6, 0.9)]
+SAMPLES = [('sfx_steam_hiss', 0.6, 0.35, 1.2), ('sfx_steam_hiss', 2.6, 0.3, 1.2), ('voice_grunt', 34.2, 0.35, 0.95)]   # (звук, момент, громкость, скорость)
+
+
 def build_audio(path: Path):
     n = int(DUR * SR)
     music = np.zeros(n, np.float32)
@@ -608,54 +586,18 @@ def build_audio(path: Path):
     for m_, g in ((53, 0.1), (60, 0.1), (65, 0.09), (69, 0.08), (72, 0.07), (77, 0.05)):
         mb(music, 38.05, m_, g, tau=2.4)
     music = R.reverb(music)
-    mix = music * 0.9 + fx
-    tt = np.arange(n) / SR
-    mix *= np.minimum(1, tt / 0.15) * np.clip((DUR - tt) / 0.9, 0, 1)
-    mix /= max(1.0, np.abs(mix).max() / 0.89)
-    with wave.open(str(path), 'wb') as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(SR)
-        w.writeframes((mix * 32767).astype(np.int16).tobytes())
+    for name, at_, gain, rate in SAMPLES:
+        C.sample(fx, name, at_, gain, rate)
+    C.mixdown(path, music, fx, SCORE)
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--stills', help='секунды через запятую: сохранить кадры PNG и выйти')
-    ap.add_argument('--out', default=str(OUT))
-    ap.add_argument('--jobs', type=int, default=os.cpu_count() or 2)
-    args = ap.parse_args()
-    if args.stills:
-        outdir = Path(tempfile.gettempdir()) / 'bryuzgin_stills'
-        outdir.mkdir(exist_ok=True)
-        for s in args.stills.split(','):
-            p = outdir / f'still_{float(s):05.2f}.png'
-            render(float(s)).save(p)
-            print(p)
-        return
-    total = int(DUR * FPS)
-    work = Path(tempfile.mkdtemp(prefix='bryuzgin_'))
-    jobs = max(1, args.jobs)
-    step = math.ceil(total / jobs)
-    chunks = [(i, range(i * step, min(total, (i + 1) * step)), str(work / f'c{i}.mp4')) for i in range(jobs)]
-    with Pool(jobs) as pool:
-        parts = pool.map(_chunk, chunks)
-    lst = work / 'list.txt'
-    lst.write_text(''.join(f"file '{p}'\n" for p in parts))
-    video = work / 'video.mp4'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(lst), '-c', 'copy', str(video)],
-                   check=True)
-    audio = work / 'audio.wav'
-    build_audio(audio)
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(video), '-i', str(audio),
-                    '-vf', f'scale={OUT_W}:{OUT_H}:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27',
-                    '-tune', 'animation', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-level', '4.1', '-g', str(FPS * 2),
-                    '-c:a', 'aac', '-b:a', '128k', '-ac', '2', '-shortest', '-movflags', '+faststart', str(out)], check=True)
-    shutil.rmtree(work, ignore_errors=True)
-    print(f'[bryuzgin] готово: {out} ({out.stat().st_size / 1e6:.1f} МБ)')
-
+# ------------------------------------------------------------------ режиссура
+FILM = C.Film('bryuzgin', OUT, DUR, SHOTS, build_audio,
+              cuts={8.0: C.whip(-1), 30.0: C.dissolve(0.6), 38.0: C.dissolve(0.9)}, hits=((28.0, 0.3),), settle=1.6,
+              live={'__samovarova': (0.7, 0), '__fifa_gift': (0.9, 1), '__beloper': (1.0, 2), '__plombir_gift': (0.7, 3),
+                    '__ledenchik_gift': (0.9, 4), 'e08_ksyusha_cocoa': (0.7, 0)},
+              blinks={'e08_ksyusha_cocoa': ([(557, 410, 38, 44, (243, 170, 128), 0), (640, 398, 46, 42, (243, 170, 128), 0)], (24.9, 26.6))})
+render = FILM.render
 
 if __name__ == '__main__':
-    main()
+    FILM.main()
