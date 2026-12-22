@@ -19,6 +19,15 @@ export function checkTimeline({ earlier, later }: Timeline): 'ok' | 'incomplete'
     return earlier === 'platform' && later === 'window' ? 'ok' : 'swapped';
 }
 
+/** Места на карте побега; верный путь: склад → ёлка → перрон → ворота (`docs/CASE_FILE.md` §2). */
+export const PLACES = ['Ворота', 'Окно купе', 'Склад', 'Ёлка', 'Перрон'] as const;
+const ESCAPE_ROUTE = [2, 3, 4, 0];
+
+export function checkRoute(route: readonly number[]): 'ok' | 'incomplete' | 'wrong' {
+    if (route.length < ESCAPE_ROUTE.length) return 'incomplete';
+    return route.join() === ESCAPE_ROUTE.join() ? 'ok' : 'wrong';
+}
+
 const CAT_MARKERS: readonly ClueId[] = ['CLUE_CAT_HAT', 'CLUE_FUR', 'CLUE_GAP_FUR'];
 export const DEDUCTION_CLUES: readonly ClueId[] = ['CLUE_CAGE', ...CAT_MARKERS, 'CLUE_SVETA', 'CLUE_PAWS'];
 

@@ -113,6 +113,10 @@
    "key": "chapel.brief.7"
   },
   {
+   "speaker": "snail",
+   "key": "chapel.brief.7b"
+  },
+  {
    "speaker": "ksyusha",
    "key": "chapel.brief.8"
   },
@@ -503,6 +507,19 @@
  ],
  "chapel_cage_trap": [
   {
+   "speaker": "tik",
+   "key": "chapel_cage_intro.t1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "chapel_cage_intro.t2",
+   "mood": "angry"
+  },
+  {
+   "speaker": "tak",
+   "key": "chapel_cage_intro.t3"
+  },
+  {
    "speaker": "ksyusha",
    "key": "chapel_cage_intro.5",
    "mood": "angry"
@@ -536,6 +553,14 @@
   }
  ],
  "deduce_done": [
+  {
+   "speaker": "ksyusha",
+   "key": "deduce_done.0"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "deduce_done.0b"
+  },
   {
    "speaker": "ksyusha",
    "key": "deduce_done.1"
@@ -593,6 +618,14 @@
    "key": "cave_talk.3"
   },
   {
+   "speaker": "vasilisa",
+   "key": "cave_talk.3b"
+  },
+  {
+   "speaker": "vasilisa",
+   "key": "cave_talk.3c"
+  },
+  {
    "speaker": "spitz",
    "key": "cave_talk.4"
   },
@@ -607,6 +640,10 @@
   {
    "speaker": "vasilisa",
    "key": "cave_talk.7"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "cave_talk.8"
   }
  ],
  "finale_clock": [
