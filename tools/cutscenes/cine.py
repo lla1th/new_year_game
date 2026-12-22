@@ -7,6 +7,7 @@
     if __name__ == '__main__': FILM.main()
 
 Что здесь есть (обоснование и список приёмов — docs/cutscenes/CINEMATIC_REVIEW.md):
+- pieces() — страница графического романа: панели проступают по одной и остаются на месте (street);
 - page()   — страница комикса: каждая панель сначала идёт ВО ВЕСЬ ЭКРАН, потом улетает на своё место в сетке;
 - cuts     — склейки: whip (рывок камеры), iris (диафрагма, как в мультфильмах 1930-х), dissolve (наплыв);
 - hits     — удары: короткий рывок масштаба в момент «БУМ!»;
@@ -91,6 +92,45 @@ def page(f, t, panels, kind='warm', end=None, hold=1.5, trans=0.5):
         fade = 1.0 if i == 0 else seg(t, at, at + 0.15)
         if fade > 0:
             _draw_panel(f, rect, grow[i], fn, max(0.0, t - at), fade)
+
+
+def settle(t, hold, soft=0.6):
+    """Время панели: идёт как обычно, а к моменту hold мягко замирает (панель остаётся на странице картинкой)."""
+    a = hold - soft
+    return t if t <= a else a + soft * (1 - math.exp(-(t - a) / soft))
+
+
+def crop_of(shot_fn, box):
+    """Кадр, нарисованный во весь экран, как содержимое панели: box — вырез (x, y, ширина), высота — по панели."""
+    def draw(size, tl):
+        full = Image.new('RGBA', (W, H), (0, 0, 0, 255))
+        shot_fn(full, tl)
+        x, y, w = box
+        return full.resize(size, Image.Resampling.LANCZOS, box=(x, y, x + w, y + w * size[1] / size[0]))
+    return draw
+
+
+def pieces(f, t, panels, kind='cold', fade=0.7, slide=36, out=None):
+    """Страница графического романа (как в Max Payne): панели мягко проступают по одной и остаются на месте.
+    panels — [(rect, когда, рисовалка(размер, время) → картинка, когда замереть, откуда (dx, dy))].
+    out — когда страница целиком растворяется в пустой лист (за 0.5 с), чтобы следующая начиналась с чистого."""
+    f.alpha_composite(R.page_bg(kind))
+    for (x, y, w, h), at, draw, hold, (dx, dy) in panels:
+        if t < at:
+            continue
+        k = seg(t, at, at + fade)
+        img = draw((w, h), settle(t - at, hold))
+        d = ImageDraw.Draw(img)
+        d.rectangle((0, 0, w - 1, h - 1), outline=(250, 246, 232, 255), width=8)
+        d.rectangle((8, 8, w - 9, h - 9), outline=(18, 10, 16, 255), width=3)
+        a = ease_io(k)
+        px, py = x + dx * slide * (1 - ease_out(k)), y + dy * slide * (1 - ease_out(k))
+        f.alpha_composite(Image.new('RGBA', (w, h), (0, 0, 0, int(120 * a))), (int(px + 14), int(py + 16)))
+        if a < 1:
+            img.putalpha(int(255 * a))
+        f.alpha_composite(img, (round(px), round(py)))
+    if out is not None and t > out:
+        f.paste(Image.blend(f, R.page_bg(kind), ease_io(seg(t, out, out + 0.5))))
 
 
 # ------------------------------------------------------------------ склейки
@@ -198,9 +238,17 @@ def sample(fx, name, at, gain=1.0, rate=1.0):
     fx[i:i + len(s)] += gain * s
 
 
-def mixdown(path, music, fx, score, voice=None, fade_in=0.1, fade_out=0.6):
+def muffled(x, tau=0.0004):
+    """Музыка «из-под льда»: верхние частоты срезаны (два прохода фильтра первого порядка)."""
+    spec = np.fft.rfft(x, axis=0)
+    w = 2 * np.pi * np.fft.rfftfreq(len(x), 1 / SR)
+    return np.fft.irfft(spec / (1 + (w * tau) ** 2)[:, None], len(x), axis=0).astype(np.float32)
+
+
+def mixdown(path, music, fx, score, voice=None, fade_in=0.1, fade_out=0.6, level=None, ice=None, duck_by=0.55):
     """score — [(трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)].
-    Там, где звучит трек, синтезированная мелодия молчит; в паузах («время остановилось») она остаётся."""
+    Там, где звучит трек, синтезированная мелодия молчит; в паузах («время остановилось») она остаётся.
+    level, ice — [(секунда, значение 0…1)]: плавная громкость музыки и насколько она приглушена «подо льдом»."""
     n = len(music)
     tt = np.arange(n) / SR
     bed = np.zeros((n, 2), np.float32)
@@ -214,13 +262,19 @@ def mixdown(path, music, fx, score, voice=None, fade_in=0.1, fade_out=0.6):
         env = np.clip((tt[i0:i1] - a) / max(fi, 0.005), 0, 1) * np.clip((b - tt[i0:i1]) / max(fo, 0.005), 0, 1)
         bed[i0:i1] += piece * (env * gain)[:, None]
         keep *= 1 - np.clip(np.minimum((tt - a + 0.05) / 0.05, (b - tt) / 0.05), 0, 1).astype(np.float32)
+    curve = lambda pts: np.interp(tt, *zip(*pts)).astype(np.float32)[:, None]       # noqa: E731
+    if ice:
+        k = curve(ice)
+        bed = bed * (1 - k) + muffled(bed) * k
+    if level:
+        bed *= curve(level)
     # музыка приседает под громкие звуки и голос
     key = np.abs(fx) + (0 if voice is None else 2 * np.abs(voice))
     hop = SR // 100
     lvl = np.array([key[i:i + hop].max() for i in range(0, n, hop)])
     for i in range(1, len(lvl)):
         lvl[i] = max(lvl[i], lvl[i - 1] * 0.955)
-    duck = 1 - 0.55 * np.clip(np.interp(np.arange(n), np.arange(len(lvl)) * hop, lvl) / 0.45, 0, 1)
+    duck = 1 - duck_by * np.clip(np.interp(np.arange(n), np.arange(len(lvl)) * hop, lvl) / 0.45, 0, 1)
     side = music * keep * 0.9 + fx
     d = int(0.011 * SR)                                       # узкое стерео для моно-звуков: короткая задержка
     wide = np.stack([side, np.concatenate([np.zeros(d, np.float32), side[:-d]]) * 0.35 + side * 0.65], axis=1)

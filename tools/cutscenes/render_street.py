@@ -9,16 +9,9 @@
 """
 from __future__ import annotations
 
-import argparse
 import math
-import os
-import shutil
-import subprocess
 import sys
-import tempfile
-import wave
 from functools import lru_cache
-from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
@@ -35,7 +28,7 @@ R.SRC = ROOT / 'docs/cutscenes/street'                     # src() читает 
 OUT = ROOT / 'public/assets/video/street.mp4'
 W, H, FPS = R.W, R.H, R.FPS
 OUT_W, OUT_H = R.OUT_W, R.OUT_H
-DUR = 25.0
+DUR = 27.5
 SR = R.SR
 
 SHOTS: list = []
@@ -157,7 +150,6 @@ def ground_shadow(f, x, y, w, alpha=0.35):
 
 # ------------------------------------------------------------------ кадры
 # 1. Дверь распахивается: холодный свет с улицы, шпиц вылетает первым, Ксюша следом
-@shot(0.0, 3.2)
 def s01_door(f, t):
     cam = Cam(f, 's01_door_bg', 0.5, 0.5, lerp(1.0, 1.08, ease_io(seg(t, 0, 3.2))), shake(t, 0.15, 0.4, 10))
     cam.draw_bg()
@@ -189,7 +181,6 @@ STATUES = (  # имя, u, v (ноги), высота в пикселях фон�
 )
 
 
-@shot(3.2, 5.2)
 def s02_street(f, t):
     k = ease_io(seg(t, 0, 5.2))
     cam = Cam(f, 's02_street_wide', lerp(0.28, 0.74, k), 0.52, 1.0)
@@ -205,7 +196,6 @@ def s02_street(f, t):
 
 
 # 3. Нос шпица и снежинка, которая не падает
-@shot(8.4, 2.8)
 def s03_nose(f, t):
     bgk = blurred_bg('s02_street_wide', 10, 0.75)
     blit(f, bgk, W / 2, H / 2, max(W / 2304, H / 768) * 1.25, anchor=(0.62, 0.55))
@@ -221,14 +211,13 @@ def s03_nose(f, t):
     blit(f, 's03_spitz_nose', nx, ny, s, rot=-poke * 2, anchor=(ax, ay))
     fx, fy = 1130 + 70, 600 - 6 + math.sin(t * 3) * 2              # снежинка висит у самого носа
     blit(f, '__flake', fx + 20, fy, 0.75 + 0.05 * poke, rot=t * 4)
-    for a in (0.7, 1.5):
-        sc, al = pop(t, a + 0.18, 0.7)
+    for a, stay in ((0.7, 0.6), (1.5, 99)):                        # второе «дзинь!» остаётся на панели
+        sc, al = pop(t, a + 0.18, stay)
         put_img(f, sfx_word('дзинь!', 80, fill=(210, 235, 255)), fx + 190, fy - 150, sc, rot=-8, alpha=al)
     f.alpha_composite(vignette(W, H, 0.5))
 
 
 # 4. Ксюша щёлкает пальцами у лица мальчишки на санках — ноль реакции
-@shot(11.2, 2.4)
 def s04_snap(f, t):
     bgk = blurred_bg('s02_street_wide', 10, 0.7)
     blit(f, bgk, W / 2, H / 2, max(W / 2304, H / 768) * 1.3, anchor=(0.5, 0.6))
@@ -238,9 +227,9 @@ def s04_snap(f, t):
     hanging_snow(f, Cam(f, 's02_street_wide', 0.5, 0.5, 1.3), 60, 31, (0, 0, 2304, 768), t, size=1.6)
     snap = math.sin(math.pi * seg(t, 0.55, 0.75)) * 10
     blit(f, 's04_ksyusha_snap', 660, H + 10, 0.86 * z, rot=snap * 0.2, anchor=(0.5, 1.0))
-    sc, al = pop(t, 0.62, 0.9)
+    sc, al = pop(t, 0.62, 99)
     put_img(f, sfx_word('ЩЁЛК!', 92), 1140, 170, sc, rot=-10, alpha=al)
-    sc, al = pop(t, 1.25, 1.15)
+    sc, al = pop(t, 1.25, 99)
     put_img(f, balloon('?'), 330, 150, sc * 0.95, alpha=al)
     frost_rim(f, 0.25)
     f.alpha_composite(vignette(W, H, 0.45))
@@ -259,7 +248,7 @@ def panel_a(img, tl):
         cam.put(name, u, v, h, mode='frozen')
     hanging_snow(img, cam, 90, 41, (0, 0, 2304, 700), tl)
     blit(img, 's05_scarf_pull', img.width * 0.55, img.height - 12 + run_bob(tl), lerp(0.42, 0.66, seg(img.height, 480, 1010)), anchor=(0.5, 0.97))
-    sc, al = pop(tl, 0.35, 1.3)
+    sc, al = pop(tl, 0.35, 99)
     put_img(img, sfx_word('ВЖУХ!', 84), img.width * 0.2, img.height * 0.3, sc, rot=-12, alpha=al)
 
 
@@ -269,7 +258,7 @@ def panel_b(img, tl):
     cam.draw_bg()
     cam.put('__aunt', 2140, 610, 160, mode='frozen')
     hanging_snow(img, cam, 70, 53, (1800, 200, 2304, 700), tl, size=1.3)
-    x = lerp(-250, img.width + 250, seg(tl, 0.2, 1.9))
+    x = lerp(-250, img.width + 250, seg(tl, 0.0, 3.2))
     blit(img, 's05_scarf_pull', x, img.height - 6 + run_bob(tl), 0.4, anchor=(0.5, 0.97))
 
 
@@ -279,123 +268,137 @@ def panel_c(img, tl):
     cam.draw_bg()
     hanging_snow(img, cam, 70, 67, (0, 0, 2304, 768), tl, size=1.3)
     blit(img, 's05_crow_frozen', img.width * 0.52, img.height * 0.25, 0.28, rot=-4, mode='frozen')
-    k = seg(tl, 0.25, 2.2)
+    k = seg(tl, 0.0, 3.2)
     x = lerp(-250, img.width + 260, k)
     duck = math.sin(math.pi * clamp((x - img.width * 0.3) / (img.width * 0.45)))
     blit(img, 's05_scarf_pull', x, img.height - 6 + run_bob(tl), 0.34, anchor=(0.5, 0.97), sy=1 - 0.14 * duck)
 
 
-@shot(13.6, 6.8)
-def s05_page(f, t):
-    f.alpha_composite(page_bg('cold'))
-    C.page(f, t, (((60, 50, 1800, 480), 0.0, panel_a), ((60, 570, 860, 460), 2.0, panel_b),
-                  ((960, 570, 900, 460), 3.9, panel_c)), 'cold')
-    tint(f, (0, 0, 0), seg(t, 6.45, 6.8))
-
-
-# 6. Часовая башня: стрелки на 23:59, шпиц у двери Часовни зовёт, Ксюша переводит дух
+# 6. Часовая башня: на одной панели циферблат 23:59, на другой — шпиц у двери Часовни зовёт, Ксюша переводит дух
 DOOR_U, STEP_V = 705, 1318
 
 
-@shot(20.4, 4.6)
-def s06_tower(f, t):
-    k = ease_io(seg(t, 0.4, 2.2))
-    cam = Cam(f, 's06_tower_base', 0.5, lerp(0.27, 0.86, k), 1.0, shake(t, 0.25, 0.5, 5))
+def s06_clock(f, t):
+    cam = Cam(f, 's06_tower_base', 0.5, lerp(0.30, 0.26, ease_io(seg(t, 0, 5))), lerp(1.0, 1.05, ease_io(seg(t, 0, 5))))
     cam.draw_bg()
     hanging_snow(f, cam, 160, 77, (0, 0, 1024, 1500), t, size=1.2)
-    tint(f, (0, 0, 0), 1 - seg(t, 0, 0.35))
+    f.alpha_composite(vignette(W, H, 0.35))
+
+
+def s06_door(f, t):
+    cam = Cam(f, 's06_tower_base', 0.5, 0.86, 1.0)
+    cam.draw_bg()
+    hanging_snow(f, cam, 160, 77, (0, 0, 1024, 1500), t, size=1.2)
     # шпиц влетает слева и тормозит у двери
-    if t >= 1.4:
-        ks = ease_out(seg(t, 1.4, 2.3))
+    if t >= 0.4:
+        ks = ease_out(seg(t, 0.4, 1.3))
         u = lerp(80, 560, ks)
-        if t < 2.3:
+        if t < 1.3:
             cam.put('s01_spitz_leap', u, STEP_V + 30 + math.sin(t * 14) * 6, 150, anchor=(0.5, 0.9))
         else:
             ground_shadow(f, *cam.pt(560, STEP_V + 34), 60 * cam.s, 0.3)
             cam.put('s06_spitz_point', 560, STEP_V + 34, 150, anchor=(0.45, 0.95))
     # Ксюша выбегает следом и останавливается, тяжело дыша
-    if t >= 2.2:
-        kk = ease_out(seg(t, 2.2, 3.1))
+    if t >= 1.0:
+        kk = ease_out(seg(t, 1.0, 2.2))
         u = lerp(-120, 330, kk)
-        if t < 3.1:
+        if t < 2.2:
             cam.put('s01_ksyusha_run_out', u, 1420 + run_bob(t, 9, 8), 330, anchor=(0.5, 0.98))
         else:
-            breath = math.sin((t - 3.1) * 6.5) * 0.012
+            breath = math.sin((t - 2.2) * 6.5) * 0.012
             cam.put('s06_ksyusha_breath', 330, 1420, 320, anchor=(0.5, 0.98), sy=1 + breath)
-    if t >= 2.5:
+    if t >= 1.5:
         x, y = cam.pt(560, STEP_V - 120)
-        sc, al = pop(t, 2.5, 2.2)
+        sc, al = pop(t, 1.5, 99)
         put_img(f, balloon('!'), x - 10, y - 110, sc * 0.95, alpha=al)
         ax, ay = cam.pt(640, STEP_V - 175)
-        sc2, al2 = pop(t, 2.8, 1.9)
+        sc2, al2 = pop(t, 1.8, 99)
         put_img(f, arrow_img(), ax + 40 + math.sin(t * 8) * 10, ay, sc2 * 0.75, alpha=al2)
-    f.alpha_composite(vignette(W, H, 0.45))
-    tint(f, (0, 0, 0), seg(t, 4.1, 4.6))
+    f.alpha_composite(vignette(W, H, 0.35))
+
+
+# ------------------------------------------------------------------ страницы
+def native(fn):
+    """Рисовалка, которая сама подстраивается под размер панели."""
+    def draw(size, tl):
+        img = Image.new('RGBA', size, (0, 0, 0, 255))
+        fn(img, tl)
+        return img
+    return draw
+
+
+# страницы ролика: начало страницы и моменты панелей внутри неё
+PAGE2, PAGE3 = 13.2, 20.4
+T_STREET, T_NOSE, T_SNAP = 2.9, 6.9, 9.9
+T_ARCH, T_CROW = 2.3, 4.5
+T_DOOR = 1.9
+
+
+@shot(0.0, PAGE2)
+def page_frozen(f, t):
+    """Страница 1: из тёплого дома — в замерший город."""
+    C.pieces(f, t, (
+        ((60, 50, 640, 470), 0.0, C.crop_of(s01_door, (190, 0, 1470)), 2.3, (0, 0)),
+        ((730, 50, 1130, 470), T_STREET, C.crop_of(s02_street, (0, 230, 1920)), 6.0, (1, 0)),
+        ((60, 550, 885, 480), T_NOSE, C.crop_of(s03_nose, (0, 20, 1920)), 99, (0, 1)),
+        ((975, 550, 885, 480), T_SNAP, C.crop_of(s04_snap, (0, 20, 1920)), 99, (0, 1))),
+             out=PAGE2 - 0.55)
+    tint(f, (0, 0, 0), 1 - seg(t, 0, 0.5))
+
+
+@shot(PAGE2, PAGE3 - PAGE2)
+def page_run(f, t):
+    """Страница 2: бег."""
+    C.pieces(f, t, (
+        ((60, 50, 1800, 480), 0.0, native(panel_a), 3.0, (0, 0)),
+        ((60, 570, 860, 460), T_ARCH, native(panel_b), 1.25, (0, 1)),
+        ((960, 570, 900, 460), T_CROW, native(panel_c), 1.75, (0, 1))),
+             out=PAGE3 - PAGE2 - 0.55)
+
+
+@shot(PAGE3, DUR - PAGE3)
+def page_tower(f, t):
+    """Страница 3: Часовня."""
+    C.pieces(f, t, (
+        ((60, 50, 640, 980), 0.0, C.crop_of(s06_clock, (607, 0, 705)), 99, (0, 0)),
+        ((730, 50, 1130, 980), T_DOOR, C.crop_of(s06_door, (180, 0, 1245)), 99, (1, 0))))
+    tint(f, (0, 0, 0), ease_io(seg(t, DUR - PAGE3 - 1.0, DUR - PAGE3 - 0.1)))
 
 
 # ------------------------------------------------------------------ звук
-# музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-SCORE = [('mus_home', 28.0, 0.0, 3.1, 0.95, 0.05, 0.08), ('mus_express', 22.0, 13.55, 20.45, 1.0, 0.05, 0.25)]
-SAMPLES = [('voice_spitz', 0.5, 0.8, 1.0), ('voice_spitz', 0.8, 0.8, 1.05), ('voice_spitz', 22.7, 0.9, 0.95), ('sfx_wind_platform', 3.4, 0.35, 1.0)]   # (звук, момент, громкость, скорость)
+# Один трек игры на весь ролик, без склеек. Когда город замер, он плавно уходит «под лёд» (тише и глуше),
+# к бегу так же плавно возвращается. Ноты звуков — ре и ля: трек в ре мажоре.
+SCORE = [('mus_home', 27.0, 0.0, DUR, 1.0, 0.6, 2.6)]
+LEVEL = [(0, 0.95), (2.6, 0.95), (4.6, 0.5), (11.6, 0.5), (13.8, 1.0), (20.2, 1.0), (22.4, 0.7), (DUR, 0.7)]
+ICE = [(0, 0), (2.6, 0), (4.6, 0.9), (11.4, 0.9), (13.8, 0), (DUR, 0)]
+SAMPLES = [('voice_spitz', 0.5, 0.6, 1.0), ('voice_spitz', PAGE3 + T_DOOR + 1.5, 0.6, 0.95),
+           ('sfx_wind_platform', 3.2, 0.3, 1.0)]   # (звук, момент, громкость, скорость)
 
 
 def build_audio(path: Path):
     n = int(DUR * SR)
-    music = np.zeros(n, np.float32)
     fx = np.zeros(n, np.float32)
-    mb, bell, burst, drone, wind = R.music_box, R.bell, R.noise_burst, R.drone, R.wind
-    # 0–3.2: весёлый выход из дома — обрывается на полуноте
-    beat = 60 / 150
-    for j, m in enumerate((72, 76, 79, 84, 83, 79, 81, 84)):
-        if j * beat < 3.05:
-            mb(music, 0.1 + j * beat, m, 0.2, tau=0.5)
-    burst(fx, 0.12, 0.3, 0.35, lp=0.25)                    # хлопок двери
-    for tb in (0.45, 0.75, 1.05):
-        bell(fx, tb, 100, 0.05)                            # бубенчик шпица
-    # 3.2–8.4: гул тишины
-    drone(music, 3.2, 8.6, 38, 0.06)
-    wind(fx, 3.2, 8.6, 0.035)
-    # 8.4–11.2: тонкий стеклянный «дзинь»
-    for tb in (9.25, 10.05):
-        mb(fx, tb, 100, 0.12, tau=0.9)
-        mb(fx, tb + 0.02, 107, 0.05, tau=0.6)
-    # 11.2–13.6: щелчок пальцами
-    burst(fx, 11.8, 0.05, 0.5, lp=0.6)
-    mb(music, 12.5, 69, 0.08, tau=1.2)
-    # 13.6–20.4: бег — быстрый ритм, топот, «вжух»
-    beat = 60 / 168
-    tb = 13.6
-    line = (64, 67, 71, 67, 64, 69, 72, 69, 62, 66, 69, 66, 64, 67, 71, 76)
-    i = 0
-    while tb < 20.3:
-        mb(music, tb, line[i % 16] + 12, 0.13, tau=0.35)
-        if i % 2 == 0:
-            mb(music, tb, 40 + (0 if (i // 8) % 2 == 0 else 3), 0.22, tau=0.22)
-            burst(fx, tb + 0.02, 0.07, 0.12, lp=0.35)      # топот по снегу
-        tb += beat / 2
-        i += 1
-    for tw in (13.95, 15.8, 17.6):
-        burst(fx, tw, 0.5, 0.18, lp=0.05)                   # «вжух»
-    # 20.4–25: один глухой удар колокола без эха
-    bell(fx, 20.75, 45, 0.45)
-    for tb in (21.8, 22.2):
-        bell(fx, tb, 100, 0.05)
-    mb(music, 23.2, 72, 0.08, tau=1.5)
-    mb(music, 23.5, 76, 0.07, tau=1.5)
-    music = R.reverb(music)
+    mb, bell, burst = R.music_box, R.bell, R.noise_burst
+    burst(fx, 0.12, 0.3, 0.25, lp=0.25)                    # хлопок двери
+    for a in (0.7, 1.5):                                   # тонкий стеклянный «дзинь»
+        mb(fx, T_NOSE + a + 0.18, 93, 0.08, tau=0.7)
+    burst(fx, T_SNAP + 0.62, 0.05, 0.4, lp=0.6)            # щелчок пальцами
+    for tw in (0.15, T_ARCH + 0.1, T_CROW + 0.1):          # «вжух» на каждой панели бега
+        burst(fx, PAGE2 + tw, 0.6, 0.12, lp=0.05)
+    for i in range(18):                                    # топот по снегу, к концу страницы стихает
+        burst(fx, PAGE2 + 0.4 + i * 0.35, 0.07, 0.08 * (1 - i / 24), lp=0.35)
+    bell(fx, PAGE3 + 0.5, 50, 0.22)                        # глухой удар колокола
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
-    C.mixdown(path, music, fx, SCORE)
+    C.mixdown(path, np.zeros(n, np.float32), fx, SCORE, level=LEVEL, ice=ICE, duck_by=0.2, fade_out=1.0)
 
 
 # ------------------------------------------------------------------ режиссура
 FILM = C.Film('street', OUT, DUR, SHOTS, build_audio,
-              cuts={3.2: C.dissolve(0.5), 11.2: C.whip(-1), 13.6: C.whip(-1)},
-              hits=((0.15, 1.0), (11.82, 0.5), (20.75, 0.6)),
               live={'s04_ksyusha_snap': (1.0, 0), 's03_spitz_nose': (0.9, 1), 's06_ksyusha_breath': (0.8, 0),
                     's06_spitz_point': (1.2, 2)},
-              blinks={'s03_spitz_nose': ([(945, 598, 106, 108, (226, 134, 62), 0), (1062, 556, 20, 58, (226, 134, 62), 0)], (8.75, 10.05)),
-                      's04_ksyusha_snap': ([(650, 445, 64, 52, (238, 160, 116), -4), (786, 405, 32, 52, (238, 160, 116), 0)], (11.5, 12.9, 13.15))})
+              blinks={'s03_spitz_nose': ([(945, 598, 106, 108, (226, 134, 62), 0), (1062, 556, 20, 58, (226, 134, 62), 0)], (T_NOSE + 0.35, T_NOSE + 3.2)),
+                      's04_ksyusha_snap': ([(650, 445, 64, 52, (238, 160, 116), -4), (786, 405, 32, 52, (238, 160, 116), 0)], (T_SNAP + 0.3, T_SNAP + 2.3))})
 render = FILM.render
 
 if __name__ == '__main__':

@@ -62,6 +62,24 @@ describe('AudioManager', () => {
     expect(f.playing().map(s => s.key)).toEqual(['mus_world2']);
   });
 
+  test('film with its own sound: silence at once, then the music fades in instead of popping under the next track', () => {
+    const f = fakeSound(['mus_menu', 'mus_home', 'mus_chapel']);
+    f.am.unlock();
+    f.am.playMusic('mus_menu');
+    f.advance(CROSSFADE_MS);
+    f.am.playMusic('mus_home');
+    f.advance(100);
+    f.am.setMuted(true);
+    expect(f.playing().every(s => s.volume === 0)).toBe(true);   // the fading track is silent too
+    f.advance(25_000);
+    f.am.setMuted(false);
+    f.am.playMusic('mus_chapel');                                // the next level starts right after the film
+    f.advance(16);
+    expect(f.playing().find(s => s.key === 'mus_home')?.volume ?? 0).toBeLessThan(0.05);
+    f.advance(CROSSFADE_MS);
+    expect(f.playing().map(s => [s.key, s.volume])).toEqual([['mus_chapel', 0.7]]);
+  });
+
   test('fast level changes: the old tracks stop, only one keeps playing', () => {
     const f = fakeSound(['mus_world1', 'mus_world2', 'mus_world3']);
     f.am.unlock();
