@@ -50,7 +50,7 @@
 ```
 [PZ_SCENE]
 STYLE: full-screen background for one puzzle of a cozy winter fairy-tale point-and-click adventure. Hand-painted 2D
-cartoon, bold dark-brown ink outline of even weight, soft painted shading in 2-3 tones, rich hand-made texture. Take the
+cartoon, lively dark ink outline of varying weight (thicker on the silhouette), soft painted shading in 2-3 tones, rich hand-made texture. Take the
 drawing manner from the attached references, but use ONLY the colors named in SUBJECT.
 FORMAT: opaque landscape PNG, 16:9 composition (1920x1080). If only 3:2 is available, keep the whole composition inside
 the central 16:9 band and simply continue the scenery above and below it. The scene fills the picture edge to edge.
@@ -63,8 +63,8 @@ a rectangular brass frame around the picture, burgundy velvet, corner screws, ph
 
 ```
 [PZ_SPRITE]
-STYLE: game object of a cozy winter fairy-tale point-and-click adventure. Hand-painted 2D cartoon, bold dark-brown ink
-outline of even weight, soft painted shading in 2-3 tones, light from the top left.
+STYLE: game object of a cozy winter fairy-tale point-and-click adventure. Hand-painted 2D cartoon, lively dark ink
+outline of varying weight (thicker on the silhouette), soft painted shading in 2-3 tones, light from the top left.
 FORMAT: PNG 1536x1024, fully TRANSPARENT background (real alpha), strict front view, nothing cropped. If several objects
 are asked for, place them on an even invisible grid with wide empty gaps, all the same size and the same light.
 AVOID: letters, numbers, background, checkerboard, shadow on the ground, glow outside the object, photorealism,
