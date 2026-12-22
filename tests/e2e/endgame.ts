@@ -61,7 +61,7 @@ export async function playEndgame(game: Game) {
     await clickDeductionControl(game, 'deduce-card-CLUE_PAWS');
     await clickDeductionControl(game, 'deduce-card-CLUE_CAT_HAT');
     await clickDeductionControl(game, 'deduce-go');
-    for (const i of [2,3,0]) await clickDeductionControl(game, 'deduce-place-' + i);
+    for (const i of [2, 3, 4, 0]) await clickDeductionControl(game, 'deduce-place-' + i);
     await clickDeductionControl(game, 'deduce-go');
     await game.overlayClosed();
     await game.settle();
