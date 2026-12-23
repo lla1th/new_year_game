@@ -1,31 +1,10 @@
 import { field, playHide, playSacks } from './story-puzzles';
-import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
-import { playDuel } from './duel';
 import { expectNoErrors, hotspotCenter as hc, openGame, startNewGame, type Game } from './helpers';
 import { WIRES_LEVEL, RETURN_CIRCUIT, solveWires } from '../../src/puzzles/logic/wires';
 import type { LevelScene } from '../../src/game/scenes/LevelScene';
 import { GameStateModel } from '../../src/state/GameStateModel';
 import { SAVE_KEY } from '../../src/state/SaveService';
-
-/** Три тоста Хмурычу: клик по нему, верные ответы из `dialogs.json`, остальные реплики пролистываются. */
-async function winToasts(page: Page) {
-    const read = (f: string) => JSON.parse(readFileSync(`public/data/${f}`, 'utf8'));
-    const texts = read('texts/ru.json') as Record<string, string>;
-    const right = (read('dialogs.json').bar_toasts as { choices?: { key: string; correct?: boolean }[] }[])
-        .flatMap(l => l.choices?.filter(c => c.correct).map(c => texts[c.key]) ?? []);
-    const [x, y] = hc('square_bar', 'hmurych');
-    const r = (await page.locator('canvas').boundingBox())!;
-    await page.mouse.click(r.x + (x * r.width) / 1920, r.y + (y * r.height) / 1080);
-    for (const answer of right) {
-        const button = page.locator('.choice', { hasText: answer });
-        await expect(async () => {
-            if (!await button.count()) await page.locator('[data-test=dialog]').click({ force: true, timeout: 1000 });
-            expect(await button.count()).toBe(1);
-        }).toPass({ timeout: 60_000, intervals: [150] });
-        await button.click();
-    }
-}
 
 const snowAtShed = (page: Page) => page.evaluate(() => {
     const scene = (window as unknown as { __levelScene: LevelScene }).__levelScene;
@@ -221,7 +200,8 @@ test('ярмарка и фабрика руками: лампочки, пров�
     await startNewGame(game);
     await page.evaluate(() => (window as unknown as { __levelScene: { runScript(s: unknown[]): Promise<void> } }).__levelScene.runScript([
         { setFlag: 'HOME_SPITZ_FREED' }, { setFlag: 'HOME_NAME_CHOSEN' }, { setFlag: 'HOME_NOTEBOOK_GOT' }, { setFlag: 'HOME_LEFT' }, { setFlag: 'CHAPEL_BRIEFED' }, { setFlag: 'TOWER_CABINET_OPEN' },
-        { setFlag: 'SQUARE_REACHED' }, { setFlag: 'TOWER_LOUPE_GOT' }, { goto: { level: 'SQUARE' } },
+        { setFlag: 'SQUARE_REACHED' }, { setFlag: 'TOWER_LOUPE_GOT' },
+        { setFlag: 'SQUARE_BAR_TOASTED' }, { setFlag: 'SQUARE_BAR_DUEL_WON' }, { goto: { level: 'SQUARE' } },
     ]));
     await game.waitLevel('SQUARE');
     const sq = panorama(game, 1), bar = panorama(game, 1), fe = panorama(game, 1), yard = panorama(game, 1), fh = panorama(game, 1);
@@ -230,9 +210,7 @@ test('ярмарка и фабрика руками: лампочки, пров�
     await sq.click(...hc('square', 'to_bar'));                                                      // бар: спор посетителей
     await game.waitLevel('SQUARE', 'bar');
     await game.settle();
-    await winToasts(page);                                                                          // три тоста → дуэль → пробка
-    expect(await game.settle()).toBe('overlay');
-    await playDuel(game);
+    await bar.click(...hc('square_bar', 'hmurych'));                                                // тосты и дуэль целиком проверяет bar.spec.ts
     await game.settle();
     expect(await game.inv()).toContain('ITEM_CORK');
     await bar.click(...hc('square_bar', 'to_square'));
