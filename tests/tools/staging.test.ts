@@ -46,12 +46,16 @@ test('перрон: после проверки билета доступны б
   }
 });
 
+/** Пары пассажиров экспресса сменяют друг друга на одном месте: одновременно включена одна сценка `EXP_AT_*`. */
+const apart = (a: { showIf?: string }, b: { showIf?: string }) =>
+  !!a.showIf?.startsWith('EXP_AT_') && !!b.showIf?.startsWith('EXP_AT_') && a.showIf !== b.showIf;
+
 test('нет «шеренги»: рядом по горизонтали не больше двух жителей', () => {
   for (const { f, map } of maps) {
     // В ресторане глубина сидящих пассажиров привязана к подушкам вдоль стены вагона.
     const rs = residents(map).filter(s => f !== 'train_dining.json' || s.depthY >= s.pos.y);
     for (const a of rs) {
-      const near = rs.filter(b => b !== a && !(b.pos.x === a.pos.x && b.pos.y === a.pos.y) && Math.abs(b.pos.y - a.pos.y) < 40 && Math.abs(b.pos.x - a.pos.x) < 300);
+      const near = rs.filter(b => b !== a && !apart(a, b) && !(b.pos.x === a.pos.x && b.pos.y === a.pos.y) && Math.abs(b.pos.y - a.pos.y) < 40 && Math.abs(b.pos.x - a.pos.x) < 300);
       expect(near.length, `${f}: ${a.name}`).toBeLessThanOrEqual(1);
     }
   }

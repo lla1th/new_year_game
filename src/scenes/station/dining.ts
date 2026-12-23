@@ -39,7 +39,7 @@ export default defineScreen({
     corridor: { ksyusha: [235, 920], spitz: [160, 935] },
     corridor_rear: { ksyusha: [2320, 880], spitz: [2275, 930] },
   },
-  banter: banter('EXP_AT_TAIL', 'EXP_AT_KEY', 'EXP_AT_ALL'),
+  banter: banter('EXP_AT_TAIL', 'EXP_AT_ALL'),
   async onEnter(g) {
     movePassengers(g);
     if (g.has('EXPRESS_VERDICT')) {
@@ -226,7 +226,7 @@ export default defineScreen({
       onInspect: g => g.say('ksyusha', 'station.gromov.inspect'),
     }),
     // Следы тех, кто вышел.
-    cup: sceneObject({ at: [1388, 661], depthY: 690, sprite: { texture: 'train_cup' }, states: [{ when: { not: 'EXP_AT_TAIL' }, visible: false }] }),
+    cup: sceneObject({ at: [1335, 624], scale: 0.62, depthY: 690, sprite: { texture: 'train_cup' }, states: [{ when: { not: 'EXP_AWAY_PEACOCK' }, visible: false }] }),
     puddle: sceneObject({ at: [1150, 692], depthY: 690, sprite: { texture: 'train_puddle' }, states: [{ when: { not: 'EXP_AT_ICE' }, visible: false }] }),
     wrappers: sceneObject({ at: [1872, 640], depthY: 690, sprite: { texture: 'train_wrappers' }, states: [{ when: { not: 'EXP_AT_HAT' }, visible: false }] }),
     samovarova_finale: sceneObject({

@@ -2335,8 +2335,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1388,
-          "y": 661,
+          "x": 1335,
+          "y": 624,
           "width": 0,
           "height": 0,
           "properties": [
@@ -2351,8 +2351,13 @@
               "type": "string"
             },
             {
+              "name": "scale",
+              "type": "float",
+              "value": 0.62
+            },
+            {
               "name": "showIf",
-              "value": "EXP_AT_TAIL",
+              "value": "EXP_AWAY_PEACOCK",
               "type": "string"
             }
           ]

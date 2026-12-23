@@ -6,7 +6,7 @@ const LINES = {
   EXP_AT_TAIL: ['fifa', 'peacock_tail', 'fifa', 'peacock_tail', 'fifa', 'peacock_tail'],
   EXP_AT_ICE: ['plombir_ice', 'samovarova_ice', 'plombir_ice', 'samovarova_ice', 'plombir_ice'],
   EXP_AT_HAT: ['fifa_hat', 'ledenchik_hat', 'fifa_hat', 'ledenchik_hat', 'fifa_hat', 'ledenchik_hat'],
-  EXP_AT_KEY: ['peacock', 'plombir', 'peacock', 'plombir', 'peacock'],
+  EXP_AT_KEY: ['peacock_key', 'plombir_key', 'peacock_key', 'plombir_key', 'peacock_key'],
   EXP_AT_ALL: ['samovarova_all', 'fifa_all', 'plombir', 'peacock', 'ledenchik_all'],
 } satisfies Partial<Record<FlagId, string[]>>;
 
