@@ -2,6 +2,7 @@ import { test, expect } from 'vitest';
 import { harness, checkLevelData, readJson } from './harness';
 import { SQUARE } from '../../src/game/levels/SQUARE';
 import { screenMap } from '../../src/game/script/screenMap';
+import { hitTestHotspots } from '../../src/game/systems/hotspots';
 import { isFrozen } from '../../src/game/systems/frozen';
 import { isSpriteShown } from '../../src/game/systems/spriteRules';
 import { gameState } from '../../src/state/gameState';
@@ -374,4 +375,30 @@ test('мелочи площади: окна, крыша и снежки', async 
   h.state.setFlag('FAIR_SNOWMAN_NOSE');
   await h.click('snowman_pile');
   expect(h.log.slice(-3)).toEqual(['say:snowman:square.snowballs.start', 'anim:square_snowballs', 'say:spitz:square.snowballs.after']);
+});
+
+test('город оживает: тележка, санки, приезжие и жители приходят по одному и ничего не загораживают', async () => {
+  const h = harness(SQUARE);
+  h.state.setFlag('SQUARE_REACHED');
+  await h.enter('square');
+  const map = screenMap(SQUARE.screens.square, readJson);
+  const guests = [['cocoa_cart', 'FAIR_LIT'], ['gift_sled', 'FACTORY_VALVE_ON'], ['travellers', 'EXPRESS_SOLVED'], ['crowd', 'CAVE_DONE']] as const;
+  for (const [id, flag] of guests) {
+    const shown = () => map.sprites.filter(s => s.name === id && isSpriteShown(s, f => h.state.hasFlag(f)));
+    expect(shown(), id).toHaveLength(0);
+    h.state.setFlag(flag);
+    expect(shown(), id).toHaveLength(1);
+    await h.click(id);
+    expect(h.log[h.log.length - 1]).toBe(`say:ksyusha:square.${id}.look`);
+  }
+  // Входы, жители и ёлка по-прежнему нажимаются, когда площадь полна
+  const at = (x: number, y: number) => hitTestHotspots(map.hotspots, { x, y }, f => h.state.hasFlag(f))?.id;
+  expect(at(870, 620)).toBe('to_factory');
+  expect(at(1282, 660)).toBe('to_station');
+  expect(at(3232, 640)).toBe('to_chapel');
+  expect(at(3690, 560)).toBe('gate');
+  expect(at(4000, 680)).toBe('to_fair');
+  expect(at(2005, 450)).toBe('tree');
+  expect(at(1547, 760)).toBe('minutkin');
+  expect(at(2485, 760)).toBe('bell_busker');
 });

@@ -1380,8 +1380,10 @@ export class LevelScene extends Scene
         const npcs = this.map.sprites
             .filter(d => d.ambient && this.sprites.get(d.name)?.visible && !this.frozen.get(d.name))
             .map(d => { const s = this.sprites.get(d.name)!; return { name: d.name, x: s.x, y: s.y, ambient: d.ambient }; });
-        const keysOf = (prefix: string): string[] => {
+        const keysOf = (base: string): string[] => {
             const keys: string[] = [];
+            // В полночь житель бормочет праздничное, если такие строки есть.
+            const prefix = gameState.hasFlag('MIDNIGHT') && tb.has(`${base}.midnight.1`) ? `${base}.midnight` : base;
             for (let i = 1; tb.has(`${prefix}.${i}`); i++) keys.push(`${prefix}.${i}`);
             return keys;
         };
