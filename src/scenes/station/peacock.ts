@@ -1,4 +1,5 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
+import { pickUp } from './doors';
 import { clueActions } from './steps';
 
 export default defineScreen({
@@ -23,6 +24,17 @@ export default defineScreen({
       approach: { at: [-78, 237], face: 'ur' },
       cursor: 'eye',
       ...clueActions('CLUE_EARPLUGS'),
+    }),
+    feather: sceneObject({
+      at: [1210, 905],
+      scale: 0.55,
+      sprite: { texture: 'train_feather' },
+      states: [{ when: 'EXP_FEATHER_TAKEN', visible: false }],
+      click: { size: [130, 110], offset: [0, 0] },
+      approach: { at: [-90, 45], face: 'ur' },
+      cursor: 'hand',
+      hiddenIf: 'EXP_FEATHER_TAKEN',
+      ...pickUp('ITEM_FEATHER', 'EXP_FEATHER_TAKEN', 'station.doors.feather.taken'),
     }),
     to_corridor: sceneObject({
       at: [170, 841],

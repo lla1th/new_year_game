@@ -1,5 +1,6 @@
 import { defineScreen, rect, sceneObject } from '../../game/scene/define';
 import type { ScreenGame } from '../../game/scene/types';
+import { fillBucket } from './doors';
 
 
 async function checkTicket(g: ScreenGame): Promise<void> {
@@ -88,6 +89,15 @@ export default defineScreen({
       cursor: 'exit',
       enabledIf: 'STATION_TURNSTILE_OPEN',
       exit: { to: { district: 'STATION', screen: 'corridor' }, side: 'right' },
+    }),
+    snow_edge: sceneObject({
+      at: [2700, 740],
+      click: { absolute: true, shape: [[2590, 690], [2860, 690], [2860, 762], [2590, 762]] },
+      approach: { at: [-20, 135], face: 'ur' },
+      cursor: 'hand',
+      enabledIf: 'STATION_TURNSTILE_OPEN',
+      onUse: fillBucket, onInspect: fillBucket,
+      onItem: { ITEM_BUCKET: fillBucket },
     }),
     crow: sceneObject({
       at: [1637, 551],

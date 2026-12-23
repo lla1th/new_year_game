@@ -1,5 +1,6 @@
 import type { FlagId } from '../data/types';
 import { stageOf } from '../../puzzles/logic/expressBoard';
+import { doorHint } from './doorHints';
 import type { Goal } from '../script/types';
 
 /** Цели всей игры по порядку прохождения (`docs/QUESTS.md` §2). Текущая — первая невыполненная. */
@@ -18,7 +19,9 @@ export const GOALS: Goal[] = ORDER.map(flag => ({
 
 function expressHint(hasFlag: (flag: FlagId) => boolean): string | undefined {
     if (hasFlag('EXPRESS_BRYUZGIN_THAWED')) return 'hint.EXPRESS_SOLVED.star';
-    if (hasFlag('EXPRESS_ENTERED')) return `hint.EXPRESS_SOLVED.${stageOf(hasFlag)}`;
+    if (!hasFlag('EXPRESS_ENTERED')) return undefined;
+    const stage = stageOf(hasFlag);
+    return doorHint(stage, hasFlag) ?? `hint.EXPRESS_SOLVED.${stage}`;
 }
 
 function forestHint(hasFlag: (flag: FlagId) => boolean): string | undefined {

@@ -123,6 +123,7 @@ test('экспресс соединяет оба коридора через в�
 
 test('предметы во всех пяти личных купе дают улики с репликами только один раз', async () => {
   const h = harness(STATION);
+  for (const door of ['EXP_DOOR_PEACOCK', 'EXP_DOOR_PLOMBIR', 'EXP_DOOR_FIFA'] as const) h.state.setFlag(door);
   const cabins = [
     ['corridor', 'door_left', 'samovarova', 'order_drawer', 'CLUE_SALT'],
     ['corridor', 'door_third', 'fifa', 'hat', 'CLUE_WATCH_HAT'],

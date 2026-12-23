@@ -4442,6 +4442,13 @@
   {"key": "ui_btn_red", "path": "img/ui/ui_btn_red.webp", "kind": "image", "levels": ["common"]},
   {"key": "ui_btn_round", "path": "img/ui/ui_btn_round.webp", "kind": "image", "levels": ["common"]},
   {"key": "ui_icon_close", "path": "img/ui/ui_icon_close.webp", "kind": "image", "levels": ["common"]},
-  {"key": "fifa_star_give", "path": "img/characters/fifa_star_give.webp", "kind": "image", "levels": ["STATION"]}
+  {"key": "fifa_star_give", "path": "img/characters/fifa_star_give.webp", "kind": "image", "levels": ["STATION"]},
+  {"key": "train_bucket", "path": "img/items/inventory/item_bucket.webp", "kind": "image", "levels": ["STATION"]},
+  {"key": "train_feather", "path": "img/items/inventory/item_feather.webp", "kind": "image", "levels": ["STATION"]},
+  {"key": "train_icicle", "path": "img/items/inventory/item_icicle.webp", "kind": "image", "levels": ["STATION"]},
+  {"key": "train_cane", "path": "img/items/inventory/item_cane.webp", "kind": "image", "levels": ["STATION"]},
+  {"key": "train_door_peacock_closed", "path": "img/props/train_door_peacock_closed.webp", "kind": "image", "levels": ["STATION"]},
+  {"key": "train_door_plombir_closed", "path": "img/props/train_door_plombir_closed.webp", "kind": "image", "levels": ["STATION"]},
+  {"key": "train_door_fifa_closed", "path": "img/props/train_door_fifa_closed.webp", "kind": "image", "levels": ["STATION"]}
  ]
 }

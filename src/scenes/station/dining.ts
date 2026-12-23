@@ -3,6 +3,7 @@ import type { ScreenGame } from '../../game/scene/types';
 import type { SuspectId } from '../../puzzles/logic/case';
 import { flagOf } from '../../puzzles/logic/case';
 import type { PuzzleId } from '../../game/data/types';
+import { askForHelp, boilWater, coolPlombir, giveFeather, swapCane } from './doors';
 import { clueActions, FINISH_CASE, RETURN_STAR, VERDICT_SCENE } from './steps';
 
 
@@ -14,6 +15,7 @@ async function verdict(g: ScreenGame): Promise<void> {
 /** Разговор и предъявление находок пассажиру: первый раз — расспрос, дальше — сразу карточки. */
 const suspect = (id: SuspectId) => async (g: ScreenGame) => {
   if (g.has('EXPRESS_BRYUZGIN_THAWED')) return g.say(id, `express.${id}.after`);
+  await askForHelp(g, id);
   const asked = flagOf('ASKED', id);
   if (!g.has(asked)) {
     await g.dialog(`express_ask_${id}`);
@@ -117,6 +119,7 @@ export default defineScreen({
       cursor: 'talk',
       hiddenIf: 'EXPRESS_BODY_MOVED',
       onUse: suspect('samovarova'),
+      onItem: { ITEM_BUCKET_WATER: boilWater },
     }),
     fifa: sceneObject({
       at: [856, 729], scale: 0.76,
@@ -129,6 +132,7 @@ export default defineScreen({
       cursor: 'talk',
       hiddenIf: 'EXPRESS_BODY_MOVED',
       onUse: suspect('fifa'),
+      onItem: { ITEM_FEATHER: giveFeather },
     }),
     plombir: sceneObject({
       at: [1155, 700], scale: 0.72,
@@ -138,6 +142,7 @@ export default defineScreen({
       approach: { at: [-35, 227], face: 'ur' },
       cursor: 'talk',
       onUse: suspect('plombir'),
+      onItem: { ITEM_BUCKET_SNOW: coolPlombir },
     }),
     peacock: sceneObject({
       at: [1390, 704],
@@ -161,6 +166,7 @@ export default defineScreen({
       cursor: 'talk',
       highlight: { mode: 'glow', with: ['ledenchik_standing'] },
       onUse: suspect('ledenchik'),
+      onItem: { ITEM_ICICLE: swapCane },
     }),
     samovarova_finale: sceneObject({
       at: [1235, 930], scale: 0.78,
@@ -201,6 +207,24 @@ export default defineScreen({
       enabledIf: 'EXPRESS_BRYUZGIN_THAWED',
       onUse: g => g.say('bryuzgin', 'express.bryuzgin.thawed'),
       onInspect: g => g.say('ksyusha', 'station.bryuzgin_thawed.inspect'),
+    }),
+    // Карамельная трость у столика Леденчика: без замены не отдаёт.
+    cane: sceneObject({
+      at: [1925, 772],
+      scale: 0.62,
+      sprite: { texture: 'train_cane' },
+      states: [{ when: 'EXP_CANE_TAKEN', visible: false }],
+      click: { size: [80, 150], offset: [0, 0] },
+      approach: { at: [-60, 140], face: 'ur' },
+      cursor: 'hand',
+      hiddenIf: 'EXP_CANE_TAKEN',
+      async onUse(g) {
+        if (g.hasItem('ITEM_ICICLE')) return swapCane(g);
+        await g.say('ledenchik', 'station.doors.cane.mine');
+        await g.say('ksyusha', 'station.doors.cane.need');
+      },
+      onInspect: g => g.say('ksyusha', 'station.doors.cane.look'),
+      onItem: { ITEM_ICICLE: swapCane },
     }),
   },
 });

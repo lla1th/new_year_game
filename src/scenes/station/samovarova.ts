@@ -1,4 +1,5 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
+import { pickUp } from './doors';
 import { clueActions } from './steps';
 
 export default defineScreen({
@@ -23,6 +24,17 @@ export default defineScreen({
       approach: { at: [8, 264], face: 'ul' },
       cursor: 'eye',
       ...clueActions('CLUE_TEA_ORDER'),
+    }),
+    bucket: sceneObject({
+      at: [1130, 895],
+      scale: 0.62,
+      sprite: { texture: 'train_bucket' },
+      states: [{ when: 'EXP_BUCKET_TAKEN', visible: false }],
+      click: { size: [150, 160], offset: [0, 0] },
+      approach: { at: [-110, 45], face: 'ur' },
+      cursor: 'hand',
+      hiddenIf: 'EXP_BUCKET_TAKEN',
+      ...pickUp('ITEM_BUCKET', 'EXP_BUCKET_TAKEN', 'station.doors.bucket.taken'),
     }),
     to_corridor: sceneObject({
       at: [170, 841],
