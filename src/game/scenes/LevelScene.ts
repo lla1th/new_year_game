@@ -313,6 +313,8 @@ export class LevelScene extends Scene
     private skipCutscene: (() => void) | null = null;
     /** После смены экрана шторка ещё закрыта: открыть её перед первым видимым шагом (см. `goto`). */
     private pendingReveal: (() => Promise<void>) | null = null;
+    /** Новый экран ещё закрыт: его музыка ждёт — вдруг первым идёт ролик, и тема оборвалась бы на первых нотах. */
+    private musicHeld = false;
     private pendingTalk = new Set<() => void>();   // resolvers of say/dialog promises waiting for the UI
     private placeholderBoxes: { h: HotspotDef; objs: GameObjects.Components.Visible[] }[] = [];
 
@@ -623,7 +625,7 @@ export class LevelScene extends Scene
     /** Music of the screen (or its district) and the district's background noise. */
     updateMusic (): void
     {
-        if (!this.script || this.transitioning) return;
+        if (!this.script || this.transitioning || this.musicHeld) return;
         const lvl = this.script.levelId;
         const audio = getAudio();
         const music = musicForScreen(lvl, this.map?.music, gameState.hasFlag('MIDNIGHT'));
@@ -945,6 +947,7 @@ export class LevelScene extends Scene
             this.busy = false;
             this.scriptPhase = false;
             this.transitioning = false;
+            this.musicHeld = false;
             this.musicKey = null;
             this.updateAmbientMotion = undefined;
             this.dropAmbientBubble();
@@ -1700,10 +1703,13 @@ export class LevelScene extends Scene
                     await this.curtain(side, true);
                     await this.fade(true, 1);   // hold the black while the old screen is torn down and the new one loads
                 }
+                const onEnter = next.screens[screen ?? next.firstScreen].onEnter;
+                this.musicHeld = !!(life && onEnter?.length);
                 await this.loadLevel(next, screen, true);
                 if (life) { life.gen = this.levelGeneration; this.scriptPhase = true; }
                 let revealing: Promise<void> | null = null;
                 const reveal = (): Promise<void> => revealing ??= (async () => {
+                    this.releaseMusic();
                     const walkIn = heading ? this.walkOnScreen(side) : Promise.resolve();
                     const opening = this.curtain(side, false);
                     this.cameras.main.resetFX();
@@ -1711,12 +1717,12 @@ export class LevelScene extends Scene
                 })();
                 // Шторка откроется перед первым видимым шагом onEnter. Ролик при входе идёт ещё на тёмном экране:
                 // игрок не видит новую локацию до катсцены (`revealFirst`, `playCutscene`).
-                const onEnter = next.screens[screen ?? next.firstScreen].onEnter;
                 if (life && onEnter) {
                     this.pendingReveal = reveal;
                     try {
                         await this.runner.run(onEnter, () => life.gen === this.levelGeneration);
                     } catch (e) {
+                        this.musicHeld = false;
                         this.cameras.main.resetFX();   // сцену остановили посреди входа: не оставлять экран чёрным
                         throw e;
                     } finally {
@@ -1742,6 +1748,14 @@ export class LevelScene extends Scene
                 this.updateMusic();
             },
         };
+    }
+
+    /** Музыке нового экрана пора: шторка открывается или уже идёт ролик (под ним тема сменится неслышно). */
+    private releaseMusic (): void
+    {
+        if (!this.musicHeld) return;
+        this.musicHeld = false;
+        this.updateMusic();
     }
 
     /** Открыть шторку нового экрана, если она ещё закрыта. */
@@ -2047,9 +2061,11 @@ export class LevelScene extends Scene
             ...canvasButton, fontSize: '34px',
         }).setOrigin(1, 1).setDepth(CAPTION_DEPTH + 1).setScrollFactor(0);
         this.skipCutscene = () => { this.skipCutscene = null; skip(); };
+        const offFilm = bus.on('video:play', () => this.releaseMusic());
         try {
             await fn(this, skipped);
         } finally {
+            offFilm();
             this.skipCutscene = null;
             btn.destroy();
             this.refreshVisuals();

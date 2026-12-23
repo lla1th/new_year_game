@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
+import { bus } from '../../src/events';
 import { LevelScene } from '../../src/game/scenes/LevelScene';
 import { registerCutscene } from '../../src/game/scenes/registry';
 import type { LevelScript, Step } from '../../src/game/script/types';
@@ -15,6 +16,8 @@ vi.mock('../../src/game/debug', () => ({ isDebug: () => false }));
 const order: string[] = [];
 registerCutscene('test_video', async () => { order.push('video'); }, { video: true });
 registerCutscene('test_engine', async () => { order.push('engine'); });
+
+registerCutscene('test_film', async () => { order.push('fade'); bus.emit('video:play', { id: 'x' }); order.push('film'); }, { video: true });
 
 const resolveLevel = LevelScene.resolveLevel;
 afterEach(() => {
@@ -73,4 +76,19 @@ test('экран без катсцены открывается как рань�
     const scene = startScene({ HOME: level('HOME', [{ setFlag: 'HOME_LEFT' }]) });
     await scene.runScript([{ goto: { level: 'HOME' } }]);
     expect(order).toEqual(['close', 'load:HOME', 'open', 'resetFX']);
+});
+
+test('музыка нового экрана не начинается перед роликом: ждёт, пока он пойдёт, или открытия шторки', async () => {
+    const run = async (onEnter: Step[]) => {
+        order.length = 0;
+        const scene = startScene({ HOME: level('HOME', onEnter) });
+        const update = () => { if (!scene['musicHeld']) order.push('music'); };
+        const load = scene['loadLevel'] as unknown as (s: LevelScript) => Promise<void>;
+        Object.assign(scene, { updateMusic: update, loadLevel: async (s: LevelScript) => { await load(s); update(); } });
+        await scene.runScript([{ goto: { level: 'HOME' } }]);
+        return order.filter(x => x !== 'resetFX');
+    };
+    expect(await run([{ cutscene: 'test_film' }])).toEqual(['close', 'load:HOME', 'fade', 'music', 'film', 'open']);
+    expect(await run([{ wait: 1 }])).toEqual(['close', 'load:HOME', 'music', 'open']);
+    expect(await run([])).toEqual(['close', 'load:HOME', 'music', 'open']);
 });

@@ -3,6 +3,8 @@ import { effectiveVolume } from './volume';
 import { playSynthVoice, voiceDetune, type Voice } from './talkBlips';
 
 export const CROSSFADE_MS = 1500;
+/** Музыка и фон уровня гаснут перед роликом; ролик начинается, когда они стихли. */
+export const FILM_FADE_MS = 700;
 const AMBIENT_FACTOR = 0.25;   // background noise stays quiet
 
 /** The parts of Phaser's sound system the manager uses (kept small for tests). */
@@ -12,7 +14,8 @@ export interface SoundManagerLike {
     play(key: string, cfg?: { volume?: number; pan?: number; rate?: number; detune?: number }): unknown;
 }
 
-interface Track { key: string; sound: SoundLike; from: number; to: number; t0: number; stopAtEnd: boolean }
+/** level — громкость дорожки до общего приглушения под ролик. */
+interface Track { key: string; sound: SoundLike; from: number; to: number; level: number; t0: number; stopAtEnd: boolean }
 
 /**
  * Music with a 1.5 s crossfade (one track at a time), one-shot effects, quiet ambience.
@@ -22,6 +25,7 @@ export class AudioManager {
     private settings: Settings = { ...DEFAULT_SETTINGS };
     private paused = false;
     private muted = false;   // идёт видеоролик со своим звуком: музыка и фон молчат
+    private film = { from: 1, to: 1, t0: 0, ms: 1 };   // общее приглушение музыки и фона: 1 — слышно, 0 — тишина
     private unlocked = false;
     private wanted: string | null = null;          // music that should be playing
     private music: Track | null = null;
@@ -92,16 +96,23 @@ export class AudioManager {
         this.update();
     }
 
-    /** Ролик со своим звуком: музыка и фоновый шум уровня приглушаются до тишины и возвращаются после —
-     *  нарастанием: иначе старая тема на полной громкости наложилась бы на музыку следующей локации. */
+    /** Ролик со своим звуком: музыка и фоновый шум уровня гаснут за FILM_FADE_MS, а после ролика плавно нарастают. */
     setMuted(m: boolean): void {
         if (m === this.muted) return;
+        this.film = { from: this.filmGain(), to: m ? 0 : 1, t0: this.now(), ms: m ? FILM_FADE_MS : CROSSFADE_MS };
         this.muted = m;
-        if (m) {
-            for (const f of this.fading) { f.sound.stop(); f.sound.destroy(); }
-            this.fading = [];
-        } else if (this.music) Object.assign(this.music, { from: 0, t0: this.now() });
         this.update();
+    }
+
+    /** Сколько мс ролику ждать, пока стихнут музыка и фон (0 — ждать нечего). */
+    untilSilent(): number {
+        const sounding = [this.music?.sound, this.ambient, ...this.fading.map(f => f.sound)].some(s => s && s.volume > 0);
+        return this.muted && sounding ? Math.max(0, this.film.t0 + this.film.ms - this.now()) : 0;
+    }
+
+    private filmGain(): number {
+        const { from, to, t0, ms } = this.film;
+        return from + (to - from) * Math.min(1, (this.now() - t0) / ms);
     }
 
     applySettings(s: Settings): void {
@@ -116,26 +127,27 @@ export class AudioManager {
     /** Called every frame: fades and volume changes. */
     update(): void {
         const t = this.now();
+        const gain = this.filmGain();
         const target = this.musicVolume();
         if (this.music) {
             const m = this.music;
             m.to = target;
-            const k = this.muted ? 1 : Math.min(1, (t - m.t0) / CROSSFADE_MS);
-            m.sound.setVolume(m.from + (m.to - m.from) * k);
+            m.level = m.from + (m.to - m.from) * Math.min(1, (t - m.t0) / CROSSFADE_MS);
+            m.sound.setVolume(m.level * gain);
         }
         this.fading = this.fading.filter(f => {
             const k = Math.min(1, (t - f.t0) / CROSSFADE_MS);
-            f.sound.setVolume(f.from * (1 - k));
+            f.sound.setVolume(f.from * (1 - k) * gain);
             if (k < 1) return true;
             f.sound.stop();
             f.sound.destroy();
             return false;
         });
-        if (this.ambient) this.ambient.setVolume(this.muted ? 0 : effectiveVolume(this.settings.sfxVolume, false, false) * AMBIENT_FACTOR);
+        if (this.ambient) this.ambient.setVolume(effectiveVolume(this.settings.sfxVolume, false, false) * AMBIENT_FACTOR * gain);
     }
 
     private musicVolume(): number {
-        return this.muted ? 0 : effectiveVolume(this.settings.musicVolume, this.paused, true);
+        return effectiveVolume(this.settings.musicVolume, this.paused, true);
     }
 
     private canPlayMusic(): boolean {
@@ -146,14 +158,15 @@ export class AudioManager {
         if (!this.canPlayMusic()) return;
         const key = this.wanted;
         if (this.music?.key === key) return;
+        if (this.filmGain() < 0.01) this.stopAllMusic();   // под роликом старую тему не слышно: гасить нечего
         if (this.music) {   // the old track fades out (only one track keeps playing)
-            this.fading.push({ ...this.music, from: this.music.sound.volume, to: 0, t0: this.now(), stopAtEnd: true });
+            this.fading.push({ ...this.music, from: this.music.level, to: 0, t0: this.now(), stopAtEnd: true });
             this.music = null;
         }
         if (!key || !this.has(key)) return;   // no file yet: silence
         const sound = this.mgr.add(key, { loop: true, volume: 0 });
         sound.play();
-        this.music = { key, sound, from: 0, to: this.musicVolume(), t0: this.now(), stopAtEnd: false };
+        this.music = { key, sound, from: 0, to: this.musicVolume(), level: 0, t0: this.now(), stopAtEnd: false };
     }
 
     private stopAllMusic(): void {
@@ -168,7 +181,7 @@ export class AudioManager {
         if (this.ambient && this.ambient.key === key) return;
         if (this.ambient) { this.ambient.stop(); this.ambient.destroy(); this.ambient = null; }
         if (!key || !this.has(key)) return;
-        this.ambient = this.mgr.add(key, { loop: true, volume: v });
+        this.ambient = this.mgr.add(key, { loop: true, volume: v * this.filmGain() });
         this.ambient.play();
     }
 }

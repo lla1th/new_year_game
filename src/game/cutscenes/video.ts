@@ -4,13 +4,21 @@ import { getAudio } from '../audio/AudioManager';
 /**
  * Показать ролик-катсцену (`public/assets/video/<id>.mp4`) поверх сцены и дождаться конца.
  * Ролик рисует Vue (`ui/VideoOverlay.vue`); игра ждёт `video:done`: досмотрели, пропустили или файл не загрузился.
- * Пока идёт ролик, музыка и фон уровня молчат: у ролика свой звук.
+ * У ролика свой звук: музыка и фон уровня сначала плавно гаснут, потом начинается ролик, после него они нарастают.
  */
 export async function playVideo (id: string, skipped?: Promise<void>): Promise<void>
 {
     const audio = getAudio();
     audio?.setMuted(true);
     try {
+        const wait = audio?.untilSilent() ?? 0;
+        if (wait > 0) {
+            const cut = await Promise.race([
+                new Promise<false>(resolve => { setTimeout(() => resolve(false), wait); }),
+                ...(skipped ? [skipped.then(() => true)] : []),
+            ]);
+            if (cut) return;
+        }
         await new Promise<void>(resolve => {
             let finished = false;
             const finish = () => {

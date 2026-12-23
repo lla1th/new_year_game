@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest';
 import { effectiveVolume, musicForScreen } from '../../src/game/audio/volume';
-import { AudioManager, CROSSFADE_MS, type SoundManagerLike, type SoundLike } from '../../src/game/audio/AudioManager';
+import { AudioManager, CROSSFADE_MS, FILM_FADE_MS, type SoundManagerLike, type SoundLike } from '../../src/game/audio/AudioManager';
 import { DEFAULT_SETTINGS } from '../../src/state/SaveService';
 
 describe('volume', () => {
@@ -62,14 +62,20 @@ describe('AudioManager', () => {
     expect(f.playing().map(s => s.key)).toEqual(['mus_world2']);
   });
 
-  test('film with its own sound: silence at once, then the music fades in instead of popping under the next track', () => {
+  test('film with its own sound: the music fades out before it, then fades in instead of popping under the next track', () => {
     const f = fakeSound(['mus_menu', 'mus_home', 'mus_chapel']);
     f.am.unlock();
     f.am.playMusic('mus_menu');
     f.advance(CROSSFADE_MS);
     f.am.playMusic('mus_home');
     f.advance(100);
+    const before = f.playing().map(s => s.volume);
     f.am.setMuted(true);
+    f.advance(1);
+    f.playing().forEach((s, i) => expect(Math.abs(s.volume - before[i])).toBeLessThan(0.02));   // no jump
+    expect(f.am.untilSilent()).toBe(FILM_FADE_MS - 1);
+    f.advance(FILM_FADE_MS);
+    expect(f.am.untilSilent()).toBe(0);
     expect(f.playing().every(s => s.volume === 0)).toBe(true);   // the fading track is silent too
     f.advance(25_000);
     f.am.setMuted(false);
@@ -78,6 +84,41 @@ describe('AudioManager', () => {
     expect(f.playing().find(s => s.key === 'mus_home')?.volume ?? 0).toBeLessThan(0.05);
     f.advance(CROSSFADE_MS);
     expect(f.playing().map(s => [s.key, s.volume])).toEqual([['mus_chapel', 0.7]]);
+  });
+
+  test('film: the ambience of the level fades with the music, nothing to wait for when nothing sounds', () => {
+    const f = fakeSound(['amb_fair']);
+    f.am.setMuted(true);
+    expect(f.am.untilSilent()).toBe(0);
+    f.am.setMuted(false);
+    f.advance(CROSSFADE_MS);
+    f.am.unlock();
+    f.am.playAmbient('amb_fair');
+    const full = f.playing()[0].volume;
+    f.am.setMuted(true);
+    f.advance(FILM_FADE_MS / 2);
+    expect(f.playing()[0].volume).toBeCloseTo(full / 2);
+    f.advance(FILM_FADE_MS / 2);
+    expect(f.playing()[0].volume).toBe(0);
+    f.am.setMuted(false);
+    f.advance(CROSSFADE_MS / 2);
+    expect(f.playing()[0].volume).toBeCloseTo(full / 2);
+  });
+
+  test('track changed during a film: the old one is gone at once, only the new one rises after it', () => {
+    const f = fakeSound(['mus_home', 'mus_chapel']);
+    f.am.unlock();
+    f.am.playMusic('mus_home');
+    f.advance(CROSSFADE_MS);
+    f.am.setMuted(true);
+    f.advance(FILM_FADE_MS);
+    f.am.playMusic('mus_chapel');
+    expect(f.playing().map(s => [s.key, s.volume])).toEqual([['mus_chapel', 0]]);
+    f.advance(20_000);
+    expect(f.playing()[0].volume).toBe(0);
+    f.am.setMuted(false);
+    f.advance(CROSSFADE_MS);
+    expect(f.playing()[0].volume).toBeCloseTo(0.7);
   });
 
   test('fast level changes: the old tracks stop, only one keeps playing', () => {

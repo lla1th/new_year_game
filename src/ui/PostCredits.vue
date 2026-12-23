@@ -20,6 +20,7 @@ const TICKET_HOLD_MS = 6000;
 const video = ref<HTMLVideoElement | null>(null);
 const phase = ref<'film' | 'ticket'>('film');
 let holdTimer = 0;
+let startTimer = 0;
 
 function showTicket () {
     if (phase.value === 'ticket') return;
@@ -43,9 +44,10 @@ async function play () {
 
 onMounted(() => {
     audio?.setMuted(true);
-    void play();
+    startTimer = window.setTimeout(() => void play(), audio?.untilSilent() ?? 0);   // сначала стихнет музыка титров
 });
 onUnmounted(() => {
+    window.clearTimeout(startTimer);
     window.clearTimeout(holdTimer);
     audio?.setMuted(false);
 });
