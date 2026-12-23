@@ -79,6 +79,12 @@
    "height": 1080,
    "source": "9180c92ddeb1"
   },
+  "img/backgrounds/bg_square_dark_t23.webp": {
+   "path": "m/img/backgrounds/bg_square_dark_t23.webp",
+   "width": 4320,
+   "height": 1080,
+   "source": "3ee6e11a927d"
+  },
   "img/backgrounds/bg_square_gate_t23.webp": {
    "path": "m/img/backgrounds/bg_square_gate_t23.webp",
    "width": 1920,
@@ -96,12 +102,6 @@
    "width": 1920,
    "height": 1080,
    "source": "af40a0e05119"
-  },
-  "img/backgrounds/bg_square_t23.webp": {
-   "path": "m/img/backgrounds/bg_square_t23.webp",
-   "width": 4320,
-   "height": 1080,
-   "source": "17938496ffaf"
   },
   "img/backgrounds/bg_square_tree_t23.webp": {
    "path": "m/img/backgrounds/bg_square_tree_t23.webp",

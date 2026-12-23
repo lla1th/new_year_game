@@ -1,10 +1,10 @@
-# Живая площадь: 7 картинок для ChatGPT
+# Живая площадь: 6 картинок для ChatGPT
 
 > 23.12.2026. Репозиторий `lla1th/new_year_game`, **ветка `v0.0.3`**. Только читай, ничего не меняй.
 > Если файлы приложены к сообщению, бери их оттуда.
 
 ## Как работать
-1. Иди от 50.1 до 50.7, вопросов не задавай, «ок» не жди. За один ответ сделай столько картинок, сколько сможешь.
+1. Иди от 50.2 до 50.7 (50.1 уже сделана без тебя), вопросов не задавай, «ок» не жди. За один ответ сделай столько картинок, сколько сможешь.
 2. Одна генерация — одна картинка. Проверь её по строке «Следи». Не вышло — переделай, не больше двух раз.
 3. После каждой: `50.N <имя файла> — готово` или `— готово, но: <что не вышло>`. В конце ответа: `Дальше: 50.N <имя>`.
 4. Отдавай PNG в чате под именем из задания, без уменьшения. Не открылся образец — не рисуй наугад, напиши путь.
@@ -17,24 +17,8 @@ ink outline of varying weight, soft painted shading in 2-3 tones, warm lantern l
 Match the manner of the attached references exactly.
 AVOID: letters, numbers, user interface, photorealism, 3D render.
 ```
-50.1 — непрозрачный PNG того же размера и кадра, что исходник. Остальные: настоящая прозрачность, без тени на полу, без свечения
+Все картинки: настоящая прозрачность, без тени на полу, без свечения
 вокруг, ничего не обрезано краем.
-
-## 50.1 `bg_square_dark.png` — площадь до починок (правка)
-**Приложи:** `public/assets/img/backgrounds/bg_square_t23.webp` (4320×1080).
-```
-Edit the attached picture. Keep everything pixel-for-pixel the same: size, framing, outlines, colors, houses, tree, sky, pavement.
-Change only three things:
-1) The distant fair on the far right, seen between the big gate tower and the last house: all its lights are OFF. Market tents, stalls,
-the far house and the string of bulbs above them are dark blue and cold, like a closed market at night. The street lamp near it stays lit.
-2) The distant gingerbread factory on the left, between the big house and the small stone house: its windows and door are DARK, no warm
-light on its walls, and there is NO smoke above its chimney, only clean night sky with stars.
-3) The bulbs on the garlands hanging in the air ACROSS the streets are OFF: the one between the houses left of the big tree, and the one
-from the gate tower to the last house on the right. The green garland and red bows stay in place, bulbs are dull grey.
-All other windows, lamps, and garlands on the houses keep glowing exactly as before.
-```
-**Следи:** размер 4320×1080; дома, ёлка и мостовая не сдвинулись; дыма нет; окна жилых домов по-прежнему горят. Если такая ширина не выходит
-целиком, правь куски отдельно и вставь их в исходник на те же места.
 
 ## 50.2 `square_cocoa_cart.png` — тележка с какао
 Прозрачный фон, квадрат. **Приложи:** `public/assets/img/backgrounds/bg_fair_entrance_empty.webp` (какао-бар слева).

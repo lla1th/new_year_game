@@ -17,7 +17,7 @@ const WARM_LIGHTS: Partial<Record<string, Glow[]>> = {
     bg_apartment_party: [[446, 428, 142], [617, 337, 66], [734, 348, 60], [829, 342, 62]],
     bg_street_home: [[98, 440, 145], [263, 398, 210], [685, 521, 180], [1745, 561, 106]],
     bg_square: [[87, 478, 180], [690, 474, 144], [1510, 594, 144], [2586, 587, 170],
-        [3128, 580, 110], [3948, 555, 130], [2017, 85, 180, 'SQUARE_STAR_LIT']],
+        [3128, 580, 110], [3948, 555, 130, 'FAIR_LIT'], [826, 545, 130, 'FACTORY_VALVE_ON'], [2017, 85, 180, 'SQUARE_STAR_LIT']],
     bg_square_tree: [[344, 432, 152], [1078, 383, 74], [1180, 393, 70], [1255, 376, 74],
         [1602, 344, 175], [788, 263, 170, 'SQUARE_STAR_LIT']],
     bg_square_sleigh: [[563, 317, 148], [1220, 458, 105], [1765, 479, 188]],
@@ -45,6 +45,7 @@ const PLUMES: Partial<Record<string, Plume[]>> = {
     bg_apartment_party: [{ x: 1014, y: 596, drift: 22, rise: 95, size: 40, color: 0xffe6bc, alpha: 0.28 }],
     bg_street_home: [{ x: 741, y: 117, drift: 184, rise: 92, size: 76, color: 0xb2c6e8, alpha: 0.35, flag: 'MIDNIGHT' }],
     bg_fair_entrance: [{ x: 565, y: 653, drift: 28, rise: 114, size: 43, color: 0xffe5ba, alpha: 0.34, flag: 'FAIR_LIT' }],
+    bg_square: [{ x: 834, y: 326, drift: 96, rise: 74, size: 38, color: 0xcfd6ec, alpha: 0.4, flag: 'FACTORY_VALVE_ON' }],
     bg_factory_hall: [{ x: 2610, y: 690, drift: 60, rise: 120, size: 55, color: 0xffe6c6, alpha: 0.34, flag: 'FACTORY_VALVE_ON' }],
     bg_factory_yard: [
         { x: 580, y: 58, drift: 210, rise: 42, size: 60, color: 0xdfe6f6, alpha: 0.75, flag: 'FACTORY_VALVE_ON', rings: true },

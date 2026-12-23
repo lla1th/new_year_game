@@ -6,12 +6,12 @@ import type { LevelMap } from '../map/parseTiledMap';
 /** Вырезка с горящими огнями поверх тёмного фона площади; `seen` — это загорание игрок уже видел. */
 export interface SquareLight { key: string; x: number; y: number; when: FlagId; seen: FlagId }
 
-/** Левый верхний угол вырезок печатает `tools/assets/import_square.py`. */
+/** Левый верхний угол вырезок печатает `tools/assets/make_square.py`. */
 const LIGHTS: readonly SquareLight[] = [
-    { key: 'prop_square_fair_lit', x: 0, y: 0, when: 'FAIR_LIT', seen: 'SQUARE_SEEN_FAIR' },
-    { key: 'prop_square_garland_left_lit', x: 0, y: 0, when: 'FAIR_LIT', seen: 'SQUARE_SEEN_FAIR' },
-    { key: 'prop_square_garland_right_lit', x: 0, y: 0, when: 'FAIR_LIT', seen: 'SQUARE_SEEN_FAIR' },
-    { key: 'prop_square_factory_lit', x: 0, y: 0, when: 'FACTORY_VALVE_ON', seen: 'SQUARE_SEEN_FACTORY' },
+    { key: 'prop_square_fair_lit', x: 3850, y: 420, when: 'FAIR_LIT', seen: 'SQUARE_SEEN_FAIR' },
+    { key: 'prop_square_garland_left_lit', x: 1631, y: 273, when: 'FAIR_LIT', seen: 'SQUARE_SEEN_FAIR' },
+    { key: 'prop_square_garland_right_lit', x: 3774, y: 249, when: 'FAIR_LIT', seen: 'SQUARE_SEEN_FAIR' },
+    { key: 'prop_square_factory_lit', x: 740, y: 217, when: 'FACTORY_VALVE_ON', seen: 'SQUARE_SEEN_FACTORY' },
 ];
 const WAIT_MS = 900;            // шторка успевает открыться
 const GLOW_MS = 1800;

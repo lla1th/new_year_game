@@ -10,7 +10,7 @@ async function gossipOrTalk(g: ScreenGame, talk: 'penguin' | 'crow') {
 }
 
 /*
- * Центральная площадь — хаб. Панорама 4320×1080: `bg_square_t23.webp`, после полуночи — `bg_square_midnight_t23.webp`.
+ * Центральная площадь — хаб. Панорама 4320×1080: `bg_square_dark_t23.webp` (огни дел — `squareMotion.ts`), после полуночи — `bg_square_midnight_t23.webp`.
  * Ёлка (со Светой), ворота и сани открываются отдельными экранами: `tree`, `gate`, `sleigh` (старый формат).
  * `at` — подошвы в пикселях всей панорамы; `click`, `approach` — смещения от `at`.
  * Размер клика — коробка по центру над подошвами (`offset` двигает её).
