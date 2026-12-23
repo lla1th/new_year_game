@@ -8,7 +8,6 @@ test.use({ viewport: { width: 915, height: 412 }, userAgent: pixel.userAgent, de
 test('финал в альбомном режиме на Pixel 7: от клетки до обратного билета после титров', async ({ page }) => {
     test.setTimeout(900_000);
     const game = await openGame(page);
-    // Отладочная панель есть только с ?debug=1 и на узком экране закрывает кнопку «Налево» в лесу.
-    await page.addStyleTag({ content: '[data-test=debug-panel] { display: none !important; }' });
+    await page.addStyleTag({ content: '[data-test=debug-panel] { display: none }' });   // на телефоне закрывает «Налево» в лесу
     await playEndgame(game);
 });
