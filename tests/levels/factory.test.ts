@@ -386,3 +386,15 @@ test('трубы во дворе: холодные до вентиля, дымя
   await h.inspect('chimneys');
   expect(h.log.at(-1)).toBe('say:ksyusha:factory.chimneys.smoke');
 });
+
+test.each([
+  ['ovens', 'factory.ovens.cold', 'factory.ovens.burning'],
+  ['conveyor', 'factory.conveyor.inspect', 'factory.conveyor.running'],
+] as const)('осмотр «%s» меняется, когда цех заработал', async (id, before, after) => {
+  const h = hallHarness();
+  await h.inspect(id);
+  expect(h.log.at(-1)).toBe(`say:ksyusha:${before}`);
+  h.state.setFlag('FACTORY_VALVE_ON');
+  await h.inspect(id);
+  expect(h.log.at(-1)).toBe(`say:ksyusha:${after}`);
+});

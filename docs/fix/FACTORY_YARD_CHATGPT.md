@@ -96,9 +96,10 @@ far away in the attached street, now close up: a storybook building that fills m
 gingerbread blocks, thick white icing dripping from the snowy roof, candy-cane striped chimneys WITHOUT smoke, gumdrop
 lamps along the roof edge, a big gingerbread-shaped sign board left blank, a wide open arch in the middle with the dim workshop
 inside, two large windows with only a faint amber light. Stacked wrapped gift boxes on the right. On the left a cobbled road
-leads back to the town. Straight front view, building base at 65% of the height, calm empty snowy cobblestones below.
+leads back to the town. Straight front view, building base at 65% of the height, calm empty snowy cobblestones below. The top 15% of the picture is only night sky, and both
+chimney tops are fully visible below it.
 ```
-**Следи:** здание узнаётся по силуэту; из труб нет дыма; окна тусклые, не горят ярко; саней нет; вывеска пустая.
+**Следи:** здание узнаётся по силуэту; из труб нет дыма, верх обеих труб виден целиком, над ними пустое небо; окна тусклые, не горят ярко; саней нет; вывеска пустая.
 
 ## 48.8 `bg_factory_storage_cold.png` — холодный склад (правка)
 **Это правка** `public/assets/img/backgrounds/bg_factory_storage_t23.webp`, а не новый рисунок.

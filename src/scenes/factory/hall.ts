@@ -22,6 +22,10 @@ function migrateOldSave(g: ScreenGame) {
   if ((g.has('FACTORY_PRYANYA_HEARD') || g.has('FACTORY_RECONCILED')) && !g.has('FACTORY_PRYANYA_FOUND')) g.set('FACTORY_PRYANYA_FOUND');
 }
 
+async function lookAtConveyor(g: ScreenGame) {
+  await g.say('ksyusha', g.has('FACTORY_VALVE_ON') ? 'factory.conveyor.running' : 'factory.conveyor.inspect');
+}
+
 /** Прятки на конвейере: Пряня притворяется пряником. Найден — знакомится с Ксюшей, но о подарке пока молчит. */
 async function findPryanya(g: ScreenGame) {
   await g.say('ksyusha', 'factory.conveyor.suspect');
@@ -158,7 +162,11 @@ export default defineScreen({
       states: [{ when: 'FACTORY_INTRO', visible: false }],
     }),
     // Пряники на ленте: среди них прячется Пряня (P-HIDE). Левее бака, чтобы не закрыть гнездо вентиля.
-    cookie_rows: sceneObject({ at: [1532, 595], depthY: 700, scale: 0.5, sprite: { texture: 'prop_factory_cookie_rows' } }),
+    cookie_rows: sceneObject({
+      at: [1532, 595], depthY: 700, scale: 0.5, sprite: { texture: 'prop_factory_cookie_rows' },
+      // Лента поехала — вместо солёных рядов по ней едут новые пряники (`factoryMotion.ts`).
+      states: [{ when: 'FACTORY_VALVE_ON', visible: false }],
+    }),
     // Вентиль в гнезде бака и струя глазури на ленту — видно, что бак ожил.
     glaze_flow: sceneObject({
       at: [1807, 604], depthY: 701, scale: 0.35, sprite: { texture: 'prop_factory_glaze_flow' },
@@ -245,6 +253,7 @@ export default defineScreen({
       click: { size: [480, 380] },
       approach: { at: [80, 220], face: 'ul' },
       cursor: 'eye',
+      onInspect: g => g.say('ksyusha', g.has('FACTORY_VALVE_ON') ? 'factory.ovens.burning' : 'factory.ovens.cold'),
       highlight: { mode: { contour: [[366,684],[372,476],[414,404],[456,364],[480,244],[474,124],[546,88],[588,104],[600,304],[666,368],[702,300],[690,176],[744,144],[792,160],[810,340],[864,408],[894,488],[894,696],[438,712]] } },
     }),
     vat: sceneObject({
@@ -272,8 +281,9 @@ export default defineScreen({
       cursor: 'eye',
       async onUse(g) {
         if (g.has('FACTORY_INTRO') && !g.has('FACTORY_PRYANYA_FOUND')) return findPryanya(g);
-        await g.say('ksyusha', 'factory.conveyor.inspect');
+        await lookAtConveyor(g);
       },
+      onInspect: lookAtConveyor,
       highlight: { mode: { contour: [[1266,600],[2070,592],[2118,624],[2118,672],[2082,688],[2082,724],[2034,724],[2022,696],[1356,700],[1350,728],[1302,720],[1296,692],[1260,676],[1242,636]] } },
     }),
     storage_door: sceneObject({
