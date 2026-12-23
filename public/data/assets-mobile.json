@@ -31,23 +31,23 @@
    "height": 1080,
    "source": "81b6b033d05d"
   },
-  "img/backgrounds/bg_factory_hall_t23.webp": {
-   "path": "m/img/backgrounds/bg_factory_hall_t23.webp",
-   "width": 2880,
+  "img/backgrounds/bg_factory_hall_wide.webp": {
+   "path": "m/img/backgrounds/bg_factory_hall_wide.webp",
+   "width": 3840,
    "height": 1080,
-   "source": "89a0d6892005"
+   "source": "00abe7ff98a0"
   },
-  "img/backgrounds/bg_factory_storage_t23.webp": {
-   "path": "m/img/backgrounds/bg_factory_storage_t23.webp",
+  "img/backgrounds/bg_factory_storage_cold.webp": {
+   "path": "m/img/backgrounds/bg_factory_storage_cold.webp",
    "width": 1920,
    "height": 1080,
-   "source": "308c3cb4b9f8"
+   "source": "6725b395f332"
   },
-  "img/backgrounds/bg_factory_yard_t23.webp": {
-   "path": "m/img/backgrounds/bg_factory_yard_t23.webp",
+  "img/backgrounds/bg_factory_yard.webp": {
+   "path": "m/img/backgrounds/bg_factory_yard.webp",
    "width": 1920,
    "height": 1080,
-   "source": "a951968a5a25"
+   "source": "df4199df748e"
   },
   "img/backgrounds/bg_fair_backyard_wire_t23.webp": {
    "path": "m/img/backgrounds/bg_fair_backyard_wire_t23.webp",
@@ -163,17 +163,11 @@
    "height": 1080,
    "source": "28d293de91ba"
   },
-  "img/backgrounds/fg_factory_hall_t23.png": {
-   "path": "m/img/backgrounds/fg_factory_hall_t23.webp",
-   "width": 2880,
-   "height": 1080,
-   "source": "cdc1b03ef46b"
-  },
-  "img/backgrounds/fg_factory_storage_t23.png": {
-   "path": "m/img/backgrounds/fg_factory_storage_t23.webp",
+  "img/backgrounds/fg_factory_storage_cold.webp": {
+   "path": "m/img/backgrounds/fg_factory_storage_cold.webp",
    "width": 1920,
    "height": 1080,
-   "source": "555f21e2ab2c"
+   "source": "b4ce2a16ccfe"
   },
   "img/backgrounds/fg_fair_entrance_t23.png": {
    "path": "m/img/backgrounds/fg_fair_entrance_t23.webp",
@@ -1368,6 +1362,12 @@
    "width": 512,
    "height": 512,
    "source": "427f629ea27b"
+  },
+  "img/props/prop_factory_column.webp": {
+   "path": "m/img/props/prop_factory_column.webp",
+   "width": 318,
+   "height": 1130,
+   "source": "03ad3fef24bd"
   },
   "img/props/prop_fridge_open.webp": {
    "path": "m/img/props/prop_fridge_open.webp",

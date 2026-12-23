@@ -67,12 +67,12 @@ export default defineScreen({
         await g.say('ksyusha', 'square.sleigh_parked.key_take');
       },
     }),
-    // Бубенчик закатился к кадке с ёлочкой у пекарни.
+    // Бубенчик висит на ёлочке справа от двери пекарни, среди украшений.
     gift_bell: sceneObject({
-      at: [660, 745], scale: 0.28, sprite: { texture: 'ITEM_GIFT_BELL' },
+      at: [656.5, 644], sprite: { texture: 'prop_hidden_bell' },
       states: [{ when: { not: 'FACTORY_PRYANYA_HEARD' }, visible: false }, { when: 'SQUARE_GIFT_BELL_GONE', visible: false }],
       enabledIf: 'FACTORY_PRYANYA_HEARD', hiddenIf: 'SQUARE_GIFT_BELL_GONE',
-      click: { size: [90, 90], offset: [0, 5] }, approach: { at: [80, 55], face: 'ul' }, cursor: 'hand',
+      click: { size: [80, 86] }, approach: { at: [80, 160], face: 'ul' }, cursor: 'hand',
       onUse: g => collectGift(g, 'ITEM_GIFT_BELL', 'square.gift_bell.take'),
     }),
     to_factory: sceneObject({

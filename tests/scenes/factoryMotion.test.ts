@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { cookieFrame, cookieX, visibleParts } from '../../src/game/scenes/factoryMotion';
+import { cookieFrame, cookieX, pointOnPath, visibleParts } from '../../src/game/scenes/factoryMotion';
 
 const all = ['glaze', 'ovens', 'belt', 'boxes'];
 
@@ -19,4 +19,11 @@ test('пряники едут вправо и возвращаются в нач
 test('под струёй пряник получает глазурь: ряд листа меняется, форма — нет', () => {
   expect(cookieFrame(1700, 4, 1807)).toBe(4);   // звезда без глазури
   expect(cookieFrame(1807, 4, 1807)).toBe(7);   // та же звезда в глазури
+});
+
+test('капля глазури идёт по изгибу трубы и пропадает в конце', () => {
+  const pipe = [[0, 0], [0, 10], [20, 10]] as const;
+  expect(pointOnPath(pipe, 4)).toEqual([0, 4]);
+  expect(pointOnPath(pipe, 15)).toEqual([5, 10]);
+  expect(pointOnPath(pipe, 31)).toBeNull();
 });

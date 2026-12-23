@@ -1952,16 +1952,16 @@
   },
   {
    "key": "bg_factory_hall",
-   "path": "img/backgrounds/bg_factory_hall_t23.webp",
+   "path": "img/backgrounds/bg_factory_hall_wide.webp",
    "kind": "image",
    "levels": [
     "FACTORY"
    ]
   },
-  {"key": "bg_factory_yard", "path": "img/backgrounds/bg_factory_yard_t23.webp", "kind": "image", "levels": ["FACTORY"]},
+  {"key": "bg_factory_yard", "path": "img/backgrounds/bg_factory_yard.webp", "kind": "image", "levels": ["FACTORY"]},
   {
    "key": "bg_factory_storage",
-   "path": "img/backgrounds/bg_factory_storage_t23.webp",
+   "path": "img/backgrounds/bg_factory_storage_cold.webp",
    "kind": "image",
    "levels": [
     "FACTORY"
@@ -2210,16 +2210,8 @@
    ]
   },
   {
-   "key": "fg_factory_hall",
-   "path": "img/backgrounds/fg_factory_hall_t23.png",
-   "kind": "image",
-   "levels": [
-    "FACTORY"
-   ]
-  },
-  {
    "key": "fg_factory_storage",
-   "path": "img/backgrounds/fg_factory_storage_t23.png",
+   "path": "img/backgrounds/fg_factory_storage_cold.webp",
    "kind": "image",
    "levels": [
     "FACTORY"
@@ -3228,8 +3220,16 @@
   {"key": "lock15_tile", "path": "img/props/lock15_tile.webp", "kind": "image", "levels": ["demand"]},
   {"key": "prop_factory_cookie_rows", "path": "img/props/prop_factory_cookie_rows.webp", "kind": "image", "levels": ["FACTORY"]},
   {"key": "prop_factory_valve_on", "path": "img/props/prop_factory_valve_on.png", "kind": "image", "levels": ["FACTORY"]},
-  {"key": "prop_factory_storage_door_closed", "path": "img/props/prop_factory_storage_door_closed.png", "kind": "image", "levels": ["FACTORY"]},
+  {"key": "prop_factory_storage_door_closed", "path": "img/props/prop_factory_storage_door_closed.webp", "kind": "image", "levels": ["FACTORY"]},
   {"key": "prop_factory_cookies", "path": "img/props/prop_factory_cookies.webp", "kind": "spritesheet", "levels": ["FACTORY"], "frameWidth": 96, "frameHeight": 96},
+  {"key": "prop_factory_belt", "path": "img/props/prop_factory_belt.webp", "kind": "image", "levels": ["FACTORY"]},
+  {"key": "prop_factory_boxes", "path": "img/props/prop_factory_boxes.webp", "kind": "image", "levels": ["FACTORY"]},
+  {"key": "prop_factory_column", "path": "img/props/prop_factory_column.webp", "kind": "image", "levels": ["FACTORY"]},
+  {"key": "prop_hidden_hat", "path": "img/props/prop_hidden_hat.webp", "kind": "image", "levels": ["FACTORY"]},
+  {"key": "prop_hidden_star", "path": "img/props/prop_hidden_star.webp", "kind": "image", "levels": ["FACTORY"]},
+  {"key": "prop_hidden_wheel", "path": "img/props/prop_hidden_wheel.webp", "kind": "image", "levels": ["FACTORY"]},
+  {"key": "prop_hidden_bell", "path": "img/props/prop_hidden_bell.webp", "kind": "image", "levels": ["SQUARE"]},
+  {"key": "prop_factory_oven_fire", "path": "img/props/prop_factory_oven_fire.webp", "kind": "spritesheet", "levels": ["FACTORY"], "frameWidth": 200, "frameHeight": 150},
   {"key": "prop_factory_glaze_flow", "path": "img/props/prop_factory_glaze_flow.png", "kind": "image", "levels": ["FACTORY"]},
   {"key": "konditer_panic_idle", "path": "img/characters/konditer_panic_sheet.webp", "kind": "spritesheet", "levels": ["FACTORY"], "frameWidth": 384, "frameHeight": 384, "anims": {"loop": {"frames": [0, 1, 2, 4, 5, 6, 7], "frameRate": 7, "repeat": -1}}},
   {

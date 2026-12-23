@@ -26,8 +26,8 @@ const residents = (m: ReturnType<typeof parseTiledMap>) =>
 // Замерший Брюзгин на кровати — отдельная неподвижная поза; он говорит сидя в ресторане.
 const speakingResidents = (m: ReturnType<typeof parseTiledMap>) => residents(m).filter(s => !s.frozenUntil || s.anim);
 
-test('панорамы: площадь 4320, двор 3240, четыре экрана по 2880, остальные 1920', () => {
-  const wide: Record<string, number> = { 'square.json': 4320, 'fair_backyard.json': 3240, 'train_dining.json': 2880, 'fair_entrance.json': 2880, 'factory_hall.json': 2880, 'station_platform.json': 2880 };
+test('панорамы: площадь 4320, цех 3840, двор ярмарки 3240, три экрана по 2880, остальные 1920', () => {
+  const wide: Record<string, number> = { 'square.json': 4320, 'fair_backyard.json': 3240, 'train_dining.json': 2880, 'fair_entrance.json': 2880, 'factory_hall.json': 3840, 'station_platform.json': 2880 };
   for (const { f, map } of maps) expect(map.widthPx, f).toBe(wide[f] ?? 1920);
 });
 
@@ -107,12 +107,22 @@ test('Кондитер и Самоварова ходят по маршруту'
 
 test('выход из цеха находится на правых воротах', () => {
   const { hotspots, walkable, blockers, widthPx, points } = maps.find(m => m.f === 'factory_hall.json')!.map;
-  const gate = { x: 2690, y: 550 };
+  const gate = { x: 3620, y: 550 };
   const exit = hitTestHotspots(hotspots, gate, () => false);
   expect(exit?.id).toBe('to_yard');
   expect(hitTestHotspots(hotspots, { x: 1440, y: 1040 }, () => false)).toBeNull();
   const nav = new NavGrid(walkable, blockers, 16, widthPx);
   expect(nav.findPath(points.spawn, exit!.approach).at(-1)).toEqual(exit!.approach);
+});
+
+test.each(['factory_yard', 'factory_hall', 'factory_storage', 'square_sleigh'])('%s: от входа можно дойти до каждой зоны', name => {
+  const { hotspots, walkable, blockers, widthPx, points } = maps.find(m => m.f === `${name}.json`)!.map;
+  const nav = new NavGrid(walkable, blockers, 16, widthPx);
+  for (const h of hotspots) {
+    const end = nav.findPath(points.spawn, h.approach).at(-1)!;
+    expect(end, h.id).toBeDefined();
+    expect(Math.hypot(end.x - h.approach.x, end.y - h.approach.y), h.id).toBeLessThan(24);
+  }
 });
 
 test('объекты не за пределами сцены', () => {

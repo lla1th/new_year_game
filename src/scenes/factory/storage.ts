@@ -14,21 +14,21 @@ export default defineScreen({
   objects: {
     freezer: sceneObject({
       at: [605, 740],
-      click: { size: [330, 520] },
+      click: { size: [390, 540] },
       approach: { at: [-20, 50], face: 'ul' },
       cursor: 'eye',
       highlight: { mode: { contour: [[328,704],[332,344],[356,264],[424,208],[516,184],[668,184],[740,208],[776,264],[800,712],[768,740],[380,752]] } },
     }),
     window: sceneObject({
       at: [1155, 660],
-      click: { size: [230, 190] },
+      click: { size: [300, 370] },
       approach: { at: [-2, 140], face: 'ur' },
       cursor: 'eye',
-      highlight: { mode: { contour: [[980,556],[984,428],[1020,356],[1092,324],[1160,332],[1208,364],[1256,424],[1268,572],[1232,608],[1008,608]] } },
+      highlight: { mode: { contour: [[955,650],[960,430],[985,360],[1040,300],[1125,266],[1205,298],[1260,358],[1288,430],[1295,650]] } },
     }),
     paws: sceneObject({
       at: [973, 1000],
-      click: { shape: [[147,-356],[217,-352],[162,-211],[447,-193],[437,-145],[77,-162],[-108,0],[-255,0],[-73,-163],[-448,-182],[-448,-240],[12,-220]] },
+      click: { shape: [[137,-350],[217,-350],[87,-210],[452,-200],[452,-138],[57,-138],[-173,0],[-273,0],[-93,-150],[-433,-180],[-433,-238],[-13,-215]] },
       approach: { at: [-113, -70], face: 'ur' },
       cursor: 'eye',
       async onUse(g) { g.clue('CLUE_PAWS'); await g.say('ksyusha', 'factory.paws.clue'); },
@@ -71,12 +71,12 @@ export default defineScreen({
       cursor: 'exit',
       exit: { to: { district: 'FACTORY', screen: 'hall' }, side: 'left' },
     }),
-    // Игрушка прислонена к ободу бочки у входа.
+    // Игрушка висит на гвозде: столб между морозильной дверью и окном.
     gift_wheel: sceneObject({
-      at: [62, 564], depthY: 931, scale: 0.62, sprite: { texture: 'ITEM_GIFT_WHEEL' },
+      at: [857.5, 599], sprite: { texture: 'prop_hidden_wheel' },
       states: [{ when: { not: 'FACTORY_PRYANYA_HEARD' }, visible: false }, { when: 'FACTORY_GIFT_WHEEL_GONE', visible: false }],
-      click: { size: [94, 88], offset: [0, 5] },
-      approach: { at: [162, 282], face: 'ul' }, cursor: 'hand',
+      click: { size: [115, 129] },
+      approach: { at: [0, 215], face: 'ur' }, cursor: 'hand',
       enabledIf: 'FACTORY_PRYANYA_HEARD', hiddenIf: 'FACTORY_GIFT_WHEEL_GONE',
       onUse: g => collectGift(g, 'ITEM_GIFT_WHEEL', 'factory.gift_wheel.take'),
     }),
