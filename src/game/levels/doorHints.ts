@@ -61,5 +61,6 @@ export function whereHint(key: string, has: Has): string | undefined {
     if (!who) return undefined;
     if (has('EXP_AT_ICE') && (who === 'samovarova' || who === 'plombir')) return 'hint.EXPRESS_WHERE.front';
     if (has('EXP_AT_HAT') && (who === 'fifa' || who === 'ledenchik')) return 'hint.EXPRESS_WHERE.rear';
+    if (has('EXP_AT_KEY') && (who === 'peacock' || who === 'plombir')) return 'hint.EXPRESS_WHERE.key';
     return undefined;
 }

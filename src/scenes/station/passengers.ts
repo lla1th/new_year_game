@@ -10,12 +10,12 @@ import { askAboutGromov, signSaucer, steamList, tradeFoil } from './gromovSteps'
 
 type Placement = Pick<ScreenGame, 'has' | 'set' | 'clear'>;
 
-/** Кто в сценке встаёт со своего обычного места. В «ключе» маркиз и Пломбир и так сидят напротив друг друга. */
+/** Кто в сценке встаёт со своего обычного места. */
 const LEAVES: Record<string, readonly SuspectId[]> = {
   EXP_AT_TAIL: ['peacock'],
   EXP_AT_ICE: ['samovarova', 'plombir'],
   EXP_AT_HAT: ['fifa', 'ledenchik'],
-  EXP_AT_KEY: [],
+  EXP_AT_KEY: ['peacock', 'plombir'],
   EXP_AT_ALL: ['samovarova', 'fifa', 'ledenchik'],
 };
 /** Финал с подарками: у этих троих там свои места. */

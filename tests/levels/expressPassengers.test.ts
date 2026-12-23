@@ -76,6 +76,18 @@ describe('пассажиры ходят по вагонам', () => {
     expect(whereIs(h.state, 'fifa')).toEqual(['corridor_rear:fifa_hat']);
   });
 
+  test('маркиз и Пломбир обсуждают ключ у купе Пломбира, на столике остаётся чашка', async () => {
+    const h = harness(STATION);
+    for (const flag of ['EXPRESS_ENTERED', 'EXPRESS_LEKHA_BRIEFED', 'EXPRESS_LINK_CRY', 'EXP_GOSSIP_ICE', 'EXP_GOSSIP_HAT'] as FlagId[]) h.state.setFlag(flag);
+    await h.enter('corridor_rear');
+    expect(whereIs(h.state, 'peacock')).toEqual(['corridor_rear:peacock_key']);
+    expect(whereIs(h.state, 'plombir')).toEqual(['corridor_rear:plombir_key']);
+    const cup = maps.dining.sprites.find(d => d.name === 'cup')!;
+    expect(isSpriteShown(cup, f => h.state.hasFlag(f))).toBe(true);
+    await h.click('peacock_key');
+    expect(h.log).toContain('dialog:express_gossip_key');
+  });
+
   test('предметы принимают там, где пассажир стоит; трость остаётся у столика', async () => {
     const h = harness(STATION);
     h.setScreen('corridor');
@@ -113,6 +125,9 @@ describe('пассажиры ходят по вагонам', () => {
     expect(whereHint('hint.EXPRESS_SOLVED.theft', has)).toBeUndefined();
     state.clearFlag('EXP_AT_ICE'); state.setFlag('EXP_AT_HAT');
     expect(ru[whereHint('hint.EXPRESS_SOLVED.theft', has)!]).toBeDefined();
+    state.clearFlag('EXP_AT_HAT'); state.setFlag('EXP_AT_KEY');
+    expect(ru[whereHint('hint.EXPRESS_SOLVED.snow', has)!]).toContain('Белопер');
+    expect(whereHint('hint.EXPRESS_SOLVED.theft', has)).toBeUndefined();
   });
 });
 

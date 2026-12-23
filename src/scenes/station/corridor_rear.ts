@@ -19,7 +19,7 @@ export default defineScreen({
     gromov: { ksyusha: [1740, 900], spitz: [1680, 945] },
     dining: { ksyusha: [190, 880], spitz: [242, 935] },
   },
-  banter: banter('EXP_AT_HAT'),
+  banter: banter('EXP_AT_HAT', 'EXP_AT_KEY'),
   async onEnter(g) {
     movePassengers(g);
     await g.play('express_rear_labels');
@@ -94,6 +94,25 @@ export default defineScreen({
       approach: { at: [-40, 90], face: 'ur' },
       enabledIf: 'EXP_AT_HAT',
       ...passenger('ledenchik'),
+    }),
+    // Маркиз опять уронил ключ и пришёл с этим к купе Пломбира.
+    peacock_key: sceneObject({
+      at: [690, 862], scale: 0.76,
+      sprite: { texture: 'beloper_body', anim: 'beloper_express', speaker: 'peacock', ambient: 'ambient.beloper_tea' },
+      states: [{ when: { not: 'EXP_AT_KEY' }, visible: false }],
+      click: { size: [110, 210], offset: [0, 4] },
+      approach: { at: [20, 80], face: 'ul' },
+      enabledIf: 'EXP_AT_KEY',
+      ...passenger('peacock'),
+    }),
+    plombir_key: sceneObject({
+      at: [812, 858], scale: 0.72, flip: true,
+      sprite: { texture: 'plombir_body', anim: 'plombir_express', speaker: 'plombir', ambient: 'ambient.plombir_fan' },
+      states: [{ when: { not: 'EXP_AT_KEY' }, visible: false }],
+      click: { size: [120, 174], offset: [0, 3] },
+      approach: { at: [-50, 90], face: 'ur' },
+      enabledIf: 'EXP_AT_KEY',
+      ...passenger('plombir'),
     }),
     station_time: sceneObject({
       at: [296, 499],

@@ -55,7 +55,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 10,
+          "id": 12,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -112,7 +112,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 11,
+          "id": 13,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -141,7 +141,7 @@
           ]
         },
         {
-          "id": 12,
+          "id": 14,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -170,7 +170,7 @@
           ]
         },
         {
-          "id": 13,
+          "id": 15,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -589,6 +589,118 @@
         },
         {
           "id": 8,
+          "name": "peacock_key",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 635,
+          "y": 656,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 110,
+              "y": 0
+            },
+            {
+              "x": 110,
+              "y": 210
+            },
+            {
+              "x": 0,
+              "y": 210
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 710,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 942,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "EXP_AT_KEY",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "plombir_key",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 752,
+          "y": 687,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 120,
+              "y": 0
+            },
+            {
+              "x": 120,
+              "y": 174
+            },
+            {
+              "x": 0,
+              "y": 174
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 762,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 948,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "EXP_AT_KEY",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 10,
           "name": "station_time",
           "type": "",
           "rotation": 0,
@@ -639,7 +751,7 @@
           ]
         },
         {
-          "id": 9,
+          "id": 11,
           "name": "to_dining",
           "type": "",
           "rotation": 0,
@@ -702,7 +814,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 14,
+          "id": 16,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -714,7 +826,7 @@
           "height": 0
         },
         {
-          "id": 15,
+          "id": 17,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -726,7 +838,7 @@
           "height": 0
         },
         {
-          "id": 16,
+          "id": 18,
           "name": "spawn_from_peacock",
           "type": "",
           "rotation": 0,
@@ -738,7 +850,7 @@
           "height": 0
         },
         {
-          "id": 17,
+          "id": 19,
           "name": "spitz_from_peacock",
           "type": "",
           "rotation": 0,
@@ -750,7 +862,7 @@
           "height": 0
         },
         {
-          "id": 18,
+          "id": 20,
           "name": "spawn_from_plombir",
           "type": "",
           "rotation": 0,
@@ -762,7 +874,7 @@
           "height": 0
         },
         {
-          "id": 19,
+          "id": 21,
           "name": "spitz_from_plombir",
           "type": "",
           "rotation": 0,
@@ -774,7 +886,7 @@
           "height": 0
         },
         {
-          "id": 20,
+          "id": 22,
           "name": "spawn_from_ledenchik",
           "type": "",
           "rotation": 0,
@@ -786,7 +898,7 @@
           "height": 0
         },
         {
-          "id": 21,
+          "id": 23,
           "name": "spitz_from_ledenchik",
           "type": "",
           "rotation": 0,
@@ -798,7 +910,7 @@
           "height": 0
         },
         {
-          "id": 22,
+          "id": 24,
           "name": "spawn_from_gromov",
           "type": "",
           "rotation": 0,
@@ -810,7 +922,7 @@
           "height": 0
         },
         {
-          "id": 23,
+          "id": 25,
           "name": "spitz_from_gromov",
           "type": "",
           "rotation": 0,
@@ -822,7 +934,7 @@
           "height": 0
         },
         {
-          "id": 24,
+          "id": 26,
           "name": "spawn_from_dining",
           "type": "",
           "rotation": 0,
@@ -834,7 +946,7 @@
           "height": 0
         },
         {
-          "id": 25,
+          "id": 27,
           "name": "spitz_from_dining",
           "type": "",
           "rotation": 0,
@@ -858,7 +970,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 26,
+          "id": 28,
           "name": "peacock_door_closed",
           "type": "",
           "rotation": 0,
@@ -887,7 +999,7 @@
           ]
         },
         {
-          "id": 27,
+          "id": 29,
           "name": "plombir_door_closed",
           "type": "",
           "rotation": 0,
@@ -916,7 +1028,7 @@
           ]
         },
         {
-          "id": 28,
+          "id": 30,
           "name": "icicle",
           "type": "",
           "rotation": 82,
@@ -955,7 +1067,7 @@
           ]
         },
         {
-          "id": 29,
+          "id": 31,
           "name": "fifa_hat",
           "type": "",
           "rotation": 0,
@@ -1004,7 +1116,7 @@
           ]
         },
         {
-          "id": 30,
+          "id": 32,
           "name": "ledenchik_hat",
           "type": "",
           "rotation": 0,
@@ -1056,10 +1168,113 @@
               "type": "string"
             }
           ]
+        },
+        {
+          "id": 33,
+          "name": "peacock_key",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 690,
+          "y": 862,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 862,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "beloper_body",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.76
+            },
+            {
+              "name": "showIf",
+              "value": "EXP_AT_KEY",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "beloper_express",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "peacock",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.beloper_tea",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 34,
+          "name": "plombir_key",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 812,
+          "y": 858,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 858,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "plombir_body",
+              "type": "string"
+            },
+            {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.72
+            },
+            {
+              "name": "showIf",
+              "value": "EXP_AT_KEY",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "plombir_express",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "plombir",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.plombir_fan",
+              "type": "string"
+            }
+          ]
         }
       ]
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 31
+  "nextobjectid": 35
 }
