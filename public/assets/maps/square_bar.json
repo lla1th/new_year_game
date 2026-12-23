@@ -1,0 +1,687 @@
+{
+  "compressionlevel": -1,
+  "height": 135,
+  "width": 240,
+  "tilewidth": 8,
+  "tileheight": 8,
+  "infinite": false,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.11.2",
+  "tilesets": [],
+  "properties": [
+    {
+      "name": "background",
+      "value": "bg_bar",
+      "type": "string"
+    },
+    {
+      "name": "footsteps",
+      "value": "floor",
+      "type": "string"
+    },
+    {
+      "name": "levelId",
+      "value": "SQUARE",
+      "type": "string"
+    },
+    {
+      "name": "music",
+      "value": "mus_square",
+      "type": "string"
+    },
+    {
+      "name": "pixelArt",
+      "value": false,
+      "type": "bool"
+    },
+    {
+      "name": "depthScale",
+      "value": "{\"stops\":[[860,0.96],[1060,1.14]]}",
+      "type": "string"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "walkable",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 8,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 70,
+          "y": 1060,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": -192
+            },
+            {
+              "x": 1780,
+              "y": -175
+            },
+            {
+              "x": 1780,
+              "y": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "blockers",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 9,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 560,
+          "y": 868,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 175,
+              "y": 0
+            },
+            {
+              "x": 175,
+              "y": 30
+            },
+            {
+              "x": 0,
+              "y": 30
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "hotspots",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 1,
+          "name": "bar_sign",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 365,
+          "y": 222,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 160,
+              "y": 0
+            },
+            {
+              "x": 160,
+              "y": 160
+            },
+            {
+              "x": 0,
+              "y": 160
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 445,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 912,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "bar_clock",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1330,
+          "y": 140,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 160,
+              "y": 0
+            },
+            {
+              "x": 160,
+              "y": 160
+            },
+            {
+              "x": 0,
+              "y": 160
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1440,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 910,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "bar_stove",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1515,
+          "y": 336,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 300,
+              "y": 0
+            },
+            {
+              "x": 300,
+              "y": 500
+            },
+            {
+              "x": 0,
+              "y": 500
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1575,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 926,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "hmurych",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 855,
+          "y": 232,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 270,
+              "y": 0
+            },
+            {
+              "x": 270,
+              "y": 370
+            },
+            {
+              "x": 0,
+              "y": 370
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 970,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 920,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "shkoda",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1175,
+          "y": 442,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 190,
+              "y": 0
+            },
+            {
+              "x": 190,
+              "y": 170
+            },
+            {
+              "x": 0,
+              "y": 170
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1230,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 920,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "folga",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 540,
+          "y": 485,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 210,
+              "y": 0
+            },
+            {
+              "x": 210,
+              "y": 410
+            },
+            {
+              "x": 0,
+              "y": 410
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 810,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 925,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "to_square",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 84,
+          "y": 836,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": -436
+            },
+            {
+              "x": 36,
+              "y": -526
+            },
+            {
+              "x": 122,
+              "y": -568
+            },
+            {
+              "x": 208,
+              "y": -526
+            },
+            {
+              "x": 244,
+              "y": -436
+            },
+            {
+              "x": 244,
+              "y": 0
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 206,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 890,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "exit",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "points",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 10,
+          "name": "spawn",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 260,
+          "y": 930,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 11,
+          "name": "spitz_spawn",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 380,
+          "y": 975,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 12,
+          "name": "spawn_from_square",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 260,
+          "y": 930,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 13,
+          "name": "spitz_from_square",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 380,
+          "y": 975,
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "sprites",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 14,
+          "name": "hmurych",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 990,
+          "y": 602,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 602,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "hmurych_idle",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.92
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.hmurych",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "shkoda",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1270,
+          "y": 612,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 612,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "shkoda_idle",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.62
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.shkoda",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "folga",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 645,
+          "y": 895,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 895,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "folga_idle",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.82
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.folga",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "nextlayerid": 6,
+  "nextobjectid": 17
+}

@@ -68,7 +68,8 @@ const episodePoses = new Set(['konditer_panic']);
 const keepsMoving = new Set(['fair_guest_1_cocoa', 'fair_guest_2_dance']);
 
 test('у жителей есть кадровые записи _idle и _talk или отдельная статичная поза', () => {
-  const stillPoses = new Set(['fifa_stand', 'ledenchik_seated', 'gromov_still']);
+  const stillPoses = new Set(['fifa_stand', 'ledenchik_seated', 'gromov_still',
+    'hmurych_idle', 'shkoda_idle', 'folga_idle']);
   for (const { f, map } of maps) for (const s of speakingResidents(map)) {
     if (episodePoses.has(s.name)) continue;
     if (stillPoses.has(s.texture)) {
@@ -247,12 +248,12 @@ test('левая половина верстака в Часовне клика�
   expect(pointInPolygon(vise, backgroundContour(map.background, 'bench', map.widthPx)!)).toBe(true);
 });
 
-test('на площади убраны указатели, пробка на скамейке доступна', () => {
+test('на площади убраны указатели, подставка из бара на скамейке доступна', () => {
   const { hotspots, sprites } = maps.find(m => m.f === 'square.json')!.map;
-  const cork = sprites.find(s => s.name === 'bench_cork')!;
+  const coaster = sprites.find(s => s.name === 'bench_coaster')!;
   expect(sprites.filter(s => s.name.endsWith('_sign'))).toEqual([]);
-  expect(cork.texture).toBe('prop_champagne_cork');
-  expect(hitTestHotspots(hotspots, cork.pos, () => false)?.id).toBe('bench');
+  expect(coaster.texture).toBe('prop_bar_coaster');
+  expect(hitTestHotspots(hotspots, coaster.pos, () => false)?.id).toBe('bench');
 });
 
 test.each([

@@ -42,3 +42,6 @@ for (const n of [1, 2, 3] as const) registerScreen(`P-ECHO-${n}`, () => new Trac
 
 import { FifteenScreen } from './FifteenScreen';
 registerScreen('P-LOCK15', () => new FifteenScreen());
+
+import { DuelScreen } from './DuelScreen';
+registerScreen('P-DUEL', () => new DuelScreen());

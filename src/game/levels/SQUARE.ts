@@ -3,6 +3,7 @@ import { compileScreen } from '../scene/compile';
 import squareScreen from '../../scenes/square/square';
 import treeScreen from '../../scenes/square/tree';
 import gateScreen from '../../scenes/square/gate';
+import barScreen from '../../scenes/square/bar';
 import sleighScreen from '../../scenes/square/sleigh';
 
 /**
@@ -14,6 +15,7 @@ export const SQUARE: LevelScript = {
     screens: {
         // Новый формат: src/scenes/square/square.ts
         square: compileScreen(squareScreen).script,
+        bar: compileScreen(barScreen).script,
         // Под ёлкой, ворота и переулок с санями: src/scenes/square/{tree,gate,sleigh}.ts
         tree: compileScreen(treeScreen).script,
         gate: compileScreen(gateScreen).script,

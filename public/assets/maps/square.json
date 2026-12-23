@@ -65,7 +65,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 14,
+          "id": 15,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -102,7 +102,7 @@
           ]
         },
         {
-          "id": 15,
+          "id": 16,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -131,7 +131,7 @@
           ]
         },
         {
-          "id": 16,
+          "id": 17,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -160,7 +160,7 @@
           ]
         },
         {
-          "id": 17,
+          "id": 18,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -189,7 +189,7 @@
           ]
         },
         {
-          "id": 18,
+          "id": 19,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -218,7 +218,7 @@
           ]
         },
         {
-          "id": 19,
+          "id": 20,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -247,7 +247,7 @@
           ]
         },
         {
-          "id": 20,
+          "id": 21,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -288,7 +288,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 21,
+          "id": 22,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -317,7 +317,7 @@
           ]
         },
         {
-          "id": 22,
+          "id": 23,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -346,7 +346,7 @@
           ]
         },
         {
-          "id": 23,
+          "id": 24,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -375,7 +375,7 @@
           ]
         },
         {
-          "id": 24,
+          "id": 25,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -404,7 +404,7 @@
           ]
         },
         {
-          "id": 25,
+          "id": 26,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -433,7 +433,7 @@
           ]
         },
         {
-          "id": 26,
+          "id": 27,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -865,6 +865,69 @@
         },
         {
           "id": 8,
+          "name": "to_bar",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 344,
+          "y": 722,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": -150
+            },
+            {
+              "x": 18,
+              "y": -180
+            },
+            {
+              "x": 40,
+              "y": -190
+            },
+            {
+              "x": 64,
+              "y": -180
+            },
+            {
+              "x": 80,
+              "y": -150
+            },
+            {
+              "x": 80,
+              "y": 0
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 440,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 812,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "exit",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 9,
           "name": "to_chapel",
           "type": "",
           "rotation": 0,
@@ -943,7 +1006,7 @@
           ]
         },
         {
-          "id": 9,
+          "id": 10,
           "name": "to_factory",
           "type": "",
           "rotation": 0,
@@ -1006,7 +1069,7 @@
           ]
         },
         {
-          "id": 10,
+          "id": 11,
           "name": "to_home",
           "type": "",
           "rotation": 0,
@@ -1057,7 +1120,7 @@
           ]
         },
         {
-          "id": 11,
+          "id": 12,
           "name": "to_station",
           "type": "",
           "rotation": 0,
@@ -1120,7 +1183,7 @@
           ]
         },
         {
-          "id": 12,
+          "id": 13,
           "name": "to_fair",
           "type": "",
           "rotation": 0,
@@ -1183,7 +1246,7 @@
           ]
         },
         {
-          "id": 13,
+          "id": 14,
           "name": "gate",
           "type": "",
           "rotation": 0,
@@ -1294,7 +1357,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 27,
+          "id": 28,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -1306,7 +1369,7 @@
           "height": 0
         },
         {
-          "id": 28,
+          "id": 29,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -1318,7 +1381,7 @@
           "height": 0
         },
         {
-          "id": 29,
+          "id": 30,
           "name": "spawn_from_street",
           "type": "",
           "rotation": 0,
@@ -1330,7 +1393,7 @@
           "height": 0
         },
         {
-          "id": 30,
+          "id": 31,
           "name": "spitz_from_street",
           "type": "",
           "rotation": 0,
@@ -1342,7 +1405,7 @@
           "height": 0
         },
         {
-          "id": 31,
+          "id": 32,
           "name": "spawn_from_chapel",
           "type": "",
           "rotation": 0,
@@ -1354,7 +1417,7 @@
           "height": 0
         },
         {
-          "id": 32,
+          "id": 33,
           "name": "spitz_from_chapel",
           "type": "",
           "rotation": 0,
@@ -1366,7 +1429,7 @@
           "height": 0
         },
         {
-          "id": 33,
+          "id": 34,
           "name": "spawn_from_entrance",
           "type": "",
           "rotation": 0,
@@ -1378,7 +1441,7 @@
           "height": 0
         },
         {
-          "id": 34,
+          "id": 35,
           "name": "spitz_from_entrance",
           "type": "",
           "rotation": 0,
@@ -1390,7 +1453,7 @@
           "height": 0
         },
         {
-          "id": 35,
+          "id": 36,
           "name": "spawn_from_hall",
           "type": "",
           "rotation": 0,
@@ -1402,7 +1465,7 @@
           "height": 0
         },
         {
-          "id": 36,
+          "id": 37,
           "name": "spitz_from_hall",
           "type": "",
           "rotation": 0,
@@ -1414,7 +1477,7 @@
           "height": 0
         },
         {
-          "id": 37,
+          "id": 38,
           "name": "spawn_from_yard",
           "type": "",
           "rotation": 0,
@@ -1426,7 +1489,7 @@
           "height": 0
         },
         {
-          "id": 38,
+          "id": 39,
           "name": "spitz_from_yard",
           "type": "",
           "rotation": 0,
@@ -1438,7 +1501,7 @@
           "height": 0
         },
         {
-          "id": 39,
+          "id": 40,
           "name": "spawn_from_platform",
           "type": "",
           "rotation": 0,
@@ -1450,7 +1513,7 @@
           "height": 0
         },
         {
-          "id": 40,
+          "id": 41,
           "name": "spitz_from_platform",
           "type": "",
           "rotation": 0,
@@ -1462,7 +1525,7 @@
           "height": 0
         },
         {
-          "id": 41,
+          "id": 42,
           "name": "spawn_from_tree",
           "type": "",
           "rotation": 0,
@@ -1474,7 +1537,7 @@
           "height": 0
         },
         {
-          "id": 42,
+          "id": 43,
           "name": "spitz_from_tree",
           "type": "",
           "rotation": 0,
@@ -1486,7 +1549,7 @@
           "height": 0
         },
         {
-          "id": 43,
+          "id": 44,
           "name": "spawn_from_tower",
           "type": "",
           "rotation": 0,
@@ -1498,7 +1561,7 @@
           "height": 0
         },
         {
-          "id": 44,
+          "id": 45,
           "name": "spitz_from_tower",
           "type": "",
           "rotation": 0,
@@ -1510,7 +1573,7 @@
           "height": 0
         },
         {
-          "id": 45,
+          "id": 46,
           "name": "spawn_from_gate",
           "type": "",
           "rotation": 0,
@@ -1522,7 +1585,7 @@
           "height": 0
         },
         {
-          "id": 46,
+          "id": 47,
           "name": "spitz_from_gate",
           "type": "",
           "rotation": 0,
@@ -1534,7 +1597,31 @@
           "height": 0
         },
         {
-          "id": 47,
+          "id": 48,
+          "name": "spawn_from_bar",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 452,
+          "y": 822,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 49,
+          "name": "spitz_from_bar",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 540,
+          "y": 850,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 50,
           "name": "spawn_from_sleigh",
           "type": "",
           "rotation": 0,
@@ -1546,7 +1633,7 @@
           "height": 0
         },
         {
-          "id": 48,
+          "id": 51,
           "name": "spitz_from_sleigh",
           "type": "",
           "rotation": 0,
@@ -1570,8 +1657,8 @@
       "y": 0,
       "objects": [
         {
-          "id": 49,
-          "name": "bench_cork",
+          "id": 52,
+          "name": "bench_coaster",
           "type": "",
           "rotation": 0,
           "visible": true,
@@ -1588,7 +1675,7 @@
             },
             {
               "name": "texture",
-              "value": "prop_champagne_cork",
+              "value": "prop_bar_coaster",
               "type": "string"
             },
             {
@@ -1598,18 +1685,13 @@
             },
             {
               "name": "hideIf",
-              "value": "FAIR_SNOWMAN_NOSE",
-              "type": "string"
-            },
-            {
-              "name": "hideIfItem",
-              "value": "ITEM_CORK",
+              "value": "SQUARE_BAR_COASTER",
               "type": "string"
             }
           ]
         },
         {
-          "id": 50,
+          "id": 53,
           "name": "minutkin",
           "type": "",
           "rotation": 0,
@@ -1648,7 +1730,7 @@
           ]
         },
         {
-          "id": 51,
+          "id": 54,
           "name": "bell_busker",
           "type": "",
           "rotation": 0,
@@ -1692,7 +1774,7 @@
           ]
         },
         {
-          "id": 52,
+          "id": 55,
           "name": "snowman_pile",
           "type": "",
           "rotation": 0,
@@ -1721,7 +1803,7 @@
           ]
         },
         {
-          "id": 53,
+          "id": 56,
           "name": "snowman",
           "type": "",
           "rotation": 0,
@@ -1770,7 +1852,7 @@
           ]
         },
         {
-          "id": 54,
+          "id": 57,
           "name": "snowman_cork",
           "type": "",
           "rotation": 0,
@@ -1829,7 +1911,7 @@
           ]
         },
         {
-          "id": 55,
+          "id": 58,
           "name": "snowman_window_reflection",
           "type": "",
           "rotation": 0,
@@ -1863,7 +1945,7 @@
           ]
         },
         {
-          "id": 56,
+          "id": 59,
           "name": "penguin",
           "type": "",
           "rotation": 0,
@@ -1907,7 +1989,7 @@
           ]
         },
         {
-          "id": 57,
+          "id": 60,
           "name": "crow",
           "type": "",
           "rotation": 0,
@@ -1961,7 +2043,7 @@
           ]
         },
         {
-          "id": 58,
+          "id": 61,
           "name": "gate_closed",
           "type": "",
           "rotation": 0,
@@ -1995,7 +2077,7 @@
           ]
         },
         {
-          "id": 59,
+          "id": 62,
           "name": "gate_open",
           "type": "",
           "rotation": 0,
@@ -2029,7 +2111,7 @@
           ]
         },
         {
-          "id": 60,
+          "id": 63,
           "name": "tree_star",
           "type": "",
           "rotation": 0,
@@ -2071,5 +2153,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 61
+  "nextobjectid": 64
 }
