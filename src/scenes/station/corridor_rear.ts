@@ -1,4 +1,5 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
+import { cabinDoor, pickUp } from './doors';
 import { clueActions } from './steps';
 
 export default defineScreen({
@@ -23,15 +24,23 @@ export default defineScreen({
       at: [530, 780],
       click: { size: [230, 579], offset: [-2, 42] },
       approach: { at: [0, 120], face: 'ul' },
-      cursor: 'exit',
-      exit: { to: { district: 'STATION', screen: 'peacock' }, side: 'up' },
+      ...cabinDoor('peacock', 'station.door_peacock.inspect'),
+    }),
+    peacock_door_closed: sceneObject({
+      at: [536, 782],
+      sprite: { texture: 'train_door_peacock_closed' },
+      states: [{ when: 'EXP_DOOR_PEACOCK', visible: false }],
     }),
     door_plombir: sceneObject({
       at: [938, 780],
       click: { size: [230, 579], offset: [-2, 42] },
       approach: { at: [0, 120], face: 'ul' },
-      cursor: 'exit',
-      exit: { to: { district: 'STATION', screen: 'plombir' }, side: 'up' },
+      ...cabinDoor('plombir', 'station.door_plombir.inspect'),
+    }),
+    plombir_door_closed: sceneObject({
+      at: [940, 782],
+      sprite: { texture: 'train_door_plombir_closed' },
+      states: [{ when: 'EXP_DOOR_PLOMBIR', visible: false }],
     }),
     door_ledenchik: sceneObject({
       at: [1346, 780],
@@ -39,6 +48,18 @@ export default defineScreen({
       approach: { at: [0, 120], face: 'ul' },
       cursor: 'exit',
       exit: { to: { district: 'STATION', screen: 'ledenchik' }, side: 'up' },
+    }),
+    // Отвалилась от замка Пломбира, когда его отогрели.
+    icicle: sceneObject({
+      at: [1050, 850],
+      scale: 0.4,
+      sprite: { texture: 'train_icicle', rotation: 82 },
+      states: [{ when: { not: 'EXP_DOOR_PLOMBIR' }, visible: false }, { when: 'EXP_ICICLE_TAKEN', visible: false }],
+      click: { size: [130, 100], offset: [50, 50] },
+      approach: { at: [40, 75], face: 'ur' },
+      cursor: 'hand',
+      enabledIf: 'EXP_DOOR_PLOMBIR', hiddenIf: 'EXP_ICICLE_TAKEN',
+      ...pickUp('ITEM_ICICLE', 'EXP_ICICLE_TAKEN', 'station.doors.icicle.taken'),
     }),
     station_time: sceneObject({
       at: [296, 499],

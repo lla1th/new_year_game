@@ -83,5 +83,50 @@
   "icon": "img/items/ITEM_STAR.png",
   "nameKey": "item.ITEM_STAR.name",
   "inspectKey": "item.ITEM_STAR.inspect"
+ },
+ "ITEM_BUCKET": {
+  "icon": "img/items/inventory/item_bucket.webp",
+  "nameKey": "item.ITEM_BUCKET.name",
+  "inspectKey": "item.ITEM_BUCKET.inspect"
+ },
+ "ITEM_BUCKET_SNOW": {
+  "icon": "img/items/inventory/item_bucket_snow.webp",
+  "nameKey": "item.ITEM_BUCKET_SNOW.name",
+  "inspectKey": "item.ITEM_BUCKET_SNOW.inspect"
+ },
+ "ITEM_BUCKET_WATER": {
+  "icon": "img/items/inventory/item_bucket_water.webp",
+  "nameKey": "item.ITEM_BUCKET_WATER.name",
+  "inspectKey": "item.ITEM_BUCKET_WATER.inspect"
+ },
+ "ITEM_PEACOCK_KEY": {
+  "icon": "img/items/inventory/item_peacock_key.webp",
+  "nameKey": "item.ITEM_PEACOCK_KEY.name",
+  "inspectKey": "item.ITEM_PEACOCK_KEY.inspect"
+ },
+ "ITEM_HEATER": {
+  "icon": "img/items/inventory/item_heater.webp",
+  "nameKey": "item.ITEM_HEATER.name",
+  "inspectKey": "item.ITEM_HEATER.inspect"
+ },
+ "ITEM_FEATHER": {
+  "icon": "img/items/inventory/item_feather.webp",
+  "nameKey": "item.ITEM_FEATHER.name",
+  "inspectKey": "item.ITEM_FEATHER.inspect"
+ },
+ "ITEM_ICICLE": {
+  "icon": "img/items/inventory/item_icicle.webp",
+  "nameKey": "item.ITEM_ICICLE.name",
+  "inspectKey": "item.ITEM_ICICLE.inspect"
+ },
+ "ITEM_CANE": {
+  "icon": "img/items/inventory/item_cane.webp",
+  "nameKey": "item.ITEM_CANE.name",
+  "inspectKey": "item.ITEM_CANE.inspect"
+ },
+ "ITEM_CANDY_KEY": {
+  "icon": "img/items/inventory/item_candy_key.webp",
+  "nameKey": "item.ITEM_CANDY_KEY.name",
+  "inspectKey": "item.ITEM_CANDY_KEY.inspect"
  }
 }

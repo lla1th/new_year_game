@@ -167,6 +167,30 @@ export function saveGame(d: SaveData, storage: Storage | undefined = defaultStor
     write(storage, SAVE_KEY, d);
 }
 
+const CABIN_CLUES = {
+    EXP_DOOR_PEACOCK: ['CLUE_PEACOCK_PROGRAM', 'CLUE_EARPLUGS'],
+    EXP_DOOR_PLOMBIR: ['CLUE_SANDAL', 'CLUE_SLIPPERS', 'CLUE_SNAPSHOT'],
+    EXP_DOOR_FIFA: ['CLUE_WATCH_HAT', 'CLUE_WATCH_CASE', 'CLUE_HATBOX'],
+} as const;
+const CABIN_SCREENS: Record<keyof typeof CABIN_CLUES, string> = {
+    EXP_DOOR_PEACOCK: 'peacock', EXP_DOOR_PLOMBIR: 'plombir', EXP_DOOR_FIFA: 'fifa',
+};
+
+/** До запертых купе двери были открыты: где Ксюша уже побывала, там и остаётся открыто, а лишние предметы не предлагаются. */
+function openVisitedCabins(flags: Record<string, unknown>, clues: readonly unknown[], levelId: unknown, screenId: unknown): void {
+    for (const door of Object.keys(CABIN_CLUES) as (keyof typeof CABIN_CLUES)[]) {
+        if (flags.EXPRESS_VERDICT || flags.EXPRESS_SOLVED || CABIN_CLUES[door].some(clue => clues.includes(clue))
+            || (levelId === 'STATION' && screenId === CABIN_SCREENS[door])) flags[door] = true;
+    }
+    if (flags.EXP_DOOR_PEACOCK && flags.EXP_DOOR_PLOMBIR) {
+        for (const flag of ['EXP_BUCKET_TAKEN', 'EXP_BUCKET_FILLED', 'EXP_PLOMBIR_COOLED']) flags[flag] = true;
+    }
+    if (flags.EXP_DOOR_PLOMBIR) flags.EXP_HEATER_GOT = true;
+    if (flags.EXP_DOOR_FIFA) {
+        for (const flag of ['EXP_FEATHER_TAKEN', 'EXP_ICICLE_TAKEN', 'EXP_KEY_SHAPE', 'EXP_CANE_TAKEN', 'EXP_CANDY_KEY']) flags[flag] = true;
+    }
+}
+
 /**
  * Миграция сохранений внутри версии 3: убранные предметы и флаги отбрасываются (иначе вся запись признана битой),
  * руль от саней превращается в ключ от саней.
@@ -194,6 +218,7 @@ function migrate(v: unknown): unknown {
             if (flags.FACTORY_RECONCILED || out.inventory.includes('ITEM_GIFT_WHEEL')) flags.FACTORY_GIFT_WHEEL_GONE = true;
             if (flags.FACTORY_RECONCILED || out.inventory.includes('ITEM_GIFT_HAT')) flags.FAIR_GIFT_HAT_GONE = true;
         }
+        openVisitedCabins(flags, Array.isArray(v.clues) ? v.clues : [], v.levelId, v.screenId);
         if (flags.FACTORY_PRYANYA_RODE) flags.FACTORY_SLEIGH_DEPARTED = true;
         const hasMidnightNote = Array.isArray(out.notes) && out.notes.includes('NOTE_M5');
         if (flags.MIDNIGHT) {

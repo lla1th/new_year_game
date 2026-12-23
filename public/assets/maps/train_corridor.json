@@ -654,9 +654,39 @@
       "visible": true,
       "x": 0,
       "y": 0,
-      "objects": []
+      "objects": [
+        {
+          "id": 22,
+          "name": "fifa_door_closed",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1347,
+          "y": 760,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 760,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "train_door_fifa_closed",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "EXP_DOOR_FIFA",
+              "type": "string"
+            }
+          ]
+        }
+      ]
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 22
+  "nextobjectid": 23
 }

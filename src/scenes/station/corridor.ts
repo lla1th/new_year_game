@@ -1,4 +1,5 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
+import { cabinDoor } from './doors';
 import { clueActions } from './steps';
 
 export default defineScreen({
@@ -40,8 +41,12 @@ export default defineScreen({
       at: [1345, 760],
       click: { size: [230, 575], offset: [-2, 56] },
       approach: { at: [1, 140], face: 'ul' },
-      cursor: 'exit',
-      exit: { to: { district: 'STATION', screen: 'fifa' }, side: 'up' },
+      ...cabinDoor('fifa', 'station.door_third.inspect'),
+    }),
+    fifa_door_closed: sceneObject({
+      at: [1347, 760],
+      sprite: { texture: 'train_door_fifa_closed' },
+      states: [{ when: 'EXP_DOOR_FIFA', visible: false }],
     }),
     wet_tracks: sceneObject({
       at: [950, 990],

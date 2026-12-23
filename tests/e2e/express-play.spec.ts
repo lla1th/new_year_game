@@ -69,7 +69,8 @@ test('экспресс: осмотр поезда даёт все находки
     await startNewGame(game);
     await page.evaluate(() => (window as unknown as { __levelScene: Scene }).__levelScene.runScript([
         ...['HOME_SPITZ_FREED', 'HOME_NAME_CHOSEN', 'HOME_NOTEBOOK_GOT', 'HOME_LEFT', 'CHAPEL_BRIEFED',
-            'TOWER_CABINET_OPEN', 'TOWER_LOUPE_GOT', 'SQUARE_REACHED', 'FAIR_LIT', 'SLEIGH_MOVED', 'FACTORY_DONE'].map(setFlag => ({ setFlag })),
+            'TOWER_CABINET_OPEN', 'TOWER_LOUPE_GOT', 'SQUARE_REACHED', 'FAIR_LIT', 'SLEIGH_MOVED', 'FACTORY_DONE',
+            'EXP_DOOR_PEACOCK', 'EXP_DOOR_PLOMBIR', 'EXP_DOOR_FIFA'].map(setFlag => ({ setFlag })),
         { giveItem: 'ITEM_TRAIN_TICKET' }, { giveItem: 'ITEM_COCOA' }, { goto: { level: 'STATION' } },
     ]));
     await expectScreen('platform');
