@@ -234,11 +234,9 @@ test('ярмарка и фабрика руками: лампочки, пров�
     expect(st?.flags).toContain('FAIR_LIT');
     expect(await game.inv()).toEqual(expect.arrayContaining(['ITEM_COCOA', 'ITEM_SLEIGH_KEY']));
 
-    await expectGiftHidden(game, 'gift_star');
     // Акт 3: сани → фабрика.
     await fe.click(...hc('fair_entrance', 'to_square'));
     await game.waitLevel('SQUARE');
-    await expectGiftHidden(game, 'gift_bell');
     await sq.click(...hc('square', 'to_factory'));                                    // переулок с санями — отдельный экран
     await game.waitLevel('SQUARE', 'sleigh');
     await game.act(async () => game.drag(await game.slot('ITEM_SLEIGH_KEY'), ...hc('square_sleigh', 'sleigh')));                                       // сани отъехали, ключ остался в них
@@ -276,10 +274,8 @@ test('кладовщик, два заказа и примирение на фа�
     ]));
     const map = panorama(game, 1);
     await game.waitLevel('FAIR', 'entrance');
-    await expectGiftHidden(game, 'gift_star');
     await map.click(...hc('fair_entrance', 'to_square'));
     await game.waitLevel('SQUARE', 'square');
-    await expectGiftHidden(game, 'gift_bell');
     await map.click(...hc('square', 'to_factory'));
     await enterHall(game);
     await completeFactory(game);
@@ -289,6 +285,26 @@ test('кладовщик, два заказа и примирение на фа�
 /** Первый приход: крик из арки, и Ксюша сама идёт со двора в цех. */
 async function enterHall(game: Game) {
     await game.waitLevel('FACTORY', 'hall');
+}
+
+/** Три вещи с прошлогоднего вечера: колпак в цехе, руль на складе, звёздочка во дворе. */
+async function rememberPromise(game: Game) {
+    const hall = panorama(game, 1);
+    await hall.click(...hc('factory_hall', 'gift_hat'));
+    await hall.useSprite('pryanya', 'ITEM_GIFT_HAT');
+    await hall.click(...hc('factory_hall', 'to_storage'));
+    await game.waitLevel('FACTORY', 'storage');
+    await game.act(() => game.click(...hc('factory_storage', 'gift_wheel')));
+    await game.act(() => game.click(...hc('factory_storage', 'to_hall')));
+    await game.waitLevel('FACTORY', 'hall');
+    await hall.useSprite('pryanya', 'ITEM_GIFT_WHEEL');
+    await hall.click(...hc('factory_hall', 'to_yard'));
+    await game.waitLevel('FACTORY', 'yard');
+    await game.act(() => game.click(...hc('factory_yard', 'gift_star')));
+    await game.act(() => game.click(...hc('factory_yard', 'to_hall')));
+    await game.waitLevel('FACTORY', 'hall');
+    await hall.useSprite('pryanya', 'ITEM_GIFT_STAR');
+    expect((await game.state())?.flags).toEqual(expect.arrayContaining(['FACTORY_MEM_HAT', 'FACTORY_MEM_WHEEL', 'FACTORY_MEM_STAR']));
 }
 
 /** За ключом от саней: цех → двор → переулок и обратно. */
@@ -306,13 +322,6 @@ async function fetchSleighKey(game: Game) {
     await game.waitLevel('FACTORY', 'yard');
     await game.act(() => game.click(...hc('factory_yard', 'to_hall')));
     await game.waitLevel('FACTORY', 'hall');
-}
-
-async function expectGiftHidden(game: Game, name: string) {
-    expect(await game.p.evaluate(id => {
-        const scene = (window as unknown as { __levelScene: LevelScene }).__levelScene;
-        return scene.getSprite(id)?.visible ?? false;
-    }, name)).toBe(false);
 }
 
 async function completeFactory(game: Game) {
@@ -370,6 +379,7 @@ async function completeFactory(game: Game) {
     await playHide(game);
     await fh.useSprite('pryanya');
     expect((await game.state())?.flags).toContain('FACTORY_PRYANYA_HEARD');
+    await rememberPromise(game);
     await fetchSleighKey(game);
     // Кондитер ходит от печи к столу; на медленной машине он успевает уйти, пока ключ тащат, — целимся заново.
     for (let i = 0; i < 10 && !(await game.inv()).includes('ITEM_VALVE'); i++) await fh.useSprite('konditer', 'ITEM_SLEIGH_KEY');

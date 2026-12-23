@@ -1,6 +1,5 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
 import { lightsOn } from './steps';
-import { collectGift } from '../factory/gifts';
 
 export default defineScreen({
   id: 'backyard', district: 'FAIR',
@@ -115,15 +114,6 @@ export default defineScreen({
       click: { absolute: true, shape: [[1915,745],[1920,363],[1896,325],[1932,270],[1995,276],[2088,221],[2150,185],[2203,125],[2255,187],[2366,239],[2440,272],[2490,259],[2520,322],[2497,390],[2514,744],[2438,768],[1984,767]] },
       approach: { at: [-96, 145], face: 'ur' },
       cursor: 'eye',
-    }),
-    // Колпак остался на краю сцены после представления.
-    gift_hat: sceneObject({
-      at: [2092, 649], scale: 0.9, sprite: { texture: 'ITEM_GIFT_HAT' },
-      states: [{ when: { not: 'FACTORY_PRYANYA_HEARD' }, visible: false }, { when: 'FAIR_GIFT_HAT_GONE', visible: false }],
-      click: { size: [100, 92], offset: [0, 6] },
-      approach: { at: [-7, 271], face: 'ul' }, cursor: 'hand',
-      enabledIf: 'FACTORY_PRYANYA_HEARD', hiddenIf: 'FAIR_GIFT_HAT_GONE',
-      onUse: g => collectGift(g, 'ITEM_GIFT_HAT', 'FAIR_GIFT_HAT_GONE', 'fair.gift_hat.take'),
     }),
     to_entrance: sceneObject({
       at: [2905, 751],

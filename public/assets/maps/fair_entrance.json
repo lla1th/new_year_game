@@ -65,7 +65,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 12,
+          "id": 11,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -94,7 +94,7 @@
           ]
         },
         {
-          "id": 13,
+          "id": 12,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -135,7 +135,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 14,
+          "id": 13,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -164,7 +164,7 @@
           ]
         },
         {
-          "id": 15,
+          "id": 14,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -193,7 +193,7 @@
           ]
         },
         {
-          "id": 16,
+          "id": 15,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -512,67 +512,6 @@
         },
         {
           "id": 5,
-          "name": "gift_star",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 1197,
-          "y": 590,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 82,
-              "y": 0
-            },
-            {
-              "x": 82,
-              "y": 78
-            },
-            {
-              "x": 0,
-              "y": 78
-            }
-          ],
-          "properties": [
-            {
-              "name": "approachX",
-              "value": 1356,
-              "type": "int"
-            },
-            {
-              "name": "approachY",
-              "value": 880,
-              "type": "int"
-            },
-            {
-              "name": "cursor",
-              "value": "hand",
-              "type": "string"
-            },
-            {
-              "name": "facing",
-              "value": "ul",
-              "type": "string"
-            },
-            {
-              "name": "enabledIf",
-              "value": "FACTORY_PRYANYA_HEARD",
-              "type": "string"
-            },
-            {
-              "name": "hiddenIf",
-              "value": "FAIR_GIFT_STAR_GONE",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 6,
           "name": "vendor",
           "type": "",
           "rotation": 0,
@@ -623,7 +562,7 @@
           ]
         },
         {
-          "id": 7,
+          "id": 6,
           "name": "blesk",
           "type": "",
           "rotation": 0,
@@ -679,7 +618,7 @@
           ]
         },
         {
-          "id": 8,
+          "id": 7,
           "name": "blesk_hung",
           "type": "",
           "rotation": 0,
@@ -735,7 +674,7 @@
           ]
         },
         {
-          "id": 9,
+          "id": 8,
           "name": "carousel",
           "type": "",
           "rotation": 0,
@@ -786,7 +725,7 @@
           ]
         },
         {
-          "id": 10,
+          "id": 9,
           "name": "to_square",
           "type": "",
           "rotation": 0,
@@ -853,7 +792,7 @@
           ]
         },
         {
-          "id": 11,
+          "id": 10,
           "name": "to_backyard",
           "type": "",
           "rotation": 0,
@@ -932,7 +871,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 17,
+          "id": 16,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -944,7 +883,7 @@
           "height": 0
         },
         {
-          "id": 18,
+          "id": 17,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -956,7 +895,7 @@
           "height": 0
         },
         {
-          "id": 19,
+          "id": 18,
           "name": "spawn_from_square",
           "type": "",
           "rotation": 0,
@@ -968,7 +907,7 @@
           "height": 0
         },
         {
-          "id": 20,
+          "id": 19,
           "name": "spitz_from_square",
           "type": "",
           "rotation": 0,
@@ -980,7 +919,7 @@
           "height": 0
         },
         {
-          "id": 21,
+          "id": 20,
           "name": "spawn_from_tree",
           "type": "",
           "rotation": 0,
@@ -992,7 +931,7 @@
           "height": 0
         },
         {
-          "id": 22,
+          "id": 21,
           "name": "spitz_from_tree",
           "type": "",
           "rotation": 0,
@@ -1004,7 +943,7 @@
           "height": 0
         },
         {
-          "id": 23,
+          "id": 22,
           "name": "spawn_from_backyard",
           "type": "",
           "rotation": 0,
@@ -1016,7 +955,7 @@
           "height": 0
         },
         {
-          "id": 24,
+          "id": 23,
           "name": "spitz_from_backyard",
           "type": "",
           "rotation": 0,
@@ -1040,7 +979,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 25,
+          "id": 24,
           "name": "guest1",
           "type": "",
           "rotation": 0,
@@ -1079,7 +1018,7 @@
           ]
         },
         {
-          "id": 26,
+          "id": 25,
           "name": "guest2",
           "type": "",
           "rotation": 0,
@@ -1123,7 +1062,7 @@
           ]
         },
         {
-          "id": 27,
+          "id": 26,
           "name": "orange_seller",
           "type": "",
           "rotation": 0,
@@ -1167,7 +1106,7 @@
           ]
         },
         {
-          "id": 28,
+          "id": 27,
           "name": "nika",
           "type": "",
           "rotation": 0,
@@ -1211,7 +1150,7 @@
           ]
         },
         {
-          "id": 29,
+          "id": 28,
           "name": "cocoa_counter",
           "type": "",
           "rotation": 0,
@@ -1240,7 +1179,7 @@
           ]
         },
         {
-          "id": 30,
+          "id": 29,
           "name": "cocoa_counter_lit",
           "type": "",
           "rotation": 0,
@@ -1269,46 +1208,7 @@
           ]
         },
         {
-          "id": 31,
-          "name": "gift_star",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 1238,
-          "y": 663,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 776,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "ITEM_GIFT_STAR",
-              "type": "string"
-            },
-            {
-              "name": "scale",
-              "type": "float",
-              "value": 0.39
-            },
-            {
-              "name": "showIf",
-              "value": "FACTORY_PRYANYA_HEARD",
-              "type": "string"
-            },
-            {
-              "name": "hideIf",
-              "value": "FAIR_GIFT_STAR_GONE",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 32,
+          "id": 30,
           "name": "vendor",
           "type": "",
           "rotation": 0,
@@ -1347,7 +1247,7 @@
           ]
         },
         {
-          "id": 33,
+          "id": 31,
           "name": "blesk",
           "type": "",
           "rotation": 0,
@@ -1391,7 +1291,7 @@
           ]
         },
         {
-          "id": 34,
+          "id": 32,
           "name": "blesk_hung",
           "type": "",
           "rotation": 0,
@@ -1443,5 +1343,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 35
+  "nextobjectid": 33
 }

@@ -14,8 +14,22 @@ const ORDER: FlagId[] = [
 export const GOALS: Goal[] = ORDER.map(flag => ({
     flag,
     hintKeys: [`hint.${flag}.1`, `hint.${flag}.2`, `hint.${flag}.3`],
-    contextualHint: flag === 'CAVE_FOUND' ? forestHint : flag === 'EXPRESS_SOLVED' ? expressHint : undefined,
+    contextualHint: flag === 'FACTORY_DONE' ? giftHint : flag === 'CAVE_FOUND' ? forestHint : flag === 'EXPRESS_SOLVED' ? expressHint : undefined,
 }));
+
+/** Загадка «Что обещал Кондитер» (`src/scenes/factory/gifts.ts`): где искать вещь, показать ли её, когда идти к саням. */
+function giftHint(hasFlag: (flag: FlagId) => boolean): string | undefined {
+    if (!hasFlag('FACTORY_PRYANYA_HEARD')) return undefined;
+    if (hasFlag('FACTORY_RECONCILED')) return 'hint.FACTORY_DONE.valve';
+    const things: [id: string, gone: FlagId, memory: FlagId][] = [
+        ['hat', 'FAIR_GIFT_HAT_GONE', 'FACTORY_MEM_HAT'], ['wheel', 'FACTORY_GIFT_WHEEL_GONE', 'FACTORY_MEM_WHEEL'],
+        ['star', 'FAIR_GIFT_STAR_GONE', 'FACTORY_MEM_STAR'], ['bell', 'SQUARE_GIFT_BELL_GONE', 'FACTORY_MEM_BELL'],
+    ];
+    const missing = things.filter(([, , memory]) => !hasFlag(memory));
+    if (missing.length <= 1) return 'hint.FACTORY_DONE.sleigh';
+    if (missing.some(([, gone]) => hasFlag(gone))) return 'hint.FACTORY_DONE.show';
+    return `hint.FACTORY_DONE.find_${missing[0][0]}`;   // не хватает хотя бы двух, поэтому колокольчик первым не бывает
+}
 
 function expressHint(hasFlag: (flag: FlagId) => boolean): string | undefined {
     if (hasFlag('EXPRESS_BRYUZGIN_THAWED')) return 'hint.EXPRESS_SOLVED.star';

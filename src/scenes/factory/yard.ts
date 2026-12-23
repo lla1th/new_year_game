@@ -1,4 +1,5 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
+import { collectGift } from './gifts';
 import { FACTORY_TICKET, factoryStarted } from './steps';
 
 /*
@@ -42,6 +43,14 @@ export default defineScreen({
       at: [990, 705], approach: { at: [-90, 35], face: 'ur' }, cursor: 'exit',
       click: { absolute: true, shape: [[876, 705], [880, 580], [920, 510], [984, 480], [1060, 505], [1110, 580], [1130, 705]] },
       exit: { to: { district: 'FACTORY', screen: 'hall' }, side: 'up' },
+    }),
+    // Звёздочка упала в снег у каменного столбика.
+    gift_star: sceneObject({
+      at: [1110, 1000], scale: 0.28, sprite: { texture: 'ITEM_GIFT_STAR' },
+      states: [{ when: { not: 'FACTORY_PRYANYA_HEARD' }, visible: false }, { when: 'FAIR_GIFT_STAR_GONE', visible: false }],
+      enabledIf: 'FACTORY_PRYANYA_HEARD', hiddenIf: 'FAIR_GIFT_STAR_GONE',
+      click: { size: [90, 90], offset: [0, 5] }, approach: { at: [-90, 30], face: 'ur' }, cursor: 'hand',
+      onUse: g => collectGift(g, 'ITEM_GIFT_STAR', 'factory.gift_star.take'),
     }),
     // Цех заработал — Пряня ждёт обещанную поездку на фоне горящих окон.
     pryanya_waits: sceneObject({

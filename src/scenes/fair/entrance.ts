@@ -1,5 +1,4 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
-import { collectGift } from '../factory/gifts';
 
 export default defineScreen({
   id: 'entrance', district: 'FAIR',
@@ -68,14 +67,6 @@ export default defineScreen({
       approach: { at: [105, 140], face: 'ul' },
       cursor: 'eye',
       highlight: { mode: { contour: [[840,736],[864,556],[870,472],[936,432],[1050,408],[1086,348],[1128,348],[1170,404],[1266,436],[1332,500],[1308,552],[1320,740],[1248,768],[888,768]] } },
-    }),
-    gift_star: sceneObject({
-      at: [1238, 663], depthY: 776, scale: 0.39, sprite: { texture: 'ITEM_GIFT_STAR' },
-      states: [{ when: { not: 'FACTORY_PRYANYA_HEARD' }, visible: false }, { when: 'FAIR_GIFT_STAR_GONE', visible: false }],
-      enabledIf: 'FACTORY_PRYANYA_HEARD', hiddenIf: 'FAIR_GIFT_STAR_GONE',
-      click: { size: [82, 78], offset: [0, 5] },
-      approach: { at: [118, 217], face: 'ul' }, cursor: 'hand',
-      onUse: g => collectGift(g, 'ITEM_GIFT_STAR', 'FAIR_GIFT_STAR_GONE', 'fair.gift_star.take'),
     }),
     vendor: sceneObject({
       at: [991, 757],

@@ -1,4 +1,5 @@
 import { defineScreen, sceneObject, rect } from '../../game/scene/define';
+import { collectGift, promiseGuessed } from '../factory/gifts';
 import { factoryHoldsPlayer } from '../../game/map/cityAccess';
 
 /*
@@ -59,11 +60,20 @@ export default defineScreen({
         // В старых сохранениях ключ уже может быть у Ксюши.
         if (g.hasItem('ITEM_SLEIGH_KEY') || g.has('FACTORY_RECONCILED')) return g.say('ksyusha', 'square.sleigh_parked.inspect');
         if (!g.has('FACTORY_PRYANYA_HEARD')) return g.say('ksyusha', 'square.sleigh_parked.key_inside');
+        if (!promiseGuessed(g)) return g.say('ksyusha', 'square.sleigh_parked.why');
         g.give('ITEM_SLEIGH_KEY');
         if (!g.hasItem('ITEM_SLEIGH_KEY')) return g.say('ksyusha', 'common.pickup_inventory_full');
         g.checkpoint();
         await g.say('ksyusha', 'square.sleigh_parked.key_take');
       },
+    }),
+    // Бубенчик закатился к кадке с ёлочкой у пекарни.
+    gift_bell: sceneObject({
+      at: [660, 745], scale: 0.28, sprite: { texture: 'ITEM_GIFT_BELL' },
+      states: [{ when: { not: 'FACTORY_PRYANYA_HEARD' }, visible: false }, { when: 'SQUARE_GIFT_BELL_GONE', visible: false }],
+      enabledIf: 'FACTORY_PRYANYA_HEARD', hiddenIf: 'SQUARE_GIFT_BELL_GONE',
+      click: { size: [90, 90], offset: [0, 5] }, approach: { at: [80, 55], face: 'ul' }, cursor: 'hand',
+      onUse: g => collectGift(g, 'ITEM_GIFT_BELL', 'square.gift_bell.take'),
     }),
     to_factory: sceneObject({
       at: [1295, 500], approach: { at: [-45, 90], face: 'ur' }, cursor: 'exit',

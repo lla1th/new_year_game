@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest';
-import { harness, checkLevelData, readJson } from './harness';
-import { FAIR } from '../../src/game/levels/FAIR';
+import { harness, checkLevelData, readJson, ru } from './harness';
+import { GOALS } from '../../src/game/levels/goals';
 import { FACTORY } from '../../src/game/levels/FACTORY';
 import { factoryHoldsPlayer } from '../../src/game/map/cityAccess';
 import { SQUARE } from '../../src/game/levels/SQUARE';
@@ -31,10 +31,10 @@ test('сани: ключ открывает переулок и остаётся
 });
 
 test.each([
-  [FAIR, 'entrance', 'gift_star', 'ITEM_GIFT_STAR', 'FAIR_GIFT_STAR_GONE'],
-  [SQUARE, 'square', 'gift_bell', 'ITEM_GIFT_BELL', 'SQUARE_GIFT_BELL_GONE'],
+  [FACTORY, 'yard', 'gift_star', 'ITEM_GIFT_STAR', 'FAIR_GIFT_STAR_GONE'],
+  [SQUARE, 'sleigh', 'gift_bell', 'ITEM_GIFT_BELL', 'SQUARE_GIFT_BELL_GONE'],
   [FACTORY, 'storage', 'gift_wheel', 'ITEM_GIFT_WHEEL', 'FACTORY_GIFT_WHEEL_GONE'],
-  [FAIR, 'backyard', 'gift_hat', 'ITEM_GIFT_HAT', 'FAIR_GIFT_HAT_GONE'],
+  [FACTORY, 'hall', 'gift_hat', 'ITEM_GIFT_HAT', 'FAIR_GIFT_HAT_GONE'],
 ] as const)('находка %s / %s / %s видна и доступна только после разговора с Пряней', async (level, screen, id, item, flag) => {
   const h = harness(level);
   h.setScreen(screen);
@@ -121,32 +121,63 @@ function inHall() {
   return h;
 }
 
-test.each([
-  ['ITEM_GIFT_WHEEL', 'factory.pryanya.wheel', 'factory.gift.wheel'],
-  ['ITEM_GIFT_HAT', 'factory.pryanya.hat', 'factory.gift.hat'],
-] as const)('Пряня принимает %s, а примирение по-прежнему запускает ключ', async (item, reply, suggestion) => {
+const MEMORIES = [
+  ['ITEM_GIFT_BELL', 'FACTORY_MEM_BELL', 'bell'], ['ITEM_GIFT_STAR', 'FACTORY_MEM_STAR', 'star'],
+  ['ITEM_GIFT_WHEEL', 'FACTORY_MEM_WHEEL', 'wheel'], ['ITEM_GIFT_HAT', 'FACTORY_MEM_HAT', 'hat'],
+] as const;
+
+test.each(MEMORIES)('%s: Кондитер советует, Пряня вспоминает и оставляет находку себе', async (item, flag, name) => {
   const h = inHall();
-  h.state.setFlag('FACTORY_PRYANYA_FOUND');
-  h.state.setFlag('FACTORY_ORDERS_DONE');
-  h.state.setFlag('FACTORY_PRYANYA_HEARD');
+  for (const f of ['FACTORY_PRYANYA_FOUND', 'FACTORY_ORDERS_DONE', 'FACTORY_PRYANYA_HEARD'] as const) h.state.setFlag(f);
   h.state.addItem(item);
-
   await h.use('konditer', item);
-  expect(h.log.at(-1)).toBe(`say:konditer:${suggestion}`);
+  expect(h.log.at(-1)).toBe(`say:konditer:factory.gift.${name}`);
   expect(h.state.hasItem(item)).toBe(true);
-
   await h.use('pryanya', item);
-  expect(h.log.slice(-2)).toEqual(['checkpoint', `say:pryanya:${reply}`]);
+  expect(h.log.slice(-2)).toEqual(['checkpoint', `say:pryanya:factory.pryanya.${name}`]);
   expect(h.state.hasItem(item)).toBe(false);
+  expect(h.state.hasFlag(flag)).toBe(true);
   expect(h.state.hasFlag('FACTORY_RECONCILED')).toBe(false);
-  expect(h.state.hasItem('ITEM_VALVE')).toBe(false);
+});
 
-  h.state.addItem('ITEM_SLEIGH_KEY');
-  await h.use('konditer', 'ITEM_SLEIGH_KEY');
-  expect(h.state.hasFlag('FACTORY_RECONCILED')).toBe(true);
-  expect(h.state.hasFlag('FACTORY_GIFT_WHEEL_GONE')).toBe(true);
-  expect(h.state.hasFlag('FAIR_GIFT_HAT_GONE')).toBe(true);
-  expect(h.state.hasItem('ITEM_VALVE')).toBe(true);
+test('третье воспоминание подталкивает Ксюшу к выводу, ответ она не называет', async () => {
+  const h = inHall();
+  for (const f of ['FACTORY_PRYANYA_FOUND', 'FACTORY_ORDERS_DONE', 'FACTORY_PRYANYA_HEARD'] as const) h.state.setFlag(f);
+  const nudges = () => h.log.filter(l => l === 'say:ksyusha:factory.pryanya.almost').length;
+  for (const [i, [item]] of MEMORIES.entries()) {
+    h.state.addItem(item);
+    await h.use('pryanya', item);
+    expect(nudges()).toBe(i >= 2 ? 1 : 0);
+  }
+});
+
+test('старое сохранение: уже подаренные руль и колпак считаются воспоминаниями, находка в кармане — нет', async () => {
+  const h = inHall();
+  h.state.setFlag('FACTORY_PRYANYA_HEARD');
+  h.state.setFlag('FACTORY_GIFT_WHEEL_GONE'); h.state.setFlag('FAIR_GIFT_HAT_GONE'); h.state.setFlag('FAIR_GIFT_STAR_GONE');
+  h.state.addItem('ITEM_GIFT_STAR');
+  await h.enter();
+  expect(MEMORIES.map(([, flag]) => h.state.hasFlag(flag))).toEqual([false, false, true, true]);
+});
+
+test('подсказка шпица ведёт по загадке: где искать, что показать, куда идти', () => {
+  const goal = GOALS.find(g => g.flag === 'FACTORY_DONE')!;
+  const flags = new Set<string>();
+  const hint = () => goal.contextualHint!(f => flags.has(f));
+  expect(hint()).toBeUndefined();
+  flags.add('FACTORY_PRYANYA_HEARD');
+  expect(hint()).toBe('hint.FACTORY_DONE.find_hat');
+  flags.add('FAIR_GIFT_HAT_GONE');
+  expect(hint()).toBe('hint.FACTORY_DONE.show');
+  flags.add('FACTORY_MEM_HAT');
+  expect(hint()).toBe('hint.FACTORY_DONE.find_wheel');
+  for (const f of ['FACTORY_GIFT_WHEEL_GONE', 'FACTORY_MEM_WHEEL']) flags.add(f);
+  expect(hint()).toBe('hint.FACTORY_DONE.find_star');
+  for (const f of ['FAIR_GIFT_STAR_GONE', 'FACTORY_MEM_STAR']) flags.add(f);
+  expect(hint()).toBe('hint.FACTORY_DONE.sleigh');
+  flags.add('FACTORY_RECONCILED');
+  expect(hint()).toBe('hint.FACTORY_DONE.valve');
+  for (const k of ['find_hat', 'find_wheel', 'find_star', 'show', 'sleigh', 'valve']) expect(ru[`hint.FACTORY_DONE.${k}`]).toBeDefined();
 });
 
 test('акт 3 целиком: Пряня, Кондитер, вентиль, склад, мешки, билет и дорога на вокзал', async () => {
@@ -203,9 +234,9 @@ test('акт 3 целиком: Пряня, Кондитер, вентиль, с�
   for (const gift of ['ITEM_GIFT_BELL', 'ITEM_GIFT_STAR'] as const) {
     expect(h.state.hasItem(gift)).toBe(false);
     h.state.addItem(gift);
-    await h.use('pryanya', gift);
     await h.use('konditer', gift);
     expect(h.state.hasItem(gift)).toBe(true);
+    await h.use('pryanya', gift);
     expect(h.state.hasFlag('FACTORY_RECONCILED')).toBe(false);
   }
   await h.use('pryanya', 'ITEM_SLEIGH_KEY');
@@ -413,13 +444,18 @@ test('вентиль запускает цех: катсцена, реплика
 });
 
 /** Ключ от саней: пока подарок не нужен, он висит в санях; берётся один раз. */
-test('ключ лежит в санях, пока Пряня не расскажет про поездку', async () => {
+test('ключ лежит в санях, пока Ксюша не соберёт три воспоминания', async () => {
   const h = harness(SQUARE); h.setScreen('sleigh');
   h.state.setFlag('SLEIGH_MOVED');
   await h.click('sleigh_parked');
   expect(h.log.at(-1)).toBe('say:ksyusha:square.sleigh_parked.key_inside');
   expect(h.state.hasItem('ITEM_SLEIGH_KEY')).toBe(false);
   h.state.setFlag('FACTORY_INTRO'); h.state.setFlag('FACTORY_PRYANYA_HEARD');
+  h.state.setFlag('FACTORY_MEM_BELL'); h.state.setFlag('FACTORY_MEM_HAT');
+  await h.click('sleigh_parked');
+  expect(h.count('ITEM_SLEIGH_KEY')).toBe(0);
+  expect(h.log.at(-1)).toBe('say:ksyusha:square.sleigh_parked.why');
+  h.state.setFlag('FACTORY_MEM_STAR');
   await h.click('sleigh_parked');
   expect(h.count('ITEM_SLEIGH_KEY')).toBe(1);
   expect(h.log.slice(-2)).toEqual(['checkpoint', 'say:ksyusha:square.sleigh_parked.key_take']);
@@ -430,7 +466,7 @@ test('ключ лежит в санях, пока Пряня не расскаж
 
 test('с полными карманами ключ остаётся в санях', async () => {
   const h = harness(SQUARE); h.setScreen('sleigh');
-  h.state.setFlag('SLEIGH_MOVED'); h.state.setFlag('FACTORY_PRYANYA_HEARD');
+  for (const f of ['SLEIGH_MOVED', 'FACTORY_PRYANYA_HEARD', 'FACTORY_MEM_BELL', 'FACTORY_MEM_STAR', 'FACTORY_MEM_WHEEL'] as const) h.state.setFlag(f);
   for (const filler of ['ITEM_TANGERINE', 'ITEM_SAUSAGE', 'ITEM_CORK', 'ITEM_BULB', 'ITEM_HOOK', 'ITEM_SHOVEL'] as const) h.state.addItem(filler);
   await h.click('sleigh_parked');
   expect(h.log.at(-1)).toBe('say:ksyusha:common.pickup_inventory_full');

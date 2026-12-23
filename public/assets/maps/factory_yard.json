@@ -55,7 +55,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 7,
+          "id": 8,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -313,6 +313,67 @@
         },
         {
           "id": 4,
+          "name": "gift_star",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1065,
+          "y": 915,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 90,
+              "y": 0
+            },
+            {
+              "x": 90,
+              "y": 90
+            },
+            {
+              "x": 0,
+              "y": 90
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1020,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 1030,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "hand",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "FACTORY_PRYANYA_HEARD",
+              "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "FAIR_GIFT_STAR_GONE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 5,
           "name": "pryanya_waits",
           "type": "",
           "rotation": 0,
@@ -373,7 +434,7 @@
           ]
         },
         {
-          "id": 5,
+          "id": 6,
           "name": "konditer_out",
           "type": "",
           "rotation": 0,
@@ -429,7 +490,7 @@
           ]
         },
         {
-          "id": 6,
+          "id": 7,
           "name": "to_alley",
           "type": "",
           "rotation": 0,
@@ -492,7 +553,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 8,
+          "id": 9,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -504,7 +565,7 @@
           "height": 0
         },
         {
-          "id": 9,
+          "id": 10,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -516,7 +577,7 @@
           "height": 0
         },
         {
-          "id": 10,
+          "id": 11,
           "name": "hall_door",
           "type": "",
           "rotation": 0,
@@ -528,7 +589,7 @@
           "height": 0
         },
         {
-          "id": 11,
+          "id": 12,
           "name": "spawn_from_sleigh",
           "type": "",
           "rotation": 0,
@@ -540,7 +601,7 @@
           "height": 0
         },
         {
-          "id": 12,
+          "id": 13,
           "name": "spitz_from_sleigh",
           "type": "",
           "rotation": 0,
@@ -552,7 +613,7 @@
           "height": 0
         },
         {
-          "id": 13,
+          "id": 14,
           "name": "spawn_from_hall",
           "type": "",
           "rotation": 0,
@@ -564,7 +625,7 @@
           "height": 0
         },
         {
-          "id": 14,
+          "id": 15,
           "name": "spitz_from_hall",
           "type": "",
           "rotation": 0,
@@ -588,7 +649,46 @@
       "y": 0,
       "objects": [
         {
-          "id": 15,
+          "id": 16,
+          "name": "gift_star",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1110,
+          "y": 1000,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 1000,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "ITEM_GIFT_STAR",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.28
+            },
+            {
+              "name": "showIf",
+              "value": "FACTORY_PRYANYA_HEARD",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "FAIR_GIFT_STAR_GONE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 17,
           "name": "pryanya_waits",
           "type": "",
           "rotation": 0,
@@ -642,7 +742,7 @@
           ]
         },
         {
-          "id": 16,
+          "id": 18,
           "name": "konditer_out",
           "type": "",
           "rotation": 0,
@@ -699,5 +799,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 17
+  "nextobjectid": 19
 }

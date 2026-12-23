@@ -4332,7 +4332,7 @@
    "path": "img/items/inventory/item_gift_star.webp",
    "kind": "image",
    "levels": [
-    "FAIR"
+    "FACTORY"
    ]
   },
   {
@@ -4356,7 +4356,7 @@
    "path": "img/items/inventory/item_gift_hat.png",
    "kind": "image",
    "levels": [
-    "FAIR"
+    "FACTORY"
    ]
   },
   {

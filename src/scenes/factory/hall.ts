@@ -1,7 +1,7 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
 import type { ScreenGame } from '../../game/scene/types';
-import type { ItemId } from '../../game/data/types';
 import { factoryHallOpen } from '../../game/map/cityAccess';
+import { collectGift, migrateGivenGifts, rememberGift } from './gifts';
 import { FACTORY_TICKET, TEST_BATCH, factoryStarted } from './steps';
 
 async function unlockStorage(g: ScreenGame): Promise<void> {
@@ -19,6 +19,7 @@ function giveStorageKey(g: ScreenGame) {
 function migrateOldSave(g: ScreenGame) {
   if (factoryStarted(g) && !g.has('FACTORY_INTRO')) g.set('FACTORY_INTRO');
   if ((g.has('FACTORY_PRYANYA_HEARD') || g.has('FACTORY_RECONCILED')) && !g.has('FACTORY_PRYANYA_FOUND')) g.set('FACTORY_PRYANYA_FOUND');
+  migrateGivenGifts(g);
 }
 
 async function lookAtConveyor(g: ScreenGame) {
@@ -40,13 +41,6 @@ async function suggestGift(g: ScreenGame, reply: string) {
   if (!g.has('FACTORY_ORDERS_DONE')) return g.say('konditer', 'factory.konditer.busy');
   if (!g.has('FACTORY_PRYANYA_HEARD')) return g.say('konditer', 'factory.orders.find_pryanya');
   await g.say('konditer', reply);
-}
-
-async function acceptGift(g: ScreenGame, item: ItemId, reply: string) {
-  if (!g.has('FACTORY_PRYANYA_HEARD') || g.has('FACTORY_RECONCILED') || !g.hasItem(item)) return;
-  g.take(item);
-  g.checkpoint();
-  await g.say('pryanya', reply);
 }
 
 export default defineScreen({
@@ -154,6 +148,14 @@ export default defineScreen({
         },
       },
     }),
+    // Колпак для Пряни Кондитер купил ещё в прошлом году и забыл под бумагами на столе. Стоит после Кондитера: клик берёт колпак.
+    gift_hat: sceneObject({
+      at: [945, 594], depthY: 730, scale: 0.8, sprite: { texture: 'ITEM_GIFT_HAT' },
+      states: [{ when: { not: 'FACTORY_PRYANYA_HEARD' }, visible: false }, { when: 'FAIR_GIFT_HAT_GONE', visible: false }],
+      enabledIf: 'FACTORY_PRYANYA_HEARD', hiddenIf: 'FAIR_GIFT_HAT_GONE',
+      click: { size: [100, 92], offset: [0, 6] }, approach: { at: [0, 226], face: 'ur' }, cursor: 'hand',
+      onUse: g => collectGift(g, 'ITEM_GIFT_HAT', 'factory.gift_hat.take'),
+    }),
     // Паника на время вступительного разговора: «Соль! Опять соль!» — бумаги летят из рук.
     konditer_panic: sceneObject({
       at: [742, 870],
@@ -226,10 +228,10 @@ export default defineScreen({
           if (!g.has('FACTORY_PRYANYA_HEARD')) return g.say('pryanya', 'factory.pryanya.key_talk');
           await g.say('pryanya', 'factory.pryanya.key');
         },
-        ITEM_GIFT_BELL: g => g.say('pryanya', 'factory.pryanya.bell'),
-        ITEM_GIFT_STAR: g => g.say('pryanya', 'factory.pryanya.star'),
-        ITEM_GIFT_WHEEL: g => acceptGift(g, 'ITEM_GIFT_WHEEL', 'factory.pryanya.wheel'),
-        ITEM_GIFT_HAT: g => acceptGift(g, 'ITEM_GIFT_HAT', 'factory.pryanya.hat'),
+        ITEM_GIFT_BELL: g => rememberGift(g, 'ITEM_GIFT_BELL'),
+        ITEM_GIFT_STAR: g => rememberGift(g, 'ITEM_GIFT_STAR'),
+        ITEM_GIFT_WHEEL: g => rememberGift(g, 'ITEM_GIFT_WHEEL'),
+        ITEM_GIFT_HAT: g => rememberGift(g, 'ITEM_GIFT_HAT'),
       },
     }),
     // Мирится и ждёт, пока цех заработает; потом убегает во двор (`yard.ts`, `pryanya_waits`).

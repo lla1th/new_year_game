@@ -78,7 +78,7 @@ export default defineScreen({
       click: { size: [94, 88], offset: [0, 5] },
       approach: { at: [162, 282], face: 'ul' }, cursor: 'hand',
       enabledIf: 'FACTORY_PRYANYA_HEARD', hiddenIf: 'FACTORY_GIFT_WHEEL_GONE',
-      onUse: g => collectGift(g, 'ITEM_GIFT_WHEEL', 'FACTORY_GIFT_WHEEL_GONE', 'factory.gift_wheel.take'),
+      onUse: g => collectGift(g, 'ITEM_GIFT_WHEEL', 'factory.gift_wheel.take'),
     }),
   },
 });
