@@ -103,7 +103,7 @@ export type SpeakerId = 'ksyusha' | 'spitz' | 'snail' | 'vasilisa' | 'nika' | 'l
   | 'tik' | 'tak' | 'pendulum' | 'vendor' | 'ball' | 'penguin' | 'crow' | 'konditer' | 'pryanya' | 'marmeladych'
   | 'bryuzgin' | 'samovarova' | 'fifa' | 'peacock' | 'plombir' | 'ledenchik' | 'gromov' | 'walrus' | 'minutkin' | 'vara'
   | 'lantern_keeper' | 'bell_busker' | 'orange_seller' | 'fair_guest_1' | 'fair_guest_2' | 'balloon_boy'
-  | 'hmurych' | 'shkoda' | 'folga';
+  | 'hmurych' | 'shkoda' | 'folga' | 'bar_guest';
 /** Реакция говорящего: определяет, какой портрет показать (characters.json → moods). Нет реакции = обычный портрет. */
 export const MOOD_IDS = ['happy', 'sad', 'angry', 'surprised', 'scared', 'thinking', 'smug', 'embarrassed'] as const;
 export type MoodId = typeof MOOD_IDS[number];

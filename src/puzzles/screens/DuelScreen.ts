@@ -6,12 +6,25 @@ import { ACTIONS, createDuel, GIGGLE_LIMIT, MOOD_OF, play, roundOf, SOFT_GOAL, t
 import { statusPill } from './fullScene';
 import { puzzleButton, puzzleLabel } from './puzzleStyle';
 
-/** Кадры листа `duel_hmurych`: три приметы, три ответа и финал. */
-const POSES = { polish: 0, sniff: 1, yawn: 2, away: 3, watch: 4, asleep: 5, won: 6 } as const;
-const SHEET = 'duel_hmurych', MUG = 'duel_mug';
-const COUNTER_Y = 704;
+/** Строки листа `duel_hmurych` (по четыре кадра): три приметы, три ответа и финал. */
+const POSES = ['polish', 'sniff', 'yawn', 'away', 'watch', 'asleep', 'won'] as const;
+type Pose = typeof POSES[number];
+/** Порядок кадров; у зевка пасть дольше открыта: по ней примету и узнают. */
+const LOOP = [0, 1, 0, 2, 0, 3];
+const ORDER: Record<Pose, readonly number[]> = {
+    polish: [0, 1, 0, 2, 0, 1, 0, 3], sniff: LOOP, yawn: [0, 1, 2, 2, 2, 2, 2, 3, 3], away: [0, 1, 0, 2, 0, 3, 3],
+    watch: [0, 0, 1, 1, 0, 2, 2, 3, 3], asleep: [0, 1, 2, 2, 3], won: [0, 0, 1, 1, 0, 2, 2, 3, 3],
+};
+/** Самый узнаваемый кадр — для тех, кто отключил движение. */
+const STILL: Record<Pose, number> = { polish: 0, sniff: 1, yawn: 2, away: 0, watch: 0, asleep: 2, won: 0 };
+const FRAME_MS = 230;
+const SHEET = 'duel_hmurych', MUG = 'duel_mug', COUNTER = 'duel_counter';
+/** Дальний край стойки: ниже него Хмурыча закрывает вырезка `duel_counter`. */
+const COUNTER_Y = 672;
+const MUG_Y = 806, MUG_H = 170;
 const SIDE_W = 400;
-const NOTES = { cx: 300, y: 340, h: 350 };
+const NOTES = { cx: 300, y: 330, h: 226 };
+const METER = { x: 1200, y: 740 };
 
 const t = (id: string) => getGameData()?.texts.t(`bar.duel.${id}`) ?? id;
 
@@ -19,13 +32,16 @@ const t = (id: string) => getGameData()?.texts.t(`bar.duel.${id}`) ?? id;
 export class DuelScreen extends OverlayScreen {
     readonly fullscreen = true;
     readonly bg = 'duel_bg';
-    readonly art = [SHEET, MUG];
+    readonly art = [SHEET, MUG, COUNTER];
     private state: DuelState = createDuel();
     private busy = false;
+    private current: Pose = 'polish';
+    private tick = 0;
     private face!: GameObjects.Image;
     private mug!: GameObjects.Image;
     private drops!: GameObjects.Graphics;
     private bars!: GameObjects.Graphics;
+    private strength!: GameObjects.Text;
     private notes!: GameObjects.Text;
     private status!: ReturnType<typeof statusPill>;
     private buttons!: Record<Action, ReturnType<typeof puzzleButton>>;
@@ -37,25 +53,39 @@ export class DuelScreen extends OverlayScreen {
         // Закрыли посреди паузы после «Хихик!» — при новом открытии дуэль уже начата заново.
         if (this.state.status === 'lost') this.state = createDuel(this.state.learned);
         this.busy = false;
-        this.face = scene.add.image(960, COUNTER_Y, SHEET, 0).setOrigin(.5, 1).setName('duel-hmurych');
-        this.mug = scene.add.image(960, COUNTER_Y + 96, MUG).setOrigin(.5, 1);
+        this.face = scene.add.image(960, COUNTER_Y + 6, SHEET, 0).setOrigin(.5, 1).setScale(.95).setName('duel-hmurych');
+        const counter = scene.add.image(0, COUNTER_Y, COUNTER).setOrigin(0, 0);
+        this.mug = scene.add.image(960, MUG_Y, MUG).setOrigin(.5, 1);
+        this.mug.setScale(MUG_H / this.mug.height);
         this.drops = scene.add.graphics();
         this.bars = scene.add.graphics();
         this.notes = puzzleLabel(scene, NOTES.cx, NOTES.y + 60, '', 28, { wordWrap: { width: SIDE_W - 20 }, lineSpacing: 6 }).setOrigin(.5, 0).setName('duel-notes');
-        root.add([this.face, this.mug, this.drops, this.bars, this.notes,
+        this.strength = puzzleLabel(scene, METER.x, METER.y - 22, t('strength'), 28, { color: UI_GOLD });
+        root.add([this.face, counter, this.mug, this.drops, this.bars, this.notes,
             puzzleLabel(scene, 300, 236, t('you'), 30, { color: UI_GOLD }),
             puzzleLabel(scene, 1620, 236, t('him'), 30, { color: UI_GOLD }),
             puzzleLabel(scene, NOTES.cx, NOTES.y + 24, t('notes'), 32, { color: UI_GOLD }),
-            puzzleLabel(scene, 1140, COUNTER_Y + 30, t('strength'), 28, { color: UI_GOLD })]);
+            this.strength]);
         this.status = statusPill(root, 860, 104, 1240, 34, 'duel-status');
         this.buttons = Object.fromEntries(ACTIONS.map((a, i) =>
             [a, puzzleButton(root, 330 + i * 420, 902, 396, 112, t(a), 34, `duel-${a}`, () => this.act(a))])) as typeof this.buttons;
+        this.tick = 0;
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            scene.time.addEvent({ delay: FRAME_MS, loop: true, callback: () => { this.tick++; this.draw(ORDER[this.current][this.tick % ORDER[this.current].length]); } });
+        }
         this.status.set(`${t('intro')}\n${t(`tell.${roundOf(this.state).tell}`)}`);
         this.refresh();
         if (this.isSolved()) scene.time.delayedCall(600, () => this.solve());
     }
 
-    private pose(name: keyof typeof POSES): void { this.face.setTexture(SHEET, POSES[name]); }
+    private draw(frame: number): void { this.face.setFrame(POSES.indexOf(this.current) * 4 + frame); }
+
+    private pose(name: Pose): void {
+        if (name !== this.current) this.tick = 0;
+        this.current = name;
+        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        this.draw(still ? STILL[name] : ORDER[name][this.tick % ORDER[name].length]);
+    }
 
     private gauge(x: number, value: number, max: number, color: number): void {
         const g = this.bars, left = x - SIDE_W / 2, y = 266, h = 46;
@@ -80,9 +110,11 @@ export class DuelScreen extends OverlayScreen {
         this.notes.setText(learned.length ? learned.map(l => t(`note.${l}`)).join('\n') : '…');
         // Пока показан ответ на выпитую кружку, крепость следующей не видна.
         this.drops.clear();
-        for (let i = 0; i < 3 && !this.busy; i++) {
+        this.strength.setVisible(playing && !this.busy);
+        if (this.strength.visible) this.drops.fillStyle(0x1b1526, .8).fillRoundedRect(METER.x - 85, METER.y - 48, 170, 92, 18);
+        for (let i = 0; i < 3 && this.strength.visible; i++) {
             this.drops.fillStyle(i < strength ? 0xffc65c : 0x1b1526, i < strength ? 1 : .6).lineStyle(3, 0x2b1610);
-            this.drops.fillCircle(1100 + i * 40, COUNTER_Y + 72, 14).strokeCircle(1100 + i * 40, COUNTER_Y + 72, 14);
+            this.drops.fillCircle(METER.x - 40 + i * 40, METER.y + 20, 14).strokeCircle(METER.x - 40 + i * 40, METER.y + 20, 14);
         }
         for (const a of ACTIONS) this.buttons[a].setState(playing && !this.busy && (a !== 'toast' || (toasts > 0 && giggle > 0)));
         this.buttons.toast.caption.setText(`${t('toast')} (${toasts})`);
@@ -101,7 +133,7 @@ export class DuelScreen extends OverlayScreen {
         this.busy = true;
         this.pose(MOOD_OF[tell]);
         this.refresh();
-        this.scene.tweens.add({ targets: this.mug, y: COUNTER_Y + 60, angle: -14, duration: 220, yoyo: true });
+        this.scene.tweens.add({ targets: this.mug, y: MUG_Y - 45, angle: -14, duration: 220, yoyo: true });
         this.scene.time.delayedCall(2000, () => this.next());
     }
 

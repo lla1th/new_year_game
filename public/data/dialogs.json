@@ -2933,5 +2933,37 @@
    "speaker": "folga",
    "key": "bar.folga.3"
   }
+ ],
+ "bar_guest": [
+  {
+   "speaker": "ksyusha",
+   "key": "bar.guest.1"
+  },
+  {
+   "speaker": "bar_guest",
+   "key": "bar.guest.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "bar.guest.3"
+  },
+  {
+   "speaker": "bar_guest",
+   "key": "bar.guest.4"
+  }
+ ],
+ "bar_plush": [
+  {
+   "speaker": "ksyusha",
+   "key": "bar.plush.1"
+  },
+  {
+   "speaker": "hmurych",
+   "key": "bar.plush.2"
+  },
+  {
+   "speaker": "shkoda",
+   "key": "bar.plush.3"
+  }
  ]
 }

@@ -35,6 +35,7 @@
   "hmurych": "Хмурыч",
   "shkoda": "Шкода",
   "folga": "Тётя Фольга",
+  "bar_guest": "Гость в плаще",
   "fair_guest_1": "Тётя Зефира",
   "fair_guest_2": "Дядя Кадриль",
   "balloon_boy": "Гоша"
@@ -75,6 +76,7 @@
   "hmurych": "img/portraits/portrait_hmurych.webp",
   "shkoda": "img/portraits/portrait_shkoda.webp",
   "folga": "img/portraits/portrait_folga.webp",
+  "bar_guest": "img/portraits/portrait_bar_guest.webp",
   "fair_guest_1": "img/portraits/portrait_fair_guest_1.webp",
   "fair_guest_2": "img/portraits/portrait_fair_guest_2.webp",
   "balloon_boy": "img/portraits/portrait_balloon_boy.webp"

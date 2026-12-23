@@ -26,7 +26,12 @@ for (const [name, viewport] of [['компьютер', { width: 1280, height: 72
         }
         await game.waitLevel('SQUARE', 'bar');
         await shot('bar');
-        await game.click(...hc('square_bar', 'hmurych'));
+        // Зал шире экрана: точка мира → точка кадра.
+        const click = async (id: string) => {
+            const [x, y] = hc('square_bar', id);
+            await game.click(x - await page.evaluate(() => (window as unknown as { __levelScene: { cameras: { main: { scrollX: number } } } }).__levelScene.cameras.main.scrollX), y);
+        };
+        await click('hmurych');
 
         const pick = async (key: string) => {
             const button = page.locator('.choice', { hasText: texts[key] });
@@ -50,7 +55,7 @@ for (const [name, viewport] of [['компьютер', { width: 1280, height: 72
         await game.settle();
         expect(await game.inv()).toContain('ITEM_CORK');
         await shot('done');
-        await game.click(...hc('square_bar', 'to_square'));
+        await click('to_square');
         await game.waitLevel('SQUARE', 'square');
         expectNoErrors(game.errors);
     });

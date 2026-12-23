@@ -27,54 +27,76 @@ async function talkToHmurych(g: ScreenGame) {
 }
 
 /*
- * Бар «Без пяти» за бирюзовой дверью на площади (спека 2026-12-23-bar-design). Графика временная: `docs/fix/BAR_CHATGPT.md`.
- * `at` — подошвы в пикселях (у Хмурыча и Шкоды — край стойки); `click`, `approach` — смещения от `at`.
+ * Бар «Без пяти» за бирюзовой дверью на площади (спека 2026-12-23-bar-design): зал 2880×1080 с маскарадом «для тех, кто не празднует».
+ * Картинки собирает `tools/assets/import_bar.py`. `at` — подошвы в пикселях (у Хмурыча и Шкоды — край стойки);
+ * `click`, `approach` — смещения от `at`.
  */
 export default defineScreen({
   id: 'bar', district: 'SQUARE',
-  background: 'bg_bar', footsteps: 'floor', music: 'mus_square',
-  depthScale: { stops: [[860, 0.96], [1060, 1.14]] },
-  walkable: [[[70, 1060], [70, 868], [1850, 885], [1850, 1060]]],
-  blockers: [rect(560, 868, 175, 30)],
-  points: { spawn: [260, 930], spitz_spawn: [380, 975] },
-  arrivals: { square: { ksyusha: [260, 930], spitz: [380, 975] } },
+  background: 'bg_bar', width: 2880, footsteps: 'floor', music: 'mus_square',
+  depthScale: { stops: [[790, 0.93], [1060, 1.14]] },
+  walkable: [[[70, 1060], [70, 850], [800, 850], [840, 785], [2500, 785], [2540, 810], [2820, 810], [2820, 1060]]],
+  blockers: [rect(1205, 785, 190, 38), rect(1750, 785, 150, 34), rect(2010, 800, 235, 62)],
+  points: { spawn: [955, 850], spitz_spawn: [1080, 895] },
+  arrivals: { square: { ksyusha: [955, 850], spitz: [1080, 895] } },
   async onEnter(g) {
     if (g.has('SQUARE_BAR_HEARD') || g.has('MIDNIGHT')) return;
     await g.dialog('bar_quarrel');
     g.set('SQUARE_BAR_HEARD');
   },
   objects: {
+    bar_masks: sceneObject({
+      at: [400, 790], click: { absolute: true, shape: [[20, 780], [60, 470], [130, 340], [290, 350], [380, 330], [560, 350], [690, 360], [760, 690], [760, 780]] },
+      approach: { at: [150, 90], face: 'ul' }, cursor: 'eye',
+      onUse: g => g.say('ksyusha', g.has('MIDNIGHT') ? 'square.bar_masks.midnight' : 'square.bar_masks.inspect'),
+    }),
     bar_sign: sceneObject({
-      at: [445, 382], click: { size: [160, 160] }, approach: { at: [0, 530], face: 'ul' }, cursor: 'eye',
+      at: [1169, 351], click: { size: [150, 140] }, approach: { at: [-20, 500], face: 'ul' }, cursor: 'eye',
     }),
     bar_clock: sceneObject({
-      at: [1410, 300], click: { size: [160, 160] }, approach: { at: [30, 610], face: 'ul' }, cursor: 'eye',
+      at: [2011, 296], click: { size: [160, 160] }, approach: { at: [-50, 600], face: 'ur' }, cursor: 'eye',
     }),
     bar_stove: sceneObject({
-      at: [1665, 836], click: { size: [300, 500] }, approach: { at: [-90, 90], face: 'ur' }, cursor: 'eye',
+      at: [2288, 750], click: { size: [300, 460] }, approach: { at: [70, 110], face: 'ul' }, cursor: 'eye',
+    }),
+    bar_crow: sceneObject({
+      at: [2710, 775], click: { size: [290, 420] }, approach: { at: [-110, 90], face: 'ur' }, cursor: 'eye',
     }),
     hmurych: sceneObject({
-      at: [990, 602], depthY: 602, scale: 0.92, supported: true,
+      at: [1595, 543], depthY: 543, scale: 0.86, supported: true,
       sprite: { texture: 'hmurych_idle', ambient: 'ambient.hmurych' },
-      click: { size: [270, 370] }, approach: { at: [-20, 318], face: 'ur' }, cursor: 'talk',
+      click: { size: [330, 380] }, approach: { at: [-40, 305], face: 'ur' }, cursor: 'talk',
       onUse: talkToHmurych,
     }),
     shkoda: sceneObject({
-      at: [1270, 612], depthY: 612, scale: 0.62, supported: true,
+      at: [1871, 550], depthY: 550, scale: 0.7, supported: true,
       sprite: { texture: 'shkoda_idle', ambient: 'ambient.shkoda' },
-      click: { size: [190, 170] }, approach: { at: [-40, 308], face: 'ur' }, cursor: 'talk',
+      click: { size: [180, 185] }, approach: { at: [-60, 300], face: 'ur' }, cursor: 'talk',
       onUse: g => g.has('MIDNIGHT') ? g.say('shkoda', 'square.shkoda.midnight') : g.dialog('bar_shkoda'),
     }),
     folga: sceneObject({
-      at: [645, 895], scale: 0.82,
+      at: [1307, 820], scale: 0.86,
       sprite: { texture: 'folga_idle', ambient: 'ambient.folga' },
-      click: { size: [210, 410] }, approach: { at: [165, 30], face: 'ul' }, cursor: 'talk',
+      click: { size: [190, 440] }, approach: { at: [165, 50], face: 'ul' }, cursor: 'talk',
       onUse: g => g.has('MIDNIGHT') ? g.say('folga', 'square.folga.midnight') : g.dialog('bar_folga'),
     }),
+    bar_guest: sceneObject({
+      at: [2128, 860], scale: 0.94,
+      sprite: { texture: 'bar_guest_idle', ambient: 'ambient.bar_guest' },
+      click: { size: [250, 440] }, approach: { at: [-215, 50], face: 'ur' }, cursor: 'talk',
+      onUse: g => g.has('MIDNIGHT') ? g.say('bar_guest', 'square.bar_guest.midnight') : g.dialog('bar_guest'),
+    }),
+    // Плюшевая отсылка от автора: сидит на полу у стойки.
+    bar_plush: sceneObject({
+      at: [1824, 815], scale: 0.7,
+      sprite: { texture: 'prop_bar_plush' },
+      click: { size: [165, 205] }, approach: { at: [-150, 55], face: 'ur' }, cursor: 'eye',
+      onUse: g => g.has('MIDNIGHT') ? g.say('ksyusha', 'square.bar_plush.midnight') : g.dialog('bar_plush'),
+    }),
     to_square: sceneObject({
-      at: [206, 836], approach: { at: [0, 54], face: 'ul' }, cursor: 'exit',
-      click: { absolute: true, shape: [[84, 836], [84, 400], [120, 310], [206, 268], [292, 310], [328, 400], [328, 836]] },
-      exit: { to: { district: 'SQUARE', screen: 'square' }, side: 'left' },
+      at: [952, 748], approach: { at: [0, 60], face: 'ul' }, cursor: 'exit',
+      click: { absolute: true, shape: [[850, 748], [850, 420], [880, 310], [952, 262], [1024, 310], [1054, 420], [1054, 748]] },
+      exit: { to: { district: 'SQUARE', screen: 'square' }, side: 'up' },
     }),
   },
 });
