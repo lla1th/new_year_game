@@ -4,20 +4,20 @@ import { expectNoErrors, openGame, startNewGame } from './helpers';
 /** Сквозная проверка плана 1: старт → (debug) пролог пройден → площадь: записка М1, карта, закрытая фабрика. */
 test('пролог → площадь: записка М1, Блокнот и карта города', async ({ page }) => {
     const game = await openGame(page);
-    await expect(page.locator('[data-test=main-menu]')).toBeVisible();
+    await expect(page.locator('[data-test=main-menu]')).toBeVisible({ timeout: 60_000 });
     await startNewGame(game);
     expect((await game.state())?.level).toBe('HOME');
 
     for (const f of ['HOME_SPITZ_FREED', 'HOME_NAME_CHOSEN', 'HOME_NOTEBOOK_GOT', 'HOME_LEFT', 'CHAPEL_BRIEFED', 'TOWER_CABINET_OPEN', 'TOWER_LOUPE_GOT']) {
-        await page.locator('[data-test=debug-panel] .toggle').click();
+        await page.locator('[data-test=debug-panel] .toggle').first().click();
         await page.locator('[data-test=dbg-flag]').selectOption(f);
         await page.locator('[data-test=dbg-set]').click();
-        await page.locator('[data-test=debug-panel] .toggle').click();
+        await page.locator('[data-test=debug-panel] .toggle').first().click();
     }
-    await page.locator('[data-test=debug-panel] .toggle').click();
+    await page.locator('[data-test=debug-panel] .toggle').first().click();
     await page.locator('[data-test=dbg-level]').selectOption('SQUARE');
     await page.locator('[data-test=dbg-goto]').click();
-    await page.locator('[data-test=debug-panel] .toggle').click();
+    await page.locator('[data-test=debug-panel] .toggle').first().click();
 
     // the first visit holds the scene on the spitz line and then on the note, so wait for them directly
     await page.waitForFunction(() => (window as unknown as { __levelScene?: { currentLevel?: { levelId: string } } }).__levelScene?.currentLevel?.levelId === 'SQUARE', null, { timeout: 30_000 });

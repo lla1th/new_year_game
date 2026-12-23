@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { expectNoErrors, hotspotCenter, openGame, startNewGame } from './helpers';
+import { control, press } from './story-puzzles';
 
 /** Пролог как игрок: клики и перетаскивание предметов, без debug-флагов. Координаты — по картам tools/maps. */
 test('пролог руками: блокнот, колбаса, имя, Часовня, площадь', async ({ page }) => {
@@ -39,15 +40,16 @@ test('пролог руками: блокнот, колбаса, имя, Час�
     expect(await game.act(() => game.click(...hotspotCenter('tower_mechanism', 'cabinet')))).toBe('overlay');   // шкафчик → P-GEARS
     await page.waitForTimeout(600);
     const at = async (x: number, y: number) => { const r = (await page.locator('canvas').boundingBox())!; return { x: r.x + (x * r.width) / 1920, y: r.y + (y * r.height) / 1080 }; };
-    const drag = async (from: [number, number], to: [number, number]) => {
-        const a = await at(...from), b = await at(...to);
+    const drag = async (spare: string, peg: string) => {
+        const from = await control(page, `gears-spare-${spare}`), to = await control(page, `gears-peg-${peg}`);
+        const a = await at(from.x, from.y), b = await at(to.x, to.y);
         await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(b.x, b.y, { steps: 8 }); await page.mouse.up();
         await page.waitForTimeout(200);
     };
-    await drag([734, 749], [697, 532]);    // малая → нижняя левая ось
-    await drag([1186, 749], [889, 532]);   // большая → нижняя средняя ось
-    await drag([1037, 749], [1129, 541]);  // средняя → нижняя правая ось
-    await game.click(788, 826);          // крутить ручку
+    await drag('0', 'lowerLeft');     // малая
+    await drag('3', 'lowerMiddle');   // большая
+    await drag('2', 'lowerRight');    // средняя
+    await press(game, 'gears-crank');   // крутить ручку
     const lockReady = () => page.waitForFunction(() => {
         const level = (window as unknown as { __levelScene: { scene: { get(key: string): { data_: { screen: { exposed: boolean; busy: boolean } } } } } }).__levelScene;
         const screen = level.scene.get('OverlayScene').data_.screen;
@@ -55,10 +57,10 @@ test('пролог руками: блокнот, колбаса, имя, Час�
     });
     await lockReady();
     for (const ring of [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2]) {
-        await game.click(1150, 392 + 68 * ring);
+        await press(game, `gears-ring-${ring}`);
         await lockReady();
     }
-    await game.click(1132, 826);         // потянуть засов
+    await press(game, 'gears-bolt');   // потянуть засов
     await game.overlayClosed();
     await game.settle();
     expect(await game.inv()).not.toContain('ITEM_LOUPE');

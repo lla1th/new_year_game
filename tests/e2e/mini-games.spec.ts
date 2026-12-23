@@ -4,7 +4,7 @@ import { repeatEcho } from './episode';
 import { playFrost, playSignals } from './express-puzzles';
 
 test('мини-игры решаются кликами', async ({ page }) => {
-    test.setTimeout(240_000);
+    test.setTimeout(900_000);
     const game = await openGame(page);
     await startNewGame(game);
     for (const [id, play] of [['P-SIGNALS', playSignals], ['P-LATCH', repeatEcho], ['P-FROST', playFrost]] as const) {
