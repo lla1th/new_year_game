@@ -777,6 +777,37 @@
    "key": "express.lekha.correction.2"
   }
  ],
+ "factory_yard_shout": [
+  {
+   "speaker": "ksyusha",
+   "key": "factory.yard_shout.1",
+   "mood": "surprised"
+  },
+  {
+   "speaker": "spitz",
+   "key": "factory.yard_shout.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "factory.yard_shout.3"
+  }
+ ],
+ "factory_konditer_yard": [
+  {
+   "speaker": "konditer",
+   "key": "factory.konditer_yard.1",
+   "mood": "happy"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "factory.konditer_yard.2"
+  },
+  {
+   "speaker": "konditer",
+   "key": "factory.konditer_yard.3",
+   "mood": "happy"
+  }
+ ],
  "factory_arrival": [
   {
    "speaker": "konditer",

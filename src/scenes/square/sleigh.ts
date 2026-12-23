@@ -1,4 +1,5 @@
 import { defineScreen, sceneObject, rect } from '../../game/scene/define';
+import { factoryHoldsPlayer } from '../../game/map/cityAccess';
 
 /*
  * Переулок с санями: ключ Ники сдвигает сани в карман справа (ART_BIBLE T23, «Переулок с санями»).
@@ -44,6 +45,7 @@ export default defineScreen({
         async ITEM_SLEIGH_KEY(g) {
           await g.cutscene('nika_sleigh_park');
           g.set('SLEIGH_MOVED');
+          g.take('ITEM_SLEIGH_KEY');   // остаётся в санях до подарка Пряне
           await g.say('ksyusha', 'square.sleigh.moved');
           g.checkpoint();
         },
@@ -53,7 +55,15 @@ export default defineScreen({
       at: [1550, 758], click: { size: [410, 225] }, approach: { at: [-160, 37], face: 'ur' }, cursor: 'eye',
       enabledIf: 'SLEIGH_MOVED', hiddenIf: 'FACTORY_SLEIGH_DEPARTED',
       highlight: { mode: 'glow', with: ['sleigh_parked_back', 'sleigh_parked_front'] },
-      onUse: g => g.say('ksyusha', 'square.sleigh_parked.inspect'),
+      async onUse(g) {
+        // В старых сохранениях ключ уже может быть у Ксюши.
+        if (g.hasItem('ITEM_SLEIGH_KEY') || g.has('FACTORY_RECONCILED')) return g.say('ksyusha', 'square.sleigh_parked.inspect');
+        if (!g.has('FACTORY_PRYANYA_HEARD')) return g.say('ksyusha', 'square.sleigh_parked.key_inside');
+        g.give('ITEM_SLEIGH_KEY');
+        if (!g.hasItem('ITEM_SLEIGH_KEY')) return g.say('ksyusha', 'common.pickup_inventory_full');
+        g.checkpoint();
+        await g.say('ksyusha', 'square.sleigh_parked.key_take');
+      },
     }),
     to_factory: sceneObject({
       at: [1295, 500], approach: { at: [-45, 90], face: 'ur' }, cursor: 'exit',
@@ -67,7 +77,11 @@ export default defineScreen({
     to_square: sceneObject({
       at: [90, 1060], approach: { at: [130, -120], face: 'ul' }, cursor: 'exit',
       click: { absolute: true, shape: [[0, 585], [190, 623], [206, 815], [370, 1060], [0, 1060]] },
-      exit: { to: { district: 'SQUARE', screen: 'square' }, side: 'left' },
+      exit: { to: { district: 'SQUARE', screen: 'square' }, side: 'left', when: g => !factoryHoldsPlayer(f => g.has(f)) },
+      async onUse(g) {
+        if (factoryHoldsPlayer(f => g.has(f))) return g.say('ksyusha', 'square.to_square.gift_first');
+        await g.goto('SQUARE', 'square');
+      },
     }),
   },
 });

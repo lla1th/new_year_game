@@ -28,7 +28,12 @@ export function canOpenMap(s: { mapUnlocked: boolean; busy: boolean; cutscene: b
     return s.mapUnlocked && !s.busy && !s.cutscene && !s.talking && !s.playingAsSpitz;
 }
 
-/** Ксюша взялась помочь цеху и не уходит, пока он не заработает. Со двора до этого уйти можно. */
+/** Из цеха выпускают, когда он заработал, и ещё раз — в переулок за ключом от саней (подарок Пряне). */
+export function factoryHallOpen(has: (flag: FlagId) => boolean): boolean {
+    return has('FACTORY_DONE') || (has('FACTORY_PRYANYA_HEARD') && !has('FACTORY_RECONCILED'));
+}
+
+/** Ксюша взялась помочь цеху и не уходит в город, пока он не заработает. До разговора с Кондитером уйти можно. */
 export function factoryHoldsPlayer(has: (flag: FlagId) => boolean): boolean {
     return has('FACTORY_INTRO') && !has('FACTORY_DONE');
 }

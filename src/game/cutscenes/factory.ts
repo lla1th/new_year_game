@@ -41,3 +41,33 @@ registerCutscene('factory_launch', async (scene, skipped) => {
         scene.releaseCamera();
     }
 });
+
+const PAPERS = 14;
+const PAPERS_MS = 1900;
+
+/** Двор, первый приход: из арки вылетают бумаги Кондитера. */
+registerCutscene('factory_papers', async (scene, skipped) => {
+    const door = scene.map.points.hall_door;
+    if (!door || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const sheets = Array.from({ length: PAPERS }, (_, i) => {
+        const sheet = scene.add.rectangle(door.x, door.y - 90, 26, 34, 0xfff6e2).setDepth(door.y + 400).setVisible(false);
+        const side = i % 2 ? 1 : -1;
+        const spread = side * (60 + i * 26);
+        const drop = 60 + (i % 5) * 45;
+        const delay = i * 55;
+        const flight = scene.tweens.addCounter({
+            from: 0, to: 1, delay, duration: PAPERS_MS - PAPERS * 55,
+            onUpdate: tween => {
+                const t = tween.getValue() ?? 1;
+                sheet.setVisible(true)
+                    .setPosition(door.x + spread * t, door.y - 90 + (drop + 90) * t * t - Math.sin(Math.PI * t) * (110 + i % 4 * 30))
+                    .setAngle(side * t * (200 + i * 25))
+                    .setScale(0.6 + 0.6 * t, (0.6 + 0.6 * t) * (0.35 + 0.65 * Math.abs(Math.cos(t * 7 + i))))
+                    .setAlpha(Math.min(1, (1 - t) * 5));
+            },
+        });
+        return { sheet, flight };
+    });
+    await Promise.race([skipped, new Promise<void>(resolve => { scene.time.delayedCall(PAPERS_MS, resolve); })]);
+    for (const { sheet, flight } of sheets) { flight.remove(); sheet.destroy(); }
+});

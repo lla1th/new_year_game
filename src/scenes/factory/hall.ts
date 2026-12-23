@@ -1,7 +1,8 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
 import type { ScreenGame } from '../../game/scene/types';
 import type { ItemId } from '../../game/data/types';
-import { FACTORY_TICKET, TEST_BATCH } from './steps';
+import { factoryHallOpen } from '../../game/map/cityAccess';
+import { FACTORY_TICKET, TEST_BATCH, factoryStarted } from './steps';
 
 async function unlockStorage(g: ScreenGame): Promise<void> {
   g.take('ITEM_STORAGE_KEY'); g.set('FACTORY_STORAGE_OPEN');
@@ -16,9 +17,7 @@ function giveStorageKey(g: ScreenGame) {
 
 /** Старые сохранения: цех уже начат — вступление и прятки не повторяем. */
 function migrateOldSave(g: ScreenGame) {
-  const started = (['FACTORY_ORDERS_DONE', 'FACTORY_MARM_COCOA', 'FACTORY_STORAGE_OPEN', 'FACTORY_SACKS_DONE',
-    'FACTORY_PRYANYA_HEARD', 'FACTORY_RECONCILED', 'FACTORY_DONE'] as const).some(f => g.has(f));
-  if (started && !g.has('FACTORY_INTRO')) g.set('FACTORY_INTRO');
+  if (factoryStarted(g) && !g.has('FACTORY_INTRO')) g.set('FACTORY_INTRO');
   if ((g.has('FACTORY_PRYANYA_HEARD') || g.has('FACTORY_RECONCILED')) && !g.has('FACTORY_PRYANYA_FOUND')) g.set('FACTORY_PRYANYA_FOUND');
 }
 
@@ -181,16 +180,18 @@ export default defineScreen({
       at: [2445, 845],
       flip: true,
       sprite: { texture: 'konditer_body', anim: 'konditer_calm', speaker: 'konditer', canTurn: true, ambient: 'ambient.konditer_calm' },
-      states: [{ when: { not: 'FACTORY_RECONCILED' }, visible: false }],
+      // После поездки Пряни выходит во двор (`yard.ts`, `konditer_out`).
+      states: [{ when: { not: 'FACTORY_RECONCILED' }, visible: false }, { when: 'FACTORY_PRYANYA_RODE', visible: false }],
       click: { size: [168, 327], offset: [1, 4] },
       approach: { at: [170, 75], face: 'ul' },
       cursor: 'talk',
       enabledIf: 'FACTORY_RECONCILED',
+      hiddenIf: 'FACTORY_PRYANYA_RODE',
       onInspect: g => g.say('ksyusha', 'factory.konditer_calm.inspect'),
       async onUse(g) {
         if (!g.has('FACTORY_DONE')) return g.run([TEST_BATCH]);
         await g.run(FACTORY_TICKET);
-        await g.say('konditer', g.has('FACTORY_PRYANYA_RODE') ? 'factory.konditer_calm.after_ride' : 'factory.konditer.after');
+        await g.say('konditer', 'factory.konditer.after');
       },
       onItem: {
         ITEM_COCOA: g => g.say('konditer', g.has('FACTORY_DONE')
@@ -231,22 +232,19 @@ export default defineScreen({
         ITEM_GIFT_HAT: g => acceptGift(g, 'ITEM_GIFT_HAT', 'factory.pryanya.hat'),
       },
     }),
+    // Мирится и ждёт, пока цех заработает; потом убегает во двор (`yard.ts`, `pryanya_waits`).
     pryanya_ready: sceneObject({
       at: [2283, 845], scale: 0.34,
       flip: true,
       sprite: { texture: 'pryanya_ready_idle', anim: 'pryanya_ready', speaker: 'pryanya', ambient: 'ambient.pryanya_ready' },
-      states: [{ when: 'FACTORY_PRYANYA_RODE', visible: false }, { when: { not: 'FACTORY_RECONCILED' }, visible: false }],
+      states: [{ when: 'FACTORY_DONE', visible: false }, { when: { not: 'FACTORY_RECONCILED' }, visible: false }],
       click: { size: [66, 104], offset: [0, 5] },
       approach: { at: [-145, 57], face: 'ur' },
       cursor: 'talk',
       enabledIf: 'FACTORY_RECONCILED',
-      hiddenIf: 'FACTORY_PRYANYA_RODE',
+      hiddenIf: 'FACTORY_DONE',
       onInspect: g => g.say('ksyusha', 'factory.pryanya_ready.inspect'),
-      async onUse(g) {
-        if (g.has('MIDNIGHT')) return g.say('pryanya', 'factory.pryanya_ready.midnight');
-        if (!g.has('FACTORY_DONE')) return g.say('ksyusha', 'factory.to_square.blocked');
-        await g.goto('SQUARE', 'sleigh');
-      },
+      onUse: g => g.say('ksyusha', 'factory.to_square.blocked'),
     }),
     ovens: sceneObject({
       at: [645, 707],
@@ -310,9 +308,9 @@ export default defineScreen({
       click: { size: [340, 548], offset: [4, 51] },
       approach: { at: [-10, 44], face: 'ur' },
       cursor: 'exit',
-      exit: { to: { district: 'FACTORY', screen: 'yard' }, side: 'right', when: 'FACTORY_DONE' },
+      exit: { to: { district: 'FACTORY', screen: 'yard' }, side: 'right', when: g => factoryHallOpen(f => g.has(f)) },
       async onUse(g) {
-        if (!g.has('FACTORY_DONE')) return g.say('ksyusha', 'factory.to_square.blocked');
+        if (!factoryHallOpen(f => g.has(f))) return g.say('ksyusha', 'factory.to_square.blocked');
         await g.goto('FACTORY', 'yard');
       },
     }),

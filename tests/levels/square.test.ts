@@ -242,7 +242,7 @@ test.each(['до конца', 'пропуск'])('первая парковка 
   expect(scene.spitzFollows).toBe(true);
 });
 
-test('после сохранения первой парковки ключ, сани и проход восстанавливаются', async () => {
+test('после сохранения первой парковки сани и проход восстанавливаются, ключ — в санях', async () => {
   const before = harness(SQUARE);
   await before.enter('sleigh');
   before.state.levelId = 'SQUARE';
@@ -255,7 +255,7 @@ test('после сохранения первой парковки ключ, с
   after.state.loadFrom(before.state.toSaveData());
   await after.enter(after.state.screenId!);
   expect(after.screen).toBe('sleigh');
-  expect(after.state.itemCount('ITEM_SLEIGH_KEY')).toBe(1);
+  expect(after.state.itemCount('ITEM_SLEIGH_KEY')).toBe(0);
   const map = screenMap(SQUARE.screens.sleigh, readJson);
   expect(map.sprites.filter(s => isSpriteShown(s, f => after.state.hasFlag(f))).map(s => s.name))
     .toEqual(['sleigh_parked_back', 'sleigh_parked_front']);

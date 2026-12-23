@@ -43,7 +43,7 @@ export const DEBUG_STAGES: readonly DebugStage[] = [
     { id: 'sleigh', label: 'Акт 2→3: отогнать сани Ники', level: 'SQUARE', screen: 'square',
         flags: ['FAIR_BULBS_IN', 'FAIR_LIT'], clues: ['CLUE_FUR'], items: ['ITEM_COCOA', 'ITEM_SLEIGH_KEY'] },
     { id: 'factory', label: 'Акт 3: пряничная фабрика', level: 'FACTORY', screen: 'yard',
-        flags: ['SLEIGH_MOVED'], items: ['ITEM_COCOA', 'ITEM_SLEIGH_KEY'] },
+        flags: ['SLEIGH_MOVED'], items: ['ITEM_COCOA'] },
     { id: 'station', label: 'Акт 4: вокзал, турникет', level: 'STATION', screen: 'platform',
         flags: FACTORY_ALL, clues: ['CLUE_PAWS'], items: ['ITEM_COCOA', 'ITEM_TRAIN_TICKET'] },
     { id: 'express', label: 'Акт 4: экспресс, расследование', level: 'STATION', screen: 'platform',

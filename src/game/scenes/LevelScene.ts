@@ -1667,7 +1667,8 @@ export class LevelScene extends Scene
     {
         if (!canOpenMap({ mapUnlocked: gameState.hasFlag('SQUARE_REACHED'), ...this.mapStatus })) return;
         if (!districtAccess(gameState)[level].open) return;
-        if (this.script?.levelId === 'FACTORY' && level !== 'FACTORY' && factoryHoldsPlayer(flag => gameState.hasFlag(flag))) {
+        const atFactory = this.script?.levelId === 'FACTORY' || this.currentScreenId === 'sleigh';   // переулок — за ключом
+        if (atFactory && level !== 'FACTORY' && factoryHoldsPlayer(flag => gameState.hasFlag(flag))) {
             void this.runScript([{ say: 'ksyusha', key: 'factory.to_square.blocked' }]);
             return;
         }

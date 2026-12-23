@@ -241,8 +241,8 @@ test('ярмарка и фабрика руками: лампочки, пров�
     await expectGiftHidden(game, 'gift_bell');
     await sq.click(...hc('square', 'to_factory'));                                    // переулок с санями — отдельный экран
     await game.waitLevel('SQUARE', 'sleigh');
-    await game.act(async () => game.drag(await game.slot('ITEM_SLEIGH_KEY'), ...hc('square_sleigh', 'sleigh')));                                       // сани отъехали, ключ остался
-    expect(await game.inv()).toContain('ITEM_SLEIGH_KEY');
+    await game.act(async () => game.drag(await game.slot('ITEM_SLEIGH_KEY'), ...hc('square_sleigh', 'sleigh')));                                       // сани отъехали, ключ остался в них
+    expect(await game.inv()).not.toContain('ITEM_SLEIGH_KEY');
     await game.act(() => game.click(...hc('square_sleigh', 'to_factory')));
     await enterHall(game);
     await completeFactory(game);
@@ -271,7 +271,7 @@ test('кладовщик, два заказа и примирение на фа�
     await page.evaluate(() => (window as unknown as { __levelScene: LevelScene }).__levelScene.runScript([
         { setFlag: 'HOME_SPITZ_FREED' }, { setFlag: 'HOME_NAME_CHOSEN' }, { setFlag: 'HOME_NOTEBOOK_GOT' },
         { setFlag: 'HOME_LEFT' }, { setFlag: 'SQUARE_REACHED' }, { setFlag: 'FAIR_LIT' }, { setFlag: 'SLEIGH_MOVED' },
-        { setFlag: 'TOWER_LOUPE_GOT' }, { giveItem: 'ITEM_COCOA' }, { giveItem: 'ITEM_SLEIGH_KEY' },
+        { setFlag: 'TOWER_LOUPE_GOT' }, { giveItem: 'ITEM_COCOA' },
         { goto: { level: 'FAIR' } },
     ]));
     const map = panorama(game, 1);
@@ -286,8 +286,23 @@ test('кладовщик, два заказа и примирение на фа�
     expectNoErrors(game.errors);
 });
 
-/** Со двора — в цех. */
+/** Первый приход: крик из арки, и Ксюша сама идёт со двора в цех. */
 async function enterHall(game: Game) {
+    await game.waitLevel('FACTORY', 'hall');
+}
+
+/** За ключом от саней: цех → двор → переулок и обратно. */
+async function fetchSleighKey(game: Game) {
+    const hall = panorama(game, 1);
+    await hall.click(...hc('factory_hall', 'to_yard'));
+    await game.waitLevel('FACTORY', 'yard');
+    await game.act(() => game.click(...hc('factory_yard', 'to_alley')));
+    await game.waitLevel('SQUARE', 'sleigh');
+    await game.act(() => game.click(...hc('square_sleigh', 'to_square')));   // в город пока нельзя
+    expect(await game.state()).toMatchObject({ level: 'SQUARE', screen: 'sleigh' });
+    await game.act(() => game.click(...hc('square_sleigh', 'sleigh_parked')));
+    expect(await game.inv()).toContain('ITEM_SLEIGH_KEY');
+    await game.act(() => game.click(...hc('square_sleigh', 'to_factory')));
     await game.waitLevel('FACTORY', 'yard');
     await game.act(() => game.click(...hc('factory_yard', 'to_hall')));
     await game.waitLevel('FACTORY', 'hall');
@@ -355,6 +370,7 @@ async function completeFactory(game: Game) {
     await playHide(game);
     await fh.useSprite('pryanya');
     expect((await game.state())?.flags).toContain('FACTORY_PRYANYA_HEARD');
+    await fetchSleighKey(game);
     // Кондитер ходит от печи к столу; на медленной машине он успевает уйти, пока ключ тащат, — целимся заново.
     for (let i = 0; i < 10 && !(await game.inv()).includes('ITEM_VALVE'); i++) await fh.useSprite('konditer', 'ITEM_SLEIGH_KEY');
     expect(await game.inv()).toContain('ITEM_VALVE');

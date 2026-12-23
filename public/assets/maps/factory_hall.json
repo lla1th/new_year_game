@@ -385,6 +385,11 @@
               "name": "enabledIf",
               "value": "FACTORY_RECONCILED",
               "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "FACTORY_PRYANYA_RODE",
+              "type": "string"
             }
           ]
         },
@@ -505,7 +510,7 @@
             },
             {
               "name": "hiddenIf",
-              "value": "FACTORY_PRYANYA_RODE",
+              "value": "FACTORY_DONE",
               "type": "string"
             }
           ]
@@ -1201,6 +1206,11 @@
               "type": "string"
             },
             {
+              "name": "hideIf",
+              "value": "FACTORY_PRYANYA_RODE",
+              "type": "string"
+            },
+            {
               "name": "anim",
               "value": "konditer_calm",
               "type": "string"
@@ -1320,7 +1330,7 @@
             },
             {
               "name": "hideIf",
-              "value": "FACTORY_PRYANYA_RODE",
+              "value": "FACTORY_DONE",
               "type": "string"
             },
             {

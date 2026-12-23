@@ -16,7 +16,7 @@ function hallHarness(opts?: Parameters<typeof harness>[1]) {
   return h;
 }
 
-test('сани: ключ от саней открывает переулок и остаётся у Ксюши', async () => {
+test('сани: ключ открывает переулок и остаётся в санях', async () => {
   const h = harness(SQUARE); await h.enter();
   h.state.addItem('ITEM_SLEIGH_KEY');
   await h.click('to_factory');                       // площадь → отдельный экран переулка с санями
@@ -25,7 +25,7 @@ test('сани: ключ от саней открывает переулок и 
   expect(h.log.some(l => l.startsWith('goto:FACTORY'))).toBe(false);
   await h.use('sleigh', 'ITEM_SLEIGH_KEY');
   expect(h.state.hasFlag('SLEIGH_MOVED')).toBe(true);
-  expect(h.state.hasItem('ITEM_SLEIGH_KEY')).toBe(true);
+  expect(h.state.hasItem('ITEM_SLEIGH_KEY')).toBe(false);
   await h.click('to_factory');
   expect(h.log).toContain('goto:FACTORY:');
 });
@@ -233,10 +233,12 @@ test('акт 3 целиком: Пряня, Кондитер, вентиль, с�
   await h.use('konditer_calm', 'ITEM_COCOA');
   expect(h.log.at(-1)).toBe('say:konditer:factory.konditer_calm.cocoa_done');
 
-  await h.click('pryanya_ready');
-  expect(h.log.at(-1)).toBe('goto:SQUARE:sleigh');
   await h.click('to_yard');
   expect(h.log.at(-1)).toBe('goto:FACTORY:yard');
+  await h.enter();                                               // Пряня ждёт во дворе и торопит
+  expect(h.log.at(-1)).toBe('say:pryanya:factory.pryanya_waits.hurry');
+  await h.click('pryanya_waits');
+  expect(h.log.at(-1)).toBe('goto:SQUARE:sleigh');
   await h.click('to_alley');
   expect(h.log.at(-1)).toBe('goto:SQUARE:sleigh');
   expect(h.log.some(l => l.startsWith('goto:STATION'))).toBe(false);
@@ -370,16 +372,16 @@ test.each([
 });
 
 test('двор: арка ведёт в цех, дорога — к саням', async () => {
-  const h = harness(FACTORY); await h.enter('yard');
+  const h = harness(FACTORY);
   await h.click('to_hall');
   expect(h.log).toContain('goto:FACTORY:hall');
-  await h.enter('yard');
+  h.setScreen('yard');
   await h.click('to_alley');
   expect(h.log).toContain('goto:SQUARE:sleigh');
 });
 
 test('трубы во дворе: холодные до вентиля, дымят после', async () => {
-  const h = harness(FACTORY); await h.enter('yard');
+  const h = harness(FACTORY);
   await h.inspect('chimneys');
   expect(h.log.at(-1)).toBe('say:ksyusha:factory.chimneys.cold');
   h.state.setFlag('FACTORY_VALVE_ON');
@@ -408,4 +410,104 @@ test('вентиль запускает цех: катсцена, реплика
   expect(steps).toEqual([...steps].sort((a, b) => a - b));
   expect(h.state.hasItem('ITEM_VALVE')).toBe(false);
   expect(h.state.hasFlag('FACTORY_VALVE_ON')).toBe(true);
+});
+
+/** Ключ от саней: пока подарок не нужен, он висит в санях; берётся один раз. */
+test('ключ лежит в санях, пока Пряня не расскажет про поездку', async () => {
+  const h = harness(SQUARE); h.setScreen('sleigh');
+  h.state.setFlag('SLEIGH_MOVED');
+  await h.click('sleigh_parked');
+  expect(h.log.at(-1)).toBe('say:ksyusha:square.sleigh_parked.key_inside');
+  expect(h.state.hasItem('ITEM_SLEIGH_KEY')).toBe(false);
+  h.state.setFlag('FACTORY_INTRO'); h.state.setFlag('FACTORY_PRYANYA_HEARD');
+  await h.click('sleigh_parked');
+  expect(h.count('ITEM_SLEIGH_KEY')).toBe(1);
+  expect(h.log.slice(-2)).toEqual(['checkpoint', 'say:ksyusha:square.sleigh_parked.key_take']);
+  await h.click('sleigh_parked');
+  expect(h.count('ITEM_SLEIGH_KEY')).toBe(1);
+  expect(h.log.at(-1)).toBe('say:ksyusha:square.sleigh_parked.inspect');
+});
+
+test('с полными карманами ключ остаётся в санях', async () => {
+  const h = harness(SQUARE); h.setScreen('sleigh');
+  h.state.setFlag('SLEIGH_MOVED'); h.state.setFlag('FACTORY_PRYANYA_HEARD');
+  for (const filler of ['ITEM_TANGERINE', 'ITEM_SAUSAGE', 'ITEM_CORK', 'ITEM_BULB', 'ITEM_HOOK', 'ITEM_SHOVEL'] as const) h.state.addItem(filler);
+  await h.click('sleigh_parked');
+  expect(h.log.at(-1)).toBe('say:ksyusha:common.pickup_inventory_full');
+  h.state.removeItem('ITEM_CORK');
+  await h.click('sleigh_parked');
+  expect(h.state.hasItem('ITEM_SLEIGH_KEY')).toBe(true);
+});
+
+test('за ключом Ксюшу выпускают в переулок, но не в город; после примирения — снова только цех', async () => {
+  const hall = hallHarness();
+  hall.state.setFlag('FACTORY_INTRO');
+  await hall.click('to_yard');
+  expect(hall.log.at(-1)).toBe('say:ksyusha:factory.to_square.blocked');
+  hall.state.setFlag('FACTORY_PRYANYA_HEARD');
+  await hall.click('to_yard');
+  expect(hall.log.at(-1)).toBe('goto:FACTORY:yard');
+  hall.setScreen('hall');
+  hall.state.setFlag('FACTORY_RECONCILED');
+  await hall.click('to_yard');
+  expect(hall.log.at(-1)).toBe('say:ksyusha:factory.to_square.blocked');
+
+  const alley = harness(SQUARE); alley.setScreen('sleigh');
+  alley.state.setFlag('SLEIGH_MOVED'); alley.state.setFlag('FACTORY_INTRO'); alley.state.setFlag('FACTORY_PRYANYA_HEARD');
+  await alley.click('to_square');
+  expect(alley.log.at(-1)).toBe('say:ksyusha:square.to_square.gift_first');
+  alley.state.setFlag('FACTORY_DONE');
+  await alley.click('to_square');
+  expect(alley.log.at(-1)).toBe('goto:SQUARE:square');
+});
+
+test('двор, первый приход: крик из арки, бумаги и дорога в цех — один раз', async () => {
+  const h = harness(FACTORY);
+  await h.enter();
+  expect(h.log).toEqual(['say:konditer:factory.yard.shout', 'cutscene:factory_papers', 'dialog:factory_yard_shout', 'walkTo:hall_door', 'goto:FACTORY:hall']);
+  await h.enter();
+  const before = h.log.length;
+  await h.enter('yard');
+  expect(h.log).toHaveLength(before);
+});
+
+test('двор: старое сохранение с начатым цехом крика не слышит', async () => {
+  const h = harness(FACTORY);
+  h.state.setFlag('FACTORY_SACKS_DONE');
+  await h.enter();
+  expect(h.log).toEqual([]);
+});
+
+test('двор: Пряня ждёт до поездки, потом выходит Кондитер', async () => {
+  const h = harness(FACTORY);
+  const map = screenMap(FACTORY.screens.yard, readJson);
+  const has = h.state.hasFlag.bind(h.state);
+  const present = () => ['pryanya_waits', 'konditer_out'].filter(id => {
+    const shown = isSpriteShown(map.sprites.find(s => s.name === id)!, has);
+    expect(isHotspotActive(map.hotspots.find(s => s.id === id)!, has)).toBe(shown);
+    return shown;
+  });
+  expect(present()).toEqual([]);
+  for (const f of ['FACTORY_INTRO', 'FACTORY_RECONCILED', 'FACTORY_DONE'] as const) h.state.setFlag(f);
+  expect(present()).toEqual(['pryanya_waits']);
+  h.state.setFlag('FACTORY_PRYANYA_RODE');
+  expect(present()).toEqual(['konditer_out']);
+  h.state.addItem('ITEM_TRAIN_TICKET');
+  await h.click('konditer_out');
+  expect(h.log.at(-1)).toBe('dialog:factory_konditer_yard');
+  h.state.setFlag('MIDNIGHT');
+  await h.click('konditer_out');
+  expect(h.log.at(-1)).toBe('say:konditer:factory.konditer_out.midnight');
+});
+
+test('в цехе после работы никого не двоится: Пряня и Кондитер уходят во двор', () => {
+  const h = hallHarness();
+  const map = screenMap(FACTORY.screens.hall, readJson);
+  const shown = (id: string) => isSpriteShown(map.sprites.find(s => s.name === id)!, f => h.state.hasFlag(f));
+  h.state.setFlag('FACTORY_RECONCILED');
+  expect([shown('pryanya_ready'), shown('konditer_calm')]).toEqual([true, true]);
+  h.state.setFlag('FACTORY_DONE');
+  expect([shown('pryanya_ready'), shown('konditer_calm')]).toEqual([false, true]);
+  h.state.setFlag('FACTORY_PRYANYA_RODE');
+  expect(shown('konditer_calm')).toBe(false);
 });
