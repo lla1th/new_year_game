@@ -23,6 +23,7 @@ import stationFifa from '../../src/scenes/station/fifa';
 import stationPeacock from '../../src/scenes/station/peacock';
 import stationPlombir from '../../src/scenes/station/plombir';
 import stationLedenchik from '../../src/scenes/station/ledenchik';
+import stationGromov from '../../src/scenes/station/gromov';
 import stationCompartment from '../../src/scenes/station/compartment';
 import stationDining from '../../src/scenes/station/dining';
 import { compileScreen } from '../../src/game/scene/compile';
@@ -98,13 +99,14 @@ test('клик по видимому входу, табличке или дор�
       to_platform: [123, 250], to_dining: [1808, 290],
     }],
     [stationCorridorRear, {
-      door_peacock: [530, 272], door_plombir: [938, 272], door_ledenchik: [1346, 272], to_dining: [110, 214],
+      door_peacock: [530, 272], door_plombir: [938, 272], door_ledenchik: [1346, 272], door_gromov: [1787, 560], to_dining: [110, 214],
     }],
     [stationSamovarova, { to_corridor: [155, 189] }],
     [stationFifa, { to_corridor: [155, 189] }],
     [stationPeacock, { to_corridor: [155, 189] }],
     [stationPlombir, { to_corridor: [155, 189] }],
     [stationLedenchik, { to_corridor: [155, 189] }],
+    [stationGromov, { to_corridor: [155, 189] }],
     [stationCompartment, { to_corridor: [155, 189] }],
     [stationDining, { to_corridor: [185, 218], to_corridor_rear: [2320, 275] }],
     [forestPath, { to_square: [110, 485], to_cave: [1860, 513] }],

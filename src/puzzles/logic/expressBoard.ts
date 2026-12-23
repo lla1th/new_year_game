@@ -98,9 +98,9 @@ export function versionAgainst(state: BoardState, node: BoardNode): SuspectId | 
         pair.includes(node) && state.hasFlag(flag) && !state.hasFlag(refutedBy))?.who;
 }
 
-/** Пассажиры оправданы, а порядок событий ещё не восстановлен. */
+/** Пассажиры оправданы, а порядок событий ещё не восстановлен. Без записей суфлёра Громова его не восстановить. */
 export function visitsOpen(state: BoardState): boolean {
-    return stageOf(flag => state.hasFlag(flag)) === 'visits';
+    return stageOf(flag => state.hasFlag(flag)) === 'visits' && state.hasFlag('EXP_GROMOV_BOOK');
 }
 
 export function isCaseProven(state: BoardState): boolean {

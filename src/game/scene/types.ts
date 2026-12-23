@@ -1,4 +1,5 @@
 import type { ClueId, CursorKind, Facing, FlagId, ItemId, LevelId, NoteId, PuzzleId, SpeakerId, MoodId } from '../data/types';
+import type { TalkResult } from '../data/schemas';
 import type { Step } from '../script/types';
 
 export type Pt = [number, number];
@@ -55,7 +56,7 @@ export interface SceneObjectDef {
     highlight?: HighlightSpec;
     supported?: boolean;
     enabledIf?: FlagId; hiddenIf?: FlagId;
-    onUse?: (g: ScreenGame) => Promise<void>;
+    onUse?: (g: ScreenGame) => Promise<unknown>;
     onInspect?: (g: ScreenGame) => Promise<void>;
     onItem?: Partial<Record<ItemId, (g: ScreenGame) => Promise<void>>>;
 }
@@ -95,7 +96,7 @@ export interface ScreenGame {
     wait(ms: number): Promise<void>;
     goto(district: LevelId, screen?: string): Promise<void>;
     openPuzzle(id: PuzzleId): Promise<boolean>;
-    openTalk(id: string): Promise<void>;
+    openTalk(id: string): Promise<TalkResult>;
     note(id: NoteId): Promise<void>;
     checkpoint(): void;
     chooseName(): Promise<void>;

@@ -3,6 +3,7 @@ import { ScriptRunner, type ScriptContext } from '../../src/game/script/ScriptRu
 import { inspectSteps, itemSteps, useSteps } from '../../src/game/script/selectSteps';
 import type { LevelScript, Step } from '../../src/game/script/types';
 import { GameStateModel } from '../../src/state/GameStateModel';
+import type { TalkResult } from '../../src/game/data/schemas';
 import type { ItemId, PuzzleId } from '../../src/game/data/types';
 import { hitTestHotspots } from '../../src/game/systems/hotspots';
 import { screenMap } from '../../src/game/script/screenMap';
@@ -14,9 +15,10 @@ export const dialogs: Record<string, unknown[]> = readJson('data/dialogs.json');
 
 /**
  * Runs a level script with a fake ScriptContext (no Phaser), the same step selection as LevelScene.
+ * `talk` — чем игрок закончил меню разговора (по умолчанию выбрал «Спросить о находке»).
  * `puzzles` decides what openPuzzle returns (default: solved). goto to the same level switches the screen.
  */
-export function harness(level: LevelScript, opts: { puzzles?: Partial<Record<PuzzleId, boolean>>; onPuzzle?: (id: PuzzleId, state: GameStateModel) => void } = {}) {
+export function harness(level: LevelScript, opts: { puzzles?: Partial<Record<PuzzleId, boolean>>; talk?: TalkResult; onPuzzle?: (id: PuzzleId, state: GameStateModel) => void } = {}) {
   const state = new GameStateModel();
   // Остальные районы открываются только после получения лупы в башне.
   if (level.levelId !== 'HOME' && level.levelId !== 'CHAPEL') state.setFlag('TOWER_LOUPE_GOT');
@@ -39,7 +41,7 @@ export function harness(level: LevelScript, opts: { puzzles?: Partial<Record<Puz
     checkpoint: () => { log.push('checkpoint'); },
     progress: () => {},
     chooseName: async () => { log.push('chooseName'); },
-    openTalk: async id => { log.push(`openTalk:${id}`); },
+    openTalk: async id => { log.push(`openTalk:${id}`); return opts.talk ?? 'evidence'; },
     note: async id => { log.push(`note:${id}`); },
     notebookArrive: async () => { log.push('notebook:arrive'); },
   };

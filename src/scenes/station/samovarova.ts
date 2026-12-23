@@ -1,5 +1,6 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
 import { pickUp } from './doors';
+import { takeList } from './gromovSteps';
 import { clueActions } from './steps';
 
 export default defineScreen({
@@ -24,6 +25,17 @@ export default defineScreen({
       approach: { at: [8, 264], face: 'ul' },
       cursor: 'eye',
       ...clueActions('CLUE_TEA_ORDER'),
+    }),
+    passenger_list: sceneObject({
+      at: [1450, 672],
+      scale: 0.5,
+      sprite: { texture: 'train_passenger_list' },
+      states: [{ when: 'EXP_GROMOV_LIST', visible: false }],
+      click: { size: [130, 125], offset: [0, 0] },
+      approach: { at: [0, 235], face: 'ur' },
+      cursor: 'hand',
+      hiddenIf: 'EXP_GROMOV_LIST',
+      onUse: takeList, onInspect: takeList,
     }),
     bucket: sceneObject({
       at: [1130, 895],

@@ -4449,6 +4449,9 @@
   {"key": "train_cane", "path": "img/items/inventory/item_cane.webp", "kind": "image", "levels": ["STATION"]},
   {"key": "train_door_peacock_closed", "path": "img/props/train_door_peacock_closed.webp", "kind": "image", "levels": ["STATION"]},
   {"key": "train_door_plombir_closed", "path": "img/props/train_door_plombir_closed.webp", "kind": "image", "levels": ["STATION"]},
-  {"key": "train_door_fifa_closed", "path": "img/props/train_door_fifa_closed.webp", "kind": "image", "levels": ["STATION"]}
+  {"key": "train_door_fifa_closed", "path": "img/props/train_door_fifa_closed.webp", "kind": "image", "levels": ["STATION"]},
+  {"key": "train_gromov", "path": "img/backgrounds/train_gromov.webp", "kind": "image", "levels": ["STATION"]},
+  {"key": "gromov_still", "path": "img/characters/gromov_still.webp", "kind": "image", "levels": ["STATION"]},
+  {"key": "train_passenger_list", "path": "img/items/inventory/item_passenger_list.webp", "kind": "image", "levels": ["STATION"]}
  ]
 }

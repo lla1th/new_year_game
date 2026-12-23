@@ -21,7 +21,7 @@ async function start(page: Page, screen: string, flags: FlagId[], clues: readonl
     const fixture = new GameStateModel();
     fixture.levelId = 'STATION';
     fixture.screenId = screen;
-    for (const flag of ['TOWER_LOUPE_GOT', 'STATION_TURNSTILE_OPEN', 'EXPRESS_ENTERED', 'EXPRESS_LEKHA_BRIEFED', ...flags] as FlagId[]) fixture.setFlag(flag);
+    for (const flag of ['TOWER_LOUPE_GOT', 'STATION_TURNSTILE_OPEN', 'EXPRESS_ENTERED', 'EXPRESS_LEKHA_BRIEFED', 'EXP_GROMOV_BOOK', ...flags] as FlagId[]) fixture.setFlag(flag);
     clues.forEach(c => fixture.addClue(c));
     await page.addInitScript(({ key, save }) => {
         if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(save));

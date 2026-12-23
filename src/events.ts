@@ -25,7 +25,7 @@ export type GameEvents = {
     'name:pick': { option: 1 | 2 | 3 };       // игрок нажал кнопку имени (Vue → Phaser)
     'name:done': { option: 1 | 2 };           // имя выбрано, экран закрыть
     'talk:open': { talkId: string };          // показать меню разговоров (Phaser → Vue)
-    'talk:close': { hint?: boolean };         // меню закрыто, игрок может попросить подсказку
+    'talk:close': { hint?: boolean; evidence?: boolean };         // меню закрыто, игрок может попросить подсказку
     'part:drop': { partId: PartId; x: number; y: number };   // a Clock part dropped from the indicator (game coordinates)
     'note:show': { noteId: NoteId };          // записка «М.» падает (Phaser → Vue)
     'note:closed': void;                      // игрок закрыл записку (Vue → Phaser)

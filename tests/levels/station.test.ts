@@ -154,6 +154,7 @@ test('лупа исследует упаковку берушей и други�
   await h.enter('dining');
   await h.inspect('fifa');
   expect(h.state.hasClue('CLUE_WATCH_HAT')).toBe(false);
+  h.state.setFlag('EXP_GOSSIP_TAIL');
   await h.click('fifa');
   expect(h.log).toContain('puzzle:P-ASK-FIFA');
 });

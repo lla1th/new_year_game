@@ -1,4 +1,5 @@
 import type { FlagId, LevelId, MoodId, NoteId, PuzzleId, SpeakerId } from '../data/types';
+import type { TalkResult } from '../data/schemas';
 import type { GameStateModel } from '../../state/GameStateModel';
 import type { HotspotScript, Step } from './types';
 import { conditionalSteps } from './selectSteps';
@@ -20,7 +21,7 @@ export interface ScriptContext {
     wait(ms: number): Promise<void>;
     checkpoint(): void;
     progress(): void;                                // tell HintSystem about progress
-    openTalk(talkId: string): Promise<void>;         // меню разговоров; резолвится при закрытии меню
+    openTalk(talkId: string): Promise<TalkResult>;         // меню разговоров; резолвится при закрытии меню
     chooseName(): Promise<void>;                     // экран выбора имени шпица; резолвится после выбора
     notebookArrive(): Promise<void>;                 // анимация появления Блокнота
     note(id: NoteId): Promise<void>;                 // записка «М.»; резолвится, когда игрок её закрыл
@@ -82,7 +83,7 @@ export class ScriptRunner {
         if ('wait' in step) return c.wait(step.wait);
         if ('checkpoint' in step) { c.checkpoint(); return; }
         if ('chooseName' in step) return c.chooseName();
-        if ('openTalk' in step) return c.openTalk(step.openTalk);
+        if ('openTalk' in step) return c.openTalk(step.openTalk).then(() => {});
         const never: never = step;
         throw new Error(`unknown script step ${JSON.stringify(never)}`);
     }

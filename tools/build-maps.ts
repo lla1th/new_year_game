@@ -21,7 +21,7 @@ const SCREENS: Record<string, string> = {
   square: 'square/square', square_gate: 'square/gate', square_sleigh: 'square/sleigh', square_tree: 'square/tree',
   station_platform: 'station/platform', train_corridor: 'station/corridor', train_corridor_rear: 'station/corridor_rear',
   train_samovarova: 'station/samovarova', train_fifa: 'station/fifa', train_peacock: 'station/peacock',
-  train_plombir: 'station/plombir', train_ledenchik: 'station/ledenchik',
+  train_plombir: 'station/plombir', train_ledenchik: 'station/ledenchik', train_gromov: 'station/gromov',
   train_compartment: 'station/compartment', train_dining: 'station/dining',
 };
 

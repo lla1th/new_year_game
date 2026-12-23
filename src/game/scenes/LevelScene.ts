@@ -5,6 +5,8 @@ import { colorFromKey, ensureTexture, isPlaceholder } from '../assets/placeholde
 import { evictIdleMusic, evictOtherLevelPictures, isDistrictMusic, loadLevelAssets } from '../assets/loadLevelAssets';
 import { animOwner, firstAnimated, playVisualOnce, showVisual, walkAnimChoices, type WalkChoice } from '../assets/anims';
 import { getGameData } from '../data/gameData';
+import type { TalkResult } from '../data/schemas';
+import { availableTopics } from '../talk/topics';
 import { isDebug } from '../debug';
 import { screenMap } from '../script/screenMap';
 import { isEditorMode } from '../../editor/flag';
@@ -1787,16 +1789,23 @@ export class LevelScene extends Scene
      * имя только восстанавливается в текстах. «Марат» не выбирается: шпиц говорит реплику, экран остаётся.
      */
     /** Меню разговоров: ждёт, пока игрок нажмёт «Ладно, пока». Сцена остановилась — меню закрывается само. */
-    async openTalk (talkId: string): Promise<void>
+    async openTalk (talkId: string): Promise<TalkResult>
     {
+        const def = getGameData()?.talks[talkId];
+        if (def?.idle && !availableTopics(def, talkId, gameState).length) {
+            await this.say(def.speaker, def.idle);
+            return 'idle';
+        }
         const generation = this.levelGeneration;
-        const hint = await new Promise<boolean>(resolve => {
-            const finish = (hint: boolean) => { this.talkCancel = null; off(); resolve(hint); };
-            const off = bus.on('talk:close', result => finish(result.hint === true));
-            this.talkCancel = () => { finish(false); bus.emit('talk:close', {}); };
+        const { hint, evidence } = await new Promise<{ hint?: boolean; evidence?: boolean }>(resolve => {
+            const finish = (result: { hint?: boolean; evidence?: boolean }) => { this.talkCancel = null; off(); resolve(result); };
+            const off = bus.on('talk:close', finish);
+            this.talkCancel = () => { finish({}); bus.emit('talk:close', {}); };
             bus.emit('talk:open', { talkId });
         });
-        if (hint && generation === this.levelGeneration) await this.sayNextHint();
+        if (generation !== this.levelGeneration) return;
+        if (hint) await this.sayNextHint();
+        if (evidence) return 'evidence';
     }
 
     /** Клик по шпице-напарнику открывает меню разговоров. */

@@ -44,6 +44,11 @@ export function questionsFor(state: CaseState, who: SuspectId): Question[] {
         .filter(topic => topic.who === who && state.hasClue(topic.clue));
 }
 
+/** Есть ли вопрос по находкам, который этому пассажиру ещё не задавали. */
+export function hasNewQuestion(state: CaseState & { hasSeenTalk(key: string): boolean }, who: SuspectId): boolean {
+    return questionsFor(state, who).some(q => 'flag' in q ? !state.hasFlag(q.flag) : !state.hasSeenTalk(q.clue));
+}
+
 /** Почему главного вопроса ещё нет: рано по делу, не хватает находки или он уже доступен. */
 export function topicStatus(state: CaseState, who: SuspectId): 'early' | 'search' | 'open' {
     const topic = TOPICS.find(item => item.who === who)!;

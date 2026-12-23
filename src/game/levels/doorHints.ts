@@ -26,10 +26,23 @@ function fifaHint(has: Has): string | undefined {
     return 'candy';
 }
 
+/** Порядок визитов знает только суфлёр Громов. */
+function gromovHint(has: Has): string | undefined {
+    if (has('EXP_GROMOV_BOOK')) return undefined;
+    if (!has('EXP_GROMOV_HEARD')) return 'whisper';
+    if (has('EXP_GROMOV_OPEN')) return 'enter';
+    if (!has('EXP_GROMOV_NAME')) return has('EXP_GROMOV_LIST') ? 'steam' : 'list';
+    if (!has('EXP_GROMOV_TOLD')) return 'tell';
+    if (!has('EXP_GROMOV_TRADE')) return 'lipstick';
+    if (!has('EXP_GROMOV_FOIL')) return 'foil';
+    return has('EXP_GROMOV_LIPSTICK') ? 'saucer' : 'trade';
+}
+
 /** Следующий шаг к купе, без которого на текущий вопрос дела не ответить. */
 export function doorHint(stage: StageId, has: Has): string | undefined {
     const step = stage === 'cry' ? peacockHint(has)
         : stage === 'snow' || stage === 'prank' ? plombirHint(has)
-            : stage === 'theft' ? fifaHint(has) : undefined;
+            : stage === 'theft' ? fifaHint(has)
+                : stage === 'visits' ? gromovHint(has) : undefined;
     return step && `hint.EXPRESS_DOORS.${step}`;
 }

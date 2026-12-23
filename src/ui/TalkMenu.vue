@@ -33,6 +33,10 @@ function pick (topic: TalkTopic) {
         bus.emit('talk:close', { hint: true });
         return;
     }
+    if (topic.evidence) {
+        bus.emit('talk:close', { evidence: true });
+        return;
+    }
     if (!topic.dialog) return;
     const dialogId = topic.dialog;
     playing.value = true;

@@ -128,5 +128,20 @@
   "icon": "img/items/inventory/item_candy_key.webp",
   "nameKey": "item.ITEM_CANDY_KEY.name",
   "inspectKey": "item.ITEM_CANDY_KEY.inspect"
+ },
+ "ITEM_PASSENGER_LIST": {
+  "icon": "img/items/inventory/item_passenger_list.webp",
+  "nameKey": "item.ITEM_PASSENGER_LIST.name",
+  "inspectKey": "item.ITEM_PASSENGER_LIST.inspect"
+ },
+ "ITEM_FOIL": {
+  "icon": "img/items/inventory/item_foil.webp",
+  "nameKey": "item.ITEM_FOIL.name",
+  "inspectKey": "item.ITEM_FOIL.inspect"
+ },
+ "ITEM_LIPSTICK": {
+  "icon": "img/items/inventory/item_lipstick.webp",
+  "nameKey": "item.ITEM_LIPSTICK.name",
+  "inspectKey": "item.ITEM_LIPSTICK.inspect"
  }
 }

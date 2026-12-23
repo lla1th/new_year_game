@@ -61,7 +61,7 @@ test('нет «шеренги»: рядом по горизонтали не б�
 const episodePoses = new Set(['konditer_panic']);
 
 test('у жителей есть кадровые записи _idle и _talk или отдельная статичная поза', () => {
-  const stillPoses = new Set(['fifa_stand', 'ledenchik_seated']);
+  const stillPoses = new Set(['fifa_stand', 'ledenchik_seated', 'gromov_still']);
   for (const { f, map } of maps) for (const s of speakingResidents(map)) {
     if (episodePoses.has(s.name)) continue;
     if (stillPoses.has(s.texture)) {

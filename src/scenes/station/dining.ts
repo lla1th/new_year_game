@@ -1,9 +1,11 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
 import type { ScreenGame } from '../../game/scene/types';
 import type { SuspectId } from '../../puzzles/logic/case';
-import { flagOf } from '../../puzzles/logic/case';
+import { flagOf, topicStatus } from '../../puzzles/logic/case';
 import type { PuzzleId } from '../../game/data/types';
 import { askForHelp, boilWater, coolPlombir, giveFeather, swapCane } from './doors';
+import { gossip } from './gossip';
+import { askAboutGromov, signSaucer, steamList, tradeFoil } from './gromovSteps';
 import { clueActions, FINISH_CASE, RETURN_STAR, VERDICT_SCENE } from './steps';
 
 
@@ -12,16 +14,21 @@ async function verdict(g: ScreenGame): Promise<void> {
   if (await g.openPuzzle('P-VERDICT')) await g.run(VERDICT_SCENE);
 }
 
-/** Разговор и предъявление находок пассажиру: первый раз — расспрос, дальше — сразу карточки. */
+/** Пассажир: разговор с соседом, просьба, первый расспрос, дальше — меню тем с пунктом «Спросить о находке». */
 const suspect = (id: SuspectId) => async (g: ScreenGame) => {
   if (g.has('EXPRESS_BRYUZGIN_THAWED')) return g.say(id, `express.${id}.after`);
+  if (await gossip(g, id)) return;
   await askForHelp(g, id);
+  await askAboutGromov(g, id);
   const asked = flagOf('ASKED', id);
   if (!g.has(asked)) {
     await g.dialog(`express_ask_${id}`);
     g.set(asked);
   }
-  if (await g.openPuzzle(`P-ASK-${id.toUpperCase()}` as PuzzleId)) g.checkpoint();
+  const talk = await g.openTalk(id);
+  if (talk === 'evidence') await g.openPuzzle(`P-ASK-${id.toUpperCase()}` as PuzzleId);
+  else if (talk === 'idle' && topicStatus({ hasClue: c => g.hasClue(c), hasFlag: f => g.has(f) }, id) === 'search') await g.say('ksyusha', `express.ask.search.${id}`);
+  g.checkpoint();
 };
 
 export default defineScreen({
@@ -119,7 +126,7 @@ export default defineScreen({
       cursor: 'talk',
       hiddenIf: 'EXPRESS_BODY_MOVED',
       onUse: suspect('samovarova'),
-      onItem: { ITEM_BUCKET_WATER: boilWater },
+      onItem: { ITEM_BUCKET_WATER: boilWater, ITEM_PASSENGER_LIST: steamList },
     }),
     fifa: sceneObject({
       at: [856, 729], scale: 0.76,
@@ -132,7 +139,7 @@ export default defineScreen({
       cursor: 'talk',
       hiddenIf: 'EXPRESS_BODY_MOVED',
       onUse: suspect('fifa'),
-      onItem: { ITEM_FEATHER: giveFeather },
+      onItem: { ITEM_FEATHER: giveFeather, ITEM_FOIL: tradeFoil },
     }),
     plombir: sceneObject({
       at: [1155, 700], scale: 0.72,
@@ -154,6 +161,7 @@ export default defineScreen({
       approach: { at: [65, 197], face: 'ul' },
       cursor: 'talk',
       onUse: suspect('peacock'),
+      onItem: { ITEM_LIPSTICK: signSaucer },
     }),
     ledenchik: sceneObject({
       at: [1783, 738],

@@ -70,6 +70,8 @@ export const VOICES: Record<SpeakerId, Voice> = {
     peacock:     { synth: [tone(0, 0.12, 392, 0.3, { wave: 'triangle', attack: 0.02 }), tone(0.13, 0.22, 523, 0.3, { wave: 'triangle', attack: 0.02 })], gain: 1.5 },
     // Леденчик: шуршит обёрткой
     ledenchik:   { synth: [noise(0, 0.04, 6000, 2, 0.25), noise(0.06, 0.03, 7000, 2, 0.2), noise(0.11, 0.05, 5500, 2, 0.22), noise(0.18, 0.03, 6500, 2, 0.18)], gain: 4 },
+    // Громов: едва слышный шёпот
+    gromov:      { synth: [noise(0, 0.09, 3200, 0.9, 0.16, { attack: 0.03 }), noise(0.13, 0.12, 2700, 0.9, 0.13, { attack: 0.04 })], gain: 2 },
     minutkin:    { synth: [tone(0, 0.04, 1420, 0.3, { wave: 'triangle' }), tone(0.1, 0.04, 1080, 0.25)] },
     vara:        { synth: [tone(0, 0.11, 430, 0.25, { f1: 530 }), tone(0.12, 0.09, 410, 0.22, { f1: 350 })] },
     lantern_keeper: { synth: [noise(0, 0.05, 1650, 1.5, 0.17), ...chime(0.06, 0.27, 988, 0.19)] },

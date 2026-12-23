@@ -425,7 +425,9 @@ export class VerdictScreen extends OverlayScreen {
     }
 
     private question(): string {
-        return t(`express.stage.${stageOf(flag => this.services.state.hasFlag(flag))}`);
+        const { state } = this.services;
+        const stage = stageOf(flag => state.hasFlag(flag));
+        return t(stage === 'visits' && !visitsOpen(state) ? 'express.stage.steps' : `express.stage.${stage}`);
     }
 
     private accusable(id: BoardNode | null): SuspectId | undefined {

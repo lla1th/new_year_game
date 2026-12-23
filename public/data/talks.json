@@ -486,5 +486,250 @@
     "when": "MIDNIGHT"
    }
   ]
+ },
+ "samovarova": {
+  "speaker": "samovarova",
+  "idle": "talk.samovarova.idle",
+  "topics": [
+   {
+    "id": "evidence",
+    "menuKey": "talk.evidence.menu",
+    "evidence": true
+   },
+   {
+    "id": "bryuzgin",
+    "menuKey": "talk.samovarova.bryuzgin.menu",
+    "dialog": "talk_samovarova_bryuzgin",
+    "once": true,
+    "unless": "EXPRESS_LINK_FROZEN"
+   },
+   {
+    "id": "list",
+    "menuKey": "talk.samovarova.list.menu",
+    "dialog": "talk_samovarova_list",
+    "once": true
+   },
+   {
+    "id": "self",
+    "menuKey": "talk.samovarova.self.menu",
+    "dialog": "talk_samovarova_self",
+    "once": true
+   },
+   {
+    "id": "cup",
+    "menuKey": "talk.samovarova.cup.menu",
+    "dialog": "talk_samovarova_cup",
+    "once": true,
+    "when": "EXP_SAMOVAROVA_CLEARED"
+   }
+  ]
+ },
+ "fifa": {
+  "speaker": "fifa",
+  "idle": "talk.fifa.idle",
+  "topics": [
+   {
+    "id": "evidence",
+    "menuKey": "talk.evidence.menu",
+    "evidence": true
+   },
+   {
+    "id": "bryuzgin",
+    "menuKey": "talk.fifa.bryuzgin.menu",
+    "dialog": "talk_fifa_bryuzgin",
+    "once": true,
+    "unless": "EXPRESS_LINK_FROZEN"
+   },
+   {
+    "id": "peacock",
+    "menuKey": "talk.fifa.peacock.menu",
+    "dialog": "talk_fifa_peacock",
+    "once": true
+   },
+   {
+    "id": "hat",
+    "menuKey": "talk.fifa.hat.menu",
+    "dialog": "talk_fifa_hat",
+    "once": true
+   },
+   {
+    "id": "hair",
+    "menuKey": "talk.fifa.hair.menu",
+    "dialog": "talk_fifa_hair",
+    "once": true,
+    "clue": "CLUE_STAR_HAIR"
+   },
+   {
+    "id": "sad",
+    "menuKey": "talk.fifa.sad.menu",
+    "dialog": "talk_fifa_sad",
+    "once": true,
+    "when": "EXP_FIFA_CONFESSED"
+   }
+  ]
+ },
+ "peacock": {
+  "speaker": "peacock",
+  "idle": "talk.peacock.idle",
+  "topics": [
+   {
+    "id": "evidence",
+    "menuKey": "talk.evidence.menu",
+    "evidence": true
+   },
+   {
+    "id": "bryuzgin",
+    "menuKey": "talk.peacock.bryuzgin.menu",
+    "dialog": "talk_peacock_bryuzgin",
+    "once": true,
+    "unless": "EXPRESS_LINK_FROZEN"
+   },
+   {
+    "id": "company",
+    "menuKey": "talk.peacock.company.menu",
+    "dialog": "talk_peacock_company",
+    "once": true,
+    "unless": "EXP_GROMOV_OPEN"
+   },
+   {
+    "id": "tail",
+    "menuKey": "talk.peacock.tail.menu",
+    "dialog": "talk_peacock_tail",
+    "once": true
+   },
+   {
+    "id": "earplugs",
+    "menuKey": "talk.peacock.earplugs.menu",
+    "dialog": "talk_peacock_earplugs",
+    "once": true,
+    "clue": "CLUE_EARPLUGS"
+   },
+   {
+    "id": "gromov",
+    "menuKey": "talk.peacock.gromov.menu",
+    "dialog": "talk_peacock_gromov",
+    "once": true,
+    "when": "EXP_GROMOV_BOOK"
+   }
+  ]
+ },
+ "plombir": {
+  "speaker": "plombir",
+  "idle": "talk.plombir.idle",
+  "topics": [
+   {
+    "id": "evidence",
+    "menuKey": "talk.evidence.menu",
+    "evidence": true
+   },
+   {
+    "id": "bryuzgin",
+    "menuKey": "talk.plombir.bryuzgin.menu",
+    "dialog": "talk_plombir_bryuzgin",
+    "once": true,
+    "unless": "EXPRESS_LINK_FROZEN"
+   },
+   {
+    "id": "travel",
+    "menuKey": "talk.plombir.travel.menu",
+    "dialog": "talk_plombir_travel",
+    "once": true
+   },
+   {
+    "id": "ledenchik",
+    "menuKey": "talk.plombir.ledenchik.menu",
+    "dialog": "talk_plombir_ledenchik",
+    "once": true
+   },
+   {
+    "id": "photo",
+    "menuKey": "talk.plombir.photo.menu",
+    "dialog": "talk_plombir_photo",
+    "once": true,
+    "clue": "CLUE_SNAPSHOT"
+   },
+   {
+    "id": "shame",
+    "menuKey": "talk.plombir.shame.menu",
+    "dialog": "talk_plombir_shame",
+    "once": true,
+    "when": "EXP_PLOMBIR_CONFESSED"
+   }
+  ]
+ },
+ "ledenchik": {
+  "speaker": "ledenchik",
+  "idle": "talk.ledenchik.idle",
+  "topics": [
+   {
+    "id": "evidence",
+    "menuKey": "talk.evidence.menu",
+    "evidence": true
+   },
+   {
+    "id": "bryuzgin",
+    "menuKey": "talk.ledenchik.bryuzgin.menu",
+    "dialog": "talk_ledenchik_bryuzgin",
+    "once": true,
+    "unless": "EXPRESS_LINK_FROZEN"
+   },
+   {
+    "id": "sleep",
+    "menuKey": "talk.ledenchik.sleep.menu",
+    "dialog": "talk_ledenchik_sleep",
+    "once": true
+   },
+   {
+    "id": "seven",
+    "menuKey": "talk.ledenchik.seven.menu",
+    "dialog": "talk_ledenchik_seven",
+    "once": true
+   },
+   {
+    "id": "wrapper",
+    "menuKey": "talk.ledenchik.wrapper.menu",
+    "dialog": "talk_ledenchik_wrapper",
+    "once": true,
+    "clue": "CLUE_WRAPPER"
+   },
+   {
+    "id": "sorry",
+    "menuKey": "talk.ledenchik.sorry.menu",
+    "dialog": "talk_ledenchik_sorry",
+    "once": true,
+    "when": "EXP_LEDENCHIK_CONFESSED"
+   }
+  ]
+ },
+ "gromov": {
+  "speaker": "gromov",
+  "idle": "talk.gromov.idle",
+  "topics": [
+   {
+    "id": "job",
+    "menuKey": "talk.gromov.job.menu",
+    "dialog": "talk_gromov_job",
+    "once": true
+   },
+   {
+    "id": "name",
+    "menuKey": "talk.gromov.name.menu",
+    "dialog": "talk_gromov_name",
+    "once": true
+   },
+   {
+    "id": "murder",
+    "menuKey": "talk.gromov.murder.menu",
+    "dialog": "talk_gromov_murder",
+    "once": true,
+    "unless": "EXPRESS_LINK_FROZEN"
+   },
+   {
+    "id": "silence",
+    "menuKey": "talk.gromov.silence.menu",
+    "dialog": "talk_gromov_silence",
+    "once": true
+   }
+  ]
  }
 }

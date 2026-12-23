@@ -6,13 +6,15 @@ export type ItemId =
   | 'ITEM_TANGERINE' | 'ITEM_SAUSAGE' | 'ITEM_CORK' | 'ITEM_BULB' | 'ITEM_SHOVEL' | 'ITEM_HOOK'
   | 'ITEM_GIFT_BELL' | 'ITEM_GIFT_STAR' | 'ITEM_GIFT_WHEEL' | 'ITEM_GIFT_HAT'
   | 'ITEM_COCOA' | 'ITEM_SLEIGH_KEY' | 'ITEM_VALVE' | 'ITEM_STORAGE_KEY' | 'ITEM_TURNSTILE_KEY' | 'ITEM_TRAIN_TICKET' | 'ITEM_STAR'
-  | 'ITEM_BUCKET' | 'ITEM_BUCKET_SNOW' | 'ITEM_BUCKET_WATER' | 'ITEM_PEACOCK_KEY' | 'ITEM_HEATER' | 'ITEM_FEATHER' | 'ITEM_ICICLE' | 'ITEM_CANE' | 'ITEM_CANDY_KEY';
+  | 'ITEM_BUCKET' | 'ITEM_BUCKET_SNOW' | 'ITEM_BUCKET_WATER' | 'ITEM_PEACOCK_KEY' | 'ITEM_HEATER' | 'ITEM_FEATHER' | 'ITEM_ICICLE' | 'ITEM_CANE' | 'ITEM_CANDY_KEY'
+  | 'ITEM_PASSENGER_LIST' | 'ITEM_FOIL' | 'ITEM_LIPSTICK';
 
 export const ALL_ITEM_IDS: readonly ItemId[] = [
   'ITEM_TANGERINE', 'ITEM_SAUSAGE', 'ITEM_CORK', 'ITEM_BULB', 'ITEM_SHOVEL', 'ITEM_HOOK',
   'ITEM_GIFT_BELL', 'ITEM_GIFT_STAR', 'ITEM_GIFT_WHEEL', 'ITEM_GIFT_HAT',
   'ITEM_COCOA', 'ITEM_SLEIGH_KEY', 'ITEM_VALVE', 'ITEM_STORAGE_KEY', 'ITEM_TURNSTILE_KEY', 'ITEM_TRAIN_TICKET', 'ITEM_STAR',
   'ITEM_BUCKET', 'ITEM_BUCKET_SNOW', 'ITEM_BUCKET_WATER', 'ITEM_PEACOCK_KEY', 'ITEM_HEATER', 'ITEM_FEATHER', 'ITEM_ICICLE', 'ITEM_CANE', 'ITEM_CANDY_KEY',
+  'ITEM_PASSENGER_LIST', 'ITEM_FOIL', 'ITEM_LIPSTICK',
 ];
 /** Предметы, которые лежат в одной ячейке со счётчиком («Лампочка 2/3»). */
 export const STACKABLE_ITEMS: readonly ItemId[] = ['ITEM_BULB'];
@@ -72,6 +74,11 @@ export const FLAG_IDS = [
   'EXP_SEEN_PEACOCK', 'EXP_SEEN_PLOMBIR', 'EXP_SEEN_FIFA', 'EXP_DOOR_PEACOCK', 'EXP_DOOR_PLOMBIR', 'EXP_DOOR_FIFA',
   'EXP_ASKED_KEY', 'EXP_ASKED_HEATER', 'EXP_ASKED_SHAPE', 'EXP_BUCKET_TAKEN', 'EXP_BUCKET_FILLED', 'EXP_PLOMBIR_COOLED',
   'EXP_HEATER_GOT', 'EXP_FEATHER_TAKEN', 'EXP_ICICLE_TAKEN', 'EXP_KEY_SHAPE', 'EXP_CANE_TAKEN', 'EXP_CANDY_KEY',
+  // разговоры пассажиров между собой
+  'EXP_GOSSIP_TAIL', 'EXP_GOSSIP_ICE', 'EXP_GOSSIP_HAT', 'EXP_GOSSIP_KEY', 'EXP_GOSSIP_ALL',
+  // суфлёр Громов: голос за дверью, шаги к паролю, дверь, суфлёрская книга, маркиз ушёл к себе
+  'EXP_GROMOV_HEARD', 'EXP_GROMOV_ASKED', 'EXP_GROMOV_LIST', 'EXP_GROMOV_NAME', 'EXP_GROMOV_TOLD', 'EXP_GROMOV_TRADE',
+  'EXP_GROMOV_FOIL', 'EXP_GROMOV_LIPSTICK', 'EXP_GROMOV_OPEN', 'EXP_GROMOV_BOOK', 'EXP_GROMOV_LEFT',
   // планы 4–5: клетка, озарение, лес, пещера, финал
   'CHAPEL_CAGED', 'CHAPEL_CAGE_INTRO_SEEN', 'FOREST_FORK_1', 'FOREST_FORK_2', 'FOREST_HEARD',
   // спор Сплетникова и Карины на площади (один раз)
@@ -88,7 +95,7 @@ export type PuzzleId = 'P-LATCH' | `P-ECHO-${1 | 2 | 3}` | 'P-FROST' | 'P-SIGNAL
 
 export type SpeakerId = 'ksyusha' | 'spitz' | 'snail' | 'vasilisa' | 'nika' | 'lekha' | 'sveta' | 'snowman' | 'owl'
   | 'tik' | 'tak' | 'pendulum' | 'vendor' | 'ball' | 'penguin' | 'crow' | 'konditer' | 'pryanya' | 'marmeladych'
-  | 'bryuzgin' | 'samovarova' | 'fifa' | 'peacock' | 'plombir' | 'ledenchik' | 'walrus' | 'minutkin' | 'vara'
+  | 'bryuzgin' | 'samovarova' | 'fifa' | 'peacock' | 'plombir' | 'ledenchik' | 'gromov' | 'walrus' | 'minutkin' | 'vara'
   | 'lantern_keeper' | 'bell_busker' | 'orange_seller';
 /** Реакция говорящего: определяет, какой портрет показать (characters.json → moods). Нет реакции = обычный портрет. */
 export const MOOD_IDS = ['happy', 'sad', 'angry', 'surprised', 'scared', 'thinking', 'smug', 'embarrassed'] as const;

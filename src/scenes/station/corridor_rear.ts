@@ -1,5 +1,6 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
 import { cabinDoor, pickUp } from './doors';
+import { gromovDoor } from './gromovSteps';
 import { clueActions } from './steps';
 
 export default defineScreen({
@@ -13,6 +14,7 @@ export default defineScreen({
     peacock: { ksyusha: [530, 900], spitz: [470, 945] },
     plombir: { ksyusha: [938, 900], spitz: [878, 945] },
     ledenchik: { ksyusha: [1346, 900], spitz: [1286, 945] },
+    gromov: { ksyusha: [1740, 900], spitz: [1680, 945] },
     dining: { ksyusha: [190, 880], spitz: [242, 935] },
   },
   async onEnter(g) {
@@ -48,6 +50,15 @@ export default defineScreen({
       approach: { at: [0, 120], face: 'ul' },
       cursor: 'exit',
       exit: { to: { district: 'STATION', screen: 'ledenchik' }, side: 'up' },
+    }),
+    // Синяя дверь без таблички: за ней суфлёр Белопера.
+    door_gromov: sceneObject({
+      at: [1787, 775],
+      click: { size: [230, 510] },
+      approach: { at: [-37, 105], face: 'ur' },
+      cursor: 'hand',
+      exit: { to: { district: 'STATION', screen: 'gromov' }, side: 'up', when: 'EXP_GROMOV_OPEN' },
+      onUse: gromovDoor, onInspect: gromovDoor,
     }),
     // Отвалилась от замка Пломбира, когда его отогрели.
     icicle: sceneObject({

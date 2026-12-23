@@ -38,6 +38,7 @@ export const FINISH_CASE: Step[] = [
     ] },
     { ifFlag: 'EXPRESS_BODY_MOVED', then: [], else: [
         { dialog: 'express_gifts' },
+        { ifFlag: 'EXP_GROMOV_BOOK', then: [{ say: 'gromov', key: 'express.gifts.gromov' }] },
         { say: 'samovarova', key: 'express.gifts.move' },
     ] },
     { ifFlag: 'EXPRESS_BRYUZGIN_THAWED', then: [], else: [

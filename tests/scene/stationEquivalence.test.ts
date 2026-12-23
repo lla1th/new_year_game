@@ -8,6 +8,7 @@ import fifa from '../../src/scenes/station/fifa';
 import peacock from '../../src/scenes/station/peacock';
 import plombir from '../../src/scenes/station/plombir';
 import ledenchik from '../../src/scenes/station/ledenchik';
+import gromov from '../../src/scenes/station/gromov';
 import compartment from '../../src/scenes/station/compartment';
 import dining from '../../src/scenes/station/dining';
 
@@ -21,7 +22,7 @@ const flags = [
 for (const [name, def, json] of [
   ['перрон', platform, 'station_platform'], ['коридор', corridor, 'train_corridor'], ['задний коридор', corridorRear, 'train_corridor_rear'],
   ['Самоварова', samovarova, 'train_samovarova'], ['Фифа', fifa, 'train_fifa'], ['Павлин', peacock, 'train_peacock'],
-  ['Пломбир', plombir, 'train_plombir'], ['Леденчик', ledenchik, 'train_ledenchik'],
+  ['Пломбир', plombir, 'train_plombir'], ['Леденчик', ledenchik, 'train_ledenchik'], ['Громов', gromov, 'train_gromov'],
   ['Брюзгина', compartment, 'train_compartment'], ['вагон-ресторан', dining, 'train_dining'],
 ] as const) {
   test(`${name} нового формата эквивалентен ${json}.json`, () => expectEquivalent(def, `assets/maps/${json}.json`, flags));

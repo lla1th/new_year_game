@@ -1,4 +1,4 @@
-import type { FlagId, ItemId, LevelId, MoodId, SpeakerId } from './types';
+import type { ClueId, FlagId, ItemId, LevelId, MoodId, SpeakerId } from './types';
 
 export interface CharactersFile {
     names: Record<SpeakerId, string>;
@@ -17,6 +17,8 @@ export interface TalkTopic {
     id: string;                 // 'clock' → ключ просмотра `${talkId}.${id}`
     menuKey: string;            // `talk.<talk>.<id>.menu`
     dialog?: string;            // id в dialogs.json (нет у темы-подсказки)
+    evidence?: true;            // «Спросить о находке»: видна, пока есть незаданный вопрос по делу; диалога нет
+    clue?: ClueId;              // тема открывается этой находкой
     hint?: true;                // тема «Что делать дальше»: выдаёт ступень подсказки
     once?: true;
     chat?: true;                // болтовня: в меню одна кнопка «Просто поболтать», выдаёт первую непросмотренную
@@ -24,7 +26,13 @@ export interface TalkTopic {
     unless?: FlagId | FlagId[];   // тема скрыта, если стоит любой из флагов
     level?: LevelId[];            // только в этих районах (нет поля — везде)
 }
-export interface TalkDef { speaker: SpeakerId; topics: TalkTopic[] }
+export interface TalkDef {
+    speaker: SpeakerId;
+    topics: TalkTopic[];
+    idle?: string;              // фраза вместо пустого меню, когда говорить не о чем
+}
+/** Чем кончился разговор: игрок хочет показать находку или говорить было не о чем. */
+export type TalkResult = 'evidence' | 'idle' | void;
 export type TalksFile = Record<string, TalkDef>;
 
 

@@ -29,6 +29,7 @@ test('главный вопрос открывают находка и выво�
 /** Проходит дело так, как это может сделать игрок: только открытые вопросы и доступные пары. */
 function solve(state: GameStateModel): string[] {
   const path: string[] = [];
+  state.setFlag('EXP_GROMOV_BOOK');
   for (let turn = 0; turn < 60 && !isCaseProven(state); turn++) {
     const topic = TOPICS.find(q => !state.hasFlag(q.flag) && questionsFor(state, q.who).includes(q));
     if (topic) { state.setFlag(topic.flag); path.push(topic.who); continue; }

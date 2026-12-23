@@ -14,7 +14,7 @@ describe('talks', () => {
   test('every topic points to an existing dialog and has a menu text', () => {
     for (const [id, def] of Object.entries(talks)) for (const t of def.topics) {
       expect(ru[t.menuKey], `${id}.${t.id}`).toBeDefined();
-      if (!t.hint) expect(dialogs[t.dialog!], `${id}.${t.id}`).toBeDefined();
+      if (!t.hint && !t.evidence) expect(dialogs[t.dialog!], `${id}.${t.id}`).toBeDefined();
       else expect(t.dialog).toBeUndefined();
     }
     expect(ru['talk.bye']).toBe('Ладно, пока');

@@ -105,7 +105,8 @@ function hotspotScript(name: string, o: SceneObjectDef): HotspotScript | undefin
             await g.goto(district, screen);
         }, leaves }];
     }
-    if (o.onUse) h.onUse = [{ run: o.onUse, leaves }];
+    const { onUse } = o;
+    if (onUse) h.onUse = [{ run: async g => { await onUse(g); }, leaves }];
     if (o.onItem) {
         h.onItem = {};
         for (const [item, fn] of Object.entries(o.onItem)) {

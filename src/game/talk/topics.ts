@@ -1,5 +1,6 @@
 import type { TalkDef, TalkTopic } from '../data/schemas';
 import type { GameStateModel } from '../../state/GameStateModel';
+import { hasNewQuestion, SUSPECT_IDS } from '../../puzzles/logic/case';
 
 export const talkKey = (talkId: string, topicId: string): string => `${talkId}.${topicId}`;
 
@@ -14,6 +15,8 @@ export function availableTopics(def: TalkDef, talkId: string, state: GameStateMo
         if (!asList(t.when).every(f => state.hasFlag(f))) return false;
         if (asList(t.unless).some(f => state.hasFlag(f))) return false;
         if (t.level !== undefined && !t.level.includes(state.levelId)) return false;
+        if (t.clue && !state.hasClue(t.clue)) return false;
+        if (t.evidence && !SUSPECT_IDS.some(id => id === def.speaker && hasNewQuestion(state, id))) return false;
         if (t.once === true && state.hasSeenTalk(talkKey(talkId, t.id))) return false;
         return true;
     });

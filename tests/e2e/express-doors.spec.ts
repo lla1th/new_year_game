@@ -11,7 +11,7 @@ test('экспресс: три запертых купе открываются 
     fixture.levelId = 'STATION';
     fixture.screenId = 'corridor';
     fixture.addItem('ITEM_COCOA');
-    for (const flag of ['TOWER_LOUPE_GOT', 'STATION_TURNSTILE_OPEN', 'EXPRESS_ENTERED', 'EXPRESS_LEKHA_BRIEFED'] as const) fixture.setFlag(flag);
+    for (const flag of ['TOWER_LOUPE_GOT', 'STATION_TURNSTILE_OPEN', 'EXPRESS_ENTERED', 'EXPRESS_LEKHA_BRIEFED', 'EXP_GOSSIP_TAIL'] as const) fixture.setFlag(flag);
     await page.addInitScript(({ key, save }) => {
         if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(save));
     }, { key: SAVE_KEY, save: fixture.toSaveData() });

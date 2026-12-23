@@ -50,7 +50,7 @@ export const DEBUG_STAGES: readonly DebugStage[] = [
         flags: ['STATION_TURNSTILE_OPEN'], items: ['ITEM_COCOA'] },
     { id: 'express_star', label: 'Акт 4: после вердикта — Фифа и звезда', level: 'STATION', screen: 'dining',
         flags: ['EXPRESS_ENTERED', 'EXPRESS_BOARD_BRIEFED', 'EXP_DOOR_PEACOCK', 'EXP_DOOR_PLOMBIR', 'EXP_DOOR_FIFA', 'EXP_CANE_TAKEN', 'EXP_FEATHER_TAKEN',
-            'EXP_ICICLE_TAKEN', 'EXP_BUCKET_TAKEN', 'EXPRESS_VERDICT', 'EXPRESS_VERDICT_EXPLAINED', 'EXPRESS_BODY_MOVED', 'EXPRESS_BRYUZGIN_THAWED'],
+            'EXP_ICICLE_TAKEN', 'EXP_BUCKET_TAKEN', 'EXP_GROMOV_OPEN', 'EXP_GROMOV_BOOK', 'EXP_GROMOV_LEFT', 'EXP_GROMOV_LIST', 'EXP_GROMOV_FOIL', 'EXPRESS_VERDICT', 'EXPRESS_VERDICT_EXPLAINED', 'EXPRESS_BODY_MOVED', 'EXPRESS_BRYUZGIN_THAWED'],
         clues: ['CLUE_TWO_SPIRITS'], items: ['ITEM_COCOA'] },
     { id: 'star', label: 'Акт 5: звезда для Светы', level: 'SQUARE', screen: 'tree',
         flags: ['EXPRESS_FIFA_STOOD', 'EXPRESS_SOLVED'], items: ['ITEM_COCOA', 'ITEM_STAR'] },

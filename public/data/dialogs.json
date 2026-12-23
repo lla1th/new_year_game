@@ -1947,5 +1947,697 @@
    "speaker": "fifa",
    "key": "express_fifa_sorry.return"
   }
+ ],
+ "express_gossip_tail": [
+  {
+   "speaker": "fifa",
+   "key": "express_gossip_tail.1"
+  },
+  {
+   "speaker": "peacock",
+   "key": "express_gossip_tail.2"
+  },
+  {
+   "speaker": "fifa",
+   "key": "express_gossip_tail.3"
+  },
+  {
+   "speaker": "peacock",
+   "key": "express_gossip_tail.4"
+  },
+  {
+   "speaker": "fifa",
+   "key": "express_gossip_tail.5"
+  },
+  {
+   "speaker": "peacock",
+   "key": "express_gossip_tail.6"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "express_gossip_tail.7"
+  },
+  {
+   "speaker": "fifa",
+   "key": "express_gossip_tail.8"
+  }
+ ],
+ "express_gossip_ice": [
+  {
+   "speaker": "samovarova",
+   "key": "express_gossip_ice.1"
+  },
+  {
+   "speaker": "plombir",
+   "key": "express_gossip_ice.2"
+  },
+  {
+   "speaker": "samovarova",
+   "key": "express_gossip_ice.3"
+  },
+  {
+   "speaker": "plombir",
+   "key": "express_gossip_ice.4"
+  },
+  {
+   "speaker": "samovarova",
+   "key": "express_gossip_ice.5"
+  },
+  {
+   "speaker": "plombir",
+   "key": "express_gossip_ice.6"
+  },
+  {
+   "speaker": "samovarova",
+   "key": "express_gossip_ice.7"
+  }
+ ],
+ "express_gossip_hat": [
+  {
+   "speaker": "fifa",
+   "key": "express_gossip_hat.1"
+  },
+  {
+   "speaker": "ledenchik",
+   "key": "express_gossip_hat.2"
+  },
+  {
+   "speaker": "fifa",
+   "key": "express_gossip_hat.3"
+  },
+  {
+   "speaker": "ledenchik",
+   "key": "express_gossip_hat.4"
+  },
+  {
+   "speaker": "fifa",
+   "key": "express_gossip_hat.5"
+  },
+  {
+   "speaker": "ledenchik",
+   "key": "express_gossip_hat.6"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "express_gossip_hat.7"
+  },
+  {
+   "speaker": "ledenchik",
+   "key": "express_gossip_hat.8"
+  }
+ ],
+ "express_gossip_key": [
+  {
+   "speaker": "peacock",
+   "key": "express_gossip_key.1"
+  },
+  {
+   "speaker": "plombir",
+   "key": "express_gossip_key.2"
+  },
+  {
+   "speaker": "peacock",
+   "key": "express_gossip_key.3"
+  },
+  {
+   "speaker": "plombir",
+   "key": "express_gossip_key.4"
+  },
+  {
+   "speaker": "peacock",
+   "key": "express_gossip_key.5"
+  },
+  {
+   "speaker": "plombir",
+   "key": "express_gossip_key.6"
+  },
+  {
+   "speaker": "peacock",
+   "key": "express_gossip_key.7"
+  }
+ ],
+ "express_gossip_all": [
+  {
+   "speaker": "samovarova",
+   "key": "express_gossip_all.1"
+  },
+  {
+   "speaker": "plombir",
+   "key": "express_gossip_all.2"
+  },
+  {
+   "speaker": "peacock",
+   "key": "express_gossip_all.3"
+  },
+  {
+   "speaker": "fifa",
+   "key": "express_gossip_all.4"
+  },
+  {
+   "speaker": "ledenchik",
+   "key": "express_gossip_all.5"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "express_gossip_all.6"
+  },
+  {
+   "speaker": "samovarova",
+   "key": "express_gossip_all.7"
+  },
+  {
+   "speaker": "peacock",
+   "key": "express_gossip_all.8"
+  }
+ ],
+ "express_gromov_door": [
+  {
+   "speaker": "gromov",
+   "key": "express_gromov_door.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "express_gromov_door.2"
+  },
+  {
+   "speaker": "gromov",
+   "key": "express_gromov_door.3"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "express_gromov_door.4"
+  },
+  {
+   "speaker": "gromov",
+   "key": "express_gromov_door.5"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "express_gromov_door.6"
+  },
+  {
+   "speaker": "gromov",
+   "key": "express_gromov_door.7"
+  }
+ ],
+ "express_gromov_named": [
+  {
+   "speaker": "ksyusha",
+   "key": "express_gromov_named.1"
+  },
+  {
+   "speaker": "gromov",
+   "key": "express_gromov_named.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "express_gromov_named.3"
+  }
+ ],
+ "express_gromov_ask": [
+  {
+   "speaker": "ksyusha",
+   "key": "express_gromov_ask.1"
+  },
+  {
+   "speaker": "peacock",
+   "key": "express_gromov_ask.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "express_gromov_ask.3"
+  },
+  {
+   "speaker": "peacock",
+   "key": "express_gromov_ask.4"
+  }
+ ],
+ "express_gromov_steam": [
+  {
+   "speaker": "samovarova",
+   "key": "express_gromov_steam.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "express_gromov_steam.2"
+  },
+  {
+   "speaker": "samovarova",
+   "key": "express_gromov_steam.3"
+  },
+  {
+   "speaker": "ledenchik",
+   "key": "express_gromov_steam.4"
+  }
+ ],
+ "express_gromov_told": [
+  {
+   "speaker": "ksyusha",
+   "key": "express_gromov_told.1"
+  },
+  {
+   "speaker": "peacock",
+   "key": "express_gromov_told.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "express_gromov_told.3"
+  },
+  {
+   "speaker": "peacock",
+   "key": "express_gromov_told.4"
+  },
+  {
+   "speaker": "spitz",
+   "key": "express_gromov_told.5"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "express_gromov_told.6"
+  }
+ ],
+ "express_gromov_trade": [
+  {
+   "speaker": "ksyusha",
+   "key": "express_gromov_trade.1"
+  },
+  {
+   "speaker": "fifa",
+   "key": "express_gromov_trade.2"
+  },
+  {
+   "speaker": "fifa",
+   "key": "express_gromov_trade.3"
+  },
+  {
+   "speaker": "spitz",
+   "key": "express_gromov_trade.4"
+  }
+ ],
+ "express_gromov_lipstick": [
+  {
+   "speaker": "fifa",
+   "key": "express_gromov_lipstick.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "express_gromov_lipstick.2"
+  },
+  {
+   "speaker": "fifa",
+   "key": "express_gromov_lipstick.3"
+  }
+ ],
+ "express_gromov_saucer": [
+  {
+   "speaker": "ksyusha",
+   "key": "express_gromov_saucer.1"
+  },
+  {
+   "speaker": "peacock",
+   "key": "express_gromov_saucer.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "express_gromov_saucer.3"
+  },
+  {
+   "speaker": "peacock",
+   "key": "express_gromov_saucer.4"
+  },
+  {
+   "speaker": "peacock",
+   "key": "express_gromov_saucer.5"
+  },
+  {
+   "speaker": "peacock",
+   "key": "express_gromov_saucer.6"
+  }
+ ],
+ "express_gromov_meeting": [
+  {
+   "speaker": "peacock",
+   "key": "express_gromov_meeting.1"
+  },
+  {
+   "speaker": "gromov",
+   "key": "express_gromov_meeting.2"
+  },
+  {
+   "speaker": "peacock",
+   "key": "express_gromov_meeting.3"
+  },
+  {
+   "speaker": "gromov",
+   "key": "express_gromov_meeting.4"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "express_gromov_meeting.5"
+  },
+  {
+   "speaker": "gromov",
+   "key": "express_gromov_meeting.6"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "express_gromov_meeting.7"
+  },
+  {
+   "speaker": "gromov",
+   "key": "express_gromov_meeting.8"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "express_gromov_meeting.9"
+  }
+ ],
+ "talk_samovarova_bryuzgin": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.samovarova.bryuzgin.1"
+  },
+  {
+   "speaker": "samovarova",
+   "key": "talk.samovarova.bryuzgin.2"
+  },
+  {
+   "speaker": "samovarova",
+   "key": "talk.samovarova.bryuzgin.3"
+  }
+ ],
+ "talk_samovarova_list": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.samovarova.list.1"
+  },
+  {
+   "speaker": "samovarova",
+   "key": "talk.samovarova.list.2"
+  },
+  {
+   "speaker": "samovarova",
+   "key": "talk.samovarova.list.3"
+  }
+ ],
+ "talk_samovarova_self": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.samovarova.self.1"
+  },
+  {
+   "speaker": "samovarova",
+   "key": "talk.samovarova.self.2"
+  }
+ ],
+ "talk_samovarova_cup": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.samovarova.cup.1"
+  },
+  {
+   "speaker": "samovarova",
+   "key": "talk.samovarova.cup.2"
+  },
+  {
+   "speaker": "samovarova",
+   "key": "talk.samovarova.cup.3"
+  }
+ ],
+ "talk_fifa_bryuzgin": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.fifa.bryuzgin.1"
+  },
+  {
+   "speaker": "fifa",
+   "key": "talk.fifa.bryuzgin.2"
+  }
+ ],
+ "talk_fifa_peacock": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.fifa.peacock.1"
+  },
+  {
+   "speaker": "fifa",
+   "key": "talk.fifa.peacock.2"
+  }
+ ],
+ "talk_fifa_hat": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.fifa.hat.1"
+  },
+  {
+   "speaker": "fifa",
+   "key": "talk.fifa.hat.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.fifa.hat.3"
+  },
+  {
+   "speaker": "fifa",
+   "key": "talk.fifa.hat.4"
+  }
+ ],
+ "talk_fifa_hair": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.fifa.hair.1"
+  },
+  {
+   "speaker": "fifa",
+   "key": "talk.fifa.hair.2"
+  },
+  {
+   "speaker": "fifa",
+   "key": "talk.fifa.hair.3"
+  }
+ ],
+ "talk_fifa_sad": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.fifa.sad.1"
+  },
+  {
+   "speaker": "fifa",
+   "key": "talk.fifa.sad.2"
+  },
+  {
+   "speaker": "fifa",
+   "key": "talk.fifa.sad.3"
+  }
+ ],
+ "talk_peacock_bryuzgin": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.peacock.bryuzgin.1"
+  },
+  {
+   "speaker": "peacock",
+   "key": "talk.peacock.bryuzgin.2"
+  }
+ ],
+ "talk_peacock_company": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.peacock.company.1"
+  },
+  {
+   "speaker": "peacock",
+   "key": "talk.peacock.company.2"
+  },
+  {
+   "speaker": "peacock",
+   "key": "talk.peacock.company.3"
+  }
+ ],
+ "talk_peacock_tail": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.peacock.tail.1"
+  },
+  {
+   "speaker": "peacock",
+   "key": "talk.peacock.tail.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "talk.peacock.tail.3"
+  }
+ ],
+ "talk_peacock_earplugs": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.peacock.earplugs.1"
+  },
+  {
+   "speaker": "peacock",
+   "key": "talk.peacock.earplugs.2"
+  }
+ ],
+ "talk_peacock_gromov": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.peacock.gromov.1"
+  },
+  {
+   "speaker": "peacock",
+   "key": "talk.peacock.gromov.2"
+  }
+ ],
+ "talk_plombir_bryuzgin": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.plombir.bryuzgin.1"
+  },
+  {
+   "speaker": "plombir",
+   "key": "talk.plombir.bryuzgin.2"
+  }
+ ],
+ "talk_plombir_travel": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.plombir.travel.1"
+  },
+  {
+   "speaker": "plombir",
+   "key": "talk.plombir.travel.2"
+  }
+ ],
+ "talk_plombir_ledenchik": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.plombir.ledenchik.1"
+  },
+  {
+   "speaker": "plombir",
+   "key": "talk.plombir.ledenchik.2"
+  }
+ ],
+ "talk_plombir_photo": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.plombir.photo.1"
+  },
+  {
+   "speaker": "plombir",
+   "key": "talk.plombir.photo.2"
+  }
+ ],
+ "talk_plombir_shame": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.plombir.shame.1"
+  },
+  {
+   "speaker": "plombir",
+   "key": "talk.plombir.shame.2"
+  }
+ ],
+ "talk_ledenchik_bryuzgin": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.ledenchik.bryuzgin.1"
+  },
+  {
+   "speaker": "ledenchik",
+   "key": "talk.ledenchik.bryuzgin.2"
+  },
+  {
+   "speaker": "ledenchik",
+   "key": "talk.ledenchik.bryuzgin.3"
+  }
+ ],
+ "talk_ledenchik_sleep": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.ledenchik.sleep.1"
+  },
+  {
+   "speaker": "ledenchik",
+   "key": "talk.ledenchik.sleep.2"
+  }
+ ],
+ "talk_ledenchik_seven": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.ledenchik.seven.1"
+  },
+  {
+   "speaker": "ledenchik",
+   "key": "talk.ledenchik.seven.2"
+  }
+ ],
+ "talk_ledenchik_wrapper": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.ledenchik.wrapper.1"
+  },
+  {
+   "speaker": "ledenchik",
+   "key": "talk.ledenchik.wrapper.2"
+  }
+ ],
+ "talk_ledenchik_sorry": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.ledenchik.sorry.1"
+  },
+  {
+   "speaker": "ledenchik",
+   "key": "talk.ledenchik.sorry.2"
+  }
+ ],
+ "talk_gromov_job": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.gromov.job.1"
+  },
+  {
+   "speaker": "gromov",
+   "key": "talk.gromov.job.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "talk.gromov.job.3"
+  },
+  {
+   "speaker": "gromov",
+   "key": "talk.gromov.job.4"
+  }
+ ],
+ "talk_gromov_name": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.gromov.name.1"
+  },
+  {
+   "speaker": "gromov",
+   "key": "talk.gromov.name.2"
+  }
+ ],
+ "talk_gromov_murder": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.gromov.murder.1"
+  },
+  {
+   "speaker": "gromov",
+   "key": "talk.gromov.murder.2"
+  }
+ ],
+ "talk_gromov_silence": [
+  {
+   "speaker": "ksyusha",
+   "key": "talk.gromov.silence.1"
+  },
+  {
+   "speaker": "gromov",
+   "key": "talk.gromov.silence.2"
+  }
  ]
 }
