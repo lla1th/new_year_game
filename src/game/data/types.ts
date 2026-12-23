@@ -68,6 +68,8 @@ export const FLAG_IDS = [
   'EXPRESS_LINK_FIFA', 'EXPRESS_LINK_PEACOCK', 'EXPRESS_LINK_PLOMBIR', 'EXPRESS_LINK_LEDENCHIK',
   // планы 4–5: клетка, озарение, лес, пещера, финал
   'CHAPEL_CAGED', 'CHAPEL_CAGE_INTRO_SEEN', 'FOREST_FORK_1', 'FOREST_FORK_2', 'FOREST_HEARD',
+  // спор Сплетникова и Карины на площади (один раз)
+  'SQUARE_GOSSIP_SEEN',
   'GAME_COMPLETED',
   'SQUARE_SHADOW_SEEN', 'FAIR_SHADOW_SEEN', 'FACTORY_SHADOW_SEEN', 'STATION_SHADOW_SEEN', 'FOREST_SHADOW_SEEN',
 ] as const;

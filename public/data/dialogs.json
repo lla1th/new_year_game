@@ -13,6 +13,50 @@
    "key": "square.minutkin.before.3"
   }
  ],
+ "square_gossip": [
+  {
+   "speaker": "penguin",
+   "key": "square.gossip.1",
+   "mood": "scared"
+  },
+  {
+   "speaker": "crow",
+   "key": "square.gossip.2"
+  },
+  {
+   "speaker": "penguin",
+   "key": "square.gossip.3"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "square.gossip.4"
+  },
+  {
+   "speaker": "crow",
+   "key": "square.gossip.5"
+  },
+  {
+   "speaker": "penguin",
+   "key": "square.gossip.6",
+   "mood": "embarrassed"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "square.gossip.7"
+  },
+  {
+   "speaker": "penguin",
+   "key": "square.gossip.8"
+  },
+  {
+   "speaker": "crow",
+   "key": "square.gossip.9"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "square.gossip.10"
+  }
+ ],
  "square_minutkin_midnight": [
   {
    "speaker": "minutkin",

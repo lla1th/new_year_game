@@ -1,6 +1,14 @@
 import { defineScreen, sceneObject, rect } from '../../game/scene/define';
+import type { ScreenGame } from '../../game/scene/types';
 import { FIRST_VISIT, HANG_STAR_FROM_SQUARE } from '../../game/levels/squareSteps';
 import { collectGift } from '../factory/gifts';
+
+/** Первый клик по Сплетникову или Карине: они спорят между собой. Дальше, и когда Карина уже на вокзале, — меню тем. */
+async function gossipOrTalk(g: ScreenGame, talk: 'penguin' | 'crow') {
+  if (g.has('SQUARE_GOSSIP_SEEN') || g.has('STATION_TURNSTILE_OPEN')) return g.openTalk(talk);
+  await g.dialog('square_gossip');
+  g.set('SQUARE_GOSSIP_SEEN');
+}
 
 /*
  * Центральная площадь — хаб. Панорама 4320×1080: `bg_square_t23.webp`, после полуночи — `bg_square_midnight_t23.webp`.
@@ -126,14 +134,14 @@ export default defineScreen({
       at: [2784, 726], scale: 0.94, flip: false,
       sprite: { texture: 'penguin_body', anim: 'penguin_sort', ambient: 'ambient.penguin_sort', canTurn: true },
       click: { size: [175, 190], offset: [-2.5, 14] }, approach: { at: [83, 53], face: 'ul' }, cursor: 'talk',
-      onUse: g => g.openTalk('penguin'),
+      onUse: g => gossipOrTalk(g, 'penguin'),
     }),
     // Ворона на фонаре; с открытия турникета она кричит новости на перроне (`station/platform.ts`)
     crow: sceneObject({
       at: [2933, 520], scale: 0.8, flip: true, states: [{ when: 'STATION_TURNSTILE_OPEN', visible: false }], hiddenIf: 'STATION_TURNSTILE_OPEN',
       sprite: { texture: 'crow_body', anim: 'crow_shout', ambient: 'ambient.crow_shout', canTurn: true },
       click: { size: [90, 118], offset: [0, 5] }, approach: { at: [-106, 262], face: 'ur' }, cursor: 'talk',
-      onUse: g => g.openTalk('crow'),
+      onUse: g => gossipOrTalk(g, 'crow'),
     }),
     // Зоны выходов и скамейка идут после жителей: при наложении клика побеждает более поздняя (как раньше)
     gift_bell: sceneObject({
