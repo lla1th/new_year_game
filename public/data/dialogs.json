@@ -1904,12 +1904,16 @@
    "key": "talk.crow.herself.2"
   },
   {
-   "speaker": "ksyusha",
+   "speaker": "crow",
    "key": "talk.crow.herself.3"
   },
   {
-   "speaker": "crow",
+   "speaker": "ksyusha",
    "key": "talk.crow.herself.4"
+  },
+  {
+   "speaker": "crow",
+   "key": "talk.crow.herself.5"
   }
  ],
  "talk_crow_midnight": [

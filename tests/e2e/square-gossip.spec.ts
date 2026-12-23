@@ -1,7 +1,18 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { expectNoErrors, openGame } from './helpers';
 import { GameStateModel } from '../../src/state/GameStateModel';
 import { SAVE_KEY } from '../../src/state/SaveService';
+
+/** Проходит разговор до конца; с SHOTS_DIR снимает каждую реплику. */
+async function shotLines(page: Page, name: string) {
+    const dialog = page.locator('[data-test=dialog]');
+    for (let i = 1; await dialog.count() && i < 40; i++) {
+        await dialog.click({ timeout: 2000 }).catch(() => {});
+        await page.waitForTimeout(300);
+        if (process.env.SHOTS_DIR && await dialog.count()) await page.screenshot({ path: `${process.env.SHOTS_DIR}/${name}-${i}.png` });
+    }
+    await expect(dialog).toHaveCount(0);
+}
 
 /** Первый клик по Сплетникову или Карине — их общий спор, второй — обычное меню. С SHOTS_DIR сохраняет снимки. */
 for (const phone of [false, true]) test.describe(phone ? 'телефон' : 'ПК', () => {
@@ -51,7 +62,30 @@ for (const phone of [false, true]) test.describe(phone ? 'телефон' : 'П�
             await expect(page.locator('[data-test=talk-menu]')).toBeVisible({ timeout: 20_000 });
             await expect(dialog).toHaveCount(0);
             if (process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/${kind}-${first}-menu.png` });
+            if (first === 'crow') {
+                await page.locator('[data-test=talk-news]').click();
+                await expect(page.locator('[data-test=dialog] .box')).toHaveClass(/\blow\b/);
+                await shotLines(page, `${kind}-square-news`);
+            }
             expectNoErrors(game.errors);
         });
     }
+
+    test('разговор с Кариной на перроне: рамка внизу', async ({ page }) => {
+        const fixture = new GameStateModel();
+        fixture.levelId = 'STATION';
+        fixture.screenId = 'platform';
+        for (const f of ['HOME_SPITZ_FREED', 'HOME_NAME_CHOSEN', 'HOME_LEFT', 'SQUARE_REACHED', 'STATION_TURNSTILE_OPEN', 'STATION_SHADOW_SEEN'] as const) fixture.setFlag(f);
+        await page.addInitScript(({ key, save }) => {
+            if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(save));
+        }, { key: SAVE_KEY, save: fixture.toSaveData() });
+        const game = await openGame(page);
+        await page.locator('[data-test=menu-continue]').click();
+        await game.waitLevel('STATION', 'platform');
+        await game.click(1637, 500);
+        await page.locator('[data-test=talk-station]').click({ timeout: 20_000 });
+        await expect(page.locator('[data-test=dialog] .box')).toHaveClass(/\blow\b/);
+        await shotLines(page, `${kind}-station`);
+        expectNoErrors(game.errors);
+    });
 });

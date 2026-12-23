@@ -2,6 +2,16 @@ import { describe, test, expect } from 'vitest';
 import { DialogQueue } from '../../src/ui/dialogQueue';
 
 describe('DialogQueue', () => {
+  test('рамка внизу весь разговор, в котором говорит Карина, и наверху в остальных', () => {
+    const q = new DialogQueue();
+    expect(q.low).toBe(false);
+    q.enqueue({ lines: [{ speaker: 'ksyusha', key: 'a' }, { speaker: 'crow', key: 'b' }], onDone: () => {} });
+    q.enqueue({ lines: [{ speaker: 'penguin', key: 'c' }], onDone: () => {} });
+    expect(q.low).toBe(true);
+    q.advance(); expect(q.low).toBe(true);
+    q.advance(); expect(q.low).toBe(false);
+  });
+
   test('jobs run in order; onDone fires when a job ends', () => {
     const q = new DialogQueue();
     const done: string[] = [];
