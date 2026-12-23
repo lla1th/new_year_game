@@ -128,3 +128,16 @@ test('плюшевый ворчун у стойки: сценка, после п
   h.state.setFlag('MIDNIGHT'); await h.click('bar_plush');
   expect(h.log.at(-1)).toBe('say:ksyusha:square.bar_plush.midnight');
 });
+
+test('после дуэли посетители не подсказывают тосты, а в полночь меняется весь бар', async () => {
+  const h = harness(SQUARE); await h.enter('bar'); await h.click('hmurych');
+  for (const id of ['shkoda', 'folga', 'bar_guest']) {
+    await h.click(id);
+    expect(h.log.at(-1)).toBe(`say:${id}:square.${id}.after`);
+  }
+  h.state.setFlag('MIDNIGHT');
+  for (const id of ['bar_sign', 'bar_clock', 'bar_crow']) {
+    await h.click(id);
+    expect(h.log.at(-1)).toBe(`say:ksyusha:square.${id}.midnight`);
+  }
+});

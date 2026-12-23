@@ -1,58 +1,87 @@
 import { describe, expect, test } from 'vitest';
-import { ACTIONS, createDuel, GIGGLE_LIMIT, MOOD_OF, play, ROUNDS, roundOf, SOFT_GOAL, TOASTS, type Action, type DuelState } from '../../src/puzzles/logic/duel';
+import { ACTIONS, canPlay, createDuel, cupAt, CUPS, GIGGLE_LIMIT, GRACE_MS, HOLD_MS, lookAt, loopOf, moodFor, play, pourAgain, REST, SOFT_GOAL, TELL_MS, TOASTS, type Action, type DuelState, type Mood } from '../../src/puzzles/logic/duel';
 
-const best = (s: DuelState): Action => ({ polish: 'pour', sniff: 'drink', yawn: 'swap' } as const)[roundOf(s).tell];
-const run = (pick: (s: DuelState) => Action) => {
-  let s = createDuel(), n = 0;
-  while (s.status === 'playing' && n++ < 50) s = play(s, pick(s)).state;
+type Move = [Action, Mood];
+const run = (pick: (s: DuelState) => Move, start = createDuel()) => {
+  let s = start, n = 0;
+  while (s.status === 'playing' && n++ < 60) s = play(s, ...pick(s)).state;
   return { s, n };
 };
+/** Внимательный игрок: крепкое — хитростью, слабое — честно и у него на глазах. */
+const careful = (s: DuelState): Move => cupAt(s.round) > 1 && canPlay(s, 'swap') ? ['swap', 'asleep']
+  : cupAt(s.round) > 1 && canPlay(s, 'pour') ? ['pour', 'away'] : ['drink', 'watch'];
+const states = [createDuel(), { ...createDuel(), awake: 2 }, { ...createDuel(), round: 1 }, { ...createDuel(), round: 4, chew: 1, awake: 1 }];
+const FULL = 60_000;
 
 describe('дуэль «Ворчливая кружка»', () => {
-  test('приметы честные: каждая всегда ведёт к одному поведению', () => {
-    expect(MOOD_OF).toEqual({ polish: 'away', sniff: 'watch', yawn: 'asleep' });
-    expect(new Set(ROUNDS.slice(0, 3).map(r => r.tell)).size).toBe(3);   // все три приметы видны сразу
-    for (const r of ROUNDS) expect([1, 2, 3]).toContain(r.strength);
+  test('Хмурыч не следит вечно: из любого состояния скоро отворачивается', () => {
+    for (const s of states) for (let from = 0; from < FULL; from += 100) {
+      let wait = 0;
+      while (lookAt(s, from + wait).mood === 'watch') wait += 50;
+      expect(wait).toBeLessThanOrEqual(TELL_MS + HOLD_MS.watch + 50);
+    }
   });
-  test('честно выпить: крепость получают оба', () => {
-    const { state, caught } = play(createDuel(), 'drink');
-    const n = ROUNDS[0].strength;
-    expect([state.giggle, state.soft, caught]).toEqual([n, n, false]);
+  test('перед каждой сменой есть примета; выспавшийся не дремлет', () => {
+    expect(lookAt(createDuel(), 0)).toEqual({ tell: 'polish', mood: 'away', turning: true });
+    expect(lookAt(createDuel(), TELL_MS).turning).toBe(false);
+    expect(loopOf(createDuel())).toContain('yawn');
+    expect(loopOf({ ...createDuel(), awake: 1 })).not.toContain('yawn');
   });
-  test.each([['polish', 'pour', false], ['polish', 'swap', true], ['sniff', 'pour', true], ['sniff', 'swap', true], ['yawn', 'pour', false], ['yawn', 'swap', false]] as const)(
-    '%s + %s: пойман = %s', (tell, action, caught) => {
-      const round = ROUNDS.findIndex(r => r.tell === tell), n = ROUNDS[round].strength;
-      const out = play({ ...createDuel(), round }, action);
-      expect(out.caught).toBe(caught);
-      expect(out.state.giggle).toBe(caught ? n : 0);
-      expect(out.state.soft).toBe(caught ? 0 : action === 'swap' ? 2 * n : n);
+  test('нажала на миг позже — засчитано, заметно позже — попалась', () => {
+    const end = TELL_MS + HOLD_MS.away;
+    expect(moodFor(createDuel(), 'pour', end + GRACE_MS - 50)).toBe('away');
+    expect(moodFor(createDuel(), 'pour', end + GRACE_MS + 50)).toBe('watch');
+    expect(moodFor(createDuel(), 'drink', end + 50)).toBe('watch');
+  });
+  test.each([['away', 'pour', false], ['away', 'swap', true], ['watch', 'pour', true], ['watch', 'swap', true], ['asleep', 'pour', false], ['asleep', 'swap', false]] as const)(
+    '%s + %s: пойман = %s', (mood, action, caught) => {
+      const n = CUPS[0], { state, caught: got } = play(createDuel(), action, mood);
+      expect(got).toBe(caught);
+      expect([state.giggle, state.soft]).toEqual(caught ? [n, 0] : [0, action === 'swap' ? 2 * n : n]);
+      expect(action === 'pour' ? state.chew : state.awake).toBe(caught ? 0 : REST);
     });
-  test('гренка снимает смешинку, их две, и кружка остаётся той же', () => {
-    let s: DuelState = { ...createDuel(), giggle: 3 };
-    s = play(s, 'toast').state;
+  test('честный глоток у него на глазах ценнее', () => {
+    expect(play(createDuel(), 'drink', 'away').state.soft).toBe(CUPS[0]);
+    expect(play(createDuel(), 'drink', 'watch').state.soft).toBe(CUPS[0] + 1);
+  });
+  test('удачная хитрость отдыхает две кружки и возвращается', () => {
+    let s = play(createDuel(), 'pour', 'away').state;
+    expect(canPlay(s, 'pour')).toBe(false);
+    expect(play(s, 'pour', 'away').state).toBe(s);
+    for (let i = 0; i < REST; i++) s = play(s, 'drink', 'watch').state;
+    expect(canPlay(s, 'pour')).toBe(true);
+  });
+  test('гренка снимает смешинку, кружка остаётся той же', () => {
+    let s = play({ ...createDuel(), giggle: 3 }, 'toast', 'watch').state;
     expect([s.giggle, s.toasts, s.round]).toEqual([1, TOASTS - 1, 0]);
-    s = play(s, 'toast').state;
+    s = play(s, 'toast', 'watch').state;
     expect(s.giggle).toBe(0);
-    expect(play(s, 'toast').state).toEqual(s);
+    expect(canPlay(s, 'toast')).toBe(false);
   });
-  test('внимательный игрок побеждает, а пить всё честно не выйдет', () => {
-    const good = run(best);
+  test('внимательный побеждает с запасом и без гренок; только пить — не выйдет', () => {
+    const good = run(careful);
     expect(good.s.status).toBe('won');
-    expect(good.n).toBeGreaterThanOrEqual(4);
-    expect(good.s.soft).toBeGreaterThanOrEqual(SOFT_GOAL);
-    expect(run(() => 'drink').s.status).toBe('lost');
-    expect(run(() => 'pour').s.status).toBe('lost');
-    expect(run(() => 'swap').s.status).toBe('lost');
+    expect(good.s.toasts).toBe(TOASTS);
+    expect(good.s.giggle).toBeLessThanOrEqual(GIGGLE_LIMIT / 2);
+    expect(good.n).toBeGreaterThanOrEqual(5);
+    expect(good.n).toBeLessThanOrEqual(8);
+    expect(run(s => s.giggle > 1 && s.toasts ? ['toast', 'watch'] : ['drink', 'watch']).s.status).toBe('lost');
   });
-  test('хихикнула — дуэль сначала, но приметы запомнены', () => {
-    const lost = run(() => 'drink').s;
-    expect(lost.giggle).toBeGreaterThanOrEqual(GIGGLE_LIMIT);
-    const again = createDuel(lost.learned);
-    expect(again.learned.length).toBeGreaterThan(0);
-    expect([again.giggle, again.soft, again.toasts, again.status]).toEqual([0, 0, TOASTS, 'playing']);
+  test('две оплошности подряд дуэль не губят', () => {
+    let s = createDuel();
+    s = play(s, 'pour', 'watch').state; s = play(s, 'swap', 'watch').state;
+    expect(run(x => x.giggle >= 2 && x.toasts ? ['toast', 'watch'] : careful(x), s).s.status).toBe('won');
+  });
+  test('хихикнула — Хмурыч остаётся наполовину размякшим, и даже упрямец однажды победит', () => {
+    const again = pourAgain({ ...createDuel(), soft: 15, giggle: GIGGLE_LIMIT, status: 'lost' });
+    expect(again).toEqual({ ...createDuel(), soft: 7 });
+    let s = createDuel(), tries = 0;
+    while (s.status !== 'won' && tries++ < 10) { s = run(x => x.giggle > 1 && x.toasts ? ['toast', 'watch'] : ['drink', 'watch'], s).s; if (s.status === 'lost') s = pourAgain(s); }
+    expect(s.status).toBe('won');
   });
   test('после конца дуэли действия ничего не меняют', () => {
-    const won = run(best).s;
-    for (const a of ACTIONS) expect(play(won, a).state).toEqual(won);
+    const won = run(careful).s;
+    expect(won.soft).toBeGreaterThanOrEqual(SOFT_GOAL);
+    for (const a of ACTIONS) expect(play(won, a, 'asleep').state).toBe(won);
   });
 });

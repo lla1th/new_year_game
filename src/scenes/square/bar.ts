@@ -26,6 +26,11 @@ async function talkToHmurych(g: ScreenGame) {
   await takeCork(g);
 }
 
+/** Посетитель: до дуэли — разговор с зацепками, потом — своя реплика, в полночь — праздничная. */
+const visitor = (g: ScreenGame, who: 'shkoda' | 'folga' | 'bar_guest', dialog: string) =>
+  g.has('MIDNIGHT') ? g.say(who, `square.${who}.midnight`)
+    : g.has('SQUARE_BAR_DUEL_WON') || g.has('FAIR_SNOWMAN_NOSE') ? g.say(who, `square.${who}.after`) : g.dialog(dialog);
+
 /*
  * Бар «Без пяти» за бирюзовой дверью на площади (спека 2026-12-23-bar-design): зал 2880×1080 с маскарадом «для тех, кто не празднует».
  * Картинки собирает `tools/assets/import_bar.py`. `at` — подошвы в пикселях (у Хмурыча и Шкоды — край стойки);
@@ -52,15 +57,18 @@ export default defineScreen({
     }),
     bar_sign: sceneObject({
       at: [1169, 351], click: { size: [150, 140] }, approach: { at: [-20, 500], face: 'ul' }, cursor: 'eye',
+      onUse: g => g.say('ksyusha', g.has('MIDNIGHT') ? 'square.bar_sign.midnight' : 'square.bar_sign.inspect'),
     }),
     bar_clock: sceneObject({
       at: [2011, 296], click: { size: [160, 160] }, approach: { at: [-50, 600], face: 'ur' }, cursor: 'eye',
+      onUse: g => g.say('ksyusha', g.has('MIDNIGHT') ? 'square.bar_clock.midnight' : 'square.bar_clock.inspect'),
     }),
     bar_stove: sceneObject({
       at: [2288, 750], click: { size: [300, 460] }, approach: { at: [70, 110], face: 'ul' }, cursor: 'eye',
     }),
     bar_crow: sceneObject({
       at: [2710, 775], click: { size: [290, 420] }, approach: { at: [-110, 90], face: 'ur' }, cursor: 'eye',
+      onUse: g => g.say('ksyusha', g.has('MIDNIGHT') ? 'square.bar_crow.midnight' : 'square.bar_crow.inspect'),
     }),
     hmurych: sceneObject({
       at: [1595, 543], depthY: 543, scale: 0.86, supported: true,
@@ -72,19 +80,19 @@ export default defineScreen({
       at: [1871, 550], depthY: 550, scale: 0.7, supported: true,
       sprite: { texture: 'shkoda_idle', ambient: 'ambient.shkoda' },
       click: { size: [180, 185] }, approach: { at: [-60, 300], face: 'ur' }, cursor: 'talk',
-      onUse: g => g.has('MIDNIGHT') ? g.say('shkoda', 'square.shkoda.midnight') : g.dialog('bar_shkoda'),
+      onUse: g => visitor(g, 'shkoda', 'bar_shkoda'),
     }),
     folga: sceneObject({
       at: [1307, 820], scale: 0.86,
       sprite: { texture: 'folga_idle', ambient: 'ambient.folga' },
       click: { size: [190, 440] }, approach: { at: [165, 50], face: 'ul' }, cursor: 'talk',
-      onUse: g => g.has('MIDNIGHT') ? g.say('folga', 'square.folga.midnight') : g.dialog('bar_folga'),
+      onUse: g => visitor(g, 'folga', 'bar_folga'),
     }),
     bar_guest: sceneObject({
       at: [2128, 860], scale: 0.94,
       sprite: { texture: 'bar_guest_idle', ambient: 'ambient.bar_guest' },
       click: { size: [250, 440] }, approach: { at: [-215, 50], face: 'ur' }, cursor: 'talk',
-      onUse: g => g.has('MIDNIGHT') ? g.say('bar_guest', 'square.bar_guest.midnight') : g.dialog('bar_guest'),
+      onUse: g => visitor(g, 'bar_guest', 'bar_guest'),
     }),
     // Плюшевая отсылка от автора: сидит на полу у стойки.
     bar_plush: sceneObject({
