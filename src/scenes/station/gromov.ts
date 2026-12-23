@@ -20,14 +20,14 @@ export default defineScreen({
     peacock_guest: sceneObject({
       at: [760, 925],
       scale: 0.9,
-      sprite: { texture: 'beloper_body', anim: 'beloper_tea', speaker: 'peacock', ambient: 'ambient.beloper_tea' },
+      sprite: { texture: 'beloper_body', anim: 'beloper_express', speaker: 'peacock', ambient: 'ambient.beloper_tea' },
       states: [{ when: 'EXP_GROMOV_LEFT', visible: false }],
     }),
     gromov: sceneObject({
       at: [1290, 925],
       scale: 0.82,
       flip: true,
-      sprite: { texture: 'gromov_still', ambient: 'ambient.gromov' },
+      sprite: { texture: 'gromov_still', anim: 'gromov_express', ambient: 'ambient.gromov' },
       states: [{ when: 'EXP_AT_GROMOV', visible: false }],
       hiddenIf: 'EXP_AT_GROMOV',
       click: { size: [240, 340] },

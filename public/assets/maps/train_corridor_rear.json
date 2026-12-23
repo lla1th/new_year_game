@@ -987,6 +987,11 @@
               "type": "string"
             },
             {
+              "name": "anim",
+              "value": "fifa_express",
+              "type": "string"
+            },
+            {
               "name": "speaker",
               "value": "fifa",
               "type": "string"
@@ -1037,7 +1042,7 @@
             },
             {
               "name": "anim",
-              "value": "ledenchik_sleep",
+              "value": "ledenchik_express",
               "type": "string"
             },
             {

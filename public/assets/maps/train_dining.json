@@ -1647,6 +1647,11 @@
               "type": "string"
             },
             {
+              "name": "anim",
+              "value": "fifa_express",
+              "type": "string"
+            },
+            {
               "name": "speaker",
               "value": "fifa",
               "type": "string"
@@ -1823,7 +1828,7 @@
             },
             {
               "name": "anim",
-              "value": "lekha_detective",
+              "value": "lekha_express",
               "type": "string"
             },
             {
@@ -2057,6 +2062,11 @@
               "type": "string"
             },
             {
+              "name": "anim",
+              "value": "ledenchik_seat_express",
+              "type": "string"
+            },
+            {
               "name": "ambient",
               "value": "ambient.ledenchik_sleep",
               "type": "string"
@@ -2146,7 +2156,7 @@
             },
             {
               "name": "anim",
-              "value": "samovarova_pour",
+              "value": "samovarova_express",
               "type": "string"
             },
             {
@@ -2191,6 +2201,11 @@
             {
               "name": "showIf",
               "value": "EXP_AT_ALL",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "fifa_express",
               "type": "string"
             },
             {
@@ -2244,7 +2259,7 @@
             },
             {
               "name": "anim",
-              "value": "ledenchik_sleep",
+              "value": "ledenchik_express",
               "type": "string"
             },
             {
@@ -2297,6 +2312,11 @@
               "type": "string"
             },
             {
+              "name": "anim",
+              "value": "gromov_express",
+              "type": "string"
+            },
+            {
               "name": "speaker",
               "value": "gromov",
               "type": "string"
@@ -2310,6 +2330,35 @@
         },
         {
           "id": 58,
+          "name": "cup",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1388,
+          "y": 661,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 690,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "train_cup",
+              "type": "string"
+            },
+            {
+              "name": "showIf",
+              "value": "EXP_AT_TAIL",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 59,
           "name": "puddle",
           "type": "",
           "rotation": 0,
@@ -2338,7 +2387,7 @@
           ]
         },
         {
-          "id": 59,
+          "id": 60,
           "name": "wrappers",
           "type": "",
           "rotation": 0,
@@ -2367,7 +2416,7 @@
           ]
         },
         {
-          "id": 60,
+          "id": 61,
           "name": "samovarova_finale",
           "type": "",
           "rotation": 0,
@@ -2416,7 +2465,7 @@
           ]
         },
         {
-          "id": 61,
+          "id": 62,
           "name": "fifa_finale",
           "type": "",
           "rotation": 0,
@@ -2475,7 +2524,7 @@
           ]
         },
         {
-          "id": 62,
+          "id": 63,
           "name": "bryuzgin_thawed",
           "type": "",
           "rotation": 0,
@@ -2524,7 +2573,7 @@
           ]
         },
         {
-          "id": 63,
+          "id": 64,
           "name": "cane",
           "type": "",
           "rotation": 0,
@@ -2561,5 +2610,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 64
+  "nextobjectid": 65
 }

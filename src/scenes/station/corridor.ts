@@ -63,7 +63,7 @@ export default defineScreen({
     // Пломбир ищет, где прохладнее, а Самоварова ходит за ним с чаем.
     samovarova_ice: sceneObject({
       at: [664, 862], scale: 0.78,
-      sprite: { texture: 'samovarova_body', anim: 'samovarova_pour', speaker: 'samovarova', ambient: 'ambient.samovarova_pour' },
+      sprite: { texture: 'samovarova_body', anim: 'samovarova_express', speaker: 'samovarova', ambient: 'ambient.samovarova_pour' },
       states: [{ when: { not: 'EXP_AT_ICE' }, visible: false }],
       click: { size: [150, 246], offset: [0, 4] },
       approach: { at: [40, 90], face: 'ul' },
@@ -72,7 +72,7 @@ export default defineScreen({
     }),
     plombir_ice: sceneObject({
       at: [806, 858], scale: 0.72, flip: true,
-      sprite: { texture: 'plombir_body', anim: 'plombir_fan', speaker: 'plombir', ambient: 'ambient.plombir_fan' },
+      sprite: { texture: 'plombir_body', anim: 'plombir_express', speaker: 'plombir', ambient: 'ambient.plombir_fan' },
       states: [{ when: { not: 'EXP_AT_ICE' }, visible: false }],
       click: { size: [130, 174], offset: [0, 3] },
       approach: { at: [-60, 100], face: 'ur' },

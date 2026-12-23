@@ -257,6 +257,22 @@
    "frameHeight": 256,
    "source": "efbc6d3b33b1"
   },
+  "img/characters/beloper_express_idle_sheet.webp": {
+   "path": "m/img/characters/beloper_express_idle_sheet.webp",
+   "width": 768,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "9475ca003bf0"
+  },
+  "img/characters/beloper_express_talk_sheet.webp": {
+   "path": "m/img/characters/beloper_express_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "abc5b1d66394"
+  },
   "img/characters/beloper_tea_sheet.webp": {
    "path": "m/img/characters/beloper_tea_sheet.webp",
    "width": 1536,
@@ -369,6 +385,22 @@
    "height": 1855,
    "source": "fafbc9dc7275"
   },
+  "img/characters/fifa_express_idle_sheet.webp": {
+   "path": "m/img/characters/fifa_express_idle_sheet.webp",
+   "width": 768,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "12441d667513"
+  },
+  "img/characters/fifa_express_talk_sheet.webp": {
+   "path": "m/img/characters/fifa_express_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "ca5810fbe328"
+  },
   "img/characters/fifa_sit_sheet.webp": {
    "path": "m/img/characters/fifa_sit_sheet.webp",
    "width": 1536,
@@ -392,6 +424,22 @@
    "frameWidth": 256,
    "frameHeight": 256,
    "source": "149310259c3a"
+  },
+  "img/characters/gromov_express_idle_sheet.webp": {
+   "path": "m/img/characters/gromov_express_idle_sheet.webp",
+   "width": 768,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "f4c5fc693ddb"
+  },
+  "img/characters/gromov_express_talk_sheet.webp": {
+   "path": "m/img/characters/gromov_express_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "9ab111681173"
   },
   "img/characters/konditer_calm_sheet.webp": {
    "path": "m/img/characters/konditer_calm_sheet.webp",
@@ -585,6 +633,38 @@
    "frameHeight": 256,
    "source": "e15d382d4c05"
   },
+  "img/characters/ledenchik_express_idle_sheet.webp": {
+   "path": "m/img/characters/ledenchik_express_idle_sheet.webp",
+   "width": 768,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "dfb162f0078a"
+  },
+  "img/characters/ledenchik_express_talk_sheet.webp": {
+   "path": "m/img/characters/ledenchik_express_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "43f6e8d332d3"
+  },
+  "img/characters/ledenchik_seat_express_idle_sheet.webp": {
+   "path": "m/img/characters/ledenchik_seat_express_idle_sheet.webp",
+   "width": 768,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "c083415d83de"
+  },
+  "img/characters/ledenchik_seat_express_talk_sheet.webp": {
+   "path": "m/img/characters/ledenchik_seat_express_talk_sheet.webp",
+   "width": 1536,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "dc5d6c0bddd8"
+  },
   "img/characters/ledenchik_sleep_sheet.webp": {
    "path": "m/img/characters/ledenchik_sleep_sheet.webp",
    "width": 1536,
@@ -616,6 +696,22 @@
    "frameWidth": 256,
    "frameHeight": 256,
    "source": "7cac668a72c4"
+  },
+  "img/characters/lekha_express_idle_sheet.webp": {
+   "path": "m/img/characters/lekha_express_idle_sheet.webp",
+   "width": 768,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "d9ba3262fe6a"
+  },
+  "img/characters/lekha_express_talk_sheet.webp": {
+   "path": "m/img/characters/lekha_express_talk_sheet.webp",
+   "width": 1920,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "c6f607c3b5f0"
   },
   "img/characters/lekha_idle_sheet.webp": {
    "path": "m/img/characters/lekha_idle_sheet.webp",
@@ -797,6 +893,22 @@
    "frameHeight": 256,
    "source": "401ba2386e2c"
   },
+  "img/characters/plombir_express_idle_sheet.webp": {
+   "path": "m/img/characters/plombir_express_idle_sheet.webp",
+   "width": 768,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "77cb0a14967b"
+  },
+  "img/characters/plombir_express_talk_sheet.webp": {
+   "path": "m/img/characters/plombir_express_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "133270417a3b"
+  },
   "img/characters/plombir_fan_sheet.webp": {
    "path": "m/img/characters/plombir_fan_sheet.webp",
    "width": 1536,
@@ -836,6 +948,22 @@
    "frameWidth": 256,
    "frameHeight": 256,
    "source": "fb7f955781a0"
+  },
+  "img/characters/samovarova_express_idle_sheet.webp": {
+   "path": "m/img/characters/samovarova_express_idle_sheet.webp",
+   "width": 768,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "11f550b1318b"
+  },
+  "img/characters/samovarova_express_talk_sheet.webp": {
+   "path": "m/img/characters/samovarova_express_talk_sheet.webp",
+   "width": 1536,
+   "height": 768,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "614197ac5785"
   },
   "img/characters/samovarova_pour_sheet.webp": {
    "path": "m/img/characters/samovarova_pour_sheet.webp",

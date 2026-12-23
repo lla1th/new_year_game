@@ -830,7 +830,7 @@
             },
             {
               "name": "anim",
-              "value": "samovarova_pour",
+              "value": "samovarova_express",
               "type": "string"
             },
             {
@@ -884,7 +884,7 @@
             },
             {
               "name": "anim",
-              "value": "plombir_fan",
+              "value": "plombir_express",
               "type": "string"
             },
             {

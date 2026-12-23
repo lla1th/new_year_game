@@ -142,6 +142,7 @@ const SPITZ_ACTION_KEYS = new Set(Object.values(SPITZ_ACTIONS));
 const SNAIL_IDLE = 'snail_idle_loop';
 const SNAIL_TALK = 'snail_talk_loop';
 const SNAIL_PUFF = 'snail_puff_once';
+const LEKHA_CALL = 'lekha_express_talk_call';
 const SNAIL_EXHALE_FRAME = 3;
 const SNAIL_PUFF_DELAY_MS = 8000;
 const SNAIL_DIALOG_PUFF_MS = 950;
@@ -1949,7 +1950,10 @@ export class LevelScene extends Scene
             }
             const talk = npcAnimKey(def, 'talk');
             if (speakingNames.has(def.name) && this.anims.exists(talk)) {
-                if (sprite.anims.isPlaying && sprite.anims.currentAnim?.key === idle
+                // Лёха зовёт Ксюшу взмахом карандаша только в начале знакомства.
+                if (def.anim === 'lekha_express' && line?.textKey === 'express.dining.call.1' && this.anims.exists(LEKHA_CALL)) {
+                    void playVisualOnce(sprite, LEKHA_CALL, talk);
+                } else if (sprite.anims.isPlaying && sprite.anims.currentAnim?.key === idle
                     && npcGestureInProgress(def, sprite.anims.currentFrame?.textureFrame)) {
                     // Finish the gesture before switching to the speaking pose, where the prop is at rest.
                     const startSpeech = () => {
@@ -1963,7 +1967,9 @@ export class LevelScene extends Scene
                     this.pendingNpcSpeech.set(sprite, startSpeech);
                     sprite.on('animationupdate', startSpeech);
                 } else this.playNpcLoop(sprite, talk, def);
-            } else if (sprite.anims.currentAnim?.key === talk) this.playNpcLoop(sprite, idle, def);
+            } else if (sprite.anims.currentAnim?.key === talk || sprite.anims.currentAnim?.key === LEKHA_CALL) {
+                this.playNpcLoop(sprite, idle, def);
+            }
         }
         for (const def of this.map.sprites) {
             const sprite = this.sprites.get(def.name);

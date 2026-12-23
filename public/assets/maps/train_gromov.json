@@ -405,7 +405,7 @@
             },
             {
               "name": "anim",
-              "value": "beloper_tea",
+              "value": "beloper_express",
               "type": "string"
             },
             {
@@ -455,6 +455,11 @@
             {
               "name": "hideIf",
               "value": "EXP_AT_GROMOV",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "gromov_express",
               "type": "string"
             },
             {

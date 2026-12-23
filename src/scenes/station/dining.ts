@@ -64,7 +64,7 @@ export default defineScreen({
       enabledIf: 'EXPRESS_BODY_MOVED',
       ...passenger('ledenchik'),
     }),
-    fifa_standing: sceneObject({ at: [985, 848], scale: 0.62, sprite: { texture: 'fifa_stand', speaker: 'fifa', canTurn: true, ambient: 'ambient.fifa_guest' }, states: [{ when: { not: 'EXPRESS_FIFA_STOOD' }, visible: false }], flip: true }),
+    fifa_standing: sceneObject({ at: [985, 848], scale: 0.62, sprite: { texture: 'fifa_stand', anim: 'fifa_express', speaker: 'fifa', canTurn: true, ambient: 'ambient.fifa_guest' }, states: [{ when: { not: 'EXPRESS_FIFA_STOOD' }, visible: false }], flip: true }),
     bryuzgin_stretcher: sceneObject({ at: [2050, 937], sprite: { texture: 'express_stretcher' }, states: [{ when: 'EXPRESS_BRYUZGIN_THAWED', visible: false }, { when: { not: 'EXPRESS_BODY_MOVED' }, visible: false }] }),
     bryuzgin_carried: sceneObject({ at: [2050, 837], depthY: 938, scale: 0.62, sprite: { texture: 'bryuzgin_lying' }, frozen: { until: 'EXPRESS_BRYUZGIN_THAWED' }, states: [{ when: 'EXPRESS_BRYUZGIN_THAWED', visible: false }, { when: { not: 'EXPRESS_BODY_MOVED' }, visible: false }] }),
     napkin: sceneObject({
@@ -101,7 +101,7 @@ export default defineScreen({
     }),
     lekha: sceneObject({
       at: [2495, 882],
-      sprite: { texture: 'lekha_detective_still', anim: 'lekha_detective', ambient: 'ambient.lekha' },
+      sprite: { texture: 'lekha_detective_still', anim: 'lekha_express', ambient: 'ambient.lekha' },
       click: { size: [120, 365], offset: [5, 28] },
       approach: { at: [133, 34], face: 'ul' },
       cursor: 'talk',
@@ -169,7 +169,7 @@ export default defineScreen({
       at: [1783, 738],
       depthY: 711,
       scale: 0.76,
-      sprite: { texture: 'ledenchik_seated', ambient: 'ambient.ledenchik_sleep' },
+      sprite: { texture: 'ledenchik_seated', anim: 'ledenchik_seat_express', ambient: 'ambient.ledenchik_sleep' },
       states: [{ when: 'EXP_AWAY_LEDENCHIK', visible: false }],
       click: { size: [119, 214], offset: [-10, 27] },
       approach: { at: [-43, 173], face: 'ur' },
@@ -189,7 +189,7 @@ export default defineScreen({
     // Кража раскрыта: все сошлись у среднего столика, где сидят маркиз и Пломбир.
     samovarova_all: sceneObject({
       at: [1275, 940], scale: 0.78,
-      sprite: { texture: 'samovarova_body', anim: 'samovarova_pour', speaker: 'samovarova', ambient: 'ambient.samovarova_pour' },
+      sprite: { texture: 'samovarova_body', anim: 'samovarova_express', speaker: 'samovarova', ambient: 'ambient.samovarova_pour' },
       states: [{ when: { not: 'EXP_AT_ALL' }, visible: false }],
       click: { size: [170, 246], offset: [0, 4] },
       approach: { at: [-170, 55], face: 'ur' },
@@ -198,7 +198,7 @@ export default defineScreen({
     }),
     fifa_all: sceneObject({
       at: [1010, 850], scale: 0.62,
-      sprite: { texture: 'fifa_stand', speaker: 'fifa', ambient: 'ambient.fifa_sit' },
+      sprite: { texture: 'fifa_stand', anim: 'fifa_express', speaker: 'fifa', ambient: 'ambient.fifa_sit' },
       states: [{ when: { not: 'EXP_AT_ALL' }, visible: false }],
       click: { size: [100, 195], offset: [0, 2] },
       approach: { at: [-110, 60], face: 'ur' },
@@ -207,7 +207,7 @@ export default defineScreen({
     }),
     ledenchik_all: sceneObject({
       at: [1560, 850], scale: 0.72, flip: true,
-      sprite: { texture: 'ledenchik_body', anim: 'ledenchik_sleep', speaker: 'ledenchik', ambient: 'ambient.ledenchik_sleep' },
+      sprite: { texture: 'ledenchik_body', anim: 'ledenchik_express', speaker: 'ledenchik', ambient: 'ambient.ledenchik_sleep' },
       states: [{ when: { not: 'EXP_AT_ALL' }, visible: false }],
       click: { size: [110, 250], offset: [0, 4] },
       approach: { at: [-110, 80], face: 'ur' },
@@ -216,7 +216,7 @@ export default defineScreen({
     }),
     gromov_all: sceneObject({
       at: [1690, 885], scale: 0.62, flip: true,
-      sprite: { texture: 'gromov_still', speaker: 'gromov', ambient: 'ambient.gromov' },
+      sprite: { texture: 'gromov_still', anim: 'gromov_express', speaker: 'gromov', ambient: 'ambient.gromov' },
       states: [{ when: { not: 'EXP_AT_GROMOV' }, visible: false }],
       click: { size: [180, 230], offset: [0, 4] },
       approach: { at: [110, 60], face: 'ul' },
@@ -226,6 +226,7 @@ export default defineScreen({
       onInspect: g => g.say('ksyusha', 'station.gromov.inspect'),
     }),
     // Следы тех, кто вышел.
+    cup: sceneObject({ at: [1388, 661], depthY: 690, sprite: { texture: 'train_cup' }, states: [{ when: { not: 'EXP_AT_TAIL' }, visible: false }] }),
     puddle: sceneObject({ at: [1150, 692], depthY: 690, sprite: { texture: 'train_puddle' }, states: [{ when: { not: 'EXP_AT_ICE' }, visible: false }] }),
     wrappers: sceneObject({ at: [1872, 640], depthY: 690, sprite: { texture: 'train_wrappers' }, states: [{ when: { not: 'EXP_AT_HAT' }, visible: false }] }),
     samovarova_finale: sceneObject({

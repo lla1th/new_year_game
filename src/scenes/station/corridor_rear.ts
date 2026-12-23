@@ -79,7 +79,7 @@ export default defineScreen({
     // Фифа выясняет, кто трогал шляпку.
     fifa_hat: sceneObject({
       at: [676, 860], scale: 0.62,
-      sprite: { texture: 'fifa_stand', speaker: 'fifa', ambient: 'ambient.fifa_sit' },
+      sprite: { texture: 'fifa_stand', anim: 'fifa_express', speaker: 'fifa', ambient: 'ambient.fifa_sit' },
       states: [{ when: { not: 'EXP_AT_HAT' }, visible: false }],
       click: { size: [100, 195], offset: [0, 2] },
       approach: { at: [30, 80], face: 'ul' },
@@ -88,7 +88,7 @@ export default defineScreen({
     }),
     ledenchik_hat: sceneObject({
       at: [798, 858], scale: 0.72, flip: true,
-      sprite: { texture: 'ledenchik_body', anim: 'ledenchik_sleep', speaker: 'ledenchik', ambient: 'ambient.ledenchik_sleep' },
+      sprite: { texture: 'ledenchik_body', anim: 'ledenchik_express', speaker: 'ledenchik', ambient: 'ambient.ledenchik_sleep' },
       states: [{ when: { not: 'EXP_AT_HAT' }, visible: false }],
       click: { size: [100, 250], offset: [0, 4] },
       approach: { at: [-40, 90], face: 'ur' },
