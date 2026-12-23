@@ -4,8 +4,8 @@ import type { DialogChoice } from '../game/data/schemas';
 export interface DialogQueueLine { speaker: SpeakerId; key: string; mood?: MoodId; choices?: DialogChoice[]; retry?: boolean }
 export interface DialogJob { lines: DialogQueueLine[]; onDone: () => void }
 
-/** Сидят вверху кадра (Карина — на фонаре и на киоске): верхняя рамка закрывала бы их. */
-const HIGH_SPEAKERS: ReadonlySet<SpeakerId> = new Set<SpeakerId>(['crow']);
+/** Сидят вверху кадра (Карина — на фонаре и на киоске, Хмурыч со Шкодой — над стойкой, гости бара — у неё): верхняя рамка закрывала бы их. */
+const HIGH_SPEAKERS: ReadonlySet<SpeakerId> = new Set<SpeakerId>(['crow', 'hmurych', 'shkoda', 'folga', 'bar_guest']);
 
 /** Queue of lines/dialogs shown one after another by DialogBox (pure logic, no Vue). */
 export class DialogQueue {

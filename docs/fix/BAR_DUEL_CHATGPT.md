@@ -1,7 +1,7 @@
 # Мини-игра «Ворчливая кружка»: 9 картинок и 7 листов анимации для ChatGPT
 
 > Делать после бара. Приложить: `docs/prompts/layouts/bar/refs/duel/` (2 файла) и готовые `bg_bar_t23.png`, `hmurych_idle.png`.
-> Позы 52.2–52.8 потом собираются в один лист `duel_hmurych.webp` (`docs/fix/BAR_DUEL_ASSETS.md`).
+> Позы 52.2–52.8 потом собираются в один лист `duel_hmurych.webp` (`tools/assets/import_bar.py`).
 > Промпт целиком копируется одним сообщением.
 
 ```text

@@ -95,7 +95,7 @@ test('клик по видимому входу, табличке или дор�
     }],
     [tree, { to_fair: [1280, 675], to_square: [1790, 978] }],
     [gate, { to_square: [486, 260], to_forest: [1305, 870] }],
-    [bar, { to_square: [206, 560] }],
+    [bar, { to_square: [952, 560] }],
     [sleigh, { to_factory: [1388, 149], to_square: [240, 976] }],
     [fairEntrance, { to_square: [150, 500], to_backyard: [2710, 341] }],
     [fairBackyard, { to_entrance: [2900, 427] }],

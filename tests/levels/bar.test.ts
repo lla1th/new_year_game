@@ -111,3 +111,12 @@ test('зацепки к тостам можно переслушать у пос
 });
 
 test('у бара есть все тексты, подходы и клики', () => checkLevelData(SQUARE, expect));
+
+test('маскарад: гость у камина разговаривает, после полуночи реплики другие', async () => {
+  const h = harness(SQUARE); await h.enter('bar');
+  await h.click('bar_guest'); await h.click('bar_masks');
+  expect(h.log.slice(-2)).toEqual(['dialog:bar_guest', 'say:ksyusha:square.bar_masks.inspect']);
+  h.state.setFlag('MIDNIGHT');
+  await h.click('bar_guest'); await h.click('bar_masks');
+  expect(h.log.slice(-2)).toEqual(['say:bar_guest:square.bar_guest.midnight', 'say:ksyusha:square.bar_masks.midnight']);
+});

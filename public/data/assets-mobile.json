@@ -21,9 +21,9 @@
   },
   "img/backgrounds/bg_bar_t23.webp": {
    "path": "m/img/backgrounds/bg_bar_t23.webp",
-   "width": 1920,
+   "width": 2880,
    "height": 1080,
-   "source": "bad979352afd"
+   "source": "8d0d88a60cba"
   },
   "img/backgrounds/bg_cave_t23.webp": {
    "path": "m/img/backgrounds/bg_cave_t23.webp",
@@ -261,6 +261,14 @@
    "frameHeight": 213,
    "source": "ee7faac48e93"
   },
+  "img/characters/bar_guest.webp": {
+   "path": "m/img/characters/bar_guest.webp",
+   "width": 1692,
+   "height": 480,
+   "frameWidth": 188,
+   "frameHeight": 320,
+   "source": "f93b526843ac"
+  },
   "img/characters/bell_busker_idle.webp": {
    "path": "m/img/characters/bell_busker_idle.webp",
    "width": 1152,
@@ -477,6 +485,22 @@
    "frameHeight": 256,
    "source": "149310259c3a"
   },
+  "img/characters/folga_idle.webp": {
+   "path": "m/img/characters/folga_idle.webp",
+   "width": 864,
+   "height": 520,
+   "frameWidth": 144,
+   "frameHeight": 347,
+   "source": "7664c0e4136f"
+  },
+  "img/characters/folga_talk.webp": {
+   "path": "m/img/characters/folga_talk.webp",
+   "width": 864,
+   "height": 520,
+   "frameWidth": 144,
+   "frameHeight": 347,
+   "source": "ebb3d00fe39f"
+  },
   "img/characters/gromov_express_idle_sheet.webp": {
    "path": "m/img/characters/gromov_express_idle_sheet.webp",
    "width": 768,
@@ -492,6 +516,22 @@
    "frameWidth": 256,
    "frameHeight": 256,
    "source": "9ab111681173"
+  },
+  "img/characters/hmurych_idle.webp": {
+   "path": "m/img/characters/hmurych_idle.webp",
+   "width": 1724,
+   "height": 460,
+   "frameWidth": 287,
+   "frameHeight": 307,
+   "source": "1eb1d3a28f45"
+  },
+  "img/characters/hmurych_talk.webp": {
+   "path": "m/img/characters/hmurych_talk.webp",
+   "width": 1724,
+   "height": 460,
+   "frameWidth": 287,
+   "frameHeight": 307,
+   "source": "0619ececff27"
   },
   "img/characters/konditer_calm_sheet.webp": {
    "path": "m/img/characters/konditer_calm_sheet.webp",
@@ -1041,6 +1081,22 @@
    "frameHeight": 256,
    "source": "de042f4c27b6"
   },
+  "img/characters/shkoda_idle.webp": {
+   "path": "m/img/characters/shkoda_idle.webp",
+   "width": 1036,
+   "height": 260,
+   "frameWidth": 173,
+   "frameHeight": 173,
+   "source": "3972883dc8bd"
+  },
+  "img/characters/shkoda_talk.webp": {
+   "path": "m/img/characters/shkoda_talk.webp",
+   "width": 1036,
+   "height": 260,
+   "frameWidth": 173,
+   "frameHeight": 173,
+   "source": "19dcf4e2943a"
+  },
   "img/characters/snail_flower_idle_sheet.webp": {
    "path": "m/img/characters/snail_flower_idle_sheet.webp",
    "width": 1536,
@@ -1483,15 +1539,21 @@
    "path": "m/img/puzzles/duel_bg.webp",
    "width": 1920,
    "height": 1080,
-   "source": "d74a145f49d2"
+   "source": "ef3719113b48"
+  },
+  "img/puzzles/duel_counter.webp": {
+   "path": "m/img/puzzles/duel_counter.webp",
+   "width": 1920,
+   "height": 408,
+   "source": "a07bbe4a6380"
   },
   "img/puzzles/duel_hmurych.webp": {
    "path": "m/img/puzzles/duel_hmurych.webp",
-   "width": 3080,
-   "height": 484,
-   "frameWidth": 293,
-   "frameHeight": 323,
-   "source": "9430dc431139"
+   "width": 2048,
+   "height": 3360,
+   "frameWidth": 341,
+   "frameHeight": 320,
+   "source": "8b7449e4054a"
   },
   "img/puzzles/pz_ask_notebook.webp": {
    "path": "m/img/puzzles/pz_ask_notebook.webp",
