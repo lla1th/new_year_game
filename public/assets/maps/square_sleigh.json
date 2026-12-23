@@ -250,8 +250,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 615,
-          "y": 660,
+          "x": 616.5,
+          "y": 558,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -260,27 +260,27 @@
               "y": 0
             },
             {
-              "x": 90,
+              "x": 80,
               "y": 0
             },
             {
-              "x": 90,
-              "y": 90
+              "x": 80,
+              "y": 86
             },
             {
               "x": 0,
-              "y": 90
+              "y": 86
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 740,
+              "value": 736.5,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 800,
+              "value": 804,
               "type": "int"
             },
             {
@@ -841,25 +841,20 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 660,
-          "y": 745,
+          "x": 656.5,
+          "y": 644,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 745,
+              "value": 644,
               "type": "int"
             },
             {
               "name": "texture",
-              "value": "ITEM_GIFT_BELL",
+              "value": "prop_hidden_bell",
               "type": "string"
-            },
-            {
-              "name": "scale",
-              "type": "float",
-              "value": 0.28
             },
             {
               "name": "showIf",

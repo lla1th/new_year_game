@@ -49,6 +49,7 @@ import { backgroundContour } from './interactionContours';
 import { buildAtmosphere } from './sceneAtmosphere';
 import { buildAmbientMotion } from './ambientMotion';
 import { buildFactoryMotion } from './factoryMotion';
+import { buildFairMotion } from './fairMotion';
 import { characterLighting, createContactShadow } from './characterGrounding';
 import { applyNameChoice, applySpitzName } from '../data/names';
 import { CROSSFADE_MS, getAudio } from '../audio/AudioManager';
@@ -221,6 +222,8 @@ export class LevelScene extends Scene
     private updateAmbientMotion?: ReturnType<typeof buildAmbientMotion>;
     /** Работающие машины цеха; запуск (`cutscenes/factory.ts`) включает их по очереди. */
     factoryMotion?: ReturnType<typeof buildFactoryMotion>;
+    /** Карусель ярмарки. */
+    fairMotion?: ReturnType<typeof buildFairMotion>;
     private hasWalkFrames = false;
     private readonly walkDirections = new Set<MoveDir>();
     private runner: ScriptRunner;
@@ -561,6 +564,7 @@ export class LevelScene extends Scene
             this.syncAtmosphere = undefined;
             this.updateAmbientMotion = undefined;
             this.factoryMotion = undefined;
+            this.fairMotion = undefined;
             this.movingHotspots.clear();
             this.walkers.clear();
             if (this.script?.levelId !== script.levelId) this.screens.clear();   // puzzle state lives until the level ends
@@ -707,6 +711,7 @@ export class LevelScene extends Scene
         this.syncAtmosphere?.(gameState.hasFlag('MIDNIGHT'), gameState.hasFlag('FAIR_LIT'), gameState.hasFlag('FAIR_BULBS_IN'));
         this.updateAmbientMotion?.(0);
         this.factoryMotion?.update(0);
+        this.fairMotion?.update(0);
         if (this.script) getLevelVisual(this.script.levelId)?.(this);
     }
 
@@ -962,6 +967,7 @@ export class LevelScene extends Scene
             this.musicKey = null;
             this.updateAmbientMotion = undefined;
             this.factoryMotion = undefined;
+            this.fairMotion = undefined;
             this.dropAmbientBubble();
             this.pendingNpcSpeech.clear();
             this.cancelWalk();
@@ -988,6 +994,7 @@ export class LevelScene extends Scene
         }
         this.updateAmbientMotion?.(delta);
         this.factoryMotion?.update(delta);
+        this.fairMotion?.update(delta);
         this.updateAmbient(delta);
         this.followAmbientBubble();
         this.shadowEncounter?.update(delta, this.canCatchShadow());
@@ -1093,6 +1100,7 @@ export class LevelScene extends Scene
         if (!this.editorMode) this.syncAtmosphere = buildAtmosphere(this, this.map);
         if (!this.editorMode && !bgMissing) this.updateAmbientMotion = buildAmbientMotion(this, this.map, flag => gameState.hasFlag(flag));
         if (!this.editorMode && !bgMissing) this.factoryMotion = buildFactoryMotion(this, this.map, flag => gameState.hasFlag(flag));
+        if (!this.editorMode && !bgMissing) this.fairMotion = buildFairMotion(this, this.map, flag => gameState.hasFlag(flag));
         for (const [index, s] of this.map.sprites.entries()) {
             const idle = npcAnimKey(s, 'idle');
             const idleAnim = this.anims.get(idle);
@@ -2123,6 +2131,7 @@ export class LevelScene extends Scene
         const btn = this.add.text(GAME_WIDTH - 32, GAME_HEIGHT - 32, `${label} ▶▶`, {
             ...canvasButton, fontSize: '34px',
         }).setOrigin(1, 1).setDepth(CAPTION_DEPTH + 1).setScrollFactor(0);
+        this.pinToScreen(btn);
         this.skipCutscene = () => { this.skipCutscene = null; skip(); };
         const offFilm = bus.on('video:play', () => this.releaseMusic());
         try {
@@ -2139,10 +2148,25 @@ export class LevelScene extends Scene
     caption (key: string): GameObjects.Text
     {
         const text = getGameData()?.texts.t(key) ?? key;
-        return this.add.text(GAME_WIDTH / 2, 80, text, {
+        const label = this.add.text(GAME_WIDTH / 2, 80, text, {
             ...canvasLabel, fontSize: '42px', backgroundColor: '#301a24ed', padding: { x: 24, y: 12 },
             align: 'center', wordWrap: { width: 1600 },
         }).setOrigin(0.5, 0).setDepth(CAPTION_DEPTH).setScrollFactor(0);
+        this.pinToScreen(label);
+        return label;
+    }
+
+    /** `setScrollFactor(0)` не спасает от масштаба камеры: держит надпись того же размера на том же месте экрана. */
+    private pinToScreen (label: GameObjects.Text): void
+    {
+        const { x, y } = label;
+        const place = () => {
+            const { zoom } = this.cameras.main;
+            label.setScale(1 / zoom).setPosition(GAME_WIDTH / 2 + (x - GAME_WIDTH / 2) / zoom, GAME_HEIGHT / 2 + (y - GAME_HEIGHT / 2) / zoom);
+        };
+        place();
+        this.events.on('postupdate', place);
+        label.once('destroy', () => this.events.off('postupdate', place));
     }
 
     checkpoint (): void

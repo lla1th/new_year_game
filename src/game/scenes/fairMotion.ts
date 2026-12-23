@@ -1,0 +1,80 @@
+import type { GameObjects, Scene } from 'phaser';
+import { isPlaceholder } from '../assets/placeholder';
+import type { FlagId } from '../data/types';
+import type { LevelMap } from '../map/parseTiledMap';
+
+/** Круг карусели на фоне `bg_fair_entrance_lit`, в пикселях мира. */
+export const CAROUSEL = { x: 2147, y: 684, rx: 205, ry: 12 } as const;
+const HORSES = 6;
+const SKINS = 4;
+const TURN_MS = 16_000;
+const SPIN_UP_MS = 3000;
+const HORSE_HEIGHT = 226;       // лошадка с шестом: от помоста до бахромы
+const RIDE_HEIGHT = 250;        // та же лошадка со всадниками
+const BOB = 7;
+const BACK_DEPTH = 1, COLUMN_DEPTH = 2, FRONT_DEPTH = 3, CANOPY_DEPTH = 4;
+const HORSE = 'prop_carousel_horses';
+const RIDE = 'ksyusha_carousel_ride';
+const COLUMN = 'prop_carousel_column';
+const CANOPY = 'fg_carousel_canopy';
+
+/** Место лошадки: `turn` — сколько оборотов сделала карусель. Нулевая при `turn = 0` стоит прямо перед нами. */
+export function horseAt(turn: number, index: number, count: number) {
+    const angle = (turn + index / count) * Math.PI * 2;
+    const near = Math.cos(angle);
+    const scale = 0.86 + 0.14 * near;
+    return {
+        x: CAROUSEL.x + CAROUSEL.rx * Math.sin(angle),
+        y: CAROUSEL.y + CAROUSEL.ry * near,
+        scale,
+        /** Знак — куда скачет; к краям круга лошадка поворачивается к нам грудью или хвостом и сужается. */
+        scaleX: (near < 0 ? -1 : 1) * Math.max(0.25, Math.abs(near) ** 0.6) * scale,
+        front: near >= 0,
+    };
+}
+
+/** Доля полного хода: разгон три секунды, без света — стоит. */
+export function nextSpeed(speed: number, on: boolean, delta: number): number {
+    return on ? Math.min(1, speed + delta / SPIN_UP_MS) : 0;
+}
+
+/** Карусель ярмарки: крутится, пока горит свет. Без картинок задания 49 ничего не рисует. */
+export function buildFairMotion(scene: Scene, map: LevelMap, has: (flag: FlagId) => boolean) {
+    const ready = (key: string) => scene.textures.exists(key) && !isPlaceholder(key);
+    if (map.background !== 'bg_fair_entrance' || ![HORSE, COLUMN, CANOPY].every(ready)) return;
+    const horses = Array.from({ length: HORSES }, (_, i) => scene.add.image(0, 0, HORSE, i % SKINS).setOrigin(0.5, 1));
+    const cover: GameObjects.Image[] = [[COLUMN, COLUMN_DEPTH] as const, [CANOPY, CANOPY_DEPTH] as const]
+        .map(([key, depth]) => scene.add.image(0, 0, key).setOrigin(0, 0).setDepth(depth).setDisplaySize(map.widthPx, 1080));
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // Экран открыт уже со светом (сохранение, возврат) — карусель сразу на полном ходу.
+    let speed = has('FAIR_LIT') ? 1 : 0;
+    let turn = 0;
+    let ridden = -1;
+
+    return {
+        /** Ксюша со шпицем на ближней лошадке: слева, чтобы сначала проехали перед нами. */
+        ride(on: boolean): void {
+            if (ridden >= 0) horses[ridden].setTexture(HORSE, ridden % SKINS);
+            ridden = -1;
+            if (!on || !ready(RIDE)) return;
+            const mount = (i: number) => Math.abs((turn + i / HORSES + 0.08) % 1 - 0.5);   // 0.5 — ровно в точке посадки
+            ridden = horses.reduce((best, _, i) => mount(i) > mount(best) ? i : best, 0);
+            horses[ridden].setTexture(RIDE);
+        },
+        update(delta: number): void {
+            const lit = has('FAIR_LIT');
+            speed = nextSpeed(speed, lit, delta);
+            if (!motion.matches) turn += speed * delta / TURN_MS;
+            const alpha = Math.min(1, speed * 5);   // проявляется вместе со светлым фоном
+            for (const image of cover) image.setVisible(lit).setAlpha(alpha);
+            for (const [i, horse] of horses.entries()) {
+                const at = horseAt(turn, i, HORSES);
+                const unit = (i === ridden ? RIDE_HEIGHT : HORSE_HEIGHT) / horse.frame.realHeight;
+                horse.setVisible(lit).setAlpha(alpha)
+                    .setPosition(at.x, at.y + BOB * Math.sin(turn * Math.PI * 8 + i * 2.1))
+                    .setScale(unit * at.scaleX, unit * at.scale)
+                    .setDepth(at.front ? FRONT_DEPTH : BACK_DEPTH);
+            }
+        },
+    };
+}

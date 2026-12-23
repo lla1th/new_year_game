@@ -113,7 +113,17 @@ export default defineScreen({
       at: [2212, 762],
       click: { absolute: true, shape: [[1915,745],[1920,363],[1896,325],[1932,270],[1995,276],[2088,221],[2150,185],[2203,125],[2255,187],[2366,239],[2440,272],[2490,259],[2520,322],[2497,390],[2514,744],[2438,768],[1984,767]] },
       approach: { at: [-96, 145], face: 'ur' },
-      cursor: 'eye',
+      cursor: 'hand',
+      onInspect: g => g.say('ksyusha', g.has('FAIR_LIT') ? 'fair.stage.lit' : 'fair.stage.inspect'),
+      // Костюм Духа пропал (улика из сундука), поэтому представление играют куклами.
+      async onUse(g) {
+        if (!g.has('FAIR_LIT')) return g.say('ksyusha', 'fair.stage.inspect');
+        if (g.has('FAIR_SHOW_SEEN')) return g.cutscene('fair_puppet_show_short');
+        await g.cutscene('fair_puppet_show');
+        g.set('FAIR_SHOW_SEEN');
+        g.checkpoint();
+        await g.say('ksyusha', 'fair.show.after');
+      },
     }),
     to_entrance: sceneObject({
       at: [2905, 751],

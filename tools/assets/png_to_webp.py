@@ -27,7 +27,7 @@ DIARY_WIDTH = 640
 # Картинки страниц Дневника (src/game/notebook/view.ts): имя миниатюры ← фон.
 DIARY = {
     'home': 'bg_apartment_t23', 'snail': 'bg_chapel_t23', 'tower': 'bg_tower_mechanism_t23',
-    'fair': 'fair_lit', 'factory': 'bg_factory_hall_t23', 'express': 'bg_train_dining_t23',
+    'fair': 'fair_lit', 'factory': 'bg_factory_hall_wide', 'express': 'bg_train_dining_t23',
     'sveta': 'bg_square_tree_t23', 'forest': 'bg_forest_t23', 'cave': 'bg_cave_t23',
     'midnight': 'bg_square_midnight_t23',
 }

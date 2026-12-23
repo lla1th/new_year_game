@@ -34,7 +34,9 @@
   "orange_seller": "Мандаринка",
   "hmurych": "Хмурыч",
   "shkoda": "Шкода",
-  "folga": "Тётя Фольга"
+  "folga": "Тётя Фольга",
+  "fair_guest_1": "Тётя Зефира",
+  "fair_guest_2": "Дядя Кадриль"
  },
  "portraits": {
   "ksyusha": "img/portraits/portrait_ksyusha.png",
@@ -71,7 +73,9 @@
   "orange_seller": "img/portraits/portrait_orange_seller.webp",
   "hmurych": "img/portraits/portrait_hmurych.webp",
   "shkoda": "img/portraits/portrait_shkoda.webp",
-  "folga": "img/portraits/portrait_folga.webp"
+  "folga": "img/portraits/portrait_folga.webp",
+  "fair_guest_1": "img/portraits/portrait_fair_guest_1.webp",
+  "fair_guest_2": "img/portraits/portrait_fair_guest_2.webp"
  },
  "moods": {
   "ksyusha": {

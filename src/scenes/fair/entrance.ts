@@ -18,8 +18,14 @@ export default defineScreen({
     backyard: { ksyusha: [2698, 778], spitz: [2635, 830] },
   },
   objects: {
-    guest1: sceneObject({ at: [1922, 851], scale: 0.91, sprite: { texture: 'fair_guest_1_body', anim: 'fair_guest_1_cocoa' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }] }),
-    guest2: sceneObject({ at: [2202, 932], scale: 0.96, flip: true, sprite: { texture: 'fair_guest_2_body', anim: 'fair_guest_2_dance' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }] }),
+    guest1: sceneObject({ at: [1922, 851], scale: 0.91, sprite: { texture: 'fair_guest_1_body', anim: 'fair_guest_1_cocoa', speaker: 'fair_guest_1', ambient: 'ambient.fair_guest_1' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }],
+      enabledIf: 'FAIR_LIT', click: { size: [140, 300], offset: [0, 0] }, approach: { at: [-120, 70], face: 'ur' }, cursor: 'talk',
+      onUse: g => g.say('fair_guest_1', 'fair.guest1.talk'),
+    }),
+    guest2: sceneObject({ at: [2202, 932], scale: 0.96, flip: true, sprite: { texture: 'fair_guest_2_body', anim: 'fair_guest_2_dance', speaker: 'fair_guest_2', ambient: 'ambient.fair_guest_2' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }],
+      enabledIf: 'FAIR_LIT', click: { size: [150, 340], offset: [0, 0] }, approach: { at: [-140, 40], face: 'ur' }, cursor: 'talk',
+      onUse: g => g.say('fair_guest_2', 'fair.guest2.talk'),
+    }),
     orange_seller: sceneObject({
       at: [2433, 868], scale: 0.82, flip: true,
       sprite: { texture: 'orange_seller_idle', ambient: 'ambient.orange_seller' },
@@ -116,7 +122,13 @@ export default defineScreen({
       at: [2050, 760],
       click: { size: [600, 560] },
       approach: { at: [0, 120], face: 'ur' },
-      cursor: 'eye',
+      cursor: 'hand',
+      onInspect: g => g.say('ksyusha', g.has('FAIR_LIT') ? 'fair.carousel.lit' : 'fair.carousel.inspect'),
+      async onUse(g) {
+        if (!g.has('FAIR_LIT')) return g.say('ksyusha', 'fair.carousel.inspect');
+        await g.cutscene('fair_carousel_ride');
+        await g.say('ksyusha', 'fair.carousel.after');
+      },
       highlight: { mode: { contour: [[1902,700],[1908,524],[1854,488],[1914,444],[2040,396],[2100,312],[2142,196],[2178,256],[2190,328],[2268,400],[2364,456],[2418,516],[2394,560],[2400,696],[2430,724],[2370,760],[1944,760],[1878,736]] } },
     }),
     to_square: sceneObject({

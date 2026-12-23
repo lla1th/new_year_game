@@ -39,7 +39,7 @@
     },
     {
       "name": "depthScale",
-      "value": "{\"stops\":[[725,0.55],[850,0.8],[1060,1.05]]}",
+      "value": "{\"stops\":[[815,0.66],[900,0.82],[1060,1.05]]}",
       "type": "string"
     }
   ],
@@ -55,7 +55,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 8,
+          "id": 9,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -71,35 +71,31 @@
             },
             {
               "x": 0,
-              "y": -100
+              "y": -130
             },
             {
-              "x": 360,
-              "y": -210
+              "x": 70,
+              "y": -155
             },
             {
-              "x": 700,
-              "y": -335
+              "x": 780,
+              "y": -155
             },
             {
-              "x": 940,
-              "y": -335
+              "x": 780,
+              "y": -245
             },
             {
-              "x": 900,
-              "y": -260
+              "x": 1100,
+              "y": -245
             },
             {
-              "x": 960,
-              "y": -160
-            },
-            {
-              "x": 1020,
-              "y": -50
+              "x": 1100,
+              "y": -155
             },
             {
               "x": 1800,
-              "y": -10
+              "y": -145
             },
             {
               "x": 1800,
@@ -136,7 +132,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1066,
+          "x": 1360,
           "y": 0,
           "width": 0,
           "height": 0,
@@ -146,27 +142,27 @@
               "y": 0
             },
             {
-              "x": 128,
+              "x": 130,
               "y": 0
             },
             {
-              "x": 134,
-              "y": 262
+              "x": 130,
+              "y": 285
             },
             {
               "x": 0,
-              "y": 230
+              "y": 270
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 940,
+              "value": 1277,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 760,
+              "value": 930,
               "type": "int"
             },
             {
@@ -187,8 +183,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 820,
-          "y": 500,
+          "x": 845,
+          "y": 385,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -197,43 +193,31 @@
               "y": 0
             },
             {
-              "x": 20,
-              "y": -60
-            },
-            {
-              "x": 80,
-              "y": -100
-            },
-            {
-              "x": 164,
-              "y": -128
-            },
-            {
-              "x": 250,
-              "y": -100
-            },
-            {
-              "x": 320,
-              "y": -50
-            },
-            {
-              "x": 340,
+              "x": 315,
               "y": 0
             },
             {
-              "x": 164,
-              "y": -60
+              "x": 315,
+              "y": 120
+            },
+            {
+              "x": 158,
+              "y": 133
+            },
+            {
+              "x": 0,
+              "y": 120
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 894,
+              "value": 893,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 780,
+              "value": 920,
               "type": "int"
             },
             {
@@ -254,8 +238,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 876,
-          "y": 705,
+          "x": 800,
+          "y": 830,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -264,39 +248,39 @@
               "y": 0
             },
             {
-              "x": 4,
-              "y": -125
+              "x": 0,
+              "y": -170
             },
             {
-              "x": 44,
-              "y": -195
+              "x": 60,
+              "y": -260
             },
             {
-              "x": 108,
-              "y": -225
+              "x": 200,
+              "y": -300
             },
             {
-              "x": 184,
-              "y": -200
+              "x": 340,
+              "y": -260
             },
             {
-              "x": 234,
-              "y": -125
+              "x": 400,
+              "y": -170
             },
             {
-              "x": 254,
+              "x": 400,
               "y": 0
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 900,
+              "value": 1000,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 740,
+              "value": 840,
               "type": "int"
             },
             {
@@ -313,12 +297,12 @@
         },
         {
           "id": 4,
-          "name": "gift_star",
+          "name": "boxes",
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1065,
-          "y": 915,
+          "x": 1515,
+          "y": 885,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -327,27 +311,86 @@
               "y": 0
             },
             {
-              "x": 90,
-              "y": 0
-            },
-            {
-              "x": 90,
-              "y": 90
-            },
-            {
               "x": 0,
-              "y": 90
+              "y": -130
+            },
+            {
+              "x": 95,
+              "y": -205
+            },
+            {
+              "x": 205,
+              "y": -270
+            },
+            {
+              "x": 365,
+              "y": -260
+            },
+            {
+              "x": 370,
+              "y": 0
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 1020,
+              "value": 1550,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 1030,
+              "value": 960,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "gift_star",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1592,
+          "y": 809,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 94,
+              "y": 0
+            },
+            {
+              "x": 94,
+              "y": 85
+            },
+            {
+              "x": 0,
+              "y": 85
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1559,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 944,
               "type": "int"
             },
             {
@@ -373,13 +416,13 @@
           ]
         },
         {
-          "id": 5,
+          "id": 6,
           "name": "pryanya_waits",
           "type": "",
           "rotation": 0,
           "visible": true,
           "x": 560,
-          "y": 800,
+          "y": 845,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -408,7 +451,7 @@
             },
             {
               "name": "approachY",
-              "value": 930,
+              "value": 975,
               "type": "int"
             },
             {
@@ -434,13 +477,13 @@
           ]
         },
         {
-          "id": 6,
+          "id": 7,
           "name": "konditer_out",
           "type": "",
           "rotation": 0,
           "visible": true,
           "x": 517.5,
-          "y": 584,
+          "y": 634,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -469,7 +512,7 @@
             },
             {
               "name": "approachY",
-              "value": 935,
+              "value": 985,
               "type": "int"
             },
             {
@@ -490,13 +533,13 @@
           ]
         },
         {
-          "id": 7,
+          "id": 8,
           "name": "to_alley",
           "type": "",
           "rotation": 0,
           "visible": true,
           "x": 0,
-          "y": 900,
+          "y": 660,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -505,27 +548,31 @@
               "y": 0
             },
             {
-              "x": 190,
+              "x": 150,
               "y": 0
             },
             {
-              "x": 230,
-              "y": 180
+              "x": 110,
+              "y": 210
+            },
+            {
+              "x": 190,
+              "y": 420
             },
             {
               "x": 0,
-              "y": 180
+              "y": 420
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 160,
+              "value": 140,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 990,
+              "value": 980,
               "type": "int"
             },
             {
@@ -553,86 +600,86 @@
       "y": 0,
       "objects": [
         {
-          "id": 9,
+          "id": 10,
           "name": "spawn",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
           "x": 420,
-          "y": 960,
+          "y": 985,
           "width": 0,
           "height": 0
         },
         {
-          "id": 10,
+          "id": 11,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
           "x": 530,
-          "y": 990,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 11,
-          "name": "hall_door",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 900,
-          "y": 740,
+          "y": 1010,
           "width": 0,
           "height": 0
         },
         {
           "id": 12,
-          "name": "spawn_from_sleigh",
+          "name": "hall_door",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 240,
-          "y": 980,
+          "x": 1000,
+          "y": 835,
           "width": 0,
           "height": 0
         },
         {
           "id": 13,
-          "name": "spitz_from_sleigh",
+          "name": "spawn_from_sleigh",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 260,
-          "y": 1020,
+          "x": 230,
+          "y": 985,
           "width": 0,
           "height": 0
         },
         {
           "id": 14,
-          "name": "spawn_from_hall",
+          "name": "spitz_from_sleigh",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 890,
-          "y": 760,
+          "x": 270,
+          "y": 1020,
           "width": 0,
           "height": 0
         },
         {
           "id": 15,
+          "name": "spawn_from_hall",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1000,
+          "y": 860,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 16,
           "name": "spitz_from_hall",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 820,
-          "y": 790,
+          "x": 920,
+          "y": 890,
           "width": 0,
           "height": 0
         }
@@ -649,31 +696,26 @@
       "y": 0,
       "objects": [
         {
-          "id": 16,
+          "id": 17,
           "name": "gift_star",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1110,
-          "y": 1000,
+          "x": 1639,
+          "y": 894,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 1000,
+              "value": 894,
               "type": "int"
             },
             {
               "name": "texture",
-              "value": "ITEM_GIFT_STAR",
+              "value": "prop_hidden_star",
               "type": "string"
-            },
-            {
-              "name": "scale",
-              "type": "float",
-              "value": 0.28
             },
             {
               "name": "showIf",
@@ -688,20 +730,20 @@
           ]
         },
         {
-          "id": 17,
+          "id": 18,
           "name": "pryanya_waits",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
           "x": 600,
-          "y": 905,
+          "y": 950,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 905,
+              "value": 950,
               "type": "int"
             },
             {
@@ -742,20 +784,20 @@
           ]
         },
         {
-          "id": 18,
+          "id": 19,
           "name": "konditer_out",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
           "x": 600,
-          "y": 900,
+          "y": 950,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 900,
+              "value": 950,
               "type": "int"
             },
             {
@@ -766,7 +808,7 @@
             {
               "name": "scale",
               "type": "float",
-              "value": 0.97
+              "value": 0.9
             },
             {
               "name": "showIf",
@@ -799,5 +841,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 19
+  "nextobjectid": 20
 }

@@ -100,7 +100,7 @@ test('клик по видимому входу, табличке или дор�
     [fairEntrance, { to_square: [150, 500], to_backyard: [2710, 341] }],
     [fairBackyard, { to_entrance: [2900, 427] }],
     [factoryYard, { to_hall: [1000, 620], to_alley: [90, 1000] }],
-    [factoryHall, { to_storage: [148, 408], to_yard: [2700, 278] }],
+    [factoryHall, { to_storage: [148, 408], to_yard: [3620, 278] }],
     [factoryStorage, { to_hall: [106, 211] }],
     [stationPlatform, { to_square: [130, 501], train_door: [2440, 400] }],
     [stationCorridor, {

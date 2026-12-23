@@ -7,6 +7,8 @@ type Glow = [x: number, y: number, size: number, flag?: FlagId];
 type Plume = {
     x: number; y: number; drift: number; rise: number; size: number;
     color: number; alpha: number; flag?: FlagId;
+    /** Дым колечками вместо клубов. */
+    rings?: boolean;
 };
 
 // World coordinates of painted lamps and bulbs, including the full width of panoramas.
@@ -24,10 +26,13 @@ const WARM_LIGHTS: Partial<Record<string, Glow[]>> = {
         [1278, 353, 86, 'FAIR_LIT'], [1430, 332, 84, 'FAIR_LIT'], [1778, 338, 83, 'FAIR_LIT'],
         [1894, 346, 74, 'FAIR_LIT'], [1981, 412, 80, 'FAIR_LIT'], [2120, 436, 86, 'FAIR_LIT'],
         [2268, 430, 80, 'FAIR_LIT'], [2391, 411, 74, 'FAIR_LIT']],
-    bg_fair_backyard: [[107, 464, 350, 'FAIR_LIT']],
-    bg_factory_hall: [[1098, 159, 152], [2248, 162, 155]],
-    bg_factory_yard: [[797, 595, 120], [570, 480, 120, 'FACTORY_VALVE_ON'], [636, 478, 120, 'FACTORY_VALVE_ON'], [716, 460, 120, 'FACTORY_VALVE_ON'],
-        [918, 345, 150, 'FACTORY_VALVE_ON'], [1056, 342, 150, 'FACTORY_VALVE_ON'], [1000, 620, 300, 'FACTORY_VALVE_ON']],
+    // Лампа сарая; рампа и медные шары на арке сцены.
+    bg_fair_backyard: [[107, 464, 350, 'FAIR_LIT'], [2042, 677, 84, 'FAIR_LIT'], [2215, 677, 84, 'FAIR_LIT'], [2397, 677, 84, 'FAIR_LIT'],
+        [2104, 282, 76, 'FAIR_LIT'], [2215, 252, 84, 'FAIR_LIT'], [2323, 278, 76, 'FAIR_LIT'], [2215, 560, 560, 'FAIR_LIT']],
+    bg_factory_hall: [[54, 312, 150], [966, 214, 150], [1008, 528, 120], [3288, 208, 155]],
+    bg_factory_yard: [[681, 602, 130], [1320, 598, 130], [445, 600, 270, 'FACTORY_VALVE_ON'], [1566, 600, 270, 'FACTORY_VALVE_ON'],
+        [853, 282, 120, 'FACTORY_VALVE_ON'], [1004, 254, 150, 'FACTORY_VALVE_ON'], [1156, 282, 120, 'FACTORY_VALVE_ON'],
+        [1000, 700, 420, 'FACTORY_VALVE_ON']],
     bg_factory_storage: [[1368, 179, 215]],
     bg_chapel: [[394, 440, 178], [1608, 241, 150]],
     bg_tower_mechanism: [[256, 270, 165], [1704, 307, 168], [1196, 336, 490, 'MIDNIGHT']],
@@ -40,8 +45,11 @@ const PLUMES: Partial<Record<string, Plume[]>> = {
     bg_apartment_party: [{ x: 1014, y: 596, drift: 22, rise: 95, size: 40, color: 0xffe6bc, alpha: 0.28 }],
     bg_street_home: [{ x: 741, y: 117, drift: 184, rise: 92, size: 76, color: 0xb2c6e8, alpha: 0.35, flag: 'MIDNIGHT' }],
     bg_fair_entrance: [{ x: 565, y: 653, drift: 28, rise: 114, size: 43, color: 0xffe5ba, alpha: 0.34, flag: 'FAIR_LIT' }],
-    bg_factory_hall: [{ x: 1805, y: 378, drift: 90, rise: 120, size: 63, color: 0xffe6c6, alpha: 0.34, flag: 'FACTORY_VALVE_ON' }],
-    bg_factory_yard: [{ x: 1130, y: 58, drift: 330, rise: 48, size: 105, color: 0xdfe6f6, alpha: 0.6, flag: 'FACTORY_VALVE_ON' }],
+    bg_factory_hall: [{ x: 2610, y: 690, drift: 60, rise: 120, size: 55, color: 0xffe6c6, alpha: 0.34, flag: 'FACTORY_VALVE_ON' }],
+    bg_factory_yard: [
+        { x: 580, y: 58, drift: 210, rise: 42, size: 60, color: 0xdfe6f6, alpha: 0.75, flag: 'FACTORY_VALVE_ON', rings: true },
+        { x: 1427, y: 46, drift: 210, rise: 34, size: 60, color: 0xdfe6f6, alpha: 0.75, flag: 'FACTORY_VALVE_ON', rings: true },
+    ],
     bg_factory_storage: [{ x: 562, y: 738, drift: 272, rise: 15, size: 93, color: 0xbdddfb, alpha: 0.24 }],
     bg_station: [{ x: 826, y: 263, drift: 355, rise: 153, size: 121, color: 0xcfdefa, alpha: 0.43 }],
     bg_forest: [{ x: 130, y: 832, drift: 1490, rise: 45, size: 157, color: 0xa2c8fc, alpha: 0.21 }],
@@ -76,6 +84,22 @@ function plume(scene: Scene, source: Plume) {
     };
 }
 
+function smokeRings(scene: Scene, source: Plume) {
+    const rings = scene.add.graphics().setDepth(4);
+    const count = 4, period = 7;
+    return (seconds: number, has: (flag: FlagId) => boolean, reduced: boolean) => {
+        rings.setVisible(!reduced && (!source.flag || has(source.flag)));
+        if (!rings.visible) return;
+        rings.clear();
+        for (let i = 0; i < count; i++) {
+            const t = (seconds / period + i / count) % 1;
+            const width = source.size * (0.5 + t * 1.1);
+            rings.lineStyle(9 - 4 * t, source.color, source.alpha * Math.min(1, t * 8, (1 - t) * 2.2))
+                .strokeEllipse(source.x + source.drift * t * t, source.y - source.rise * t, width, width * 0.42);
+        }
+    };
+}
+
 function driftingSnow(scene: Scene, width: number) {
     // Two world-space layers pass behind and in front of the actors at distinct speeds.
     const layers = [scene.add.graphics().setDepth(3), scene.add.graphics().setDepth(GAME_HEIGHT + 1)];
@@ -102,7 +126,7 @@ function driftingSnow(scene: Scene, width: number) {
 
 export function buildAmbientMotion(scene: Scene, map: LevelMap, has: (flag: FlagId) => boolean) {
     const lights = (WARM_LIGHTS[map.background] ?? []).map((spec, index) => glow(scene, spec, index));
-    const plumes = (PLUMES[map.background] ?? []).map(spec => plume(scene, spec));
+    const plumes = (PLUMES[map.background] ?? []).map(spec => spec.rings ? smokeRings(scene, spec) : plume(scene, spec));
     const snow = map.footsteps === 'snow' || map.background === 'bg_station'
         ? driftingSnow(scene, map.widthPx) : undefined;
     if (!lights.length && !plumes.length && !snow) return;

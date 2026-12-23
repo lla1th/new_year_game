@@ -357,8 +357,8 @@ async function fetchSleighKey(game: Game) {
 async function completeFactory(game: Game) {
     const page = game.p;
     const fh = panorama(game, 1);
-    // Правая сторона Мармеладыча остаётся видна, когда Кондитер проходит перед ним.
-    await fh.drag('ITEM_COCOA', 1210, 590);
+    // Мармеладыч прячется за лентой: до него Кондитер не доходит.
+    await fh.drag('ITEM_COCOA', 1345, 650);
     expect(await game.inv()).toContain('ITEM_STORAGE_KEY');
     await fh.click(...hc('factory_hall', 'to_storage'));                                                          // склад (ключ)
     await game.waitLevel('FACTORY', 'storage');
