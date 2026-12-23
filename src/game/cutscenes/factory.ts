@@ -6,7 +6,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../data/types';
 const BEATS: readonly { part: FactoryPart; pan: number; hold: number; sfx?: string }[] = [
     { part: 'glaze', pan: 400, hold: 1000, sfx: 'sfx_glaze_flow' },
     { part: 'ovens', pan: 700, hold: 1300 },
-    { part: 'belt', pan: 1700, hold: 1800, sfx: 'sfx_factory_door' },
+    { part: 'belt', pan: 1700, hold: 1800, sfx: 'sfx_pipe_rotate' },
     { part: 'boxes', pan: 300, hold: 900 },
 ];
 const RETURN_MS = 700;
