@@ -398,3 +398,14 @@ test.each([
   await h.inspect(id);
   expect(h.log.at(-1)).toBe(`say:ksyusha:${after}`);
 });
+
+test('вентиль запускает цех: катсцена, реплика, сохранение; вентиль уходит один раз', async () => {
+  const h = hallHarness();
+  h.state.setFlag('FACTORY_RECONCILED'); h.state.addItem('ITEM_VALVE');
+  await h.use('vat', 'ITEM_VALVE');
+  const steps = ['cutscene:factory_launch', 'say:ksyusha:factory.vat.on', 'checkpoint'].map(line => h.log.indexOf(line));
+  expect(steps.every(i => i >= 0)).toBe(true);
+  expect(steps).toEqual([...steps].sort((a, b) => a - b));
+  expect(h.state.hasItem('ITEM_VALVE')).toBe(false);
+  expect(h.state.hasFlag('FACTORY_VALVE_ON')).toBe(true);
+});

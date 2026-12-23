@@ -267,7 +267,8 @@ export default defineScreen({
       onItem: {
         async ITEM_VALVE(g) {
           if (g.has('FACTORY_VALVE_ON')) return g.wrongItem();
-          g.take('ITEM_VALVE'); g.sfx('sfx_glaze_flow'); g.set('FACTORY_VALVE_ON');
+          g.take('ITEM_VALVE'); g.set('FACTORY_VALVE_ON');
+          await g.cutscene('factory_launch');
           await g.say('ksyusha', 'factory.vat.on');
           await g.say('ksyusha', g.has('FACTORY_SACKS_DONE') ? 'factory.bake.ready' : 'factory.need.sugar');
           g.checkpoint();

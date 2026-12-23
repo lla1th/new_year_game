@@ -7,6 +7,7 @@ import { LEVELS } from './levels';
 import './cutscenes/prologue';
 import './cutscenes/square';
 import './cutscenes/fair';
+import './cutscenes/factory';
 import './cutscenes/express';
 import './cutscenes/finale';
 import './cutscenes/forest';

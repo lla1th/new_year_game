@@ -244,10 +244,12 @@ test('ярмарка и фабрика руками: лампочки, пров�
     await game.act(async () => game.drag(await game.slot('ITEM_SLEIGH_KEY'), ...hc('square_sleigh', 'sleigh')));                                       // сани отъехали, ключ остался
     expect(await game.inv()).toContain('ITEM_SLEIGH_KEY');
     await game.act(() => game.click(...hc('square_sleigh', 'to_factory')));
-    await game.waitLevel('FACTORY', 'hall');
+    await enterHall(game);
     await completeFactory(game);
 
-    await fh.click(...hc('factory_hall', 'to_square'));
+    await fh.click(...hc('factory_hall', 'to_yard'));
+    await game.waitLevel('FACTORY', 'yard');
+    await game.act(() => game.click(...hc('factory_yard', 'to_alley')));
     await game.waitLevel('SQUARE', 'tree');
     expect((await game.state())?.flags).toContain('FACTORY_PRYANYA_RODE');
     await game.act(() => game.click(...hc('square_tree', 'to_square')));
@@ -279,10 +281,17 @@ test('кладовщик, два заказа и примирение на фа�
     await game.waitLevel('SQUARE', 'square');
     await expectGiftHidden(game, 'gift_bell');
     await map.click(...hc('square', 'to_factory'));
-    await game.waitLevel('FACTORY', 'hall');
+    await enterHall(game);
     await completeFactory(game);
     expectNoErrors(game.errors);
 });
+
+/** Со двора — в цех. */
+async function enterHall(game: Game) {
+    await game.waitLevel('FACTORY', 'yard');
+    await game.act(() => game.click(...hc('factory_yard', 'to_hall')));
+    await game.waitLevel('FACTORY', 'hall');
+}
 
 async function expectGiftHidden(game: Game, name: string) {
     expect(await game.p.evaluate(id => {

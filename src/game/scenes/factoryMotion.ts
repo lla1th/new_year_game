@@ -79,6 +79,12 @@ export function buildFactoryMotion(scene: Scene, map: LevelMap, has: (flag: Flag
         beginLaunch(): void { launched = new Set(); },
         launch(part: FactoryPart): void { launched?.add(part); },
         endLaunch(): void { launched = null; },
+        /** Куда смотрит камера, пока включается часть. */
+        focusX(part: FactoryPart): number {
+            if (part === 'glaze') return place.vat[0];
+            if (part === 'ovens') return place.ovens.reduce((sum, oven) => sum + oven[0], 0) / place.ovens.length;
+            return part === 'belt' ? belt.to : place.boxes[0];
+        },
         update(delta: number): void {
             const on = visibleParts(has('FACTORY_VALVE_ON'), launched);
             if (!motion.matches) seconds += delta / 1000;
