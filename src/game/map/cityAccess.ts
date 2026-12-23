@@ -27,3 +27,8 @@ export function districtAccess(state: GameStateModel): Record<LevelId, DistrictA
 export function canOpenMap(s: { mapUnlocked: boolean; busy: boolean; cutscene: boolean; talking: boolean; playingAsSpitz: boolean }): boolean {
     return s.mapUnlocked && !s.busy && !s.cutscene && !s.talking && !s.playingAsSpitz;
 }
+
+/** Ксюша взялась помочь цеху и не уходит, пока он не заработает. Со двора до этого уйти можно. */
+export function factoryHoldsPlayer(has: (flag: FlagId) => boolean): boolean {
+    return has('FACTORY_INTRO') && !has('FACTORY_DONE');
+}

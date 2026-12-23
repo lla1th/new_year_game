@@ -45,6 +45,7 @@ export default defineScreen({
     chapel: { ksyusha: [3235, 740], spitz: [3190, 779] },
     entrance: { ksyusha: [3975, 760], spitz: [4030, 815] },
     hall: { ksyusha: [915, 760], spitz: [845, 802] },
+    yard: { ksyusha: [915, 760], spitz: [845, 802] },
     platform: { ksyusha: [1300, 735], spitz: [1360, 795] },
     tree: { ksyusha: [2072, 883], spitz: [1840, 878] },
     tower: { ksyusha: [2365, 891], spitz: [2441, 919] },

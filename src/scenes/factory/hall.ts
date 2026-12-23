@@ -1,13 +1,7 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
-import type { ExitTarget, ScreenGame } from '../../game/scene/types';
+import type { ScreenGame } from '../../game/scene/types';
 import type { ItemId } from '../../game/data/types';
 import { FACTORY_TICKET, TEST_BATCH } from './steps';
-
-function squareExitTarget(g: ScreenGame): ExitTarget {
-  return g.has('FACTORY_RECONCILED') && !g.has('FACTORY_PRYANYA_RODE') && !g.has('MIDNIGHT')
-    ? { district: 'SQUARE', screen: 'sleigh' }
-    : { district: 'SQUARE' };
-}
 
 async function unlockStorage(g: ScreenGame): Promise<void> {
   g.take('ITEM_STORAGE_KEY'); g.set('FACTORY_STORAGE_OPEN');
@@ -68,6 +62,7 @@ export default defineScreen({
   points: { spawn: [1440, 960], spitz_spawn: [1360, 990], konditer_oven: [742, 870], konditer_desk: [997, 853] },
   arrivals: {
     storage: { ksyusha: [265, 822], spitz: [353, 881] },
+    yard: { ksyusha: [2660, 830], spitz: [2590, 850] },
   },
   objects: {
     marmeladych: sceneObject({
@@ -299,16 +294,15 @@ export default defineScreen({
       },
       onItem: { ITEM_STORAGE_KEY: unlockStorage },
     }),
-    to_square: sceneObject({
+    to_yard: sceneObject({
       at: [2706, 736],
       click: { size: [340, 548], offset: [4, 51] },
       approach: { at: [-10, 44], face: 'ur' },
       cursor: 'exit',
-      exit: { to: squareExitTarget, side: 'right', when: 'FACTORY_DONE' },
+      exit: { to: { district: 'FACTORY', screen: 'yard' }, side: 'right', when: 'FACTORY_DONE' },
       async onUse(g) {
         if (!g.has('FACTORY_DONE')) return g.say('ksyusha', 'factory.to_square.blocked');
-        const { district, screen } = squareExitTarget(g);
-        await g.goto(district, screen);
+        await g.goto('FACTORY', 'yard');
       },
     }),
   },

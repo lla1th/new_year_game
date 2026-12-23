@@ -716,7 +716,7 @@
         },
         {
           "id": 11,
-          "name": "to_square",
+          "name": "to_yard",
           "type": "",
           "rotation": 0,
           "visible": true,
@@ -848,6 +848,30 @@
           "y": 881,
           "width": 0,
           "height": 0
+        },
+        {
+          "id": 21,
+          "name": "spawn_from_yard",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 2660,
+          "y": 830,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 22,
+          "name": "spitz_from_yard",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 2590,
+          "y": 850,
+          "width": 0,
+          "height": 0
         }
       ]
     },
@@ -862,7 +886,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 21,
+          "id": 23,
           "name": "marmeladych",
           "type": "",
           "rotation": 0,
@@ -901,7 +925,7 @@
           ]
         },
         {
-          "id": 22,
+          "id": 24,
           "name": "marmeladych_chew",
           "type": "",
           "rotation": 0,
@@ -955,7 +979,7 @@
           ]
         },
         {
-          "id": 23,
+          "id": 25,
           "name": "konditer",
           "type": "",
           "rotation": 0,
@@ -1004,7 +1028,7 @@
           ]
         },
         {
-          "id": 24,
+          "id": 26,
           "name": "konditer_panic",
           "type": "",
           "rotation": 0,
@@ -1043,7 +1067,7 @@
           ]
         },
         {
-          "id": 25,
+          "id": 27,
           "name": "cookie_rows",
           "type": "",
           "rotation": 0,
@@ -1072,7 +1096,7 @@
           ]
         },
         {
-          "id": 26,
+          "id": 28,
           "name": "glaze_flow",
           "type": "",
           "rotation": 0,
@@ -1106,7 +1130,7 @@
           ]
         },
         {
-          "id": 27,
+          "id": 29,
           "name": "valve_on",
           "type": "",
           "rotation": 0,
@@ -1140,7 +1164,7 @@
           ]
         },
         {
-          "id": 28,
+          "id": 30,
           "name": "konditer_calm",
           "type": "",
           "rotation": 0,
@@ -1194,7 +1218,7 @@
           ]
         },
         {
-          "id": 29,
+          "id": 31,
           "name": "pryanya",
           "type": "",
           "rotation": 0,
@@ -1253,7 +1277,7 @@
           ]
         },
         {
-          "id": 30,
+          "id": 32,
           "name": "pryanya_ready",
           "type": "",
           "rotation": 0,
@@ -1312,7 +1336,7 @@
           ]
         },
         {
-          "id": 31,
+          "id": 33,
           "name": "storage_door",
           "type": "",
           "rotation": 0,
@@ -1344,5 +1368,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 32
+  "nextobjectid": 34
 }

@@ -24,6 +24,7 @@ test('Лёха учитывает, успела ли Ксюша повесить
 
 test('Кондитер восстанавливает билет для старого сохранения; морж принимает его до посадки', async () => {
   const factory = harness(FACTORY);
+  factory.setScreen('hall');
   factory.state.setFlag('FACTORY_RECONCILED');
   factory.state.setFlag('FACTORY_DONE');
   await factory.click('konditer_calm');

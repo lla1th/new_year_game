@@ -1958,6 +1958,7 @@
     "FACTORY"
    ]
   },
+  {"key": "bg_factory_yard", "path": "img/backgrounds/bg_factory_yard_t23.webp", "kind": "image", "levels": ["FACTORY"]},
   {
    "key": "bg_factory_storage",
    "path": "img/backgrounds/bg_factory_storage_t23.webp",

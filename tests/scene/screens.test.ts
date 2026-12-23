@@ -13,6 +13,7 @@ import forestPath from '../../src/scenes/forest/path';
 import cave from '../../src/scenes/cave/cave';
 import fairEntrance from '../../src/scenes/fair/entrance';
 import fairBackyard from '../../src/scenes/fair/backyard';
+import factoryYard from '../../src/scenes/factory/yard';
 import factoryHall from '../../src/scenes/factory/hall';
 import factoryStorage from '../../src/scenes/factory/storage';
 import stationPlatform from '../../src/scenes/station/platform';
@@ -68,6 +69,7 @@ test('экраны FAIR проходят смысловые проверки', (
 });
 
 test('экраны FACTORY проходят смысловые проверки', () => {
+  expect(checkScreen(factoryYard)).toEqual([]);
   expect(checkScreen(factoryHall)).toEqual([]);
   expect(checkScreen(factoryStorage)).toEqual([]);
 });
@@ -91,7 +93,8 @@ test('клик по видимому входу, табличке или дор�
     [sleigh, { to_factory: [1388, 149], to_square: [240, 976] }],
     [fairEntrance, { to_square: [150, 500], to_backyard: [2710, 341] }],
     [fairBackyard, { to_entrance: [2900, 427] }],
-    [factoryHall, { to_storage: [148, 408], to_square: [2700, 278] }],
+    [factoryYard, { to_hall: [1000, 620], to_alley: [90, 1000] }],
+    [factoryHall, { to_storage: [148, 408], to_yard: [2700, 278] }],
     [factoryStorage, { to_hall: [106, 211] }],
     [stationPlatform, { to_square: [130, 501], train_door: [2440, 400] }],
     [stationCorridor, {

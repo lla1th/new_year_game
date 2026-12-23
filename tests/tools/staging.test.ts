@@ -105,7 +105,7 @@ test('выход из цеха находится на правых ворота
   const { hotspots, walkable, blockers, widthPx, points } = maps.find(m => m.f === 'factory_hall.json')!.map;
   const gate = { x: 2690, y: 550 };
   const exit = hitTestHotspots(hotspots, gate, () => false);
-  expect(exit?.id).toBe('to_square');
+  expect(exit?.id).toBe('to_yard');
   expect(hitTestHotspots(hotspots, { x: 1440, y: 1040 }, () => false)).toBeNull();
   const nav = new NavGrid(walkable, blockers, 16, widthPx);
   expect(nav.findPath(points.spawn, exit!.approach).at(-1)).toEqual(exit!.approach);
@@ -280,6 +280,9 @@ test('Ксюша и шпиц появляются у соответствующ�
     ['fair_entrance', 'square', 'to_square'],
     ['fair_entrance', 'tree', 'to_square'],
     ['fair_backyard', 'entrance', 'to_entrance'],
+    ['factory_yard', 'sleigh', 'to_alley'],
+    ['factory_yard', 'hall', 'to_hall'],
+    ['factory_hall', 'yard', 'to_yard'],
     ['station_platform', 'square', 'to_square'],
     ['train_corridor', 'platform', 'to_platform'],
     ['train_dining', 'corridor', 'to_corridor'],

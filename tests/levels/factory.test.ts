@@ -2,11 +2,19 @@ import { test, expect } from 'vitest';
 import { harness, checkLevelData, readJson } from './harness';
 import { FAIR } from '../../src/game/levels/FAIR';
 import { FACTORY } from '../../src/game/levels/FACTORY';
+import { factoryHoldsPlayer } from '../../src/game/map/cityAccess';
 import { SQUARE } from '../../src/game/levels/SQUARE';
 import { screenMap } from '../../src/game/script/screenMap';
 import { isSpriteShown } from '../../src/game/systems/spriteRules';
 import { isHotspotActive } from '../../src/game/systems/hotspots';
 import { parseTiledMap } from '../../src/game/map/parseTiledMap';
+
+/** Район открывается со двора, а эти проверки — про цех. */
+function hallHarness(opts?: Parameters<typeof harness>[1]) {
+  const h = harness(FACTORY, opts);
+  h.setScreen('hall');
+  return h;
+}
 
 test('сани: ключ от саней открывает переулок и остаётся у Ксюши', async () => {
   const h = harness(SQUARE); await h.enter();
@@ -71,7 +79,7 @@ test('при первом входе Кондитер объясняет три 
 
 test('Пряню находят в прятках на конвейере; он знакомится, но о подарке пока молчит', async () => {
   const puzzles = { 'P-HIDE': false };
-  const h = harness(FACTORY, { puzzles });
+  const h = hallHarness({ puzzles });
   await h.enter();
   await h.click('conveyor');
   expect(h.log).toContain('puzzle:P-HIDE');
@@ -89,7 +97,7 @@ test('Пряню находят в прятках на конвейере; он 
 });
 
 test('старое сохранение с разговором Пряни не прячет его снова и не повторяет вступление', async () => {
-  const h = harness(FACTORY);
+  const h = hallHarness();
   h.state.setFlag('FACTORY_PRYANYA_HEARD');
   await h.enter();
   expect(h.state.hasFlag('FACTORY_PRYANYA_FOUND')).toBe(true);
@@ -108,7 +116,7 @@ test('после заказов Пряня рассказывает про об�
 });
 
 function inHall() {
-  const h = harness(FACTORY);
+  const h = hallHarness();
   h.state.addItem('ITEM_COCOA'); h.state.addItem('ITEM_SLEIGH_KEY'); h.state.setFlag('SLEIGH_MOVED');
   return h;
 }
@@ -146,7 +154,7 @@ test('акт 3 целиком: Пряня, Кондитер, вентиль, с�
   const door = screenMap(FACTORY.screens.hall, readJson)!.sprites.find(s => s.name === 'storage_door')!;
   const doorIsClosed = () => isSpriteShown(door, flag => h.state.hasFlag(flag));
   expect(doorIsClosed()).toBe(true);
-  await h.click('to_square');
+  await h.click('to_yard');
   expect(h.log.at(-1)).toBe('say:ksyusha:factory.to_square.blocked');
   await h.click('to_storage');                                   // склад заперт
   expect(h.log.some(l => l === 'goto:FACTORY:storage')).toBe(false);
@@ -214,7 +222,7 @@ test('акт 3 целиком: Пряня, Кондитер, вентиль, с�
   await h.click('konditer_calm');
   expect(h.state.hasFlag('FACTORY_DONE')).toBe(false);
   await h.use('vat', 'ITEM_VALVE');
-  await h.click('to_square');
+  await h.click('to_yard');
   expect(h.log.at(-1)).toBe('say:ksyusha:factory.to_square.blocked');
   expect(h.log.some(l => l.startsWith('goto:SQUARE'))).toBe(false);
   await h.click('konditer_calm');
@@ -225,19 +233,18 @@ test('акт 3 целиком: Пряня, Кондитер, вентиль, с�
   await h.use('konditer_calm', 'ITEM_COCOA');
   expect(h.log.at(-1)).toBe('say:konditer:factory.konditer_calm.cocoa_done');
 
-  for (const hotspot of ['pryanya_ready', 'to_square']) {
-    await h.click(hotspot);
-    expect(h.log.at(-1)).toBe('goto:SQUARE:sleigh');
-  }
-  h.state.setFlag('FACTORY_PRYANYA_RODE');
-  await h.click('to_square');
-  expect(h.log).toContain('goto:SQUARE:');
+  await h.click('pryanya_ready');
+  expect(h.log.at(-1)).toBe('goto:SQUARE:sleigh');
+  await h.click('to_yard');
+  expect(h.log.at(-1)).toBe('goto:FACTORY:yard');
+  await h.click('to_alley');
+  expect(h.log.at(-1)).toBe('goto:SQUARE:sleigh');
   expect(h.log.some(l => l.startsWith('goto:STATION'))).toBe(false);
 });
 
 test('отмена заказов и пропущенный разговор с Пряней не открывают примирение', async () => {
   const puzzles = { 'P-BAKE': false };
-  const h = harness(FACTORY, { puzzles });
+  const h = hallHarness({ puzzles });
   h.state.addItem('ITEM_SLEIGH_KEY');
   h.state.setFlag('FACTORY_SACKS_DONE'); h.state.setFlag('FACTORY_PRYANYA_FOUND');
   await h.click('konditer');
@@ -295,7 +302,7 @@ test('до обоих ремонтов Кондитер называет и са
 });
 
 test('старое сохранение с просьбой о помощи: записка М3 — ровно один раз', async () => {
-  const h = harness(FACTORY, { puzzles: { 'P-SACKS': false } });
+  const h = hallHarness({ puzzles: { 'P-SACKS': false } });
   h.state.setFlag('FACTORY_STORAGE_OPEN');
   await h.enter('storage');
   await h.click('sacks');
@@ -309,7 +316,7 @@ test('старое сохранение с просьбой о помощи: з�
 
 test('закрытую пробную партию можно открыть снова без расхода материалов', async () => {
   const puzzles = { 'P-BAKE': false };
-  const h = harness(FACTORY, { puzzles });
+  const h = hallHarness({ puzzles });
   for (const flag of ['FACTORY_RECONCILED', 'FACTORY_SACKS_DONE', 'FACTORY_VALVE_ON'] as const) h.state.setFlag(flag);
   await h.enter();
   await h.click('konditer_calm');
@@ -322,7 +329,7 @@ test('закрытую пробную партию можно открыть с�
 });
 
 test('в сохранении с готовым цехом Кондитер выдаёт билет без пробной партии', async () => {
-  const h = harness(FACTORY);
+  const h = hallHarness();
   h.state.setFlag('FACTORY_RECONCILED');
   h.state.setFlag('FACTORY_DONE');
   await h.enter();
@@ -353,3 +360,29 @@ test('Лёха находится в ресторане экспресса, а �
 });
 
 test('тексты, хотспоты, точки фабрики согласованы', () => checkLevelData(FACTORY, expect));
+
+test('район открывается со двора', () => expect(FACTORY.firstScreen).toBe('yard'));
+
+test.each([
+  [[], false], [['FACTORY_INTRO'], true], [['FACTORY_INTRO', 'FACTORY_DONE'], false],
+] as const)('фабрика держит игрока: %s → %s', (flags, held) => {
+  expect(factoryHoldsPlayer(f => (flags as readonly string[]).includes(f))).toBe(held);
+});
+
+test('двор: арка ведёт в цех, дорога — к саням', async () => {
+  const h = harness(FACTORY); await h.enter('yard');
+  await h.click('to_hall');
+  expect(h.log).toContain('goto:FACTORY:hall');
+  await h.enter('yard');
+  await h.click('to_alley');
+  expect(h.log).toContain('goto:SQUARE:sleigh');
+});
+
+test('трубы во дворе: холодные до вентиля, дымят после', async () => {
+  const h = harness(FACTORY); await h.enter('yard');
+  await h.inspect('chimneys');
+  expect(h.log.at(-1)).toBe('say:ksyusha:factory.chimneys.cold');
+  h.state.setFlag('FACTORY_VALVE_ON');
+  await h.inspect('chimneys');
+  expect(h.log.at(-1)).toBe('say:ksyusha:factory.chimneys.smoke');
+});

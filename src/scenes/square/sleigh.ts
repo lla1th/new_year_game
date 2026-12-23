@@ -18,7 +18,7 @@ export default defineScreen({
     konditer_sleigh_wait: [1550, 896], pryanya_sleigh_step: [1354, 799], pryanya_sleigh_board: [1442, 735],
     pryanya_sleigh_turn: [1678, 827], pryanya_sleigh_exit: [-240, 983],
   },
-  arrivals: { hall: { ksyusha: [1120, 680], spitz: [1070, 725] } },
+  arrivals: { yard: { ksyusha: [1120, 680], spitz: [1070, 725] } },
   async onEnter(g) {
     if (!g.has('FACTORY_RECONCILED') || g.has('FACTORY_PRYANYA_RODE') || g.has('MIDNIGHT')) return;
     g.set('FACTORY_SLEIGH_DEPARTED');

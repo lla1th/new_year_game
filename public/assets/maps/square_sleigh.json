@@ -552,7 +552,7 @@
         },
         {
           "id": 19,
-          "name": "spawn_from_hall",
+          "name": "spawn_from_yard",
           "type": "",
           "rotation": 0,
           "visible": true,
@@ -564,7 +564,7 @@
         },
         {
           "id": 20,
-          "name": "spitz_from_hall",
+          "name": "spitz_from_yard",
           "type": "",
           "rotation": 0,
           "visible": true,

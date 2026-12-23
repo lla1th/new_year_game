@@ -15,7 +15,7 @@ const outDir = new URL('../public/assets/maps/', import.meta.url);
 const SCREENS: Record<string, string> = {
   chapel: 'chapel/chapel', tower_mechanism: 'chapel/tower',
   fair_entrance: 'fair/entrance', fair_backyard: 'fair/backyard',
-  factory_hall: 'factory/hall', factory_storage: 'factory/storage',
+  factory_yard: 'factory/yard', factory_hall: 'factory/hall', factory_storage: 'factory/storage',
   forest_path: 'forest/path', cave_inside: 'cave/cave',
   home_apartment: 'home/apartment', home_street: 'home/street', home_party: 'home/party',
   square: 'square/square', square_gate: 'square/gate', square_sleigh: 'square/sleigh', square_tree: 'square/tree',

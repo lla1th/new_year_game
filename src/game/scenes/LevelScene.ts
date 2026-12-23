@@ -38,7 +38,7 @@ import { followScrollX, zoomScrollX } from '../systems/camera';
 import { hasMatchedNpcLoops, npcAnimKey, npcGestureInProgress, spritesForSpeaker } from '../systems/npcAnim';
 import { backgroundFor, isSpriteShown } from '../systems/spriteRules';
 import { GOALS } from '../levels/goals';
-import { canOpenMap, districtAccess } from '../map/cityAccess';
+import { canOpenMap, districtAccess, factoryHoldsPlayer } from '../map/cityAccess';
 import { exitSide, hitTestHotspots, hitTestNearbyExits, hitTestTouch, isHotspotActive } from '../systems/hotspots';
 import { gameState } from '../../state/gameState';
 import { saveGame } from '../../state/SaveService';
@@ -1659,7 +1659,7 @@ export class LevelScene extends Scene
     {
         if (!canOpenMap({ mapUnlocked: gameState.hasFlag('SQUARE_REACHED'), ...this.mapStatus })) return;
         if (!districtAccess(gameState)[level].open) return;
-        if (this.script?.levelId === 'FACTORY' && level !== 'FACTORY' && !gameState.hasFlag('FACTORY_DONE')) {
+        if (this.script?.levelId === 'FACTORY' && level !== 'FACTORY' && factoryHoldsPlayer(flag => gameState.hasFlag(flag))) {
             void this.runScript([{ say: 'ksyusha', key: 'factory.to_square.blocked' }]);
             return;
         }
