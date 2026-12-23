@@ -11,8 +11,8 @@ function makeScene({ instant = true, reduced = false } = {}) {
   let alive = 0;   // подписи, куклы и нитки, которые ещё на сцене
   const thing = () => {
     alive++;
-    const t: Record<string, unknown> = { x: 0, y: 0, displayHeight: 200, frame: { realHeight: 400 }, destroy: () => { alive--; } };
-    for (const m of ['setOrigin', 'setDepth', 'setAlpha', 'setScale', 'setAngle', 'clear', 'lineStyle', 'lineBetween']) t[m] = () => t;
+    const t: Record<string, unknown> = { x: 0, y: 0, displayHeight: 200, displayWidth: 160, frame: { realHeight: 400 }, destroy: () => { alive--; } };
+    for (const m of ['setOrigin', 'setDepth', 'setAlpha', 'setScale', 'setAngle', 'clear', 'lineStyle', 'lineBetween', 'play']) t[m] = () => t;
     return t;
   };
   const scene = {
@@ -21,7 +21,7 @@ function makeScene({ instant = true, reduced = false } = {}) {
     events: { on: () => log.push('on'), off: () => log.push('off') },
     tweens: { add: () => {}, killTweensOf: () => {} },
     textures: { exists: () => true },
-    add: { image: () => { log.push('puppet'); return thing(); }, graphics: thing },
+    add: { sprite: () => { log.push('puppet'); return thing(); }, graphics: thing },
     caption: (key: string) => { log.push(key); return thing(); },
     panCamera: (x: number, _y: number, zoom: number) => { log.push(`pan:${x}:${zoom}`); return Promise.resolve(); },
     releaseCamera: () => log.push('release'),

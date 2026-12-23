@@ -64,8 +64,8 @@ test('нет «шеренги»: рядом по горизонтали не б�
 // Поза на время одного разговора, а не житель: по ней не кликают, реплик мимоходом и `_talk` у неё нет.
 const episodePoses = new Set(['konditer_panic']);
 
-// Гости ярмарки говорят, не прерывая дела: пьют какао и танцуют тем же `_idle`.
-const keepsMoving = new Set(['fair_guest_1_cocoa', 'fair_guest_2_dance']);
+// Гости ярмарки говорят, не прерывая дела: пьют какао, танцуют, держат шарик тем же `_idle`.
+const keepsMoving = new Set(['fair_guest_1_cocoa', 'fair_guest_2_dance', 'balloon_boy']);
 
 test('у жителей есть кадровые записи _idle и _talk или отдельная статичная поза', () => {
   const stillPoses = new Set(['fifa_stand', 'ledenchik_seated', 'gromov_still',

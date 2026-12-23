@@ -55,11 +55,23 @@
    "height": 1080,
    "source": "df4199df748e"
   },
+  "img/backgrounds/bg_fair_backyard_lit.webp": {
+   "path": "m/img/backgrounds/bg_fair_backyard_lit.webp",
+   "width": 2304,
+   "height": 768,
+   "source": "c0a17c48edce"
+  },
   "img/backgrounds/bg_fair_backyard_wire_t23.webp": {
    "path": "m/img/backgrounds/bg_fair_backyard_wire_t23.webp",
    "width": 2304,
    "height": 768,
    "source": "e13cf19f7da3"
+  },
+  "img/backgrounds/bg_fair_entrance_empty.webp": {
+   "path": "m/img/backgrounds/bg_fair_entrance_empty.webp",
+   "width": 2880,
+   "height": 1080,
+   "source": "d8bd893ab05d"
   },
   "img/backgrounds/bg_forest_t23.webp": {
    "path": "m/img/backgrounds/bg_forest_t23.webp",
@@ -144,12 +156,6 @@
    "width": 2880,
    "height": 1080,
    "source": "83ee3075d0b1"
-  },
-  "img/backgrounds/fair_lit.webp": {
-   "path": "m/img/backgrounds/fair_lit.webp",
-   "width": 2880,
-   "height": 1080,
-   "source": "536b39a26373"
   },
   "img/backgrounds/fg_apartment_t23.png": {
    "path": "m/img/backgrounds/fg_apartment_t23.webp",
@@ -246,6 +252,14 @@
    "width": 1920,
    "height": 1080,
    "source": "594da0d27c4e"
+  },
+  "img/characters/balloon_boy_idle.webp": {
+   "path": "m/img/characters/balloon_boy_idle.webp",
+   "width": 966,
+   "height": 1280,
+   "frameWidth": 107,
+   "frameHeight": 213,
+   "source": "ee7faac48e93"
   },
   "img/characters/bell_busker_idle.webp": {
    "path": "m/img/characters/bell_busker_idle.webp",
@@ -390,6 +404,38 @@
    "width": 1992,
    "height": 1855,
    "source": "fafbc9dc7275"
+  },
+  "img/characters/fair_kids_idle.webp": {
+   "path": "m/img/characters/fair_kids_idle.webp",
+   "width": 1665,
+   "height": 1150,
+   "frameWidth": 222,
+   "frameHeight": 153,
+   "source": "635c4e2b43ae"
+  },
+  "img/characters/fair_puppet_child.webp": {
+   "path": "m/img/characters/fair_puppet_child.webp",
+   "width": 1104,
+   "height": 1000,
+   "frameWidth": 123,
+   "frameHeight": 167,
+   "source": "4de9594fab86"
+  },
+  "img/characters/fair_puppet_ghost.webp": {
+   "path": "m/img/characters/fair_puppet_ghost.webp",
+   "width": 1266,
+   "height": 1000,
+   "frameWidth": 141,
+   "frameHeight": 167,
+   "source": "04bd33258c0f"
+  },
+  "img/characters/fair_puppet_moroz.webp": {
+   "path": "m/img/characters/fair_puppet_moroz.webp",
+   "width": 1025,
+   "height": 500,
+   "frameWidth": 137,
+   "frameHeight": 167,
+   "source": "ccf5a178de38"
   },
   "img/characters/fifa_express_idle_sheet.webp": {
    "path": "m/img/characters/fifa_express_idle_sheet.webp",
@@ -1368,6 +1414,14 @@
    "width": 512,
    "height": 512,
    "source": "427f629ea27b"
+  },
+  "img/props/prop_carousel_horses.webp": {
+   "path": "m/img/props/prop_carousel_horses.webp",
+   "width": 820,
+   "height": 400,
+   "frameWidth": 137,
+   "frameHeight": 267,
+   "source": "b03f0d753618"
   },
   "img/props/prop_factory_column.webp": {
    "path": "m/img/props/prop_factory_column.webp",

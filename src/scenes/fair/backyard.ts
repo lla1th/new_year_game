@@ -4,6 +4,7 @@ import { lightsOn } from './steps';
 export default defineScreen({
   id: 'backyard', district: 'FAIR',
   background: 'bg_fair_backyard', width: 3240, footsteps: 'snow', music: 'mus_fair',
+  backgroundIf: { flag: 'FAIR_LIT', key: 'bg_fair_backyard_lit' },
   depthScale: { stops: [[700, 0.62], [825, 0.81], [920, 0.94], [1050, 1.04]] },
   // Дорожка идёт перед кабелем и огибает крайний столбик у прохода на ярмарку.
   walkable: [
@@ -12,6 +13,7 @@ export default defineScreen({
      [720, 1052], [345, 983]],
     [[2725, 720], [3050, 720], [3050, 813], [2920, 855], [2640, 855]],
   ],
+  blockers: [[[2065, 868], [2365, 868], [2365, 896], [2065, 896]]],   // лавочка зрителей перед сценой
   points: { spawn: [2810, 825], spitz_spawn: [2920, 855] },
   arrivals: {
     entrance: { ksyusha: [2810, 825], spitz: [2920, 855] },
@@ -112,7 +114,7 @@ export default defineScreen({
     stage: sceneObject({
       at: [2212, 762],
       click: { absolute: true, shape: [[1915,745],[1920,363],[1896,325],[1932,270],[1995,276],[2088,221],[2150,185],[2203,125],[2255,187],[2366,239],[2440,272],[2490,259],[2520,322],[2497,390],[2514,744],[2438,768],[1984,767]] },
-      approach: { at: [-96, 145], face: 'ur' },
+      approach: { at: [-212, 158], face: 'ur' },
       cursor: 'hand',
       onInspect: g => g.say('ksyusha', g.has('FAIR_LIT') ? 'fair.stage.lit' : 'fair.stage.inspect'),
       // Костюм Духа пропал (улика из сундука), поэтому представление играют куклами.
@@ -124,6 +126,14 @@ export default defineScreen({
         g.checkpoint();
         await g.say('ksyusha', 'fair.show.after');
       },
+    }),
+    kids: sceneObject({ at: [2215, 896], scale: 0.92, sprite: { texture: 'fair_kids_idle', anim: 'fair_kids' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }] }),
+    balloon_boy: sceneObject({
+      at: [2665, 905], scale: 0.95,
+      sprite: { texture: 'balloon_boy_idle', ambient: 'ambient.balloon_boy' },
+      states: [{ when: { not: 'FAIR_LIT' }, visible: false }],
+      enabledIf: 'FAIR_LIT', click: { size: [130, 300], offset: [0, 0] }, approach: { at: [-120, 50], face: 'ur' }, cursor: 'talk',
+      onUse: g => g.say('balloon_boy', 'fair.balloon_boy.talk'),
     }),
     to_entrance: sceneObject({
       at: [2905, 751],

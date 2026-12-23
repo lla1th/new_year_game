@@ -1993,7 +1993,7 @@
   },
   {
    "key": "bg_fair_entrance_lit",
-   "path": "img/backgrounds/fair_lit.webp",
+   "path": "img/backgrounds/bg_fair_entrance_empty.webp",
    "kind": "image",
    "levels": [
     "FAIR"
@@ -2324,6 +2324,17 @@
    "frameHeight": 384,
    "anims": { "loop": { "frames": [0], "frameRate": 4 } }
   },
+  {"key": "bg_fair_backyard_lit", "path": "img/backgrounds/bg_fair_backyard_lit.webp", "kind": "image", "levels": ["FAIR"]},
+  {"key": "prop_carousel_column", "path": "img/props/prop_carousel_column.webp", "kind": "image", "levels": ["FAIR"]},
+  {"key": "fg_carousel_canopy", "path": "img/props/fg_carousel_canopy.webp", "kind": "image", "levels": ["FAIR"]},
+  {"key": "prop_carousel_horses", "path": "img/props/prop_carousel_horses.webp", "kind": "spritesheet", "levels": ["FAIR"], "frameWidth": 205, "frameHeight": 400},
+  {"key": "ksyusha_carousel_ride", "path": "img/characters/ksyusha_carousel_ride.webp", "kind": "image", "levels": ["FAIR"]},
+  {"key": "fair_puppet_child", "path": "img/characters/fair_puppet_child.webp", "kind": "spritesheet", "levels": ["FAIR"], "frameWidth": 184, "frameHeight": 250, "anims": {"loop": {"frames": {"start": 0, "end": 23}, "frameRate": 6, "repeat": -1}}},
+  {"key": "fair_puppet_ghost", "path": "img/characters/fair_puppet_ghost.webp", "kind": "spritesheet", "levels": ["FAIR"], "frameWidth": 211, "frameHeight": 250, "anims": {"loop": {"frames": {"start": 0, "end": 23}, "frameRate": 6, "repeat": -1}}},
+  {"key": "fair_puppet_moroz", "path": "img/characters/fair_puppet_moroz.webp", "kind": "spritesheet", "levels": ["FAIR"], "frameWidth": 205, "frameHeight": 250, "anims": {"loop": {"frames": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 8, 7, 6, 5, 4, 3, 2, 1], "frameRate": 8, "repeat": -1}}},
+  {"key": "fair_kids_idle", "path": "img/characters/fair_kids_idle.webp", "kind": "spritesheet", "levels": ["FAIR"], "frameWidth": 333, "frameHeight": 230, "anims": {"loop": {"frames": {"start": 0, "end": 23}, "frameRate": 6, "repeat": -1}}},
+  {"key": "balloon_boy_idle", "path": "img/characters/balloon_boy_idle.webp", "kind": "spritesheet", "levels": ["FAIR"], "frameWidth": 161, "frameHeight": 320, "anims": {"loop": {"frames": {"start": 0, "end": 23}, "frameRate": 6, "repeat": -1}}},
+  {"key": "portrait_balloon_boy", "path": "img/portraits/portrait_balloon_boy.webp", "kind": "image", "levels": ["FAIR"]},
   {"key": "portrait_orange_seller", "path": "img/portraits/portrait_orange_seller.webp", "kind": "image", "levels": ["FAIR"]},
   {"key": "portrait_fair_guest_1", "path": "img/portraits/portrait_fair_guest_1.webp", "kind": "image", "levels": ["FAIR"]},
   {"key": "portrait_fair_guest_2", "path": "img/portraits/portrait_fair_guest_2.webp", "kind": "image", "levels": ["FAIR"]},

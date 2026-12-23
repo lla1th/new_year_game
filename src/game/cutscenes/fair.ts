@@ -143,13 +143,11 @@ registerCutscene('fair_carousel_ride', async (scene, skipped) => {
     });
 });
 
-/** Кадры листа `prop_fair_puppets`. */
-const PUPPETS = { child: 0, ghost: 1, moroz: 2 } as const;
-type Puppet = keyof typeof PUPPETS;
+type Puppet = 'child' | 'ghost' | 'moroz';
 interface Act { key: string; cast: Partial<Record<Puppet, number>>; bark?: boolean }
 
-/** Доски сцены на фоне задворок: где стоят куклы и откуда свисают нитки. */
-const STAGE = { x: 2215, floor: 636, strings: 290, height: 235, depth: 760 } as const;
+/** Доски сцены на фоне задворок: где стоят куклы и низ занавеса над серединой, откуда свисают нитки. */
+const STAGE = { x: 2215, floor: 636, valance: 300, height: 200, depth: 760 } as const;
 const ACT_MS = 4200;
 const SHOW: readonly Act[] = [
     { key: 'fair.show.1', cast: { child: 2090 } },
@@ -165,15 +163,17 @@ const SHOW_SHORT: readonly Act[] = [
 
 function puppetShow(acts: readonly Act[]) {
     return (scene: LevelScene, skipped: Promise<void>) => closeUp(scene, skipped, [STAGE.x, 560, 1.2], async (hold, still) => {
-        const drawn = scene.textures.exists('prop_fair_puppets') && !isPlaceholder('prop_fair_puppets');
         const strings = scene.add.graphics().setDepth(STAGE.depth - 1);
-        const cast = new Map<Puppet, GameObjects.Image>();
+        const cast = new Map<Puppet, GameObjects.Sprite>();
         const swing = () => {
             strings.clear().lineStyle(2, 0xe8dcc0, 0.55);
-            for (const [name, puppet] of cast) {
-                if (!still) puppet.setAngle(Math.sin(scene.time.now / 420 + PUPPETS[name] * 2) * 4);
-                for (const side of [-28, 28]) {
-                    strings.lineBetween(puppet.x + side * 0.5, STAGE.strings, puppet.x + side, puppet.y - puppet.displayHeight * 0.72);
+            for (const puppet of cast.values()) {
+                // Нитки идут к шапке и к обеим ладоням.
+                for (const [side, up] of [[-0.42, 0.58], [0, 0.97], [0.42, 0.58]]) {
+                    const x = puppet.x + side * puppet.displayWidth;
+                    const top = puppet.x + side * 60;
+                    // К краям сцены занавес опускается.
+                    strings.lineBetween(top, STAGE.valance + Math.abs(top - STAGE.x) * 0.2, x, puppet.y - puppet.displayHeight * up);
                 }
             }
         };
@@ -185,9 +185,10 @@ function puppetShow(acts: readonly Act[]) {
                     const puppet = cast.get(name);
                     if (puppet) {
                         scene.tweens.add({ targets: puppet, x, duration: still ? 0 : 700, ease: 'Sine.easeInOut' });
-                    } else if (drawn) {
-                        const added = scene.add.image(x, STAGE.floor, 'prop_fair_puppets', PUPPETS[name]).setOrigin(0.5, 1).setDepth(STAGE.depth).setAlpha(0);
+                    } else if (scene.textures.exists(`fair_puppet_${name}`)) {
+                        const added = scene.add.sprite(x, STAGE.floor, `fair_puppet_${name}`).setOrigin(0.5, 1).setDepth(STAGE.depth).setAlpha(0);
                         added.setScale(STAGE.height / added.frame.realHeight);
+                        if (!still) added.play(`fair_puppet_${name}_loop`);
                         scene.tweens.add({ targets: added, alpha: 1, duration: 300 });
                         cast.set(name, added);
                     }
