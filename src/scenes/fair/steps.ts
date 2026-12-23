@@ -5,6 +5,7 @@ export async function lightsOn(g: ScreenGame): Promise<void> {
   await g.cutscene('fair_lights');
   await g.goto('FAIR', 'entrance');
   g.set('FAIR_LIT');
+  await g.wait(1400);   // Ксюша входит у карусели: видно, как та трогается
   // Ксюша подходит к Нике (точка подхода из `entrance.ts`: [466, 774] + [129, 42]) и только потом говорит с ней.
   await g.walkTo([595, 816]);
   g.face('ul');
