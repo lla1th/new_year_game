@@ -1,4 +1,5 @@
 import { defineScreen, sceneObject, rect } from '../../game/scene/define';
+import type { FlagId } from '../../game/data/types';
 import type { ScreenGame } from '../../game/scene/types';
 import { FIRST_VISIT, HANG_STAR_FROM_SQUARE } from '../../game/levels/squareSteps';
 
@@ -15,6 +16,15 @@ async function gossipOrTalk(g: ScreenGame, talk: 'penguin' | 'crow') {
  * `at` — подошвы в пикселях всей панорамы; `click`, `approach` — смещения от `at`.
  * Размер клика — коробка по центру над подошвами (`offset` двигает её).
  */
+
+/** Кто или что появляется на площади после дела; дальше стоит там до конца игры. */
+const guest = (texture: string, when: FlagId, line: string, o: {
+  at: [number, number]; scale: number; size: [number, number]; approach: [number, number]; cursor: 'hand' | 'eye';
+}) => sceneObject({
+  at: o.at, scale: o.scale, sprite: { texture }, states: [{ when: { not: when }, visible: false }],
+  enabledIf: when, click: { size: o.size }, approach: { at: o.approach, face: 'ur' }, cursor: o.cursor,
+  onUse: g => g.say('ksyusha', line),
+});
 
 /** Светящееся окно: по клику за стеклом кто-то проходит. `box` — [x, y, ширина, высота] на фоне. */
 const windowTrick = (anim: string, line: string, [x, y, w, h]: [number, number, number, number], stand: [number, number]) => sceneObject({
@@ -121,13 +131,18 @@ export default defineScreen({
         await g.say('spitz', 'square.snowballs.after');
       },
     }),
+    // Город оживает от дел Ксюши: тележка — после ярмарки, санки — после цеха, приезжие — после экспресса, жители — после пещеры
+    cocoa_cart: guest('prop_square_cocoa_cart', 'FAIR_LIT', 'square.cocoa_cart.look', { at: [3466, 780], scale: 0.62, size: [215, 280], approach: [-30, 62], cursor: 'hand' }),
+    gift_sled: guest('prop_square_gift_sled', 'FACTORY_VALVE_ON', 'square.gift_sled.look', { at: [1052, 786], scale: 0.56, size: [215, 125], approach: [10, 56], cursor: 'hand' }),
+    travellers: guest('square_travellers', 'EXPRESS_SOLVED', 'square.travellers.look', { at: [1745, 852], scale: 0.58, size: [230, 280], approach: [-20, 70], cursor: 'eye' }),
+    crowd: guest('square_crowd_back', 'CAVE_DONE', 'square.crowd.look', { at: [2150, 850], scale: 0.62, size: [500, 200], approach: [-80, 72], cursor: 'eye' }),
     // Мелочи города: окна и снежная шапка на крыше (`cutscenes/squareTricks.ts`)
     window_cat: windowTrick('square_window_cat', 'square.window_cat.look', [118, 250, 72, 68], [230, 870]),
     window_dance: windowTrick('square_window_dance', 'square.window_dance.look', [2320, 535, 90, 55], [2365, 880]),
     window_cake: windowTrick('square_window_cake', 'square.window_cake.look', [2740, 385, 48, 63], [2700, 880]),
     roof_snow: sceneObject({
       at: [1042, 515], click: { absolute: true, shape: [[956, 490], [962, 462], [1030, 448], [1096, 462], [1132, 512], [1112, 508], [1030, 484]] },
-      approach: { at: [0, 285], face: 'ul' }, cursor: 'hand',
+      approach: { at: [20, 325], face: 'ul' }, cursor: 'hand',
       async onUse(g) {
         await g.play('square_roof_snow');
         await g.say('spitz', 'square.roof_snow.after');

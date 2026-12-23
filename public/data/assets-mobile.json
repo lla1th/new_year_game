@@ -1161,6 +1161,14 @@
    "frameHeight": 256,
    "source": "9e45e19a6f4f"
   },
+  "img/characters/snowman_snowball_sheet.webp": {
+   "path": "m/img/characters/snowman_snowball_sheet.webp",
+   "width": 1536,
+   "height": 384,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "source": "e2901fd56316"
+  },
   "img/characters/snowman_sweep_sheet.webp": {
    "path": "m/img/characters/snowman_sweep_sheet.webp",
    "width": 1536,
@@ -1224,6 +1232,12 @@
    "frameWidth": 171,
    "frameHeight": 128,
    "source": "9a9c61636a65"
+  },
+  "img/characters/square_crowd_back.webp": {
+   "path": "m/img/characters/square_crowd_back.webp",
+   "width": 850,
+   "height": 440,
+   "source": "dd7c36adb063"
   },
   "img/characters/street_statues.webp": {
    "path": "m/img/characters/street_statues.webp",

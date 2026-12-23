@@ -98,11 +98,9 @@ registerAnim('square_snowballs', async scene => {
     if (!snowman || !spitz?.visible || calm()) return;
     const right = spitz.x >= snowman.x;
     const drawn = scene.textures.exists(THROW_SHEET) && !isPlaceholder(THROW_SHEET);
-    const thrower = drawn ? scene.add.image(snowman.x, snowman.y, THROW_SHEET, 0).setOrigin(0.5, 1).setDepth(snowman.depth).setFlipX(!right) : undefined;
-    if (thrower) {
-        thrower.setScale(snowman.displayHeight * 0.9 / thrower.frame.realHeight);
-        snowman.setVisible(false);
-    }
+    const thrower = drawn ? scene.add.image(snowman.x, snowman.y, THROW_SHEET, 0).setOrigin(snowman.originX, snowman.originY)
+        .setDepth(snowman.depth).setScale(Math.abs(snowman.scaleX), snowman.scaleY).setFlipX(!right) : undefined;
+    if (thrower) snowman.setVisible(false);
     try {
         for (let i = 1; i <= THROWS; i++) {
             for (const frame of [0, 1, 2]) {
