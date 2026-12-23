@@ -32,16 +32,16 @@
 
 **Interfaces — Produces:** `lightsUp(has): SquareLight[]` — какие вырезки горят; `buildSquareMotion(scene, map, has, set)` → `{ update(delta): void } | undefined`.
 
-- [ ] Тесты: без флагов — пусто; `FAIR_LIT` → ярмарка и гирлянды; `FACTORY_VALVE_ON` → фабрика; `MIDNIGHT` → пусто; первый показ проявляется и ставит флаг, второй — сразу.
-- [ ] Код, прогон, коммит.
+- [x] Тесты: без флагов — пусто; `FAIR_LIT` → ярмарка и гирлянды; `FACTORY_VALVE_ON` → фабрика; `MIDNIGHT` → пусто; первый показ проявляется и ставит флаг, второй — сразу.
+- [x] Код, прогон, коммит.
 
 ### Task 2: Мелочи по клику
 **Files:** Create `src/game/cutscenes/square.ts`; Modify `src/scenes/square/square.ts`, `public/data/texts/ru.json`; Test `tests/scenes/squareTricks.test.ts`, `tests/levels/square.test.ts`
 
 **Interfaces — Produces:** анимации `square_roof_snow`, `square_window_dance`, `square_window_cat`, `square_window_cake`, `square_snowballs`.
 
-- [ ] Тесты: крыша, окна и сугроб вызывают свою анимацию и реплику; сугроб — только при `FAIR_SNOWMAN_NOSE`; после снежков Морковкин на месте.
-- [ ] Код, прогон, коммит.
+- [x] Тесты: крыша, окна и сугроб вызывают свою анимацию и реплику; сугроб — только при `FAIR_SNOWMAN_NOSE`; после снежков Морковкин на месте.
+- [x] Код, прогон, коммит.
 
 ### Task 3: Картинки (ждёт задание 50)
 **Files:** Create `tools/assets/import_square.py`; Modify `public/data/assets.json`, `square.ts`, `ambientMotion.ts`, документы.

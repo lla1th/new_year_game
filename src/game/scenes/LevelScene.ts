@@ -50,6 +50,7 @@ import { buildAtmosphere } from './sceneAtmosphere';
 import { buildAmbientMotion } from './ambientMotion';
 import { buildFactoryMotion } from './factoryMotion';
 import { buildFairMotion } from './fairMotion';
+import { buildSquareMotion } from './squareMotion';
 import { characterLighting, createContactShadow } from './characterGrounding';
 import { applyNameChoice, applySpitzName } from '../data/names';
 import { CROSSFADE_MS, getAudio } from '../audio/AudioManager';
@@ -224,6 +225,8 @@ export class LevelScene extends Scene
     factoryMotion?: ReturnType<typeof buildFactoryMotion>;
     /** Карусель ярмарки. */
     fairMotion?: ReturnType<typeof buildFairMotion>;
+    /** Огни города, которые загораются на площади вслед за делами Ксюши. */
+    private squareMotion?: ReturnType<typeof buildSquareMotion>;
     private hasWalkFrames = false;
     private readonly walkDirections = new Set<MoveDir>();
     private runner: ScriptRunner;
@@ -565,6 +568,7 @@ export class LevelScene extends Scene
             this.updateAmbientMotion = undefined;
             this.factoryMotion = undefined;
             this.fairMotion = undefined;
+            this.squareMotion = undefined;
             this.movingHotspots.clear();
             this.walkers.clear();
             if (this.script?.levelId !== script.levelId) this.screens.clear();   // puzzle state lives until the level ends
@@ -712,6 +716,7 @@ export class LevelScene extends Scene
         this.updateAmbientMotion?.(0);
         this.factoryMotion?.update(0);
         this.fairMotion?.update(0);
+        this.squareMotion?.update(0);
         if (this.script) getLevelVisual(this.script.levelId)?.(this);
     }
 
@@ -968,6 +973,7 @@ export class LevelScene extends Scene
             this.updateAmbientMotion = undefined;
             this.factoryMotion = undefined;
             this.fairMotion = undefined;
+            this.squareMotion = undefined;
             this.dropAmbientBubble();
             this.pendingNpcSpeech.clear();
             this.cancelWalk();
@@ -995,6 +1001,7 @@ export class LevelScene extends Scene
         this.updateAmbientMotion?.(delta);
         this.factoryMotion?.update(delta);
         this.fairMotion?.update(delta);
+        this.squareMotion?.update(delta);
         this.updateAmbient(delta);
         this.followAmbientBubble();
         this.shadowEncounter?.update(delta, this.canCatchShadow());
@@ -1101,6 +1108,7 @@ export class LevelScene extends Scene
         if (!this.editorMode && !bgMissing) this.updateAmbientMotion = buildAmbientMotion(this, this.map, flag => gameState.hasFlag(flag));
         if (!this.editorMode && !bgMissing) this.factoryMotion = buildFactoryMotion(this, this.map, flag => gameState.hasFlag(flag));
         if (!this.editorMode && !bgMissing) this.fairMotion = buildFairMotion(this, this.map, flag => gameState.hasFlag(flag));
+        if (!this.editorMode && !bgMissing) this.squareMotion = buildSquareMotion(this, this.map, flag => gameState.hasFlag(flag), flag => gameState.setFlag(flag));
         for (const [index, s] of this.map.sprites.entries()) {
             const idle = npcAnimKey(s, 'idle');
             const idleAnim = this.anims.get(idle);

@@ -16,6 +16,16 @@ async function gossipOrTalk(g: ScreenGame, talk: 'penguin' | 'crow') {
  * Размер клика — коробка по центру над подошвами (`offset` двигает её).
  */
 
+/** Светящееся окно: по клику за стеклом кто-то проходит. `box` — [x, y, ширина, высота] на фоне. */
+const windowTrick = (anim: string, line: string, [x, y, w, h]: [number, number, number, number], stand: [number, number]) => sceneObject({
+  at: [x + w / 2, y + h], click: { size: [w, h] },
+  approach: { at: [stand[0] - x - w / 2, stand[1] - y - h], face: 'ur' }, cursor: 'eye',
+  async onUse(g) {
+    await g.play(anim);
+    await g.say('ksyusha', line);
+  },
+});
+
 export default defineScreen({
   id: 'square', district: 'SQUARE',
   background: 'bg_square', width: 4320, footsteps: 'snow', music: 'mus_square',
@@ -101,7 +111,28 @@ export default defineScreen({
     }),
 
     // Куча снега, которую Морковкин гребёт лопатой (остаётся и после того, как он отдал лопату)
-    snowman_pile: sceneObject({ at: [905, 878], scale: 0.36, sprite: { texture: 'prop_shed_snowdrift' } }),
+    // С новым носом он из неё же лепит снежки и кидает шпицу.
+    snowman_pile: sceneObject({
+      at: [905, 878], scale: 0.36, sprite: { texture: 'prop_shed_snowdrift' },
+      enabledIf: 'FAIR_SNOWMAN_NOSE', click: { size: [140, 66] }, approach: { at: [150, 52], face: 'ul' }, cursor: 'hand',
+      async onUse(g) {
+        await g.say('snowman', 'square.snowballs.start');
+        await g.play('square_snowballs');
+        await g.say('spitz', 'square.snowballs.after');
+      },
+    }),
+    // Мелочи города: окна и снежная шапка на крыше (`cutscenes/squareTricks.ts`)
+    window_cat: windowTrick('square_window_cat', 'square.window_cat.look', [118, 250, 72, 68], [230, 870]),
+    window_dance: windowTrick('square_window_dance', 'square.window_dance.look', [2320, 535, 90, 55], [2365, 880]),
+    window_cake: windowTrick('square_window_cake', 'square.window_cake.look', [2740, 385, 48, 63], [2700, 880]),
+    roof_snow: sceneObject({
+      at: [1042, 515], click: { absolute: true, shape: [[956, 490], [962, 462], [1030, 448], [1096, 462], [1132, 512], [1112, 508], [1030, 484]] },
+      approach: { at: [0, 285], face: 'ul' }, cursor: 'hand',
+      async onUse(g) {
+        await g.play('square_roof_snow');
+        await g.say('spitz', 'square.roof_snow.after');
+      },
+    }),
     // Снеговик гребёт снег в кучу; с пробкой вместо носа — любуется ею (спрайт `snowman_cork`)
     snowman: sceneObject({
       at: [716, 867], scale: 1.02,

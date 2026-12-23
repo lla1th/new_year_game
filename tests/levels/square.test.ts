@@ -334,3 +334,19 @@ test('из-под ёлки можно пройти прямо на вход яр
 });
 
 test('тексты, хотспоты и точки площади согласованы', () => checkLevelData(SQUARE, expect));
+
+test('мелочи площади: окна, крыша и снежки', async () => {
+  const h = harness(SQUARE);
+  h.state.setFlag('SQUARE_REACHED');
+  await h.enter('square');
+  for (const [id, anim] of [['window_cat', 'square_window_cat'], ['window_dance', 'square_window_dance'], ['window_cake', 'square_window_cake'], ['roof_snow', 'square_roof_snow']]) {
+    await h.click(id);
+    expect(h.log).toContain(`anim:${anim}`);
+  }
+  const map = screenMap(SQUARE.screens.square, readJson);
+  const pile = map.hotspots.find(s => s.id === 'snowman_pile')!;
+  expect(pile.enabledIf).toBe('FAIR_SNOWMAN_NOSE');
+  h.state.setFlag('FAIR_SNOWMAN_NOSE');
+  await h.click('snowman_pile');
+  expect(h.log.slice(-3)).toEqual(['say:snowman:square.snowballs.start', 'anim:square_snowballs', 'say:spitz:square.snowballs.after']);
+});
