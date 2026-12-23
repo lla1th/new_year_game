@@ -36,7 +36,8 @@
   "shkoda": "Шкода",
   "folga": "Тётя Фольга",
   "fair_guest_1": "Тётя Зефира",
-  "fair_guest_2": "Дядя Кадриль"
+  "fair_guest_2": "Дядя Кадриль",
+  "balloon_boy": "Гоша"
  },
  "portraits": {
   "ksyusha": "img/portraits/portrait_ksyusha.png",
@@ -75,7 +76,8 @@
   "shkoda": "img/portraits/portrait_shkoda.webp",
   "folga": "img/portraits/portrait_folga.webp",
   "fair_guest_1": "img/portraits/portrait_fair_guest_1.webp",
-  "fair_guest_2": "img/portraits/portrait_fair_guest_2.webp"
+  "fair_guest_2": "img/portraits/portrait_fair_guest_2.webp",
+  "balloon_boy": "img/portraits/portrait_balloon_boy.webp"
  },
  "moods": {
   "ksyusha": {

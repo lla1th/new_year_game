@@ -1,22 +1,24 @@
-import type { GameObjects, Scene } from 'phaser';
+import type { Scene } from 'phaser';
 import { isPlaceholder } from '../assets/placeholder';
 import type { FlagId } from '../data/types';
 import type { LevelMap } from '../map/parseTiledMap';
 
 /** Круг карусели на фоне `bg_fair_entrance_lit`, в пикселях мира. */
-export const CAROUSEL = { x: 2147, y: 684, rx: 205, ry: 12 } as const;
+export const CAROUSEL = { x: 2148, y: 682, rx: 205, ry: 14 } as const;
 const HORSES = 6;
 const SKINS = 4;
 const TURN_MS = 16_000;
 const SPIN_UP_MS = 3000;
-const HORSE_HEIGHT = 226;       // лошадка с шестом: от помоста до бахромы
-const RIDE_HEIGHT = 250;        // та же лошадка со всадниками
+const HORSE_HEIGHT = 245;       // лошадка с шестом: от помоста до бахромы
+const RIDE_HEIGHT = 230;        // та же лошадка со всадниками
 const BOB = 7;
 const BACK_DEPTH = 1, COLUMN_DEPTH = 2, FRONT_DEPTH = 3, CANOPY_DEPTH = 4;
 const HORSE = 'prop_carousel_horses';
 const RIDE = 'ksyusha_carousel_ride';
+/** Вырезки из фона и их левый верхний угол (`tools/assets/import_fair.py`). */
 const COLUMN = 'prop_carousel_column';
 const CANOPY = 'fg_carousel_canopy';
+const COVERS = [[COLUMN, 2067, 500, COLUMN_DEPTH], [CANOPY, 1884, 420, CANOPY_DEPTH]] as const;
 
 /** Место лошадки: `turn` — сколько оборотов сделала карусель. Нулевая при `turn = 0` стоит прямо перед нами. */
 export function horseAt(turn: number, index: number, count: number) {
@@ -38,13 +40,12 @@ export function nextSpeed(speed: number, on: boolean, delta: number): number {
     return on ? Math.min(1, speed + delta / SPIN_UP_MS) : 0;
 }
 
-/** Карусель ярмарки: крутится, пока горит свет. Без картинок задания 49 ничего не рисует. */
+/** Карусель ярмарки: крутится, пока горит свет. */
 export function buildFairMotion(scene: Scene, map: LevelMap, has: (flag: FlagId) => boolean) {
     const ready = (key: string) => scene.textures.exists(key) && !isPlaceholder(key);
     if (map.background !== 'bg_fair_entrance' || ![HORSE, COLUMN, CANOPY].every(ready)) return;
     const horses = Array.from({ length: HORSES }, (_, i) => scene.add.image(0, 0, HORSE, i % SKINS).setOrigin(0.5, 1));
-    const cover: GameObjects.Image[] = [[COLUMN, COLUMN_DEPTH] as const, [CANOPY, CANOPY_DEPTH] as const]
-        .map(([key, depth]) => scene.add.image(0, 0, key).setOrigin(0, 0).setDepth(depth).setDisplaySize(map.widthPx, 1080));
+    const cover = COVERS.map(([key, x, y, depth]) => scene.add.image(x, y, key).setOrigin(0, 0).setDepth(depth));
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     // Экран открыт уже со светом (сохранение, возврат) — карусель сразу на полном ходу.
     let speed = has('FAIR_LIT') ? 1 : 0;
