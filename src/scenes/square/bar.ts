@@ -36,7 +36,7 @@ export default defineScreen({
   background: 'bg_bar', width: 2880, footsteps: 'floor', music: 'mus_square',
   depthScale: { stops: [[790, 0.93], [1060, 1.14]] },
   walkable: [[[70, 1060], [70, 850], [800, 850], [840, 785], [2500, 785], [2540, 810], [2820, 810], [2820, 1060]]],
-  blockers: [rect(1205, 785, 190, 38), rect(2010, 800, 235, 62)],
+  blockers: [rect(1205, 785, 190, 38), rect(1750, 785, 150, 34), rect(2010, 800, 235, 62)],
   points: { spawn: [955, 850], spitz_spawn: [1080, 895] },
   arrivals: { square: { ksyusha: [955, 850], spitz: [1080, 895] } },
   async onEnter(g) {
@@ -85,6 +85,13 @@ export default defineScreen({
       sprite: { texture: 'bar_guest_idle', ambient: 'ambient.bar_guest' },
       click: { size: [250, 440] }, approach: { at: [-215, 50], face: 'ur' }, cursor: 'talk',
       onUse: g => g.has('MIDNIGHT') ? g.say('bar_guest', 'square.bar_guest.midnight') : g.dialog('bar_guest'),
+    }),
+    // Плюшевая отсылка от автора: сидит на полу у стойки.
+    bar_plush: sceneObject({
+      at: [1824, 815], scale: 0.7,
+      sprite: { texture: 'prop_bar_plush' },
+      click: { size: [165, 205] }, approach: { at: [-150, 55], face: 'ur' }, cursor: 'eye',
+      onUse: g => g.has('MIDNIGHT') ? g.say('ksyusha', 'square.bar_plush.midnight') : g.dialog('bar_plush'),
     }),
     to_square: sceneObject({
       at: [952, 748], approach: { at: [0, 60], face: 'ul' }, cursor: 'exit',

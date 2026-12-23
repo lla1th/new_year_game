@@ -120,3 +120,11 @@ test('маскарад: гость у камина разговаривает, �
   await h.click('bar_guest'); await h.click('bar_masks');
   expect(h.log.slice(-2)).toEqual(['say:bar_guest:square.bar_guest.midnight', 'say:ksyusha:square.bar_masks.midnight']);
 });
+
+test('плюшевый ворчун у стойки: сценка, после полуночи — своя реплика', async () => {
+  const h = harness(SQUARE); await h.enter('bar');
+  await h.click('bar_plush');
+  expect(h.log.at(-1)).toBe('dialog:bar_plush');
+  h.state.setFlag('MIDNIGHT'); await h.click('bar_plush');
+  expect(h.log.at(-1)).toBe('say:ksyusha:square.bar_plush.midnight');
+});

@@ -55,7 +55,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 11,
+          "id": 12,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -112,7 +112,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 12,
+          "id": 13,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -141,7 +141,36 @@
           ]
         },
         {
-          "id": 13,
+          "id": 14,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1750,
+          "y": 785,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 150,
+              "y": 0
+            },
+            {
+              "x": 150,
+              "y": 34
+            },
+            {
+              "x": 0,
+              "y": 34
+            }
+          ]
+        },
+        {
+          "id": 15,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -662,6 +691,57 @@
         },
         {
           "id": 10,
+          "name": "bar_plush",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1741.5,
+          "y": 610,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 165,
+              "y": 0
+            },
+            {
+              "x": 165,
+              "y": 205
+            },
+            {
+              "x": 0,
+              "y": 205
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1674,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 870,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 11,
           "name": "to_square",
           "type": "",
           "rotation": 0,
@@ -736,7 +816,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 14,
+          "id": 16,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -748,7 +828,7 @@
           "height": 0
         },
         {
-          "id": 15,
+          "id": 17,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -760,7 +840,7 @@
           "height": 0
         },
         {
-          "id": 16,
+          "id": 18,
           "name": "spawn_from_square",
           "type": "",
           "rotation": 0,
@@ -772,7 +852,7 @@
           "height": 0
         },
         {
-          "id": 17,
+          "id": 19,
           "name": "spitz_from_square",
           "type": "",
           "rotation": 0,
@@ -796,7 +876,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 18,
+          "id": 20,
           "name": "hmurych",
           "type": "",
           "rotation": 0,
@@ -830,7 +910,7 @@
           ]
         },
         {
-          "id": 19,
+          "id": 21,
           "name": "shkoda",
           "type": "",
           "rotation": 0,
@@ -864,7 +944,7 @@
           ]
         },
         {
-          "id": 20,
+          "id": 22,
           "name": "folga",
           "type": "",
           "rotation": 0,
@@ -898,7 +978,7 @@
           ]
         },
         {
-          "id": 21,
+          "id": 23,
           "name": "bar_guest",
           "type": "",
           "rotation": 0,
@@ -930,10 +1010,39 @@
               "type": "string"
             }
           ]
+        },
+        {
+          "id": 24,
+          "name": "bar_plush",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1824,
+          "y": 815,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 815,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_bar_plush",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.7
+            }
+          ]
         }
       ]
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 22
+  "nextobjectid": 25
 }

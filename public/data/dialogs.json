@@ -2951,5 +2951,19 @@
    "speaker": "bar_guest",
    "key": "bar.guest.4"
   }
+ ],
+ "bar_plush": [
+  {
+   "speaker": "ksyusha",
+   "key": "bar.plush.1"
+  },
+  {
+   "speaker": "hmurych",
+   "key": "bar.plush.2"
+  },
+  {
+   "speaker": "shkoda",
+   "key": "bar.plush.3"
+  }
  ]
 }

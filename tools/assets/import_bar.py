@@ -75,6 +75,10 @@ def main() -> None:
         save(Image.open(SRC / f'{src}/portrait_{name}.png').convert('RGBA').resize((512, 512), Image.LANCZOS), f'portraits/portrait_{name}.webp')
     save(guest[5].crop((160, 0, 370, 210)).resize((512, 512), Image.LANCZOS), 'portraits/portrait_bar_guest.webp')
 
+    plush = Image.open(SRC / 'bar-preview/grinch_plush.png').convert('RGBA')
+    plush = plush.crop(solid(plush))
+    save(plush.resize((round(plush.width * 300 / plush.height), 300), Image.LANCZOS), 'props/prop_bar_plush.webp')
+
     coaster = Image.open(SRC / '51/prop_bar_coaster.png').convert('RGBA')
     coaster = coaster.crop(solid(coaster))
     old = Image.open(IMG / 'props/prop_bar_coaster.webp')
