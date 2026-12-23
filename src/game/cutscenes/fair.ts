@@ -1,7 +1,9 @@
 import type { GameObjects } from 'phaser';
+import { bus } from '../../events';
 import { isPlaceholder } from '../assets/placeholder';
 import { GAME_HEIGHT, GAME_WIDTH } from '../data/types';
 import { CAROUSEL } from '../scenes/fairMotion';
+import { createContactShadow } from '../scenes/characterGrounding';
 import type { LevelScene } from '../scenes/LevelScene';
 import { registerAnim, registerCutscene, registerLevelVisual } from '../scenes/registry';
 import { playVideo } from './video';
@@ -97,13 +99,19 @@ async function closeUp(
         return !stopped;
     };
     try {
+        bus.emit('fair:closeup', { active: true });
         if (!still) void scene.panCamera(x, y, zoom, CLOSE_UP_MS);
-        await play(hold, still);
+        try {
+            await play(hold, still);
+        } finally {
+            bus.emit('fair:caption', null);
+        }
         if (!still && !stopped) {
             void scene.panCamera(home, GAME_HEIGHT / 2, 1, CLOSE_UP_MS);
             await hold(CLOSE_UP_MS);
         }
     } finally {
+        bus.emit('fair:closeup', { active: false });
         if (stopped) {   // иначе прерванный проезд продолжит везти камеру
             camera.resetFX();
             camera.setZoom(1);
@@ -117,26 +125,27 @@ const RIDE_LINE_MS = 4200;
 const RIDE_TALKS = 3;
 let rides = 0;
 
-/** Катание на карусели: Ксюша со шпицем делают полкруга с лишним, разговоры чередуются. */
+/** Ксюша со шпицем проезжают перед нами, разговоры чередуются. */
 registerCutscene('fair_carousel_ride', async (scene, skipped) => {
     const { fairMotion, spitz } = scene;
     if (!fairMotion) return;
     const talk = rides++ % RIDE_TALKS + 1;
     const spitzWasVisible = !!spitz?.visible;
-    await closeUp(scene, skipped, [CAROUSEL.x, 560, 1.3], async hold => {
+    await closeUp(scene, skipped, [CAROUSEL.x, 548, 1.95], async hold => {
+        const guests = ['guest1', 'guest2'].map(id => scene.getSprite(id)).filter(guest => guest?.visible);
+        for (const guest of guests) guest?.setVisible(false);
         scene.setKsyushaHidden(true);
         spitz?.setVisible(false);
-        fairMotion.ride(true);
+        fairMotion.ride(true, 2 * RIDE_LINE_MS);
         scene.playSfx('sfx_bell_1');
         try {
             for (const line of [1, 2]) {
-                const caption = scene.caption(`fair.carousel.ride.${talk}.${line}`);
-                const goOn = await hold(RIDE_LINE_MS);
-                caption.destroy();
-                if (!goOn) return;
+                bus.emit('fair:caption', `fair.carousel.ride.${talk}.${line}`);
+                if (!await hold(RIDE_LINE_MS)) return;
             }
         } finally {
             fairMotion.ride(false);
+            for (const guest of guests) guest?.setVisible(true);
             scene.setKsyushaHidden(false);
             if (spitzWasVisible) spitz?.setVisible(true);
         }
@@ -147,7 +156,13 @@ type Puppet = 'child' | 'ghost' | 'moroz';
 interface Act { key: string; cast: Partial<Record<Puppet, number>>; bark?: boolean }
 
 /** Доски сцены на фоне задворок: где стоят куклы и низ занавеса над серединой, откуда свисают нитки. */
-const STAGE = { x: 2215, floor: 636, valance: 300, height: 200, depth: 760 } as const;
+const STAGE = { x: 2215, floor: 636, depth: 760 } as const;
+// Высота фигуры и места крепления нитей от подошв (левая рука, макушка, правая рука).
+const PUPPETS = {
+    child: { height: 169, ties: [0.51, 0.94, 0.49] },
+    ghost: { height: 166, ties: [0.65, 0.96, 0.66] },
+    moroz: { height: 191, ties: [0.55, 0.97, 0.62] },
+} as const;
 const ACT_MS = 4200;
 const SHOW: readonly Act[] = [
     { key: 'fair.show.1', cast: { child: 2090 } },
@@ -162,18 +177,22 @@ const SHOW_SHORT: readonly Act[] = [
 ];
 
 function puppetShow(acts: readonly Act[]) {
-    return (scene: LevelScene, skipped: Promise<void>) => closeUp(scene, skipped, [STAGE.x, 560, 1.2], async (hold, still) => {
+    return (scene: LevelScene, skipped: Promise<void>) => closeUp(scene, skipped, [STAGE.x, 505, 1.85], async (hold, still) => {
         const strings = scene.add.graphics().setDepth(STAGE.depth - 1);
-        const cast = new Map<Puppet, GameObjects.Sprite>();
+        const cast = new Map<Puppet, { puppet: GameObjects.Sprite; shadow: GameObjects.Image }>();
         const swing = () => {
-            strings.clear().lineStyle(2, 0xe8dcc0, 0.55);
-            for (const puppet of cast.values()) {
-                // Нитки идут к шапке и к обеим ладоням.
-                for (const [side, up] of [[-0.42, 0.58], [0, 0.97], [0.42, 0.58]]) {
-                    const x = puppet.x + side * puppet.displayWidth;
-                    const top = puppet.x + side * 60;
-                    // К краям сцены занавес опускается.
-                    strings.lineBetween(top, STAGE.valance + Math.abs(top - STAGE.x) * 0.2, x, puppet.y - puppet.displayHeight * up);
+            strings.clear();
+            for (const [name, { puppet, shadow }] of cast) {
+                const lift = Math.max(0, STAGE.floor - puppet.y);
+                shadow.setPosition(puppet.x, STAGE.floor).setAlpha(puppet.alpha * 0.52 / (1 + lift / 24));
+                strings.lineStyle(1.2, 0xffe6af, 0.65 * puppet.alpha);
+                for (const [i, up] of PUPPETS[name].ties.entries()) {
+                    const side = i - 1;
+                    const x = puppet.x + side * puppet.displayWidth * 0.42;
+                    const top = puppet.x + side * 44;
+                    const offset = Math.abs(top - STAGE.x);
+                    const hem = 280 + Math.min(50, offset) + Math.max(0, offset - 110) * 0.46;
+                    strings.lineBetween(top, hem, x, puppet.y - puppet.displayHeight * up);
                 }
             }
         };
@@ -182,30 +201,38 @@ function puppetShow(acts: readonly Act[]) {
         try {
             for (const act of acts) {
                 for (const [name, x] of Object.entries(act.cast) as [Puppet, number][]) {
-                    const puppet = cast.get(name);
+                    const puppet = cast.get(name)?.puppet;
                     if (puppet) {
-                        scene.tweens.add({ targets: puppet, x, duration: still ? 0 : 700, ease: 'Sine.easeInOut' });
+                        if (still) puppet.x = x;
+                        else if (puppet.x !== x) {
+                            scene.tweens.add({ targets: puppet, x, duration: 700, ease: 'Sine.easeInOut' });
+                            scene.tweens.add({ targets: puppet, y: STAGE.floor - (act.bark ? 35 : 12), duration: 350, yoyo: true, ease: 'Sine.easeInOut' });
+                        }
                     } else if (scene.textures.exists(`fair_puppet_${name}`)) {
-                        const added = scene.add.sprite(x, STAGE.floor, `fair_puppet_${name}`).setOrigin(0.5, 1).setDepth(STAGE.depth).setAlpha(0);
-                        added.setScale(STAGE.height / added.frame.realHeight);
-                        if (!still) added.play(`fair_puppet_${name}_loop`);
-                        scene.tweens.add({ targets: added, alpha: 1, duration: 300 });
-                        cast.set(name, added);
+                        const added = scene.add.sprite(x, STAGE.floor, `fair_puppet_${name}`).setOrigin(0.5, 1).setDepth(STAGE.depth);
+                        added.setScale(PUPPETS[name].height / added.frame.realHeight);
+                        if (!still) {
+                            added.y -= 68;
+                            added.setAlpha(0).play(`fair_puppet_${name}_loop`);
+                            scene.tweens.add({ targets: added, alpha: 1, duration: 240 });
+                            scene.tweens.add({ targets: added, y: STAGE.floor, duration: 680, ease: 'Back.easeOut' });
+                        }
+                        const shadow = createContactShadow(scene, 0x552235, 118, 18).setDepth(STAGE.depth - 2).setVisible(true);
+                        cast.set(name, { puppet: added, shadow });
                     }
                 }
                 if (act.bark && scene.spitz?.visible) {
                     scene.playSfx('sfx_spitz_bark');
                     void scene.playSpitzAction(scene.spitz, 'bark');
                 }
-                const caption = scene.caption(act.key);
-                const goOn = await hold(ACT_MS);
-                caption.destroy();
-                if (!goOn) return;
+                bus.emit('fair:caption', act.key);
+                if (!await hold(ACT_MS)) return;
             }
         } finally {
             scene.events.off('postupdate', swing);
             strings.destroy();
-            for (const puppet of cast.values()) {
+            for (const { puppet, shadow } of cast.values()) {
+                shadow.destroy();
                 scene.tweens.killTweensOf(puppet);
                 puppet.destroy();
             }

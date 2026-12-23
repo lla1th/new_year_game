@@ -41,6 +41,27 @@ function fakeSound(files: string[]) {
 }
 
 describe('AudioManager', () => {
+  test('сценка на движке отключает обе темы при смене музыки, сохраняя фон и эффекты', () => {
+    const f = fakeSound(['mus_menu', 'mus_home', 'amb_home', 'sfx_step']);
+    f.am.unlock();
+    f.am.playMusic('mus_menu');
+    f.am.playAmbient('amb_home');
+    f.advance(CROSSFADE_MS);
+    f.am.playMusic('mus_home');
+    f.advance(100);
+    const release = f.am.holdMusic();
+    const music = () => f.playing().filter(s => s.key.startsWith('mus_')).map(s => s.volume);
+    expect(music()).toEqual([0, 0]);
+    f.am.playSfx('sfx_step');
+    expect(f.oneShots[0].volume).toBeGreaterThan(0);
+    expect(f.playing().find(s => s.key === 'amb_home')!.volume).toBeGreaterThan(0);
+    f.advance(CROSSFADE_MS);
+    expect(music()).toEqual([0]);
+    release();
+    f.advance(CROSSFADE_MS);
+    expect(music()).toEqual([0.7]);
+  });
+
   test('nothing plays before the first interaction; then the requested music starts', () => {
     const f = fakeSound(['mus_menu']);
     f.am.playMusic('mus_menu');

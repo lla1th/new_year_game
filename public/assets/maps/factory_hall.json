@@ -1549,6 +1549,30 @@
         },
         {
           "id": 37,
+          "name": "belt_rollers",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 2055,
+          "y": 868,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 847,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_factory_rollers",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 38,
           "name": "column",
           "type": "",
           "rotation": 0,
@@ -1572,7 +1596,7 @@
           ]
         },
         {
-          "id": 38,
+          "id": 39,
           "name": "storage_door",
           "type": "",
           "rotation": 0,
@@ -1604,5 +1628,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 39
+  "nextobjectid": 40
 }

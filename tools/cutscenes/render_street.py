@@ -2,7 +2,7 @@
 """Ролик «Бегом к Часовне» (street.mp4): живой комикс из картинок docs/cutscenes/street/.
 
 Раскадровка — docs/cutscenes/CUTSCENES.md §1, картинки — STREET_CHATGPT.md. Слои, камера, иней, снег в воздухе,
-пузыри и звук делаются здесь; общие функции (blit, Cam, panel, sfx_word, синтезаторы звука) берутся из render_intro.
+звук делаются здесь; общие функции (blit, Cam, panel, sfx_word, синтезаторы звука) берутся из render_intro.
 
     python3 tools/cutscenes/render_street.py               # → public/assets/video/street.mp4
     python3 tools/cutscenes/render_street.py --stills 1,5,9 # кадры PNG в /tmp/street_stills
@@ -92,33 +92,6 @@ def _flake() -> Image.Image:
 
 
 R._IMGS['__flake'] = _flake()
-
-
-@lru_cache(maxsize=None)
-def balloon(sym: str, right: bool = False, w: int = 190) -> Image.Image:
-    """Пузырь комикса со знаком («?», «!») у левого края; хвостик смотрит вниз-влево, а при right — вниз-вправо."""
-    h = 170
-    im = Image.new('RGBA', (w + 20, h + 60), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.polygon([(70, h - 10), (100, h - 10), (52, h + 48)], fill=(30, 16, 24, 255))
-    d.ellipse((6, 6, w + 6, h + 4), fill=(30, 16, 24, 255))
-    d.ellipse((14, 14, w - 2, h - 4), fill=(255, 252, 240, 255))
-    d.polygon([(76, h - 16), (96, h - 16), (60, h + 32)], fill=(255, 252, 240, 255))
-    if right:
-        im = im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-    word = sfx_word(sym, 120, fill=(250, 90, 60) if sym == '!' else (70, 120, 230))
-    im.alpha_composite(word, (int((210 - word.width) / 2) + (12 if w > 190 else 0), int((h - word.height) / 2) + 4))
-    return im
-
-
-@lru_cache(maxsize=None)
-def arrow_img() -> Image.Image:
-    im = Image.new('RGBA', (260, 120), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    pts = [(10, 45), (170, 45), (170, 12), (250, 60), (170, 108), (170, 75), (10, 75)]
-    d.polygon([(x + 5, y + 6) for x, y in pts], fill=(30, 16, 24, 180))
-    d.polygon(pts, fill=(255, 220, 120, 255), outline=(40, 18, 30, 255), width=6)
-    return im
 
 
 def hanging_snow(f, cam, n, seed, area, t, size=1.0):
@@ -231,8 +204,6 @@ def s04_snap(f, t):
     blit(f, 's04_ksyusha_snap', 660, H + 10, 0.86 * z, rot=snap * 0.2, anchor=(0.5, 1.0))
     sc, al = pop(t, 0.62, 99)
     put_img(f, sfx_word('ЩЁЛК!', 92), 1130, 235, sc, rot=-10, alpha=al)
-    sc, al = pop(t, 1.25, 99)
-    put_img(f, balloon('?', right=True), 185, 300, sc * 0.95, alpha=al)
     frost_rim(f, 0.25)
     f.alpha_composite(vignette(W, H, 0.45))
 
@@ -315,13 +286,6 @@ def s06_door(f, t):
         else:
             breath = math.sin((t - 2.2) * 6.5) * 0.012
             cam.put('s06_ksyusha_breath', 330, 1420, 320, anchor=(0.5, 0.98), sy=1 + breath)
-    if t >= 1.5:
-        x, y = cam.pt(560, STEP_V - 120)
-        sc, al = pop(t, 1.5, 99)
-        bx, by = x - 72, y - 120                               # «! →» одним пузырём: хвостик к морде, стрелка к двери рядом
-        put_img(f, balloon('!', right=True, w=330), bx, by, sc * 0.9, alpha=al)
-        sc2, al2 = pop(t, 1.8, 99)
-        put_img(f, arrow_img(), bx + 48 + math.sin(t * 6) * 5, by - 26, sc2 * 0.56, alpha=al2)
     f.alpha_composite(vignette(W, H, 0.35))
 
 
@@ -357,8 +321,8 @@ def k7(f, t):
 
 
 # ------------------------------------------------------------------ звук
-# по раскадровке: погоня — обрыв в тишину замершего города — та же погоня — глухой удар колокола и тишина
-SCORE = [('mus_factory', 9.0, 0.0, 3.1, 0.85, 0.05, 0.1), ('mus_factory', 12.2, PAGE2 + 0.05, PAGE3, 1.0, 0.05, 0.1)]
+# Одна тема погони. В замершем городе и у двери она звучит тише.
+SCORE = [('mus_factory', 9.0, 0.0, DUR, 0.78, 0.35, 1.2)]
 SAMPLES = [('voice_spitz', 0.5, 0.6, 1.0), ('voice_spitz', PAGE3 + T_DOOR + 1.5, 0.6, 0.95),
            ('sfx_wind_platform', 3.2, 0.3, 1.0), ('sfx_wind_platform', PAGE3 + 0.8, 0.15, 0.9)]   # (звук, момент, громкость, скорость)
 
@@ -378,7 +342,8 @@ def build_audio(path: Path):
     bell(fx, PAGE3 + 0.5, 50, 0.22)                        # глухой удар колокола
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
-    C.mixdown(path, fx, SCORE, duck_by=0.35, fade_out=1.0)
+    C.mixdown(path, fx, SCORE, fade_out=1.0,
+              level=[(2.7, 1), (4.4, 0.42), (13, 0.42), (PAGE2, 1), (PAGE3, 1), (22, 0.5)])
 
 
 # ------------------------------------------------------------------ режиссура

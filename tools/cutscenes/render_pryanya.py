@@ -2,7 +2,7 @@
 """Ролик «Первый выезд Пряни» (pryanya_ride.mp4): живой комикс из картинок docs/cutscenes/pryanya_ride/.
 
 Раскадровка — docs/cutscenes/CUTSCENES.md §4, картинки — PRYANYA_RIDE_CHATGPT.md. Скорость, снежная пыль, искры,
-осколки, пузыри, звуковые слова и звук делаются здесь; общие функции — render_intro.
+осколки, звуковые слова и звук делаются здесь; общие функции — render_intro.
 
 Сани на картинках 2, 5, 7 смотрят влево (штурвал слева) и едут влево — из кармана переулка к выезду на площадь,
 как в игре. Отражений нет.
@@ -59,7 +59,6 @@ BELL_CUT_Y = 561                        # r04: ниже — два звена ц
 BELL_TOP = (802, 536, 832, 561)         # r04: верх звена, продетого в кольцо ключа (качается вместе с бубенчиком)
 BELL_PIVOT = (817, 546)                 # r04: где звено продето в кольцо ключа — ось качания
 KEY_SHINE = (520, 560)                  # r04: ключ в ладони
-HEART_AT = (330, 300)                   # r04: пустое место над ладонью — пузырь с сердечком
 KEY_LOCK = (472, 760)                   # r06: ключ в замке
 R06_BELL = (630, 925)                   # r06: бубенчик
 VP = (1000, 525)                        # r09: точка схода дороги; фонарь — правее
@@ -239,37 +238,6 @@ def shards(f, x, y, t, t0, s=1.0, n=16, seed=9):
         d.polygon(pts, fill=(255, 236, 170, int(230 * (1 - k))), outline=(120, 80, 30, int(200 * (1 - k))))
 
 
-def bubble(f, x, y, r, alpha, scale, draw_in, tail=None):
-    """Круглый пузырь (речь/мысль) с картинкой внутри."""
-    if alpha <= 0.01 or scale <= 0:
-        return
-    size = int(r * 2 + 40)
-    im = Image.new('RGBA', (size, size), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    c = size / 2
-    d.ellipse((c - r - 6, c - r - 6, c + r + 6, c + r + 6), fill=(40, 22, 30, 255))
-    d.ellipse((c - r, c - r, c + r, c + r), fill=(255, 252, 240, 255))
-    draw_in(im, d, c, c, r)
-    put_img(f, im, x, y, scale, alpha=alpha)
-    if tail:
-        dd = R.pen(f)
-        for j, rr in enumerate((16, 10, 6)):
-            k = (0.5, 0.68, 0.84)[j]
-            px, py = lerp(x, tail[0], k), lerp(y, tail[1], k)
-            dd.ellipse((px - rr - 4, py - rr - 4, px + rr + 4, py + rr + 4), fill=(40, 22, 30, int(255 * alpha)))
-            dd.ellipse((px - rr, py - rr, px + rr, py + rr), fill=(255, 252, 240, int(255 * alpha)))
-
-
-def heart(d, cx, cy, r, fill=(226, 60, 80, 255)):
-    pts = []
-    for i in range(48):
-        a = i / 48 * math.tau
-        x = 16 * math.sin(a) ** 3
-        y = -(13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a))
-        pts.append((cx + x / 17 * r, cy + y / 17 * r))
-    d.polygon(pts, fill=fill, outline=(40, 22, 30, 255))
-
-
 def falling_snow(f, t, n=60, seed=3, alpha=0.8):
     d = R.pen(f)
     for i in range(n):
@@ -311,7 +279,7 @@ def s01_alley(f, t):
     f.alpha_composite(vignette(W, H, 0.4))
 
 
-# 2. Крупно: ключ ложится в пряничную ладонь; бубенчик звенит, глазурь-сердечко
+# 2. Крупно: ключ ложится в пряничную ладонь; бубенчик звенит
 @shot(4.0, 3.0)
 def s02_key(f, t):
     Cam(f, blurred('r01_alley', 14, 0.7), 0.7, 0.55, 1.4).draw_bg()
@@ -335,10 +303,6 @@ def s02_key(f, t):
     sparkle(f, kx, ky, 40 * math.sin(math.pi * seg(t, 0.85, 1.6)), math.sin(math.pi * seg(t, 0.85, 1.6)))
     sc, al = pop(t, 0.85, 1.4)
     put_img(f, sfx_word('дзынь', 64, fill=(255, 236, 160)), bx + 270, by + 60, sc, rot=10, alpha=al)
-    sc, al = pop(t, 1.5, 9.0)
-    hx, hy = hand_pt(*HEART_AT)
-    bubble(f, hx, hy, 85, al, sc, lambda im, d, cx, cy, r: heart(d, cx, cy + 4, r * 0.6),
-           tail=(hx + 40, hy + 260))
     f.alpha_composite(vignette(W, H, 0.45))
 
 
@@ -657,8 +621,7 @@ def jingle(buf, t0, dur, gain=0.03, rate=8.0):
 
 
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-# тема Пряни «на цыпочках» — ДЗЫНЬ! в тишине — быстрая ярмарочная тема, обрыв на вдохе — БУМ, тишина — тёплый конец
-SCORE = [('mus_forest', 0.0, 0.0, 10.4, 0.75, 0.1, 0.12), ('mus_fair', 6.0, 13.05, 24.8, 1.05, 0.03, 0.08), ('mus_forest', 36.0, 31.1, 35.0, 0.7, 0.2, 0.8)]
+SCORE = [('mus_fair', 0.0, 0.0, DUR, 0.8, 0.5, 1.2)]
 SAMPLES = [('sfx_couplings', 25.02, 1.0, 1.0), ('sfx_train_door', 25.0, 1.0, 0.85)]   # (звук, момент, громкость, скорость)
 
 
@@ -687,7 +650,7 @@ def build_audio(path: Path):
     jingle(fx, 13.3, 8.6)
     for a in (13.35, 13 + 5.6 + 0.35):
         burst(fx, a, 0.6, 0.12, lp=0.3)
-    # 22–25: впереди фонарь, музыка обрывается на вдохе
+    # 22–25: впереди фонарь
     mb(fx, 23.45, 96, 0.08, tau=0.3)
     whistle(fx, 23.5, 0.9, 900, 1600, 0.03)
     # 25–28: БУМ, звон стекла, свист полёта
@@ -696,7 +659,7 @@ def build_audio(path: Path):
     for j, m_ in enumerate((100, 103, 98, 105, 101)):
         bell(fx, 25.05 + j * 0.05, m_, 0.05)
     whistle(fx, 25.8, 1.8, 600, 1500, 0.06)
-    # 28–31: ПЛЮХ, тишина, смешок трубы
+    # 28–31: ПЛЮХ, смешок трубы
     burst(fx, 28.25, 0.5, 0.25, lp=0.04)
     thump(fx, 28.25, 0.3, 60)
     # 31–35: тёплый аккорд

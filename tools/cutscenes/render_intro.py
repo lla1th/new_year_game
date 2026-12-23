@@ -1059,8 +1059,8 @@ def reverb(x: np.ndarray) -> np.ndarray:
 
 
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-# INTRO.md §4: тихая шкатулка под голос; тревога без мелодии (48–56); обрыв в тишину на 23:59; тёплая музыка на титре
-SCORE = [('mus_menu', 0.0, 0.0, 47.9, 0.7, 0.8, 0.5), ('mus_menu', 0.0, 80.1, 84.0, 0.8, 0.05, 0.9)]
+SCORE = [('mus_menu', 0.0, 0.0, DUR, 0.66, 0.55, 1.15)]
+LEVEL = [(45, 1), (48, 0.3), (55, 0.3), (57, 0.18), (78, 0.18), (81, 1)]
 SAMPLES = [('voice_spitz', 18.2, 0.6, 1.1), ('voice_spitz', 19.0, 0.6, 1.15), ('sfx_train_horn', 28.0, 0.3, 1.0), ('sfx_steam_hiss', 28.4, 0.2, 1.0)]   # (звук, момент, громкость, скорость)
 
 
@@ -1108,7 +1108,7 @@ def build_audio(path: Path):
                 break
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
-    C.mixdown(path, fx, SCORE, voice=voice)
+    C.mixdown(path, fx, SCORE, voice=voice, level=LEVEL)
 
 
 # ------------------------------------------------------------------ main

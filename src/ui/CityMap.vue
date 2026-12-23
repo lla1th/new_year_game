@@ -3,7 +3,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { bus } from '../events';
 import { getGameData } from '../game/data/gameData';
 import { DISTRICT_ORDER, type FlagId, type LevelId } from '../game/data/types';
-import { districtAccess, factoryHoldsPlayer } from '../game/map/cityAccess';
+import { discovered, districtAccess, SHORTCUTS, travelStatus } from '../game/map/cityAccess';
 import { mapLife, type MapSight } from '../game/map/cityLife';
 import { MAP_SIZE, PLACES, pointAlong, ROUTES, walkMs, walkPath, type MapPoint } from '../game/map/cityRoutes';
 import { gameState } from '../state/gameState';
@@ -14,13 +14,24 @@ import { uiState } from './uiState';
 const t = (key: string) => getGameData()!.texts.t(key);
 const art = `${import.meta.env.BASE_URL}assets/img/city-map/`;
 const access = computed(() => districtAccess(gameState));
+const districts = DISTRICT_ORDER.filter(level => discovered(gameState, level));
+const shortcuts = districts.flatMap(level => SHORTCUTS[level]
+    .filter(screen => travelStatus(gameState, level, screen) === 'open'
+        && !(level === gameState.levelId && screen === gameState.screenId))
+    .map(screen => ({ level, screen, key: `map.${level}.${screen}` })));
 const reason = ref<string | null>(null);
 const closeButton = ref<InstanceType<typeof CloseButton> | null>(null);
 let previousFocus: HTMLElement | null = null;
 
 const has = (flag: FlagId) => gameState.hasFlag(flag);
 // Снимок при открытии: пометка «уже видели» не должна обрывать загорание.
-const life = mapLife(has);
+const life = mapLife(flag => {
+    if (flag === 'FAIR_LIT' && !districts.includes('FAIR')) return false;
+    if (flag === 'FACTORY_VALVE_ON' && !districts.includes('FACTORY')) return false;
+    if (flag === 'GATES_OPEN' && !districts.includes('FOREST')) return false;
+    if (flag === 'CAVE_FOUND' && !districts.includes('CAVE')) return false;
+    return has(flag);
+});
 const sight = (name: MapSight) => ({ awake: life.awake.includes(name), fresh: life.fresh.includes(name) });
 
 /** Куда можно нажать, кроме таблички: сам район на рисунке. */
@@ -55,7 +66,7 @@ function boardPoint([x, y]: MapPoint): MapPoint {
 
 const positions = Object.fromEntries(DISTRICT_ORDER.map(district => [district, boardPoint(PLACES[district])])) as Record<LevelId, MapPoint>;
 
-const roads = ROUTES.map(({ origin, destination, points }) => {
+const roads = ROUTES.filter(r => districts.includes(r.origin) && districts.includes(r.destination)).map(({ origin, destination, points }) => {
     const path = [PLACES[origin], ...points, PLACES[destination]].map(boardPoint);
     return {
         origin, destination,
@@ -77,26 +88,32 @@ const partyStyle = computed(() => {
     return { left: `${x}px`, top: `${y}px` };
 });
 /** Куда бежит фигурка; null — стоит. */
-const running = ref<LevelId | null>(null);
+type Target = { level: LevelId; screen?: string };
+const running = ref<Target | null>(null);
 let frame = 0;
 
-function arrive(district: LevelId) {
+function arrive(target: Target) {
     cancelAnimationFrame(frame);
     close();
-    bus.emit('map:travel', { level: district });
+    bus.emit('map:travel', target);
 }
 
-function travel(district: LevelId) {
-    // Из цеха пока не выпустят: Ксюша скажет об этом сама, бежать по карте незачем.
-    const held = (gameState.levelId === 'FACTORY' || gameState.screenId === 'sleigh') && district !== 'FACTORY' && factoryHoldsPlayer(has);
-    if (held || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return arrive(district);
+function chooseShortcut(event: Event) {
+    const target = shortcuts.find(item => item.key === (event.target as HTMLSelectElement).value);
+    if (target && !running.value) travel(target.level, target.screen);
+}
+
+function travel(district: LevelId, screen?: string) {
+    const target = { level: district, screen };
+    if (district === gameState.levelId || travelStatus(gameState, district, screen) === 'held'
+        || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return arrive(target);
     const path = walkPath(gameState.levelId, district);
     const duration = walkMs(path);
     const start = performance.now();
-    running.value = district;
+    running.value = target;
     const step = (now: number) => {
         const t = Math.max(0, now - start) / duration;
-        if (t >= 1) return arrive(district);
+        if (t >= 1) return arrive(target);
         party.value = pointAlong(path, t);
         frame = requestAnimationFrame(step);
     };
@@ -120,7 +137,7 @@ function pick(district: LevelId) {
         reason.value = entry.lockKey ? t(entry.lockKey) : null;
         return;
     }
-    if (district === gameState.levelId) close();
+    if (district === gameState.levelId && !SHORTCUTS[district].includes(gameState.screenId ?? '')) close();
     else travel(district);
 }
 
@@ -135,7 +152,7 @@ function applyKeys(event: KeyboardEvent) {
     }
     if (event.key !== 'Tab' || !(event.target instanceof HTMLElement)) return;
     const buttons = event.currentTarget instanceof HTMLElement
-        ? event.currentTarget.querySelectorAll('button')
+        ? event.currentTarget.querySelectorAll<HTMLElement>('button, select:enabled')
         : [];
     const first = buttons[0];
     const last = buttons[buttons.length - 1];
@@ -165,7 +182,7 @@ function applyKeys(event: KeyboardEvent) {
                         <img v-if="sight(light.name).awake" class="lit" :class="sight(light.name)" :src="`${art}${light.name}-lit.webp`"
                             :style="light.style" alt="" draggable="false">
                     </template>
-                    <div class="carousel" :class="sight('fair')" :style="place(1184, 672, 112, 66)">
+                    <div v-if="districts.includes('FAIR')" class="carousel" :class="sight('fair')" :style="place(1184, 672, 112, 66)">
                         <i v-for="i in 4" :key="i" :style="{ '--turn': `${-(i - 1) * 2}s`, backgroundPositionX: `${(i - 1) / 3 * 100}%`,
                             backgroundImage: `url(${art}carousel-horses.webp)` }"></i>
                     </div>
@@ -184,8 +201,19 @@ function applyKeys(event: KeyboardEvent) {
                                 <stop offset="0" stop-color="#ffe9b0" stop-opacity=".5" />
                                 <stop offset="1" stop-color="#ffd890" stop-opacity="0" />
                             </radialGradient>
+                            <linearGradient id="mist-sky" x2="0" y2="1">
+                                <stop stop-color="#324774" />
+                                <stop offset=".55" stop-color="#667fb5" />
+                                <stop offset="1" stop-color="#9caed5" />
+                            </linearGradient>
+                            <filter id="map-mist" x="-60%" y="-60%" width="220%" height="220%">
+                                <feGaussianBlur stdDeviation="23" />
+                            </filter>
                         </defs>
-                        <polygon v-for="district in DISTRICT_ORDER" :key="district" class="area" :data-test="`map-area-${district}`"
+                        <polygon v-for="district in DISTRICT_ORDER.filter(d => !districts.includes(d))" :key="`mist-${district}`"
+                            :points="areas[district]" fill="url(#mist-sky)" stroke="url(#mist-sky)" stroke-width="85" stroke-linejoin="round"
+                            filter="url(#map-mist)" />
+                        <polygon v-for="district in districts" :key="district" class="area" :data-test="`map-area-${district}`"
                             :class="{ pointed: pointed === district }" :points="areas[district]"
                             @pointerenter="pointed = district" @pointerleave="pointed = null" @click="pick(district)" />
                     </svg>
@@ -196,8 +224,7 @@ function applyKeys(event: KeyboardEvent) {
                         <span v-for="(segment, i) in road.segments" :key="i" :style="segment"></span>
                     </div>
                 </div>
-                <span class="gate-label">{{ t('map.gate') }}</span>
-                <div v-for="district in DISTRICT_ORDER" :key="district" class="place"
+                <div v-for="district in districts" :data-level="district" :key="district" class="place"
                     :class="{ square: district === 'SQUARE', current: district === gameState.levelId, locked: !access[district].open }"
                     :style="{ left: `${positions[district][0]}px`, top: `${positions[district][1]}px` }">
                     <button type="button" class="landmark" :data-test="`map-${district}`"
@@ -223,11 +250,16 @@ function applyKeys(event: KeyboardEvent) {
                     <span>{{ t('map.here') }}</span>
                     <strong>{{ t(`map.${gameState.levelId}`) }}</strong>
                 </div>
+                <select v-if="shortcuts.length" class="shortcuts" data-test="map-shortcuts"
+                    :aria-label="t('map.shortcuts')" :disabled="!!running" @change="chooseShortcut">
+                    <option value="" selected disabled>{{ t('map.shortcuts') }}</option>
+                    <option v-for="item in shortcuts" :key="item.key" :value="item.key">{{ t(item.key) }}</option>
+                </select>
                 <div class="route-status" aria-live="polite">
                     <span v-if="reason" class="reason" data-test="map-reason">{{ reason }}</span>
                     <template v-else>
                         <span class="legend"><i></i>{{ t('map.route.open') }}</span>
-                        <span class="legend legend-closed"><i></i>{{ t('map.route.closed') }}</span>
+                        <span v-if="roads.some(r => !access[r.destination].open)" class="legend legend-closed"><i></i>{{ t('map.route.closed') }}</span>
                     </template>
                 </div>
             </footer>
@@ -356,7 +388,7 @@ h2 {
 .fog:not(.awake) { animation: map-fog 9s ease-in-out infinite alternate; }
 .fog.fresh { animation: map-fog-lift 2.4s .5s ease-in both; }
 
-.roads { position: absolute; inset: 0; pointer-events: none; }
+.roads { isolation: isolate; position: absolute; inset: 0; pointer-events: none; }
 .road span {
     position: absolute;
     height: 0;
@@ -364,7 +396,6 @@ h2 {
     border-top: 3px dashed #e2ecfab8;
     filter: drop-shadow(0 1px 2px #0a162b);
 }
-.road-open { position: relative; z-index: 1; }
 .road-open span {
     border-top-style: solid;
     border-top-color: #ffe2a6;
@@ -376,6 +407,8 @@ h2 {
 
 .landmark {
     display: grid;
+    width: 20px;
+    grid-template-columns: 20px;
     align-content: start;
     justify-items: center;
     gap: 7px;
@@ -406,7 +439,7 @@ h2 {
     padding: 8px 14px;
     border: 1px solid #d5ab73;
     border-radius: 8px;
-    background: #181c30eb;
+    background: #181c30;
     box-shadow: 0 3px 8px #081120b3;
     white-space: nowrap;
     transition: background .2s, color .2s;
@@ -439,17 +472,21 @@ h2 {
     box-sizing: border-box;
 }
 
-.gate-label {
-    position: absolute;
-    left: 923px;
-    top: 267px;
-    transform: translateX(-50%);
-    padding: 4px 9px;
-    border-radius: 4px;
-    background: #192338dd;
-    color: #e7e8ee;
-    font-size: 24px;
-    pointer-events: none;
+/* Южная улица проходит слева от названия площади. */
+.place[data-level="SQUARE"] .name { transform: translateX(calc(50% + 20px)); }
+.place[data-level="CHAPEL"] .name,
+.place[data-level="STATION"] .name { transform: translateX(calc(-50% - 5px)); }
+.place[data-level="CAVE"] .name { transform: translateX(23%); }
+.shortcuts {
+    min-width: 0;
+    max-width: 480px;
+    padding: 10px 16px;
+    color: var(--ui-cream);
+    font: inherit;
+    background: #181c30;
+    border: 1px solid #d5ab73;
+    border-radius: 10px;
+    cursor: var(--cursor-action);
 }
 
 .party-marker {
@@ -536,9 +573,10 @@ h2 {
     h2 { font-size: var(--mobile-title); }
     .atlas-footer { flex-wrap: wrap; padding: 16px 24px; font-size: var(--mobile-small); gap: 12px; }
     .route-status { flex-wrap: wrap; gap: 12px; }
-    .landmark { font-size: max(30px, calc(var(--min-touch) * .25)); }
+    .landmark { font-size: clamp(30px, calc(var(--min-touch) * .25), 34px); }
     .square .name { font-size: inherit; }
-    .gate-label { font-size: var(--mobile-small); }
+    .shortcuts { max-width: 100%; }
+    .place[data-level="CAVE"] .name { transform: translateX(20%); }
     .name { padding: 8px; }
 }
 </style>

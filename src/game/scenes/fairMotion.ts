@@ -10,7 +10,7 @@ const SKINS = 4;
 const TURN_MS = 16_000;
 const SPIN_UP_MS = 3000;
 const HORSE_HEIGHT = 245;       // лошадка с шестом: от помоста до бахромы
-const RIDE_HEIGHT = 230;        // та же лошадка со всадниками
+const RIDE_HEIGHT = 204;        // у всадников шест обрезан у копыт
 const BOB = 7;
 const BACK_DEPTH = 1, COLUMN_DEPTH = 2, FRONT_DEPTH = 3, CANOPY_DEPTH = 4;
 const HORSE = 'prop_carousel_horses';
@@ -30,7 +30,7 @@ export function horseAt(turn: number, index: number, count: number) {
         y: CAROUSEL.y + CAROUSEL.ry * near,
         scale,
         /** Знак — куда скачет; к краям круга лошадка поворачивается к нам грудью или хвостом и сужается. */
-        scaleX: (near < 0 ? -1 : 1) * Math.max(0.25, Math.abs(near) ** 0.6) * scale,
+        scaleX: (near < 0 ? -1 : 1) * (0.54 + 0.46 * Math.abs(near)) * scale,
         front: near >= 0,
     };
 }
@@ -51,21 +51,26 @@ export function buildFairMotion(scene: Scene, map: LevelMap, has: (flag: FlagId)
     let speed = has('FAIR_LIT') ? 1 : 0;
     let turn = 0;
     let ridden = -1;
+    let rideSpeed = 1;
 
     return {
         /** Ксюша со шпицем на ближней лошадке: слева, чтобы сначала проехали перед нами. */
-        ride(on: boolean): void {
+        ride(on: boolean, duration = 0): void {
             if (ridden >= 0) horses[ridden].setTexture(HORSE, ridden % SKINS);
             ridden = -1;
+            rideSpeed = 1;
             if (!on || !ready(RIDE)) return;
-            const mount = (i: number) => Math.abs((turn + i / HORSES + 0.08) % 1 - 0.5);   // 0.5 — ровно в точке посадки
+            // За две реплики проезжаем перед колонной, с запасом на половину шага между лошадками.
+            const arc = 0.22;
+            const mount = (i: number) => Math.abs((turn + i / HORSES + (motion.matches ? 0 : arc / 2)) % 1 - 0.5);
             ridden = horses.reduce((best, _, i) => mount(i) > mount(best) ? i : best, 0);
+            if (duration > 0) rideSpeed = arc * TURN_MS / duration;
             horses[ridden].setTexture(RIDE);
         },
         update(delta: number): void {
             const lit = has('FAIR_LIT');
             speed = nextSpeed(speed, lit, delta);
-            if (!motion.matches) turn += speed * delta / TURN_MS;
+            if (!motion.matches) turn += speed * rideSpeed * delta / TURN_MS;
             const alpha = Math.min(1, speed * 5);   // проявляется вместе со светлым фоном
             for (const image of cover) image.setVisible(lit).setAlpha(alpha);
             for (const [i, horse] of horses.entries()) {
@@ -73,8 +78,9 @@ export function buildFairMotion(scene: Scene, map: LevelMap, has: (flag: FlagId)
                 const unit = (i === ridden ? RIDE_HEIGHT : HORSE_HEIGHT) / horse.frame.realHeight;
                 horse.setVisible(lit).setAlpha(alpha)
                     .setPosition(at.x, at.y + BOB * Math.sin(turn * Math.PI * 8 + i * 2.1))
-                    .setScale(unit * at.scaleX, unit * at.scale)
-                    .setDepth(at.front ? FRONT_DEPTH : BACK_DEPTH);
+                    .setScale(unit * (i === ridden ? at.scale : at.scaleX), unit * at.scale)
+                    .setTint(at.front ? 0xffffff : 0xb9a4ac)
+                    .setDepth(i === ridden ? FRONT_DEPTH + 0.5 : at.front ? FRONT_DEPTH : BACK_DEPTH);
             }
         },
     };

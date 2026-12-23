@@ -44,7 +44,7 @@ function show (a: Achievement) {
                 </li>
             </ul>
         </template>
-        <ComicViewer v-else :id="open.id" :missing="missing.has(open.id)" :back-label="t('ach.page.back')" @back="open = null" />
+        <ComicViewer v-else :key="open.id" :id="open.id" :missing="missing.has(open.id)" :back-label="t('ach.page.back')" @select="show" @back="open = null" />
     </div>
 </template>
 
@@ -65,7 +65,7 @@ h2 { margin: 0; color: var(--ui-wine-ink); font-size: 52px; line-height: 1.1; }
 .text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
 .text b { font-size: 28px; line-height: 1.15; }
 .text small { font-size: 22px; line-height: 1.25; opacity: .85; }
-.comic { --button-size: 56px; --button-fill: #f4e3c2; --button-border: #a87d66; flex: none; min-width: max(140px, var(--min-touch)); color: var(--ui-wine-ink); font-size: 26px; }
+.comic { --button-size: 56px; --button-fill: #f4e3c2; --button-border: #a87d66; flex: none; min-width: var(--min-touch); padding-inline: 16px; white-space: nowrap; color: var(--ui-wine-ink); font-size: 26px; }
 @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
     h2 { font-size: var(--mobile-title); }

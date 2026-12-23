@@ -302,22 +302,6 @@
    "mood": "happy"
   }
  ],
- "factory_lekha_thaw": [
-  {
-   "speaker": "lekha",
-   "key": "factory.lekha_thaw.1",
-   "mood": "surprised"
-  },
-  {
-   "speaker": "ksyusha",
-   "key": "factory.lekha_thaw.2"
-  },
-  {
-   "speaker": "lekha",
-   "key": "factory.lekha_thaw.3",
-   "mood": "surprised"
-  }
- ],
  "talk_lekha_spirit": [
   {
    "speaker": "lekha",

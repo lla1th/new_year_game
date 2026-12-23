@@ -15,6 +15,9 @@ export type GameEvents = {
     'cursor': { kind: SceneCursor };
     'scene:ready': { levelId: LevelId; screenId: string | null };
     'l01:intro': { active: boolean };
+    'fair:closeup': { active: boolean };
+    'fair:caption': string | null;
+    'fair:skip': void;
     'puzzle:open': { puzzleId: PuzzleId };
     'puzzle:close': { puzzleId: PuzzleId; solved: boolean };
     'checkpoint': void;
@@ -36,7 +39,7 @@ export type GameEvents = {
     'item:dragging': { on: boolean };         // игрок тащит предмет из инвентаря: ходячие жители замирают (Vue → Phaser)
     'item:hover': { x: number; y: number } | null;   // тащимый предмет над сценой (экранные координаты 1920×1080) — подсветить цель
     'clue:new': { clueId: ClueId };           // новая улика в Блокноте
-    'map:travel': { level: LevelId };         // карта города: перейти в район (Vue → Phaser)
+    'map:travel': { level: LevelId; screen?: string };         // карта города: перейти в район (Vue → Phaser)
     'video:play': { id: string };             // показать ролик public/assets/video/<id>.mp4 (Phaser → Vue)
     'video:done': void;                       // ролик досмотрен, пропущен или не загрузился (Vue → Phaser)
     'video:stop': void;                       // сцена прервала ролик (Phaser → Vue)

@@ -1,3 +1,4 @@
+import { previousVisits } from '../game/map/cityAccess';
 import { clampPan, restoreLayout, type Placement } from '../puzzles/logic/expressLayout';
 import { records, type BoardNode, type Thread } from '../puzzles/logic/expressBoard';
 import type { GalleryCourseId } from '../puzzles/logic/gallery';
@@ -14,6 +15,7 @@ export interface SaveData {
     expressThreads?: Thread[];
     expressBoard?: Placement[] | (BoardNode | null)[];
     expressScroll?: number;
+    visitedScreens?: string[];
     galleryScores?: GalleryScores;
 }
 
@@ -39,6 +41,7 @@ export class GameStateModel {
     expressThreads: Thread[] = [];
     expressBoard: Placement[] = [];
     expressScroll = 0;
+    visitedScreens: string[] = [];
     galleryScores: GalleryScores = {};
 
     hasFlag(f: FlagId): boolean { return this.flags[f] === true; }
@@ -95,6 +98,7 @@ export class GameStateModel {
             version: 3,
             levelId: this.levelId,
             screenId: this.screenId,
+            visitedScreens: [...this.visitedScreens],
             flags: { ...this.flags },
             inventory: [...this.inventory],
             parts: [...this.parts],
@@ -114,6 +118,9 @@ export class GameStateModel {
         this.levelId = d.levelId;
         this.screenId = d.screenId;
         this.flags = { ...d.flags };
+        this.visitedScreens = Array.isArray(d.visitedScreens)
+            ? [...new Set(d.visitedScreens.filter(key => typeof key === 'string'))]
+            : previousVisits(flag => this.hasFlag(flag));
         this.inventory = [...d.inventory];
         this.parts = [...d.parts];
         this.clues = [...d.clues];
@@ -139,6 +146,7 @@ export class GameStateModel {
     reset(): void {
         this.levelId = 'HOME';
         this.screenId = null;
+        this.visitedScreens = [];
         this.flags = {};
         this.inventory = [];
         this.parts = [];

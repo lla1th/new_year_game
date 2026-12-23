@@ -3,7 +3,7 @@ import { bus } from '../../src/events';
 import { AudioManager, CROSSFADE_MS, FILM_FADE_MS, setAudio, type SoundLike, type SoundManagerLike } from '../../src/game/audio/AudioManager';
 import { playVideo } from '../../src/game/cutscenes/video';
 
-function fakeAudio () {
+function fakeAudio (elapsed = CROSSFADE_MS) {
     const sounds: SoundLike[] = [];
     const mgr: SoundManagerLike = {
         add: (key, cfg) => {
@@ -18,7 +18,7 @@ function fakeAudio () {
     const am = new AudioManager(mgr, () => true, () => t);
     am.unlock();
     am.playMusic('mus_town');
-    t += CROSSFADE_MS;
+    t += elapsed;
     am.update();
     setAudio(am);
     return { music: () => sounds.find(s => s.key === 'mus_town')!, advance: (ms: number) => { t += ms; am.update(); } };
@@ -52,6 +52,27 @@ describe('ролик-катсцена', () => {
         a.advance(CROSSFADE_MS / 2);
         expect(a.music().volume).toBeCloseTo(0.7);
         off();
+    });
+
+    test('таймер ролика сработал без кадра игры — музыка уже молчит в момент video:play', async () => {
+        const a = fakeAudio();
+        const volumes: number[] = [];
+        const off = bus.on('video:play', () => volumes.push(a.music().volume));
+        const p = playVideo('intro');
+        await vi.advanceTimersByTimeAsync(FILM_FADE_MS);
+        bus.emit('video:done');
+        await p;
+        off();
+        expect(volumes).toEqual([0]);
+    });
+
+    test('ролик без ожидания не даёт только что запущенной музыке нарасти', async () => {
+        const a = fakeAudio(0);
+        const p = playVideo('street');
+        a.advance(100);
+        bus.emit('video:done');
+        await p;
+        expect(a.music().volume).toBe(0);
     });
 
     test('пропуск со стороны сцены закрывает ролик (video:stop) и не ждёт Vue', async () => {

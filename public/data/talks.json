@@ -134,6 +134,7 @@
     "dialog": "talk_spitz_murder",
     "when": "EXPRESS_ENTERED",
     "unless": [
+     "EXPRESS_LINK_FROZEN",
      "EXPRESS_VERDICT",
      "EXPRESS_SOLVED"
     ],
@@ -241,7 +242,8 @@
     "dialog": "talk_spitz_ghost",
     "once": true,
     "chat": true,
-    "when": "SQUARE_SHADOW_SEEN"
+    "when": "SQUARE_SHADOW_SEEN",
+    "unless": "DEDUCED"
    },
    {
     "id": "tradition",
@@ -379,7 +381,10 @@
     "id": "snow",
     "menuKey": "talk.snowman.snow.menu",
     "dialog": "talk_snowman_snow",
-    "unless": "FAIR_SNOWMAN_NOSE"
+    "unless": [
+     "FAIR_SNOWMAN_NOSE",
+     "MIDNIGHT"
+    ]
    },
    {
     "id": "proud",
@@ -472,7 +477,8 @@
     "id": "interview",
     "menuKey": "talk.crow.interview.menu",
     "dialog": "talk_crow_interview",
-    "once": true
+    "once": true,
+    "unless": "DEDUCED"
    },
    {
     "id": "herself",
@@ -507,7 +513,8 @@
     "id": "list",
     "menuKey": "talk.samovarova.list.menu",
     "dialog": "talk_samovarova_list",
-    "once": true
+    "once": true,
+    "unless": "EXP_GROMOV_NAME"
    },
    {
     "id": "self",
@@ -550,13 +557,15 @@
     "id": "hat",
     "menuKey": "talk.fifa.hat.menu",
     "dialog": "talk_fifa_hat",
-    "once": true
+    "once": true,
+    "unless": "EXP_GROMOV_LIPSTICK"
    },
    {
     "id": "hair",
     "menuKey": "talk.fifa.hair.menu",
     "dialog": "talk_fifa_hair",
     "once": true,
+    "unless": "EXPRESS_LINK_FROZEN",
     "clue": "CLUE_STAR_HAIR"
    },
    {
@@ -589,7 +598,11 @@
     "menuKey": "talk.peacock.company.menu",
     "dialog": "talk_peacock_company",
     "once": true,
-    "unless": "EXP_GROMOV_OPEN"
+    "unless": [
+     "EXP_GROMOV_ASKED",
+     "EXP_GROMOV_TOLD",
+     "EXP_GROMOV_OPEN"
+    ]
    },
    {
     "id": "tail",
@@ -683,7 +696,8 @@
     "id": "seven",
     "menuKey": "talk.ledenchik.seven.menu",
     "dialog": "talk_ledenchik_seven",
-    "once": true
+    "once": true,
+    "unless": "EXP_GROMOV_NAME"
    },
    {
     "id": "wrapper",

@@ -19,6 +19,7 @@ export async function playVideo (id: string, skipped?: Promise<void>): Promise<v
             ]);
             if (cut) return;
         }
+        audio?.finishFilmFade();
         await new Promise<void>(resolve => {
             let finished = false;
             const finish = () => {

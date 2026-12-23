@@ -2,8 +2,7 @@
 """Ролик «Ксюша паркует сани» (sleigh_park.mp4): живой комикс из картинок docs/cutscenes/sleigh_park/.
 
 Раскадровка — docs/cutscenes/CUTSCENES.md §3, картинки — SLEIGH_PARK_CHATGPT.md. Фон переулка общий с роликом Пряни
-(pryanya_ride/r01). Дуга по переулку сверху, свежая колея, снежная пыль, линии скорости, звуковые слова, пузырь
-со смайликом и звук делаются здесь; общие функции — render_intro и render_pryanya.
+(pryanya_ride/r01). Дуга по переулку сверху, свежая колея, снежная пыль, линии скорости, звуковые слова и звук делаются здесь; общие функции — render_intro и render_pryanya.
 
 Сани на картинках 1, 3, 6 смотрят вправо (штурвал справа) — как сани Ники в игре до и после парковки. Отражений нет.
 Последний кадр = мизансцена игры: сани в «кармане» у каменной стенки справа, проход к арке фабрики свободен.
@@ -31,7 +30,7 @@ from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render_intro as R                                    # noqa: E402
 import cine as C                                            # noqa: E402
-import render_pryanya as P                                  # noqa: E402  (снег, искры, пузырь, звуки)
+import render_pryanya as P                                  # noqa: E402  (снег, искры, звуки)
 from render_intro import (Cam, blit, clamp, lerp, seg, ease_io, ease_out, ease_in, hashf,  # noqa: E402
                           put_img, sfx_word, pop, tint, vignette)
 
@@ -264,17 +263,7 @@ def s04_top(f, t):
     f.alpha_composite(vignette(W, H, 0.4))
 
 
-# 5. Сани в кармане: шпиц в шоке, шапка съехала; Ксюша сдувает прядь, довольна — пузырь со смайликом. Стоп-кадр
-def smiley(im, d, cx, cy, r):
-    d.ellipse((cx - r * 0.72, cy - r * 0.72, cx + r * 0.72, cy + r * 0.72), fill=(255, 214, 90, 255),
-              outline=(40, 22, 30, 255), width=5)
-    for ex in (-0.26, 0.26):          # глаза-щёлочки «хи-хи»
-        d.arc((cx + ex * r - r * 0.14, cy - r * 0.3, cx + ex * r + r * 0.14, cy - r * 0.06), 200, 340,
-              fill=(40, 22, 30, 255), width=5)
-    d.chord((cx - r * 0.42, cy - r * 0.02, cx + r * 0.42, cy + r * 0.5), 0, 180, fill=(120, 30, 40, 255),
-            outline=(40, 22, 30, 255), width=5)
-
-
+# 5. Сани в кармане: шпиц в шоке, шапка съехала; Ксюша сдувает прядь, довольна.
 @shot(12.0, 3.0)
 def s05_parked(f, t):
     cam = Cam(f, 'r01_alley', POCKET[0] / 1536, 0.56, lerp(2.0, 1.75, ease_out(seg(t, 0, 2.4))))
@@ -290,12 +279,10 @@ def s05_parked(f, t):
     dx, dy = at(*DOG_EYE)
     sc, al = pop(t, 0.3, 9)
     put_img(f, sfx_word('!', 90, fill=(255, 236, 160)), dx - 12, dy - 62, sc, rot=-10, alpha=al)
-    # Ксюша сдувает прядь: «фух» и пузырь-смайлик «хихик»
+    # Ксюша сдувает прядь: «фух»
     hx, hy = at(*KSY_HEAD)
     sc, al = pop(t, 0.6, 1.2)
     put_img(f, sfx_word('фух', 52), hx - 30, hy + 50, sc, rot=-8, alpha=al)
-    sc, al = pop(t, 1.2, 9)
-    P.bubble(f, hx - 10, hy - 150, 80, al, sc, smiley, tail=(hx - 135, hy - 5))
     bx, by = at(0.93, 0.35)
     ph = seg(t, 1.6, 2.4)
     P.sparkle(f, bx, by, 22 * math.sin(math.pi * ph), math.sin(math.pi * ph))
@@ -306,8 +293,7 @@ def s05_parked(f, t):
 
 # ------------------------------------------------------------------ звук
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-# беззаботно «на цыпочках» — пауза на ключ — рывок под ярмарочный вальс — «СТОП», тишина — выдох
-SCORE = [('mus_forest', 0.0, 0.0, 3.3, 0.7, 0.1, 0.12), ('mus_fair', 6.0, 5.2, 11.4, 1.05, 0.03, 0.08), ('mus_forest', 36.0, 12.3, 15.0, 0.65, 0.1, 0.7)]
+SCORE = [('mus_fair', 0.0, 0.0, DUR, 0.82, 0.45, 1.0)]
 SAMPLES = [('voice_spitz', 7.2, 0.8, 1.15), ('voice_spitz', 7.5, 0.8, 1.2)]   # (звук, момент, громкость, скорость)
 
 
@@ -328,7 +314,7 @@ def build_audio(path: Path):
     burst(fx, 5.25, 0.8, 0.22, lp=0.3)
     P.whistle(fx, 5.3, 3.4, 1300, 900, 0.035)
     P.jingle(fx, 5.3, 5.7, gain=0.025, rate=12)
-    # 9–12: дуга, скрежет торможения — и тишина
+    # 9–12: дуга, скрежет торможения
     burst(fx, 11.05, 0.45, 0.2, lp=0.5)
     P.whistle(fx, 11.05, 0.42, 1700, 600, 0.05)
     P.thump(fx, 11.45, 0.35, 70)

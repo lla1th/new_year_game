@@ -38,7 +38,7 @@ import { followScrollX, zoomScrollX } from '../systems/camera';
 import { hasMatchedNpcLoops, npcAnimKey, npcGestureInProgress, spritesForSpeaker } from '../systems/npcAnim';
 import { backgroundFor, isSpriteShown } from '../systems/spriteRules';
 import { GOALS } from '../levels/goals';
-import { canOpenMap, districtAccess, factoryHoldsPlayer } from '../map/cityAccess';
+import { canOpenMap, travelStatus } from '../map/cityAccess';
 import { exitSide, hitTestHotspots, hitTestNearbyExits, hitTestTouch, isHotspotActive } from '../systems/hotspots';
 import { gameState } from '../../state/gameState';
 import { saveGame } from '../../state/SaveService';
@@ -51,7 +51,7 @@ import { buildAmbientMotion } from './ambientMotion';
 import { buildFactoryMotion } from './factoryMotion';
 import { buildFairMotion } from './fairMotion';
 import { buildSquareMotion } from './squareMotion';
-import { characterLighting, createContactShadow } from './characterGrounding';
+import { characterLighting, createContactShadow, groundSquareProp } from './characterGrounding';
 import { applyNameChoice, applySpitzName } from '../data/names';
 import { CROSSFADE_MS, getAudio } from '../audio/AudioManager';
 import { ambientForLevel, musicForScreen } from '../audio/volume';
@@ -276,7 +276,7 @@ export class LevelScene extends Scene
     private lighting: ReturnType<typeof characterLighting>;
     private ksyushaShadow: GameObjects.Image;
     private spitzShadow: GameObjects.Image | null = null;
-    private readonly npcShadows = new Map<GameObjects.Sprite, { image: GameObjects.Image; contact?: Vec2 }>();
+    private readonly npcShadows = new Map<GameObjects.Sprite, { image: GameObjects.Image | GameObjects.Container; contact?: Vec2 }>();
 
     // walking
     private path: Vec2[] = [];
@@ -616,7 +616,9 @@ export class LevelScene extends Scene
             this.screen = screenScript;
             gameState.levelId = script.levelId;
             gameState.screenId = screen ?? null;
+            const visit = `${script.levelId}.${screenId}`;
             this.buildScene(bgKey);
+            if (!this.editorMode && !gameState.visitedScreens.includes(visit)) gameState.visitedScreens.push(visit);
             const sighting = shadowSighting(script.levelId, screenId);
             if (!this.editorMode && sighting && !gameState.hasFlag(sighting.flag) && !gameState.hasFlag('MIDNIGHT')) {
                 this.shadowEncounter = new ShadowEncounter(this, sighting, p => this.depthFactor(p), this.lighting);
@@ -944,7 +946,7 @@ export class LevelScene extends Scene
             bus.on('item:drop', ({ itemId, x, y }) => this.onItemDrop(itemId, { x, y })),
             bus.on('highlight:all', () => { this.highlightUntil = this.time.now + HIGHLIGHT_MS; }),
             bus.on('hint:request', () => this.onHintRequest()),
-            bus.on('map:travel', ({ level }) => this.onMapTravel(level)),
+            bus.on('map:travel', ({ level, screen }) => this.onMapTravel(level, screen)),
             bus.on('item:combine', ({ a, b }) => this.onCombine(a, b)),
             bus.on('dialog:line', line => this.presentLine(line)),
             bus.on('clue:new', () => this.onNewClue()),
@@ -1125,6 +1127,10 @@ export class LevelScene extends Scene
             this.sprites.set(s.name, spr.setScale(s.scale ?? 1));
             if (s.rotation !== undefined) spr.setAngle(s.rotation);
             if (s.flip) spr.setFlipX(true);
+            if (this.map.background === 'bg_square') {
+                const image = groundSquareProp(this, spr, s.texture);
+                if (image) this.npcShadows.set(spr, { image });
+            }
             if (framedNpc && s.name === 'snail') {
                 spr.on(`animationcomplete-${SNAIL_PUFF}`, () => {
                     if (this.snailSmokeCues.length) this.startSnailPuff(spr);
@@ -1291,7 +1297,7 @@ export class LevelScene extends Scene
         this.playSfx('sfx_gallery_star', 0.55);
         const speaker = this.spitz?.visible ? this.spitz : this.ksyusha;
         ghostCaughtFlair(this, speaker, this.headTopOf(speaker), CAPTION_DEPTH - 1);
-        const text = getGameData()?.texts.t('shadow.caught');
+        const text = getGameData()?.texts.t(speaker === this.spitz ? 'shadow.caught' : 'shadow.caught.ksyusha');
         if (text) this.sayInPassing(speaker, text);
         return true;
     }
@@ -1678,17 +1684,16 @@ export class LevelScene extends Scene
         return { busy: this.busy || this.scriptPhase || this.loading || this.isWalking, cutscene: this.skipCutscene !== null, talking: this.talking > 0, playingAsSpitz: this.episode !== null };
     }
 
-    /** City map: travel to the first screen of an open district (a locked one is refused by the map UI already). */
-    private onMapTravel (level: LevelId): void
+    private onMapTravel (level: LevelId, screen?: string): void
     {
         if (!canOpenMap({ mapUnlocked: gameState.hasFlag('SQUARE_REACHED'), ...this.mapStatus })) return;
-        if (!districtAccess(gameState)[level].open) return;
-        const atFactory = this.script?.levelId === 'FACTORY' || this.currentScreenId === 'sleigh';   // переулок — за ключом
-        if (atFactory && level !== 'FACTORY' && factoryHoldsPlayer(flag => gameState.hasFlag(flag))) {
+        const status = travelStatus(gameState, level, screen);
+        if (status === 'hidden') return;
+        if (status === 'held') {
             void this.runScript([{ say: 'ksyusha', key: 'factory.to_square.blocked' }]);
             return;
         }
-        void this.runScript([{ goto: { level } }]);
+        void this.runScript([{ goto: { level, screen } }]);
     }
 
     async runScript (steps: Step[]): Promise<void>
@@ -2132,7 +2137,8 @@ export class LevelScene extends Scene
         if (!fn) { console.warn(`[LevelScene] unknown cutscene "${name}"`); return; }
         // Ролик закрывает весь экран: показываем его, пока шторка нового экрана ещё закрыта.
         // Катсцена на движке играет на самой сцене, ей нужна открытая шторка.
-        if (!isVideoCutscene(name)) await this.flushReveal();
+        const video = isVideoCutscene(name);
+        if (!video) await this.flushReveal();
         let skip!: () => void;
         const skipped = new Promise<void>(resolve => { skip = resolve; });
         const label = getGameData()?.texts.t('ui.skip') ?? 'Пропустить';
@@ -2141,27 +2147,22 @@ export class LevelScene extends Scene
         }).setOrigin(1, 1).setDepth(CAPTION_DEPTH + 1).setScrollFactor(0);
         this.pinToScreen(btn);
         this.skipCutscene = () => { this.skipCutscene = null; skip(); };
+        // На ярмарке кнопка оформлена вместе с репликами в слое Vue.
+        const offCloseUp = bus.on('fair:closeup', ({ active }) => btn.setVisible(!active));
+        const offSkip = bus.on('fair:skip', () => this.skipCutscene?.());
         const offFilm = bus.on('video:play', () => this.releaseMusic());
+        const resumeMusic = video ? undefined : getAudio()?.holdMusic();
         try {
             await fn(this, skipped);
         } finally {
+            resumeMusic?.();
             offFilm();
+            offCloseUp();
+            offSkip();
             this.skipCutscene = null;
             btn.destroy();
             this.refreshVisuals();
         }
-    }
-
-    /** Caption at the top of the screen for cutscenes (text key from ru.json). Returns the text object. */
-    caption (key: string): GameObjects.Text
-    {
-        const text = getGameData()?.texts.t(key) ?? key;
-        const label = this.add.text(GAME_WIDTH / 2, 80, text, {
-            ...canvasLabel, fontSize: '42px', backgroundColor: '#301a24ed', padding: { x: 24, y: 12 },
-            align: 'center', wordWrap: { width: 1600 },
-        }).setOrigin(0.5, 0).setDepth(CAPTION_DEPTH).setScrollFactor(0);
-        this.pinToScreen(label);
-        return label;
     }
 
     /** `setScrollFactor(0)` не спасает от масштаба камеры: держит надпись того же размера на том же месте экрана. */

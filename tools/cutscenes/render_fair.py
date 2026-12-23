@@ -2,7 +2,7 @@
 """Ролик «Свет на ярмарке» (fair_lights.mp4): живой комикс из картинок docs/cutscenes/fair_lights/.
 
 Раскадровка — docs/cutscenes/CUTSCENES.md §2, картинки — FAIR_LIGHTS_CHATGPT.md. Свечение, искры, огонёк по проводу,
-волна света, иней на Нике, пузыри и звук делаются здесь; общие функции берутся из render_intro.
+волна света, иней на Нике и звук делаются здесь; общие функции берутся из render_intro.
 
     python3 tools/cutscenes/render_fair.py                # → public/assets/video/fair_lights.mp4
     python3 tools/cutscenes/render_fair.py --stills 1,5,9  # кадры PNG в /tmp/fair_stills
@@ -107,33 +107,6 @@ def add_glow(f, color, x, y, r, amount):
     if amount <= 0.01:
         return
     put_img(f, glow(tuple(color), 128), x, y, r / 128, alpha=clamp(amount))
-
-
-@lru_cache(maxsize=None)
-def heart_balloon() -> Image.Image:
-    w, h = 200, 175
-    im = Image.new('RGBA', (w + 20, h + 60), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.polygon([(70, h - 10), (100, h - 10), (40, h + 48)], fill=(30, 16, 24, 255))
-    d.ellipse((6, 6, w + 6, h + 4), fill=(30, 16, 24, 255))
-    d.ellipse((14, 14, w - 2, h - 4), fill=(255, 252, 240, 255))
-    d.polygon([(76, h - 16), (96, h - 16), (50, h + 32)], fill=(255, 252, 240, 255))
-    hc = Image.new('RGBA', (400, 400), (0, 0, 0, 0))
-    hd = ImageDraw.Draw(hc)
-    for col, grow in (((40, 18, 30, 255), 14), ((235, 60, 80, 255), 0)):
-        hd.ellipse((60 - grow, 70 - grow, 210 + grow, 220 + grow), fill=col)
-        hd.ellipse((190 - grow, 70 - grow, 340 + grow, 220 + grow), fill=col)
-        hd.polygon([(66 - grow, 170), (334 + grow, 170), (200, 345 + grow)], fill=col)
-    hd.ellipse((100, 105, 150, 145), fill=(255, 180, 190, 255))
-    hc = hc.resize((120, 120), Image.Resampling.LANCZOS)
-    im.alpha_composite(hc, (int((w + 20 - 120) / 2) + 4, int((h - 120) / 2) + 2))
-    return im
-
-
-R._IMGS['__hand'] = _hand()
-for _i in range(3):
-    R._IMGS[f'__bulb{_i}'] = _bulb_disk(_i, False)
-    R._IMGS[f'__bulb{_i}_lit'] = _bulb_disk(_i, True)
 
 
 @lru_cache(maxsize=None)
@@ -449,7 +422,7 @@ def s05_nika(f, t):
 
 
 # 6. Стоп-кадр «через плечо»: Ксюша со шпицем (со спины) идут вглубь к какао-бару и машут, Ника за стойкой
-#    улыбается им навстречу, пузырь с сердечком
+#    улыбается им навстречу
 COUNTER = (190, 652, 860, 800)   # f07: низкая стойка какао-бара — перекрывает Нику по пояс
 
 
@@ -470,9 +443,6 @@ def s06_meet(f, t):
     sc = lerp(0.84, 0.74, k)
     bob = -abs(math.sin(t * 8)) * 10 * (1 - seg(t, 1.2, 1.5))
     blit(f, 'f10_ksyusha_spitz_back', x, H + 60 + bob, sc, anchor=(0.5, 1.0))
-    hx, hy = cam.pt(330, 330)
-    sc2, al = pop(t, 1.15, 9)
-    put_img(f, heart_balloon(), hx + 150, hy - 70 + math.sin(t * 3) * 6, sc2 * 0.95, alpha=al)
     f.alpha_composite(vignette(W, H, 0.35))
     tint(f, (0, 0, 0), seg(t, 2.65, 3.0))
 

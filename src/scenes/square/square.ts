@@ -58,7 +58,7 @@ export default defineScreen({
     platform: { ksyusha: [1300, 735], spitz: [1360, 795] },
     tree: { ksyusha: [2072, 883], spitz: [1840, 878] },
     tower: { ksyusha: [2365, 891], spitz: [2441, 919] },
-    gate: { ksyusha: [3680, 755], spitz: [3610, 805] },
+    gate: { ksyusha: [3680, 755], spitz: [3750, 805] },
     bar: { ksyusha: [452, 822], spitz: [540, 850] },
     sleigh: { ksyusha: [900, 790], spitz: [840, 830] },
   },
@@ -89,6 +89,23 @@ export default defineScreen({
     bench_coaster: sceneObject({
       at: [261, 808], scale: 0.3, sprite: { texture: 'prop_bar_coaster' },
       states: [{ when: 'SQUARE_BAR_COASTER', visible: false }],
+    }),
+
+    gift_sled: sceneObject({
+      at: [542, 786], scale: 0.6, sprite: { texture: 'square_gift_sled' },
+      states: [{ when: { not: 'FACTORY_VALVE_ON' }, visible: false }],
+      enabledIf: 'FACTORY_VALVE_ON', click: { size: [178, 122] }, approach: { at: [-120, 94], face: 'ur' }, cursor: 'eye',
+      onUse: g => g.say('ksyusha', 'square.gift_sled.inspect'),
+    }),
+    travellers: sceneObject({
+      at: [1050, 768], scale: 0.58, sprite: { texture: 'square_travellers' },
+      states: [{ when: { not: 'EXPRESS_SOLVED' }, visible: false }],
+      enabledIf: 'EXPRESS_SOLVED', click: { size: [184, 204] }, approach: { at: [122, 86], face: 'ul' }, cursor: 'eye',
+      onUse: g => g.say('ksyusha', 'square.travellers.inspect'),
+    }),
+    crowd_back: sceneObject({
+      at: [2005, 844], scale: 0.88, sprite: { texture: 'square_crowd_back' },
+      states: [{ when: { not: 'CAVE_DONE' }, visible: false }],
     }),
 
     minutkin: sceneObject({
@@ -188,10 +205,15 @@ export default defineScreen({
       onInspect: g => g.say('ksyusha', g.has('SQUARE_BAR_COASTER')
         ? 'square.bench.empty' : 'square.bench.inspect'),
     }),
-    // Бирюзовая дверь — бар «Без пяти» (`bar.ts`)
+    // Подставка со скамейки подсказывает, куда идти за пробкой.
+    pub_sign: sceneObject({
+      at: [378, 524], scale: 1 / 3, sprite: { texture: 'prop_bar_sign_off' },
+      states: [{ when: 'SQUARE_BAR_COASTER', name: 'pub_sign_lit', sprite: { texture: 'prop_bar_sign_on' } }],
+    }),
+    // Бирюзовая дверь и вывеска — один вход в бар «Без пяти» (`bar.ts`)
     to_bar: sceneObject({
       at: [384, 722], approach: { at: [56, 90], face: 'ul' },
-      click: { absolute: true, shape: [[344, 722], [344, 572], [362, 542], [384, 532], [408, 542], [424, 572], [424, 722]] },
+      click: { absolute: true, shape: [[344, 722], [344, 572], [362, 542], [362, 524], [334, 524], [334, 480], [378, 464], [422, 480], [422, 524], [408, 524], [408, 542], [424, 572], [424, 722]] },
       highlight: { mode: { contour: 'click' } },
       exit: { to: { district: 'SQUARE', screen: 'bar' }, side: 'up' },
     }),
@@ -242,6 +264,16 @@ export default defineScreen({
       approach: { at: [-2, 72], face: 'ur' },
       exit: { to: { district: 'SQUARE', screen: 'gate' }, side: 'right' },
       onInspect: g => g.goto('SQUARE', 'gate'),
+    }),
+    // Тент перед фасадами принимает клик раньше часовни и ворот.
+    cocoa_cart: sceneObject({
+      at: [3456, 850], sprite: { texture: 'square_cocoa_cart' },
+      states: [{ when: { not: 'FAIR_LIT' }, visible: false }],
+      enabledIf: 'FAIR_LIT', click: { shape: [[-178, -125], [-124, -146], [-124, -251], [-158, -265],
+        [-91, -352], [-22, -377], [10, -415], [53, -375], [117, -345], [179, -269],
+        [146, -257], [146, -148], [122, -116], [150, -64], [132, -4], [-92, -4], [-106, -88]] },
+      approach: { at: [-268, 32], face: 'ur' }, cursor: 'eye',
+      onUse: g => g.say('ksyusha', 'square.cocoa_cart.inspect'),
     }),
     // В полуночной панораме звезда уже нарисована.
     tree_star: sceneObject({

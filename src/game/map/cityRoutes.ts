@@ -26,11 +26,11 @@ export interface MapRoute { origin: LevelId; destination: LevelId; points: MapPo
 export const ROUTES: readonly MapRoute[] = [
     { origin: 'SQUARE', destination: 'HOME', points: [...westSide, [527, 448], [428, 447]] },
     { origin: 'SQUARE', destination: 'CHAPEL', points: [[858, 542], [914, 497], [927, 452], [890, 409], [828, 365], [765, 329]] },
-    { origin: 'SQUARE', destination: 'STATION', points: [...westSide, [572, 421], [608, 382], [631, 342], [599, 296], [525, 251]] },
+    { origin: 'SQUARE', destination: 'STATION', points: [...westSide, [541, 421], [521, 382], [517, 342], [510, 296], [490, 251]] },
     { origin: 'SQUARE', destination: 'FACTORY', points: [...southStreet, [737, 740], [700, 779]] },
-    { origin: 'SQUARE', destination: 'FAIR', points: [...southStreet, [799, 722], [875, 754], [984, 771]] },
-    { origin: 'SQUARE', destination: 'FOREST', points: [[875, 561], [955, 524], [1042, 490], [1153, 483], [1255, 484], [1326, 472]] },
-    { origin: 'FOREST', destination: 'CAVE', points: [[1415, 418], [1460, 372], [1523, 334], [1563, 283], [1589, 245]] },
+    { origin: 'SQUARE', destination: 'FAIR', points: [...southStreet, [799, 722], [875, 747], [984, 754]] },
+    { origin: 'SQUARE', destination: 'FOREST', points: [[875, 561], [955, 524], [1042, 490], [1153, 477], [1255, 475], [1326, 472]] },
+    { origin: 'FOREST', destination: 'CAVE', points: [[1415, 418], [1460, 372], [1523, 334], [1539, 280], [1555, 241]] },
 ];
 
 const same = (a: MapPoint, b: MapPoint) => a[0] === b[0] && a[1] === b[1];

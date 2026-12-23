@@ -28,7 +28,7 @@ from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render_intro as R                                    # noqa: E402
 import cine as C                                            # noqa: E402
-import render_pryanya as P                                  # noqa: E402  (снег, искры, сердечки, звуки)
+import render_pryanya as P                                  # noqa: E402  (снег, искры, звуки)
 import render_midnight as M                                 # noqa: E402  (салют)
 from render_intro import (Cam, blit, clamp, lerp, seg, ease_io, ease_out, ease_in, hashf,  # noqa: E402
                           put_img, sfx_word, panel, pop, tint, vignette, page_bg)
@@ -308,8 +308,8 @@ def s05_flat(f, t):
 
 # ------------------------------------------------------------------ звук
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-# тема дома (она же играет в квартире в игре); на часах замолкает и тихо возвращается
-SCORE = [('mus_home', 0.0, 0.0, 27.9, 0.8, 0.5, 0.7), ('mus_home', 28.0, 33.1, 40.0, 0.75, 0.6, 1.2)]
+SCORE = [('mus_home', 0.0, 0.0, DUR, 0.78, 0.55, 1.15)]
+LEVEL = [(26.5, 1), (28, 0.35), (32, 0.35), (34, 1)]
 
 
 def build_audio(path: Path):
@@ -348,7 +348,7 @@ def build_audio(path: Path):
     SAMPLES = [('voice_cat', 10 + at[pn_pets] + 0.5, 0.35, 0.8), ('sfx_steam_hiss', 10 + at[pn_bryuzgin] + 0.5, 0.12, 1.3)]   # (звук, момент, громкость, скорость)
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
-    C.mixdown(path, fx, SCORE)
+    C.mixdown(path, fx, SCORE, level=LEVEL)
 
 
 # ------------------------------------------------------------------ режиссура

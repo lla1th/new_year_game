@@ -24,6 +24,8 @@ interface Track { key: string; sound: SoundLike; from: number; to: number; level
 export class AudioManager {
     private settings: Settings = { ...DEFAULT_SETTINGS };
     private paused = false;
+    private musicHolds = 0;
+    private musicResumeAt = -Infinity;
     private muted = false;   // идёт видеоролик со своим звуком: музыка и фон молчат
     private film = { from: 1, to: 1, t0: 0, ms: 1 };   // общее приглушение музыки и фона: 1 — слышно, 0 — тишина
     private unlocked = false;
@@ -104,6 +106,22 @@ export class AudioManager {
         this.update();
     }
 
+    /** Сценки на движке оставляют слышимыми окружение, реплики и эффекты. */
+    holdMusic(): () => void {
+        this.musicHolds++;
+        this.update();
+        return () => {
+            if (--this.musicHolds === 0) this.musicResumeAt = this.now();
+        };
+    }
+
+    /** Таймер видео не синхронизирован с кадрами игры. Завершаем затухание до запуска видео. */
+    finishFilmFade(): void {
+        if (!this.muted) return;
+        this.film.from = 0;
+        this.update();
+    }
+
     /** Сколько мс ролику ждать, пока стихнут музыка и фон (0 — ждать нечего). */
     untilSilent(): number {
         const sounding = [this.music?.sound, this.ambient, ...this.fading.map(f => f.sound)].some(s => s && s.volume > 0);
@@ -128,16 +146,17 @@ export class AudioManager {
     update(): void {
         const t = this.now();
         const gain = this.filmGain();
+        const musicGain = this.musicHolds ? 0 : gain * Math.min(1, (t - this.musicResumeAt) / CROSSFADE_MS);
         const target = this.musicVolume();
         if (this.music) {
             const m = this.music;
             m.to = target;
             m.level = m.from + (m.to - m.from) * Math.min(1, (t - m.t0) / CROSSFADE_MS);
-            m.sound.setVolume(m.level * gain);
+            m.sound.setVolume(m.level * musicGain);
         }
         this.fading = this.fading.filter(f => {
             const k = Math.min(1, (t - f.t0) / CROSSFADE_MS);
-            f.sound.setVolume(f.from * (1 - k) * gain);
+            f.sound.setVolume(f.from * (1 - k) * musicGain);
             if (k < 1) return true;
             f.sound.stop();
             f.sound.destroy();

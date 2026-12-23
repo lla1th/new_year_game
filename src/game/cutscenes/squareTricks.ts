@@ -98,9 +98,12 @@ registerAnim('square_snowballs', async scene => {
     if (!snowman || !spitz?.visible || calm()) return;
     const right = spitz.x >= snowman.x;
     const drawn = scene.textures.exists(THROW_SHEET) && !isPlaceholder(THROW_SHEET);
-    const thrower = drawn ? scene.add.image(snowman.x, snowman.y, THROW_SHEET, 0).setOrigin(0.5, 1).setDepth(snowman.depth).setFlipX(!right) : undefined;
+    // У исходного листа Морковкина есть поля, у броска кадр обрезан по фигуре.
+    const height = snowman.displayHeight * 0.75;
+    const baseY = snowman.y - snowman.displayHeight * 0.04;
+    const thrower = drawn ? scene.add.image(snowman.x, baseY, THROW_SHEET, 0).setOrigin(0.5, 1).setDepth(snowman.depth).setFlipX(!right) : undefined;
     if (thrower) {
-        thrower.setScale(snowman.displayHeight * 0.9 / thrower.frame.realHeight);
+        thrower.setScale(height / thrower.frame.realHeight);
         snowman.setVisible(false);
     }
     try {
@@ -112,7 +115,9 @@ registerAnim('square_snowballs', async scene => {
             thrower?.setFrame(3);
             scene.playSfx('sfx_step_snow');
             const caught = i === THROWS;
-            const from = { x: snowman.x + (right ? 90 : -90), y: snowman.y - 190 };
+            const from = thrower
+                ? { x: snowman.x + (right ? 1 : -1) * height * 0.48, y: baseY - height * 0.56 }
+                : { x: snowman.x + (right ? 90 : -90), y: snowman.y - 190 };
             const to = { x: spitz.x, y: spitz.y - (caught ? 70 : 8) };
             const ball = scene.add.circle(from.x, from.y, 13, SNOW).setStrokeStyle(3, 0x4a5a86).setDepth(Math.max(snowman.depth, spitz.depth) + 1);
             const dodge = caught ? Promise.resolve() : pause(scene, 260).then(() => hop(scene));

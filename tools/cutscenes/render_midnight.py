@@ -30,7 +30,7 @@ from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render_intro as R                                    # noqa: E402
 import cine as C                                            # noqa: E402
-import render_pryanya as P                                  # noqa: E402  (снег, искры, сердечки, звуки)
+import render_pryanya as P                                  # noqa: E402  (снег, искры, звуки)
 from render_intro import (Cam, blit, clamp, lerp, seg, ease_io, ease_out, ease_in, hashf,  # noqa: E402
                           put_img, sfx_word, pop, tint, vignette)
 
@@ -412,14 +412,6 @@ def s05_friends(f, t):
         laugh = abs(math.sin(tl * 7)) * 14
         blit(f, 'm10_ksyusha_laugh', W / 2, H + 40 - laugh, (H * 1.0) / (bb[3] - bb[1]) * z,
              anchor=R.banchor('m10_ksyusha_laugh', 0.5, 1.0), rot=math.sin(tl * 3.5) * 2)
-        layer = Image.new('RGBA', f.size, (0, 0, 0, 0))
-        d = ImageDraw.Draw(layer)
-        for j in range(7):
-            ph = (tl * 0.45 + j / 7) % 1
-            x = W * (0.12 + 0.76 * hashf(j * 5.1)) + math.sin(tl * 2 + j) * 30
-            y = H * (0.9 - 0.8 * ph)
-            P.heart(d, x, y, 22 + 10 * hashf(j), fill=(226, 60, 80, int(230 * math.sin(math.pi * ph))))
-        f.alpha_composite(layer)
         for j in range(4):
             ph = (tl * 0.7 + j / 4) % 1
             P.sparkle(f, W * (0.25 + 0.17 * j), H * (0.25 + 0.1 * (j % 2)), 26 * math.sin(math.pi * ph), math.sin(math.pi * ph))

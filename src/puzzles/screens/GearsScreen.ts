@@ -86,12 +86,13 @@ export class GearsScreen extends OverlayScreen {
     private drawDrive(): void {
         const { scene, stage } = this;
         this.pieces = scene.add.container();
-        stage.add(this.pieces);
+        // Даже при перетаскивании шестерёнки остаются под плашкой подсказки.
+        stage.addAt(this.pieces, 0);
         const handle = scene.add.rectangle(250, 610, 300, 320).setName('gears-handle').setInteractive({ cursor: 'var(--cursor-action)' });
         handle.on('pointerdown', () => this.crank());
         stage.add(handle);
-        this.crankButton = puzzleButton(stage, 205, 842, 330, 118, t('crank'), 32, 'gears-crank', () => this.crank());
-        puzzleButton(stage, 1715, 842, 330, 118, t('reset'), 32, 'gears-reset', () => {
+        this.crankButton = puzzleButton(stage, 1715, 842, 330, 118, t('crank'), 32, 'gears-crank', () => this.crank());
+        puzzleButton(stage, 205, 842, 330, 118, t('reset'), 32, 'gears-reset', () => {
             if (this.busy || this.press) return;
             this.placement = {};
             this.selected = null;

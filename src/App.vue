@@ -22,6 +22,7 @@ import DebugPanel from './ui/DebugPanel.vue';
 import EndingCard from './ui/EndingCard.vue';
 import DialogBox from './ui/DialogBox.vue';
 import Hud from './ui/Hud.vue';
+import FairCaption from './ui/FairCaption.vue';
 import Inventory from './ui/Inventory.vue';
 import MainMenu from './ui/MainMenu.vue';
 import ArcadeMenu from './ui/ArcadeMenu.vue';
@@ -75,11 +76,14 @@ const menuKey = ref(0);
 const openArcadePuzzle = createArcade();
 const closeArcadePuzzle = ref<(() => void) | null>(null);
 const introActive = ref(false);
+const fairCloseUp = ref(false);
+const fairCaption = ref<string | null>(null);
 const videoActive = ref(false);   // идёт ролик-катсцена: игровой интерфейс спрятан
 const itemDragging = ref(false);
-const inventoryVisible = computed(() => !introActive.value && !videoActive.value && !uiState.ending
+const hudVisible = computed(() => !introActive.value && !videoActive.value && !fairCloseUp.value && !uiState.ending);
+const inventoryVisible = computed(() => hudVisible.value
     && uiState.playAs !== 'spitz' && (!uiState.puzzleOpen || uiState.puzzleTakesItems));
-const pickupHold = computed(() => videoActive.value || !!uiState.ending || dialogBox.value?.hasChoices === true
+const pickupHold = computed(() => fairCloseUp.value || videoActive.value || !!uiState.ending || dialogBox.value?.hasChoices === true
     || uiState.notebookOpen || uiState.mapOpen);
 /** Докачка всей игры при запуске: сколько байт из скольких (null — не идёт). */
 const preload = ref<{ loaded: number; total: number } | null>(null);
@@ -112,6 +116,8 @@ function inspectItem (id: ItemId) {
 
 function play (level: LevelId, screen?: string | null) {
     introActive.value = false;
+    fairCloseUp.value = false;
+    fairCaption.value = null;
     videoActive.value = false;
     closeGameOverlays();
     uiState.paused = false;
@@ -274,6 +280,8 @@ onMounted(async () => {
         bus.on('scene:ready', () => { uiState.cursor = 'default'; }),
         bus.on('item:dragging', ({ on }) => { itemDragging.value = on; }),
         bus.on('l01:intro', ({ active }) => { introActive.value = active; }),
+        bus.on('fair:closeup', ({ active }) => { fairCloseUp.value = active; }),
+        bus.on('fair:caption', key => { fairCaption.value = key; }),
         bus.on('video:play', () => { videoActive.value = true; }),
         bus.on('video:done', () => { videoActive.value = false; }),
         bus.on('video:stop', () => { videoActive.value = false; }),
@@ -370,7 +378,7 @@ onUnmounted(() => {
         >
             <!-- HUD и инвентарь — по краям всего экрана (на широком телефоне — в полях по бокам от сцены). -->
             <template v-if="uiState.screen === 'game' && !editorMode">
-                <Hud v-show="!introActive && !videoActive && !uiState.ending" @pause="pause(true)" />
+                <Hud v-show="hudVisible" @pause="pause(true)" />
                 <!-- Hidden on overlay screens that take no items. -->
                 <div v-show="inventoryVisible" class="layer"><Inventory @inspect="inspectItem" /></div>
             </template>
@@ -384,12 +392,17 @@ onUnmounted(() => {
                     <PickupArrive :inventory-visible="inventoryVisible" :hold="pickupHold" />
                     <ClueCloseup />
                     <DialogBox ref="dialogBox" />
+                    <FairCaption v-if="fairCaption" :key="fairCaption" :text-key="fairCaption" />
+                    <button v-if="fairCloseUp" class="fair-skip" data-test="fair-skip" @click="bus.emit('fair:skip')">
+                        {{ getGameData()?.texts.t('ui.skip') }}
+                        <span aria-hidden="true"></span>
+                    </button>
                     <Notebook v-if="uiState.notebookOpen" />
                     <CityMap v-if="uiState.mapOpen" />
                     <NoteCard />
                     <VideoOverlay />
-                    <AchievementToast :hold="introActive || videoActive || !!uiState.ending || uiState.paused" />
-                    <DebugPanel v-if="debug && !introActive && !videoActive" @jump="s => play(s.level, s.screen)" />
+                    <AchievementToast :hold="!hudVisible || uiState.paused" />
+                    <DebugPanel v-if="debug && !introActive && !videoActive && !fairCloseUp" @jump="s => play(s.level, s.screen)" />
                     <EndingCard v-if="uiState.ending === 'card'" @next="endingNext" />
                     <Credits v-if="uiState.ending === 'credits'" @done="creditsDone" />
                     <PostCredits v-if="uiState.ending === 'post'" @done="toMenu" />
@@ -453,6 +466,23 @@ onUnmounted(() => {
 .frame { position: absolute; transform-origin: 0 0; pointer-events: none; overflow: hidden; user-select: none; }
 /* Окна сцены могут выходить за 1920×1080 в поля (затемнение, фон меню) — обрезает их рамка. */
 .stage { position: absolute; pointer-events: none; }
+.fair-skip {
+    position: absolute; right: var(--ui-edge); bottom: var(--ui-bottom);
+    display: flex; align-items: center; gap: 20px; padding: 12px 30px;
+    min-height: max(76px, var(--min-touch)); pointer-events: auto; cursor: var(--cursor-action);
+    font: 700 max(34px, var(--mobile-small, 0px))/1.2 var(--ui-font); color: var(--ui-cream);
+    background: linear-gradient(#99394a, #641e31 65%, #511526);
+    border: 4px solid #ffda84; border-radius: 100px;
+    box-shadow: inset 0 0 0 3px #56201e, inset 0 0 0 5px #ca874d, 0 0 0 3px #50251a, 0 6px 12px #160e2499;
+    text-shadow: 0 2px 2px #49131d;
+}
+.fair-skip::before { content: '✦'; color: #ffda84; font-size: .8em; }
+.fair-skip span { display: flex; gap: 2px; }
+.fair-skip span::before, .fair-skip span::after {
+    content: ''; border-block: .32em solid transparent; border-left: .44em solid #ffda84;
+}
+.fair-skip:hover, .fair-skip:focus-visible { filter: brightness(1.18); }
+.fair-skip:active { transform: translateY(3px); }
 .layer { position: absolute; inset: 0; pointer-events: none; }
 .flake { display: inline-block; font-size: 72px; color: var(--ui-gold); animation: spin 3s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }

@@ -247,10 +247,17 @@ test('левая половина верстака в Часовне клика�
   expect(pointInPolygon(vise, backgroundContour(map.background, 'bench', map.widthPx)!)).toBe(true);
 });
 
-test('на площади убраны указатели, подставка из бара на скамейке доступна', () => {
+test('на площади осталась только вывеска бара, подставка на скамейке зажигает её', () => {
   const { hotspots, sprites } = maps.find(m => m.f === 'square.json')!.map;
   const coaster = sprites.find(s => s.name === 'bench_coaster')!;
-  expect(sprites.filter(s => s.name.endsWith('_sign'))).toEqual([]);
+  expect(sprites.filter(s => s.name.endsWith('_sign')).map(s => s.name)).toEqual(['pub_sign']);
+  const signs = sprites.filter(s => s.name === 'pub_sign' || s.name === 'pub_sign_lit');
+  for (const found of [false, true]) {
+    const has = (flag: string) => found && flag === 'SQUARE_BAR_COASTER';
+    expect(signs.filter(s => isSpriteShown(s, has)).map(s => s.texture))
+      .toEqual([found ? 'prop_bar_sign_on' : 'prop_bar_sign_off']);
+    expect(hitTestHotspots(hotspots, { x: 378, y: 493 }, has)?.id).toBe('to_bar');
+  }
   expect(coaster.texture).toBe('prop_bar_coaster');
   expect(hitTestHotspots(hotspots, coaster.pos, () => false)?.id).toBe('bench');
 });
@@ -277,6 +284,30 @@ test.each([
   }
   const peek = assets.entries.find(asset => asset.key === 'm_shadow_peek');
   expect(peek?.levels).toContain(level);
+});
+
+test('тележка выше Ксюши, жители стоят по центру ёлки над инвентарём', () => {
+  const map = maps.find(m => m.f === 'square.json')!.map;
+  const cart = map.sprites.find(s => s.name === 'cocoa_cart')!;
+  const crowd = map.sprites.find(s => s.name === 'crowd_back')!;
+  expect(415 * (cart.scale ?? 1)).toBeGreaterThan(384 * depthScaleAt(map.depthScale!, cart.pos));
+  expect(crowd.pos.x).toBe(squareScreen.objects.tree.at[0]);
+  expect(576 * (crowd.scale ?? 1)).toBeGreaterThan(450);
+  expect(crowd.pos.y).toBeLessThan(910);
+});
+
+test('на ожившей площади доступны колёса, полозья и багаж, а проходы остаются свободны', () => {
+  const { hotspots } = maps.find(m => m.f === 'square.json')!.map;
+  for (const [id, x, y] of [
+    ['cocoa_cart', 3400, 828], ['cocoa_cart', 3556, 828], ['cocoa_cart', 3450, 490],
+    ['cocoa_cart', 3355, 624], ['cocoa_cart', 3588, 570],
+    ['to_chapel', 3320, 676], ['gate', 3680, 648],
+    ['gift_sled', 611, 765], ['travellers', 978, 731],
+    ['to_fair', 4140, 725], ['to_station', 1172, 650],
+    ['to_factory', 927, 636], ['to_bar', 405, 675], ['tree', 2010, 790],
+  ] as const) {
+    expect(hitTestHotspots(hotspots, { x, y }, () => true)?.id, id).toBe(id);
+  }
 });
 
 test('при возврате на площадь Ксюша выходит к проходу, которым пришла', () => {

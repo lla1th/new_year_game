@@ -29,7 +29,7 @@ from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render_intro as R                                    # noqa: E402
 import cine as C                                            # noqa: E402
-import render_pryanya as P                                  # noqa: E402  (искры, пузырь, сердечко, звуки)
+import render_pryanya as P                                  # noqa: E402  (искры, звуки)
 from render_intro import (Cam, blit, clamp, lerp, seg, ease_io, ease_out, ease_in, hashf,  # noqa: E402
                           put_img, sfx_word, pop, tint, vignette)
 
@@ -344,7 +344,7 @@ def s04_thaw(f, t):
     f.alpha_composite(vignette(W, H, 0.5))
 
 
-# 5. Глаза открываются; шпиц в стороне вытирает лапой глаза, пузырь с сердечком
+# 5. Глаза открываются; шпиц в стороне вытирает лапой глаза
 @shot(18.0, 5.5)
 @C.soft(1.8, 4.3)
 def s05_eyes(f, t):
@@ -378,9 +378,6 @@ def s05_eyes(f, t):
         sniff = 1 + 0.015 * math.sin(tl * 9)
         blit(f, 'v07_spitz_teary', W * 0.42, H * 1.02, H * 0.92 / (bb[3] - bb[1]), anchor=R.banchor('v07_spitz_teary', 0.5, 1.0),
              sy=sniff)
-        sc, al = pop(tl, 0.15, 9)
-        P.bubble(f, W * 0.74, H * 0.26, 90, al, sc, lambda im, d, cx, cy, r: P.heart(d, cx, cy + 4, r * 0.62),
-                 tail=(W * 0.65, H * 0.44))
         f.alpha_composite(vignette(W, H, 0.4))
 
 
@@ -438,7 +435,7 @@ def build_audio(path: Path):
     for j in range(16):
         bell(fx, 13.6 + j * 0.27 + hashf(j) * 0.12, 96 + (j * 7) % 10, 0.025)
     R.noise_burst(fx, 17.1, 0.6, 0.03, lp=0.05)                     # вдох
-    # 18–21: «мур», колокольчик сердечка
+    # 18–21: «мур», колокольчик
     purr(fx, 18.8, 2.4, 0.1)
     bell(fx, 18.35, 91, 0.05)
     bell(fx, 22.45, 103, 0.05)

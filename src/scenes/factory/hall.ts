@@ -287,6 +287,10 @@ export default defineScreen({
       },
       onInspect: lookAtConveyor,
     }),
+    // Торцы закрывают движущиеся рёбра ленты. Под опорами ещё 23 px для тени.
+    belt_rollers: sceneObject({
+      at: [2055, 868], depthY: 847, sprite: { texture: 'prop_factory_rollers' },
+    }),
     // Полосатая колонна на переднем плане: за ней проходят герои.
     column: sceneObject({ at: [1907, 1100], depthY: 1070, sprite: { texture: 'prop_factory_column' } }),
     storage_door: sceneObject({

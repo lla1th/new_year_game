@@ -286,7 +286,7 @@ def echo(piece, dur=1.3):
     return out
 
 
-def mixdown(path, fx, score, voice=None, fade_in=0.1, fade_out=0.6, level=None, duck_by=0.45):
+def mixdown(path, fx, score, voice=None, fade_in=0.1, fade_out=0.6, level=None, duck_by=0.22):
     """score — [(трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)] по столбцу «Звук»
     раскадровки: треки не накладываются, между ними тишина. Трек, вступающий резко (нарастание < 0,3), начинается с
     доли; обрывающийся резко (затухание < 0,3) оставляет отзвук. level — [(секунда, 0…1)]: плавная громкость музыки."""
@@ -316,9 +316,13 @@ def mixdown(path, fx, score, voice=None, fade_in=0.1, fade_out=0.6, level=None, 
     key = np.abs(fx) + (0 if voice is None else 2 * np.abs(voice))
     hop = SR // 100
     lvl = np.array([key[i:i + hop].max() for i in range(0, n, hop)])
-    for i in range(1, len(lvl)):
-        lvl[i] = max(lvl[i], lvl[i - 1] * 0.97)
-    duck = 1 - duck_by * np.clip(np.interp(np.arange(n), np.arange(len(lvl)) * hop, lvl) / 0.45, 0, 1)
+    # Сглаживаем пики за 80 мс, возвращаем громкость медленнее (шаг 10 мс).
+    reduction = 0.0
+    for i, peak in enumerate(lvl):
+        target = min(1.0, peak / 0.45)
+        reduction += (target - reduction) * (0.12 if target > reduction else 0.018)
+        lvl[i] = reduction
+    duck = 1 - duck_by * np.interp(np.arange(n), np.arange(len(lvl)) * hop, lvl)
     d = int(0.011 * SR)                                       # узкое стерео для моно-звуков: короткая задержка
     wide = np.stack([fx, np.concatenate([np.zeros(d, np.float32), fx[:-d]]) * 0.35 + fx * 0.65], axis=1)
     mix = bed * duck[:, None] + wide

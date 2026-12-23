@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { expectNoErrors, openGame, startNewGame } from './helpers';
 
-/** Сквозная проверка плана 1: старт → (debug) пролог пройден → площадь: записка М1, карта, закрытая фабрика. */
+/** Сквозная проверка плана 1: старт → (debug) пролог пройден → площадь: записка М1, карта, скрытые районы. */
 test('пролог → площадь: записка М1, Блокнот и карта города', async ({ page }) => {
     const game = await openGame(page);
     await expect(page.locator('[data-test=main-menu]')).toBeVisible({ timeout: 60_000 });
@@ -35,8 +35,8 @@ test('пролог → площадь: записка М1, Блокнот и к�
     await expect(page.locator('[data-test=notebook-btn]')).toBeVisible();
     await page.locator('[data-test=map-btn]').click();
     await expect(page.locator('[data-test=city-map]')).toBeVisible();
-    await page.locator('[data-test=map-FACTORY]').click();
-    await expect(page.locator('[data-test=map-reason]')).toContainText('Переулок перегорожен санями');
+    await expect(page.locator('[data-test=map-FACTORY], [data-test=map-area-FAIR], [data-test=map-STATION]')).toHaveCount(0);
+    await expect(page.locator('[data-test=map-HOME]')).toBeVisible();
     await page.locator('[data-test=map-close]').click();
 
     expectNoErrors(game.errors);

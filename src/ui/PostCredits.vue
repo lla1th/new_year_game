@@ -29,6 +29,7 @@ function showTicket () {
 }
 
 async function play () {
+    audio?.finishFilmFade();
     const v = video.value;
     if (!v) return showTicket();
     const s = uiState.settings;

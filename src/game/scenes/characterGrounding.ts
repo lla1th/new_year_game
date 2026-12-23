@@ -1,7 +1,48 @@
-import type { Scene } from 'phaser';
+import type { GameObjects, Scene } from 'phaser';
 import type { LevelMap } from '../map/parseTiledMap';
 
 const SHADOW_KEY = '__character_contact_shadow';
+
+// Доли ширины спрайта от середины нижнего края. Отдельные пятна под опорами
+// сохраняют просвет под тележкой и между ногами приезжих.
+type Footprint = [x: number, y: number, width: number, height: number, alpha: number];
+const squareProps: Partial<Record<string, { light: number; shade: number; shadows: Footprint[] }>> = {
+    square_cocoa_cart: {
+        light: 0xffefda, shade: 0xc3cef6,
+        shadows: [[0.05, -0.02, 1.16, 0.23, 0.67], [-0.15, -0.01, 0.34, 0.075, 1], [0.28, -0.01, 0.34, 0.075, 1]],
+    },
+    square_gift_sled: {
+        light: 0xffe6c6, shade: 0xe7d5e6,
+        shadows: [[0, -0.07, 1.23, 0.29, 0.8], [0.025, -0.06, 0.98, 0.086, 1], [-0.36, -0.01, 0.31, 0.05, 0.85]],
+    },
+    square_travellers: {
+        light: 0xe6e8ff, shade: 0xc5ccef,
+        shadows: [[-0.18, -0.016, 0.62, 0.17, 1], [0.28, -0.014, 0.41, 0.12, 1]],
+    },
+    square_crowd_back: {
+        light: 0xffefdc, shade: 0xb5c4ee,
+        shadows: [[0, -0.01, 1.34, 0.15, 0.76],
+            ...[-0.41, -0.285, -0.165, -0.01, 0.15, 0.275, 0.405].map((x): Footprint => [x, -0.007, 0.21, 0.048, 1])],
+    },
+};
+
+export function groundSquareProp(scene: Scene, sprite: GameObjects.Sprite, texture: string) {
+    const spec = squareProps[texture];
+    if (!spec) return;
+    sprite.setTint(spec.light, spec.light, spec.shade, spec.shade);
+    const w = sprite.displayWidth;
+    const group = scene.add.container(0, 0).setVisible(false);
+    if (texture === 'square_cocoa_cart') {
+        // Отсвет подвесного фонаря на булыжниках справа от колеса.
+        group.add(createContactShadow(scene, 0xff982e, w * 1.25, w * 0.41)
+            .setPosition(w * 0.35, -w * 0.09).setBlendMode('ADD').setAlpha(0.55).setVisible(true));
+    }
+    for (const [x, y, width, height, alpha] of spec.shadows) {
+        group.add(createContactShadow(scene, 0x190f32, width * w, height * w)
+            .setPosition(x * w, y * w).setAlpha(alpha).setVisible(true));
+    }
+    return group;
+}
 
 export function characterLighting(map: LevelMap) {
     switch (map.background) {
