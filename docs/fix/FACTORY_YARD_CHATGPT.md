@@ -1,10 +1,10 @@
-# Двор фабрики и новый цех: 8 картинок для ChatGPT
+# Двор фабрики и новый цех: 12 картинок для ChatGPT
 
 > 23.12.2026. Репозиторий `lla1th/new_year_game`, **ветка `v0.0.3`**. Только читай, ничего не меняй.
 > Если файлы приложены к сообщению, бери их оттуда.
 
 ## Как работать
-1. Иди от 48.1 до 48.8, вопросов не задавай, «ок» не жди. За один ответ сделай столько картинок, сколько сможешь.
+1. Иди от 48.1 до 48.12, вопросов не задавай, «ок» не жди. За один ответ сделай столько картинок, сколько сможешь.
 2. Одна генерация — одна картинка. Проверь её по строке «Следи». Не вышло — переделай, не больше двух раз.
 3. После каждой: `48.N <имя файла> — готово` или `— готово, но: <что не вышло>`. В конце ответа: `Дальше: 48.N <имя>`.
 4. Отдавай PNG в чате под именем из задания, без уменьшения. Не открылся образец — не рисуй наугад, напиши путь.
@@ -109,3 +109,53 @@ flour, shelves, sacks, barrel and doorway. Change only the light and surfaces: c
 light, frost on the beams and shelves, small icicles, snow on the sill. The lantern keeps only a small warm circle. Remove garlands.
 ```
 **Следи:** следы лапок и следы ботинок на тех же местах и хорошо видны; мешки, морозилка и окно не сдвинулись.
+
+# Спрятанные вещи: 48.9–48.12
+Четыре правки: на готовый фон кладём **одну** маленькую вещь. Игра покажет чистый фон, поверх — вырезанную отсюда вещь, а по клику её уберёт.
+Поэтому главное — **всё, кроме вещи, остаётся точно таким же**: тот же размер, кадр, линии и свет, ничего не сдвинуто.
+Вещь должна казаться нарисованной вместе с фоном: тот же контур, свет от тех же фонарей, своя тень, часть закрыта соседними предметами.
+Её видно, если присмотреться: не светится, не висит в воздухе, без рамки и круга.
+
+**Общий блок `[HIDE]`:**
+```
+Edit the attached background. Keep the whole picture pixel-for-pixel the same: same size, framing, outlines, colors and light. Add exactly
+ONE small object, the one from the attached item picture. Paint it as part of the scene: same dark-brown ink outline and brushwork, lit
+by the nearby lamps, with a soft contact shadow, slightly covered by what is next to it. No glow, no frame, no medallion, no sparkles,
+no letters. Change nothing else.
+```
+
+## 48.9 `bg_factory_yard_star.png` — звёздочка во дворе
+**Приложи:** готовую 48.7 и `public/assets/img/items/inventory/item_gift_star.webp`.
+```
+[HIDE]
+OBJECT: a small golden Christmas star, about 4% of the picture width. It has fallen into the snow next to the gift boxes on the right
+and leans against the lowest box, its bottom point sunk into the snow.
+```
+**Следи:** звезда стоит в снегу у коробок, на ленты коробок не похожа.
+
+## 48.10 `bg_factory_hall_a_hat.png` — колпак на столе Кондитера
+**Приложи:** готовую 48.1 и `public/assets/img/items/inventory/item_gift_hat.png`.
+```
+[HIDE]
+OBJECT: a small red festive hat with white fur trim and a gold star, about 5% of the picture width. It lies on the messy desk, half
+buried under the stack of papers: the pom-pom and the red tip hang over the front edge of the desk.
+```
+**Следи:** колпак узнаётся; бумаги лежат на нём сверху; лампа не сдвинулась.
+
+## 48.11 `bg_factory_storage_wheel.png` — руль на складе
+**Приложи:** готовую 48.8 и `public/assets/img/items/ITEM_WHEEL.png`.
+```
+[HIDE]
+OBJECT: a small toy steering wheel of dark wood with brass spokes, about 5% of the picture width. It hangs on an iron nail on the wooden
+post between the freezer door and the window, at the middle of the picture height.
+```
+**Следи:** руль висит на гвозде на столбе; следы на полу и мешки не изменились.
+
+## 48.12 `bg_square_sleigh_bell.png` — колокольчик в переулке
+Остальных картинок не ждёт. **Приложи:** `public/assets/img/backgrounds/bg_square_sleigh_t23.webp` и `public/assets/img/items/inventory/item_gift_bell.webp`.
+```
+[HIDE]
+OBJECT: a small golden bell with a red bow, about 3% of the picture width. It hangs on a branch of the little snowy tree in the wooden
+barrel pot to the right of the green bakery door, among the red berries.
+```
+**Следи:** колокольчик на ёлочке справа от двери; дорога и фабрика вдали не изменились.
