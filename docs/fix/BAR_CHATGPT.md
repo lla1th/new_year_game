@@ -3,7 +3,7 @@
 > 23.12.2026. Репозиторий `lla1th/new_year_game`, ветка `v0.0.3`. Только читай, ничего не меняй.
 
 ## Как работать
-1. Иди от 50.1 до 50.8, «ок» не жди. Одна генерация — одна картинка, не вышло по строке «Следи» — переделай, не больше двух раз.
+1. Иди от 51.1 до 51.8, «ок» не жди. Одна генерация — одна картинка, не вышло по строке «Следи» — переделай, не больше двух раз.
 2. После каждой: `50.N <имя файла> — готово` или `— готово, но: <что не вышло>`. Отдавай PNG под именем из задания.
 3. Героев рисуй точно по описанию. Это собственные персонажи игры: не делай их похожими на героев чужих мультфильмов.
 
@@ -14,7 +14,7 @@ varying weight, soft painted shading in 2-3 tones, warm lantern light. Match the
 Original characters only. AVOID: letters, numbers, user interface, photorealism, 3D render.
 ```
 
-## 50.1 `bg_bar_t23.png` — фон, 16:9, непрозрачный
+## 51.1 `bg_bar_t23.png` — фон, 16:9, непрозрачный
 **Приложи:** `docs/prompts/layouts/bar/bar.png` (места предметов), `public/assets/img/backgrounds/bg_train_dining_t23.webp` (манера).
 ```
 [STYLE]
@@ -26,7 +26,7 @@ No garlands, no fir trees, no festive decorations at all.
 ```
 **Следи:** верх стойки на 56% высоты, низ на 78%, пол свободен; часы без цифр показывают без пяти двенадцать.
 
-## 50.2 `hmurych_idle.png` — бармен, прозрачный фон, по пояс
+## 51.2 `hmurych_idle.png` — бармен, прозрачный фон, по пояс
 **Приложи:** `public/assets/img/characters/hmurych_idle.webp` (поза и облик).
 ```
 [STYLE]
@@ -36,7 +36,7 @@ cream shirt. He wipes a wooden mug with a cloth. The figure is cut by a straight
 ```
 **Следи:** нижний срез ровный (встанет на край стойки); 400×440 или крупнее в той же пропорции.
 
-## 50.3 `shkoda_idle.png` — саламандра, прозрачный фон
+## 51.3 `shkoda_idle.png` — саламандра, прозрачный фон
 **Приложи:** `public/assets/img/characters/shkoda_idle.webp`.
 ```
 [STYLE]
@@ -45,7 +45,7 @@ bulging yellow eyes with vertical pupils, wide toothless grin, orange tongue, pa
 She holds a round cardboard coaster with a bite taken out of it.
 ```
 
-## 50.4 `folga_idle.png` — ёлочный орех, прозрачный фон
+## 51.4 `folga_idle.png` — ёлочный орех, прозрачный фон
 **Приложи:** `public/assets/img/characters/folga_idle.webp`.
 ```
 [STYLE]
@@ -54,8 +54,8 @@ sage-green polka-dot headscarf, lilac round glasses, thin wire arms and legs, li
 stool and raises a small cup. The stool legs stand on one line at the bottom edge.
 ```
 
-## 50.5–50.7 `portrait_hmurych.png`, `portrait_shkoda.png`, `portrait_folga.png` — портреты 1:1
+## 51.5–51.7 `portrait_hmurych.png`, `portrait_shkoda.png`, `portrait_folga.png` — портреты 1:1
 **Приложи:** готовую фигуру и `public/assets/img/portraits/portrait_minutkin.png` (кадрировка и фон). `[STYLE]` + head and shoulders of the attached character.
 
-## 50.8 `prop_bar_coaster.png` — подставка, прозрачный фон
+## 51.8 `prop_bar_coaster.png` — подставка, прозрачный фон
 `[STYLE]` + a round cardboard beer coaster lying flat, seen at a low angle, with a crossed-out green fir tree and a red rim. No letters.
