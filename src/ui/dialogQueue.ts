@@ -2,7 +2,8 @@ import type { MoodId, SpeakerId } from '../game/data/types';
 import type { DialogChoice } from '../game/data/schemas';
 
 export interface DialogQueueLine { speaker: SpeakerId; key: string; mood?: MoodId; choices?: DialogChoice[]; retry?: boolean }
-export interface DialogJob { lines: DialogQueueLine[]; onDone: () => void }
+/** `low` — рамка внизу экрана: говорящие стоят вверху кадра. */
+export interface DialogJob { lines: DialogQueueLine[]; onDone: () => void; low?: boolean }
 
 /** Queue of lines/dialogs shown one after another by DialogBox (pure logic, no Vue). */
 export class DialogQueue {
