@@ -20,6 +20,7 @@ import { advanceWalk, continuingSpeed, crossedHeelContact, walkFrameForSpeed, WA
 import { ScriptRunner, type ScriptContext } from '../script/ScriptRunner';
 import type { HotspotScript, LevelScript, ScreenScript, Step } from '../script/types';
 import { inspectSteps, itemSteps, leadsAway, needsLoupe, useSteps } from '../script/selectSteps';
+import { whereHint } from '../levels/doorHints';
 import { HintSystem } from '../systems/HintSystem';
 import { FROST_TINT, isFrozen } from '../systems/frozen';
 import { SpitzEpisode } from './SpitzEpisode';
@@ -112,7 +113,6 @@ const HIGHLIGHT_MS = 2000;
 const OUTLINE_SPRITES: Record<string, readonly string[]> = {
     bryuzgin: ['bryuzgin_thawed', 'bryuzgin'],
     fifa_finale: ['fifa_finale', 'fifa_standing'],
-    ledenchik: ['ledenchik', 'ledenchik_standing'],
     cabinet: ['cabinet_open'],
     cage: ['cage_hung', 'cage_open', 'cage_back', 'cage_front'],
     cage_latch: ['cage_front'],
@@ -289,6 +289,8 @@ export class LevelScene extends Scene
     /** Реплики мимоходом: кто уже говорил в этот визит, и таймер проверки. */
     private ambientSaid = new Set<string>();
     private ambientElapsed = 0;
+    /** Сколько реплик разговора пары (`ScreenDef.banter`) уже прозвучало в этот визит. */
+    private banterSaid = 0;
     /** Единственное облачко реплики мимоходом: едет за жителем, пока не истечёт `until`. */
     private ambientBubble: { text: GameObjects.Text; name: string; until: number; sprite?: GameObjects.Sprite; restorePose?: () => void } | null = null;
     /** Когда можно бросить следующую реплику мимоходом (время сцены, мс). */
@@ -579,6 +581,7 @@ export class LevelScene extends Scene
             this.map = screenMap(screenScript, () => this.cache.json.get(mapKey));
             this.ambientSaid.clear();
             this.ambientElapsed = 0;
+            this.banterSaid = 0;
             this.ambientNextAt = 0;
             this.nameTag = null;
             this.syncNavigation();
@@ -1342,6 +1345,7 @@ export class LevelScene extends Scene
         const tb = getGameData()?.texts;
         if (!tb || !this.map) return;
         if (this.ambientBubble || this.time.now < this.ambientNextAt) return;
+        if (this.sayBanter()) return;
         const npcs = this.map.sprites
             .filter(d => d.ambient && this.sprites.get(d.name)?.visible && !this.frozen.get(d.name))
             .map(d => { const s = this.sprites.get(d.name)!; return { name: d.name, x: s.x, y: s.y, ambient: d.ambient }; });
@@ -1353,10 +1357,32 @@ export class LevelScene extends Scene
         const pick = pickAmbient(npcs, this.pos, this.ambientSaid, keysOf);
         if (!pick) return;
         this.ambientSaid.add(pick.name);
-        const text = this.ambientText(tb.t(pick.key));
-        const def = this.map.sprites.find(d => d.name === pick.name)!;
-        const spr = this.sprites.get(pick.name)!;
-        this.ambientBubble = { text, name: pick.name, until: this.time.now + 2500, restorePose: this.animateAmbientLine(def, spr) };
+        this.showAmbientLine(pick.name, pick.key, 2500);
+    }
+
+    /** Следующая реплика разговора пары; звучит, только когда все собеседники в кадре. */
+    private sayBanter (): boolean
+    {
+        const lines = this.screen?.banter?.find(b => gameState.hasFlag(b.when))?.lines;
+        const line = lines?.[this.banterSaid];
+        if (!lines || !line) return false;
+        const { left, right } = this.cameras.main.worldView;
+        const together = lines.every(([name]) => {
+            const spr = this.sprites.get(name);
+            return spr?.visible === true && spr.x > left && spr.x < right;
+        });
+        if (!together) return false;
+        this.banterSaid++;
+        this.showAmbientLine(line[0], line[1], 3200);
+        return true;
+    }
+
+    private showAmbientLine (name: string, key: string, ms: number): void
+    {
+        const def = this.map.sprites.find(d => d.name === name)!;
+        const spr = this.sprites.get(name)!;
+        const text = this.ambientText(getGameData()?.texts.t(key) ?? key);
+        this.ambientBubble = { text, name, until: this.time.now + ms, restorePose: this.animateAmbientLine(def, spr) };
         this.followAmbientBubble();
     }
 
@@ -2055,6 +2081,19 @@ export class LevelScene extends Scene
         return solved;
     }
 
+    /** Постановка сцены: камера плавно встаёт центром на точку и больше не следит за Ксюшей до `releaseCamera`. */
+    panCamera (x: number, y: number, zoom: number, ms: number): Promise<void>
+    {
+        const cam = this.cameras.main;
+        this.cameraLocked = true;
+        cam.pan(x, y, ms, 'Sine.easeInOut', true);
+        cam.zoomTo(zoom, ms, 'Sine.easeInOut', true);
+        return new Promise(resolve => { this.time.delayedCall(ms, resolve); });
+    }
+
+    /** Камера снова ведёт Ксюшу. Перед этим её надо вернуть к масштабу 1 через `panCamera`. */
+    releaseCamera (): void { this.cameraLocked = false; }
+
     /** Plays a registered cutscene; any click or the skip button ends it at once (with its final state). */
     async playCutscene (name: string): Promise<void>
     {
@@ -2115,7 +2154,10 @@ export class LevelScene extends Scene
     private async sayNextHint (): Promise<void>
     {
         const key = this.hints?.nextHint();
-        if (key) await this.say(this.hintSpeaker(), key);
+        if (!key) return;
+        await this.say(this.hintSpeaker(), key);
+        const where = whereHint(key, f => gameState.hasFlag(f));
+        if (where) await this.say(this.hintSpeaker(), where);
     }
 
     // --- walking internals --------------------------------------------------

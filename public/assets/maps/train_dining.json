@@ -55,7 +55,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 16,
+          "id": 22,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -84,7 +84,7 @@
           ]
         },
         {
-          "id": 17,
+          "id": 23,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -113,7 +113,7 @@
           ]
         },
         {
-          "id": 18,
+          "id": 24,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -154,7 +154,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 19,
+          "id": 25,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -196,6 +196,62 @@
       "objects": [
         {
           "id": 1,
+          "name": "ledenchik_standing",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1731,
+          "y": 538,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 110,
+              "y": 0
+            },
+            {
+              "x": 110,
+              "y": 250
+            },
+            {
+              "x": 0,
+              "y": 250
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1740,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 911,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "EXPRESS_BODY_MOVED",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 2,
           "name": "napkin",
           "type": "",
           "rotation": 0,
@@ -246,7 +302,7 @@
           ]
         },
         {
-          "id": 2,
+          "id": 3,
           "name": "dinner_ticket",
           "type": "",
           "rotation": 0,
@@ -297,7 +353,7 @@
           ]
         },
         {
-          "id": 3,
+          "id": 4,
           "name": "to_corridor",
           "type": "",
           "rotation": 0,
@@ -348,7 +404,7 @@
           ]
         },
         {
-          "id": 4,
+          "id": 5,
           "name": "to_corridor_rear",
           "type": "",
           "rotation": 0,
@@ -399,7 +455,7 @@
           ]
         },
         {
-          "id": 5,
+          "id": 6,
           "name": "lekha",
           "type": "",
           "rotation": 0,
@@ -450,7 +506,7 @@
           ]
         },
         {
-          "id": 6,
+          "id": 7,
           "name": "board",
           "type": "",
           "rotation": 0,
@@ -501,7 +557,7 @@
           ]
         },
         {
-          "id": 7,
+          "id": 8,
           "name": "samovarova",
           "type": "",
           "rotation": 0,
@@ -551,13 +607,13 @@
             },
             {
               "name": "hiddenIf",
-              "value": "EXPRESS_BODY_MOVED",
+              "value": "EXP_AWAY_SAMOVAROVA",
               "type": "string"
             }
           ]
         },
         {
-          "id": 8,
+          "id": 9,
           "name": "fifa",
           "type": "",
           "rotation": 0,
@@ -607,13 +663,13 @@
             },
             {
               "name": "hiddenIf",
-              "value": "EXPRESS_BODY_MOVED",
+              "value": "EXP_AWAY_FIFA",
               "type": "string"
             }
           ]
         },
         {
-          "id": 9,
+          "id": 10,
           "name": "plombir",
           "type": "",
           "rotation": 0,
@@ -660,11 +716,16 @@
               "name": "facing",
               "value": "ur",
               "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "EXP_AWAY_PLOMBIR",
+              "type": "string"
             }
           ]
         },
         {
-          "id": 10,
+          "id": 11,
           "name": "peacock",
           "type": "",
           "rotation": 0,
@@ -711,11 +772,16 @@
               "name": "facing",
               "value": "ul",
               "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "EXP_AWAY_PEACOCK",
+              "type": "string"
             }
           ]
         },
         {
-          "id": 11,
+          "id": 12,
           "name": "ledenchik",
           "type": "",
           "rotation": 0,
@@ -762,11 +828,296 @@
               "name": "facing",
               "value": "ur",
               "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "EXP_AWAY_LEDENCHIK",
+              "type": "string"
             }
           ]
         },
         {
-          "id": 12,
+          "id": 13,
+          "name": "peacock_tail",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 565.5,
+          "y": 497,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 151,
+              "y": 0
+            },
+            {
+              "x": 151,
+              "y": 210
+            },
+            {
+              "x": 0,
+              "y": 210
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 560,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 901,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "EXP_AT_TAIL",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "samovarova_all",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1190,
+          "y": 698,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 170,
+              "y": 0
+            },
+            {
+              "x": 170,
+              "y": 246
+            },
+            {
+              "x": 0,
+              "y": 246
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1105,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 995,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "EXP_AT_ALL",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "fifa_all",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 960,
+          "y": 657,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 100,
+              "y": 0
+            },
+            {
+              "x": 100,
+              "y": 195
+            },
+            {
+              "x": 0,
+              "y": 195
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 900,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 910,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "EXP_AT_ALL",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "ledenchik_all",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1505,
+          "y": 604,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 110,
+              "y": 0
+            },
+            {
+              "x": 110,
+              "y": 250
+            },
+            {
+              "x": 0,
+              "y": 250
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1450,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 930,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "EXP_AT_ALL",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "gromov_all",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1600,
+          "y": 659,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 180,
+              "y": 0
+            },
+            {
+              "x": 180,
+              "y": 230
+            },
+            {
+              "x": 0,
+              "y": 230
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1800,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 945,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "EXP_AT_GROMOV",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 18,
           "name": "samovarova_finale",
           "type": "",
           "rotation": 0,
@@ -822,7 +1173,7 @@
           ]
         },
         {
-          "id": 13,
+          "id": 19,
           "name": "fifa_finale",
           "type": "",
           "rotation": 0,
@@ -894,7 +1245,7 @@
           ]
         },
         {
-          "id": 14,
+          "id": 20,
           "name": "bryuzgin_thawed",
           "type": "",
           "rotation": 0,
@@ -950,7 +1301,7 @@
           ]
         },
         {
-          "id": 15,
+          "id": 21,
           "name": "cane",
           "type": "",
           "rotation": 0,
@@ -1018,7 +1369,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 20,
+          "id": 26,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -1030,7 +1381,7 @@
           "height": 0
         },
         {
-          "id": 21,
+          "id": 27,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -1042,7 +1393,7 @@
           "height": 0
         },
         {
-          "id": 22,
+          "id": 28,
           "name": "gifts_lookout",
           "type": "",
           "rotation": 0,
@@ -1054,7 +1405,7 @@
           "height": 0
         },
         {
-          "id": 23,
+          "id": 29,
           "name": "award_lookout",
           "type": "",
           "rotation": 0,
@@ -1066,7 +1417,7 @@
           "height": 0
         },
         {
-          "id": 24,
+          "id": 30,
           "name": "contact_fifa",
           "type": "",
           "rotation": 0,
@@ -1078,7 +1429,7 @@
           "height": 0
         },
         {
-          "id": 25,
+          "id": 31,
           "name": "contact_fifa_finale",
           "type": "",
           "rotation": 0,
@@ -1090,7 +1441,7 @@
           "height": 0
         },
         {
-          "id": 26,
+          "id": 32,
           "name": "contact_peacock",
           "type": "",
           "rotation": 0,
@@ -1102,7 +1453,31 @@
           "height": 0
         },
         {
-          "id": 27,
+          "id": 33,
+          "name": "contact_peacock_tail",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 614,
+          "y": 680,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 34,
+          "name": "board_lookout",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 2330,
+          "y": 925,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 35,
           "name": "samovarova_a",
           "type": "",
           "rotation": 0,
@@ -1114,7 +1489,7 @@
           "height": 0
         },
         {
-          "id": 28,
+          "id": 36,
           "name": "samovarova_b",
           "type": "",
           "rotation": 0,
@@ -1126,7 +1501,7 @@
           "height": 0
         },
         {
-          "id": 29,
+          "id": 37,
           "name": "spawn_from_corridor",
           "type": "",
           "rotation": 0,
@@ -1138,7 +1513,7 @@
           "height": 0
         },
         {
-          "id": 30,
+          "id": 38,
           "name": "spitz_from_corridor",
           "type": "",
           "rotation": 0,
@@ -1150,7 +1525,7 @@
           "height": 0
         },
         {
-          "id": 31,
+          "id": 39,
           "name": "spawn_from_corridor_rear",
           "type": "",
           "rotation": 0,
@@ -1162,7 +1537,7 @@
           "height": 0
         },
         {
-          "id": 32,
+          "id": 40,
           "name": "spitz_from_corridor_rear",
           "type": "",
           "rotation": 0,
@@ -1186,7 +1561,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 33,
+          "id": 41,
           "name": "ledenchik_standing",
           "type": "",
           "rotation": 0,
@@ -1235,7 +1610,7 @@
           ]
         },
         {
-          "id": 34,
+          "id": 42,
           "name": "fifa_standing",
           "type": "",
           "rotation": 0,
@@ -1289,7 +1664,7 @@
           ]
         },
         {
-          "id": 35,
+          "id": 43,
           "name": "bryuzgin_stretcher",
           "type": "",
           "rotation": 0,
@@ -1323,7 +1698,7 @@
           ]
         },
         {
-          "id": 36,
+          "id": 44,
           "name": "bryuzgin_carried",
           "type": "",
           "rotation": 0,
@@ -1367,7 +1742,7 @@
           ]
         },
         {
-          "id": 37,
+          "id": 45,
           "name": "napkin",
           "type": "",
           "rotation": 0,
@@ -1396,7 +1771,7 @@
           ]
         },
         {
-          "id": 38,
+          "id": 46,
           "name": "dinner_ticket",
           "type": "",
           "rotation": 0,
@@ -1425,7 +1800,7 @@
           ]
         },
         {
-          "id": 39,
+          "id": 47,
           "name": "lekha",
           "type": "",
           "rotation": 0,
@@ -1459,7 +1834,7 @@
           ]
         },
         {
-          "id": 40,
+          "id": 48,
           "name": "samovarova",
           "type": "",
           "rotation": 0,
@@ -1487,7 +1862,7 @@
             },
             {
               "name": "hideIf",
-              "value": "EXPRESS_BODY_MOVED",
+              "value": "EXP_AWAY_SAMOVAROVA",
               "type": "string"
             },
             {
@@ -1508,7 +1883,7 @@
           ]
         },
         {
-          "id": 41,
+          "id": 49,
           "name": "fifa",
           "type": "",
           "rotation": 0,
@@ -1541,7 +1916,7 @@
             },
             {
               "name": "hideIf",
-              "value": "EXPRESS_BODY_MOVED",
+              "value": "EXP_AWAY_FIFA",
               "type": "string"
             },
             {
@@ -1557,7 +1932,7 @@
           ]
         },
         {
-          "id": 42,
+          "id": 50,
           "name": "plombir",
           "type": "",
           "rotation": 0,
@@ -1584,6 +1959,11 @@
               "value": 0.72
             },
             {
+              "name": "hideIf",
+              "value": "EXP_AWAY_PLOMBIR",
+              "type": "string"
+            },
+            {
               "name": "anim",
               "value": "plombir_fan",
               "type": "string"
@@ -1596,7 +1976,7 @@
           ]
         },
         {
-          "id": 43,
+          "id": 51,
           "name": "peacock",
           "type": "",
           "rotation": 0,
@@ -1628,6 +2008,11 @@
               "value": 0.76
             },
             {
+              "name": "hideIf",
+              "value": "EXP_AWAY_PEACOCK",
+              "type": "string"
+            },
+            {
               "name": "anim",
               "value": "beloper_tea",
               "type": "string"
@@ -1640,7 +2025,7 @@
           ]
         },
         {
-          "id": 44,
+          "id": 52,
           "name": "ledenchik",
           "type": "",
           "rotation": 0,
@@ -1668,7 +2053,7 @@
             },
             {
               "name": "hideIf",
-              "value": "EXPRESS_BODY_MOVED",
+              "value": "EXP_AWAY_LEDENCHIK",
               "type": "string"
             },
             {
@@ -1679,7 +2064,310 @@
           ]
         },
         {
-          "id": 45,
+          "id": 53,
+          "name": "peacock_tail",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 680,
+          "y": 704,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 709,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "beloper_body",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.76
+            },
+            {
+              "name": "showIf",
+              "value": "EXP_AT_TAIL",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "beloper_tea",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "peacock",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.beloper_tea",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 54,
+          "name": "samovarova_all",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1275,
+          "y": 940,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 940,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "samovarova_body",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.78
+            },
+            {
+              "name": "showIf",
+              "value": "EXP_AT_ALL",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "samovarova_pour",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "samovarova",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.samovarova_pour",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 55,
+          "name": "fifa_all",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1010,
+          "y": 850,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 850,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "fifa_stand",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.62
+            },
+            {
+              "name": "showIf",
+              "value": "EXP_AT_ALL",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "fifa",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.fifa_sit",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 56,
+          "name": "ledenchik_all",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1560,
+          "y": 850,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 850,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "ledenchik_body",
+              "type": "string"
+            },
+            {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.72
+            },
+            {
+              "name": "showIf",
+              "value": "EXP_AT_ALL",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "ledenchik_sleep",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "ledenchik",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.ledenchik_sleep",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 57,
+          "name": "gromov_all",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1690,
+          "y": 885,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 885,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "gromov_still",
+              "type": "string"
+            },
+            {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.62
+            },
+            {
+              "name": "showIf",
+              "value": "EXP_AT_GROMOV",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "gromov",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.gromov",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 58,
+          "name": "puddle",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1150,
+          "y": 692,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 690,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "train_puddle",
+              "type": "string"
+            },
+            {
+              "name": "showIf",
+              "value": "EXP_AT_ICE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 59,
+          "name": "wrappers",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1872,
+          "y": 640,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 690,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "train_wrappers",
+              "type": "string"
+            },
+            {
+              "name": "showIf",
+              "value": "EXP_AT_HAT",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 60,
           "name": "samovarova_finale",
           "type": "",
           "rotation": 0,
@@ -1728,7 +2416,7 @@
           ]
         },
         {
-          "id": 46,
+          "id": 61,
           "name": "fifa_finale",
           "type": "",
           "rotation": 0,
@@ -1787,7 +2475,7 @@
           ]
         },
         {
-          "id": 47,
+          "id": 62,
           "name": "bryuzgin_thawed",
           "type": "",
           "rotation": 0,
@@ -1836,7 +2524,7 @@
           ]
         },
         {
-          "id": 48,
+          "id": 63,
           "name": "cane",
           "type": "",
           "rotation": 0,
@@ -1873,5 +2561,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 49
+  "nextobjectid": 64
 }

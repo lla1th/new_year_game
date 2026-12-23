@@ -75,6 +75,9 @@ export const FLAG_IDS = [
   'EXP_ASKED_KEY', 'EXP_ASKED_HEATER', 'EXP_ASKED_SHAPE', 'EXP_BUCKET_TAKEN', 'EXP_BUCKET_FILLED', 'EXP_PLOMBIR_COOLED',
   'EXP_HEATER_GOT', 'EXP_FEATHER_TAKEN', 'EXP_ICICLE_TAKEN', 'EXP_KEY_SHAPE', 'EXP_CANE_TAKEN', 'EXP_CANDY_KEY',
   // разговоры пассажиров между собой
+  // Где пассажиры сейчас: ставит только movePassengers.
+  'EXP_AT_TAIL', 'EXP_AT_ICE', 'EXP_AT_HAT', 'EXP_AT_KEY', 'EXP_AT_ALL', 'EXP_AT_GROMOV',
+  'EXP_AWAY_SAMOVAROVA', 'EXP_AWAY_FIFA', 'EXP_AWAY_PEACOCK', 'EXP_AWAY_PLOMBIR', 'EXP_AWAY_LEDENCHIK',
   'EXP_GOSSIP_TAIL', 'EXP_GOSSIP_ICE', 'EXP_GOSSIP_HAT', 'EXP_GOSSIP_KEY', 'EXP_GOSSIP_ALL',
   // суфлёр Громов: голос за дверью, шаги к паролю, дверь, суфлёрская книга, маркиз ушёл к себе
   'EXP_GROMOV_HEARD', 'EXP_GROMOV_ASKED', 'EXP_GROMOV_LIST', 'EXP_GROMOV_NAME', 'EXP_GROMOV_TOLD', 'EXP_GROMOV_TRADE',

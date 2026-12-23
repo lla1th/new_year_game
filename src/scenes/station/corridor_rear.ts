@@ -1,6 +1,8 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
+import { banter } from './banter';
 import { cabinDoor, pickUp } from './doors';
 import { gromovDoor } from './gromovSteps';
+import { movePassengers, passenger } from './passengers';
 import { clueActions } from './steps';
 
 export default defineScreen({
@@ -17,7 +19,9 @@ export default defineScreen({
     gromov: { ksyusha: [1740, 900], spitz: [1680, 945] },
     dining: { ksyusha: [190, 880], spitz: [242, 935] },
   },
+  banter: banter('EXP_AT_HAT'),
   async onEnter(g) {
+    movePassengers(g);
     await g.play('express_rear_labels');
     if (g.hasClue('CLUE_STATION_TIME')) await g.play('express_station_time');
   },
@@ -71,6 +75,25 @@ export default defineScreen({
       cursor: 'hand',
       enabledIf: 'EXP_DOOR_PLOMBIR', hiddenIf: 'EXP_ICICLE_TAKEN',
       ...pickUp('ITEM_ICICLE', 'EXP_ICICLE_TAKEN', 'station.doors.icicle.taken'),
+    }),
+    // Фифа выясняет, кто трогал шляпку.
+    fifa_hat: sceneObject({
+      at: [676, 860], scale: 0.62,
+      sprite: { texture: 'fifa_stand', speaker: 'fifa', ambient: 'ambient.fifa_sit' },
+      states: [{ when: { not: 'EXP_AT_HAT' }, visible: false }],
+      click: { size: [100, 195], offset: [0, 2] },
+      approach: { at: [30, 80], face: 'ul' },
+      enabledIf: 'EXP_AT_HAT',
+      ...passenger('fifa'),
+    }),
+    ledenchik_hat: sceneObject({
+      at: [798, 858], scale: 0.72, flip: true,
+      sprite: { texture: 'ledenchik_body', anim: 'ledenchik_sleep', speaker: 'ledenchik', ambient: 'ambient.ledenchik_sleep' },
+      states: [{ when: { not: 'EXP_AT_HAT' }, visible: false }],
+      click: { size: [100, 250], offset: [0, 4] },
+      approach: { at: [-40, 90], face: 'ur' },
+      enabledIf: 'EXP_AT_HAT',
+      ...passenger('ledenchik'),
     }),
     station_time: sceneObject({
       at: [296, 499],

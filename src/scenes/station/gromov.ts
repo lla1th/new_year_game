@@ -1,4 +1,5 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
+import { movePassengers } from './passengers';
 
 export default defineScreen({
   id: 'gromov', district: 'STATION',
@@ -8,6 +9,7 @@ export default defineScreen({
   blockers: [[[600, 868], [772, 868], [772, 938], [600, 938]]],
   points: { spawn: [345, 935], spitz_spawn: [245, 966] },
   async onEnter(g) {
+    movePassengers(g);
     if (g.has('EXP_GROMOV_BOOK')) return;
     await g.dialog('express_gromov_meeting');
     g.set('EXP_GROMOV_BOOK');
@@ -26,6 +28,8 @@ export default defineScreen({
       scale: 0.82,
       flip: true,
       sprite: { texture: 'gromov_still', ambient: 'ambient.gromov' },
+      states: [{ when: 'EXP_AT_GROMOV', visible: false }],
+      hiddenIf: 'EXP_AT_GROMOV',
       click: { size: [240, 340] },
       approach: { at: [-210, 25], face: 'ur' },
       cursor: 'talk',

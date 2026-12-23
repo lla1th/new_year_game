@@ -1,6 +1,7 @@
 import type { ExpressClueId, PuzzleId, SpeakerId } from '../../game/data/types';
 import type { ScreenGame } from '../../game/scene/types';
 import type { Step } from '../../game/script/types';
+import { movePassengers } from './passengers';
 
 /** Находки, до которых надо добраться: снимок примёрз, табло погасло. */
 const PUZZLES: Partial<Record<ExpressClueId, { id: PuzzleId; intro: string }>> = {
@@ -46,6 +47,7 @@ export const FINISH_CASE: Step[] = [
         // Ролик: тележка, кресло, подарки, какао, Брюзгин оттаивает (`docs/cutscenes/CUTSCENES.md` §5).
         { cutscene: 'bryuzgin_gifts' },
         { setFlag: 'EXPRESS_BODY_MOVED' },
+        { run: async g => movePassengers(g) },
         { setFlag: 'EXPRESS_BRYUZGIN_THAWED' },
         { checkpoint: true },
     ] },

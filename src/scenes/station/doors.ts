@@ -108,8 +108,11 @@ export async function giveFeather(g: ScreenGame): Promise<void> {
 export async function swapCane(g: ScreenGame): Promise<void> {
   g.take('ITEM_ICICLE'); g.give('ITEM_CANE'); g.set('EXP_CANE_TAKEN');
   g.checkpoint();
-  await g.say('ksyusha', 'station.doors.cane.swap');
-  await g.say('ledenchik', 'station.doors.cane.mint');
+  if (g.has('EXP_AWAY_LEDENCHIK')) await g.say('ksyusha', 'station.doors.cane.swap_alone');
+  else {
+    await g.say('ksyusha', 'station.doors.cane.swap');
+    await g.say('ledenchik', 'station.doors.cane.mint');
+  }
   await carveKey(g);
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { harness, readJson, ru, dialogs } from './harness';
+import { harness, readJson, ru } from './harness';
 import { STATION } from '../../src/game/levels/STATION';
 import { doorHint } from '../../src/game/levels/doorHints';
 import { GOSSIPS } from '../../src/scenes/station/gossip';
@@ -9,7 +9,7 @@ import { availableTopics } from '../../src/game/talk/topics';
 import { SUSPECT_IDS } from '../../src/puzzles/logic/case';
 import { CONNECTIONS, visitsOpen } from '../../src/puzzles/logic/expressBoard';
 import { GameStateModel } from '../../src/state/GameStateModel';
-import type { DialogLine, TalkResult, TalksFile } from '../../src/game/data/schemas';
+import type { TalkResult, TalksFile } from '../../src/game/data/schemas';
 import type { FlagId } from '../../src/game/data/types';
 
 const talks: TalksFile = readJson('data/talks.json');
@@ -92,26 +92,6 @@ describe('суфлёр Громов', () => {
         for (const [name, from] of Object.entries(map.points)) if (name.startsWith('spawn')) expect(grid.findPath(from, approach).at(-1), `${screen}:${id} от ${name}`).toEqual(approach);
       }
     }
-  });
-});
-
-describe('разговоры пассажиров', () => {
-  test.each(GOSSIPS.map(g => [g.id, g] as const))('%s: любой из участников, один раз, только в свой срок', async (_, scene) => {
-    for (const who of scene.who) {
-      const h = harness(STATION); h.setScreen('dining');
-      for (const other of GOSSIPS) if (other !== scene) h.state.setFlag(other.seen);
-      const heard = () => h.log.filter(line => line === `dialog:${scene.id}`).length;
-      if (scene.when) { await h.click(who); expect(heard()).toBe(0); h.state.setFlag(scene.when); }
-      await h.click(who); await h.click(who);
-      expect(heard()).toBe(1);
-    }
-    const late = harness(STATION); late.setScreen('dining');
-    if (scene.when) late.state.setFlag(scene.when);
-    late.state.setFlag(scene.until);
-    await late.click(scene.who[0]);
-    expect(late.log).not.toContain(`dialog:${scene.id}`);
-    const speakers = new Set((dialogs[scene.id] as DialogLine[]).map(line => line.speaker));
-    for (const who of scene.who) expect(speakers).toContain(who);
   });
 });
 

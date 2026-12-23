@@ -4452,6 +4452,8 @@
   {"key": "train_door_fifa_closed", "path": "img/props/train_door_fifa_closed.webp", "kind": "image", "levels": ["STATION"]},
   {"key": "train_gromov", "path": "img/backgrounds/train_gromov.webp", "kind": "image", "levels": ["STATION"]},
   {"key": "gromov_still", "path": "img/characters/gromov_still.webp", "kind": "image", "levels": ["STATION"]},
-  {"key": "train_passenger_list", "path": "img/items/inventory/item_passenger_list.webp", "kind": "image", "levels": ["STATION"]}
+  {"key": "train_passenger_list", "path": "img/items/inventory/item_passenger_list.webp", "kind": "image", "levels": ["STATION"]},
+  {"key": "train_puddle", "path": "img/props/train_puddle.webp", "kind": "image", "levels": ["STATION"]},
+  {"key": "train_wrappers", "path": "img/props/train_wrappers.webp", "kind": "image", "levels": ["STATION"]}
  ]
 }

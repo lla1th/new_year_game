@@ -102,7 +102,7 @@ test('Лёха встречает Ксюшу после первого осмо�
   expect(h.screen).toBe('dining');
   await h.enter();
   await h.enter();
-  expect(h.log.filter(line => line === 'dialog:express_lekha_briefing')).toHaveLength(1);
+  expect(h.log.filter(line => line === 'dialog:express_dining_board')).toHaveLength(1);
   expect(h.state.hasClue('CLUE_CRY_STATEMENT')).toBe(true);
 });
 

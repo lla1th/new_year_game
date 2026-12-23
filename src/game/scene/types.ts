@@ -61,6 +61,9 @@ export interface SceneObjectDef {
     onItem?: Partial<Record<ItemId, (g: ScreenGame) => Promise<void>>>;
 }
 
+/** Разговор жителей между собой мимоходом: реплики идут по очереди, пока оба в кадре. */
+export interface BanterDef { when: FlagId; lines: [sprite: string, key: string][] }
+
 export interface ScreenDef {
     id: string; district: LevelId;
     background: string; pixelArt?: boolean; width?: 1920 | 2880 | 3240 | 3840 | 4320;
@@ -76,6 +79,7 @@ export interface ScreenDef {
     closedBlockers?: PolyDef[]; blockersUntil?: FlagId;
     points: Record<string, Pt>;
     arrivals?: Record<string, { ksyusha: Pt; spitz: Pt }>;
+    banter?: BanterDef[];
     onEnter?: (g: ScreenGame) => Promise<void>;
     objects: Record<string, SceneObjectDef>;
 }

@@ -767,48 +767,6 @@
    "key": "tower.cabinet.3"
   }
  ],
- "express_lekha_briefing": [
-  {
-   "speaker": "peacock",
-   "key": "express.lekha.briefing.1"
-  },
-  {
-   "speaker": "lekha",
-   "key": "express.lekha.briefing.2"
-  },
-  {
-   "speaker": "ksyusha",
-   "key": "express.lekha.briefing.3"
-  },
-  {
-   "speaker": "lekha",
-   "key": "express.lekha.briefing.4"
-  },
-  {
-   "speaker": "lekha",
-   "key": "express.lead.peacock.hint"
-  },
-  {
-   "speaker": "lekha",
-   "key": "express.lead.plombir.hint"
-  },
-  {
-   "speaker": "lekha",
-   "key": "express.lead.salt.hint"
-  },
-  {
-   "speaker": "samovarova",
-   "key": "express.lekha.briefing.5"
-  },
-  {
-   "speaker": "lekha",
-   "key": "express.lekha.briefing.theory"
-  },
-  {
-   "speaker": "lekha",
-   "key": "express.lekha.briefing.nudge"
-  }
- ],
  "express_lekha_correction": [
   {
    "speaker": "lekha",
@@ -2638,6 +2596,92 @@
   {
    "speaker": "gromov",
    "key": "talk.gromov.silence.2"
+  }
+ ],
+ "express_dining_noise": [
+  {
+   "speaker": "fifa",
+   "key": "express.dining.noise.1"
+  },
+  {
+   "speaker": "peacock",
+   "key": "express.dining.noise.2"
+  },
+  {
+   "speaker": "fifa",
+   "key": "express.dining.noise.3"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "express.dining.noise.4"
+  }
+ ],
+ "express_dining_meet": [
+  {
+   "speaker": "peacock",
+   "key": "express.dining.meet.1"
+  },
+  {
+   "speaker": "plombir",
+   "key": "express.dining.meet.2"
+  },
+  {
+   "speaker": "ledenchik",
+   "key": "express.dining.meet.3"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "express.dining.meet.4"
+  }
+ ],
+ "express_dining_call": [
+  {
+   "speaker": "lekha",
+   "key": "express.dining.call.1"
+  }
+ ],
+ "express_dining_board": [
+  {
+   "speaker": "ksyusha",
+   "key": "express.dining.board.1"
+  },
+  {
+   "speaker": "samovarova",
+   "key": "express.dining.board.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "express.dining.board.3"
+  },
+  {
+   "speaker": "lekha",
+   "key": "express.dining.board.4"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "express.dining.board.5"
+  },
+  {
+   "speaker": "lekha",
+   "key": "express.dining.board.6"
+  }
+ ],
+ "express_dining_rule": [
+  {
+   "speaker": "ksyusha",
+   "key": "express.dining.rule.1"
+  }
+ ],
+ "express_dining_principle": [
+  {
+   "speaker": "peacock",
+   "key": "express.dining.principle.1"
+  }
+ ],
+ "express_dining_food": [
+  {
+   "speaker": "spitz",
+   "key": "express.dining.food.1"
   }
  ]
 }

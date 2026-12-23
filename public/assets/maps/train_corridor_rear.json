@@ -55,7 +55,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 8,
+          "id": 10,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -112,7 +112,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 9,
+          "id": 11,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -141,7 +141,7 @@
           ]
         },
         {
-          "id": 10,
+          "id": 12,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -170,7 +170,7 @@
           ]
         },
         {
-          "id": 11,
+          "id": 13,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -477,6 +477,118 @@
         },
         {
           "id": 6,
+          "name": "fifa_hat",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 626,
+          "y": 667,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 100,
+              "y": 0
+            },
+            {
+              "x": 100,
+              "y": 195
+            },
+            {
+              "x": 0,
+              "y": 195
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 706,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 940,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "EXP_AT_HAT",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "ledenchik_hat",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 748,
+          "y": 612,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 100,
+              "y": 0
+            },
+            {
+              "x": 100,
+              "y": 250
+            },
+            {
+              "x": 0,
+              "y": 250
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 758,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 948,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "EXP_AT_HAT",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 8,
           "name": "station_time",
           "type": "",
           "rotation": 0,
@@ -527,7 +639,7 @@
           ]
         },
         {
-          "id": 7,
+          "id": 9,
           "name": "to_dining",
           "type": "",
           "rotation": 0,
@@ -590,7 +702,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 12,
+          "id": 14,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -602,7 +714,7 @@
           "height": 0
         },
         {
-          "id": 13,
+          "id": 15,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -614,7 +726,7 @@
           "height": 0
         },
         {
-          "id": 14,
+          "id": 16,
           "name": "spawn_from_peacock",
           "type": "",
           "rotation": 0,
@@ -626,7 +738,7 @@
           "height": 0
         },
         {
-          "id": 15,
+          "id": 17,
           "name": "spitz_from_peacock",
           "type": "",
           "rotation": 0,
@@ -638,7 +750,7 @@
           "height": 0
         },
         {
-          "id": 16,
+          "id": 18,
           "name": "spawn_from_plombir",
           "type": "",
           "rotation": 0,
@@ -650,7 +762,7 @@
           "height": 0
         },
         {
-          "id": 17,
+          "id": 19,
           "name": "spitz_from_plombir",
           "type": "",
           "rotation": 0,
@@ -662,7 +774,7 @@
           "height": 0
         },
         {
-          "id": 18,
+          "id": 20,
           "name": "spawn_from_ledenchik",
           "type": "",
           "rotation": 0,
@@ -674,7 +786,7 @@
           "height": 0
         },
         {
-          "id": 19,
+          "id": 21,
           "name": "spitz_from_ledenchik",
           "type": "",
           "rotation": 0,
@@ -686,7 +798,7 @@
           "height": 0
         },
         {
-          "id": 20,
+          "id": 22,
           "name": "spawn_from_gromov",
           "type": "",
           "rotation": 0,
@@ -698,7 +810,7 @@
           "height": 0
         },
         {
-          "id": 21,
+          "id": 23,
           "name": "spitz_from_gromov",
           "type": "",
           "rotation": 0,
@@ -710,7 +822,7 @@
           "height": 0
         },
         {
-          "id": 22,
+          "id": 24,
           "name": "spawn_from_dining",
           "type": "",
           "rotation": 0,
@@ -722,7 +834,7 @@
           "height": 0
         },
         {
-          "id": 23,
+          "id": 25,
           "name": "spitz_from_dining",
           "type": "",
           "rotation": 0,
@@ -746,7 +858,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 24,
+          "id": 26,
           "name": "peacock_door_closed",
           "type": "",
           "rotation": 0,
@@ -775,7 +887,7 @@
           ]
         },
         {
-          "id": 25,
+          "id": 27,
           "name": "plombir_door_closed",
           "type": "",
           "rotation": 0,
@@ -804,7 +916,7 @@
           ]
         },
         {
-          "id": 26,
+          "id": 28,
           "name": "icicle",
           "type": "",
           "rotation": 82,
@@ -841,10 +953,108 @@
               "type": "string"
             }
           ]
+        },
+        {
+          "id": 29,
+          "name": "fifa_hat",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 676,
+          "y": 860,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 860,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "fifa_stand",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.62
+            },
+            {
+              "name": "showIf",
+              "value": "EXP_AT_HAT",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "fifa",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.fifa_sit",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 30,
+          "name": "ledenchik_hat",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 798,
+          "y": 858,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 858,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "ledenchik_body",
+              "type": "string"
+            },
+            {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.72
+            },
+            {
+              "name": "showIf",
+              "value": "EXP_AT_HAT",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "ledenchik_sleep",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "ledenchik",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.ledenchik_sleep",
+              "type": "string"
+            }
+          ]
         }
       ]
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 27
+  "nextobjectid": 31
 }

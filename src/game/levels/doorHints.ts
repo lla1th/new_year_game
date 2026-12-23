@@ -1,4 +1,5 @@
 import type { FlagId } from '../data/types';
+import type { SuspectId } from '../../puzzles/logic/case';
 import type { StageId } from '../../puzzles/logic/expressBoard';
 
 type Has = (flag: FlagId) => boolean;
@@ -45,4 +46,20 @@ export function doorHint(stage: StageId, has: Has): string | undefined {
             : stage === 'theft' ? fifaHint(has)
                 : stage === 'visits' ? gromovHint(has) : undefined;
     return step && `hint.EXPRESS_DOORS.${step}`;
+}
+
+/** К кому ведёт подсказка: пассажиры не сидят на месте. */
+const HINT_TARGET: Record<string, SuspectId> = {
+    'EXPRESS_DOORS.cool': 'plombir', 'EXPRESS_DOORS.water': 'samovarova', 'EXPRESS_DOORS.shape': 'fifa',
+    'EXPRESS_DOORS.steam': 'samovarova', 'EXPRESS_DOORS.lipstick': 'fifa', 'EXPRESS_DOORS.trade': 'fifa',
+    'EXPRESS_SOLVED.tea': 'samovarova', 'EXPRESS_SOLVED.snow': 'plombir', 'EXPRESS_SOLVED.prank': 'ledenchik', 'EXPRESS_SOLVED.theft': 'fifa',
+};
+
+/** Добавка к подсказке, когда нужный пассажир ушёл из ресторана в коридор. */
+export function whereHint(key: string, has: Has): string | undefined {
+    const who = HINT_TARGET[key.replace(/^hint\./, '')];
+    if (!who) return undefined;
+    if (has('EXP_AT_ICE') && (who === 'samovarova' || who === 'plombir')) return 'hint.EXPRESS_WHERE.front';
+    if (has('EXP_AT_HAT') && (who === 'fifa' || who === 'ledenchik')) return 'hint.EXPRESS_WHERE.rear';
+    return undefined;
 }

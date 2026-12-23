@@ -4,6 +4,7 @@ import { playVisualOnce } from '../assets/anims';
 import { getGameData } from '../data/gameData';
 import { registerAnim, registerCutscene, registerLevelVisual } from '../scenes/registry';
 import { playVideo } from './video';
+import type { GameObjects } from 'phaser';
 import type { LevelScene } from '../scenes/LevelScene';
 
 const FROZEN_BRYUZGIN = 'bryuzgin_lying_frozen';
@@ -331,4 +332,85 @@ registerAnim('station_check_ticket', async scene => {
     if (walrus && scene.anims.exists('walrus_tickets_idle_check')) {
         await playVisualOnce(walrus, 'walrus_tickets_idle_check', 'walrus_tickets_idle_loop');
     }
+});
+
+/** Постановка первого входа в ресторан (`docs/CASE_FILE.md` §5.9): крупный план 1.3, центр кадра по X. */
+const DINING_ZOOM = 1.3;
+const DINING_Y = 665;
+const DINING_SHOT = { door: 740, seats: 1300, board: 2140 };
+const DINING_GUIDE = 'express_dining_guide';
+const diningShot = (scene: LevelScene, shot: keyof typeof DINING_SHOT, ms: number) =>
+    scene.panCamera(DINING_SHOT[shot], DINING_Y, DINING_ZOOM, ms);
+
+const tweenTo = (scene: LevelScene, targets: object, to: { x: number; y: number }, duration: number) =>
+    new Promise<void>(resolve => scene.tweens.add({
+        targets, ...to, duration, ease: 'Sine.easeInOut', onComplete: () => resolve(), onStop: () => resolve(),
+    }));
+
+/** Повернуть сидящего: фигура маркиза в кадре стоит не по центру, поэтому `shift` возвращает её на диван. */
+function turnSeated(scene: LevelScene, name: string, left: boolean, shift = 0): void {
+    const sprite = scene.getSprite(name);
+    if (!sprite?.visible || sprite.flipX === left) return;
+    sprite.setFlipX(left).setX(sprite.x + (left ? -shift : shift));
+}
+const turnToDoor = (scene: LevelScene, on: boolean) => {
+    turnSeated(scene, 'peacock_tail', on, 78);
+    turnSeated(scene, 'plombir', on);
+};
+
+registerAnim('express_dining_door', scene => diningShot(scene, 'door', 700));
+
+// Все замолчали и смотрят на Ксюшу; камера медленно едет вдоль столиков, пока они представляются.
+registerAnim('express_dining_silence', async scene => {
+    turnToDoor(scene, true);
+    void diningShot(scene, 'seats', 3200);
+});
+
+registerAnim('express_dining_lekha', scene => diningShot(scene, 'board', 1000));
+
+// Самоварова с подносом уходит к доске, Ксюша идёт следом через весь вагон.
+registerAnim('express_dining_walk', async scene => {
+    const samovarova = scene.getSprite('samovarova');
+    await scene.panCamera(960, 540, 1, 700);
+    scene.releaseCamera();
+    let arrived: Promise<void> = Promise.resolve();
+    if (samovarova?.visible) {
+        const { x, y, scale } = samovarova;
+        const guide = scene.add.sprite(x, y, 'samovarova_pour_idle', 0).setName(DINING_GUIDE)
+            .setOrigin(0.5, 378 / 384).setScale(scale).setDepth(y);
+        samovarova.setVisible(false);
+        guide.play('samovarova_pour_walk_loop');
+        const offLine = bus.on('dialog:line', line => {
+            if (guide.active) guide.play(line?.speaker === 'samovarova' ? 'samovarova_pour_talk_loop' : 'samovarova_pour_idle_loop', true);
+        });
+        guide.setData('offLine', offLine).once('destroy', offLine);
+        arrived = tweenTo(scene, guide, { x: 2170, y: 915 }, 4200).then(() => { if (guide.active) guide.play('samovarova_pour_idle_loop'); });
+    }
+    await scene.walkTo(scene.map.points.board_lookout, 560);
+    turnToDoor(scene, false);
+    scene.setFacing('ur', 'r');
+    await Promise.all([arrived, diningShot(scene, 'board', 700)]);
+});
+
+// «По вагонам гулять можно»: Самоварова сразу возвращается к столикам.
+registerAnim('express_dining_marquis', async scene => {
+    scene.setFacing('dl', 'l');
+    const guide = scene.children.getByName(DINING_GUIDE) as GameObjects.Sprite | null;
+    const samovarova = scene.getSprite('samovarova');
+    if (guide && samovarova) {
+        (guide.getData('offLine') as () => void)();
+        guide.setFlipX(true).play('samovarova_pour_walk_loop');
+        void tweenTo(scene, guide, { x: samovarova.x, y: samovarova.y }, 3600).then(() => {
+            if (!guide.active) return;
+            guide.destroy();
+            samovarova.setVisible(true);
+        });
+    }
+    await diningShot(scene, 'door', 900);
+});
+
+registerAnim('express_dining_end', async scene => {
+    await scene.panCamera(1920, 540, 1, 900);
+    scene.releaseCamera();
+    while (scene.children.getByName(DINING_GUIDE)) await new Promise<void>(resolve => { scene.time.delayedCall(100, resolve); });
 });

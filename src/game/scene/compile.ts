@@ -170,5 +170,6 @@ export function compileScreen(def: ScreenDef): { map: LevelMap; script: ScreenSc
     }
     const script: ScreenScript = { map: `inline:${def.district}/${def.id}`, mapData: map, objects, hotspots: scripts };
     if (def.onEnter) script.onEnter = [{ run: def.onEnter }];
+    if (def.banter) script.banter = def.banter;
     return { map, script };
 }

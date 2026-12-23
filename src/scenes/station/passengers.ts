@@ -1,0 +1,72 @@
+import type { FlagId, PuzzleId } from '../../game/data/types';
+import type { SceneObjectDef, ScreenGame } from '../../game/scene/types';
+import type { SuspectId } from '../../puzzles/logic/case';
+import { flagOf, SUSPECT_IDS, topicStatus } from '../../puzzles/logic/case';
+import { askForHelp, boilWater, coolPlombir, giveFeather, swapCane } from './doors';
+import { gossip, GOSSIPS } from './gossip';
+import { askAboutGromov, signSaucer, steamList, tradeFoil } from './gromovSteps';
+
+/** Пассажиры экспресса: где они сейчас и что с ними можно делать — одинаково в любом вагоне. */
+
+type Placement = Pick<ScreenGame, 'has' | 'set' | 'clear'>;
+
+/** Кто в сценке встаёт со своего обычного места. В «ключе» маркиз и Пломбир и так сидят напротив друг друга. */
+const LEAVES: Record<string, readonly SuspectId[]> = {
+  EXP_AT_TAIL: ['peacock'],
+  EXP_AT_ICE: ['samovarova', 'plombir'],
+  EXP_AT_HAT: ['fifa', 'ledenchik'],
+  EXP_AT_KEY: [],
+  EXP_AT_ALL: ['samovarova', 'fifa', 'ledenchik'],
+};
+/** Финал с подарками: у этих троих там свои места. */
+const FINALE: readonly SuspectId[] = ['samovarova', 'fifa', 'ledenchik'];
+
+const awayFlag = (who: SuspectId) => `EXP_AWAY_${who.toUpperCase()}` as FlagId;
+
+/** Первая непрослушанная сценка ждёт Ксюшу; когда всё услышано, пассажиры остаются там, где разговаривали последними. */
+function currentScene(g: Placement) {
+  if (g.has('EXPRESS_VERDICT')) return undefined;
+  const open = GOSSIPS.filter(item => !g.has(item.until) && (!item.when || g.has(item.when)));
+  return open.find(item => !g.has(item.seen)) ?? open.at(-1);
+}
+
+/** Расставляет пассажиров. Вызывается при входе в вагон, пока шторка закрыта: на глазах у Ксюши никто не исчезает. */
+export function movePassengers(g: Placement): void {
+  const scene = currentScene(g);
+  const away = scene ? LEAVES[scene.at] : g.has('EXPRESS_BODY_MOVED') ? FINALE : [];
+  const put = (flag: FlagId, on: boolean) => { if (g.has(flag) !== on) { if (on) g.set(flag); else g.clear(flag); } };
+  for (const item of GOSSIPS) put(item.at, item === scene);
+  put('EXP_AT_GROMOV', scene?.at === 'EXP_AT_ALL' && g.has('EXP_GROMOV_LEFT'));
+  for (const who of SUSPECT_IDS) put(awayFlag(who), away.includes(who));
+}
+
+/** Пассажир: разговор с соседом, просьба, первый расспрос, дальше — меню тем с пунктом «Спросить о находке». */
+const suspect = (id: SuspectId) => async (g: ScreenGame) => {
+  if (g.has('EXPRESS_BRYUZGIN_THAWED')) return g.say(id, `express.${id}.after`);
+  if (await gossip(g, id)) return;
+  await askForHelp(g, id);
+  await askAboutGromov(g, id);
+  const asked = flagOf('ASKED', id);
+  if (!g.has(asked)) {
+    await g.dialog(`express_ask_${id}`);
+    g.set(asked);
+  }
+  const talk = await g.openTalk(id);
+  if (talk === 'evidence') await g.openPuzzle(`P-ASK-${id.toUpperCase()}` as PuzzleId);
+  else if (talk === 'idle' && topicStatus({ hasClue: c => g.hasClue(c), hasFlag: f => g.has(f) }, id) === 'search') await g.say('ksyusha', `express.ask.search.${id}`);
+  g.checkpoint();
+};
+
+const ITEMS: Record<SuspectId, SceneObjectDef['onItem']> = {
+  samovarova: { ITEM_BUCKET_WATER: boilWater, ITEM_PASSENGER_LIST: steamList },
+  fifa: { ITEM_FEATHER: giveFeather, ITEM_FOIL: tradeFoil },
+  plombir: { ITEM_BUCKET_SNOW: coolPlombir },
+  peacock: { ITEM_LIPSTICK: signSaucer },
+  // Трость остаётся у столика, даже когда Леденчик ушёл.
+  ledenchik: { ITEM_ICICLE: g => g.has('EXP_AWAY_LEDENCHIK') ? g.say('ksyusha', 'station.doors.cane.table') : swapCane(g) },
+};
+
+/** Разговор, осмотр и передача предметов: где бы пассажир ни стоял. */
+export function passenger(id: SuspectId): Pick<SceneObjectDef, 'cursor' | 'onUse' | 'onInspect' | 'onItem'> {
+  return { cursor: 'talk', onUse: suspect(id), onInspect: g => g.say('ksyusha', `station.${id}.inspect`), onItem: ITEMS[id] };
+}

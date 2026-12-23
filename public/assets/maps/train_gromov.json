@@ -213,6 +213,11 @@
               "name": "facing",
               "value": "ur",
               "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "EXP_AT_GROMOV",
+              "type": "string"
             }
           ]
         },
@@ -446,6 +451,11 @@
               "name": "scale",
               "type": "float",
               "value": 0.82
+            },
+            {
+              "name": "hideIf",
+              "value": "EXP_AT_GROMOV",
+              "type": "string"
             },
             {
               "name": "ambient",

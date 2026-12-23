@@ -134,7 +134,7 @@ for (const finale of [false, true]) test(finale ? 'экспресс: поряд�
     const fixture = new GameStateModel();
     fixture.levelId = 'STATION';
     fixture.screenId = 'dining';
-    for (const flag of ['TOWER_LOUPE_GOT', 'STATION_TURNSTILE_OPEN', 'EXPRESS_ENTERED', 'EXPRESS_LEKHA_BRIEFED',
+    for (const flag of ['TOWER_LOUPE_GOT', 'STATION_TURNSTILE_OPEN', 'EXPRESS_ENTERED', 'EXPRESS_LEKHA_BRIEFED', 'EXP_GROMOV_BOOK', 'EXP_GOSSIP_TAIL',
         ...SUSPECT_IDS.map(id => flagOf('ASKED', id))] as const) fixture.setFlag(flag);
     for (const clue of CASE_CLUES) if (clue !== 'CLUE_SNOWFLAKE') fixture.addClue(clue);
     const pairs = finale ? STEPS.slice(VISITS_AT) : STEPS.slice(0, VISITS_AT);
@@ -179,7 +179,8 @@ for (const finale of [false, true]) test(finale ? 'экспресс: поряд�
         }, { timeout: 30_000 }).toBe(false);
     };
     const ask = async ({ who, clue, flag }: typeof TOPICS[number]) => {
-        await spot('train_dining', who);
+        // В начале вечера маркиз сидит напротив Фифы; пока Ксюша в вагоне, никто не пересаживается.
+        await spot('train_dining', who === 'peacock' ? 'peacock_tail' : who);
         await page.locator('[data-test=talk-evidence]').click();
         await game.overlay();
         await hit('ask-card-' + clue);

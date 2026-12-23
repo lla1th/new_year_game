@@ -25,7 +25,9 @@ export function checkScreen(def: ScreenDef, opts: { cutsceneSprites?: string[] }
         const c = centerOf(h.shape);
         if (!c) continue;
         // Условия объекта считаем выполненными, чтобы он был виден.
-        const has = (f: string) => f === h.enabledIf;
+        // В финале и в сценках экспресса обычные места ушедших пассажиров пустые.
+        const moved = h.enabledIf === 'EXPRESS_BODY_MOVED' || h.enabledIf?.startsWith('EXP_AT_');
+        const has = (f: string) => f === h.enabledIf || moved === true && f.startsWith('EXP_AWAY_');
         const hit = hitTestHotspots(map.hotspots, c, has);
         if (hit && hit.id !== h.id) problems.push(`объект «${h.id}»: центр клика (${Math.round(c.x)}, ${Math.round(c.y)}) перекрыт объектом «${hit.id}»`);
     }

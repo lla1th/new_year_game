@@ -1,5 +1,7 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
+import { banter } from './banter';
 import { cabinDoor } from './doors';
+import { movePassengers, passenger } from './passengers';
 import { clueActions } from './steps';
 
 export default defineScreen({
@@ -16,7 +18,9 @@ export default defineScreen({
     fifa: { ksyusha: [1346, 900], spitz: [1286, 945] },
     compartment: { ksyusha: [925, 891], spitz: [865, 938] },
   },
+  banter: banter('EXP_AT_ICE'),
   async onEnter(g) {
+    movePassengers(g);
     await g.play('express_front_labels');
     if (g.has('EXPRESS_ENTERED')) return;
     await g.play('express_corridor_alarm');
@@ -55,6 +59,25 @@ export default defineScreen({
       cursor: 'eye',
       highlight: { mode: { contour: [[872,776],[928,764],[976,808],[1020,876],[992,916],[948,900],[944,856],[904,836]] } },
       ...clueActions('CLUE_WET_TRACKS'),
+    }),
+    // Пломбир ищет, где прохладнее, а Самоварова ходит за ним с чаем.
+    samovarova_ice: sceneObject({
+      at: [664, 862], scale: 0.78,
+      sprite: { texture: 'samovarova_body', anim: 'samovarova_pour', speaker: 'samovarova', ambient: 'ambient.samovarova_pour' },
+      states: [{ when: { not: 'EXP_AT_ICE' }, visible: false }],
+      click: { size: [150, 246], offset: [0, 4] },
+      approach: { at: [40, 90], face: 'ul' },
+      enabledIf: 'EXP_AT_ICE',
+      ...passenger('samovarova'),
+    }),
+    plombir_ice: sceneObject({
+      at: [806, 858], scale: 0.72, flip: true,
+      sprite: { texture: 'plombir_body', anim: 'plombir_fan', speaker: 'plombir', ambient: 'ambient.plombir_fan' },
+      states: [{ when: { not: 'EXP_AT_ICE' }, visible: false }],
+      click: { size: [130, 174], offset: [0, 3] },
+      approach: { at: [-60, 100], face: 'ur' },
+      enabledIf: 'EXP_AT_ICE',
+      ...passenger('plombir'),
     }),
     to_platform: sceneObject({
       at: [85, 860],

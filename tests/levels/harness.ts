@@ -94,7 +94,9 @@ export function checkLevelData(level: LevelScript, expect: (v: unknown, msg?: st
       const hs = map.hotspots.find(h => h.id === id)!;
       const xs = hs.shape.map(v => v.x), ys = hs.shape.map(v => v.y);
       const c = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
-      const hasFlag = (flag: string) => flag !== hs.hiddenIf;
+      // Пассажир на своём месте: сценок в других местах и финала сейчас нет.
+      const seated = hs.hiddenIf?.startsWith('EXP_AWAY_') || hs.enabledIf?.startsWith('EXP_AT_');
+      const hasFlag = (flag: string) => flag !== hs.hiddenIf && !(seated && flag !== hs.enabledIf && (flag.startsWith('EXP_AT_') || flag === 'EXPRESS_BODY_MOVED'));
       expect(hitTestHotspots(map.hotspots, c, hasFlag)?.id, `${name}:${id} covered`).toBe(id);
     }
     for (const [p, v] of Object.entries(map.points)) {
