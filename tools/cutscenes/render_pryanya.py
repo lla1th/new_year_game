@@ -67,6 +67,7 @@ GUESTS = ((29, 487), (524, 966), (1000, 1496))   # r08: три гостя (ст�
 LAMPS = ((124, 549), (637, 1144))       # r10: фонарь целый / погнутый (столбцы)
 FLY = (34, 120, 680, 790)               # r11: Пряня в полёте
 DRIFT = (782, 100, 1476, 850)           # r11: сугроб с ножками
+KICKS = 10                                  # сколько промежуточных наклонов ножек в каждую сторону
 LEGS_HIP = (1090, 600)                  # r11: где ножки уходят в снег
 FLY_FACE = (85, 140, 565, 475)          # r11: испуганное лицо для вставки «!»
 PRYANYA_R12 = (930, 830)                # r12: Пряня сидит в снегу
@@ -108,14 +109,30 @@ def _prep():
     R._IMGS['__fly'] = r11.crop(FLY)
     R._IMGS['__flyface'] = r11.crop(FLY_FACE)
     d = np.array(r11.crop(DRIFT)).astype(np.int16)
-    warm = (d[..., 0] - d[..., 2] > 40) & (d[..., 3] > 10)
-    yy = np.arange(d.shape[0])[:, None] + DRIFT[1]
-    legs_m = warm & (yy < LEGS_HIP[1] + 30)
-    legs = d.copy()
-    legs[~legs_m, 3] = 0
-    snow = d.copy()
-    snow[legs_m, 3] = 0
-    R._IMGS['__legs'] = Image.fromarray(legs.astype(np.uint8))
+    hip = LEGS_HIP[1] + 30 - DRIFT[1]
+    # снег — одна связная холодная область; всё остальное выше бедра (тесто, глазурь, контур) — ножки, обрывков не остаётся
+    cold = (d[..., 3] > 10) & (d[..., 2] - d[..., 0] > -12) & (d[..., 2] > 110)
+    m = Image.fromarray((cold * 255).astype(np.uint8)).copy()
+    ImageDraw.floodfill(m, (d.shape[1] // 2, d.shape[0] - 200), 128)
+    snow_m = np.array(m) == 128
+    snow_m[hip:] = True
+    legs, snow = d.copy(), d.copy()
+    legs[snow_m, 3] = 0
+    snow[~snow_m, 3] = 0
+    # «дрыг-дрыг»: ножки гнутся, а не поворачиваются — у снега стоят на месте, поэтому щели и обрывков быть не может
+    h, w = d.shape[:2]
+    base = int(np.nonzero(snow_m[:hip].any(axis=1))[0].min()) - 4
+    y = np.arange(h)
+    pre = np.dstack([legs[..., :3] * (legs[..., 3:] / 255), legs[..., 3]]).astype(np.float32)
+    for k in range(-KICKS, KICKS + 1):
+        dx = 120 * k / KICKS * np.clip((base - y) / base, 0, 1) ** 1.5
+        lo = np.floor(dx).astype(int)
+        fr = (dx - lo)[:, None, None]
+        xs = np.arange(w)[None, :]
+        pick = [pre[y[:, None], np.clip(xs - lo[:, None] - n, 0, w - 1)] for n in (0, 1)]
+        out = pick[0] * (1 - fr) + pick[1] * fr
+        out[..., :3] /= np.maximum(out[..., 3:], 1) / 255
+        R._IMGS[f'__legs{k}'] = Image.fromarray(out.clip(0, 255).astype(np.uint8))
     R._IMGS['__drift'] = Image.fromarray(snow.astype(np.uint8))
 
 
@@ -579,13 +596,13 @@ def s08_drift(f, t):
         blit(f, '__fly', x + 40, lerp(-300, y - 300 * s, k), s * 0.6, rot=180 + 40 * (1 - k))
     else:
         sq = 1 - 0.1 * math.sin(math.pi * seg(t, land, land + 0.25))
-        kick = 0.0
+        kick = 0
         if t > 1.5:
-            kick = math.sin((t - 1.5) * 14) * 14
+            kick = round(math.sin((t - 1.5) * 14) * KICKS)
         lw, lh = DRIFT[2] - DRIFT[0], DRIFT[3] - DRIFT[1]
         hip = ((LEGS_HIP[0] - DRIFT[0]) / lw, (LEGS_HIP[1] - DRIFT[1]) / lh)
         hx, hy = x + (LEGS_HIP[0] - DRIFT[0] - lw / 2) * s, y + (LEGS_HIP[1] - DRIFT[3]) * s * sq
-        blit(f, '__legs', hx, hy, s, anchor=hip, rot=kick, sy=sq)
+        blit(f, f'__legs{kick}', hx, hy, s, anchor=hip, sy=sq)
         blit(f, '__drift', x, y, s, anchor=(0.5, 1.0), sy=sq)
         burst_snow(f, x, y - 300 * s, t, land, s=1.0)
         sc, al = pop(t, land, 1.2)
