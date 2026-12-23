@@ -26,7 +26,9 @@ const WARM_LIGHTS: Partial<Record<string, Glow[]>> = {
         [1278, 353, 86, 'FAIR_LIT'], [1430, 332, 84, 'FAIR_LIT'], [1778, 338, 83, 'FAIR_LIT'],
         [1894, 346, 74, 'FAIR_LIT'], [1981, 412, 80, 'FAIR_LIT'], [2120, 436, 86, 'FAIR_LIT'],
         [2268, 430, 80, 'FAIR_LIT'], [2391, 411, 74, 'FAIR_LIT']],
-    bg_fair_backyard: [[107, 464, 350, 'FAIR_LIT']],
+    // Лампа сарая; рампа и медные шары на арке сцены.
+    bg_fair_backyard: [[107, 464, 350, 'FAIR_LIT'], [2042, 677, 84, 'FAIR_LIT'], [2215, 677, 84, 'FAIR_LIT'], [2397, 677, 84, 'FAIR_LIT'],
+        [2104, 282, 76, 'FAIR_LIT'], [2215, 252, 84, 'FAIR_LIT'], [2323, 278, 76, 'FAIR_LIT'], [2215, 560, 560, 'FAIR_LIT']],
     bg_factory_hall: [[54, 312, 150], [966, 214, 150], [1008, 528, 120], [3288, 208, 155]],
     bg_factory_yard: [[681, 602, 130], [1320, 598, 130], [445, 600, 270, 'FACTORY_VALVE_ON'], [1566, 600, 270, 'FACTORY_VALVE_ON'],
         [853, 282, 120, 'FACTORY_VALVE_ON'], [1004, 254, 150, 'FACTORY_VALVE_ON'], [1156, 282, 120, 'FACTORY_VALVE_ON'],

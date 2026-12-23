@@ -65,7 +65,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 11,
+          "id": 13,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -94,7 +94,7 @@
           ]
         },
         {
-          "id": 12,
+          "id": 14,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -135,7 +135,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 13,
+          "id": 15,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -164,7 +164,7 @@
           ]
         },
         {
-          "id": 14,
+          "id": 16,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -193,7 +193,7 @@
           ]
         },
         {
-          "id": 15,
+          "id": 17,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -235,6 +235,118 @@
       "objects": [
         {
           "id": 1,
+          "name": "guest1",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1852,
+          "y": 551,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 140,
+              "y": 0
+            },
+            {
+              "x": 140,
+              "y": 300
+            },
+            {
+              "x": 0,
+              "y": 300
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1802,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 921,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "FAIR_LIT",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "guest2",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 2127,
+          "y": 592,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 150,
+              "y": 0
+            },
+            {
+              "x": 150,
+              "y": 340
+            },
+            {
+              "x": 0,
+              "y": 340
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 2062,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 972,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "FAIR_LIT",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 3,
           "name": "orange_seller",
           "type": "",
           "rotation": 0,
@@ -290,7 +402,7 @@
           ]
         },
         {
-          "id": 2,
+          "id": 4,
           "name": "cocoa_bar",
           "type": "",
           "rotation": 0,
@@ -385,7 +497,7 @@
           ]
         },
         {
-          "id": 3,
+          "id": 5,
           "name": "nika",
           "type": "",
           "rotation": 0,
@@ -460,7 +572,7 @@
           ]
         },
         {
-          "id": 4,
+          "id": 6,
           "name": "gallery",
           "type": "",
           "rotation": 0,
@@ -511,7 +623,7 @@
           ]
         },
         {
-          "id": 5,
+          "id": 7,
           "name": "vendor",
           "type": "",
           "rotation": 0,
@@ -562,7 +674,7 @@
           ]
         },
         {
-          "id": 6,
+          "id": 8,
           "name": "blesk",
           "type": "",
           "rotation": 0,
@@ -618,7 +730,7 @@
           ]
         },
         {
-          "id": 7,
+          "id": 9,
           "name": "blesk_hung",
           "type": "",
           "rotation": 0,
@@ -674,7 +786,7 @@
           ]
         },
         {
-          "id": 8,
+          "id": 10,
           "name": "carousel",
           "type": "",
           "rotation": 0,
@@ -714,7 +826,7 @@
             },
             {
               "name": "cursor",
-              "value": "eye",
+              "value": "hand",
               "type": "string"
             },
             {
@@ -725,7 +837,7 @@
           ]
         },
         {
-          "id": 9,
+          "id": 11,
           "name": "to_square",
           "type": "",
           "rotation": 0,
@@ -792,7 +904,7 @@
           ]
         },
         {
-          "id": 10,
+          "id": 12,
           "name": "to_backyard",
           "type": "",
           "rotation": 0,
@@ -871,7 +983,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 16,
+          "id": 18,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -883,7 +995,7 @@
           "height": 0
         },
         {
-          "id": 17,
+          "id": 19,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -895,7 +1007,7 @@
           "height": 0
         },
         {
-          "id": 18,
+          "id": 20,
           "name": "spawn_from_square",
           "type": "",
           "rotation": 0,
@@ -907,7 +1019,7 @@
           "height": 0
         },
         {
-          "id": 19,
+          "id": 21,
           "name": "spitz_from_square",
           "type": "",
           "rotation": 0,
@@ -919,7 +1031,7 @@
           "height": 0
         },
         {
-          "id": 20,
+          "id": 22,
           "name": "spawn_from_tree",
           "type": "",
           "rotation": 0,
@@ -931,7 +1043,7 @@
           "height": 0
         },
         {
-          "id": 21,
+          "id": 23,
           "name": "spitz_from_tree",
           "type": "",
           "rotation": 0,
@@ -943,7 +1055,7 @@
           "height": 0
         },
         {
-          "id": 22,
+          "id": 24,
           "name": "spawn_from_backyard",
           "type": "",
           "rotation": 0,
@@ -955,7 +1067,7 @@
           "height": 0
         },
         {
-          "id": 23,
+          "id": 25,
           "name": "spitz_from_backyard",
           "type": "",
           "rotation": 0,
@@ -979,7 +1091,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 24,
+          "id": 26,
           "name": "guest1",
           "type": "",
           "rotation": 0,
@@ -1014,11 +1126,21 @@
               "name": "anim",
               "value": "fair_guest_1_cocoa",
               "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "fair_guest_1",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.fair_guest_1",
+              "type": "string"
             }
           ]
         },
         {
-          "id": 25,
+          "id": 27,
           "name": "guest2",
           "type": "",
           "rotation": 0,
@@ -1058,11 +1180,21 @@
               "name": "anim",
               "value": "fair_guest_2_dance",
               "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "fair_guest_2",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.fair_guest_2",
+              "type": "string"
             }
           ]
         },
         {
-          "id": 26,
+          "id": 28,
           "name": "orange_seller",
           "type": "",
           "rotation": 0,
@@ -1106,7 +1238,7 @@
           ]
         },
         {
-          "id": 27,
+          "id": 29,
           "name": "nika",
           "type": "",
           "rotation": 0,
@@ -1150,7 +1282,7 @@
           ]
         },
         {
-          "id": 28,
+          "id": 30,
           "name": "cocoa_counter",
           "type": "",
           "rotation": 0,
@@ -1179,7 +1311,7 @@
           ]
         },
         {
-          "id": 29,
+          "id": 31,
           "name": "cocoa_counter_lit",
           "type": "",
           "rotation": 0,
@@ -1208,7 +1340,7 @@
           ]
         },
         {
-          "id": 30,
+          "id": 32,
           "name": "vendor",
           "type": "",
           "rotation": 0,
@@ -1247,7 +1379,7 @@
           ]
         },
         {
-          "id": 31,
+          "id": 33,
           "name": "blesk",
           "type": "",
           "rotation": 0,
@@ -1291,7 +1423,7 @@
           ]
         },
         {
-          "id": 32,
+          "id": 34,
           "name": "blesk_hung",
           "type": "",
           "rotation": 0,
@@ -1343,5 +1475,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 33
+  "nextobjectid": 35
 }

@@ -77,6 +77,9 @@ export const VOICES: Record<SpeakerId, Voice> = {
     lantern_keeper: { synth: [noise(0, 0.05, 1650, 1.5, 0.17), ...chime(0.06, 0.27, 988, 0.19)] },
     bell_busker: { synth: [...chime(0, 0.34, 659, 0.27), ...chime(0.15, 0.3, 784, 0.22)] },
     orange_seller: { synth: [noise(0, 0.08, 4300, 1.2, 0.15), tone(0.06, 0.14, 510, 0.22, { f1: 710, attack: 0.02 })] },
+    // Тётя Зефира: довольный глоток какао; дядя Кадриль: притоп-прихлоп
+    fair_guest_1: { synth: [tone(0, 0.12, 380, 0.3, { f1: 520, attack: 0.03 }), noise(0.14, 0.1, 1500, 1, 0.12, { attack: 0.03 })] },
+    fair_guest_2: { synth: [noise(0, 0.05, 420, 1.2, 0.35), noise(0.12, 0.04, 2400, 1.2, 0.25)] },
     // Моржик Компостеров: «чик-клац» компостера
     walrus:      { synth: [noise(0, 0.03, 3000, 2, 0.35), tone(0, 0.04, 1400, 0.3, { wave: 'triangle' }), noise(0.11, 0.05, 1600, 2, 0.4), tone(0.11, 0.07, 700, 0.35, { wave: 'triangle' })], gain: 1.4 },
 };

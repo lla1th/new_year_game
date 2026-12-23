@@ -54,7 +54,7 @@ export const FLAG_IDS = [
   'GATES_OPEN', 'CAVE_FOUND', 'CAVE_DONE', 'MIDNIGHT', 'MIDNIGHT_SQUARE',
   'MIDNIGHT_SQUARE_INTRO_SEEN',
   // план 2: ярмарка и фабрика
-  'FAIR_SNOWMAN_NOSE', 'FAIR_SHED_DUG', 'FAIR_HOOK_TAKEN', 'FAIR_DRIFT_BULB', 'FAIR_BLESK_HUNG', 'FAIR_BULBS_IN',
+  'FAIR_SNOWMAN_NOSE', 'FAIR_SHED_DUG', 'FAIR_HOOK_TAKEN', 'FAIR_DRIFT_BULB', 'FAIR_BLESK_HUNG', 'FAIR_BULBS_IN', 'FAIR_SHOW_SEEN',
   'FAIR_GIFT_STAR_GONE', 'SQUARE_GIFT_BELL_GONE', 'FACTORY_GIFT_WHEEL_GONE', 'FAIR_GIFT_HAT_GONE',
   'FACTORY_MEM_BELL', 'FACTORY_MEM_STAR', 'FACTORY_MEM_WHEEL', 'FACTORY_MEM_HAT',
   'FACTORY_ORDERS_DONE', 'FACTORY_INTRO', 'FACTORY_PRYANYA_FOUND', 'FACTORY_PRYANYA_HEARD', 'FACTORY_RECONCILED', 'FACTORY_SLEIGH_DEPARTED', 'FACTORY_PRYANYA_RODE', 'FACTORY_MARM_COCOA',
@@ -100,7 +100,7 @@ export type PuzzleId = 'P-LATCH' | `P-ECHO-${1 | 2 | 3}` | 'P-FROST' | 'P-SIGNAL
 export type SpeakerId = 'ksyusha' | 'spitz' | 'snail' | 'vasilisa' | 'nika' | 'lekha' | 'sveta' | 'snowman' | 'owl'
   | 'tik' | 'tak' | 'pendulum' | 'vendor' | 'ball' | 'penguin' | 'crow' | 'konditer' | 'pryanya' | 'marmeladych'
   | 'bryuzgin' | 'samovarova' | 'fifa' | 'peacock' | 'plombir' | 'ledenchik' | 'gromov' | 'walrus' | 'minutkin' | 'vara'
-  | 'lantern_keeper' | 'bell_busker' | 'orange_seller';
+  | 'lantern_keeper' | 'bell_busker' | 'orange_seller' | 'fair_guest_1' | 'fair_guest_2';
 /** Реакция говорящего: определяет, какой портрет показать (characters.json → moods). Нет реакции = обычный портрет. */
 export const MOOD_IDS = ['happy', 'sad', 'angry', 'surprised', 'scared', 'thinking', 'smug', 'embarrassed'] as const;
 export type MoodId = typeof MOOD_IDS[number];

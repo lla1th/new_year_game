@@ -4,13 +4,13 @@ import type { FlagId } from '../data/types';
 import type { LevelMap } from '../map/parseTiledMap';
 
 /** Круг карусели на фоне `bg_fair_entrance_lit`, в пикселях мира. */
-export const CAROUSEL = { x: 2147, y: 706, rx: 205, ry: 16 } as const;
+export const CAROUSEL = { x: 2147, y: 684, rx: 205, ry: 12 } as const;
 const HORSES = 6;
 const SKINS = 4;
 const TURN_MS = 16_000;
 const SPIN_UP_MS = 3000;
-const HORSE_HEIGHT = 236;       // лошадка с шестом: от помоста до бахромы
-const RIDE_HEIGHT = 262;        // та же лошадка со всадниками
+const HORSE_HEIGHT = 226;       // лошадка с шестом: от помоста до бахромы
+const RIDE_HEIGHT = 250;        // та же лошадка со всадниками
 const BOB = 7;
 const BACK_DEPTH = 1, COLUMN_DEPTH = 2, FRONT_DEPTH = 3, CANOPY_DEPTH = 4;
 const HORSE = 'prop_carousel_horses';

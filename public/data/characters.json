@@ -31,7 +31,9 @@
   "vara": "Тётя Варя",
   "lantern_keeper": "Фонарщик Тихон",
   "bell_busker": "Звонарь Федя",
-  "orange_seller": "Мандаринка"
+  "orange_seller": "Мандаринка",
+  "fair_guest_1": "Тётя Зефира",
+  "fair_guest_2": "Дядя Кадриль"
  },
  "portraits": {
   "ksyusha": "img/portraits/portrait_ksyusha.png",
@@ -65,7 +67,9 @@
   "vara": "img/portraits/portrait_vara.png",
   "lantern_keeper": "img/portraits/portrait_lantern_keeper.webp",
   "bell_busker": "img/portraits/portrait_bell_busker.webp",
-  "orange_seller": "img/portraits/portrait_orange_seller.webp"
+  "orange_seller": "img/portraits/portrait_orange_seller.webp",
+  "fair_guest_1": "img/portraits/portrait_fair_guest_1.webp",
+  "fair_guest_2": "img/portraits/portrait_fair_guest_2.webp"
  },
  "moods": {
   "ksyusha": {

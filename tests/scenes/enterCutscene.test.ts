@@ -34,8 +34,8 @@ function startScene (levels: Record<string, LevelScript>) {
     LevelScene.resolveLevel = (id => levels[id]) as typeof LevelScene.resolveLevel;
     const scene = new LevelScene();
     Object.assign(scene, {
-        input: { on: () => {} }, events: { once: () => {} },
-        cameras: { main: { resetFX: () => order.push('resetFX') } },
+        input: { on: () => {} }, events: { once: () => {}, on: () => {}, off: () => {} },
+        cameras: { main: { zoom: 1, resetFX: () => order.push('resetFX') } },
         time: { delayedCall: (_ms: number, fn: () => void) => fn() },
     });
     scene.init({});
@@ -45,7 +45,7 @@ function startScene (levels: Record<string, LevelScript>) {
         curtain: async (_side: string, close: boolean) => { order.push(close ? 'close' : 'open'); },
         fade: async () => {},
         refreshVisuals: () => {},
-        add: { text: () => { const t = { setOrigin: () => t, setDepth: () => t, setScrollFactor: () => t, destroy: () => {} }; return t; } },
+        add: { text: () => { const t = { setOrigin: () => t, setDepth: () => t, setScrollFactor: () => t, setScale: () => t, setPosition: () => t, once: () => t, destroy: () => {} }; return t; } },
         loadLevel: async (script: LevelScript) => { order.push(`load:${script.levelId}`); scene['levelGeneration'] = ++loaded; },
     });
     return scene;

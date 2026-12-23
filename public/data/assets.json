@@ -2317,6 +2317,8 @@
    "anims": { "loop": { "frames": [0], "frameRate": 4 } }
   },
   {"key": "portrait_orange_seller", "path": "img/portraits/portrait_orange_seller.webp", "kind": "image", "levels": ["FAIR"]},
+  {"key": "portrait_fair_guest_1", "path": "img/portraits/portrait_fair_guest_1.webp", "kind": "image", "levels": ["FAIR"]},
+  {"key": "portrait_fair_guest_2", "path": "img/portraits/portrait_fair_guest_2.webp", "kind": "image", "levels": ["FAIR"]},
   {
    "key": "orange_seller_talk",
    "path": "img/characters/orange_seller_talk.webp",

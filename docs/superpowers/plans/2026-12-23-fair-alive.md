@@ -35,28 +35,28 @@
 - `nextSpeed(speed: number, on: boolean, delta: number): number` — разгон 0→1 за 3 с, при `on=false` сразу 0.
 - `buildFairMotion(scene, map, has)` → `{ update(delta): void; ride(on: boolean): void } | undefined`; поле `LevelScene.fairMotion`.
 
-- [ ] Тесты: передняя (`turn 0`) лошадка крупнее, ниже и смотрит вправо, задняя (`turn 0.5`) мельче, выше, смотрит влево и `front === false`; через оборот место то же; `nextSpeed(0, true, 1500) === 0.5`, не больше 1; построение с `FAIR_LIT` → скорость сразу 1.
-- [ ] Код; слои по глубине 1–4: задние лошадки, `prop_carousel_column`, передние, `fg_carousel_canopy`.
-- [ ] В `lightsOn` после `FAIR_LIT` — `g.wait(1400)`: Ксюша входит со стороны карусели, и игрок видит, как та трогается.
-- [ ] Прогон, коммит `feat: карусель на ярмарке крутится после включения света`.
+- [x] Тесты: передняя (`turn 0`) лошадка крупнее, ниже и смотрит вправо, задняя (`turn 0.5`) мельче, выше, смотрит влево и `front === false`; через оборот место то же; `nextSpeed(0, true, 1500) === 0.5`, не больше 1; построение с `FAIR_LIT` → скорость сразу 1.
+- [x] Код; слои по глубине 1–4: задние лошадки, `prop_carousel_column`, передние, `fg_carousel_canopy`.
+- [x] В `lightsOn` после `FAIR_LIT` — `g.wait(1400)`: Ксюша входит со стороны карусели, и игрок видит, как та трогается.
+- [x] Прогон, коммит `feat: карусель на ярмарке крутится после включения света`.
 
 ### Task 2: Катание и гости
 **Files:** Modify `src/game/cutscenes/fair.ts`, `src/scenes/fair/entrance.ts`, `src/game/scenes/LevelScene.ts` (`pinToScreen`), `src/game/data/types.ts`, `public/data/{characters.json,texts/ru.json}`, `src/game/audio/talkBlips.ts`; Test `tests/scenes/fairShow.test.ts`, `tests/levels/fair.test.ts`
 
-**Interfaces — Produces:** катсцена `fair_carousel_ride`; говорящие `guest_cocoa`, `guest_dancer`, `balloon_boy`.
+**Interfaces — Produces:** катсцена `fair_carousel_ride`; говорящие `fair_guest_1`, `fair_guest_2`; мальчик — с картинкой 49.7 (Task 4).
 
-- [ ] Тесты: до света клик по карусели → `say:ksyusha:fair.carousel.inspect`, после → `cutscene:fair_carousel_ride`; пропуск → `ride(false)`, `setZoom(1)`, `releaseCamera` ровно по разу; гости отвечают только при `FAIR_LIT`.
-- [ ] Код: 9 с, масштаб 1.3, две подписи из трёх пар по очереди; подписи и кнопка пропуска остаются на экране при любом масштабе.
-- [ ] Прогон, коммит `feat: катание на карусели и разговорчивые гости ярмарки`.
+- [x] Тесты: до света клик по карусели → `say:ksyusha:fair.carousel.inspect`, после → `cutscene:fair_carousel_ride`; пропуск → `ride(false)`, `setZoom(1)`, `releaseCamera` ровно по разу; гости отвечают только при `FAIR_LIT`.
+- [x] Код: 9 с, масштаб 1.3, две подписи из трёх пар по очереди; подписи и кнопка пропуска остаются на экране при любом масштабе.
+- [x] Прогон, коммит `feat: катание на карусели и разговорчивые гости ярмарки`.
 
 ### Task 3: Спектакль и свет на задворках
 **Files:** Modify `src/game/cutscenes/fair.ts`, `src/scenes/fair/backyard.ts`, `src/game/scenes/ambientMotion.ts`, `types.ts` (`FAIR_SHOW_SEEN`), `ru.json`; Test те же.
 
 **Interfaces — Produces:** катсцены `fair_puppet_show`, `fair_puppet_show_short`.
 
-- [ ] Тесты: до света — осмотр; первый клик → полная и флаг, второй → короткая; пропуск убирает кукол; улики доступны как раньше.
-- [ ] Код: 5 подписей по 4 с, короткий вариант — 2; куклы входят, качаются на нитках; шпиц лает на второй подписи.
-- [ ] Прогон, коммит `feat: кукольный театр и огни на задворках ярмарки`.
+- [x] Тесты: до света — осмотр; первый клик → полная и флаг, второй → короткая; пропуск убирает кукол; улики доступны как раньше.
+- [x] Код: 5 подписей по 4 с, короткий вариант — 2; куклы входят, качаются на нитках; шпиц лает на второй подписи.
+- [x] Прогон, коммит `feat: кукольный театр и огни на задворках ярмарки`.
 
 ### Task 4: Картинки (ждёт задание 49)
 **Files:** Create `tools/assets/import_fair.py`; Modify `public/data/assets.json`, экраны ярмарки, `src/game/artbook.ts`, `docs/{SCENE_LAYOUT,DECISIONS,CHATGPT_QUEUE}.md`; Test `tests/assets/*`
