@@ -1,4 +1,4 @@
-# Бар «Без пяти»: 8 картинок для ChatGPT
+# Бар «Без пяти»: 8 картинок и 6 листов анимации для ChatGPT
 
 > Приложить: `docs/prompts/layouts/bar/refs/bar/` (6 файлов).
 > Промпт целиком копируется одним сообщением.
@@ -37,4 +37,35 @@ Head and shoulders of the character from 51.2, 51.3 and 51.4: same face, colours
 51.8 prop_bar_coaster.png — подставка под кружку, 1024×1024
 A round cardboard beer coaster lying flat, seen from a low angle, slightly worn, with a crossed-out green fir tree and a red rim. Fills most of the frame.
 Следи: букв нет, перечёркнутая ёлка узнаётся сразу.
+```
+
+## Анимация — второе сообщение в тот же чат
+
+> Отправить, когда готовы картинки первого сообщения: они служат образцами.
+
+```text
+Теперь оживи героев: нарисуй 6 листов анимации. Образец для каждого листа — готовая картинка этого героя из нашего чата (51.2, 51.3, 51.4). Одна генерация — один лист. Иди по порядку, вопросов не задавай. Стиль тот же.
+
+ОБЩЕЕ ДЛЯ ЛИСТОВ: sprite sheet, 2 columns × 2 rows, four equal cells, real transparent background, no grid lines, no numbers. Frame order: top left, top right, bottom left, bottom right. The SAME character in every cell: identical size, outline, colours, clothes and position inside the cell; the bottom edge of the figure stays on the same line. Frames of one smooth loop: change ONLY what is described, everything else is a copy of frame 1. Empty gap between cells, nothing crosses a cell border.
+Листы 51.9–51.12 — 1024×1024, листы 51.13–51.14 — 1024×1536.
+
+51.9 hmurych_idle_sheet.png
+1: base pose. 2: the cloth paw moves to the left side of the mug. 3: the paw moves to the right side, eyes look at the mug. 4: base pose, eyes closed (blink).
+
+51.10 hmurych_talk_sheet.png
+1: mouth closed. 2: mouth half open. 3: mouth wide open, eyebrows lower. 4: mouth in a small grumbling pout, twisted to one side. Paws stay still.
+
+51.11 shkoda_idle_sheet.png
+1: base pose. 2: the tail tip curls up. 3: the tail tip swings to the other side, tongue slips out. 4: base pose, eyes closed (blink).
+
+51.12 shkoda_talk_sheet.png
+1: mouth closed in a grin. 2: mouth half open. 3: mouth wide open, laughing. 4: mouth half open, one eye winking. Body and tail stay still.
+
+51.13 folga_idle_sheet.png
+1: base pose. 2: one foot swings slightly forward. 3: the foot swings slightly back, the cup is a little higher. 4: base pose, eyes closed (blink). The stool never moves.
+
+51.14 folga_talk_sheet.png
+1: mouth closed. 2: mouth half open. 3: mouth open, eyebrows raised. 4: a knowing smile. The stool and the cup stay still.
+
+Следи за всеми листами: ровно 4 кадра; фигура одного размера и на одном месте в каждой клетке; отличается только описанное движение; ничего не обрезано.
 ```

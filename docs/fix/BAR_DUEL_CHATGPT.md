@@ -1,4 +1,4 @@
-# Мини-игра «Ворчливая кружка»: 9 картинок для ChatGPT
+# Мини-игра «Ворчливая кружка»: 9 картинок и 7 листов анимации для ChatGPT
 
 > Делать после бара. Приложить: `docs/prompts/layouts/bar/refs/duel/` (2 файла) и готовые `bg_bar_t23.png`, `hmurych_idle.png`.
 > Позы 52.2–52.8 потом собираются в один лист `duel_hmurych.webp` (`docs/fix/BAR_DUEL_ASSETS.md`).
@@ -45,4 +45,37 @@ Softened at last: cheek resting on one paw, dreamy warm smile, rosy cheeks, eyes
 52.9 duel_mug.png — 1024×1024, прозрачный фон
 One wooden mug with two dark metal hoops, handle on the right, filled with a green-amber herbal brew with a sprig of wormwood and light steam. Front view, slightly from above, fills most of the frame.
 Следи: ручка справа, донышко ровное, пар не обрезан.
+```
+
+## Анимация — второе сообщение в тот же чат
+
+> Отправить, когда готовы картинки первого сообщения: они служат образцами.
+
+```text
+Теперь оживи позы бармена: нарисуй 7 листов анимации. Образец для каждого листа — готовая картинка этой позы из нашего чата (52.2–52.8). Одна генерация — один лист. Иди по порядку, вопросов не задавай. Стиль тот же.
+
+ОБЩЕЕ ДЛЯ ЛИСТОВ: 1024×1024, sprite sheet, 2 columns × 2 rows, four equal cells, real transparent background, no grid lines, no numbers. Frame order: top left, top right, bottom left, bottom right. The SAME badger in every cell: identical size, outline, colours, clothes and position; the straight waist cut stays on the same line in every cell. Change ONLY what is described, everything else is a copy of frame 1. Empty gap between cells, nothing crosses a cell border.
+
+52.10 duel_1_polish_sheet.png — петля
+1: base pose. 2: the cloth paw moves to the left side of the mug. 3: the paw moves to the right side. 4: the paw at the top rim, eyes look even further aside.
+
+52.11 duel_2_sniff_sheet.png — петля
+1: base pose. 2: nostrils wide, nose slightly higher. 3: nose turned a little to the left, a puff of air. 4: nose turned a little to the right, eyes narrower.
+
+52.12 duel_3_yawn_sheet.png — по порядку, один раз
+1: mouth just opening, eyelids heavy. 2: mouth half open, eyes closed. 3: the full huge yawn from the reference. 4: mouth closing, a sleepy tear in one eye.
+
+52.13 duel_4_away_sheet.png — петля, вид со спины
+1: base pose. 2: the raised arm moves a little to the left. 3: the raised arm moves a little to the right. 4: he scratches the back of his head with the other paw.
+
+52.14 duel_5_watch_sheet.png — петля
+1: base stare. 2: eyes look slightly left. 3: eyes look slightly right. 4: one eyebrow goes up, eyes narrow.
+
+52.15 duel_6_asleep_sheet.png — петля
+1: small nose bubble. 2: medium bubble, shoulders slightly up. 3: big bubble, shoulders up. 4: medium bubble, head a little lower.
+
+52.16 duel_7_won_sheet.png — петля
+1: base pose. 2: eyes closed, smile a little wider. 3: head tilted slightly more onto the paw, a deep sigh. 4: eyes half open, looking up dreamily.
+
+Следи за всеми листами: ровно 4 кадра; фигура одного размера и на одном месте в каждой клетке; срез по поясу на одной высоте; отличается только описанное движение; уши, лапы и пузырь не обрезаны.
 ```
