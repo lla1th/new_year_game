@@ -2007,18 +2007,6 @@
    ]
   },
   {
-   "key": "ui_gallery_button",
-   "path": "img/gallery/ui_gallery_button.webp",
-   "kind": "image",
-   "levels": [
-    "FAIR",
-    "FACTORY",
-    "CHAPEL",
-    "STATION",
-    "SQUARE"
-   ]
-  },
-  {
    "key": "gallery_target_flake",
    "path": "img/gallery/gallery_target_flake.webp",
    "kind": "image",
@@ -2075,15 +2063,6 @@
    ]
   },
   {
-   "key": "close_clue_board",
-   "path": "img/backgrounds/close_clue_board.webp",
-   "kind": "image",
-   "levels": [
-    "STATION",
-    "CHAPEL"
-   ]
-  },
-  {
    "key": "prop_spare_gear_s",
    "path": "img/props/prop_spare_gear_s.png",
    "kind": "image",
@@ -2100,24 +2079,6 @@
    "path": "img/props/prop_spare_gear_l.webp",
    "kind": "image",
    "levels": ["CHAPEL"]
-  },
-  {
-   "key": "close_gears",
-   "path": "img/backgrounds/close_gears.webp",
-   "kind": "image",
-   "levels": ["CHAPEL"]
-  },
-  {
-   "key": "close_bake",
-   "path": "img/backgrounds/close_bake.webp",
-   "kind": "image",
-   "levels": ["FACTORY"]
-  },
-  {
-   "key": "close_generator",
-   "path": "img/backgrounds/close_generator.webp",
-   "kind": "image",
-   "levels": ["FAIR"]
   },
   {
    "key": "close_compartment",
@@ -3263,9 +3224,7 @@
     }
    }
   },
-  {"key": "close_lock15", "path": "img/backgrounds/close_lock15.webp", "kind": "image", "levels": ["CHAPEL"]},
-  {"key": "lock15_plate", "path": "img/props/lock15_plate.webp", "kind": "image", "levels": ["CHAPEL"]},
-  {"key": "lock15_tile", "path": "img/props/lock15_tile.webp", "kind": "image", "levels": ["CHAPEL"]},
+  {"key": "lock15_tile", "path": "img/props/lock15_tile.webp", "kind": "image", "levels": ["demand"]},
   {"key": "prop_factory_cookie_rows", "path": "img/props/prop_factory_cookie_rows.webp", "kind": "image", "levels": ["FACTORY"]},
   {"key": "prop_factory_valve_on", "path": "img/props/prop_factory_valve_on.png", "kind": "image", "levels": ["FACTORY"]},
   {"key": "prop_factory_storage_door_closed", "path": "img/props/prop_factory_storage_door_closed.png", "kind": "image", "levels": ["FACTORY"]},
@@ -4442,6 +4401,47 @@
    "path": "audio/sfx/sfx_factory_door",
    "kind": "audio",
    "levels": ["STATION"]
-  }
+  },
+  {"key": "pz_gears_bg", "path": "img/puzzles/pz_gears_bg.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "pz_signals_bg", "path": "img/puzzles/pz_signals_bg.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "pz_bake_bg", "path": "img/puzzles/pz_bake_bg.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "pz_verdict_bg", "path": "img/puzzles/pz_verdict_bg.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "pz_deduce_bg", "path": "img/puzzles/pz_deduce_bg.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "pz_frost_bg", "path": "img/puzzles/pz_frost_bg.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "pz_wires_bg", "path": "img/puzzles/pz_wires_bg.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "pz_sacks_bg", "path": "img/puzzles/pz_sacks_bg.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "pz_hide_bg", "path": "img/puzzles/pz_hide_bg.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "pz_lock_bg", "path": "img/puzzles/pz_lock_bg.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "pz_tracks_bg", "path": "img/puzzles/pz_tracks_bg.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "clue_close_snowflake", "path": "img/clues/clue_close_snowflake.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "clue_close_hatbox", "path": "img/clues/clue_close_hatbox.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "clue_close_snapshot", "path": "img/clues/clue_close_snapshot.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "clue_close_ticket", "path": "img/clues/clue_close_ticket.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "clue_close_tea", "path": "img/clues/clue_close_tea.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "clue_close_salt", "path": "img/clues/clue_close_salt.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "clue_close_slippers", "path": "img/clues/clue_close_slippers.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "clue_close_cracker", "path": "img/clues/clue_close_cracker.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "clue_close_watch", "path": "img/clues/clue_close_watch.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "pz_signals_lamp", "path": "img/puzzles/pz_signals_lamp.webp", "kind": "spritesheet", "levels": ["demand"], "frameWidth": 240, "frameHeight": 360},
+  {"key": "pz_bake_cookies", "path": "img/puzzles/pz_bake_cookies.webp", "kind": "spritesheet", "levels": ["demand"], "frameWidth": 240, "frameHeight": 240},
+  {"key": "pz_bake_cutters", "path": "img/puzzles/pz_bake_cutters.webp", "kind": "spritesheet", "levels": ["demand"], "frameWidth": 200, "frameHeight": 200},
+  {"key": "pz_frost_pieces", "path": "img/puzzles/pz_frost_pieces.webp", "kind": "spritesheet", "levels": ["demand"], "frameWidth": 128, "frameHeight": 128},
+  {"key": "pz_frost_ice", "path": "img/puzzles/pz_frost_ice.webp", "kind": "spritesheet", "levels": ["demand"], "frameWidth": 160, "frameHeight": 160},
+  {"key": "pz_frost_tools", "path": "img/puzzles/pz_frost_tools.webp", "kind": "spritesheet", "levels": ["demand"], "frameWidth": 160, "frameHeight": 160},
+  {"key": "pz_wires_bulbs", "path": "img/puzzles/pz_wires_bulbs.webp", "kind": "spritesheet", "levels": ["demand"], "frameWidth": 160, "frameHeight": 240},
+  {"key": "pz_sacks_set", "path": "img/puzzles/pz_sacks_set.webp", "kind": "spritesheet", "levels": ["demand"], "frameWidth": 300, "frameHeight": 300},
+  {"key": "pz_tracks_prints", "path": "img/puzzles/pz_tracks_prints.webp", "kind": "spritesheet", "levels": ["demand"], "frameWidth": 200, "frameHeight": 256},
+  {"key": "pz_verdict_cards", "path": "img/puzzles/pz_verdict_cards.webp", "kind": "spritesheet", "levels": ["demand"], "frameWidth": 480, "frameHeight": 320},
+  {"key": "pz_hide_cookies", "path": "img/puzzles/pz_hide_cookies.webp", "kind": "spritesheet", "levels": ["demand"], "frameWidth": 184, "frameHeight": 416},
+  {"key": "pz_hide_pryanya", "path": "img/puzzles/pz_hide_pryanya.webp", "kind": "spritesheet", "levels": ["demand"], "frameWidth": 256, "frameHeight": 512},
+  {"key": "pz_gallery_posters", "path": "img/puzzles/pz_gallery_posters.webp", "kind": "spritesheet", "levels": ["demand"], "frameWidth": 320, "frameHeight": 640},
+  {"key": "pz_bake_tray", "path": "img/puzzles/pz_bake_tray.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "pz_lock_plate", "path": "img/puzzles/pz_lock_plate.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "pz_ask_notebook", "path": "img/puzzles/pz_ask_notebook.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "ui_btn_gold", "path": "img/ui/ui_btn_gold.webp", "kind": "image", "levels": ["common"]},
+  {"key": "ui_btn_red", "path": "img/ui/ui_btn_red.webp", "kind": "image", "levels": ["common"]},
+  {"key": "ui_btn_round", "path": "img/ui/ui_btn_round.webp", "kind": "image", "levels": ["common"]},
+  {"key": "ui_icon_close", "path": "img/ui/ui_icon_close.webp", "kind": "image", "levels": ["common"]},
+  {"key": "fifa_star_give", "path": "img/characters/fifa_star_give.webp", "kind": "image", "levels": ["STATION"]}
  ]
 }

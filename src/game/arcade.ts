@@ -1,7 +1,7 @@
 import { BakeScreen } from '../puzzles/screens/BakeScreen';
 import { FifteenScreen } from '../puzzles/screens/FifteenScreen';
 import { FrostScreen } from '../puzzles/screens/FrostScreen';
-import { GALLERY_CABINET, GalleryScreen } from '../puzzles/screens/GalleryScreen';
+import { GalleryScreen } from '../puzzles/screens/GalleryScreen';
 import { HideScreen } from '../puzzles/screens/HideScreen';
 import { WiresScreen } from '../puzzles/screens/WiresScreen';
 import { GameStateModel } from '../state/GameStateModel';
@@ -13,15 +13,15 @@ import type { OverlayScreen } from './scenes/OverlayScene';
 
 /**
  * Мини-игры после прохождения (главное меню → «Мини-игры»). Каждая — бесконечный вариант сюжетной головоломки:
- * свой фон крупного плана, картинки грузятся сами (район в меню не загружен), счёт и рекорды — отдельно от сохранения.
+ * свои картинки (`bg` и `art` экрана) грузятся сами (район в меню не загружен), счёт и рекорды — отдельно от сохранения.
  */
-const GAMES: Record<ArcadePuzzle, { screen: () => OverlayScreen; bgKey?: string; assets?: readonly string[] }> = {
+const GAMES: Record<ArcadePuzzle, { screen: () => OverlayScreen }> = {
     'P-FROST': { screen: () => new FrostScreen(true) },
-    'X1-GALLERY': { screen: () => new GalleryScreen(true), bgKey: GALLERY_CABINET },
-    'P-BAKE': { screen: () => new BakeScreen(true), bgKey: 'close_bake' },
-    'P-GEN': { screen: () => new WiresScreen(true), bgKey: 'close_generator' },
-    'P-HIDE': { screen: () => new HideScreen(true), bgKey: 'pz_hide_bg' },
-    'P-LOCK15': { screen: () => new FifteenScreen(Math.random, true), bgKey: 'close_lock15', assets: ['lock15_plate', 'lock15_tile'] },
+    'X1-GALLERY': { screen: () => new GalleryScreen(true) },
+    'P-BAKE': { screen: () => new BakeScreen(true) },
+    'P-GEN': { screen: () => new WiresScreen(true) },
+    'P-HIDE': { screen: () => new HideScreen(true) },
+    'P-LOCK15': { screen: () => new FifteenScreen(Math.random, true) },
 };
 
 export function createArcade () {
@@ -35,8 +35,6 @@ export function createArcade () {
         if (gallery) state.galleryScores = loadArcadeGalleryScores();
         const opened = startOverlay({
             screen,
-            bgKey: game.bgKey,
-            assets: game.assets,
             services: {
                 state,
                 progress() {},

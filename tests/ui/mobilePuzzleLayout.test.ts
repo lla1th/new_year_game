@@ -58,5 +58,5 @@ test('доска улик на телефоне прощает промах ря
     const { x, y } = grid.cells[7];
     expect(mobileCardAt(grid, { x, y })).toBe(7);
     expect(mobileCardAt(grid, { x: x + grid.width / 2 + 10, y }, 16)).toBe(7);
-    expect(mobileCardAt(grid, { x, y: 300 }, 16)).toBe(-1);
+    expect(mobileCardAt(grid, { x, y: MOBILE_FIELD.bottom + 60 }, 16)).toBe(-1);
 });

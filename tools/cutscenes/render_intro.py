@@ -482,7 +482,7 @@ def s01_town(f, t):
 @shot(9.0, 8.0)
 def s02_tower(f, t):
     k = ease_io(seg(t, 0, 8))
-    cam = Cam(f, 'i02_tower_inside', lerp(0.55, 0.5, k), 0.43, lerp(1.0, 1.08, k))
+    cam = Cam(f, 'i02_tower_inside', lerp(0.55, 0.5, k), 0.52, lerp(1.0, 1.14, k))
     cam.draw_bg()
     bob = math.sin(t * 2 * math.pi / 1.7)
     cam.put('i02_snail', 790, 648, 420, sy=1 + 0.018 * bob, sx=1 - 0.01 * bob, mode='warm')
@@ -608,7 +608,8 @@ def s03_ledge(f, t):
             sx=1 + 0.16 * squash, sy=1 - 0.13 * squash)
     puffs(f, cam, kicks)
     s, a = pop(t, SPIN_END + 0.1, 1.6)
-    put_img(f, sfx_word('ДЗЫНЬ!', 120, fill=(255, 214, 90)), *cam.pt(860, 250), s, rot=-12, alpha=a)
+    wx, wy = cam.pt(860, 250)
+    put_img(f, sfx_word('ДЗЫНЬ!', 120, fill=(255, 214, 90)), wx, max(wy, H * 0.17), s, rot=-12, alpha=a)
 
 
 def fair_panel(img, t):
@@ -641,6 +642,13 @@ def steam(img, cam, t, sources, seed, big=False):
             a = int(130 * (1 - age / 4.2))
             d.ellipse((x - r, y - r, x + r, y + r), fill=(250, 250, 255, a))
     img.alpha_composite(layer.filter(ImageFilter.GaussianBlur(8)))
+
+
+@shot(22.0, 10.0)
+def s04_page_town(f, t):
+    f.alpha_composite(page_bg('warm'))
+    C.page(f, t, (((40, 40, 900, 1000), 0.0, fair_panel), ((980, 40, 900, 470), 2.8, factory_panel),
+                  ((980, 550, 900, 490), 5.4, station_panel)), 'warm', end=10.0, hold=2.0)
 
 
 @lru_cache(maxsize=None)
@@ -798,12 +806,20 @@ def paw_panel(img, t):
     cam.draw_bg(mode='')
     tint(img, (10, 4, 20), 0.35)
     k = ease_in(seg(t, 0.7, 1.3))
-    sh = shake(t, 1.25, 0.3, 3)
+    sh = shake(t, 1.25, 0.35, 9)
     blit(img, 'i07_paw_gear', img.width * 0.47 + k * 150 + sh[0], img.height * 0.56 - k * 70 + sh[1],
          img.height / src('i07_paw_gear').height * 1.15, rot=-6 * k)
     if t > 1.25:
         s, a = pop(t, 1.25, 1.4)
         put_img(img, sfx_word('ЩЁЛК!', 96), img.width * 0.22, img.height * 0.3, s, rot=-10, alpha=a)
+
+
+@shot(48.0, 8.0)
+def s07_page_alarm(f, t):
+    f.alpha_composite(page_bg('alarm'))
+    C.page(f, t, (((40, 40, 1100, 480), 0.0, fair_flicker_panel), ((1180, 40, 700, 1000), 2.0, gap_panel),
+                  ((40, 560, 1100, 480), 4.9, paw_panel)), 'alarm', end=8.0, hold=1.0)
+    tint(f, (90, 0, 20), 0.06 + 0.04 * math.sin(t * 5))
 
 
 @lru_cache(maxsize=None)
@@ -875,16 +891,26 @@ def nika_panel(img, t):
     cam.put('i09_nika_frozen', 640, 1024, 760, mode='frozen')
 
 
+@shot(60.0, 8.0)
+def s09_page_frozen(f, t):
+    f.alpha_composite(page_bg('cold'))
+    C.page(f, t, (((40, 40, 880, 1000), 0.0, window_frozen_panel), ((960, 40, 920, 480), 2.1, sveta_panel),
+                  ((960, 560, 920, 480), 4.3, nika_panel)), 'cold', end=8.0, hold=1.7)
+    tint(f, (140, 190, 255), 0.12)
+    f.alpha_composite(Image.blend(Image.new('RGBA', f.size, (0, 0, 0, 0)), frost_overlay(W, H), 0.75))
+
+
 @shot(68.0, 5.0)
 def s10_face(f, t):
-    cam = Cam(f, 'p3_bg', 0.5, 0.5, 1.0 + 0.04 * ease_io(seg(t, 0, 5)))
+    punch = 0.08 * (1 - ease_out(seg(t, 1.2, 1.6))) if t >= 1.2 else 0.0
+    sh = shake(t, 1.2, 0.35, 12)
+    cam = Cam(f, 'p3_bg', 0.5, 0.5, 1.0 + 0.04 * seg(t, 0, 5) + punch, shake=sh)
     cam.draw_bg()
-    k = ease_io(seg(t, 1.2, 1.6))                            # улыбка наплывом переходит в испуг
-    cam.put('p3_ksyusha_smile', 768, 1024, 975, mode='warm', alpha=1 - ease_io(seg(t, 1.4, 1.7)))
-    cam.put('p3_ksyusha_shock', 768, 1024, 975, mode='warm', alpha=k)
+    name = 'p3_ksyusha_smile' if t < 1.2 else 'p3_ksyusha_shock'
+    cam.put(name, 768, 1024, 975, mode='warm')
     if t >= 1.2:
-        s, a = pop(t, 1.2, 99)
-        put_img(f, sfx_word('?!', 130), W * 0.68, H * 0.13, s, rot=10, alpha=a)
+        s, a = pop(t, 1.2, 1.3)
+        put_img(f, sfx_word('?!', 150), W * 0.73, H * 0.22, s, rot=10, alpha=a)
     tint(f, (120, 170, 230), 0.12)
     f.alpha_composite(Image.blend(Image.new('RGBA', f.size, (0, 0, 0, 0)), frost_overlay(W, H), 0.45))
 
@@ -938,7 +964,7 @@ def caption_layer(f: Image.Image, t: float):
         s = lerp(0.92, 1.0, back(k, 2)) if k < 1 else 1.0
         blit_img = plate
         x = 70 + plate.width / 2
-        y = H - 30 - plate.height / 2
+        y = H - 64 - plate.height / 2
         put_img(f, blit_img, x, y, s, rot=-0.8, alpha=(1 - out) * min(1, k * 3))
 
 
@@ -1033,72 +1059,41 @@ def reverb(x: np.ndarray) -> np.ndarray:
 
 
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-# Один трек на весь ролик, без склеек: в тревоге он тише, с остановкой времени уходит «под лёд», к названию открывается.
-SCORE = [('mus_menu', 0.0, 0.0, DUR, 0.95, 1.2, 1.6)]
-LEVEL = [(0, 0.9), (31.0, 0.9), (33.5, 0.6), (39.0, 0.6), (42.0, 1.0), (46.5, 1.0), (50.0, 0.45), (55.0, 0.4), (58.5, 0.3), (61.0, 0.45),
-         (78.0, 0.45), (81.0, 1.0), (DUR, 1.0)]
-ICE = [(0, 0), (31.0, 0), (33.5, 0.4), (39.0, 0.4), (41.5, 0), (46.5, 0), (50.0, 0.7), (58.5, 0.95), (78.0, 0.95), (81.0, 0), (DUR, 0)]
+# INTRO.md §4: тихая шкатулка под голос; тревога без мелодии (48–56); обрыв в тишину на 23:59; тёплая музыка на титре
+SCORE = [('mus_menu', 0.0, 0.0, 47.9, 0.7, 0.8, 0.5), ('mus_menu', 0.0, 80.1, 84.0, 0.8, 0.05, 0.9)]
 SAMPLES = [('voice_spitz', 18.2, 0.6, 1.1), ('voice_spitz', 19.0, 0.6, 1.15), ('sfx_train_horn', 28.0, 0.3, 1.0), ('sfx_steam_hiss', 28.4, 0.2, 1.0)]   # (звук, момент, громкость, скорость)
 
 
 def build_audio(path: Path):
     n = int(DUR * SR)
-    music = np.zeros(n, np.float32)
     fx = np.zeros(n, np.float32)
     beat = 60 / 96
-    # уютный вальс (0–48 с): 8 тактов, повтор
-    mel = [(76, 79, 84), (83, 79, 76), (77, 81, 86), (84, 83, 79), (76, 79, 84), (86, 84, 81), (79, 77, 74), (72, None, None)]
-    bass = [48, 43, 41, 43, 48, 41, 43, 48]
-    chords = [(64, 67), (62, 67), (65, 69), (62, 67), (64, 67), (65, 69), (62, 65), (64, 67)]
-    bar = 0
-    t = 0.3
-    while t < 47.6:
-        i = bar % 8
-        for j, m in enumerate(mel[i]):
-            if m is not None:
-                music_box(music, t + j * beat, m, 0.22)
-        music_box(music, t, bass[i], 0.16, tau=1.6)
-        for j in (1, 2):
-            for c in chords[i]:
-                music_box(music, t + j * beat, c, 0.05, tau=0.6)
-        t += 3 * beat
-        bar += 1
     # тревога (48–56): низкий гул, удары сердца, редкие диссонансы
-    drone(music, 48.0, 56.0, 45, 0.07)
+    drone(fx, 48.0, 56.0, 45, 0.07)
     for k in range(13):
         tb = 48.2 + k * beat
-        music_box(music, tb, 33, 0.25, tau=0.25)
+        music_box(fx, tb, 33, 0.25, tau=0.25)
     for tb, m in ((48.6, 69), (49.9, 70), (51.2, 69), (52.5, 75), (53.8, 72), (55.1, 71)):
-        music_box(music, tb, m, 0.16, tau=0.9)
+        music_box(fx, tb, m, 0.16, tau=0.9)
     # 56–60: тишина, только тиканье (игровой звук)
     tick = load_audio(TICK_SFX) if TICK_SFX.exists() else np.zeros(1)
     for tk, g in ((56.3, 1.0), (57.3, 1.0), (58.3, 1.0), (59.0, 0.45)):
         i0 = int(tk * SR)
         fx[i0:i0 + len(tick)] += g * tick[:n - i0] * 0.9
-    # замерший город (60–68): стеклянные ноты
-    for tb, m in ((60.4, 88), (61.6, 83), (62.8, 79), (64.0, 81), (65.2, 76), (66.4, 84)):
-        music_box(music, tb, m, 0.14, tau=2.4)
-    # лицо Ксюши (68–73)
-    for tb, m in ((68.4, 72), (69.2, 76), (70.0, 79), (71.6, 77)):
-        music_box(music, tb, m, 0.12, tau=1.6)
     # под диваном (73–80)
-    drone(music, 73.0, 80.0, 40, 0.04)
+    drone(fx, 73.0, 80.0, 40, 0.04)
     whimper(fx, 74.2)
     whimper(fx, 77.9, 0.1)
     # титр (80–84)
-    for j, m in enumerate((60, 64, 67, 72, 76)):
-        music_box(music, 80.3 + j * 0.09, m, 0.2, tau=2.0)
     bell(fx, 80.65, 84, 0.12)
     # шумы
     wind(fx, 0.0, 9.0, 0.05)
     wind(fx, 17.0, 22.0, 0.05)
-    bell(fx, 19.7, 91, 0.1)
+    wind(fx, 59.4, 72.5, 0.035)                              # замерший город: только ветер
+    bell(fx, 19.7, 93, 0.1)
     for tb in (22.2, 24.8, 27.4, 48.1, 50.0, 52.2, 60.1, 62.0, 64.0):
         noise_burst(fx, tb, 0.35, 0.18)
-    for k in range(12):                                     # глухое сердце под тревогой: нота ля, она есть в треке
-        music_box(fx, 48.6 + k * beat, 33, 0.12, tau=0.25)
     noise_burst(fx, 54.15, 0.12, 0.3, lp=0.3)                # щелчок шестерёнки
-    music = reverb(music)
     # голос
     voice = np.zeros(n, np.float32)
     for a, b, _text, vid in CAPTIONS:
@@ -1111,11 +1106,9 @@ def build_audio(path: Path):
                 i0 = int(a * SR)
                 voice[i0:i0 + len(v)] += v[:n - i0]
                 break
-    duck = np.convolve((np.abs(voice) > 0.02).astype(np.float32), np.ones(SR // 4) / (SR // 4), mode='same')
-    music *= 1 - 0.55 * np.clip(duck * 3, 0, 1)
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
-    C.mixdown(path, np.zeros(n, np.float32), fx, SCORE, voice=voice, level=LEVEL, ice=ICE, duck_by=0.3, fade_out=1.0)
+    C.mixdown(path, fx, SCORE, voice=voice)
 
 
 # ------------------------------------------------------------------ main
@@ -1125,28 +1118,10 @@ def build_audio(path: Path):
 sys.modules.setdefault('render_intro', sys.modules[__name__])   # запуск скриптом: cine должен увидеть этот же модуль
 import cine as C                                            # noqa: E402  (после определений: cine берёт их отсюда)
 
-WARM = {'i02_snail': (0.7, 0), 'p1_ksyusha_b': (0.6, 0), 'p3_ksyusha_smile': (0.8, 0), 'p3_ksyusha_shock': (0.8, 0)}
-SHOTS[:] = C.comic([
-    (0.0, 'warm', [((60, 50, 560, 980), 0.0, C.native(s01_town), 8.6),
-                   ((650, 50, 1210, 500), 9.0, C.native(s02_tower), 7.6),
-                   ((650, 580, 1210, 450), 17.0, C.native(s03_ledge), 4.2)]),
-    (22.0, 'warm', [((60, 50, 885, 980), 22.0, C.native(fair_panel), 7.0),
-                    ((975, 50, 885, 480), 24.8, C.native(factory_panel), 6.0),
-                    ((975, 550, 885, 480), 27.4, C.native(station_panel), 6.0)]),
-    (32.0, 'warm', [((60, 50, 1130, 980), 32.0, C.view(s05_shadow, 0.52), 7.6),
-                    ((1220, 50, 640, 980), 40.0, C.native(s06_apartment), 7.0)]),
-    (48.0, 'alarm', [((60, 50, 1090, 480), 48.0, C.native(fair_flicker_panel), 5.0),
-                     ((1180, 50, 680, 980), 50.0, C.native(gap_panel), 4.0),
-                     ((60, 560, 1090, 470), 52.9, C.native(paw_panel), 2.4)]),
-    (56.0, 'cold', [((60, 50, 885, 480), 56.0, C.view(s08_clock, 0.5), 99),
-                    ((975, 50, 885, 480), 60.0, C.native(window_frozen_panel), 6.0),
-                    ((60, 550, 885, 480), 62.1, C.native(sveta_panel), 5.0),
-                    ((975, 550, 885, 480), 64.3, C.native(nika_panel), 4.0)]),
-    (68.0, 'cold', [((60, 50, 885, 980), 68.0, C.view(s10_face, 0.5), 99),
-                    ((975, 50, 885, 980), 73.0, C.view(s11_sofa, 0.5), 99)]),
-], (80.0, s12_title), DUR)
-
-FILM = C.Film('intro', OUT, DUR, SHOTS, build_audio, top=caption_layer, live=WARM)
+FILM = C.Film('intro', OUT, DUR, SHOTS, build_audio,
+              cuts={9.0: C.dissolve(0.45), 17.0: C.dissolve(0.3), 22.0: C.dissolve(0.3), 32.0: C.dissolve(0.3), 40.0: C.dissolve(0.3), 48.0: C.dissolve(0.3), 68.0: C.dissolve(0.3)},
+              hits=((54.15, 0.8), (69.2, 1.0)), top=caption_layer,
+              live={'i02_snail': (0.7, 0), 'p1_ksyusha_b': (0.6, 0), 'p3_ksyusha_smile': (0.8, 0), 'p3_ksyusha_shock': (0.8, 0)})
 render = FILM.render
 
 if __name__ == '__main__':

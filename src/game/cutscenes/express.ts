@@ -161,6 +161,17 @@ registerAnim('express_fifa_apology', async scene => {
 registerAnim('express_star_handover', async scene => {
     const fifa = scene.getSprite('fifa_standing');
     if (!fifa?.visible || !scene.textures.exists('item_star')) return;
+    // Фифа протягивает звезду обеими руками; рамка картинки та же, что у `fifa_stand`.
+    const { width, height } = fifa.texture.source[0];
+    const { displayWidth, displayHeight } = fifa;
+    const own = fifa.texture.key, ownFrame = fifa.frame.name;
+    const gives = scene.textures.exists('fifa_star_give') && Math.abs(width / height - 170 / 308) < .02;
+    if (gives) {
+        fifa.setTexture('fifa_star_give').setDisplaySize(displayWidth, displayHeight);
+        await new Promise<void>(resolve => { scene.time.delayedCall(900, resolve); });
+        if (!fifa.active) return;
+        fifa.setTexture(own, ownFrame).setDisplaySize(displayWidth, displayHeight);
+    }
     const star = scene.add.image(fifa.x - 30, fifa.y - 105, 'item_star').setDisplaySize(78, 78).setDepth(1100);
     try {
         await new Promise<void>(resolve => scene.tweens.add({

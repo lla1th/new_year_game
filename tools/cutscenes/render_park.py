@@ -40,7 +40,7 @@ R.SRC = ROOT / 'docs/cutscenes/sleigh_park'
 OUT = ROOT / 'public/assets/video/sleigh_park.mp4'
 W, H, FPS = R.W, R.H, R.FPS
 OUT_W, OUT_H = R.OUT_W, R.OUT_H
-DUR = 16.4
+DUR = 15.0
 SR = R.SR
 
 SHOTS: list = []
@@ -161,7 +161,7 @@ def s01_board(f, t):
             sy=1 - 0.05 * plop + 0.02 * sett, sx=1 + 0.03 * plop)
     sc, al = pop(t, 0.45, 1.2)
     x, y = cam.pt(ACROSS[0] - 130, ACROSS[1] - ACROSS_H * 0.95)
-    put_img(f, sfx_word('скрип', 58), x, y, sc, rot=-8, alpha=al)
+    put_img(f, sfx_word('скрип', 58), x - 330, y + 365, sc, rot=-8, alpha=al)
     # «и что тут сложного?» — Ксюша уверена в себе: искорка у глаза
     hx, hy = cam.pt(ACROSS[0] + ACROSS_H * 0.32, ACROSS[1] - ACROSS_H * 0.83)
     ph = seg(t, 1.6, 2.3)
@@ -173,7 +173,7 @@ def s01_board(f, t):
 # 2. Крупно: ключ в замке. Поворот — сани вздрагивают, бубенчик звенит: «ДЗЫНЬ!»
 @shot(3.0, 2.0)
 def s02_key(f, t):
-    jolt = math.sin(t * 40) * 3 * math.exp(-(t - 0.55) * 5) if t > 0.55 else 0.0
+    jolt = math.sin(t * 60) * 10 * math.exp(-(t - 0.55) * 5) if t > 0.55 else 0.0
     turn = ease_out(seg(t, 0.15, 0.55))
     cam = Cam(f, 'k02_key_closeup', KEYHOLE[0] / 1536 + 0.04, KEYHOLE[1] / 1024 + 0.05,
               lerp(1.3, 1.42, ease_io(seg(t, 0, 2))), shake=(jolt, jolt * 0.5))
@@ -187,13 +187,30 @@ def s02_key(f, t):
         P.sparkle(f, bx + math.cos(a) * 120 * ph, by + math.sin(a) * 90 * ph - 30, 30 * math.sin(math.pi * ph),
                   math.sin(math.pi * ph))
     sc, al = pop(t, 0.55, 1.4)
-    put_img(f, sfx_word('ДЗЫНЬ!', 120, fill=(255, 236, 160)), W * 0.3, H * 0.28, sc, rot=-9, alpha=al)
+    put_img(f, sfx_word('ДЗЫНЬ!', 120, fill=(255, 236, 160)), W * 0.41, H * 0.7, sc, rot=-9, alpha=al)
     f.alpha_composite(vignette(W, H, 0.45))
 
 
 # 3. Рывок: сани срываются с места куда резвее, чем ждали — «ВЖУХ!», снег веером, шарф и уши назад
+def dash_front(f, t):
+    """Спереди: у Ксюши азарт, у шпица ужас."""
+    tl = t - 2.0
+    sh = (math.sin(t * 47) * 7, math.cos(t * 39) * 6)
+    Cam(f, motion_blurred('r01_alley', 46, 0.85), 0.5, 0.45, 1.5 + 0.12 * tl, shake=sh).draw_bg()
+    P.speed_lines(f, -t, 0.7, y0=0, y1=H * 0.8, n=26, seed=9)
+    C.figure(f, 'k07_ksyusha_wheel_front', W * 0.5 + math.sin(t * 5) * 22, lerp(0.92, 1.0, seg(tl, 0, 2)),
+             sink=40 + math.sin(t * 17) * 7, rot=math.sin(t * 5) * 2.2)
+    for side, seed in ((-1.0, 5), (1.0, 6)):
+        P.snow_spray(f, W / 2 + side * W * 0.44, H + 10, t, 0.0, s=1.6, n=18, seed=seed, dir_=side)
+    sc, al = pop(tl, 0.1, 1.6)
+    put_img(f, sfx_word('а-а-а!', 96, fill=(255, 250, 240)), W * 0.12, H * 0.13, sc, rot=-8, alpha=al)
+    f.alpha_composite(vignette(W, H, 0.42))
+
+
 @shot(5.0, 4.0)
 def s03_dash(f, t):
+    if t >= 2.0:
+        return dash_front(f, t)
     go = ease_in(seg(t, 0.0, 0.35))
     sh = (math.sin(t * 47) * 6 * go, math.cos(t * 39) * 5 * go)
     u = lerp(ACROSS[0], ACROSS[0] + 900, seg(t, 0, 4) * ease_io(seg(t, 0, 0.35)))
@@ -213,9 +230,7 @@ def s03_dash(f, t):
     blit(f, 'k03_dash', x, y, s, rot=tilt, anchor=R.banchor('k03_dash', 0.5, 0.97))
     P.snow_spray(f, x - 300 * s, y + 10, t + 0.3, 0.0, s=1.2, n=12, seed=8, dir_=-1.0, amount=go)
     sc, al = pop(t, 0.25, 1.6)
-    put_img(f, sfx_word('ВЖУХ!', 150, fill=(255, 238, 170)), W * 0.76, H * 0.2, sc, rot=7, alpha=al)
-    sc, al = pop(t, 1.9, 1.6)
-    put_img(f, sfx_word('а-а-а!', 70, fill=(255, 250, 240)), W * 0.3, H * 0.16, sc, rot=-6, alpha=al)
+    put_img(f, sfx_word('ВЖУХ!', 150, fill=(255, 238, 170)), W * 0.2, H * 0.13, sc, rot=-5, alpha=al)
     f.alpha_composite(vignette(W, H, 0.42))
 
 
@@ -243,9 +258,9 @@ def s04_top(f, t):
     blit(f, 'k05_sleigh_top', sx, sy, s, rot=a + 90 + 3 * jolt, anchor=R.banchor('k05_sleigh_top', 0.5, 0.5),
          sy=1 + 0.04 * jolt)
     sc, al = pop(t, 2.05, 0.9)
-    put_img(f, sfx_word('скр-р-р!', 76), nose[0] - 330, nose[1] + 240, sc, rot=-6, alpha=al)
+    put_img(f, sfx_word('скр-р-р!', 76), nose[0] - 330, nose[1] + 310, sc, rot=-6, alpha=al)
     sc, al = pop(t, 2.5, 0.8)
-    put_img(f, sfx_word('СТОП', 92, fill=(255, 250, 240)), nose[0] - 60, nose[1] - 170, sc, rot=5, alpha=al)
+    put_img(f, sfx_word('СТОП', 92, fill=(255, 250, 240)), nose[0] - 800, nose[1] + 20, sc, rot=5, alpha=al)
     f.alpha_composite(vignette(W, H, 0.4))
 
 
@@ -274,44 +289,35 @@ def s05_parked(f, t):
     # шпиц: «!» над головой
     dx, dy = at(*DOG_EYE)
     sc, al = pop(t, 0.3, 9)
-    put_img(f, sfx_word('!', 110, fill=(255, 236, 160)), dx - 20, dy - 150, sc, rot=-10, alpha=al)
+    put_img(f, sfx_word('!', 90, fill=(255, 236, 160)), dx - 12, dy - 62, sc, rot=-10, alpha=al)
     # Ксюша сдувает прядь: «фух» и пузырь-смайлик «хихик»
     hx, hy = at(*KSY_HEAD)
     sc, al = pop(t, 0.6, 1.2)
-    put_img(f, sfx_word('фух', 52), hx - 100, hy - 115, sc, rot=-8, alpha=al)
+    put_img(f, sfx_word('фух', 52), hx - 30, hy + 50, sc, rot=-8, alpha=al)
     sc, al = pop(t, 1.2, 9)
-    P.bubble(f, hx + 230, hy - 110, 80, al, sc, smiley, tail=(hx + 40, hy - 10))
+    P.bubble(f, hx - 10, hy - 150, 80, al, sc, smiley, tail=(hx - 135, hy - 5))
     bx, by = at(0.93, 0.35)
     ph = seg(t, 1.6, 2.4)
     P.sparkle(f, bx, by, 22 * math.sin(math.pi * ph), math.sin(math.pi * ph))
     P.falling_snow(f, t + 12, 50, alpha=0.6)
     f.alpha_composite(vignette(W, H, 0.38))
-    tint(f, (0, 0, 0), ease_io(seg(t, 2.7, 3.4)))
+    tint(f, (0, 0, 0), seg(t, 2.6, 3.0))
 
 
 # ------------------------------------------------------------------ звук
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-SCORE = [('mus_factory', 9.0, 0.0, DUR, 1.0, 0.8, 1.8)]     # один трек без склеек: громкость плавно идёт за действием
-LEVEL = [(0, 0.7), (4.6, 0.7), (6.2, 1.0), (11.0, 1.0), (13.0, 0.75), (DUR, 0.75)]
-ICE = None
+# беззаботно «на цыпочках» — пауза на ключ — рывок под ярмарочный вальс — «СТОП», тишина — выдох
+SCORE = [('mus_forest', 0.0, 0.0, 3.3, 0.7, 0.1, 0.12), ('mus_fair', 6.0, 5.2, 11.4, 1.05, 0.03, 0.08), ('mus_forest', 36.0, 12.3, 15.0, 0.65, 0.1, 0.7)]
 SAMPLES = [('voice_spitz', 7.2, 0.8, 1.15), ('voice_spitz', 7.5, 0.8, 1.2)]   # (звук, момент, громкость, скорость)
 
 
 def build_audio(path: Path):
     n = int(DUR * SR)
-    music = np.zeros(n, np.float32)
     fx = np.zeros(n, np.float32)
-    mb, bell, burst = C.in_key(R.music_box, 'mus_factory'), C.in_key(R.bell, 'mus_factory'), R.noise_burst
+    mb, bell, burst = C.in_key(R.music_box, 'mus_fair'), C.in_key(R.bell, 'mus_fair'), R.noise_burst
     # 0–3: беззаботная тема «чего тут сложного»
-    mel = (76, 79, 81, 79, 76, None, 74, 76, 72, None, 74, None)
-    for i, m_ in enumerate(mel):
-        tb = 0.15 + i * 0.24
-        if m_:
-            mb(music, tb, m_, 0.1, tau=0.3)
-        if i % 4 == 0:
-            mb(music, tb, (48, 53, 55)[(i // 4) % 3], 0.12, tau=0.5)
     burst(fx, 0.45, 0.35, 0.08, lp=0.1)                 # скрип сиденья
-    P.whistle(fx, 0.5, 0.3, 320, 240, 0.02)
+    P.whistle(fx, 0.5, 0.3, 320, 240, 0.04)
     # 3–5: ключ, ДЗЫНЬ
     for k in range(3):
         burst(fx, 3.2 + k * 0.1, 0.04, 0.1, lp=0.6)
@@ -320,54 +326,26 @@ def build_audio(path: Path):
     P.jingle(fx, 3.6, 1.2, gain=0.03, rate=10)
     # 5–9: рывок — ВЖУХ, визг полозьев, быстрая тема
     burst(fx, 5.25, 0.8, 0.22, lp=0.3)
-    P.whistle(fx, 5.3, 1.4, 1300, 900, 0.015)
-    mel2 = (79, 84, 83, 84, 79, 76, 79, 72, 74, 76, 77, 79, 81, 83, 84, 86)
-    tb, i = 5.2, 0
-    while tb < 11.0:
-        mb(music, tb, mel2[i % len(mel2)], 0.1, tau=0.16)
-        if i % 2 == 0:
-            mb(music, tb, (48, 55, 53, 55)[(i // 8) % 4], 0.1, tau=0.22)
-        tb += 0.14
-        i += 1
+    P.whistle(fx, 5.3, 3.4, 1300, 900, 0.035)
     P.jingle(fx, 5.3, 5.7, gain=0.025, rate=12)
     # 9–12: дуга, скрежет торможения — и тишина
     burst(fx, 11.05, 0.45, 0.2, lp=0.5)
     P.whistle(fx, 11.05, 0.42, 1700, 600, 0.05)
-    P.thump(fx, 11.45, 0.18, 70)
+    P.thump(fx, 11.45, 0.35, 70)
     # 12–15: бубенчик, тёплый аккорд
-    bell(fx, 13.5, 96, 0.06)
-    for m_, g in ((48, 0.1), (55, 0.1), (60, 0.09), (64, 0.08), (67, 0.07), (72, 0.06)):
-        mb(music, 12.2, m_, g, tau=2.5)
+    bell(fx, 12.6, 96, 0.06)
     for j, m_ in enumerate((79, 76, 84)):
-        mb(fx, 14.1 + j * 0.16, m_, 0.05, tau=0.4)     # «хихик»
-    music = R.reverb(music)
+        mb(fx, 13.2 + j * 0.16, m_, 0.05, tau=0.4)     # «хихик»
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
-    C.mixdown(path, np.zeros(n, np.float32), fx, SCORE, level=LEVEL, ice=ICE, duck_by=0.25, fade_out=1.0)
+    C.mixdown(path, fx, SCORE)
 
 
 # ------------------------------------------------------------------ режиссура
-def wheel_front(img, t):
-    """Спереди: Ксюша вцепилась в поручень, шпиц рядом, переулок летит назад."""
-    go = 1 - ease_io(seg(t, 1.4, 2.0))
-    cam = Cam(img, motion_blurred('r01_alley', 46, 0.92), 0.62 - 0.05 * t, 0.6, 1.5)
-    cam.draw_bg()
-    P.speed_lines(img, -t, 0.6, y0=0, y1=img.height, n=16, seed=9)
-    bb = R.bbox('k07_ksyusha_wheel_front')
-    s = min(img.height * 0.98 / (bb[3] - bb[1]), img.width * 0.9 / (bb[2] - bb[0]))
-    blit(img, 'k07_ksyusha_wheel_front', img.width * 0.5 + math.sin(t * 9) * 5 * go, img.height + 6 + math.sin(t * 13) * 3 * go,
-         s, rot=math.sin(t * 6) * 1.5 * go, anchor=R.banchor('k07_ksyusha_wheel_front', 0.5, 1.0))
-
-
-SHOTS[:] = C.comic([
-    (0.0, 'warm', [((60, 50, 640, 470), 0.0, C.view(s01_board, 0.5), 1.4),
-                   ((730, 50, 460, 470), 3.0, C.view(s02_key, 0.4, 0.45), 1.6),
-                   ((1220, 50, 640, 470), 5.0, C.view(s03_dash, 0.55), 1.5),
-                   ((60, 550, 860, 480), 7.0, C.native(wheel_front), 2.2),
-                   ((950, 550, 910, 480), 9.0, C.view(s04_top, 0.5), 2.95)]),
-], (12.9, s05_parked), DUR)
-
-FILM = C.Film('park', OUT, DUR, SHOTS, build_audio, live={'k06_parked': (0.4, 0)})
+FILM = C.Film('park', OUT, DUR, SHOTS, build_audio,
+              cuts={3.0: C.dissolve(0.3), 5.0: C.dissolve(0.25), 9.0: C.dissolve(0.3), 12.0: C.dissolve(0.3)},
+              hits=((3.55, 0.6), (5.25, 1.0), (11.45, 1.0)),
+              live={'k03_dash': (0.6, 0), 'k06_parked': (0.4, 0), 'k07_ksyusha_wheel_front': (0.8, 0)})
 render = FILM.render
 
 if __name__ == '__main__':

@@ -65,6 +65,21 @@ CLOCK_C = (778, 521)           # p2_clock: ось стрелок
 FLAT_WIN = (872, 197)          # фон квартиры: окно
 
 
+PROC = 'h10_guests_procession_color'
+PROC_TALL = R.bbox(PROC)[3] - R.bbox(PROC)[1]
+
+
+def marching(t):
+    """Гости шагают: вся вереница одним листом, по ней бежит мягкая волна — каждый подпрыгивает в своей фазе."""
+    im = R.src(PROC)
+    n = 28
+    xs = [round(im.width * i / n) for i in range(n + 1)]
+    dy = [9 * math.sin(t * 9 - x * 2 * math.pi / 640) for x in xs]
+    mesh = [((xs[i], 0, xs[i + 1], im.height),
+             (xs[i], dy[i], xs[i], im.height + dy[i], xs[i + 1], im.height + dy[i + 1], xs[i + 1], dy[i + 1])) for i in range(n)]
+    return im.transform(im.size, Image.Transform.MESH, mesh, Image.Resampling.BICUBIC)
+
+
 @lru_cache(maxsize=None)
 def blurred(name: str, radius: int, dim: float) -> str:
     im = R.src(name).filter(ImageFilter.GaussianBlur(radius))
@@ -104,13 +119,15 @@ def s01_street(f, t):
     # дверь приоткрыта — тёплый свет
     dx, dy = cam.pt(DOOR_X, 560)
     P.add_glow(f, (255, 190, 110), dx, dy, 260 * cam.s, 0.35 * seg(t, 1.5, 2.5))
-    # шествие гостей в цвете: голова колонны идёт к двери, дошедшие «входят» и пропадают
-    bb = R.bbox('h10_guests_procession_color')
-    k = FIG_H * 1.15 / (bb[3] - bb[1])
-    head = lerp(1050, DOOR_X + 380, seg(t, 0, 6.0))
+    # шествие: голова колонны (правый край) от x 1150 до двери и дальше — там силуэты «входят» и пропадают
+    k = FIG_H * 1.12 / PROC_TALL
+    head = lerp(1100, DOOR_X + 650, seg(t, 0, 6.0))
+    total = R.src(PROC).width
     layer = Image.new('RGBA', f.size, (0, 0, 0, 0))
-    x, y = cam.pt(head, WALK_Y - abs(math.sin(t * 5.5)) * 5)
-    blit(layer, 'h10_guests_procession_color', x, y, cam.s * k, anchor=R.banchor('h10_guests_procession_color', 1.0, 1.0))
+    x, y = cam.pt(head - total * k / 2, WALK_Y)
+    walk = marching(t).resize((round(total * k * cam.s), round(R.src(PROC).height * k * cam.s)), Image.Resampling.LANCZOS)
+    layer.alpha_composite(walk.crop((max(0, round(walk.width / 2 - x)), 0, walk.width, walk.height)),
+                          (max(0, round(x - walk.width / 2)), round(y - walk.height * R.bbox(PROC)[3] / R.src(PROC).height)))
     # кто дошёл до двери — вошёл
     door_sx = cam.pt(DOOR_X, 0)[0]
     a = np.array(layer.getchannel('A')).astype(np.float32)
@@ -120,8 +137,9 @@ def s01_street(f, t):
     f.alpha_composite(layer)
     P.falling_snow(f, t, 90, alpha=0.85)
     sc, al = pop(t, 0.8, 3.5)
-    put_img(f, sfx_word('скрип-скрип', 60, fill=(220, 232, 255)), f.width * 0.2, f.height * 0.16, sc, rot=-6, alpha=al)
-    f.alpha_composite(vignette(f.width, f.height, 0.45))
+    put_img(f, sfx_word('скрип-скрип', 60, fill=(220, 232, 255)), W * 0.14, H * 0.8, sc, rot=-6, alpha=al)
+    f.alpha_composite(vignette(W, H, 0.45))
+    tint(f, (0, 0, 0), 1 - seg(t, 0, 0.5))
 
 
 # 2. Окно квартиры: снег за окном теперь падает, далеко — салют
@@ -145,7 +163,7 @@ def s02_window(f, t):
         if 0 <= t - tb < 0.7:
             P.add_glow(f, M.FW_COLORS[ci], *cam.pt(u, v), 500, 0.18 * (1 - (t - tb) / 0.7))
     sc, al = pop(t, 0.5, 3.2)
-    put_img(f, sfx_word('бум… бум…', 56, fill=(200, 215, 255)), W * 0.78, H * 0.14, sc, rot=6, alpha=al * 0.9)
+    put_img(f, sfx_word('бум… бум…', 56, fill=(200, 215, 255)), W * 0.33, H * 0.36, sc, rot=-5, alpha=al * 0.9)
     f.alpha_composite(vignette(W, H, 0.4))
 
 
@@ -172,7 +190,7 @@ def pn_fifa(img, tl):
     ph = (tl * 0.8) % 1
     P.sparkle(img, ox + 10, oy - 10, 30 * math.sin(math.pi * ph), math.sin(math.pi * ph))
     sc, al = pop(tl, 0.4, 2.2)
-    put_img(img, sfx_word('дзинь', 54), img.width * 0.25, img.height * 0.14, sc, rot=-8, alpha=al)
+    put_img(img, sfx_word('дзинь', 54), img.width * 0.79, img.height * 0.5, sc, rot=8, alpha=al)
 
 
 def pn_bryuzgin(img, tl):
@@ -183,7 +201,7 @@ def pn_bryuzgin(img, tl):
     cy = img.height * 0.985 + (470 - bb[3]) * s * breathe
     steam(img, cx, cy, tl, s=s * 2.2)
     sc, al = pop(tl, 0.5, 2.2)
-    put_img(img, sfx_word('м-м-м…', 52), img.width * 0.76, img.height * 0.14, sc, rot=8, alpha=al)
+    put_img(img, sfx_word('м-м-м…', 48), img.width * 0.8, img.height * 0.14, sc, rot=8, alpha=al)
 
 
 def pn_pryanya(img, tl):
@@ -206,7 +224,7 @@ def pn_snail(img, tl):
     bob = math.sin(tl * 1.8) * 4
     _guest(img, 'h06_snail_table', tl, fit=0.8, bob=bob)
     sc, al = pop(tl, 0.4, 2.4)
-    put_img(img, sfx_word('тик-так', 50), img.width * 0.7, img.height * 0.14, sc, rot=7, alpha=al)
+    put_img(img, sfx_word('тик-так', 50), img.width * 0.27, img.height * 0.15, sc, rot=-7, alpha=al)
 
 
 def pn_toast(img, tl):
@@ -216,7 +234,7 @@ def pn_toast(img, tl):
     if tl % 1.6 > 0.7:
         P.sparkle(img, img.width * 0.5, img.height * 0.5, 40 * clink, clink)
     sc, al = pop(tl, 0.7, 2.4)
-    put_img(img, sfx_word('дзынь!', 58), img.width * 0.24, img.height * 0.14, sc, rot=-8, alpha=al)
+    put_img(img, sfx_word('дзынь!', 50), img.width * 0.19, img.height * 0.14, sc, rot=-8, alpha=al)
 
 
 def pn_pets(img, tl):
@@ -227,19 +245,35 @@ def pn_pets(img, tl):
     put_img(img, sfx_word('мур-р…', 52, fill=(255, 220, 200)), img.width * 0.75, img.height * 0.14, sc, rot=6, alpha=al)
     for j in range(3):
         ph = (tl * 0.45 + j / 3) % 1
-        put_img(img, sfx_word('z', 30 + 10 * j, fill=(220, 230, 255)), img.width * (0.3 + 0.07 * j + 0.1 * ph),
-                img.height * (0.35 - 0.2 * ph), 1.0, alpha=math.sin(math.pi * ph))
+        put_img(img, sfx_word('z', 30 + 10 * j, fill=(220, 230, 255)), img.width * (0.1 + 0.07 * j + 0.08 * ph),
+                img.height * (0.24 - 0.17 * ph), 1.0, alpha=math.sin(math.pi * ph))
 
 
-GUESTS = (((30, 30, 600, 500), 0.0, pn_fifa, (-1, 0)), ((660, 30, 600, 500), 2.7, pn_bryuzgin, (0, -1)),
+GUESTS = (((30, 30, 600, 500), 0.2, pn_fifa, (-1, 0)), ((660, 30, 600, 500), 2.7, pn_bryuzgin, (0, -1)),
           ((1290, 30, 600, 500), 5.2, pn_pryanya, (1, 0)), ((30, 550, 600, 500), 7.7, pn_snail, (-1, 0)),
           ((660, 550, 600, 500), 10.2, pn_toast, (0, 1)), ((1290, 550, 600, 500), 12.7, pn_pets, (1, 0)))
+
+
+@shot(10.0, 18.0)
+def s03_guests(f, t):
+    f.alpha_composite(page_bg('warm'))
+    C.page(f, t, GUESTS, 'warm', end=16.4, hold=1.5)
+    if t > 16.0:                                         # дома: Ксюша смотрит на гостей
+        tl = t - 16.0
+        warm = Image.new('RGBA', f.size, (0, 0, 0, 255))
+        _room(warm, 0.6, 0.45, 1.7)
+        P.add_glow(warm, (255, 200, 130), W * 0.45, H * 0.4, 1000, 0.35)
+        s = C.figure(warm, 'h11_ksyusha_warm', W * 0.5, lerp(0.95, 1.0, ease_io(seg(tl, 0, 2))), sink=10)
+        bb = R.bbox('h11_ksyusha_warm')
+        steam(warm, W * 0.5 + (775 - (bb[0] + bb[2]) / 2) * s, H + 10 + (610 - bb[3]) * s, tl, s=1.1)
+        warm.alpha_composite(vignette(W, H, 0.35))
+        f.paste(Image.blend(f, warm, ease_io(seg(tl, 0, 0.45))))
 
 
 # 4. Часы квартиры: секундная стрелка пошла дальше XII — время идёт
 @shot(28.0, 5.0)
 def s04_clock(f, t):
-    cam = Cam(f, 'p2_clock', 0.506, 0.52, lerp(1.0, 1.08, ease_io(seg(t, 0, 5))))
+    cam = Cam(f, 'p2_clock', 0.506, 0.52, lerp(1.0, 1.32, ease_io(seg(t, 0, 5))))
     cam.draw_bg()
     ticks = int(t / 0.6)
     ang = 6.0 * ticks + 6.0 * R.back(seg(t - ticks * 0.6, 0, 0.12), 3) + 6.0
@@ -251,7 +285,7 @@ def s04_clock(f, t):
                     H * (0.2 + 0.05 * (j % 3)), sc, rot=(-8 if j % 2 == 0 else 8), alpha=al)
     P.add_glow(f, (255, 200, 120), W * 0.85, H * 0.4, 600, 0.25)
     sc, al = pop(t, 3.4, 1.6)
-    put_img(f, sfx_word('дзинь!', 80), W * 0.5, H * 0.86, sc, rot=-4, alpha=al)
+    put_img(f, sfx_word('дзинь!', 80), W * 0.87, H * 0.84, sc, rot=-4, alpha=al)
     f.alpha_composite(vignette(W, H, 0.4))
 
 
@@ -269,40 +303,19 @@ def s05_flat(f, t):
         ph = (t * 0.35 + j / 6) % 1
         x, y = cam.pt(300 + 260 * j + 60 * hashf(j), 520 + 120 * hashf(j * 3))
         P.sparkle(f, x, y - 120 * ph, 22 * math.sin(math.pi * ph), 0.8 * math.sin(math.pi * ph))
-    tint(f, (0, 0, 0), ease_io(seg(t, 6.3, 7.0)))
+    tint(f, (0, 0, 0), seg(t, 6.6, 7.0))
 
 
 # ------------------------------------------------------------------ звук
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-SCORE = [('mus_finale', 0.0, 0.0, DUR, 1.0, 1.0, 1.8)]     # один трек без склеек, на часах — тише
-LEVEL = [(0, 0.8), (9.0, 0.95), (27.0, 0.95), (29.0, 0.55), (32.0, 0.55), (34.5, 1.0), (DUR, 1.0)]
-ICE = None
+# тема дома (она же играет в квартире в игре); на часах замолкает и тихо возвращается
+SCORE = [('mus_home', 0.0, 0.0, 27.9, 0.8, 0.5, 0.7), ('mus_home', 28.0, 33.1, 40.0, 0.75, 0.6, 1.2)]
 
 
 def build_audio(path: Path):
     n = int(DUR * SR)
-    music = np.zeros(n, np.float32)
     fx = np.zeros(n, np.float32)
-    mb, bell, burst = C.in_key(R.music_box, 'mus_finale'), C.in_key(R.bell, 'mus_finale'), R.noise_burst
-    # тёплый вальс (фа мажор) на весь ролик, тише на часах
-    theme = (72, 69, 72, 77, 76, 74, 72, 70, 69, 70, 72, 74, 72, 69, 65, None,
-             69, 70, 72, 74, 76, 77, 79, 77, 76, 74, 72, 70, 69, 67, 65, None)
-    bass = (41, 46, 41, 48, 41, 46, 48, 41)
-    beat = 0.42
-    i = 0
-    while True:
-        tb = 0.3 + i * beat
-        if tb > 38.5:
-            break
-        quiet = 0.45 if 28.0 <= tb < 33.0 else 1.0
-        m_ = theme[i % len(theme)]
-        if m_:
-            mb(music, tb, m_, 0.085 * quiet, tau=0.55)
-        if i % 3 == 0:
-            mb(music, tb, bass[(i // 3) % len(bass)], 0.12 * quiet, tau=1.0)
-        else:
-            mb(music, tb, bass[(i // 3) % len(bass)] + 12 + (4 if i % 3 == 1 else 7), 0.04 * quiet, tau=0.3)
-        i += 1
+    mb, bell, burst = C.in_key(R.music_box, 'mus_home'), C.in_key(R.bell, 'mus_home'), R.noise_burst
     # 0–6: скрип снега под шагами
     for j in range(16):
         burst(fx, 0.4 + j * 0.34, 0.07, 0.05, lp=0.18)
@@ -328,59 +341,21 @@ def build_audio(path: Path):
         P.whistle(fx, t0 + at[pn_pets] + 0.5 + j * 0.9, 0.5, 90, 70, 0.04)
     # 28–33: тик-так, колокольчик
     for j in range(9):
-        burst(fx, 28.0 + j * 0.6, 0.018, 0.12, lp=0.9 if j % 2 == 0 else 0.5)
+        burst(fx, 28.0 + j * 0.6, 0.018, 0.32, lp=0.9 if j % 2 == 0 else 0.5)
     bell(fx, 31.4, 98, 0.08)
     bell(fx, 31.45, 103, 0.05)
     # 33–40: тёплый аккорд
-    for m_, g in ((41, 0.1), (48, 0.09), (53, 0.09), (57, 0.08), (60, 0.07), (65, 0.06)):
-        mb(music, 33.2, m_, g, tau=2.8)
-    for m_, g in ((41, 0.08), (53, 0.07), (60, 0.06), (69, 0.05), (72, 0.05)):
-        mb(music, 37.0, m_, g, tau=2.8)
-    music = R.reverb(music)
     SAMPLES = [('voice_cat', 10 + at[pn_pets] + 0.5, 0.35, 0.8), ('sfx_steam_hiss', 10 + at[pn_bryuzgin] + 0.5, 0.12, 1.3)]   # (звук, момент, громкость, скорость)
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
-    C.mixdown(path, np.zeros(n, np.float32), fx, SCORE, level=LEVEL, ice=ICE, duck_by=0.25, fade_out=1.0)
+    C.mixdown(path, fx, SCORE)
 
 
 # ------------------------------------------------------------------ режиссура
-def procession(img, t):
-    """Гости крупно: Пряня, Брюзгин, Ника, Лёха, Света и Ксюша с питомцами идут в гости."""
-    cam = Cam(img, blurred('h01_street_home', 5, 0.85), 0.42 + 0.02 * t, 0.62, 1.5)
-    cam.draw_bg()
-    bb = R.bbox('h10_guests_procession_color')
-    s = img.height * 0.8 / (bb[3] - bb[1])
-    total = (bb[2] - bb[0]) * s
-    x = lerp(img.width * 0.72, img.width * 1.02, ease_out(seg(t, 0, 5)))
-    blit(img, 'h10_guests_procession_color', x - total / 2, img.height * 0.98 - abs(math.sin(t * 5.5)) * 6, s,
-         anchor=R.banchor('h10_guests_procession_color', 0.5, 1.0))
-    P.falling_snow(img, t, 50, alpha=0.8)
-
-
-def ksyusha_warm(img, t):
-    """Ксюша с кружкой смотрит на гостей."""
-    _room(img, 0.45, 0.45, 1.7)
-    bb = R.bbox('h11_ksyusha_warm')
-    s = img.height * 0.94 / (bb[3] - bb[1])
-    blit(img, 'h11_ksyusha_warm', img.width * 0.5, img.height + 6, s * lerp(1.0, 1.04, ease_io(seg(t, 0, 6))),
-         anchor=R.banchor('h11_ksyusha_warm', 0.5, 1.0))
-    P.add_glow(img, (255, 205, 130), 0, img.height * 0.2, img.width * 0.9, 0.25)
-
-
-_ROWS = ((60, 50), (680, 50), (1300, 50), (60, 550), (680, 550), (1300, 550))
-SHOTS[:] = C.comic([
-    (0.0, 'cold', [((60, 50, 1800, 480), 0.0, C.native(s01_street), 5.2),
-                   ((60, 550, 1020, 480), 2.8, C.native(procession), 4.5),
-                   ((1110, 550, 750, 480), 6.0, C.view(s02_window), 3.4)]),
-    (10.0, 'warm', [((x, y, 560 if x > 1200 else 590, 480), 10.0 + at, C.native(fn), 2.0)
-                    for (x, y), (_, at, fn, _) in zip(_ROWS, GUESTS)]),
-    (25.8, 'warm', [((60, 50, 985, 980), 25.8, C.native(ksyusha_warm), 99),
-                    ((1075, 50, 785, 980), 28.0, C.view(s04_clock, 0.5), 99)]),
-], (33.0, s05_flat), DUR)
-
-FILM = C.Film('home', OUT, DUR, SHOTS, build_audio, settle=2.0,
+FILM = C.Film('home', OUT, DUR, SHOTS, build_audio,
+              cuts={6.0: C.dissolve(0.45), 10.0: C.dissolve(0.3), 28.0: C.dissolve(0.3), 33.0: C.dissolve(0.45)}, settle=2.0,
               live={'h03_fifa_ornament': (0.8, 0), 'h04_bryuzgin_cocoa': (0.7, 1), 'h06_snail_table': (0.6, 2),
-                    'h07_friends_toast': (0.7, 3), 'h08_spitz_vasilisa': (0.8, 4), 'h11_ksyusha_warm': (0.7, 5)})
+                    'h07_friends_toast': (0.7, 3), 'h08_spitz_vasilisa': (0.8, 4), 'h11_ksyusha_warm': (0.8, 2)})
 render = FILM.render
 
 if __name__ == '__main__':

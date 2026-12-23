@@ -1,11 +1,11 @@
-import type { GameObjects, Input, Scene } from 'phaser';
+import type { GameObjects, Input } from 'phaser';
 import { isPlaceholder } from '../../game/assets/placeholder';
 import { getGameData } from '../../game/data/gameData';
 import { isTouchDevice } from '../../ui/fullscreen';
+import { UI_INK } from '../../ui/canvasTheme';
 import { MIN_TOUCH_CSS, stageRect } from '../../ui/stage';
 import { puzzleButton, puzzleLabel } from './puzzleStyle';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
-import { queueImage } from '../../game/assets/mobile';
 import { MOBILE_PUZZLE } from './mobileLayout';
 import {
     GALLERY_COURSE_IDS, GALLERY_COURSES, GALLERY_WIDTH, GALLERY_HEIGHT, GalleryRun,
@@ -19,13 +19,15 @@ const MOBILE_STAGE_SCALE = 1.18;
 const GOLD = '#ffe088', CREAM = '#fff2d6';
 export const GALLERY_CABINET = 'bg_gallery_cabinet';
 const STAGE = 'bg_gallery_stage';
-const GALLERY_ART = new Set([GALLERY_CABINET, STAGE, 'ui_gallery_button',
-    ...(['flake', 'bell', 'star', 'spitz'] as const).map(kind => `gallery_target_${kind}`)]);
+const POSTERS = 'pz_gallery_posters';
+const GALLERY_ART = [POSTERS, STAGE,
+    ...(['flake', 'bell', 'star', 'spitz'] as const).map(kind => `gallery_target_${kind}`)];
 const COLORS: Record<GalleryTargetKind, number> = { flake: 0x9fe5ef, bell: 0xf4825b, star: 0xffd268, spitz: 0xac91ca };
 const t = (key: string) => getGameData()?.texts.t(`gallery.${key}`) ?? key;
 
 export class GalleryScreen extends OverlayScreen {
-    readonly closeStyle = { color: '#fff0cf', backgroundColor: '#56272c', stroke: '#c89852', strokeThickness: 1 };
+    readonly bg = GALLERY_CABINET;
+    readonly art = GALLERY_ART;
     private content: GameObjects.Container;
     private targetLayer: GameObjects.Container;
     private readonly signs = new Map<GalleryTarget, GameObjects.Image | GameObjects.Graphics>();
@@ -46,14 +48,6 @@ export class GalleryScreen extends OverlayScreen {
     private impact: { x: number; y: number; at: number; color: number } | null = null;
 
     constructor(private readonly arcade = false) { super(); }
-
-    preload(scene: Scene): void {
-        if (!this.arcade) return;
-        const entries = getGameData()?.manifest.entries ?? [];
-        for (const entry of entries) {
-            if (GALLERY_ART.has(entry.key) && !scene.textures.exists(entry.key)) queueImage(scene, entry, import.meta.env.BASE_URL);
-        }
-    }
 
     create(container: GameObjects.Container): void {
         this.touch = isTouchDevice();
@@ -102,23 +96,35 @@ export class GalleryScreen extends OverlayScreen {
 
     private menu(): void {
         this.frame(t('choose'));
+        const touch = this.touch;
+        const height = touch ? 466 : 318, pitch = touch ? 300 : 228, left = touch ? -515 : -420, top = touch ? -285 : -152;
         GALLERY_COURSE_IDS.forEach((id, index) => {
-            const x = (index - 1) * (this.touch ? 435 : 365);
+            const x = left + index * pitch;
+            const poster = this.scene.add.image(x, top + height / 2, POSTERS, index).setName(`gallery-course-${id}`)
+                .setInteractive({ cursor: 'var(--cursor-action)' });
+            const scale = height / poster.height;
+            poster.setScale(scale).on('pointerdown', () => this.start(id));
+            poster.on('pointerover', () => poster.setScale(scale * 1.03)).on('pointerout', () => poster.setScale(scale));
+            this.content.add(poster);
+            // Название — на чистой бумаге внизу афиши.
+            const ink = { color: UI_INK, strokeThickness: 0, wordWrap: { width: height * .4 } };
+            this.content.add([
+                puzzleLabel(this.scene, x, top + height * .805, t(`course.${id}`), touch ? 30 : 20, { ...ink, fontStyle: 'bold' }),
+            ]);
             const score = this.services.state.galleryScores[id];
-            this.button(x, this.touch ? -210 : -104, this.touch ? 410 : 335, t(`course.${id}`), () => this.start(id), `gallery-course-${id}`, 27);
-            this.label(x, this.touch ? -116 : -43, t(`motion.${id}`), 24);
-            this.label(x, this.touch ? -72 : -6, `${t('spitzRecord')} ${GALLERY_COURSES[id].record}`, 23);
-            this.label(x, this.touch ? -31 : 30, `${t('best')} ${score ?? '—'}`, 25, GOLD);
+            const line = (n: number) => top + height + (touch ? 24 + 36 * n : 18 + 24 * n);
+            [t(`motion.${id}`), `${t('spitzRecord')} ${GALLERY_COURSES[id].record}`, `${t('best')} ${score ?? '—'}`].forEach((value, n) =>
+                this.content.add(puzzleLabel(this.scene, x, line(n), value, touch ? 27 : 21, { color: n === 2 ? GOLD : CREAM })));
         });
         const kinds = ['flake', 'bell', 'star', 'spitz'] as const;
         kinds.forEach((kind, index) => {
-            const x = (index - 1.5) * (this.touch ? 315 : 270);
-            this.content.add(this.sign(kind).setPosition(x, this.touch ? 65 : 101));
-            this.label(x, this.touch ? 140 : 170, t(`target.${kind}`), 23);
+            const y = top + (index + .5) * height / 4;
+            this.content.add(this.sign(kind).setPosition(touch ? 315 : 215, y));
+            this.label(touch ? 530 : 390, y, t(`target.${kind}`), 23);
         });
-        this.label(0, this.touch ? 215 : 236, t('instructions'), 25);
-        this.label(0, this.touch ? 277 : 290, t('bonusRule'), 24, GOLD);
-        this.label(0, 344, t(this.touch ? 'controlsTouch' : 'controls'), 24);
+        this.label(0, touch ? 326 : 268, t('instructions'), 24);
+        this.label(0, touch ? 361 : 300, t('bonusRule'), 24, GOLD);
+        this.label(0, touch ? 396 : 332, t(touch ? 'controlsTouch' : 'controls'), 24);
     }
 
     private start(id: GalleryCourseId): void {

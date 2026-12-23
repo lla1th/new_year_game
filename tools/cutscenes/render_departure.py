@@ -33,7 +33,7 @@ import cine as C                                            # noqa: E402
 from render_intro import lerp, seg, ease_io, ease_out, hashf  # noqa: E402
 
 ROOT = R.ROOT
-SRC = ROOT / 'docs/cutscenes/express_departure'
+SRC = R.SRC = ROOT / 'docs/cutscenes/express_departure'
 BG_TRAIN = ROOT / 'public/assets/img/backgrounds/bg_station_t23.webp'
 M_SHADOW = ROOT / 'public/assets/img/characters/m_shadow.png'
 SFX = ROOT / 'tools/cutscenes/sfx'
@@ -457,10 +457,20 @@ def framing(t: float) -> tuple[float, float, float]:
     return lerp(W / 2, TICKET_AT[0] - cam, k), lerp(H / 2, TICKET_AT[1] - 30, k), lerp(1.0, zmax, k)
 
 
+def window_close(t: float) -> Image.Image:
+    """Окно вагона крупно: за занавеской силуэт М. касается цилиндра. Камера едет вместе с вагоном, вагон чуть трясёт."""
+    k = seg(t, CUT_WINDOW, CUT_WIDE)
+    f = Image.new('RGBA', (W, H), (0, 0, 0, 255))
+    cam = R.Cam(f, 'g3_window_m_closeup', 0.5, 0.45, lerp(1.04, 1.28, ease_io(k)), shake=(math.sin(t * 31) * 2, math.cos(t * 26) * 3))
+    cam.draw_bg()
+    return f
+
+
 def frame(t: float) -> Image.Image:
-    f = world_frame(t)
+    close = CUT_WINDOW <= t < CUT_WIDE
+    f = window_close(t) if close else world_frame(t)
     cx, cy, z = framing(t)
-    if z > 1.001:
+    if z > 1.001 and not close:
         w, h = W / z, H / z
         x0, y0 = min(max(cx - w / 2, 0), W - w), min(max(cy - h / 2, 0), H - h)
         f = f.resize((W, H), Image.Resampling.BICUBIC, box=(x0, y0, x0 + w, y0 + h))
@@ -511,36 +521,7 @@ def build_audio(path: Path):
         w.writeframes((mix * 32767).astype(np.int16).tobytes())
 
 
-def part_of(t0):
-    """Кусок ролика с крупностью, которая была в монтаже (framing), как содержимое панели."""
-    def fn(f, t):
-        f.paste(frame(t0 + t).convert('RGBA'))
-    return fn
-
-
-@lru_cache(maxsize=1)
-def _window_m_src():
-    R._IMGS['__window_m'] = _load('g3_window_m_closeup')
-
-
-def window_m(img, t):
-    """В окне вагона — силуэт М.: крупно, медленный наезд, снег за окном."""
-    _window_m_src()
-    cam = R.Cam(img, '__window_m', 0.5, 0.5, lerp(1.0, 1.08, ease_io(seg(t, 0, 3))))
-    cam.draw_bg()
-    R.snow(img, t, 30, 41)
-    img.alpha_composite(R.vignette(*img.size, 0.4))
-
-
-CUT_FINAL = 7.6
-SHOTS = C.comic([
-    (0.0, 'cold', [((60, 50, 1130, 480), 0.0, C.view(part_of(0.0), 0.5, 0.42), CUT_DOOR - 0.02),
-                   ((1220, 50, 640, 480), CUT_DOOR, C.view(part_of(CUT_DOOR), 0.5), CUT_LOCO - CUT_DOOR - 0.02),
-                   ((60, 550, 885, 480), CUT_LOCO, C.view(part_of(CUT_LOCO), 0.5), CUT_WINDOW - CUT_LOCO - 0.02),
-                   ((975, 550, 885, 480), CUT_WINDOW, C.native(window_m), 99)]),
-], (CUT_FINAL, part_of(CUT_FINAL)), DUR)
-
-FILM = C.Film('departure', OUT, DUR, SHOTS, build_audio)
+FILM = C.Film('departure', OUT, DUR, [], build_audio, raw=frame, hits=((T_HORN, 0.7),), cuts={CUT_WIDE: C.dissolve(0.3)})
 render = FILM.render
 
 if __name__ == '__main__':

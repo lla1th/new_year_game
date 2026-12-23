@@ -1,8 +1,9 @@
 import { test, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { HintSystem } from '../../src/game/systems/HintSystem';
 import type { Goal } from '../../src/game/script/types';
 import type { FlagId } from '../../src/game/data/types';
-import { GOALS } from '../../src/game/levels/goals';
+import { currentGoalKey, GOALS } from '../../src/game/levels/goals';
 
 test('hint steps and goal switching', () => {
   const goals: Goal[] = [{ flag: 'HOME_SPITZ_FREED', hintKeys: ['h1', 'h2', 'h3'] }, { flag: 'HOME_LEFT', hintKeys: ['p1', 'p2', 'p3'] }];
@@ -37,4 +38,21 @@ test('лесная подсказка учитывает зов и текущу�
   expect(hints.nextHint()).toBe('hint.CAVE_FOUND.left');
   flags.add('FOREST_FORK_2');
   expect(hints.nextHint()).toBe('hint.CAVE_FOUND.ahead');
+});
+
+test('цель в Дневнике: у каждой есть текст, дело экспресса не раскрывается заранее', () => {
+  const ru: Record<string, string> = JSON.parse(readFileSync(new URL('../../public/data/texts/ru.json', import.meta.url), 'utf8'));
+  const flags = new Set<FlagId>();
+  const key = () => currentGoalKey(flag => flags.has(flag));
+  for (const { flag } of GOALS) {
+    expect(ru[key()!], key()!).toBeTruthy();
+    if (flag === 'EXPRESS_SOLVED') {
+      expect(key()).toBe('goal.EXPRESS_SOLVED.train');
+      flags.add('EXPRESS_ENTERED'); expect(key()).toBe('goal.EXPRESS_SOLVED');
+      flags.add('EXPRESS_BRYUZGIN_THAWED'); expect(key()).toBe('goal.EXPRESS_SOLVED.star');
+      expect(ru[key()!]).toBeTruthy();
+    }
+    flags.add(flag);
+  }
+  expect(key()).toBeNull();
 });

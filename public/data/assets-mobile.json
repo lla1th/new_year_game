@@ -121,41 +121,11 @@
    "height": 1080,
    "source": "0513eae02e70"
   },
-  "img/backgrounds/close_bake.webp": {
-   "path": "m/img/backgrounds/close_bake.webp",
-   "width": 1536,
-   "height": 1024,
-   "source": "7f8f1ae98e1f"
-  },
-  "img/backgrounds/close_clue_board.webp": {
-   "path": "m/img/backgrounds/close_clue_board.webp",
-   "width": 1920,
-   "height": 1080,
-   "source": "82e345d5e378"
-  },
   "img/backgrounds/close_compartment_platform.webp": {
    "path": "m/img/backgrounds/close_compartment_platform.webp",
    "width": 1920,
    "height": 1080,
    "source": "384055fa2894"
-  },
-  "img/backgrounds/close_gears.webp": {
-   "path": "m/img/backgrounds/close_gears.webp",
-   "width": 1920,
-   "height": 1080,
-   "source": "4749a6313b23"
-  },
-  "img/backgrounds/close_generator.webp": {
-   "path": "m/img/backgrounds/close_generator.webp",
-   "width": 1536,
-   "height": 1024,
-   "source": "e7dc1a6ea91c"
-  },
-  "img/backgrounds/close_lock15.webp": {
-   "path": "m/img/backgrounds/close_lock15.webp",
-   "width": 1536,
-   "height": 1024,
-   "source": "8f7807d4a32d"
   },
   "img/backgrounds/fair_dark.webp": {
    "path": "m/img/backgrounds/fair_dark.webp",
@@ -1187,6 +1157,60 @@
    "frameHeight": 256,
    "source": "54d07b5442f9"
   },
+  "img/clues/clue_close_cracker.webp": {
+   "path": "m/img/clues/clue_close_cracker.webp",
+   "width": 1672,
+   "height": 941,
+   "source": "e2f3af922e68"
+  },
+  "img/clues/clue_close_hatbox.webp": {
+   "path": "m/img/clues/clue_close_hatbox.webp",
+   "width": 1672,
+   "height": 941,
+   "source": "bf5678c8bba0"
+  },
+  "img/clues/clue_close_salt.webp": {
+   "path": "m/img/clues/clue_close_salt.webp",
+   "width": 1672,
+   "height": 941,
+   "source": "43188b586e9e"
+  },
+  "img/clues/clue_close_slippers.webp": {
+   "path": "m/img/clues/clue_close_slippers.webp",
+   "width": 1672,
+   "height": 941,
+   "source": "687d372406f2"
+  },
+  "img/clues/clue_close_snapshot.webp": {
+   "path": "m/img/clues/clue_close_snapshot.webp",
+   "width": 1670,
+   "height": 941,
+   "source": "1dbc0a7d91d6"
+  },
+  "img/clues/clue_close_snowflake.webp": {
+   "path": "m/img/clues/clue_close_snowflake.webp",
+   "width": 1672,
+   "height": 941,
+   "source": "fde5cb666a1b"
+  },
+  "img/clues/clue_close_tea.webp": {
+   "path": "m/img/clues/clue_close_tea.webp",
+   "width": 1671,
+   "height": 941,
+   "source": "a7d4576714de"
+  },
+  "img/clues/clue_close_ticket.webp": {
+   "path": "m/img/clues/clue_close_ticket.webp",
+   "width": 1672,
+   "height": 941,
+   "source": "28107e36980f"
+  },
+  "img/clues/clue_close_watch.webp": {
+   "path": "m/img/clues/clue_close_watch.webp",
+   "width": 1672,
+   "height": 941,
+   "source": "955e7066e80c"
+  },
   "img/gallery/bg_gallery_cabinet.webp": {
    "path": "m/img/gallery/bg_gallery_cabinet.webp",
    "width": 1536,
@@ -1198,12 +1222,6 @@
    "width": 1650,
    "height": 516,
    "source": "4db5dc352f59"
-  },
-  "img/props/lock15_plate.webp": {
-   "path": "m/img/props/lock15_plate.webp",
-   "width": 1024,
-   "height": 1024,
-   "source": "7c7b7f556b90"
   },
   "img/props/lock15_tile.webp": {
    "path": "m/img/props/lock15_tile.webp",
@@ -1261,6 +1279,146 @@
    "frameHeight": 560,
    "source": "aaac515e0666"
   },
+  "img/puzzles/pz_ask_notebook.webp": {
+   "path": "m/img/puzzles/pz_ask_notebook.webp",
+   "width": 1139,
+   "height": 1100,
+   "source": "a95e9b605111"
+  },
+  "img/puzzles/pz_bake_bg.webp": {
+   "path": "m/img/puzzles/pz_bake_bg.webp",
+   "width": 1672,
+   "height": 941,
+   "source": "529cf6d48fa9"
+  },
+  "img/puzzles/pz_bake_cookies.webp": {
+   "path": "m/img/puzzles/pz_bake_cookies.webp",
+   "width": 720,
+   "height": 720,
+   "frameWidth": 160,
+   "frameHeight": 160,
+   "source": "7cbee637d612"
+  },
+  "img/puzzles/pz_bake_tray.webp": {
+   "path": "m/img/puzzles/pz_bake_tray.webp",
+   "width": 1100,
+   "height": 497,
+   "source": "a1699d6b64bc"
+  },
+  "img/puzzles/pz_deduce_bg.webp": {
+   "path": "m/img/puzzles/pz_deduce_bg.webp",
+   "width": 1672,
+   "height": 941,
+   "source": "82453962cc15"
+  },
+  "img/puzzles/pz_frost_bg.webp": {
+   "path": "m/img/puzzles/pz_frost_bg.webp",
+   "width": 1672,
+   "height": 941,
+   "source": "f88adffe894a"
+  },
+  "img/puzzles/pz_gallery_posters.webp": {
+   "path": "m/img/puzzles/pz_gallery_posters.webp",
+   "width": 960,
+   "height": 640,
+   "frameWidth": 213,
+   "frameHeight": 427,
+   "source": "0f3ed7596e28"
+  },
+  "img/puzzles/pz_gears_bg.webp": {
+   "path": "m/img/puzzles/pz_gears_bg.webp",
+   "width": 1672,
+   "height": 941,
+   "source": "cfd605180b4f"
+  },
+  "img/puzzles/pz_hide_bg.webp": {
+   "path": "m/img/puzzles/pz_hide_bg.webp",
+   "width": 1672,
+   "height": 941,
+   "source": "23039f678ccb"
+  },
+  "img/puzzles/pz_hide_cookies.webp": {
+   "path": "m/img/puzzles/pz_hide_cookies.webp",
+   "width": 1104,
+   "height": 832,
+   "frameWidth": 123,
+   "frameHeight": 277,
+   "source": "2aa4ce780f53"
+  },
+  "img/puzzles/pz_hide_pryanya.webp": {
+   "path": "m/img/puzzles/pz_hide_pryanya.webp",
+   "width": 768,
+   "height": 512,
+   "frameWidth": 171,
+   "frameHeight": 341,
+   "source": "d2bb4df8fdd7"
+  },
+  "img/puzzles/pz_lock_bg.webp": {
+   "path": "m/img/puzzles/pz_lock_bg.webp",
+   "width": 1672,
+   "height": 941,
+   "source": "0aa902dbf772"
+  },
+  "img/puzzles/pz_lock_plate.webp": {
+   "path": "m/img/puzzles/pz_lock_plate.webp",
+   "width": 865,
+   "height": 1000,
+   "source": "72ba31f6a8f9"
+  },
+  "img/puzzles/pz_sacks_bg.webp": {
+   "path": "m/img/puzzles/pz_sacks_bg.webp",
+   "width": 1672,
+   "height": 941,
+   "source": "5c5bb570449f"
+  },
+  "img/puzzles/pz_sacks_set.webp": {
+   "path": "m/img/puzzles/pz_sacks_set.webp",
+   "width": 900,
+   "height": 600,
+   "frameWidth": 200,
+   "frameHeight": 200,
+   "source": "6f0ca591a467"
+  },
+  "img/puzzles/pz_signals_bg.webp": {
+   "path": "m/img/puzzles/pz_signals_bg.webp",
+   "width": 1672,
+   "height": 941,
+   "source": "14a263d8e899"
+  },
+  "img/puzzles/pz_tracks_bg.webp": {
+   "path": "m/img/puzzles/pz_tracks_bg.webp",
+   "width": 1672,
+   "height": 941,
+   "source": "f6d0ee63c48d"
+  },
+  "img/puzzles/pz_tracks_prints.webp": {
+   "path": "m/img/puzzles/pz_tracks_prints.webp",
+   "width": 600,
+   "height": 512,
+   "frameWidth": 133,
+   "frameHeight": 171,
+   "source": "6e949719708b"
+  },
+  "img/puzzles/pz_verdict_bg.webp": {
+   "path": "m/img/puzzles/pz_verdict_bg.webp",
+   "width": 1672,
+   "height": 941,
+   "source": "097251e5d7a5"
+  },
+  "img/puzzles/pz_verdict_cards.webp": {
+   "path": "m/img/puzzles/pz_verdict_cards.webp",
+   "width": 960,
+   "height": 640,
+   "frameWidth": 320,
+   "frameHeight": 213,
+   "source": "ba8f4852c62a"
+  },
+  "img/puzzles/pz_wires_bg.webp": {
+   "path": "m/img/puzzles/pz_wires_bg.webp",
+   "width": 1672,
+   "height": 941,
+   "source": "041185ac4f87"
+  },
   "img/ui/ui_courier_window.webp": {
    "path": "m/img/ui/ui_courier_window.webp",
    "width": 1008,
@@ -1269,17 +1427,17 @@
   }
  },
  "videos": {
-  "bryuzgin_gifts": "925a79c58b28",
-  "cage_trap": "a9875484789c",
-  "express_departure": "d8700320a89b",
-  "fair_lights": "2643e2d740a5",
-  "home_party": "208541c124a5",
-  "intro": "bb2d710777ea",
-  "midnight": "edc97b6590f4",
-  "pryanya_ride": "00a5c26634c2",
-  "sleigh_park": "b45995ab40ad",
-  "star_tree": "3336e6a3000e",
-  "street": "d7998c3a65bb",
-  "vasilisa_thaw": "ed0c13e1f232"
+  "bryuzgin_gifts": "6d6b3486d1c5",
+  "cage_trap": "395c4661d9b6",
+  "express_departure": "5cb2715c999e",
+  "fair_lights": "94fd72472ba4",
+  "home_party": "0b4b1903ee90",
+  "intro": "f8ab22d8a2e2",
+  "midnight": "a66359e6ce3f",
+  "pryanya_ride": "f924a74a32aa",
+  "sleigh_park": "a029da5b5555",
+  "star_tree": "f48a398fbbdc",
+  "street": "40914a4a838c",
+  "vasilisa_thaw": "2dc71a3a4e8b"
  }
 }

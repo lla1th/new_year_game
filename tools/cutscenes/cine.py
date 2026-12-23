@@ -2,21 +2,19 @@
 
 Каждый render_*.py рисует свои кадры как раньше, а в конце описывает режиссуру одним объектом Film:
 
-    SHOTS[:] = C.comic([(0.0, 'cold', [(рамка, когда, C.view(кадр) или C.native(рисовалка), когда замереть), …]), …],
-                       (начало, финальный_кадр), DUR)
-    FILM = C.Film('fair', OUT, DUR, SHOTS, build_audio, hits=[(0.15, 0.4)], live={...})
+    FILM = C.Film('street', OUT, DUR, SHOTS, build_audio, cuts={3.2: C.dissolve(0.7)}, hits=[(0.15, 1.0)], live={...})
     render = FILM.render
     if __name__ == '__main__': FILM.main()
 
-Что здесь есть (канон — docs/cutscenes/CINEMATIC_REVIEW.md):
-- comic(), pieces() — страницы графического романа: панели мягко проступают по одной и остаются на месте;
-  резких склеек, рывков камеры и вспышек нет; последний кадр — во весь экран и совпадает с картинкой игры;
-- view(), native() — кадр ролика как содержимое панели;
-- hits     — слабый толчок масштаба, только на настоящих ударах (падение клетки, фонарь, бой часов);
+Монтаж — по утверждённой раскадровке (INTRO.md §1, CUTSCENES.md): часть кадров во весь экран, часть — страницы.
+- page()   — страница комикса: панели появляются по очереди, камера плавно въезжает в нужную, в конце видна вся страница;
+- cuts     — между кадрами всегда мягкий наплыв; рывков камеры и диафрагмы нет;
+- hits     — слабый толчок масштаба на настоящих ударах;
 - live     — дыхание и лёгкое покачивание вырезанных персонажей (сетка, ноги на месте);
 - blinks   — моргание: веки рисуются по разметке глаз;
 - свечение ярких мест, цвет, едва заметное зерно (заодно прячет ступеньки сжатия на размытых фонах);
-- mixdown()— один трек игры на ролик, громкость и «лёд» меняются плавно; in_key() держит звоны в тональности трека.
+- mixdown()— музыка игры кусками по раскадровке: вступает и смолкает там, где это написано в сценарии, треки не
+             накладываются; приглушение под звуки, стерео, единая громкость.
 """
 from __future__ import annotations
 
@@ -28,12 +26,12 @@ import shutil
 import subprocess
 import tempfile
 import wave
-from functools import lru_cache
-from multiprocessing import get_context
+from functools import lru_cache, wraps
+from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 import render_intro as R
 
@@ -45,6 +43,50 @@ LUFS = -17.0            # чуть тише музыки игры (−16): в р
 
 
 # ------------------------------------------------------------------ страница комикса
+def _cam_on(rect, cover=0.93, zmax=2.3):
+    """Камера, в которой панель занимает cover кадра: (центр x, центр y, масштаб)."""
+    x, y, w, h = rect
+    z = clamp(min(W * cover / w, H * cover / h), 1.0, zmax)
+    return x + w / 2, y + h / 2, z
+
+
+def page(f, t, panels, kind='warm', end=None, hold=1.6, trans=0.85):
+    """Страница комикса из INTRO.md §1: панели появляются по очереди, камера плавно въезжает в нужную панель, а за hold
+    секунд до end отъезжает и показывает страницу целиком. panels — [(rect, когда, рисовалка(поверхность, время), …)]."""
+    items = [(p[0], p[1], p[2]) for p in panels]
+    keys = [(-9.0, _cam_on(items[0][0]))]
+    keys += [(at - 0.25, _cam_on(rect)) for rect, at, _fn in items[1:]]
+    if end:
+        keys.append((max(end - hold, items[-1][1] + 0.9), (W / 2, H / 2, 1.0)))
+    cx, cy, z = keys[0][1]
+    for at, (x1, y1, z1) in keys[1:]:
+        k = ease_io(seg(t, at, at + trans))
+        cx, cy, z = lerp(cx, x1, k), lerp(cy, y1, k), math.exp(lerp(math.log(z), math.log(z1), k))
+    f.alpha_composite(R.page_bg(kind))
+    for i, ((x0, y0, w0, h0), at, fn) in enumerate(items):
+        fade = 1.0 if i == 0 else ease_io(seg(t, at, at + 0.45))
+        if fade <= 0:
+            continue
+        x, y = (x0 - cx) * z + W / 2, (y0 - cy) * z + H / 2
+        pw, ph = max(2, round(w0 * z)), max(2, round(h0 * z))
+        if x > W or y > H or x + pw < 0 or y + ph < 0:
+            continue
+        phys = Image.new('RGBA', (pw, ph), (0, 0, 0, 255))
+        fn(R.Surf(phys, (w0, h0), z), max(0.0, t - at))
+        d = ImageDraw.Draw(phys)
+        b = round(8 * z)
+        d.rectangle((0, 0, pw - 1, ph - 1), outline=(250, 246, 232, 255), width=b)
+        d.rectangle((b, b, pw - 1 - b, ph - 1 - b), outline=(18, 10, 16, 255), width=max(2, round(3 * z)))
+        layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        layer.paste((0, 0, 0, int(120 * fade)), (int(x + 14), int(y + 16), int(x + 14) + pw, int(y + 16) + ph))
+        f.alpha_composite(layer)
+        if fade < 1:
+            phys.putalpha(int(255 * fade))
+        layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        layer.paste(phys, (round(x), round(y)))
+        f.alpha_composite(layer)
+
+
 def settle(t, hold, soft=0.6):
     """Время панели: идёт как обычно, а к моменту hold мягко замирает (панель остаётся на странице картинкой)."""
     a = hold - soft
@@ -84,49 +126,27 @@ def pieces(f, t, panels, kind='cold', fade=0.7, slide=36, out=None):
         f.paste(Image.blend(f, R.page_bg(kind), ease_io(seg(t, out, out + 0.5))))
 
 
-def native(fn):
-    """Рисовалка, которая сама подстраивается под размер холста, как содержимое панели."""
-    def draw(size, tl):
-        img = Image.new('RGBA', size, (0, 0, 0, 255))
-        fn(img, tl)
-        return img
-    return draw
+# ------------------------------------------------------------------ склейки
+SOFT = 0.3        # наплыв между кадрами по умолчанию, с
 
 
-def view(shot_fn, fx=0.5, fy=0.5, z=1.0):
-    """Кадр, нарисованный во весь экран, как содержимое панели: берём наибольший вырез по формату панели,
-    центр выреза — (fx, fy) в долях кадра, z > 1 — крупнее."""
-    def draw(size, tl):
-        w = min(W, H * size[0] / size[1]) / z
-        h = w * size[1] / size[0]
-        x, y = clamp(fx * W - w / 2, 0, W - w), clamp(fy * H - h / 2, 0, H - h)
-        return crop_of(shot_fn, (x, y, w))(size, tl)
-    return draw
+def dissolve(dur=SOFT): return ('dissolve', None, dur)
+def soft(*moments, dur=SOFT):
+    """Декоратор кадра, внутри которого план меняется в секунды moments: смена идёт наплывом, как и между кадрами."""
+    def deco(fn):
+        @wraps(fn)                                        # имя кадра остаётся своим: его ищут процессы рендера
+        def shot(f, t):
+            fn(f, t)
+            for at in moments:
+                if at <= t < at + dur:
+                    old = Image.new('RGBA', f.size, (0, 0, 0, 255))
+                    fn(old, at - 1 / FPS)
+                    f.paste(Image.blend(old, f, R.ease_io((t - at) / dur)))
+        return shot
+    return deco
 
 
-def comic(pages, final, dur):
-    """Ролик как графический роман: страницы с панелями, в конце — общий план во весь экран (он совпадает с кадром игры).
-    pages — [(начало, фон, [(rect, когда, рисовалка(размер, время), когда замереть)])], все моменты — секунды ролика,
-    «замереть» — от появления панели. final — (начало, рисовалка(кадр, время)). Возвращает список SHOTS для Film."""
-    shots = []
-    for i, (start, kind, panels) in enumerate(pages):
-        end = pages[i + 1][0] if i + 1 < len(pages) else final[0]
-        items = [(r, at - start, draw, hold, (0, 0) if at == start else (1, 0) if r[0] > W * 0.45 else (0, 1))
-                 for r, at, draw, hold in panels]
-
-        def fn(f, t, items=items, kind=kind, length=end - start, first=i == 0):
-            pieces(f, t, items, kind, out=length - 0.55)
-            if first:
-                R.tint(f, (0, 0, 0), 1 - seg(t, 0, 0.5))
-        shots.append((start, end - start, fn))
-    start, last = final
-    sheet = pages[-1][1]
-
-    def closing(f, t):
-        last(f, t)
-        if t < 0.9:
-            f.paste(Image.blend(R.page_bg(sheet), f, ease_io(seg(t, 0, 0.9))))
-    return shots + [(start, dur - start, closing)]
+def cut(): return ('dissolve', None, 0.0)          # склейка встык: только там, где её просит действие
 
 
 # ------------------------------------------------------------------ свет и цвет
@@ -164,6 +184,24 @@ def look(im, t, amount):
 
 
 # ------------------------------------------------------------------ жизнь персонажей
+def figure(f, name, x, height, sink=0.0, fx=0.5, **kw):
+    """Фигура по пояс на переднем плане: низ — у нижнего края кадра (sink — насколько ниже), height — доля высоты кадра."""
+    bb = R.bbox(name)
+    s = f.height * height / (bb[3] - bb[1])
+    R.blit(f, name, x, f.height + sink, s, anchor=R.banchor(name, fx, 1.0), **kw)
+    return s
+
+
+def strip(name, n):
+    """Лист из n поз в ряд → имена отдельных кадров (ячейки одинаковые, поэтому позы не прыгают)."""
+    im = R.src(name)
+    w = im.width // n
+    keys = [f'__{name}_{i}' for i in range(n)]
+    for i, key in enumerate(keys):
+        R._IMGS[key] = im.crop((i * w, 0, (i + 1) * w, im.height))
+    return keys
+
+
 def make_blink(name, eyes, key=None):
     """Вариант картинки с закрытыми глазами. eyes — [(cx, cy, rx, ry, (кожа RGB), наклон°)], пиксели исходника."""
     key = key or f'__blink_{name}'
@@ -205,17 +243,9 @@ def sample(fx, name, at, gain=1.0, rate=1.0):
     fx[i:i + len(s)] += gain * s
 
 
-def muffled(x, tau=0.0004):
-    """Музыка «из-под льда»: верхние частоты срезаны (два прохода фильтра первого порядка)."""
-    spec = np.fft.rfft(x, axis=0)
-    w = 2 * np.pi * np.fft.rfftfreq(len(x), 1 / SR)
-    return np.fft.irfft(spec / (1 + (w * tau) ** 2)[:, None], len(x), axis=0).astype(np.float32)
-
-
 # Ноты, которые не спорят с треком (по измеренному спектру): звонкие звуки ролика сдвигаются к ближайшей из них.
 SAFE = {'mus_menu': (0, 2, 4, 7, 9), 'mus_finale': (0, 2, 4, 7, 9), 'mus_cave': (0, 2, 4, 7, 9), 'mus_home': (2, 4, 9),
-        'mus_chapel': (0, 2, 5, 7, 9), 'mus_square': (0, 2, 5, 7, 9), 'mus_factory': (0, 5, 7, 10),
-        'mus_fair': (1, 3, 6, 8, 11)}
+        'mus_square': (0, 2, 5, 7, 9), 'mus_fair': (1, 3, 6, 8, 11), 'mus_factory': (0, 5, 7, 10), 'mus_express': (2, 3, 5, 9, 10)}
 
 
 def in_key(synth, track):
@@ -226,54 +256,78 @@ def in_key(synth, track):
     return play
 
 
-def _looped(src, off, n, cross=1.5):
-    """Кусок трека длиной n отсчётов; если трек кончился, он начинается сначала с мягким наплывом."""
-    a, c = int(off * SR), int(cross * SR)
-    if a + n <= len(src):
-        return src[a:a + n]
-    k = np.linspace(0, 1, c, dtype=np.float32)[:, None]
-    body = src[:-c].copy()
-    body[:c] = body[:c] * k + src[-c:] * (1 - k)      # начало повтора поверх затихающего конца
-    first = src[a:-c]
-    return np.concatenate([first] + [body] * (1 + n // len(body)))[:n]
+def on_beat(src, off, span=0.45):
+    """Ближайший к off сильный удар трека: музыка вступает с доли, а не с середины ноты."""
+    hop = SR // 200
+    i0 = max(0, int((off - span) * SR))
+    x = src[i0:int((off + span + 0.05) * SR)].mean(1)
+    e = np.array([np.sqrt((x[i:i + 2 * hop] ** 2).mean()) for i in range(0, len(x) - 2 * hop, hop)])
+    rise = np.maximum(0, e[4:] - e[:-4])
+    return max(0.0, (i0 + (int(rise.argmax()) + 3) * hop) / SR - 0.01)
 
 
-def mixdown(path, music, fx, score, voice=None, fade_in=0.1, fade_out=0.6, level=None, ice=None, duck_by=0.55):
-    """score — [(трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)].
-    Там, где звучит трек, синтезированная мелодия молчит; в паузах («время остановилось») она остаётся.
-    level, ice — [(секунда, значение 0…1)]: плавная громкость музыки и насколько она приглушена «подо льдом»."""
-    n = len(music)
+def level_of(piece):
+    """Громкость громких мест куска (девять десятых секунд тише): по ней уравниваются треки."""
+    sec = [np.sqrt((piece[i:i + SR] ** 2).mean()) for i in range(0, max(1, len(piece) - SR // 2), SR // 2)]
+    return float(np.percentile(sec, 90)) + 1e-6
+
+
+def echo(piece, dur=1.3):
+    """Отзвук последней доли секунды: обрыв музыки слышен как «замерло», а не как щелчок монтажа."""
+    rng = np.random.default_rng(5)
+    m = int(dur * SR)
+    out = np.zeros((len(piece) + m - 1, 2), np.float32)
+    for ch in range(2):
+        ir = rng.standard_normal(m) * np.exp(-np.arange(m) / SR / (dur / 5))
+        ir = np.convolve(ir, np.ones(12) / 12, 'same')
+        ir /= np.sqrt((ir ** 2).sum())
+        size = 1 << (len(out) - 1).bit_length()
+        out[:, ch] = np.fft.irfft(np.fft.rfft(piece[:, ch], size) * np.fft.rfft(ir, size), size)[:len(out)]
+    return out
+
+
+def mixdown(path, fx, score, voice=None, fade_in=0.1, fade_out=0.6, level=None, duck_by=0.45):
+    """score — [(трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)] по столбцу «Звук»
+    раскадровки: треки не накладываются, между ними тишина. Трек, вступающий резко (нарастание < 0,3), начинается с
+    доли; обрывающийся резко (затухание < 0,3) оставляет отзвук. level — [(секунда, 0…1)]: плавная громкость музыки."""
+    n = len(fx)
     tt = np.arange(n) / SR
     bed = np.zeros((n, 2), np.float32)
-    keep = np.ones(n, np.float32)
-    cache = {}
-    for track, off, a, b, gain, fi, fo in score:
-        src = cache.setdefault(track, _load(MUSIC_DIR / f'{track}.ogg'))
+    end = -1.0
+    for track, off, a, b, gain, fi, fo in sorted(score, key=lambda s: s[2]):
+        assert a > end, f'треки накладываются: {track} с {a} с'
+        end = b
+        src = _load(MUSIC_DIR / f'{track}.ogg')
+        off = on_beat(src, off) if fi < 0.3 and off > 0 else off
         i0, i1 = int(a * SR), min(n, int(b * SR))
-        piece = _looped(src, off, i1 - i0)
-        i1 = i0 + len(piece)
+        piece = np.take(src, np.arange(i1 - i0) + int(off * SR), axis=0, mode='wrap')      # короткие треки — петли
         env = np.clip((tt[i0:i1] - a) / max(fi, 0.005), 0, 1) * np.clip((b - tt[i0:i1]) / max(fo, 0.005), 0, 1)
-        bed[i0:i1] += piece * (env * gain)[:, None]
-        keep *= 1 - np.clip(np.minimum((tt - a + 0.05) / 0.05, (b - tt) / 0.05), 0, 1).astype(np.float32)
-    curve = lambda pts: np.interp(tt, *zip(*pts)).astype(np.float32)[:, None]       # noqa: E731
-    if ice:
-        k = curve(ice)
-        bed = bed * (1 - k) + muffled(bed) * k
+        piece = piece * (0.13 / level_of(piece) * gain * env)[:, None]
+        bed[i0:i1] += piece
+        if fo < 0.3:
+            last = echo(piece[-int(0.35 * SR):]) * 0.5
+            j0 = i1 - int(0.35 * SR)
+            ramp = np.clip((np.arange(len(last)) / SR - 0.1) / 0.25, 0, 1)[:, None]          # сухой звук отзвук не мутит
+            last = (last * ramp)[:n - j0]
+            bed[j0:j0 + len(last)] += last
     if level:
-        bed *= curve(level)
+        bed *= np.interp(tt, *zip(*level)).astype(np.float32)[:, None]
     # музыка приседает под громкие звуки и голос
     key = np.abs(fx) + (0 if voice is None else 2 * np.abs(voice))
     hop = SR // 100
     lvl = np.array([key[i:i + hop].max() for i in range(0, n, hop)])
     for i in range(1, len(lvl)):
-        lvl[i] = max(lvl[i], lvl[i - 1] * 0.955)
+        lvl[i] = max(lvl[i], lvl[i - 1] * 0.97)
     duck = 1 - duck_by * np.clip(np.interp(np.arange(n), np.arange(len(lvl)) * hop, lvl) / 0.45, 0, 1)
-    side = music * keep * 0.9 + fx
     d = int(0.011 * SR)                                       # узкое стерео для моно-звуков: короткая задержка
-    wide = np.stack([side, np.concatenate([np.zeros(d, np.float32), side[:-d]]) * 0.35 + side * 0.65], axis=1)
-    mix = bed * duck[:, None] * 0.62 + wide
+    wide = np.stack([fx, np.concatenate([np.zeros(d, np.float32), fx[:-d]]) * 0.35 + fx * 0.65], axis=1)
+    mix = bed * duck[:, None] + wide
     if voice is not None:
         mix += voice[:, None]
+    # воздух комнаты: в паузах тихо, но не мёртвый цифровой ноль
+    air = np.random.default_rng(3).standard_normal((n + 40, 2))
+    air = np.cumsum(air, axis=0)
+    mix += (air[40:] - air[:-40]) / math.sqrt(40) * 0.0022
     env = np.minimum(1, tt / fade_in) * np.clip((tt[-1] - tt) / fade_out, 0, 1)
     write_wav(path, mix * env[:, None])
 
@@ -298,32 +352,26 @@ def _loudness(wav):
 
 
 # ------------------------------------------------------------------ фильм
-_FILM = None                    # ролик для дочерних процессов: достаётся им через fork, без сериализации
-
-
-def _pool(film, jobs):
-    global _FILM
-    _FILM = film
-    return get_context('fork').Pool(jobs)
-
-
-def _thumb_job(t): return _FILM._thumb(t)
-def _chunk_job(args): return _FILM._chunk(args)
-
-
 class Film:
-    def __init__(self, name, out, dur, shots, build_audio, hits=(), live=None, blinks=None,
+    def __init__(self, name, out, dur, shots, build_audio, raw=None, cuts=None, hits=(), live=None, blinks=None,
                  grade=1.0, settle=0.0, drift=1.0, top=None, crf=27):
         self.name, self.out, self.dur, self.shots, self.build_audio = name, Path(out), dur, shots, build_audio
+        self.raw = raw                    # рисует кадр целиком (если ролик не из SHOTS)
+        # между всеми кадрами мягкий наплыв; cuts переопределяет его длину у отдельных склеек
+        self.cuts = {} if raw else {s[0]: dissolve() for s in shots if s[0] > 0}
+        self.cuts.update(cuts or {})
         self.hits = hits
         self.live = live or {}            # {картинка: (сила, фаза)}
         self.blinks = blinks or {}        # {картинка: ([глаза], [моменты ролика, с])}
         self.grade, self.settle = grade, settle   # settle: за сколько секунд до конца цвет сходит к картинке игры
         self.drift, self.top, self.crf = drift, top, crf
 
-    def _shot(self, t):
+    def _shot(self, t, i=None):
         f = Image.new('RGBA', (W, H), (0, 0, 0, 255))
-        i = max(j for j, s in enumerate(self.shots) if s[0] <= t)
+        if self.raw:
+            return self.raw(t).convert('RGBA')
+        if i is None:
+            i = max(j for j, s in enumerate(self.shots) if s[0] <= t)
         self.shots[i][2](f, t - self.shots[i][0])
         return f
 
@@ -338,10 +386,17 @@ class Film:
     def render(self, t):
         self._stage(t)
         f = self._shot(t).convert('RGB')
+        for c, (kind, arg, d) in self.cuts.items():
+            if c <= t < c + d:
+                if self.raw:
+                    old = self.raw(c - 1 / FPS).convert('RGB')
+                else:
+                    old = self._shot(t, max(j for j, s in enumerate(self.shots) if s[0] < c - 1e-6)).convert('RGB')
+                f = Image.blend(old, f, ease_io((t - c) / d))
         for at, power in self.hits:
             if at <= t < at + 0.5:
                 dt = t - at
-                z = 1 + 0.075 * power * math.exp(-8 * dt) * (0.6 + 0.4 * math.cos(dt * 42))
+                z = 1 + 0.035 * power * math.exp(-8 * dt) * (0.6 + 0.4 * math.cos(dt * 42))
                 w, h = W / z, H / z
                 f = f.resize((W, H), Image.Resampling.BICUBIC, box=((W - w) / 2, (H - h) / 2, (W + w) / 2, (H + h) / 2))
         f = look(f, t, self.grade * (1 - (seg(t, self.dur - self.settle, self.dur - 0.3) if self.settle else 0)))
@@ -383,8 +438,8 @@ class Film:
             return
         if a.sheet:
             times = np.arange(a.sheet / 2, self.dur, a.sheet)
-            with _pool(self, a.jobs) as pool:
-                ims = pool.map(_thumb_job, times, chunksize=4)
+            with Pool(a.jobs) as pool:
+                ims = pool.map(self._thumb, times, chunksize=4)
             tw, th = ims[0].size
             sheet = Image.new('RGB', (tw * 5, th * math.ceil(len(ims) / 5)))
             for i, im in enumerate(ims):
@@ -407,8 +462,8 @@ class Film:
             total = round(self.dur * FPS)
             step = FPS * 2                # мелкие куски: тяжёлые кадры делятся между ядрами поровну
             chunks = [(i, range(s, min(total, s + step)), str(work / f'c{i:03d}.mp4')) for i, s in enumerate(range(0, total, step))]
-            with _pool(self, a.jobs) as pool:
-                parts = pool.map(_chunk_job, chunks, chunksize=1)
+            with Pool(a.jobs) as pool:
+                parts = pool.map(self._chunk, chunks, chunksize=1)
             lst = work / 'list.txt'
             lst.write_text(''.join(f"file '{p}'\n" for p in parts))
             out.parent.mkdir(parents=True, exist_ok=True)

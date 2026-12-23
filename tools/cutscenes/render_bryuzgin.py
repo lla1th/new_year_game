@@ -38,7 +38,7 @@ R.SRC = ROOT / 'docs/cutscenes/bryuzgin_gifts'
 OUT = ROOT / 'public/assets/video/bryuzgin_gifts.mp4'
 W, H, FPS = R.W, R.H, R.FPS
 OUT_W, OUT_H = R.OUT_W, R.OUT_H
-DUR = 42.6
+DUR = 41.0
 SR = R.SR
 
 SHOTS: list = []
@@ -320,10 +320,10 @@ def s01_corridor(f, t):
         r = (18 + ph * 45) * cam.s * 0.6
         px, py = lid[0] - ph * 120 * cam.s * 0.5, lid[1] - ph * 150 * cam.s * 0.5
         add_glow(f, (255, 250, 245), px, py, r * 1.6, 0.6 * math.sin(math.pi * ph))
-    for a in (0.6, 2.4):
-        sc, al = pop(t, a, 1.3)
-        put_img(f, sfx_word('пых-пых', 70, fill=(250, 250, 255)), lid[0] - 40, max(60, lid[1] - 140), sc, rot=-8, alpha=al)
-    f.alpha_composite(vignette(f.width, f.height, 0.45))
+    for a in (2.4,):                                       # раньше Самоварова ещё за кадром
+        sc, al = pop(t, a, 1.5)
+        put_img(f, sfx_word('пых-пых', 70, fill=(250, 250, 255)), lid[0] - 115, lid[1] - 175, sc, rot=-8, alpha=al)
+    f.alpha_composite(vignette(W, H, 0.45))
 
 
 # 2. Вагон-ресторан: Брюзгина опускают в кресло у столика, Белопер и Самоварова помогают
@@ -343,7 +343,7 @@ def s02_chair(f, t):
     cam.put('__beloper', lerp(930, 860, k), 990, 300, anchor=(0.5, 1.0), flip=True, rot=-4 * (1 - k))
     cam.put('e05_bryuzgin_sit_frozen', CHAIR[0], CHAIR[1], CHAIR_H, anchor=(0.5, 1.0), mode='frozen', sy=sq)
     sc, al = pop(t, 0.35, 1.6)
-    x, y = cam.pt(CHAIR[0] + 60, CHAIR[1] - 560)
+    x, y = cam.pt(CHAIR[0] + 120, CHAIR[1] - 610)
     put_img(f, sfx_word('скри-и-ип', 78), x, y, sc, rot=8, alpha=al)
     f.alpha_composite(vignette(W, H, 0.42))
 
@@ -375,7 +375,7 @@ def panel_a(img, tl):
                 r = 11 * s / 0.6
                 d.rectangle((cx - r, cy - r, cx + r, cy + r), fill=(255, 252, 240), outline=(60, 30, 30), width=3)
             sc, al = pop(tl, 0.9 + i * 0.6, 0.5)
-            put_img(img, sfx_word('плюх', 40, fill=(255, 210, 160)), gx + 40 + i * 10, gy - 70 - i * 24, sc * 0.9,
+            put_img(img, sfx_word('плюх', 40, fill=(255, 210, 160)), img.width * 0.5, img.height * 0.22, sc * 0.9,
                     alpha=al)
         steam(img, gx, gy - 30, tl, 7, n=3, scale=0.5)
     gift_panel(img, tl, '__samovarova', 0.85, 0.32, sugar)
@@ -414,7 +414,7 @@ def panel_e(img, tl):
     cs = img.height * 0.12 / R.src('__cracker').height
     blit(img, '__cracker', img.width * 0.6, img.height - 24, cs, anchor=(0.5, 1.0), flip=True)
     sc, al = pop(tl, 1.0, 1.6)
-    put_img(img, sfx_word('хи-хи', 50), img.width * 0.22, img.height * 0.18, sc, rot=-8, alpha=al)
+    put_img(img, sfx_word('хи-хи', 50), img.width * 0.17, img.height * 0.14, sc, rot=-8, alpha=al)
 
 
 PAGE = (('a', (40, 40, 600, 500), 0.0, panel_a, (-1, 0)), ('b', (660, 40, 600, 500), 2.8, panel_b, (0, -1)),
@@ -422,27 +422,41 @@ PAGE = (('a', (40, 40, 600, 500), 0.0, panel_a, (-1, 0)), ('b', (660, 40, 600, 5
         ('e', (970, 570, 910, 470), 11.4, panel_e, (1, 0)))
 
 
+@shot(8.0, 16.0)
+def s03_page(f, t):
+    f.alpha_composite(page_bg('warm'))
+    C.page(f, t, [(rect, at, fn) for _, rect, at, fn, _ in PAGE], 'warm', end=16.0, hold=1.9)
+
+
 # 4. Ксюша наливает какао, пар складывается в сердечко; кружка ложится в застывшие ладони Брюзгина
 @shot(24.0, 6.0)
+@C.soft(2.7, 3.9)
 def s04_cocoa(f, t):
-    if t < 3.4:
+    if t < 2.7:
         blur_bg(f, 'e04_dining_table', 12, 0.8, 0.62, 0.55, 1.5)
         s = 1.25 * H / 1536 * lerp(1.0, 1.04, seg(t, 0, 3.4))
         x, y = W * 0.42, H + 260
         blit(f, 'e08_ksyusha_cocoa', x, y, s, anchor=(0.5, 1.0), flip=True)
         mx, my = img_pt('e08_ksyusha_cocoa', *CUP_TOP, x, y, s, (0.5, 1.0), True)
         hk = ease_io(seg(t, 1.5, 2.6))
-        steam(f, mx, my, t, 3, n=4, scale=1.1, heart=hk, heart_at=(mx + 270, my - 330), heart_size=85)
+        steam(f, mx, my, t, 3, n=4, scale=1.1, heart=hk, heart_at=(mx + 380, my - 330), heart_size=105)
         sc, al = pop(t, 0.3, 1.4)
-        put_img(f, sfx_word('буль-буль', 72, fill=(225, 175, 130)), mx + 230, my + 190, sc, rot=8, alpha=al)
+        put_img(f, sfx_word('буль-буль', 72, fill=(225, 175, 130)), mx + 470, my + 50, sc, rot=8, alpha=al)
+    elif t < 3.9:                                           # руки Ксюши бережно подают кружку
+        tl = t - 2.7
+        blur_bg(f, 'e04_dining_table', 12, 0.8, 0.7, 0.58, 1.5)
+        k = ease_out(seg(tl, 0, 1.0))
+        s, x, y = 1.12, lerp(-700, 0, k), H * 0.56 + math.sin(tl * 3) * 5
+        blit(f, 'e12_hands_give_mug', x, y, s, anchor=(0, 0.5))
+        steam(f, x + 1200 * s, y - 215 * s, t, 5, n=4, scale=1.2)
     else:
-        tl = t - 3.4
+        tl = t - 3.9
         blur_bg(f, 'e04_dining_table', 8, 0.85, 0.78, 0.6, 1.45)
         s = 1.05
         x, y = W * 0.42, H * 0.64
         bx, by = x, y
         blit(f, 'e05_bryuzgin_sit_frozen', bx, by, s, anchor=(HANDS[0] / 1024, HANDS[1] / 1536), mode='frozen')
-        k = ease_out(seg(tl, 0.2, 0.9))
+        k = ease_out(seg(tl, 0.0, 0.4))
         mug_s = s * 0.92
         # кружку подносят слева (оттуда, где стоит Ксюша) и бережно ставят в ладони
         mx = lerp(bx - 330, bx + 6, k)
@@ -450,7 +464,7 @@ def s04_cocoa(f, t):
         blit(f, '__mug', mx, my, mug_s, anchor=(0.5, 0.95), alpha=min(1.0, k * 4))
         if k >= 1:
             steam(f, bx + 6, by - 160 * mug_s, tl, 11, n=5, scale=1.0)
-        sc, al = pop(tl, 0.9, 1.2)
+        sc, al = pop(tl, 0.4, 1.4)
         put_img(f, sfx_word('тук', 64), bx - 230, by - 120, sc, rot=-10, alpha=al)
         frost_rim(f, 0.4)
     f.alpha_composite(vignette(W, H, 0.42))
@@ -481,7 +495,7 @@ def s05_face(f, t):
     drips(f, (x - 380, y - 380, x + 320, y + 100), t, math.sin(math.pi * melt), seed=4)
     frost_rim(f, 0.55 * (1 - melt))
     sc, al = pop(t, 1.0, 2.2)
-    put_img(f, sfx_word('кап… кап…', 60, fill=(205, 235, 255)), W * 0.72, H * 0.13, sc, rot=6, alpha=al)
+    put_img(f, sfx_word('кап… кап…', 60, fill=(205, 235, 255)), W * 0.13, H * 0.5, sc, rot=-6, alpha=al)
     f.alpha_composite(vignette(W, H, 0.45))
 
 
@@ -490,9 +504,12 @@ def s06_tear(f, t):
     cross = ease_io(seg(t, 0.15, 1.0))
     z = lerp(1.05, 1.16, ease_io(seg(t, 0, 3)))
     x, y, anc = face(f, t, z, cross, 1.0)
+    smile = ease_io(seg(t, 1.7, 2.2))                       # первая, неумелая улыбка
+    if smile > 0:
+        blit(f, 'e13_bryuzgin_smile', x, y, FACE_S * z, anchor=anc, alpha=smile)
     steam(f, W * 0.25, H + 40, t + 5, 21, n=6, scale=1.6, alpha=0.6)
     # блеск слезы скатывается по её дорожке
-    k = seg(t, 1.1, 2.4)
+    k = seg(t, 0.7, 1.7)
     if 0 < k < 1:
         tx = lerp(TEAR[0][0], TEAR[1][0], k)
         ty = lerp(TEAR[0][1], TEAR[1][1], ease_in(k))
@@ -509,36 +526,22 @@ def s07_all(f, t):
     mx, my = cam.pt(*E11_MUG)
     steam(f, mx, my, t, 31, n=4, scale=0.55)
     f.alpha_composite(vignette(W, H, 0.35))
-    tint(f, (0, 0, 0), ease_io(seg(t, 2.8, 3.5)))
+    tint(f, (0, 0, 0), seg(t, 2.6, 3.0))
 
 
 # ------------------------------------------------------------------ звук
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-SCORE = [('mus_menu', 0.0, 0.0, DUR, 1.0, 1.2, 1.8)]     # один трек без склеек: у лица Брюзгина тише, с улыбкой возвращается
-LEVEL = [(0, 0.85), (22.0, 0.9), (28.0, 0.7), (31.0, 0.5), (35.0, 0.5), (38.0, 1.0), (DUR, 1.0)]
-ICE = [(0, 0), (28.0, 0), (31.0, 0.5), (34.5, 0.5), (37.0, 0), (DUR, 0)]
+# тихая шкатулка до кружки в руках; пока тает иней — тишина и одна нота колокольчика; к улыбке музыка возвращается
+SCORE = [('mus_menu', 0.0, 0.0, 30.2, 0.62, 0.6, 1.6), ('mus_menu', 24.0, 37.2, 41.0, 0.75, 0.8, 0.9)]
 SAMPLES = [('sfx_steam_hiss', 0.6, 0.35, 1.2), ('sfx_steam_hiss', 2.6, 0.3, 1.2), ('voice_grunt', 34.2, 0.35, 0.95)]   # (звук, момент, громкость, скорость)
 
 
 def build_audio(path: Path):
     n = int(DUR * SR)
-    music = np.zeros(n, np.float32)
     fx = np.zeros(n, np.float32)
     mb, bell, burst = C.in_key(R.music_box, 'mus_menu'), C.in_key(R.bell, 'mus_menu'), R.noise_burst
     # тихая тёплая тема: медленный вальс на всё до лица Брюзгина
-    beat = 60 / 84
-    mel = (72, 76, 79, 77, 76, 74, 72, 74, 76, 79, 81, 79, 77, 76, 74, 72)
-    bass = (48, 45, 41, 43)
-    tb = 0.3
     i = 0
-    while tb < 29.5:
-        if i % 3 == 0:
-            mb(music, tb, mel[(i // 3) % len(mel)], 0.12, tau=1.2)
-            mb(music, tb, bass[(i // 12) % 4] - 12, 0.12, tau=0.9)
-        else:
-            mb(music, tb, bass[(i // 12) % 4] + (4 if i % 3 == 1 else 7), 0.035, tau=0.4)
-        tb += beat
-        i += 1
     # 0–5: стук колёс тележки, пых-пых
     for k in range(18):
         burst(fx, 0.2 + k * 0.27, 0.04, 0.18, lp=0.5)
@@ -565,8 +568,6 @@ def build_audio(path: Path):
     # 24–30: бульканье, мягкий аккорд, «тук»
     for j in range(9):
         burst(fx, 24.3 + j * 0.13 + hashf(j) * 0.05, 0.07, 0.14, lp=0.12)
-    for m_, g in ((60, 0.08), (64, 0.07), (67, 0.07), (72, 0.06)):
-        mb(music, 25.6, m_, g, tau=2.0)
     burst(fx, 28.0, 0.07, 0.3, lp=0.25)
     # 30–35: тающий иней, тишина
     burst(fx, 30.6, 3.2, 0.04, lp=0.95)
@@ -574,56 +575,14 @@ def build_audio(path: Path):
         mb(fx, tc, 100, 0.04, tau=0.12)
     # 35–38: одна нота колокольчика
     bell(fx, 36.2, 84, 0.12)
-    # 38–41: тёплый аккорд
-    for m_, g in ((53, 0.1), (60, 0.1), (65, 0.09), (69, 0.08), (72, 0.07), (77, 0.05)):
-        mb(music, 38.05, m_, g, tau=2.4)
-    music = R.reverb(music)
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
-    C.mixdown(path, np.zeros(n, np.float32), fx, SCORE, level=LEVEL, ice=ICE, duck_by=0.25, fade_out=1.0)
+    C.mixdown(path, fx, SCORE)
 
 
 # ------------------------------------------------------------------ режиссура
-def give_mug(f, t):
-    """Руки Ксюши подают кружку слева и вкладывают её в застывшие ладони Брюзгина."""
-    blur_bg(f, 'e04_dining_table', 8, 0.85, 0.78, 0.6, 1.45)
-    x, y = W * 0.6, H * 0.66
-    blit(f, 'e05_bryuzgin_sit_frozen', x, y, 1.05, anchor=(HANDS[0] / 1024, HANDS[1] / 1536), mode='frozen')
-    im = R.src('e12_hands_give_mug')
-    k = ease_io(seg(t, 0.2, 1.5))
-    s = 0.84
-    # рукава обрезаны краем картинки: он всегда левее края кадра
-    hx = lerp(-520, x + 60 - im.width * s, k)
-    blit(f, 'e12_hands_give_mug', hx, y + 60, s, anchor=(0, 0.55))
-    steam(f, hx + im.width * s * 0.82, y - 190, t, 11, n=5, scale=1.0, alpha=0.8 * k)
-    frost_rim(f, 0.35)
-    f.alpha_composite(vignette(W, H, 0.42))
-
-
-def smile_panel(f, t):
-    """Слеза, а за ней — улыбка."""
-    s06_tear(f, t)
-    k = ease_io(seg(t, 1.7, 2.6))
-    if k > 0:
-        z = lerp(1.05, 1.16, ease_io(seg(t, 0, 3)))
-        blit(f, 'e13_bryuzgin_smile', W * 0.5, H * 0.56, FACE_S * z, anchor=(0.42, 0.52), alpha=k)
-
-
-SHOTS[:] = C.comic([
-    (0.0, 'warm', [((60, 50, 1800, 480), 0.0, C.native(s01_corridor), 4.3),
-                   ((60, 560, 885, 470), 5.0, C.view(s02_chair, 0.55, 0.6), 1.5),
-                   ((975, 560, 885, 470), 8.0, C.native(panel_a), 2.0)]),
-    (10.8, 'warm', [((60, 50, 885, 480), 10.8, C.native(panel_b), 1.0),
-                    ((975, 50, 885, 480), 13.6, C.native(panel_c), 2.4),
-                    ((60, 550, 885, 480), 16.6, C.native(panel_d), 1.9),
-                    ((975, 550, 885, 480), 19.4, C.native(panel_e), 1.9)]),
-    (24.0, 'warm', [((60, 50, 640, 980), 24.0, C.view(s04_cocoa, 0.5), 3.2),
-                    ((730, 50, 1130, 480), 27.2, C.view(give_mug, 0.5, 0.52), 99),
-                    ((730, 560, 550, 470), 30.0, C.view(s05_face, 0.5), 4.6),
-                    ((1310, 560, 550, 470), 35.0, C.view(smile_panel, 0.5), 99)]),
-], (39.0, s07_all), DUR)
-
-FILM = C.Film('bryuzgin', OUT, DUR, SHOTS, build_audio, settle=1.6,
+FILM = C.Film('bryuzgin', OUT, DUR, SHOTS, build_audio,
+              cuts={8.0: C.dissolve(0.3), 24.0: C.dissolve(0.3), 30.0: C.dissolve(0.3), 38.0: C.dissolve(0.45)}, hits=((28.0, 0.3),), settle=1.6,
               live={'__samovarova': (0.7, 0), '__fifa_gift': (0.9, 1), '__beloper': (1.0, 2), '__plombir_gift': (0.7, 3),
                     '__ledenchik_gift': (0.9, 4), 'e08_ksyusha_cocoa': (0.7, 0)},
               blinks={'e08_ksyusha_cocoa': ([(557, 410, 38, 44, (243, 170, 128), 0), (640, 398, 46, 42, (243, 170, 128), 0)], (24.9, 26.6))})

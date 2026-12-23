@@ -3,17 +3,23 @@ import type { BoardNode } from './expressBoard';
 export type Position = { x: number; y: number };
 export type Placement = Position & { id: BoardNode };
 export const HALF_VIEW = 560;
-export const CARD_W = 320;
-export const CARD_H = 90;
+export const CARD_W = 212;
+export const CARD_H = 141;
 export const STEP = HALF_VIEW * 2;
 
-export const HAND_SIZE = 5;
+/** Записи раскладываются рядами: до трёх в ряд, с лёгким наклоном. */
+export const HAND_SIZE = 6;
+const HAND_ROW = 3;
 
-export function fanPosition(index: number, count: number) {
-    const offset = index - (count - 1) / 2;
-    const angle = offset * 0.19;
-    const radius = 1050;
-    return { x: radius * Math.sin(angle), y: 12 + radius * (1 - Math.cos(angle)), angle };
+export function handPosition(index: number, count: number) {
+    const row = Math.floor(index / HAND_ROW);
+    const inRow = Math.min(HAND_ROW, count - row * HAND_ROW);
+    const rows = Math.ceil(count / HAND_ROW);
+    return {
+        x: (index % HAND_ROW - (inRow - 1) / 2) * 470,
+        y: 30 + (row - (rows - 1) / 2) * 312,
+        angle: (index % 2 ? 1 : -1) * .025,
+    };
 }
 
 export function panRange(layout: Placement[]) {
@@ -30,29 +36,30 @@ export function positionAt(point: Position, scroll: number): Position {
     const limit = HALF_VIEW - CARD_W / 2;
     return {
         x: Math.round(scroll + Math.max(-limit, Math.min(limit, point.x))),
-        y: Math.round(Math.max(-198, Math.min(162, point.y))),
+        y: Math.round(Math.max(-186, Math.min(146, point.y))),
     };
 }
 
 export function canPlace(layout: Placement[], item: Placement) {
     return !layout.some(other => other.id !== item.id &&
-        Math.abs(other.x - item.x) < CARD_W + 6 && Math.abs(other.y - item.y) < CARD_H + 12);
+        Math.abs(other.x - item.x) < CARD_W + 6 && Math.abs(other.y - item.y) < CARD_H + 10);
 }
 
 /** Phone board: every record is on one screen, so a thread can be pulled between any two cards without scrolling. */
-export const MOBILE_FIELD = { left: -676, right: 676, top: -414, bottom: 132 } as const;
+export const MOBILE_FIELD = { left: -752, right: 752, top: -344, bottom: 228 } as const;
+/** Бумажки на листе 3:2; на полной доске они могут быть чуть шире. */
+const PAPER_RATIO = 1.9;
 
 export function mobileGrid(count: number) {
-    const columns = count <= 6 ? 3 : count <= 12 ? 4 : 5;
-    const rows = Math.max(count <= 6 ? 2 : count <= 12 ? 3 : 4, Math.ceil(count / columns));
+    const [columns, rows] = count <= 6 ? [3, 2] : count <= 8 ? [4, 2] : count <= 15 ? [5, 3] : [5, Math.ceil(count / 5)];
     const pitchX = (MOBILE_FIELD.right - MOBILE_FIELD.left) / columns;
     const pitchY = (MOBILE_FIELD.bottom - MOBILE_FIELD.top) / rows;
     // The gap above every row holds the pins, so threads do not start on top of the text.
-    const width = Math.min(330, pitchX - 26);
-    const height = Math.min(150, pitchY - 32);
+    const height = Math.min(220, pitchY - 24);
+    const width = Math.min(pitchX - 22, height * PAPER_RATIO);
     const cells = Array.from({ length: count }, (_, i) => ({
         x: MOBILE_FIELD.left + pitchX * (i % columns + .5),
-        y: MOBILE_FIELD.top + pitchY * (Math.floor(i / columns) + .5) + 10,
+        y: MOBILE_FIELD.top + pitchY * (Math.floor(i / columns) + .5) + 6,
     }));
     return { width, height, cells };
 }
@@ -75,7 +82,7 @@ export function nextMobilePlacement(layout: Placement[], id: BoardNode): Placeme
     const existing = layout.find(card => card.id === id);
     if (existing) return existing;
     for (let page = 0; ; page++) {
-        for (const y of [-150, -20, 110]) for (const x of [-345, 0, 345]) {
+        for (const y of [-186, -30, 126]) for (const x of [-440, -220, 0, 220, 440]) {
             const card = { id, x: x + page * STEP, y };
             if (canPlace(layout, card)) return card;
         }

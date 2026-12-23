@@ -95,17 +95,19 @@ R._IMGS['__flake'] = _flake()
 
 
 @lru_cache(maxsize=None)
-def balloon(sym: str) -> Image.Image:
-    """Пустой пузырь комикса со знаком внутри («?», «!»)."""
-    w, h = 190, 170
+def balloon(sym: str, right: bool = False, w: int = 190) -> Image.Image:
+    """Пузырь комикса со знаком («?», «!») у левого края; хвостик смотрит вниз-влево, а при right — вниз-вправо."""
+    h = 170
     im = Image.new('RGBA', (w + 20, h + 60), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     d.polygon([(70, h - 10), (100, h - 10), (52, h + 48)], fill=(30, 16, 24, 255))
     d.ellipse((6, 6, w + 6, h + 4), fill=(30, 16, 24, 255))
     d.ellipse((14, 14, w - 2, h - 4), fill=(255, 252, 240, 255))
     d.polygon([(76, h - 16), (96, h - 16), (60, h + 32)], fill=(255, 252, 240, 255))
+    if right:
+        im = im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     word = sfx_word(sym, 120, fill=(250, 90, 60) if sym == '!' else (70, 120, 230))
-    im.alpha_composite(word, (int((w + 20 - word.width) / 2), int((h - word.height) / 2) + 4))
+    im.alpha_composite(word, (int((210 - word.width) / 2) + (12 if w > 190 else 0), int((h - word.height) / 2) + 4))
     return im
 
 
@@ -228,9 +230,9 @@ def s04_snap(f, t):
     snap = math.sin(math.pi * seg(t, 0.55, 0.75)) * 10
     blit(f, 's04_ksyusha_snap', 660, H + 10, 0.86 * z, rot=snap * 0.2, anchor=(0.5, 1.0))
     sc, al = pop(t, 0.62, 99)
-    put_img(f, sfx_word('ЩЁЛК!', 92), 1140, 170, sc, rot=-10, alpha=al)
+    put_img(f, sfx_word('ЩЁЛК!', 92), 1130, 235, sc, rot=-10, alpha=al)
     sc, al = pop(t, 1.25, 99)
-    put_img(f, balloon('?'), 330, 150, sc * 0.95, alpha=al)
+    put_img(f, balloon('?', right=True), 185, 300, sc * 0.95, alpha=al)
     frost_rim(f, 0.25)
     f.alpha_composite(vignette(W, H, 0.45))
 
@@ -261,7 +263,7 @@ def runners(img, x, y, s, tl, sy=1.0):
     for n in range(13):
         k = n / 12
         pts.append((lerp(a[0], b[0], k) + (n == 0) * -6 * s + (n == 12) * 6 * s,
-                    lerp(a[1], b[1], ease_io(k)) + sag * math.sin(math.pi * k)))
+                    lerp(a[1], b[1], k) + sag * math.sin(math.pi * k)))
     layer = Image.new('RGBA', img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     d.line(pts, fill=(52, 20, 26, 255), width=max(3, round(30 * s)), joint='curve')
@@ -280,7 +282,7 @@ def panel_a(img, tl):
     hanging_snow(img, cam, 90, 41, (0, 0, 2304, 700), tl)
     runners(img, img.width * 0.55, img.height - 22, 0.6, tl)
     sc, al = pop(tl, 0.35, 99)
-    put_img(img, sfx_word('ВЖУХ!', 84), img.width * 0.2, img.height * 0.3, sc, rot=-12, alpha=al)
+    put_img(img, sfx_word('ВЖУХ!', 84), img.width * 0.31, img.height * 0.25, sc, rot=-10, alpha=al)
 
 
 def panel_b(img, tl):
@@ -341,66 +343,55 @@ def s06_door(f, t):
     if t >= 1.5:
         x, y = cam.pt(560, STEP_V - 120)
         sc, al = pop(t, 1.5, 99)
-        put_img(f, balloon('!'), x - 10, y - 110, sc * 0.95, alpha=al)
-        ax, ay = cam.pt(640, STEP_V - 175)
+        bx, by = x - 72, y - 120                               # «! →» одним пузырём: хвостик к морде, стрелка к двери рядом
+        put_img(f, balloon('!', right=True, w=330), bx, by, sc * 0.9, alpha=al)
         sc2, al2 = pop(t, 1.8, 99)
-        put_img(f, arrow_img(), ax + 40 + math.sin(t * 8) * 10, ay, sc2 * 0.75, alpha=al2)
+        put_img(f, arrow_img(), bx + 48 + math.sin(t * 6) * 5, by - 26, sc2 * 0.56, alpha=al2)
     f.alpha_composite(vignette(W, H, 0.35))
 
 
-# ------------------------------------------------------------------ страницы
-# страницы ролика: начало страницы и моменты панелей внутри неё
-PAGE2, PAGE3 = 13.2, 20.4
-T_STREET, T_NOSE, T_SNAP = 2.9, 6.9, 9.9
-T_ARCH, T_CROW = 2.3, 4.5
-T_DOOR = 1.9
+# раскадровка CUTSCENES.md §1: четыре кадра во весь экран → страница «бег» → башня во весь экран
+T_STREET, T_NOSE, T_SNAP, PAGE2, PAGE3, T_DOOR = 3.2, 8.4, 11.4, 14.2, 21.0, 2.0
+T_ARCH, T_CROW = 2.2, 4.0
 
 
-@shot(0.0, PAGE2)
-def page_frozen(f, t):
-    """Страница 1: из тёплого дома — в замерший город."""
-    C.pieces(f, t, (
-        ((60, 50, 640, 470), 0.0, C.crop_of(s01_door, (190, 0, 1470)), 2.3, (0, 0)),
-        ((730, 50, 1130, 470), T_STREET, C.crop_of(s02_street, (0, 230, 1920)), 6.0, (1, 0)),
-        ((60, 550, 885, 480), T_NOSE, C.crop_of(s03_nose, (0, 20, 1920)), 99, (0, 1)),
-        ((975, 550, 885, 480), T_SNAP, C.crop_of(s04_snap, (0, 20, 1920)), 99, (0, 1))),
-             out=PAGE2 - 0.55)
+@shot(0.0, T_STREET)
+def k1(f, t):
+    s01_door(f, t)
     tint(f, (0, 0, 0), 1 - seg(t, 0, 0.5))
+
+
+shot(T_STREET, T_NOSE - T_STREET)(s02_street)
+shot(T_NOSE, T_SNAP - T_NOSE)(s03_nose)
+shot(T_SNAP, PAGE2 - T_SNAP)(s04_snap)
 
 
 @shot(PAGE2, PAGE3 - PAGE2)
 def page_run(f, t):
-    """Страница 2: бег."""
-    C.pieces(f, t, (
-        ((60, 50, 1800, 480), 0.0, C.native(panel_a), 3.0, (0, 0)),
-        ((60, 570, 860, 460), T_ARCH, C.native(panel_b), 1.25, (0, 1)),
-        ((960, 570, 900, 460), T_CROW, C.native(panel_c), 1.75, (0, 1))),
-             out=PAGE3 - PAGE2 - 0.55)
+    C.page(f, t, (((60, 50, 1800, 480), 0.0, panel_a), ((60, 570, 860, 460), T_ARCH, panel_b),
+                  ((960, 570, 900, 460), T_CROW, panel_c)), 'cold', end=PAGE3 - PAGE2, hold=1.0)
 
 
-@shot(PAGE3, DUR - PAGE3)
-def page_tower(f, t):
-    """Страница 3: Часовня."""
-    C.pieces(f, t, (
-        ((60, 50, 640, 980), 0.0, C.crop_of(s06_clock, (607, 0, 705)), 99, (0, 0)),
-        ((730, 50, 1130, 980), T_DOOR, C.crop_of(s06_door, (180, 0, 1245)), 99, (1, 0))))
-    tint(f, (0, 0, 0), ease_io(seg(t, DUR - PAGE3 - 1.0, DUR - PAGE3 - 0.1)))
+shot(PAGE3, T_DOOR)(s06_clock)
+
+
+@shot(PAGE3 + T_DOOR, DUR - PAGE3 - T_DOOR)
+def k7(f, t):
+    s06_door(f, t)
+    tint(f, (0, 0, 0), ease_io(seg(t, DUR - PAGE3 - T_DOOR - 0.8, DUR - PAGE3 - T_DOOR - 0.05)))
 
 
 # ------------------------------------------------------------------ звук
-# Один трек игры на весь ролик, без склеек. Когда город замер, он плавно уходит «под лёд» (тише и глуше),
-# к бегу так же плавно возвращается. Ноты звуков — ре и ля: трек в ре мажоре.
-SCORE = [('mus_home', 27.0, 0.0, DUR, 1.0, 0.6, 2.6)]
-LEVEL = [(0, 0.95), (2.6, 0.95), (4.6, 0.5), (11.6, 0.5), (13.8, 1.0), (20.2, 1.0), (22.4, 0.7), (DUR, 0.7)]
-ICE = [(0, 0), (2.6, 0), (4.6, 0.9), (11.4, 0.9), (13.8, 0), (DUR, 0)]
+# по раскадровке: погоня — обрыв в тишину замершего города — та же погоня — глухой удар колокола и тишина
+SCORE = [('mus_factory', 9.0, 0.0, 3.1, 0.85, 0.05, 0.1), ('mus_factory', 12.2, PAGE2 + 0.05, PAGE3, 1.0, 0.05, 0.1)]
 SAMPLES = [('voice_spitz', 0.5, 0.6, 1.0), ('voice_spitz', PAGE3 + T_DOOR + 1.5, 0.6, 0.95),
-           ('sfx_wind_platform', 3.2, 0.3, 1.0)]   # (звук, момент, громкость, скорость)
+           ('sfx_wind_platform', 3.2, 0.3, 1.0), ('sfx_wind_platform', PAGE3 + 0.8, 0.15, 0.9)]   # (звук, момент, громкость, скорость)
 
 
 def build_audio(path: Path):
     n = int(DUR * SR)
     fx = np.zeros(n, np.float32)
-    mb, bell, burst = R.music_box, R.bell, R.noise_burst
+    mb, bell, burst = C.in_key(R.music_box, 'mus_factory'), C.in_key(R.bell, 'mus_factory'), R.noise_burst
     burst(fx, 0.12, 0.3, 0.25, lp=0.25)                    # хлопок двери
     for a in (0.7, 1.5):                                   # тонкий стеклянный «дзинь»
         mb(fx, T_NOSE + a + 0.18, 93, 0.08, tau=0.7)
@@ -412,11 +403,11 @@ def build_audio(path: Path):
     bell(fx, PAGE3 + 0.5, 50, 0.22)                        # глухой удар колокола
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
-    C.mixdown(path, np.zeros(n, np.float32), fx, SCORE, level=LEVEL, ice=ICE, duck_by=0.2, fade_out=1.0)
+    C.mixdown(path, fx, SCORE, duck_by=0.35, fade_out=1.0)
 
 
 # ------------------------------------------------------------------ режиссура
-FILM = C.Film('street', OUT, DUR, SHOTS, build_audio,
+FILM = C.Film('street', OUT, DUR, SHOTS, build_audio, cuts={T_STREET: C.dissolve(0.3), PAGE2: C.dissolve(0.3), PAGE3: C.dissolve(0.3)},
               live={'s04_ksyusha_snap': (1.0, 0), 's03_spitz_nose': (0.9, 1), 's06_ksyusha_breath': (0.8, 0),
                     's06_spitz_point': (1.2, 2)},
               blinks={'s03_spitz_nose': ([(945, 598, 106, 108, (226, 134, 62), 0), (1062, 556, 20, 58, (226, 134, 62), 0)], (T_NOSE + 0.35, T_NOSE + 3.2)),

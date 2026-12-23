@@ -39,14 +39,6 @@ export function drawAxle(g: GameObjects.Graphics, x: number, y: number, r: numbe
     }
 }
 
-export function drawRack(g: GameObjects.Graphics): void {
-    g.fillStyle(INK, 0.94).fillRoundedRect(-318, 202, 636, 96, 13);
-    g.fillStyle(0x69402f).fillRoundedRect(-313, 204, 626, 86, 11);
-    g.lineStyle(2, 0xba804d).strokeRoundedRect(-311, 205, 622, 84, 9);
-    g.lineStyle(1, 0xe4a569, 0.55).lineBetween(-294, 212, 294, 212);
-    for (const x of [-295, 295]) for (const y of [216, 278]) drawAxle(g, x, y, 4);
-}
-
 function ringSegment(g: GameObjects.Graphics, outer: number, inner: number, color: number, edge: number): void {
     const gap = 0.118;
     const start = -Math.PI / 2 + gap;

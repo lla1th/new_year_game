@@ -1,7 +1,8 @@
-import { CARD_W, CARD_H, HALF_VIEW, STEP, canPlace, clampPan, fanPosition, HAND_SIZE, MOBILE_FIELD, mobileCardAt, mobileGrid, nextMobilePlacement, panRange, positionAt, type Position as Point } from '../logic/expressLayout';
+import { CARD_W, CARD_H, HALF_VIEW, STEP, canPlace, clampPan, HAND_SIZE, handPosition, MOBILE_FIELD, mobileCardAt, mobileGrid, nextMobilePlacement, panRange, positionAt, type Position as Point } from '../logic/expressLayout';
 import { Math as PMath, type GameObjects, type Input } from 'phaser';
 import { getGameData } from '../../game/data/gameData';
 import { UI_FONT } from '../../ui/canvasTheme';
+import { sprite } from './fullScene';
 import { puzzleButton } from './puzzleStyle';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
 import { activeRecords, CASE_CLUES, CONNECTIONS, findConnection, isCaseProven, records, stageOf, toggleThread, versionAgainst, VERSIONS, visitsOpen, type BoardNode } from '../logic/expressBoard';
@@ -11,18 +12,44 @@ import { checkVisits } from '../logic/visits';
 import { drawVisits, type VisitOrder } from './visitsPage';
 
 const t = (key: string) => getGameData()?.texts.t(key) ?? key;
+/** Пробка в крышке саквояжа и её увеличение на ПК: доска хранит карточки в своих координатах. */
+const CORK = { x: 960, y: 504, scale: 1.19 };
+/** Полоса пояснений над кармашками и кнопки в кармашках (от середины сцены). */
+const STRIP = { y: 292, width: 1500, height: 112 };
+const BUTTONS = { y: 415, height: 112, width: 356, x: [-560, -187, 187, 560] } as const;
+const PAPERS = 'pz_verdict_cards';
+/** Бумажка подсказывает, что это: 0 — листок из блокнота, 1 — снимок, 2 — билет или бланк, 3 — салфетка. */
+const PAPER_OF: Partial<Record<BoardNode, number>> = {
+    CLUE_SNAPSHOT: 1, CLUE_DINNER_TICKET: 2, CLUE_TEA_ORDER: 2, CLUE_SALT: 2, CLUE_STATION_TIME: 2, CLUE_PEACOCK_PROGRAM: 2,
+    CLUE_NAPKIN: 3, CLUE_STAIN: 3, CLUE_WRAPPER: 3,
+};
+/** Кадр листа; у листка слева дырочки — текст правее; билет в кадре ниже остальных — его вытягиваем до размера карточки. */
+function paperOf(id: BoardNode) {
+    const frame = PAPER_OF[id] ?? 0;
+    return { frame, shift: frame === 0 ? .045 : 0, tall: frame === 2 ? 1.22 : 1 };
+}
+const isStatement = (id: BoardNode) => id === 'CLUE_CRY_STATEMENT' || TOPICS.some(topic => topic.record === id);
+const STATEMENT_TINT = 0xc4ece0;
 const label = (id: BoardNode) => t(`express.board.card.${id}`);
 const PAPER = '#f1dfb8';
 const INK = '#39231a';
 
 type Page = 'board' | 'connections' | 'visits';
 
-type Card = { text: GameObjects.Text; source: GameObjects.Text; pin: GameObjects.Arc };
+type Card = { paper: GameObjects.Image; text: GameObjects.Text; source: GameObjects.Text; pin: GameObjects.Arc };
 
 /** A connection records a conclusion. Flags keep the board intact after leaving the restaurant. */
 export class VerdictScreen extends OverlayScreen {
-    readonly closeStyle = { color: PAPER, backgroundColor: '#482a20', stroke: '#482a20', strokeThickness: 0 };
+    readonly fullscreen = true;
+    readonly bg = 'pz_verdict_bg';
+    readonly art = [PAPERS];
+    /** Координаты карточек; на телефоне совпадает со сценой. */
     private root!: GameObjects.Container;
+    /** Подписи, кнопки и страницы: начало — середина сцены. */
+    private stage!: GameObjects.Container;
+    private panel!: GameObjects.Container;
+    /** Подсветка выбранных и связанных карточек на ПК. */
+    private marks?: GameObjects.Graphics;
     private content!: GameObjects.Container;
     private strings?: GameObjects.Graphics;
     private summary?: GameObjects.Container;
@@ -34,12 +61,11 @@ export class VerdictScreen extends OverlayScreen {
     private handPage = 0;
     private drag?: { hand?: boolean; from?: BoardNode; start: Point; point: Point; scroll: number; moved: boolean; pin: boolean };
     private placing?: BoardNode;
-    private ghost?: GameObjects.Text;
-    private ghostSource?: GameObjects.Text;
+    private ghost?: { box: GameObjects.Container; paper: GameObjects.Image; text: GameObjects.Text };
     private overview?: GameObjects.Graphics;
     private onBoard = false;
     private busy = false;
-    private touchCards = new Map<BoardNode, { paper: GameObjects.Rectangle; pin: GameObjects.Arc }>();
+    private touchCards = new Map<BoardNode, { paper: GameObjects.Image; pin: GameObjects.Arc }>();
     private touchOrder: BoardNode[] = [];
     private touchGrid = mobileGrid(0);
     private touchActions?: GameObjects.Container;
@@ -47,21 +73,20 @@ export class VerdictScreen extends OverlayScreen {
     private pull?: { pointer: number; from: BoardNode; start: Point; point: Point; moved: boolean; target?: BoardNode };
     /** «Протянуть нить» is pressed: the next tapped card gets the thread. */
     private threading = false;
-    private mobileLinksPage = 0;
+    private linksPage = 0;
     private visits: VisitOrder = [];
 
     create(container: GameObjects.Container): void {
-        this.root = container;
+        this.root = this.mobile ? this.scene.add.container(960, 540) : this.scene.add.container(CORK.x, CORK.y).setScale(CORK.scale);
+        this.stage = this.scene.add.container(960, 540);
+        container.add([this.root, this.stage]);
         this.handPage = 0;
         this.pull = undefined;
         this.threading = false;
-        this.mobileLinksPage = 0;
+        this.linksPage = 0;
         this.busy = false;
         this.selected = null;
         this.drag = undefined;
-        container.add(this.scene.add.rectangle(0, 0, this.mobile ? 1366 : 1188, this.mobile ? 830 : 788, 0x3c211a, 0.76));
-        if (!this.mobile) container.add(this.scene.add.rectangle(0, 28, 1146, 698, 0x462e23, 0.42).setStrokeStyle(2, 0xbd9252));
-        if (!this.mobile) this.root.add(this.text(0, -350, t('express.board.title'), 39, 880));
         this.show('board');
         this.scene.events.on('update', this.scrollAtEdge, this);
         this.scene.input.on('wheel', this.wheel, this);
@@ -83,10 +108,18 @@ export class VerdictScreen extends OverlayScreen {
         }).setOrigin(0.5);
     }
 
-    private button(x: number, y: number, value: string, width: number, name: string, action: () => void, enabled = true): GameObjects.Text {
-        const button = puzzleButton(this.content, x, y, width, 46, value, 23, name, () => { if (!this.busy && !this.drag?.hand) action(); }, 'pointerup');
-        button.setState(enabled);
-        return button.caption;
+    /** Кнопка в одном из четырёх мест над кармашками. */
+    private action(slot: 0 | 1 | 2 | 3, caption: string, name: string, press: () => void, lit = false, layer = this.panel) {
+        const button = puzzleButton(layer, BUTTONS.x[slot], BUTTONS.y, BUTTONS.width, BUTTONS.height, caption, 32, name,
+            () => { if (!this.busy && !this.drag?.hand && !this.pull) press(); }, this.mobile ? 'pointerdown' : 'pointerup');
+        button.setState(true, lit);
+        return button;
+    }
+
+    private drawStrip(): void {
+        this.panel.add(this.scene.add.rectangle(0, STRIP.y, STRIP.width, STRIP.height, 0x241413, .88).setStrokeStyle(2, 0xbd9252));
+        this.message = this.text(0, STRIP.y, '', 32, STRIP.width - 40);
+        this.panel.add(this.message);
     }
 
     private show(page: Page, placing?: BoardNode): void {
@@ -95,6 +128,7 @@ export class VerdictScreen extends OverlayScreen {
         this.placing = placing;
         this.ghost = undefined;
         this.content?.destroy();
+        this.panel?.destroy();
         this.actions = undefined;
         this.selected = null;
         this.drag = undefined;
@@ -105,23 +139,16 @@ export class VerdictScreen extends OverlayScreen {
         this.strings = undefined;
         this.content = this.scene.add.container(0, 0);
         this.root.add(this.content);
+        this.panel = this.scene.add.container(0, 0);
+        this.stage.add(this.panel);
+        this.drawStrip();
         if (page === 'visits') {
             this.drawVisitsPage();
             return;
         }
-        if (this.mobile) {
-            if (page === 'board') this.drawMobileBoard();
-            else this.drawMobileConnections();
-            return;
-        }
-        if (page === 'board') this.drawBoard();
-        else this.drawConnections();
-    }
-
-    private mobileButton(x: number, y: number, width: number, caption: string, name: string, press: () => void, enabled = true, height = 94) {
-        const button = puzzleButton(this.content, x, y, width, height, caption, 33, name, () => { if (!this.busy) press(); });
-        button.setState(enabled);
-        return button;
+        if (page === 'connections') this.drawConnections();
+        else if (this.mobile) this.drawMobileBoard();
+        else this.drawBoard();
     }
 
     /** Touch board: all records at once. Pull a thread from card to card with a finger; a tap opens the record. */
@@ -137,26 +164,26 @@ export class VerdictScreen extends OverlayScreen {
         const pins: GameObjects.GameObject[] = [];
         this.touchOrder.forEach((id, i) => {
             const { x, y } = cells[i];
-            const paper = this.scene.add.rectangle(x, y, width, height, 0xf6e6c6)
+            const { frame, shift, tall } = paperOf(id);
+            const paper = this.scene.add.image(x, y, PAPERS, frame).setDisplaySize(width, height * tall)
                 .setName(`verdict-node-${id}`).setInteractive({ cursor: 'var(--cursor-action)' });
             paper.on('pointerdown', (pointer: Input.Pointer) => {
                 if (this.busy || this.pull) return;
                 const point = this.local(pointer);
                 this.pull = { pointer: pointer.id, from: id, start: point, point, moved: false };
             });
-            const caption = this.text(x, y + 4, label(id), 34, width - 14, INK);
-            for (let size = 33; size >= 24 && (caption.height > height - 12 || caption.width > width - 8); size--) caption.setFontSize(size);
-            const pin = this.scene.add.circle(x, y - height / 2, 9, 0xab7844).setStrokeStyle(3, 0x422719);
+            const caption = this.text(x + shift * width, y + 2, label(id), 36, width * .8, INK).setFontStyle('bold');
+            for (let size = 35; size >= 24 && (caption.height > height - 26 || caption.width > width * .82); size--) caption.setFontSize(size);
+            const pin = this.scene.add.circle(x, y - height / 2 + 2, 11, 0xab7844).setStrokeStyle(3, 0x422719);
             this.touchCards.set(id, { paper, pin });
             papers.push(paper);
             captions.push(caption);
             pins.push(pin);
         });
         this.strings = this.scene.add.graphics();
-        this.content.add([...papers, this.strings, ...captions, ...pins]);
-        if (!this.touchOrder.length) this.content.add(this.text(0, -140, t('express.board.touch.empty'), 38, 1100));
-        this.content.add(this.scene.add.rectangle(0, 220, 1340, 160, 0x241413, 0.62));
-        this.message = this.text(0, 220, '', 32, 1300);
+        this.marks = this.scene.add.graphics();
+        this.content.add([this.marks, ...papers, this.strings, ...captions, ...pins]);
+        if (!this.touchOrder.length) this.content.add(this.text(0, -60, t('express.board.touch.empty'), 40, 1100, INK));
         this.mobileSelection();
     }
 
@@ -165,15 +192,13 @@ export class VerdictScreen extends OverlayScreen {
         const { message } = this;
         if (!message) return;
         message.setText(value);
-        if (!this.mobile) return;
         message.setFontSize(32);
-        for (let size = 31; size >= 26 && message.height > 150; size--) message.setFontSize(size);
+        for (let size = 31; size >= 22 && message.height > STRIP.height - 8; size--) message.setFontSize(size);
     }
 
     /** Lower strip and buttons for the selected card. */
     private mobileSelection(): void {
         const { state } = this.services;
-        if (this.message && !this.message.parentContainer) this.content.add(this.message);
         const id = this.selected;
         const topic = TOPICS.find(item => item.record === id);
         const clue = CASE_CLUES.find(c => c === id);
@@ -181,23 +206,22 @@ export class VerdictScreen extends OverlayScreen {
             : `${t(`express.board.source.${id}`)}\n${topic ? t(`express.answer.${id}`) : t(`clue.${id}.text`)}`);
         this.touchActions?.destroy();
         const actions = this.touchActions = this.scene.add.container(0, 0);
-        this.content.add(actions);
-        const button = (x: number, width: number, caption: string, name: string, press: () => void, lit = false) =>
-            puzzleButton(actions, x, 360, width, 104, caption, 32, name, () => { if (!this.busy && !this.pull) press(); }).setState(true, lit);
+        this.panel.add(actions);
+        const button = (slot: 0 | 1 | 2 | 3, caption: string, name: string, press: () => void, lit = false) => this.action(slot, caption, name, press, lit, actions);
         const count = CONNECTIONS.filter(edge => state.hasFlag(edge.flag)).length;
-        button(-545, 250, `${t('express.board.link.count')} ${count}`, 'verdict-connections', () => this.show('connections'));
+        button(0, `${t('express.board.link.count')} ${count}`, 'verdict-connections', () => this.show('connections'));
         if (id) {
-            button(-220, 380, t(this.threading ? 'express.board.cancel' : 'express.board.touch.thread'), 'verdict-thread', () => {
+            button(1, t(this.threading ? 'express.board.cancel' : 'express.board.touch.thread'), 'verdict-thread', () => {
                 this.threading = !this.threading;
                 this.mobileSelection();
             }, this.threading);
         }
         const suspect = this.accusable(id);
-        if (suspect) button(145, 330, t('express.board.link.accuse'), 'verdict-accuse', () => void this.accuse(suspect), true);
-        else if (clue) button(145, 330, t('express.board.link.review'), 'verdict-review', () => void this.review(clue));
-        if (visitsOpen(state)) button(495, 350, t('express.board.visits'), 'verdict-visits', () => this.show('visits'), true);
+        if (suspect) button(2, t('express.board.link.accuse'), 'verdict-accuse', () => void this.accuse(suspect), true);
+        else if (clue) button(2, t('express.board.link.review'), 'verdict-review', () => void this.review(clue));
+        if (visitsOpen(state)) button(3, t('express.board.visits'), 'verdict-visits', () => this.show('visits'), true);
         if (isCaseProven(state) && !state.hasFlag('EXPRESS_VERDICT')) {
-            button(495, 350, t('express.board.link.explain'), 'verdict-go', () => this.finishCase(), true);
+            button(3, t('express.board.link.explain'), 'verdict-go', () => this.finishCase(), true);
         }
         this.drawTouchThreads();
     }
@@ -218,6 +242,7 @@ export class VerdictScreen extends OverlayScreen {
         const active = pull?.moved ? pull.from : this.selected;
         const linked = new Set<BoardNode>();
         strings.clear();
+        const marks = this.marks!.clear();
         const pin = (id: BoardNode): Point | undefined => this.touchCards.get(id)?.pin;
         const thread = (from: BoardNode, to: BoardNode, color: number) => {
             const a = pin(from), b = pin(to);
@@ -238,11 +263,18 @@ export class VerdictScreen extends OverlayScreen {
         }
         for (const [id, { paper, pin: dot }] of this.touchCards) {
             const lit = id === active || id === target;
-            const witness = TOPICS.some(topic => topic.record === id);
-            paper.setFillStyle(lit ? 0xffe08a : witness ? 0xbce6da : 0xf6e6c6)
-                .setStrokeStyle(lit ? 6 : linked.has(id) ? 5 : 2, lit ? 0x963c3b : linked.has(id) ? 0xf9bd57 : 0xb78a52);
+            paper.setTint(isStatement(id) ? STATEMENT_TINT : 0xffffff);
+            this.halo(marks, lit, linked.has(id), paper.x, paper.y, paper.displayWidth, paper.displayHeight);
             dot.setFillStyle(lit || linked.has(id) ? 0xf9bd57 : 0xab7844);
         }
+    }
+
+    /** Кайма под бумажкой: выбранная — красная с золотом, связанная — золотая. */
+    private halo(g: GameObjects.Graphics, lit: boolean, linked: boolean, x: number, y: number, w: number, h: number): void {
+        if (w <= 0 || !lit && !linked) return;
+        const grow = lit ? 10 : 7;
+        g.fillStyle(lit ? 0xb0302f : 0xffc24d).fillRoundedRect(x - w / 2 - grow, y - h / 2 - grow, w + 2 * grow, h + 2 * grow, 14);
+        if (lit) g.fillStyle(0xffe08a).fillRoundedRect(x - w / 2 - 5, y - h / 2 - 5, w + 10, h + 10, 10);
     }
 
     /** A slack thread: the arc keeps threads of one row from running through the pins between their ends. */
@@ -293,120 +325,97 @@ export class VerdictScreen extends OverlayScreen {
         this.mobileSelection();
     }
 
-    private drawMobileConnections(): void {
-        this.content.removeAll(true);
-        const entries = CONNECTIONS.filter(edge => this.services.state.hasFlag(edge.flag));
-        const pages = Math.max(1, Math.ceil(entries.length / 2));
-        this.mobileLinksPage = Math.min(this.mobileLinksPage, pages - 1);
-        this.content.add(this.text(0, -300, t('express.board.connections'), 38, 1250));
-        entries.slice(this.mobileLinksPage * 2, this.mobileLinksPage * 2 + 2).forEach(({ conclusion, pair }, i) => {
-            const y = -164 + 233 * i;
-            this.content.add(this.scene.add.rectangle(0, y, 1285, 210, 0x492921).setStrokeStyle(2, 0xbd9252));
-            this.content.add(this.text(0, y - 58, `${label(pair[0])} · ${label(pair[1])}`, 34, 1230, '#f5cb91'));
-            this.content.add(this.text(0, y + 34, t(`express.link.${conclusion}.result`), 31, 1230));
-        });
-        this.mobileButton(-470, 343, 212, '←', 'verdict-links-prev', () => { this.mobileLinksPage--; this.drawMobileConnections(); }, this.mobileLinksPage > 0);
-        this.content.add(this.text(-225, 343, `${this.mobileLinksPage + 1} / ${pages}`, 32, 180));
-        this.mobileButton(0, 343, 212, '→', 'verdict-links-next', () => { this.mobileLinksPage++; this.drawMobileConnections(); }, this.mobileLinksPage + 1 < pages);
-        this.mobileButton(415, 343, 455, t('express.board.link.back'), 'verdict-back', () => this.show('board'));
-    }
-
     private drawBoard(): void {
         const { state } = this.services;
         const layout = state.expressBoard;
         const pending = this.shownRecords().filter(id => !layout.some(card => card.id === id)).length;
-        this.content.add(this.text(0, -290, t('express.board.link.instructions'), 21, 920));
         for (const dir of [-1, 1]) {
-            this.button(dir * 520, -290, dir < 0 ? '←' : '→', 78, dir < 0 ? 'verdict-left' : 'verdict-right',
-                () => this.pan((Math.round(state.expressScroll / STEP) + dir) * STEP));
+            puzzleButton(this.panel, dir * 717, -36, 88, 88, dir < 0 ? '←' : '→', 40, dir < 0 ? 'verdict-left' : 'verdict-right',
+                () => { if (!this.busy && !this.drag?.hand) this.pan((Math.round(state.expressScroll / STEP) + dir) * STEP); }, 'pointerup');
         }
-        const field = this.scene.add.rectangle(0, -20, HALF_VIEW * 2, 480, 0x321908, 0.12)
+        const field = this.scene.add.rectangle(0, -20, HALF_VIEW * 2, 480, 0x321908, 0.06)
             .setInteractive({ cursor: 'var(--cursor-grab)' }).setName('verdict-field');
         field.on('pointerdown', (pointer: Input.Pointer) => {
             if (this.busy) return;
             const start = this.local(pointer);
             const from = this.placing ? undefined : this.at(start);
-            const pin = !!from && Math.abs(start.y - this.cards.get(from)!.pin.y) < 14;
+            const pin = !!from && Math.abs(start.y - this.cards.get(from)!.pin.y) < 16;
             this.drag = { from, start, point: start, moved: false, scroll: state.expressScroll, pin };
         });
         this.strings = this.scene.add.graphics();
         this.overview = this.scene.add.graphics();
-        this.content.add([field, this.strings, this.overview]);
-        if (!layout.length && !this.placing) this.content.add(this.text(0, -40, t('express.board.empty'), 30, 740));
+        this.marks = this.scene.add.graphics();
+        this.content.add([field, this.strings, this.overview, this.marks]);
+        if (!layout.length && !this.placing) this.content.add(this.text(0, -40, t('express.board.empty'), 32, 800, INK));
         layout.forEach(({ id, x, y }) => {
-            const card = this.text(x, y, label(id), 25, CARD_W - 16, INK).setName(`verdict-node-${id}`);
-            const source = this.text(x, y + 17, t(`express.board.source.${id}`), 19, CARD_W - 14, '#694933')
+            const shift = paperOf(id).shift * CARD_W;
+            const paper = this.paper(id).setPosition(x, y).setName(`verdict-node-${id}`);
+            const card = this.text(x + shift, y - 18, label(id), 25, CARD_W - 40, INK).setFontStyle('bold');
+            const source = this.text(x + shift, y + 36, t(`express.board.source.${id}`), 17, CARD_W - 44, '#694933')
                 .setName(`verdict-source-${id}`);
-            for (const [line, size] of [[card, 25], [source, 19]] as const) {
-                for (let font = size; font > 15 && (line.height > size * 1.5 || line.width > CARD_W - 16);) {
-                    line.setFontSize(--font);
-                }
+            for (const [line, room] of [[card, 66], [source, 46]] as const) {
+                for (let font = parseInt(String(line.style.fontSize)); font > 14 && (line.height > room || line.width > CARD_W - 30);) line.setFontSize(--font);
+                line.setFixedSize(CARD_W, line.height);
             }
-            card.setPadding(0, 13, 0, 0).setFixedSize(CARD_W, CARD_H);
-            source.setFixedSize(CARD_W, 28);
-            const pin = this.scene.add.circle(x, y + (y < -20 ? 40 : -40), 7, 0xab7844).setStrokeStyle(2, 0x422719);
-            this.cards.set(id, { text: card, source, pin });
-            this.content.add([card, source, pin]);
+            const pin = this.scene.add.circle(x, y - 62, 8, 0xab7844).setStrokeStyle(2, 0x422719);
+            this.cards.set(id, { paper, text: card, source, pin });
+            this.content.add([paper, card, source, pin]);
         });
-        this.ghost = this.text(0, 0, '', 23, CARD_W, INK).setFixedSize(CARD_W, CARD_H)
-            .setPadding(0, 14, 0, 0).setAlpha(0.95).setVisible(false);
-        this.ghostSource = this.text(0, 0, '', 18, CARD_W - 8, '#694933').setVisible(false);
-        this.content.add([this.ghost, this.ghostSource]);
-        this.message = this.text(0, 263, '', 20, 1090);
-        this.content.add(this.message);
-        this.button(-425, 323, t('express.board.notebook') + (pending ? `  +${pending}` : ''), 260,
-            'verdict-notebook', () => this.openHand(0));
+        const ghostPaper = this.scene.add.image(0, 0, PAPERS, 0).setDisplaySize(CARD_W, CARD_H);
+        const ghostText = this.text(0, 0, '', 24, CARD_W - 34, INK).setFontStyle('bold');
+        this.ghost = { box: this.scene.add.container(0, 0, [ghostPaper, ghostText]).setVisible(false), paper: ghostPaper, text: ghostText };
+        this.content.add(this.ghost.box);
+        this.action(0, t('express.board.notebook') + (pending ? `  +${pending}` : ''), 'verdict-notebook', () => this.openHand(0));
         const count = CONNECTIONS.filter(edge => state.hasFlag(edge.flag)).length;
         this.summary = this.scene.add.container(0, 0);
-        this.content.add(this.summary);
-        if (count) puzzleButton(this.summary, -147, 323, 245, 46, t('express.board.link.count') + ' ' + count, 23,
-            'verdict-connections', () => { if (!this.busy && !this.drag?.hand) this.show('connections'); }, 'pointerup').caption.setName('verdict-count');
+        this.panel.add(this.summary);
+        if (count) this.action(1, t('express.board.link.count') + ' ' + count, 'verdict-connections', () => this.show('connections'), false, this.summary)
+            .caption.setName('verdict-count');
         this.refresh();
         this.selection();
+    }
+
+    private paper(id: BoardNode): GameObjects.Image {
+        return this.scene.add.image(0, 0, PAPERS, paperOf(id).frame).setDisplaySize(CARD_W, CARD_H * paperOf(id).tall).setTint(isStatement(id) ? STATEMENT_TINT : 0xffffff);
     }
 
     private selection(): void {
         const { state } = this.services;
         this.actions?.destroy();
         this.actions = this.scene.add.container(0, 0);
-        this.content.add(this.actions);
+        this.panel.add(this.actions);
+        const button = (slot: 0 | 1 | 2 | 3, title: string, key: string, press: () => void, lit = false) => this.action(slot, title, key, press, lit, this.actions);
         const id = this.selected;
         this.summary?.setVisible(!id || !state.hasSeenTalk(id));
         if (this.placing) {
-            this.message?.setText(t('express.board.place') + ' «' + label(this.placing) + '»');
-            puzzleButton(this.actions, 418, 323, 260, 46, t('express.board.cancel'), 21, 'verdict-cancel',
-                () => { if (!this.drag?.hand) this.show('board'); }, 'pointerup');
+            this.setMessage(t('express.board.place') + ' «' + label(this.placing) + '»');
+            button(3, t('express.board.cancel'), 'verdict-cancel', () => this.show('board'));
             return;
         }
         if (!id) {
-            this.message?.setText(`${this.question()}\n${t('express.board.link.start')}`);
-            if (visitsOpen(state)) {
-                puzzleButton(this.actions, 333, 323, 415, 46, t('express.board.visits'), 23, 'verdict-visits', () => this.show('visits'), 'pointerup');
-            }
+            this.setMessage(`${this.question()}\n${t('express.board.link.start')}`);
+            if (visitsOpen(state)) button(3, t('express.board.visits'), 'verdict-visits', () => this.show('visits'), true);
             if (isCaseProven(state) && !state.hasFlag('EXPRESS_VERDICT')) {
-                puzzleButton(this.actions, 333, 323, 415, 46, t('express.board.link.explain'), 23, 'verdict-go', () => this.finishCase(), 'pointerup');
+                button(3, t('express.board.link.explain'), 'verdict-go', () => this.finishCase(), true);
             }
             return;
         }
         const topic = TOPICS.find(item => item.record === id);
         const detail = topic ? t(`express.answer.${id}`) : id === 'TIME_STOPPED'
             ? t('express.link.time.result') : t(`clue.${id}.text`);
-        this.message?.setText(detail);
+        this.setMessage(detail);
         if (state.hasSeenTalk(id)) {
-            puzzleButton(this.actions, -147, 323, 245, 46, t('express.board.reread'), 21, 'verdict-reread',
-                () => this.message?.setText(t(`express.answer.${id}`)), 'pointerup');
+            button(1, t('express.board.reread'), 'verdict-reread', () => this.setMessage(t(`express.answer.${id}`)));
         }
-        const action = (x: number, title: string, key: string, fn: () => void) =>
-            puzzleButton(this.actions!, x, 323, 260, 46, title, 21, key, () => { if (!this.busy) fn(); }, 'pointerup');
-        action(135, t('express.board.remove'), 'verdict-remove', () => {
+        button(2, t('express.board.remove'), 'verdict-remove', () => {
             state.expressBoard = state.expressBoard.filter(item => item.id !== id);
             state.expressScroll = clampPan(state.expressBoard, state.expressScroll);
             this.saveLayout();
         });
         const clue = CASE_CLUES.find(c => c === id);
         const suspect = this.accusable(id);
-        if (suspect) action(418, t('express.board.link.accuse'), 'verdict-accuse', () => void this.accuse(suspect));
-        else if (clue) action(418, t('express.board.link.review'), 'verdict-review', () => void this.review(clue));
+        if (suspect) button(3, t('express.board.link.accuse'), 'verdict-accuse', () => void this.accuse(suspect), true);
+        else if (clue) button(3, t('express.board.link.review'), 'verdict-review', () => void this.review(clue));
     }
 
     /** Пока дело идёт, под рукой только нужные записи; раскрытое дело видно целиком. */
@@ -426,17 +435,17 @@ export class VerdictScreen extends OverlayScreen {
     }
 
     private drawVisitsPage(): void {
-        const setMessage = drawVisits(this.content, {
-            mobile: this.mobile, order: this.visits,
+        drawVisits(this.panel, {
+            order: this.visits, message: value => this.setMessage(value),
             change: order => { this.visits = order; this.services.sfx('sfx_click'); },
             submit: () => {
                 if (this.busy) return;
                 const result = checkVisits(this.visits);
                 if (result === 'ok') void this.finishVisits();
-                else setMessage(t(`express.visits.wrong.${result}`));
+                else this.setMessage(t(`express.visits.wrong.${result}`));
             },
-            back: () => { if (!this.busy) this.show('board'); },
         });
+        this.action(3, t('express.board.link.back'), 'verdict-back', () => this.show('board'));
     }
 
     private async finishVisits(): Promise<void> {
@@ -456,16 +465,29 @@ export class VerdictScreen extends OverlayScreen {
         this.show('board');
     }
 
+    /** Выводы: четыре листка на страницу. */
     private drawConnections(): void {
-        const { state } = this.services;
-        this.content.add(this.text(0, -284, t('express.board.connections'), 26, 1050));
-        CONNECTIONS.filter(edge => state.hasFlag(edge.flag)).forEach(({ conclusion, pair }, i) => {
-            const x = i % 2 ? 280 : -280;
-            const y = -226 + Math.floor(i / 2) * 68;
-            this.content.add(this.text(x, y, `${label(pair[0])} · ${label(pair[1])}`, 18, 535, '#f5cb91'));
-            this.content.add(this.text(x, y + 29, t(`express.link.${conclusion}.result`), 17, 535));
+        const entries = CONNECTIONS.filter(edge => this.services.state.hasFlag(edge.flag));
+        const pages = Math.max(1, Math.ceil(entries.length / 4));
+        const page = this.linksPage = Math.max(0, Math.min(this.linksPage, pages - 1));
+        entries.slice(page * 4, page * 4 + 4).forEach(({ conclusion, pair }, i) => {
+            const x = i % 2 ? 380 : -380, y = i < 2 ? -204 : 76;
+            const result = this.text(x, y + 32, t(`express.link.${conclusion}.result`), 31, 680, INK);
+            for (let size = 30; size >= 24 && result.height > 170; size--) result.setFontSize(size);
+            const title = this.text(x, y - 84, `${label(pair[0])} · ${label(pair[1])}`, 28, 1200, '#96342c').setFontStyle('bold');
+            for (let size = 27; size >= 22 && title.width > 700; size--) title.setFontSize(size);
+            this.panel.add([
+                this.scene.add.rectangle(x + 6, y + 9, 730, 256, 0x2a160d, .35),
+                this.scene.add.rectangle(x, y, 730, 256, 0xfff3d6).setStrokeStyle(3, 0x8a5a32),
+                title, result,
+                this.scene.add.circle(x, y - 124, 10, 0xf9bd57).setStrokeStyle(3, 0x422719),
+            ]);
         });
-        this.button(0, 321, t('express.board.link.back'), 250, 'verdict-back', () => this.show('board'));
+        this.setMessage(t('express.board.connections') + (pages > 1 ? `   ·   ${page + 1} / ${pages}` : ''));
+        const turn = (by: number) => { this.linksPage = page + by; this.show('connections'); };
+        this.action(0, '←', 'verdict-links-prev', () => turn(-1)).setState(page > 0);
+        this.action(1, '→', 'verdict-links-next', () => turn(1)).setState(page + 1 < pages);
+        this.action(3, t('express.board.link.back'), 'verdict-back', () => this.show('board'));
     }
 
     private openHand(page = this.handPage): void {
@@ -475,44 +497,35 @@ export class VerdictScreen extends OverlayScreen {
         this.handPage = Math.max(0, Math.min(page, pages - 1));
         this.hand?.destroy();
         this.onBoard = false;
-        this.ghost?.setVisible(false);
-        this.ghostSource?.setVisible(false);
+        this.ghost?.box.setVisible(false);
         const hand = this.scene.add.container(0, 0);
         this.hand = hand;
-        this.content.add(hand);
-        const shade = this.scene.add.rectangle(0, 20, 1140, 690, 0x241413, 0.87).setInteractive();
+        this.panel.add(hand);
+        const shade = this.scene.add.rectangle(0, 54, 1620, 860, 0x241413, 0.9).setInteractive();
         shade.on('pointerdown', () => this.show('board'));
         hand.add(shade);
-        hand.add(this.text(0, -260, t('express.board.notebook') + '  ·  ' + pending.length, 32, 980));
-        hand.add(this.text(0, -205, t(pending.length ? 'express.board.take' : 'express.board.allPinned'), 23, 1020));
+        hand.add(this.text(0, -335, t('express.board.notebook') + '  ·  ' + pending.length, 42, 980));
+        hand.add(this.text(0, -284, t(pending.length ? 'express.board.take' : 'express.board.allPinned'), 30, 1400));
         const start = this.handPage * HAND_SIZE;
         const shown = pending.slice(start, start + HAND_SIZE);
         shown.forEach((id, i) => {
-            const { x, y, angle } = fanPosition(i, shown.length);
-            const paper = this.scene.add.container(x, y).setRotation(angle);
+            const { x, y, angle } = handPosition(i, shown.length);
+            const paper = this.scene.add.container(x, y);   // наклонён только лист: повёрнутый текст WebGL рисует с дырами
             hand.add(paper);
-            const witness = TOPICS.some(topic => topic.record === id);
-            const face = this.scene.add.rectangle(0, 0, 248, 304, witness ? 0xbce6da : 0xf6e6c6)
-                .setStrokeStyle(2, 0xb78a52).setName(`verdict-add-${id}`).setInteractive({ cursor: 'var(--cursor-grab)' });
-            const ruling = this.scene.add.graphics().lineStyle(1, 0x976e4b, 0.36);
-            for (let line = 66; line <= 134; line += 22) ruling.lineBetween(-101, line, 101, line);
-            // Leave a margin for the next sheet, including on touch screens without hover.
-            const inset = i === shown.length - 1 ? 0 : -22;
-            const title = this.text(inset, -64, label(id), 24, 174, INK);
-            const source = this.text(inset, 18, t(`express.board.source.${id}`), 18, 158, '#71472d');
-            const kind = id === 'TIME_STOPPED' ? 'deduction' : witness || id === 'CLUE_CRY_STATEMENT' ? 'statement' : 'entry';
+            const face = sprite(this.scene, PAPERS, PAPER_OF[id] ?? 0, 430, 288).setRotation(angle).setTint(isStatement(id) ? STATEMENT_TINT : 0xffffff)
+                .setName(`verdict-add-${id}`).setInteractive({ cursor: 'var(--cursor-grab)' });
+            face.scaleY *= paperOf(id).tall;
+            const shift = paperOf(id).shift * 430;
+            const kind = id === 'TIME_STOPPED' ? 'deduction' : isStatement(id) ? 'statement' : 'entry';
             paper.add([
-                this.scene.add.rectangle(4, 8, 254, 308, 0x140b08, 0.46), face, ruling,
-                this.text(0, -126, t(`express.board.${kind}`), 16, 200, '#885433'),
-                this.scene.add.rectangle(0, -106, 175, 2, 0xb68b57), title, source,
+                face, this.text(shift, -80, PAPER_OF[id] === 2 ? '' : t(`express.board.${kind}`), 20, 300, '#885433'),
+                this.text(shift, PAPER_OF[id] === 2 ? -24 : -20, label(id), 34, 330, INK).setFontStyle('bold'), this.text(shift, PAPER_OF[id] === 2 ? 34 : 62, t(`express.board.source.${id}`), 26, 330, '#71472d'),
             ]);
             face.on('pointerover', () => {
-                hand.bringToTop(paper);
-                paper.setY(y - 25);
+                paper.setY(y - 10).setScale(1.04);
             });
             face.on('pointerout', () => {
-                paper.setY(y);
-                hand.moveTo(paper, i + 3);
+                paper.setY(y).setScale(1);
             });
             face.on('pointerdown', (pointer: Input.Pointer) => {
                 const point = this.local(pointer);
@@ -522,13 +535,12 @@ export class VerdictScreen extends OverlayScreen {
         });
         if (pages > 1) {
             for (const dir of [-1, 1]) {
-                puzzleButton(hand, dir * 155, 316, 95, 48, dir < 0 ? '←' : '→', 25,
-                    dir < 0 ? 'hand-prev' : 'hand-next', () => this.openHand(this.handPage + dir), 'pointerup')
+                this.action(dir < 0 ? 0 : 1, dir < 0 ? '←' : '→', dir < 0 ? 'hand-prev' : 'hand-next', () => this.openHand(this.handPage + dir), false, hand)
                     .setState(this.handPage + dir >= 0 && this.handPage + dir < pages);
             }
-            hand.add(this.text(0, 316, `${this.handPage + 1} / ${pages}`, 23, 150));
+            hand.add(this.text(-374, 340, `${this.handPage + 1} / ${pages}`, 30, 150));
         }
-        puzzleButton(hand, 425, 316, 236, 48, t('express.board.link.back'), 22, 'verdict-back', () => this.show('board'), 'pointerup');
+        this.action(3, t('express.board.link.back'), 'verdict-back', () => this.show('board'), false, hand);
     }
 
     private local(pointer: Input.Pointer): Point {
@@ -541,17 +553,16 @@ export class VerdictScreen extends OverlayScreen {
     }
 
     private at(point: Point, ignore?: BoardNode): BoardNode | undefined {
-        for (const [id, { text }] of this.cards) {
-            if (id !== ignore && Math.abs(text.x - point.x) <= CARD_W / 2 &&
-                Math.abs(point.y - text.y) <= CARD_H / 2) return id;
+        for (const [id, { paper }] of this.cards) {
+            if (id !== ignore && Math.abs(paper.x - point.x) <= CARD_W / 2 &&
+                Math.abs(point.y - paper.y) <= CARD_H / 2) return id;
         }
     }
 
     private pan(x: number): void {
         const { state } = this.services;
         state.expressScroll = clampPan(state.expressBoard, x);
-        this.ghost?.setVisible(false);
-        this.ghostSource?.setVisible(false);
+        this.ghost?.box.setVisible(false);
         this.refresh();
     }
 
@@ -602,15 +613,13 @@ export class VerdictScreen extends OverlayScreen {
         const drag = this.drag;
         const id = this.placing ?? (drag?.moved && !drag.pin ? drag.from : undefined);
         const visible = !!id && Math.abs(point.x) <= HALF_VIEW && Math.abs(point.y + 20) <= 240 && (!!this.placing || !this.at(point, id));
-        this.ghost?.setVisible(visible);
-        this.ghostSource?.setVisible(visible);
-        if (visible && id) {
+        this.ghost?.box.setVisible(visible);
+        if (visible && id && this.ghost) {
             const { state } = this.services;
             const pos = this.placement(id, point);
-            const ok = canPlace(state.expressBoard, pos);
-            this.ghost?.setText(label(id)).setPosition(pos.x - state.expressScroll, pos.y)
-                .setBackgroundColor(ok ? '#ffe59d' : '#f89783');
-            this.ghostSource?.setText(t(`express.board.source.${id}`)).setPosition(pos.x - state.expressScroll, pos.y + 17);
+            this.ghost.box.setPosition(pos.x - state.expressScroll, pos.y);
+            this.ghost.paper.setFrame(PAPER_OF[id] ?? 0).setTint(canPlace(state.expressBoard, pos) ? 0xffe59d : 0xf89783);
+            this.ghost.text.setText(label(id));
         }
     }
 
@@ -619,8 +628,7 @@ export class VerdictScreen extends OverlayScreen {
         const drag = this.drag;
         this.drag = undefined;
         if (!drag || this.busy) return;
-        this.ghost?.setVisible(false);
-        this.ghostSource?.setVisible(false);
+        this.ghost?.box.setVisible(false);
         const point = this.local(pointer);
         const { state } = this.services;
         if (drag.hand && !drag.moved) return;
@@ -633,7 +641,7 @@ export class VerdictScreen extends OverlayScreen {
         if (id) {
             const item = this.placement(id, point);
             if (!canPlace(state.expressBoard, item)) {
-                this.message?.setText(t('express.board.occupied'));
+                this.setMessage(t('express.board.occupied'));
                 this.refresh();
                 return;
             }
@@ -665,9 +673,14 @@ export class VerdictScreen extends OverlayScreen {
             const x = item.x - scroll;
             const start = Math.max(0, -HALF_VIEW - x + CARD_W / 2);
             const end = Math.min(CARD_W, HALF_VIEW - x + CARD_W / 2);
+            const shown = end > start;
+            const { width, height } = card.paper.frame;
+            card.paper.setX(x).setVisible(shown);
+            if (shown) card.paper.setCrop(start / CARD_W * width, 0, (end - start) / CARD_W * width, height);
+            const shift = paperOf(item.id).shift * CARD_W;
             for (const line of [card.text, card.source]) {
-                line.setX(x).setVisible(end > start);
-                if (end > start) line.setCrop(start, 0, end - start, line.height);
+                line.setX(x + shift).setVisible(shown);
+                if (shown) line.setCrop(start, 0, end - start, line.height);
             }
             card.pin.setX(x).setVisible(Math.abs(x) < HALF_VIEW - 7);
             bar.fillStyle(item.id === this.selected ? 0xffc24d : 0xf3ddad)
@@ -695,10 +708,13 @@ export class VerdictScreen extends OverlayScreen {
             const tip = { x: drag.point.x, y: Math.min(214, Math.max(-255, drag.point.y)) };
             this.drawString(this.pinPoint(drag.from), tip, 0xf4dfa3, 0.85);
         }
+        const marks = this.marks!.clear();
         for (const [id, card] of this.cards) {
+            const left = Math.max(-HALF_VIEW, card.paper.x - CARD_W / 2), right = Math.min(HALF_VIEW, card.paper.x + CARD_W / 2);
+            this.halo(marks, active === id, linked.has(id), (left + right) / 2, card.paper.y, right - left, CARD_H);
             card.text.setAlpha(active && active !== id && !linked.has(id) ? 0.72 : 1);
             card.source.setAlpha(card.text.alpha);
-            card.text.setBackgroundColor(active === id ? '#ffe59d' : TOPICS.some(item => item.record === id) ? '#bce6da' : PAPER);
+            card.paper.setAlpha(card.text.alpha);
             card.pin.setFillStyle(active === id || linked.has(id) ? 0xf9bd57 : 0xab7844);
         }
     }

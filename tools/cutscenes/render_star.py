@@ -39,7 +39,7 @@ R.SRC = ROOT / 'docs/cutscenes/star_tree'
 OUT = ROOT / 'public/assets/video/star_tree.mp4'
 W, H, FPS = R.W, R.H, R.FPS
 OUT_W, OUT_H = R.OUT_W, R.OUT_H
-DUR = 23.0
+DUR = 22.0
 SR = R.SR
 
 SHOTS: list = []
@@ -182,8 +182,22 @@ def climb_k(t):
     return min(1.0, (i + fr) / steps)
 
 
+def look_down(f, t):
+    """Вид вниз с макушки: площадь крошечная, картинка чуть плывёт — голова кружится."""
+    k = ease_io(seg(t, 0, 1.4))
+    wob = math.sin(t * 5) * 1.6
+    s = max(W / 1536, H / 1024) * lerp(1.22, 1.08, k)
+    blit(f, 't10_square_from_top', W / 2, H / 2, s, rot=wob, anchor=(0.5, lerp(0.53, 0.5, k)))
+    P.falling_snow(f, t + 7, 40, alpha=0.6)
+    sc, al = pop(t, 0.15, 1.2)
+    put_img(f, sfx_word('ой…', 92, fill=(220, 232, 255)), W * 0.2, H * 0.45, sc, rot=-8, alpha=al)
+    f.alpha_composite(vignette(W, H, 0.5))
+
+
 @shot(4.0, 4.0)
 def s02_climb(f, t):
+    if t >= 2.9:
+        return look_down(f, t - 2.9)
     k = climb_k(t)
     fx = lerp(LADDER_FOOT[0], lerp(LADDER_FOOT[0], LADDER_TOP[0], 0.55), k)
     fy = lerp(LADDER_FOOT[1] + 10, lerp(LADDER_FOOT[1], LADDER_TOP[1], 0.55), k)
@@ -195,7 +209,7 @@ def s02_climb(f, t):
     sway = math.sin(t * 7) * 1.5
     blit(f, 't02_ksyusha_climb', x, y, s, rot=sway, anchor=R.banchor('t02_ksyusha_climb', 0.32, 1.0))
     sc, al = pop(t, 0.4, 1.0)
-    put_img(f, sfx_word('скрип', 54), x - 260, y - 60, sc, rot=-8, alpha=al)
+    put_img(f, sfx_word('скрип', 54), x - 270, y - 95, sc, rot=-8, alpha=al)
     sc, al = pop(t, 2.2, 1.0)
     put_img(f, sfx_word('скрип', 54), x - 240, y - 120, sc, rot=6, alpha=al)
     P.falling_snow(f, t + 4, 50, alpha=0.6)
@@ -211,7 +225,7 @@ def s02_climb(f, t):
         blit(ins, 't03_spitz_worry', pw * 0.5 + shiver, ph * 1.02, ph * 0.9 / (sb[3] - sb[1]),
              anchor=R.banchor('t03_spitz_worry', 0.5, 1.0))
         sc, al = pop(t, 1.5, 9.0)
-        put_img(ins, sfx_word('!', 110, fill=(255, 236, 160)), pw * 0.8, ph * 0.2, sc, rot=10, alpha=al)
+        put_img(ins, sfx_word('!', 92, fill=(255, 236, 160)), pw * 0.88, ph * 0.18, sc, rot=10, alpha=al)
         d = ImageDraw.Draw(ins)
         d.rectangle((0, 0, pw - 1, ph - 1), outline=(250, 246, 232, 255), width=8)
         d.rectangle((8, 8, pw - 9, ph - 9), outline=(18, 10, 16, 255), width=3)
@@ -252,7 +266,7 @@ def s03_top(f, t):
             blit(f, releasing, x + 110 * release, y + 850 * release, s, anchor=anchor)
         sc, al = pop(t, T_CLICK, 0.9)
         sx, sy = cam.pt(*STAR6_C)
-        put_img(f, sfx_word('щёлк', 64), sx + 260, sy + 40, sc, rot=8, alpha=al)
+        put_img(f, sfx_word('щёлк', 64), sx + 310, sy + 110, sc, rot=8, alpha=al)
         P.sparkle(f, sx, sy, 60 * math.sin(math.pi * seg(t, T_CLICK, T_CLICK + 0.5)),
                   math.sin(math.pi * seg(t, T_CLICK, T_CLICK + 0.5)))
     P.falling_snow(f, t + 8, 40, alpha=0.6)
@@ -270,8 +284,9 @@ def s04_glow(f, t):
     sx, sy = cam.pt(*STAR6_C)
     amt = ease_out(seg(t, 0.0, 0.3))
     star_glow(f, sx, sy, cam.s, t, amt)
-    sc, al = pop(t, 0.15, 99)
-    put_img(f, sfx_word('ДЗЫНЬ!', 130, fill=(255, 236, 160)), W * 0.24, H * 0.24, sc, rot=-9, alpha=al)
+    tint(f, (255, 245, 220), 0.55 * (1 - seg(t, 0.0, 0.35)) * (t > 0.02))
+    sc, al = pop(t, 0.15, 1.6)
+    put_img(f, sfx_word('ДЗЫНЬ!', 130, fill=(255, 236, 160)), W * 0.2, H * 0.24, sc, rot=-9, alpha=al)
     P.falling_snow(f, t + 11, 50, alpha=0.7)
     f.alpha_composite(vignette(W, H, 0.35))
 
@@ -285,7 +300,7 @@ def pn_sveta(img, tl):
          anchor=R.banchor('t07_sveta_clap', 0.5, 0.98), sx=1 - clap, sy=1 + clap * 0.5)
     for i, a in enumerate((0.3, 0.9, 1.5)):
         sc, al = pop(tl, a, 0.6)
-        put_img(img, sfx_word('хлоп', 46), img.width * (0.25 + 0.5 * (i % 2)), img.height * (0.18 + 0.07 * i), sc,
+        put_img(img, sfx_word('хлоп', 46), img.width * (0.8, 0.82, 0.8)[i], img.height * (0.13, 0.4, 0.13)[i], sc,
                 rot=(-8, 8, -4)[i], alpha=al)
 
 
@@ -314,6 +329,13 @@ def pn_ksyusha(img, tl):
 
 PAGE = (((40, 40, 560, 1000), 0.0, pn_sveta, (-1, 0)), ((640, 40, 540, 1000), 0.16, pn_spitz, (0, 1)),
         ((1220, 40, 660, 1000), 0.32, pn_ksyusha, (1, 0)))
+
+
+@shot(14.0, 4.0)
+def s05_page(f, t):
+    f.alpha_composite(page_bg('warm'))
+    for rect, at, fn, frm in PAGE:
+        panel(f, rect, t, at, fn, frm=frm)
 
 
 # 6. Общий план, как в игре: звезда горит над площадью, Ксюша у стремянки, Света у бортика
@@ -355,33 +377,20 @@ def s06_final(f, t):
     star_glow(f, x, y, cam.s * 0.32, t + 3, 0.9)
     P.falling_snow(f, t + 18, 60, alpha=0.6)
     f.alpha_composite(vignette(W, H, 0.3))
-    tint(f, (0, 0, 0), ease_io(seg(t, 3.5, 4.1)))
 
 
 # ------------------------------------------------------------------ звук
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-# один трек: до звезды — тихо и глухо, со вспышкой звезды плавно раскрывается
-SCORE = [('mus_square', 14.6, 0.0, DUR, 1.0, 1.2, 1.8)]
-LEVEL = [(0, 0.5), (10.6, 0.5), (13.0, 1.0), (DUR, 1.0)]
-ICE = [(0, 0.75), (10.0, 0.7), (12.6, 0), (DUR, 0)]
-SAMPLES = [('voice_spitz', 15.5, 0.6, 1.0), ('voice_spitz', 15.85, 0.6, 1.05)]   # (звук, момент, громкость, скорость)
+# один трек: первые его такты тихие, и он сам разгорается ровно к зажжённой звезде (11 с)
+SCORE = [('mus_square', 12.7, 0.0, 22.0, 0.8, 0.5, 1.2)]
+SAMPLES = [('voice_spitz', 15.0, 0.8, 1.0), ('voice_spitz', 15.35, 0.8, 1.05), ('voice_spitz', 16.6, 0.7, 1.0)]   # (звук, момент, громкость, скорость)
 
 
 def build_audio(path: Path):
     n = int(DUR * SR)
-    music = np.zeros(n, np.float32)
     fx = np.zeros(n, np.float32)
     mb, bell, burst = C.in_key(R.music_box, 'mus_square'), C.in_key(R.bell, 'mus_square'), R.noise_burst
     # 0–8: тихая торжественная тема (соль мажор), звон шариков
-    mel = (67, 71, 74, 79, 78, 74, 76, 71, 72, 76, 79, 83, 81, 78, 79, None)
-    for i, m_ in enumerate(mel * 2):
-        tb = 0.2 + i * 0.36
-        if tb > 7.9:
-            break
-        if m_:
-            mb(music, tb, m_, 0.09, tau=0.5)
-        if i % 4 == 0:
-            mb(music, tb, (43, 47, 48, 50)[(i // 4) % 4], 0.11, tau=0.9)
     for a in (0.8, 2.3, 3.4):
         bell(fx, a, 100 + int(hashf(a) * 3), 0.025)
     # 4–8: скрип ступенек
@@ -391,57 +400,32 @@ def build_audio(path: Path):
         P.whistle(fx, tb + 0.05, 0.22, 340 - j * 20, 260, 0.03)
     # 8–11: тянется… щёлк
     P.whistle(fx, 9.3, 0.6, 500, 700, 0.02)
-    burst(fx, 8.3 + T_CLICK, 0.04, 0.16, lp=0.7)
-    bell(fx, 8.3 + T_CLICK + 0.02, 103, 0.06)
+    burst(fx, 8 + T_CLICK, 0.04, 0.16, lp=0.7)
+    bell(fx, 8 + T_CLICK + 0.02, 103, 0.06)
     # 11–14: ДЗЫНЬ, нарастающий аккорд, гирлянды зажигаются
-    bell(fx, 11.35, 91, 0.2)
-    bell(fx, 11.37, 98, 0.12)
+    bell(fx, 11.15, 91, 0.22)
+    bell(fx, 11.17, 98, 0.14)
     for j, m_ in enumerate((67, 71, 74, 79, 83, 86, 91)):
-        mb(music, 11.3 + j * 0.28, m_, 0.08, tau=1.2)
         bell(fx, 11.4 + j * 0.3, 96 + (j % 3) * 3, 0.03)
     # 14–18: хлопки, «тяв», колокольчики
-    for a in (14.5, 14.75, 15.1, 15.35, 15.7):
+    for a in (14.3, 14.55, 14.9, 15.15, 15.5):
         burst(fx, a, 0.05, 0.12, lp=0.5)
-    mel2 = (79, 83, 86, 83, 84, 81, 79, 78, 79, None, 86, 84, 83, 81, 79, None)
-    for i, m_ in enumerate(mel2):
-        if m_:
-            mb(music, 14.1 + i * 0.24, m_, 0.08, tau=0.3)
+    P.whistle(fx, 15.0, 0.18, 900, 1300, 0.04)
     # 18–22: тёплый аккорд
-    for m_, g in ((43, 0.1), (50, 0.1), (55, 0.09), (59, 0.08), (62, 0.07), (67, 0.06)):
-        mb(music, 18.1, m_, g, tau=2.6)
-    bell(fx, 19.8, 98, 0.05)
-    bell(fx, 20.9, 103, 0.04)
-    music = R.reverb(music)
+    bell(fx, 18.8, 98, 0.05)
+    bell(fx, 19.9, 103, 0.04)
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
-    C.mixdown(path, np.zeros(n, np.float32), fx, SCORE, level=LEVEL, ice=ICE, duck_by=0.25, fade_out=1.0)
+    C.mixdown(path, fx, SCORE)
 
 
 # ------------------------------------------------------------------ режиссура
-def from_top(img, t):
-    """С верхушки: площадь далеко внизу."""
-    cam = Cam(img, 't10_square_from_top', 0.5, 0.5, lerp(1.12, 1.0, ease_io(seg(t, 0, 3))))
-    cam.draw_bg()
-    P.falling_snow(img, t + 7, 40, alpha=0.7)
-    f_ = vignette(*img.size, 0.35)
-    img.alpha_composite(f_)
-
-
-SHOTS[:] = C.comic([
-    (0.0, 'cold', [((60, 50, 500, 980), 0.0, C.view(s01_tree), 3.6),
-                   ((590, 50, 780, 470), 4.0, C.view(s02_climb), 3.3),
-                   ((1400, 50, 460, 470), 6.6, C.native(from_top), 2.6),
-                   ((590, 550, 620, 480), 8.3, C.view(s03_top, 0.52, 0.45), 2.9),
-                   ((1240, 550, 620, 480), 11.2, C.view(s04_glow, 0.4, 0.42), 2.0)]),
-    (14.2, 'warm', [((60, 50, 580, 980), 14.2, C.native(pn_sveta), 1.2),
-                    ((670, 50, 560, 980), 15.1, C.native(pn_spitz), 2.3),
-                    ((1260, 50, 600, 980), 16.0, C.native(pn_ksyusha), 99)]),
-], (18.8, s06_final), DUR)
-
-FILM = C.Film('star', OUT, DUR, SHOTS, build_audio, settle=1.6,
+FILM = C.Film('star', OUT, DUR, SHOTS, build_audio,
+              cuts={4.0: C.dissolve(0.3), 8.0: C.dissolve(0.3), 14.0: C.dissolve(0.3), 18.0: C.dissolve(0.45)}, settle=1.6,
+              hits=((11.05, 0.9),),
               live={'t02_ksyusha_climb': (0.35, 0), 't03_spitz_worry': (0.9, 1), 't07_sveta_clap': (0.6, 2), 't08_ksyusha_proud': (0.9, 0)},
-              blinks={'t08_ksyusha_proud': ([(516, 422, 40, 58, (247, 175, 125), 0), (682, 422, 66, 54, (247, 175, 125), 4)], (17.0, 18.0)),
-                      't03_spitz_worry': ([(762, 368, 68, 68, (226, 134, 62), 0), (893, 335, 46, 58, (226, 134, 62), 0)], (6.0, 7.3, 16.6))})
+              blinks={'t08_ksyusha_proud': ([(516, 422, 40, 58, (247, 175, 125), 0), (682, 422, 66, 54, (247, 175, 125), 4)], (15.6, 17.2)),
+                      't03_spitz_worry': ([(762, 368, 68, 68, (226, 134, 62), 0), (893, 335, 46, 58, (226, 134, 62), 0)], (6.0, 7.3, 16.2))})
 render = FILM.render
 
 if __name__ == '__main__':

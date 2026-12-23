@@ -103,7 +103,8 @@ test('мини-игры после прохождения: фабрика, ге�
     await openArcade(p, 'wires');
     const level = await screen(p, s => (s.state as { level: WiresLevel }).level);
     const solution = solveWires(level)!;
-    const cell = (r: number, c: number) => gamePoint(p, 960 + (c - 3) * CELL + CELL / 2, 500 + (r - 3) * CELL + CELL / 2);
+    const board = await screen(p, s => { const { x, y, scale } = s.playfield as { x: number; y: number; scale: number }; return { x, y, scale }; });
+    const cell = (r: number, c: number) => gamePoint(p, board.x + (c - 2.5) * CELL * board.scale, board.y + (r - 2.5) * CELL * board.scale);
     for (const pair of level.pairs) {
         const path = solution[pair.color];
         const start = await cell(path[0].r, path[0].c);
@@ -134,10 +135,10 @@ test('мини-игры после прохождения: фабрика, ге�
 
     // Пятнашки: собрать по решателю — рекорд сохранён, есть кнопка нового расклада.
     await openArcade(p, 'lock15');
-    const board = await screen(p, s => s.board as number[]);
-    const moves = solveFifteen(board)!;
+    const layout = await screen(p, s => s.board as number[]);
+    const moves = solveFifteen(layout)!;
     expect(moves).not.toBeNull();
-    let current = [...board];
+    let current = [...layout];
     for (const index of moves) {
         await clickNamed(p, `lock-tile-${current[index]}`);
         const empty = current.indexOf(0);

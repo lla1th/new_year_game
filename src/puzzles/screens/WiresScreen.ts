@@ -1,15 +1,20 @@
 import type { GameObjects, Input } from 'phaser';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
 import { getGameData } from '../../game/data/gameData';
-import { UI_GOLD } from '../../ui/canvasTheme';
 import { RETURN_CIRCUIT, WIRES_LEVEL, createWires, drawPath, emptyCells, isSolved, randomWiresLevel, joinsPair, extendWirePath, commitTouchPath, type Cell, type WireColor, type WiresState } from '../logic/wires';
 import { puzzleButton, puzzleLabel } from './puzzleStyle';
 import { loadArcadeProgress, saveArcadeProgress } from '../../state/SaveService';
 import { CELL, MARKS, drawCable, drawMount, drawPanel, drawTerminal } from './wirePanel';
-import { localPointer, mobileBoard, MOBILE_BOARD } from './mobileLayout';
+import { boxText, fitBoard, INK, sprite, zone } from './fullScene';
+import { localPointer } from './mobileLayout';
 
 const HALF = WIRES_LEVEL.size * CELL / 2;
-const COLUMN_X = -413, COLUMN_W = 176;
+const PANEL = zone(30.4, 69.8, 17.5, 85.5);
+const PAPER = { step: zone(8, 25, 25.5, 30), title: zone(8, 25, 30, 41), rule: zone(8, 25, 42, 75) };
+/** Три гнезда на правой дверце. */
+const SOCKETS = [30.2, 47.2, 64.1].map(y => ({ x: 83.6 * 19.2, y: y * 10.8 }));
+const BULBS = 'pz_wires_bulbs';
+const BULB_FRAME: Record<WireColor, number> = { red: 0, yellow: 1, blue: 2 };
 const same = (a: Cell, b: Cell) => a.r === b.r && a.c === b.c;
 type Point = { x: number; y: number };
 type Pair = typeof WIRES_LEVEL.pairs[number];
@@ -29,11 +34,14 @@ export class WiresScreen extends OverlayScreen {
     private playfield!: GameObjects.Container;
     private cable!: GameObjects.Graphics;
     private flash!: GameObjects.Graphics;
-    private caption!: GameObjects.Text;
+    private caption!: ReturnType<typeof boxText>;
     private reset!: ReturnType<typeof puzzleButton>;
-    private terminals = new Map<WireColor, { bulb: GameObjects.Graphics; socket: GameObjects.Graphics; light: GameObjects.Graphics }>();
+    private terminals = new Map<WireColor, { glow: GameObjects.Graphics; bulb: GameObjects.Image; socket: GameObjects.Graphics; light: GameObjects.Image }>();
     private drag: { pointerId: number; pair: Pair; cells: Cell[]; position: Point; tip: Point } | null = null;
     private touchPath: { pair: Pair; cells: Cell[] } | null = null;
+    readonly fullscreen = true;
+    readonly bg = 'pz_wires_bg';
+    readonly art = [BULBS];
     /** Мини-игра после прохождения: панели случайные и бесконечные, счёт собранных хранится отдельно. */
     private readonly arcade: boolean;
     private panels = 0;
@@ -53,10 +61,7 @@ export class WiresScreen extends OverlayScreen {
         this.container = container;
         this.terminals.clear();
         const { scene } = this;
-        const touch = this.mobile;
-        const side = touch ? MOBILE_BOARD.sideX : COLUMN_X;
-        const columnWidth = touch ? MOBILE_BOARD.sideWidth : COLUMN_W;
-        this.playfield = touch ? mobileBoard(container, 0, 0, this.state.level.size * CELL + 24) : container;
+        this.playfield = fitBoard(container, PANEL, this.state.level.size * CELL + 24);
         this.touchPath = null;
         const texts = getGameData()?.texts;
         const panel = scene.add.graphics();
@@ -65,43 +70,30 @@ export class WiresScreen extends OverlayScreen {
         this.flash = scene.add.graphics();
         this.cable = scene.add.graphics();
         this.playfield.add([panel, this.flash, this.cable]);
-        // Левая колонка между рамкой арта (болт ≈ x −520, патрубок ≈ y 150–210) и сеткой (x −312): всё внутри неё.
         const [name, step] = this.arcade
             ? (texts?.t('fair.gen.arcade.title') ?? '').replace('{n}', String(this.panels + 1)).split('·').map(part => part.trim())
             : this.state.level === WIRES_LEVEL ? ['Питание гирлянды', '1 / 2'] : ['Обратная цепь', '2 / 2'];
-        container.add([
-            puzzleLabel(scene, side, touch ? -366 : -272, step ?? '', touch ? 32 : 26, { color: UI_GOLD }).setName('wires-step'),
-            puzzleLabel(scene, side, touch ? -293 : -217, name, touch ? 40 : 30,
-                { color: UI_GOLD, fontStyle: 'bold', wordWrap: { width: columnWidth }, lineSpacing: -2 }).setName('wires-title'),
-        ]);
+        boxText(container, PAPER.step, 32, { ...INK, color: '#9a5a2c' }, 'wires-step').set(step ?? '');
+        boxText(container, PAPER.title, 40, { ...INK, fontStyle: 'bold' }, 'wires-title').set(name);
         this.advancing = false;
 
-        this.caption = puzzleLabel(scene, side, touch ? -190 : -156, '', touch ? 31 : 21, { wordWrap: { width: columnWidth }, lineSpacing: 3 }).setOrigin(0.5, 0);
-        container.add(this.caption);
+        this.caption = boxText(container, PAPER.rule, 33, INK, 'wires-status');
         this.showRule();
-        const lamps = scene.add.graphics();
-        if (touch) {
-            lamps.fillStyle(0x171820).fillRoundedRect(side - 220, 121, 440, 115, 18);
-            lamps.lineStyle(2, 0x9d7156).strokeRoundedRect(side - 220, 121, 440, 115, 18);
-        } else {
-            lamps.fillStyle(0x171820).fillRoundedRect(350, -238, 166, 335, 18);
-            lamps.lineStyle(2, 0x9d7156).strokeRoundedRect(350, -238, 166, 335, 18);
-            lamps.lineStyle(1, 0x554841).strokeRoundedRect(357, -231, 152, 321, 14);
-        }
-        container.add(lamps);
+        const glow = scene.add.graphics();
+        container.add(glow);
         this.state.level.pairs.forEach((pair, index) => {
             const { a, b, color } = pair;
-            const bulb = scene.add.graphics(center(a));
+            const bulb = sprite(scene, BULBS, BULB_FRAME[color], 66, 98).setPosition(center(a).x, center(a).y);
             const socket = scene.add.graphics(center(b));
-            const light = scene.add.graphics({ x: touch ? side + (index - 1) * 145 : 433, y: touch ? 178 : -181 + 110 * index });
-            this.terminals.set(color, { bulb, socket, light });
+            const light = sprite(scene, BULBS, BULB_FRAME[color], 136, 204).setPosition(SOCKETS[index].x, SOCKETS[index].y - 12);
+            this.terminals.set(color, { glow, bulb, socket, light });
             this.playfield.add([bulb, socket]);
             container.add(light);
             for (const mark of [bulb, socket, light]) {
-                (mark === light ? container : this.playfield).add(puzzleLabel(scene, mark.x, mark.y - 1, MARKS[color], 23, { color: '#fff3d4', strokeThickness: 3 }));
+                (mark === light ? container : this.playfield).add(puzzleLabel(scene, mark.x, mark.y + (mark === light ? 20 : mark === bulb ? 9 : -1), MARKS[color], mark === light ? 48 : 25, { color: '#fff3d4', strokeThickness: mark === light ? 6 : 4 }));
             }
         });
-        this.reset = puzzleButton(container, touch ? side : 431, touch ? 337 : 236, touch ? 440 : 187, touch ? 105 : 56, `↺ ${texts?.t('ui.reset') ?? 'Сброс'}`, 25, 'wires-reset', () => {
+        this.reset = puzzleButton(container, 84 * 19.2, 78.6 * 10.8, 300, 104, `↺ ${texts?.t('ui.reset') ?? 'Сброс'}`, 34, 'wires-reset', () => {
             if (this.isSolved() || this.advancing) return;
             this.drag = null;
             this.touchPath = null;
@@ -192,7 +184,7 @@ export class WiresScreen extends OverlayScreen {
         if (this.arcade && isSolved(this.state)) {
             this.advancing = true;
             this.reset.setState(false);
-            this.caption.setText(getGameData()?.texts.t('fair.gen.arcade.done') ?? '');
+            this.caption.set(getGameData()?.texts.t('fair.gen.arcade.done') ?? '');
             this.services.sfx('sfx_solve');
             this.panels = saveArcadeProgress({ wires: this.panels + 1 }).wires;
             this.scene.time.delayedCall(1100, () => {
@@ -211,14 +203,14 @@ export class WiresScreen extends OverlayScreen {
             this.create(this.container);
         } else if (this.isSolved()) {
             this.reset.setState(false);
-            this.caption.setText(getGameData()?.texts.t('fair.gen.power') ?? '');
+            this.caption.set(getGameData()?.texts.t('fair.gen.power') ?? '');
             this.services.sfx('sfx_solve');
             this.scene.time.delayedCall(800, () => this.solve());
         } else if (this.allConnected()) this.showEmpty();
     }
 
     private showRule(): void {
-        this.caption.setText(this.mobile ? 'Соедини одинаковые символы. Заполни все свободные клетки. Веди провод пальцем или нажимай соседние клетки по очереди.' : getGameData()?.texts.t('fair.gen.rule') ?? '');
+        this.caption.set(this.mobile ? 'Соедини одинаковые символы. Заполни все свободные клетки. Веди провод пальцем или нажимай соседние клетки по очереди.' : getGameData()?.texts.t('fair.gen.rule') ?? '');
     }
 
     private showEmpty(): void {
@@ -227,22 +219,25 @@ export class WiresScreen extends OverlayScreen {
             const { x, y } = center(cell);
             g.fillRoundedRect(x - CELL / 2 + 3, y - CELL / 2 + 3, CELL - 6, CELL - 6, 8);
         }
-        this.caption.setText(getGameData()?.texts.t('fair.gen.fill') ?? '');
+        this.caption.set(getGameData()?.texts.t('fair.gen.fill') ?? '');
         this.scene.tweens.killTweensOf(g);
         this.scene.tweens.add({ targets: g, alpha: 0.38, duration: 1300, delay: 500 });
     }
 
     private redraw(blocked = false): void {
         const g = this.cable.clear();
+        this.terminals.values().next().value?.glow.clear();
         for (const pair of this.state.level.pairs) {
             const { color } = pair;
             const drag = this.drag?.pair === pair ? this.drag : null;
             const cells = drag?.cells ?? (this.touchPath?.pair === pair ? this.touchPath.cells : this.state.paths[color]) ?? [];
             const joined = joinsPair(cells, pair);
             const terminals = this.terminals.get(color)!;
-            drawTerminal(terminals.bulb, color, true, joined);
-            drawTerminal(terminals.socket, color, false, joined);
-            drawTerminal(terminals.light, color, true, joined);
+            const frame = BULB_FRAME[color] + (joined ? 3 : 0);
+            terminals.bulb.setFrame(frame);
+            terminals.light.setFrame(frame);
+            drawTerminal(terminals.socket, color, joined);
+            if (joined) for (const [r, alpha] of [[112, .16], [84, .24]] as const) terminals.glow.fillStyle(0xffdf8a, alpha).fillCircle(terminals.light.x, terminals.light.y, r);
             const knots = cells.map((cell, index) => {
                 const point = center(cell);
                 if (index > 0 && index < cells.length - 1) {

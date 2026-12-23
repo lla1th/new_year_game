@@ -1,4 +1,4 @@
-import { canPlace, fanPosition, HAND_SIZE, panRange, positionAt, STEP } from '../../src/puzzles/logic/expressLayout';
+import { canPlace, HAND_SIZE, handPosition, panRange, positionAt, STEP } from '../../src/puzzles/logic/expressLayout';
 import { test, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { noteFor, questionsFor, SUSPECT_IDS, TOPICS, topicStatus } from '../../src/puzzles/logic/case';
@@ -144,7 +144,7 @@ test('раскладка из сохранения не раскрывает ч�
     expressBoard: ['POUR', 'CLUE_TEA', 'CLUE_TEA', 'CLUE_CRACKER', 'TIME_STOPPED'],
     expressThreads: [['POUR', 'CLUE_TEA']],
   });
-  expect(state.expressBoard).toEqual([{ id: 'CLUE_TEA', x: -140, y: -198 }]);
+  expect(state.expressBoard).toEqual([{ id: 'CLUE_TEA', x: -140, y: -186 }]);
   expect(state.expressThreads).toEqual([]);
 });
 
@@ -155,13 +155,13 @@ test('доска растёт в обе стороны, сохраняет пр�
   expect(panRange(cards)).toEqual({ left: -2 * STEP, right: 2 * STEP });
   expect(canPlace(cards, { id: 'CLUE_HOTDOG', ...pos })).toBe(false);
   expect(canPlace(cards, { id: 'CLUE_TEA', ...pos })).toBe(true);
-  expect(canPlace(cards, { id: 'CLUE_HOTDOG', ...pos, y: 61 })).toBe(true);
+  expect(canPlace(cards, { id: 'CLUE_HOTDOG', ...pos, y: 86 })).toBe(true);
 });
 
-test('бумажки расходятся веером от центра, одиночная запись стоит прямо', () => {
-  expect(fanPosition(0, 1)).toEqual({ x: 0, y: 12, angle: 0 });
-  const a = fanPosition(0, HAND_SIZE), b = fanPosition(HAND_SIZE - 1, HAND_SIZE);
-  expect(a.x).toBe(-b.x);
-  expect(a.angle).toBe(-b.angle);
-  expect(a.y).toBeGreaterThan(fanPosition(2, HAND_SIZE).y);
+test('записи лежат рядами по три, не заходят друг на друга, одиночная — посередине', () => {
+  expect(handPosition(0, 1).x).toBeCloseTo(0);
+  const cards = Array.from({ length: HAND_SIZE }, (_, i) => handPosition(i, HAND_SIZE));
+  expect(cards[0].x).toBe(-cards[2].x);
+  cards.forEach((a, i) => cards.slice(i + 1).forEach(b =>
+    expect(Math.abs(a.x - b.x) >= 440 || Math.abs(a.y - b.y) >= 295).toBe(true)));
 });
