@@ -1958,6 +1958,14 @@
     "FACTORY"
    ]
   },
+  {"key": "duel_bg", "path": "img/puzzles/duel_bg.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "duel_mug", "path": "img/puzzles/duel_mug.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "duel_hmurych", "path": "img/puzzles/duel_hmurych.webp", "kind": "spritesheet", "levels": ["demand"], "frameWidth": 440, "frameHeight": 484},
+  {"key": "bg_bar", "path": "img/backgrounds/bg_bar_t23.webp", "kind": "image", "levels": ["SQUARE"]},
+  {"key": "hmurych_idle", "path": "img/characters/hmurych_idle.webp", "kind": "image", "levels": ["SQUARE"]},
+  {"key": "shkoda_idle", "path": "img/characters/shkoda_idle.webp", "kind": "image", "levels": ["SQUARE"]},
+  {"key": "folga_idle", "path": "img/characters/folga_idle.webp", "kind": "image", "levels": ["SQUARE"]},
+  {"key": "prop_bar_coaster", "path": "img/props/prop_bar_coaster.webp", "kind": "image", "levels": ["SQUARE"]},
   {"key": "bg_factory_yard", "path": "img/backgrounds/bg_factory_yard_t23.webp", "kind": "image", "levels": ["FACTORY"]},
   {
    "key": "bg_factory_storage",

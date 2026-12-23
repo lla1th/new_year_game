@@ -162,12 +162,6 @@ test('звезда с общего плана сразу вешается на �
   expect(h.state.hasItem('ITEM_STAR')).toBe(false);
 });
 
-test('пробка берётся один раз', async () => {
-  const h = harness(SQUARE); await h.enter();
-  await h.click('bench'); await h.click('bench');
-  expect(h.state.itemCount('ITEM_CORK')).toBe(1);
-});
-
 test('рыжий волос можно записать до экспресса, а после признания осмотр меняется', async () => {
   const h = harness(SQUARE);
   await h.enter('tree');
@@ -184,7 +178,7 @@ test('рыжий волос можно записать до экспресса,
 });
 
 test('снеговик берёт пробку-нос: отдаёт лампочку и лопату один раз', async () => {
-  const h = harness(SQUARE); await h.enter(); await h.click('bench');
+  const h = harness(SQUARE); await h.enter(); h.state.addItem('ITEM_CORK');
   await h.use('snowman', 'ITEM_CORK');
   expect(h.state.hasItem('ITEM_CORK')).toBe(false);
   expect(h.state.hasFlag('FAIR_SNOWMAN_NOSE')).toBe(true);

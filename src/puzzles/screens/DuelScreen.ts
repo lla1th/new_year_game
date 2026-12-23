@@ -1,0 +1,125 @@
+import type { GameObjects } from 'phaser';
+import { getGameData } from '../../game/data/gameData';
+import { OverlayScreen } from '../../game/scenes/OverlayScene';
+import { UI_GOLD } from '../../ui/canvasTheme';
+import { ACTIONS, createDuel, GIGGLE_LIMIT, MOOD_OF, play, roundOf, SOFT_GOAL, type Action, type DuelState } from '../logic/duel';
+import { statusPill } from './fullScene';
+import { puzzleButton, puzzleLabel } from './puzzleStyle';
+
+/** Кадры листа `duel_hmurych`: три приметы, три ответа и финал. */
+const POSES = { polish: 0, sniff: 1, yawn: 2, away: 3, watch: 4, asleep: 5, won: 6 } as const;
+const SHEET = 'duel_hmurych', MUG = 'duel_mug';
+const COUNTER_Y = 704;
+const SIDE_W = 400;
+const NOTES = { cx: 300, y: 340, h: 350 };
+
+const t = (id: string) => getGameData()?.texts.t(`bar.duel.${id}`) ?? id;
+
+/** «Ворчливая кружка»: разморить Хмурыча раньше, чем Ксюша хихикнет. Правила — `logic/duel.ts`. */
+export class DuelScreen extends OverlayScreen {
+    readonly fullscreen = true;
+    readonly bg = 'duel_bg';
+    readonly art = [SHEET, MUG];
+    private state: DuelState = createDuel();
+    private busy = false;
+    private face!: GameObjects.Image;
+    private mug!: GameObjects.Image;
+    private drops!: GameObjects.Graphics;
+    private bars!: GameObjects.Graphics;
+    private notes!: GameObjects.Text;
+    private status!: ReturnType<typeof statusPill>;
+    private buttons!: Record<Action, ReturnType<typeof puzzleButton>>;
+
+    isSolved(): boolean { return this.state.status === 'won'; }
+
+    create(root: GameObjects.Container): void {
+        const { scene } = this;
+        // Закрыли посреди паузы после «Хихик!» — при новом открытии дуэль уже начата заново.
+        if (this.state.status === 'lost') this.state = createDuel(this.state.learned);
+        this.busy = false;
+        this.face = scene.add.image(960, COUNTER_Y, SHEET, 0).setOrigin(.5, 1).setName('duel-hmurych');
+        this.mug = scene.add.image(960, COUNTER_Y + 96, MUG).setOrigin(.5, 1);
+        this.drops = scene.add.graphics();
+        this.bars = scene.add.graphics();
+        this.notes = puzzleLabel(scene, NOTES.cx, NOTES.y + 60, '', 28, { wordWrap: { width: SIDE_W - 20 }, lineSpacing: 6 }).setOrigin(.5, 0).setName('duel-notes');
+        root.add([this.face, this.mug, this.drops, this.bars, this.notes,
+            puzzleLabel(scene, 300, 236, t('you'), 30, { color: UI_GOLD }),
+            puzzleLabel(scene, 1620, 236, t('him'), 30, { color: UI_GOLD }),
+            puzzleLabel(scene, NOTES.cx, NOTES.y + 24, t('notes'), 32, { color: UI_GOLD }),
+            puzzleLabel(scene, 1140, COUNTER_Y + 30, t('strength'), 28, { color: UI_GOLD })]);
+        this.status = statusPill(root, 860, 104, 1240, 34, 'duel-status');
+        this.buttons = Object.fromEntries(ACTIONS.map((a, i) =>
+            [a, puzzleButton(root, 330 + i * 420, 902, 396, 112, t(a), 34, `duel-${a}`, () => this.act(a))])) as typeof this.buttons;
+        this.status.set(`${t('intro')}\n${t(`tell.${roundOf(this.state).tell}`)}`);
+        this.refresh();
+        if (this.isSolved()) scene.time.delayedCall(600, () => this.solve());
+    }
+
+    private pose(name: keyof typeof POSES): void { this.face.setTexture(SHEET, POSES[name]); }
+
+    private gauge(x: number, value: number, max: number, color: number): void {
+        const g = this.bars, left = x - SIDE_W / 2, y = 266, h = 46;
+        g.fillStyle(0x1b1526, .86).fillRoundedRect(left, y, SIDE_W, h, 20);
+        const w = SIDE_W * Math.min(1, value / max);
+        if (w > 0) g.fillStyle(color).fillRoundedRect(left, y, Math.max(40, w), h, 20);
+        g.lineStyle(2, 0x1b1526, .7);
+        for (let i = 1; i < max; i++) g.lineBetween(left + SIDE_W * i / max, y + 6, left + SIDE_W * i / max, y + h - 6);
+        g.lineStyle(4, 0xf3cf89).strokeRoundedRect(left, y, SIDE_W, h, 20);
+    }
+
+    /** Состояние перед кружкой: примета, крепость, шкалы, записанные приметы и доступные кнопки. */
+    private refresh(): void {
+        const { giggle, soft, toasts, learned, status } = this.state;
+        const { tell, strength } = roundOf(this.state);
+        const playing = status === 'playing';
+        if (!this.busy) this.pose(status === 'won' ? 'won' : tell);
+        this.bars.clear();
+        this.gauge(300, giggle, GIGGLE_LIMIT, 0xe58a9b);
+        this.gauge(1620, soft, SOFT_GOAL, 0xe0a63c);
+        this.bars.fillStyle(0x1b1526, .72).fillRoundedRect(NOTES.cx - SIDE_W / 2, NOTES.y, SIDE_W, NOTES.h, 20);
+        this.notes.setText(learned.length ? learned.map(l => t(`note.${l}`)).join('\n') : '…');
+        // Пока показан ответ на выпитую кружку, крепость следующей не видна.
+        this.drops.clear();
+        for (let i = 0; i < 3 && !this.busy; i++) {
+            this.drops.fillStyle(i < strength ? 0xffc65c : 0x1b1526, i < strength ? 1 : .6).lineStyle(3, 0x2b1610);
+            this.drops.fillCircle(1100 + i * 40, COUNTER_Y + 72, 14).strokeCircle(1100 + i * 40, COUNTER_Y + 72, 14);
+        }
+        for (const a of ACTIONS) this.buttons[a].setState(playing && !this.busy && (a !== 'toast' || (toasts > 0 && giggle > 0)));
+        this.buttons.toast.caption.setText(`${t('toast')} (${toasts})`);
+    }
+
+    private act(action: Action): void {
+        if (this.busy || this.state.status !== 'playing') return;
+        const { tell } = roundOf(this.state);
+        const { state, caught } = play(this.state, action);
+        if (state === this.state) return;
+        this.state = state;
+        this.services.progress();
+        this.status.set(t(`${caught ? 'caught' : 'ok'}.${action}`));
+        if (action === 'toast') { this.services.sfx('sfx_crate_hit'); return this.refresh(); }
+        this.services.sfx(caught ? 'sfx_nope' : 'sfx_glaze_flow');
+        this.busy = true;
+        this.pose(MOOD_OF[tell]);
+        this.refresh();
+        this.scene.tweens.add({ targets: this.mug, y: COUNTER_Y + 60, angle: -14, duration: 220, yoyo: true });
+        this.scene.time.delayedCall(2000, () => this.next());
+    }
+
+    private next(): void {
+        this.busy = false;
+        const { status, learned } = this.state;
+        if (status === 'won') {
+            this.status.set(t('won'));
+            this.services.sfx('sfx_solve');
+            this.refresh();
+            this.scene.time.delayedCall(2200, () => this.solve());
+            return;
+        }
+        if (status === 'lost') {
+            this.state = createDuel(learned);
+            this.status.set(t('lost'));
+            this.services.sfx('sfx_hihik');
+        } else this.status.set(t(`tell.${roundOf(this.state).tell}`));
+        this.refresh();
+    }
+}

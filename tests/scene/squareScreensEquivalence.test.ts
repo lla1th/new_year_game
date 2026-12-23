@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import bar from '../../src/scenes/square/bar';
 import gate from '../../src/scenes/square/gate';
 import sleigh from '../../src/scenes/square/sleigh';
 import square from '../../src/scenes/square/square';
@@ -8,6 +9,10 @@ import { expectEquivalent } from './equivalence';
 test('ворота нового формата эквивалентны square_gate.json', () => {
   expectEquivalent(gate, 'assets/maps/square_gate.json', [new Set(), new Set(['DEDUCED']), new Set(['GATES_OPEN', 'DEDUCED'])]);
 });
+test('бар эквивалентен square_bar.json', () => {
+  expectEquivalent(bar, 'assets/maps/square_bar.json');
+});
+
 test('сани нового формата эквивалентны square_sleigh.json', () => {
   expectEquivalent(sleigh, 'assets/maps/square_sleigh.json', [new Set(), new Set(['SLEIGH_MOVED']), new Set(['SLEIGH_MOVED', 'FACTORY_SLEIGH_DEPARTED'])]);
 });

@@ -49,6 +49,7 @@ export default defineScreen({
     tree: { ksyusha: [2072, 883], spitz: [1840, 878] },
     tower: { ksyusha: [2365, 891], spitz: [2441, 919] },
     gate: { ksyusha: [3680, 755], spitz: [3610, 805] },
+    bar: { ksyusha: [452, 822], spitz: [540, 850] },
     sleigh: { ksyusha: [900, 790], spitz: [840, 830] },
   },
   // Сохранения, сделанные в полуночной панораме, продолжают финал под ёлкой.
@@ -74,10 +75,10 @@ export default defineScreen({
         },
       },
     }),
-    // Пробка на скамейке
-    bench_cork: sceneObject({
-      at: [261, 808], scale: 0.3, sprite: { texture: 'prop_champagne_cork' },
-      states: [{ when: 'FAIR_SNOWMAN_NOSE', visible: false }, { when: { hasItem: 'ITEM_CORK' }, visible: false }],
+    // Подставка из бара «Без пяти» у скамейки: подсказка, где искать пробку
+    bench_coaster: sceneObject({
+      at: [261, 808], scale: 0.3, sprite: { texture: 'prop_bar_coaster' },
+      states: [{ when: 'SQUARE_BAR_COASTER', visible: false }],
     }),
 
     minutkin: sceneObject({
@@ -149,12 +150,19 @@ export default defineScreen({
       // Контур по рисунку фона, в пикселях всей панорамы.
       highlight: { mode: { contour: [[144, 696], [156, 672], [248, 664], [304, 672], [316, 724], [340, 752], [340, 796], [312, 804], [296, 780], [204, 788], [204, 808], [168, 804]] } },
       async onUse(g) {
-        // Пробка берётся один раз и только пока Снеговик без носа.
-        if (g.has('FAIR_SNOWMAN_NOSE') || !g.giveOnce('ITEM_CORK')) return g.say('ksyusha', 'square.bench.empty');
+        if (g.has('SQUARE_BAR_COASTER')) return g.say('ksyusha', 'square.bench.empty');
+        g.set('SQUARE_BAR_COASTER');
         await g.say('ksyusha', 'square.bench.take');
       },
-      onInspect: g => g.say('ksyusha', g.has('FAIR_SNOWMAN_NOSE') || g.hasItem('ITEM_CORK')
+      onInspect: g => g.say('ksyusha', g.has('SQUARE_BAR_COASTER')
         ? 'square.bench.empty' : 'square.bench.inspect'),
+    }),
+    // Бирюзовая дверь — бар «Без пяти» (`bar.ts`)
+    to_bar: sceneObject({
+      at: [384, 722], approach: { at: [56, 90], face: 'ul' },
+      click: { absolute: true, shape: [[344, 722], [344, 572], [362, 542], [384, 532], [408, 542], [424, 572], [424, 722]] },
+      highlight: { mode: { contour: 'click' } },
+      exit: { to: { district: 'SQUARE', screen: 'bar' }, side: 'up' },
     }),
     to_chapel: sceneObject({
       at: [3232, 703], approach: { at: [3, 37], face: 'ur' },

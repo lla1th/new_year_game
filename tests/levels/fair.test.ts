@@ -12,6 +12,9 @@ async function playAct2() {
   await sq.click('bench');
   await sq.inspect('bench');
   expect(sq.log.at(-1)).toBe('say:ksyusha:square.bench.empty');
+  await sq.click('to_bar'); await sq.enter();
+  await sq.click('hmurych');
+  await sq.click('to_square');
   await sq.use('snowman', 'ITEM_CORK');
   await sq.inspect('snowman');
   expect(sq.log.at(-1)).toBe('say:ksyusha:square.snowman.cork.inspect');

@@ -77,6 +77,10 @@ export const VOICES: Record<SpeakerId, Voice> = {
     lantern_keeper: { synth: [noise(0, 0.05, 1650, 1.5, 0.17), ...chime(0.06, 0.27, 988, 0.19)] },
     bell_busker: { synth: [...chime(0, 0.34, 659, 0.27), ...chime(0.15, 0.3, 784, 0.22)] },
     orange_seller: { synth: [noise(0, 0.08, 4300, 1.2, 0.15), tone(0.06, 0.14, 510, 0.22, { f1: 710, attack: 0.02 })] },
+    // Бар: Хмурыч ворчит, Шкода трещит угольком, Фольга шуршит
+    hmurych:     { sample: 'voice_grunt', rate: 0.72, gain: 0.55 },
+    shkoda:      { synth: [noise(0, 0.03, 2600, 2, 0.4), tone(0.03, 0.09, 620, 0.35, { f1: 980 }), noise(0.13, 0.03, 3100, 2, 0.35)], gain: 1.6 },
+    folga:       { synth: [noise(0, 0.05, 6500, 1.6, 0.25), noise(0.08, 0.06, 5200, 1.6, 0.22), ...chime(0.1, 0.3, 1175, 0.16)], gain: 2.2 },
     // Моржик Компостеров: «чик-клац» компостера
     walrus:      { synth: [noise(0, 0.03, 3000, 2, 0.35), tone(0, 0.04, 1400, 0.3, { wave: 'triangle' }), noise(0.11, 0.05, 1600, 2, 0.4), tone(0.11, 0.07, 700, 0.35, { wave: 'triangle' })], gain: 1.4 },
 };

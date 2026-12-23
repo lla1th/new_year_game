@@ -2714,5 +2714,224 @@
    "speaker": "spitz",
    "key": "express.dining.food.1"
   }
+ ],
+ "bar_quarrel": [
+  {
+   "speaker": "hmurych",
+   "key": "bar.quarrel.1"
+  },
+  {
+   "speaker": "shkoda",
+   "key": "bar.quarrel.2"
+  },
+  {
+   "speaker": "folga",
+   "key": "bar.quarrel.3"
+  },
+  {
+   "speaker": "hmurych",
+   "key": "bar.quarrel.4"
+  },
+  {
+   "speaker": "shkoda",
+   "key": "bar.quarrel.5"
+  },
+  {
+   "speaker": "hmurych",
+   "key": "bar.quarrel.6"
+  },
+  {
+   "speaker": "folga",
+   "key": "bar.quarrel.7"
+  },
+  {
+   "speaker": "hmurych",
+   "key": "bar.quarrel.8"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "bar.quarrel.9"
+  },
+  {
+   "speaker": "hmurych",
+   "key": "bar.quarrel.10"
+  }
+ ],
+ "bar_toasts": [
+  {
+   "speaker": "ksyusha",
+   "key": "bar.toasts.1",
+   "mood": "angry"
+  },
+  {
+   "speaker": "hmurych",
+   "key": "bar.toasts.2"
+  },
+  {
+   "speaker": "hmurych",
+   "key": "bar.toasts.q1",
+   "choices": [
+    {
+     "key": "bar.toasts.q1.a",
+     "mood": "happy",
+     "reply": {
+      "speaker": "hmurych",
+      "key": "bar.toasts.q1.a.r"
+     },
+     "correct": false
+    },
+    {
+     "key": "bar.toasts.q1.b",
+     "reply": {
+      "speaker": "hmurych",
+      "key": "bar.toasts.q1.b.r"
+     },
+     "correct": true
+    },
+    {
+     "key": "bar.toasts.q1.c",
+     "mood": "happy",
+     "reply": {
+      "speaker": "hmurych",
+      "key": "bar.toasts.q1.c.r"
+     },
+     "correct": false
+    }
+   ],
+   "retry": true
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "bar.toasts.3",
+   "mood": "surprised"
+  },
+  {
+   "speaker": "hmurych",
+   "key": "bar.toasts.q2",
+   "choices": [
+    {
+     "key": "bar.toasts.q2.a",
+     "reply": {
+      "speaker": "hmurych",
+      "key": "bar.toasts.q2.a.r"
+     },
+     "correct": true
+    },
+    {
+     "key": "bar.toasts.q2.b",
+     "mood": "happy",
+     "reply": {
+      "speaker": "hmurych",
+      "key": "bar.toasts.q2.b.r"
+     },
+     "correct": false
+    },
+    {
+     "key": "bar.toasts.q2.c",
+     "mood": "happy",
+     "reply": {
+      "speaker": "hmurych",
+      "key": "bar.toasts.q2.c.r"
+     },
+     "correct": false
+    }
+   ],
+   "retry": true
+  },
+  {
+   "speaker": "shkoda",
+   "key": "bar.toasts.4"
+  },
+  {
+   "speaker": "hmurych",
+   "key": "bar.toasts.q3",
+   "choices": [
+    {
+     "key": "bar.toasts.q3.a",
+     "mood": "happy",
+     "reply": {
+      "speaker": "hmurych",
+      "key": "bar.toasts.q3.a.r"
+     },
+     "correct": false
+    },
+    {
+     "key": "bar.toasts.q3.b",
+     "mood": "happy",
+     "reply": {
+      "speaker": "hmurych",
+      "key": "bar.toasts.q3.b.r"
+     },
+     "correct": false
+    },
+    {
+     "key": "bar.toasts.q3.c",
+     "reply": {
+      "speaker": "hmurych",
+      "key": "bar.toasts.q3.c.r"
+     },
+     "correct": true
+    }
+   ],
+   "retry": true
+  },
+  {
+   "speaker": "hmurych",
+   "key": "bar.toasts.5"
+  }
+ ],
+ "bar_confession": [
+  {
+   "speaker": "hmurych",
+   "key": "bar.confession.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "bar.confession.2"
+  },
+  {
+   "speaker": "hmurych",
+   "key": "bar.confession.3"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "bar.confession.4"
+  },
+  {
+   "speaker": "hmurych",
+   "key": "bar.confession.5"
+  },
+  {
+   "speaker": "folga",
+   "key": "bar.confession.6"
+  },
+  {
+   "speaker": "shkoda",
+   "key": "bar.confession.7"
+  }
+ ],
+ "bar_shkoda": [
+  {
+   "speaker": "shkoda",
+   "key": "bar.shkoda.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "bar.shkoda.2"
+  }
+ ],
+ "bar_folga": [
+  {
+   "speaker": "folga",
+   "key": "bar.folga.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "bar.folga.2"
+  },
+  {
+   "speaker": "folga",
+   "key": "bar.folga.3"
+  }
  ]
 }

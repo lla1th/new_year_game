@@ -13,6 +13,7 @@ import forestPath from '../../src/scenes/forest/path';
 import cave from '../../src/scenes/cave/cave';
 import fairEntrance from '../../src/scenes/fair/entrance';
 import fairBackyard from '../../src/scenes/fair/backyard';
+import bar from '../../src/scenes/square/bar';
 import factoryYard from '../../src/scenes/factory/yard';
 import factoryHall from '../../src/scenes/factory/hall';
 import factoryStorage from '../../src/scenes/factory/storage';
@@ -68,6 +69,10 @@ test('экраны FAIR проходят смысловые проверки', (
   expect(checkScreen(fairBackyard, { cutsceneSprites: ['shed_snowdrift', 'shed_snow_left', 'shed_snow_right'] })).toEqual([]);
 });
 
+test('бар проходит смысловые проверки', () => {
+  expect(checkScreen(bar)).toEqual([]);
+});
+
 test('экраны FACTORY проходят смысловые проверки', () => {
   expect(checkScreen(factoryYard)).toEqual([]);
   expect(checkScreen(factoryHall)).toEqual([]);
@@ -86,10 +91,11 @@ test('клик по видимому входу, табличке или дор�
     [tower, { to_chapel: [180, 350] }],
     [squareScreen, {
       tree: [2020, 810], to_chapel: [3230, 358], to_factory: [836, 416], to_home: [72, 410],
-      to_station: [1278, 448], to_fair: [3960, 475], gate: [3675, 252],
+      to_station: [1278, 448], to_fair: [3960, 475], gate: [3675, 252], to_bar: [384, 620],
     }],
     [tree, { to_fair: [1280, 675], to_square: [1790, 978] }],
     [gate, { to_square: [486, 260], to_forest: [1305, 870] }],
+    [bar, { to_square: [206, 560] }],
     [sleigh, { to_factory: [1388, 149], to_square: [240, 976] }],
     [fairEntrance, { to_square: [150, 500], to_backyard: [2710, 341] }],
     [fairBackyard, { to_entrance: [2900, 427] }],
