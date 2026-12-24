@@ -340,7 +340,7 @@ test.each([
   ['cocoa_cart', 'FAIR_LIT'],
   ['gift_sled', 'FACTORY_VALVE_ON'],
   ['travellers', 'EXPRESS_SOLVED'],
-  ['crowd_back', 'CAVE_DONE'],
+  ['crowd', 'CAVE_DONE'],
 ] as const)('площадь восстанавливает %s по флагу сохранения %s', async (id, flag) => {
   const map = screenMap(SQUARE.screens.square, readJson);
   const sprite = map.sprites.find(s => s.name === id);
@@ -352,13 +352,9 @@ test.each([
   await h.enter('square');
   expect(isSpriteShown(sprite!, f => h.state.hasFlag(f))).toBe(true);
   const zone = map.hotspots.find(s => s.id === id);
-  if (id === 'crowd_back') {
-    expect(zone).toBeUndefined();
-    return;
-  }
   expect(zone?.enabledIf).toBe(flag);
   await h.click(id);
-  expect(h.log.at(-1)).toBe(`say:ksyusha:square.${id}.inspect`);
+  expect(h.log.at(-1)).toBe(`say:ksyusha:square.${id}.look`);
 });
 
 test('мелочи площади: окна, крыша и снежки', async () => {

@@ -289,10 +289,10 @@ test.each([
 test('тележка выше Ксюши, жители стоят по центру ёлки над инвентарём', () => {
   const map = maps.find(m => m.f === 'square.json')!.map;
   const cart = map.sprites.find(s => s.name === 'cocoa_cart')!;
-  const crowd = map.sprites.find(s => s.name === 'crowd_back')!;
-  expect(415 * (cart.scale ?? 1)).toBeGreaterThan(384 * depthScaleAt(map.depthScale!, cart.pos));
+  const crowd = map.sprites.find(s => s.name === 'crowd')!;
+  expect(480 * (cart.scale ?? 1)).toBeGreaterThan(384 * depthScaleAt(map.depthScale!, cart.pos));
   expect(crowd.pos.x).toBe(squareScreen.objects.tree.at[0]);
-  expect(576 * (crowd.scale ?? 1)).toBeGreaterThan(450);
+  expect(440 * (crowd.scale ?? 1)).toBeGreaterThan(450);
   expect(crowd.pos.y).toBeLessThan(910);
 });
 

@@ -110,7 +110,7 @@ registerAnim('square_snowballs', async scene => {
             thrower?.setFrame(3);
             scene.playSfx('sfx_step_snow');
             const caught = i === THROWS;
-            const from = { x: snowman.x + (right ? 90 : -90), y: snowman.y - 190 };
+            const from = { x: snowman.x + (right ? 140 : -140), y: snowman.y - 180 };
             const to = { x: spitz.x, y: spitz.y - (caught ? 70 : 8) };
             const ball = scene.add.circle(from.x, from.y, 13, SNOW).setStrokeStyle(3, 0x4a5a86).setDepth(Math.max(snowman.depth, spitz.depth) + 1);
             const dodge = caught ? Promise.resolve() : pause(scene, 260).then(() => hop(scene));

@@ -19,10 +19,10 @@ async function gossipOrTalk(g: ScreenGame, talk: 'penguin' | 'crow') {
 
 /** Кто или что появляется на площади после дела; дальше стоит там до конца игры. */
 const guest = (texture: string, when: FlagId, line: string, o: {
-  at: [number, number]; scale: number; size: [number, number]; approach: [number, number]; cursor: 'hand' | 'eye';
+  at: [number, number]; scale: number; size: [number, number]; offset?: [number, number]; approach: [number, number]; cursor: 'hand' | 'eye';
 }) => sceneObject({
   at: o.at, scale: o.scale, sprite: { texture }, states: [{ when: { not: when }, visible: false }],
-  enabledIf: when, click: { size: o.size }, approach: { at: o.approach, face: 'ur' }, cursor: o.cursor,
+  enabledIf: when, click: { size: o.size, offset: o.offset }, approach: { at: o.approach, face: 'ur' }, cursor: o.cursor,
   onUse: g => g.say('ksyusha', line),
 });
 
@@ -101,23 +101,6 @@ export default defineScreen({
       states: [{ when: 'SQUARE_BAR_COASTER', visible: false }],
     }),
 
-    gift_sled: sceneObject({
-      at: [542, 786], scale: 0.6, sprite: { texture: 'square_gift_sled' },
-      states: [{ when: { not: 'FACTORY_VALVE_ON' }, visible: false }],
-      enabledIf: 'FACTORY_VALVE_ON', click: { size: [178, 122] }, approach: { at: [-120, 94], face: 'ur' }, cursor: 'eye',
-      onUse: g => g.say('ksyusha', 'square.gift_sled.inspect'),
-    }),
-    travellers: sceneObject({
-      at: [1050, 768], scale: 0.58, sprite: { texture: 'square_travellers' },
-      states: [{ when: { not: 'EXPRESS_SOLVED' }, visible: false }],
-      enabledIf: 'EXPRESS_SOLVED', click: { size: [184, 204] }, approach: { at: [122, 86], face: 'ul' }, cursor: 'eye',
-      onUse: g => g.say('ksyusha', 'square.travellers.inspect'),
-    }),
-    crowd_back: sceneObject({
-      at: [2005, 844], scale: 0.88, sprite: { texture: 'square_crowd_back' },
-      states: [{ when: { not: 'CAVE_DONE' }, visible: false }],
-    }),
-
     minutkin: sceneObject({
       at: [1547, 889], scale: 1.02,
       sprite: { texture: 'square_minutkin', speaker: 'minutkin', ambient: 'ambient.minutkin' },
@@ -149,10 +132,9 @@ export default defineScreen({
       },
     }),
     // Город оживает от дел Ксюши: тележка — после ярмарки, санки — после цеха, приезжие — после экспресса, жители — после пещеры
-    cocoa_cart: guest('prop_square_cocoa_cart', 'FAIR_LIT', 'square.cocoa_cart.look', { at: [3466, 780], scale: 0.62, size: [215, 280], approach: [-30, 62], cursor: 'hand' }),
-    gift_sled: guest('prop_square_gift_sled', 'FACTORY_VALVE_ON', 'square.gift_sled.look', { at: [1052, 786], scale: 0.56, size: [215, 125], approach: [10, 56], cursor: 'hand' }),
-    travellers: guest('square_travellers', 'EXPRESS_SOLVED', 'square.travellers.look', { at: [1745, 852], scale: 0.58, size: [230, 280], approach: [-20, 70], cursor: 'eye' }),
-    crowd: guest('square_crowd_back', 'CAVE_DONE', 'square.crowd.look', { at: [2150, 850], scale: 0.62, size: [500, 200], approach: [-80, 72], cursor: 'eye' }),
+    gift_sled: guest('prop_square_gift_sled', 'FACTORY_VALVE_ON', 'square.gift_sled.look', { at: [542, 786], scale: 0.49, size: [178, 122], approach: [-120, 94], cursor: 'hand' }),
+    travellers: guest('square_travellers', 'EXPRESS_SOLVED', 'square.travellers.look', { at: [1050, 768], scale: 0.39, size: [184, 204], approach: [122, 86], cursor: 'eye' }),
+    crowd: guest('square_crowd_back', 'CAVE_DONE', 'square.crowd.look', { at: [2005, 844], scale: 1.15, size: [780, 230], offset: [0, -65], approach: [-80, 72], cursor: 'eye' }),
     // Мелочи города: окна и снежная шапка на крыше (`cutscenes/squareTricks.ts`)
     window_cat: windowTrick('square_window_cat', 'square.window_cat.look', [118, 250, 72, 68], [230, 870]),
     window_dance: windowTrick('square_window_dance', 'square.window_dance.look', [2320, 535, 90, 55], [2365, 880]),
@@ -282,13 +264,13 @@ export default defineScreen({
     }),
     // Тент перед фасадами принимает клик раньше часовни и ворот.
     cocoa_cart: sceneObject({
-      at: [3456, 850], sprite: { texture: 'square_cocoa_cart' },
+      at: [3456, 850], scale: 0.865, sprite: { texture: 'prop_square_cocoa_cart' },
       states: [{ when: { not: 'FAIR_LIT' }, visible: false }],
       enabledIf: 'FAIR_LIT', click: { shape: [[-178, -125], [-124, -146], [-124, -251], [-158, -265],
         [-91, -352], [-22, -377], [10, -415], [53, -375], [117, -345], [179, -269],
         [146, -257], [146, -148], [122, -116], [150, -64], [132, -4], [-92, -4], [-106, -88]] },
       approach: { at: [-268, 32], face: 'ur' }, cursor: 'eye',
-      onUse: g => g.say('ksyusha', 'square.cocoa_cart.inspect'),
+      onUse: g => g.say('ksyusha', 'square.cocoa_cart.look'),
     }),
     // В полуночной панораме звезда уже нарисована.
     tree_star: sceneObject({
