@@ -22,7 +22,7 @@ const southStreet: MapPoint[] = [[754, 616], [754, 672]];
 
 export interface MapRoute { origin: LevelId; destination: LevelId; points: MapPoint[] }
 
-/** Дороги по мостовой рисунка. Это дерево: между двумя районами путь один. */
+/** Основные дороги. Переулки соединяют только свои конечные точки. */
 export const ROUTES: readonly MapRoute[] = [
     { origin: 'SQUARE', destination: 'HOME', points: [...westSide, [527, 448], [428, 447]] },
     { origin: 'SQUARE', destination: 'CHAPEL', points: [[858, 542], [914, 497], [927, 452], [890, 409], [828, 365], [765, 329]] },
@@ -32,6 +32,15 @@ export const ROUTES: readonly MapRoute[] = [
     { origin: 'SQUARE', destination: 'FOREST', points: [[875, 561], [955, 524], [1042, 490], [1153, 477], [1255, 475], [1326, 472]] },
     { origin: 'FOREST', destination: 'CAVE', points: [[1415, 418], [1460, 372], [1523, 334], [1539, 280], [1555, 241]] },
 ];
+
+export const LANES: readonly MapRoute[] = [
+    { origin: 'HOME', destination: 'STATION', points: [[356, 416], [360, 359], [399, 325], [428, 267]] },
+    { origin: 'STATION', destination: 'CHAPEL', points: [[515, 243], [564, 247], [612, 274], [665, 294]] },
+    { origin: 'FACTORY', destination: 'FAIR', points: [[703, 809], [778, 791], [871, 785], [967, 766]] },
+];
+
+export const BAR_DOOR: MapPoint = [535, 482];
+export const SERVICE_PATH: MapPoint[] = [BAR_DOOR, [551, 518], [553, 559], [588, 612], [641, 646], [675, 713], PLACES.FACTORY];
 
 const same = (a: MapPoint, b: MapPoint) => a[0] === b[0] && a[1] === b[1];
 
@@ -43,7 +52,11 @@ function toSquare(from: LevelId): MapPoint[] {
 }
 
 /** Путь фигурки из района в район. Общий хвост дорог срезается: из дома на вокзал не надо заходить на площадь. */
-export function walkPath(from: LevelId, to: LevelId): MapPoint[] {
+export function walkPath(from: LevelId, to: LevelId, lanes: readonly MapRoute[] = LANES): MapPoint[] {
+    for (const lane of lanes) {
+        if (lane.origin === from && lane.destination === to) return [PLACES[from], ...lane.points, PLACES[to]];
+        if (lane.destination === from && lane.origin === to) return [PLACES[from], ...[...lane.points].reverse(), PLACES[to]];
+    }
     const there = toSquare(from), back = toSquare(to);
     let fork = there[there.length - 1];
     while (there.length && back.length && same(there[there.length - 1], back[back.length - 1])) {

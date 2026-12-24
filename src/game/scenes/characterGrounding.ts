@@ -46,7 +46,13 @@ export function groundSquareProp(scene: Scene, sprite: GameObjects.Sprite, textu
 
 export function characterLighting(map: LevelMap) {
     switch (map.background) {
+        case 'bg_post':
+        case 'bg_press':
+            return { tint: 0xffedd7, shadow: 0x502331, opacity: 0.56 };
+        case 'bg_pond':
+            return { tint: 0xe7eeff, shadow: 0x3c477f, opacity: 0.43 };
         case 'bg_cave':
+            return { tint: 0xeee0df, shadow: 0x20172e, opacity: 0.65 };
         case 'bg_factory_hall':
         case 'bg_factory_storage':
             return { tint: 0xcddbe3, shadow: 0x202c40, opacity: 0.58 };
@@ -57,6 +63,53 @@ export function characterLighting(map: LevelMap) {
                 ? { tint: 0xd4e0fa, shadow: 0x344c70, opacity: 0.54 }
                 : { tint: 0xf2e5d7, shadow: 0x39263a, opacity: 0.62 };
     }
+}
+
+/** Мебель и пятно опоры перемещаются и скрываются вместе с актёром. */
+export function groundWorkplace(scene: Scene, background: string, name: string, actor: GameObjects.Sprite) {
+    const desk = background === 'bg_post' && name === 'penguin';
+    const proof = background === 'bg_press' && name === 'crow';
+    const crate = background === 'bg_factory_hall' && name === 'marmeladych_chew';
+    if (!desk && !proof && !crate) return;
+    const group = scene.add.container(0, 0);
+    const shadow = (y: number, w: number) => group.add(createContactShadow(scene, 0x240e26, w, w * 0.2)
+        .setPosition(0, y).setVisible(true));
+    if (desk) {
+        shadow(-24, 152);
+        actor.setTint(0xeeedff, 0xffeed9, 0xffdcb3, 0xffd8ad);
+    } else if (proof) {
+        shadow(20, 162);
+        const pages = scene.add.graphics();
+        for (let i = 0; i < 4; i++) {
+            const x = -58 + [0, -6, 4, -2][i], y = 12 - i * 7;
+            pages.fillStyle(0x592c28).fillRoundedRect(x, y, 117, 10, 3);
+            pages.fillStyle(0xffda99).fillRoundedRect(x + 2, y + 1, 113, 6, 2);
+            pages.fillStyle(0xbe8855).fillRect(x + 5, y + 4, 76, 1);
+        }
+        group.add(pages);
+        shadow(-7, 85);
+        actor.setTint(0xffedd0, 0xe4eaff, 0xffd396, 0xeec193);
+    } else {
+        shadow(4, 235);
+        const box = scene.add.graphics();
+        box.fillStyle(0x3c1a21).fillRoundedRect(-76, -85, 152, 90, 6);
+        for (let j = 0; j < 3; j++) {
+            const y = -80 + j * 27;
+            box.fillStyle(0x974524).fillRect(-72, y, 144, 24);
+            box.fillStyle(0xde8338).fillRect(-72, y, 144, 4);
+            box.fillStyle(0x59221b).fillRect(-60, y + 15, 54 + j * 11, 2);
+        }
+        for (const x of [-65, 65]) {
+            box.fillStyle(0x632820).fillRect(x - 9, -81, 18, 83);
+            box.fillStyle(0xc97330).fillRect(x - 7, -81, 14, 81);
+            for (const y of [-70, -9]) box.fillStyle(0x43222a).fillCircle(x, y, 3);
+        }
+        box.fillStyle(0xf4a94b).fillRoundedRect(-77, -84, 154, 7, 3);
+        group.add(box);
+        shadow(-78, 162);
+        actor.setTint(0xffe6bc, 0xf6e2cd, 0xe8c5a6, 0xd1c4cb);
+    }
+    return group;
 }
 
 export function createContactShadow(scene: Scene, color: number, width = 128, height = width) {

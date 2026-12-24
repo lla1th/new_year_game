@@ -1,4 +1,572 @@
 {
+ "post_start": [
+  {
+   "speaker": "penguin",
+   "key": "post_start.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "post_start.2"
+  },
+  {
+   "speaker": "penguin",
+   "key": "post_start.3"
+  },
+  {
+   "speaker": "spitz",
+   "key": "post_start.4"
+  },
+  {
+   "speaker": "penguin",
+   "key": "post_start.5"
+  }
+ ],
+ "post_letter": [
+  {
+   "speaker": "penguin",
+   "key": "post_letter.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "post_letter.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "post_letter.3"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "post_letter.4"
+  }
+ ],
+ "post_parcel": [
+  {
+   "speaker": "spitz",
+   "key": "post_parcel.1"
+  },
+  {
+   "speaker": "penguin",
+   "key": "post_parcel.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "post_parcel.3"
+  },
+  {
+   "speaker": "penguin",
+   "key": "post_parcel.4"
+  }
+ ],
+ "press_rumor": [
+  {
+   "speaker": "crow",
+   "key": "press_rumor.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "press_rumor.2"
+  },
+  {
+   "speaker": "crow",
+   "key": "press_rumor.3"
+  }
+ ],
+ "press_board": [
+  {
+   "speaker": "ksyusha",
+   "key": "press_board.1"
+  },
+  {
+   "speaker": "crow",
+   "key": "press_board.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "press_board.3"
+  },
+  {
+   "speaker": "crow",
+   "key": "press_board.4"
+  }
+ ],
+ "press_type": [
+  {
+   "speaker": "ksyusha",
+   "key": "press_type.1"
+  },
+  {
+   "speaker": "crow",
+   "key": "press_type.2"
+  }
+ ],
+ "press_proof": [
+  {
+   "speaker": "crow",
+   "key": "press_proof.1",
+   "choices": [
+    {
+     "key": "press_proof.1.a",
+     "reply": {
+      "speaker": "crow",
+      "key": "press_proof.1.a.r"
+     },
+     "correct": false
+    },
+    {
+     "key": "press_proof.1.b",
+     "reply": {
+      "speaker": "crow",
+      "key": "press_proof.1.b.r"
+     },
+     "correct": true
+    },
+    {
+     "key": "press_proof.1.c",
+     "reply": {
+      "speaker": "crow",
+      "key": "press_proof.1.c.r"
+     },
+     "correct": false
+    }
+   ],
+   "retry": true
+  },
+  {
+   "speaker": "crow",
+   "key": "press_proof.2",
+   "choices": [
+    {
+     "key": "press_proof.2.a",
+     "reply": {
+      "speaker": "crow",
+      "key": "press_proof.2.a.r"
+     },
+     "correct": true
+    },
+    {
+     "key": "press_proof.2.b",
+     "reply": {
+      "speaker": "crow",
+      "key": "press_proof.2.b.r"
+     },
+     "correct": false
+    },
+    {
+     "key": "press_proof.2.c",
+     "reply": {
+      "speaker": "crow",
+      "key": "press_proof.2.c.r"
+     },
+     "correct": false
+    }
+   ],
+   "retry": true
+  },
+  {
+   "speaker": "crow",
+   "key": "press_proof.3",
+   "choices": [
+    {
+     "key": "press_proof.3.a",
+     "reply": {
+      "speaker": "crow",
+      "key": "press_proof.3.a.r"
+     },
+     "correct": false
+    },
+    {
+     "key": "press_proof.3.b",
+     "reply": {
+      "speaker": "crow",
+      "key": "press_proof.3.b.r"
+     },
+     "correct": false
+    },
+    {
+     "key": "press_proof.3.c",
+     "reply": {
+      "speaker": "crow",
+      "key": "press_proof.3.c.r"
+     },
+     "correct": true
+    }
+   ],
+   "retry": true
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "press_proof.4"
+  }
+ ],
+ "pond_skaters": [
+  {
+   "speaker": "skaters",
+   "key": "pond_skaters.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "pond_skaters.2"
+  },
+  {
+   "speaker": "skaters",
+   "key": "pond_skaters.3"
+  },
+  {
+   "speaker": "spitz",
+   "key": "pond_skaters.4"
+  }
+ ],
+ "pond_tracks": [
+  {
+   "speaker": "ksyusha",
+   "key": "pond_tracks.1"
+  },
+  {
+   "speaker": "spitz",
+   "key": "pond_tracks.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "pond_tracks.3"
+  }
+ ],
+ "pond_scarf": [
+  {
+   "speaker": "ksyusha",
+   "key": "pond_scarf.1"
+  },
+  {
+   "speaker": "spitz",
+   "key": "pond_scarf.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "pond_scarf.3"
+  }
+ ],
+ "pond_ice": [
+  {
+   "speaker": "spitz",
+   "key": "pond_ice.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "pond_ice.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "pond_ice.3"
+  }
+ ],
+ "pond_invitation": [
+  {
+   "speaker": "skaters",
+   "key": "pond_invitation.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "pond_invitation.2"
+  },
+  {
+   "speaker": "skaters",
+   "key": "pond_invitation.3"
+  },
+  {
+   "speaker": "spitz",
+   "key": "pond_invitation.4"
+  },
+  {
+   "speaker": "skaters",
+   "key": "pond_invitation.5"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "pond_invitation.6"
+  }
+ ],
+ "cave_invite": [
+  {
+   "speaker": "ksyusha",
+   "key": "cave_invite.1"
+  },
+  {
+   "speaker": "vasilisa",
+   "key": "cave_invite.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "cave_invite.3"
+  },
+  {
+   "speaker": "vasilisa",
+   "key": "cave_invite.4"
+  },
+  {
+   "speaker": "spitz",
+   "key": "cave_invite.5"
+  }
+ ],
+ "town_bar_time": [
+  {
+   "speaker": "folga",
+   "key": "town_bar_time.1"
+  },
+  {
+   "speaker": "hmurych",
+   "key": "town_bar_time.2"
+  },
+  {
+   "speaker": "folga",
+   "key": "town_bar_time.3",
+   "choices": [
+    {
+     "key": "town_bar_time.3.a",
+     "reply": {
+      "speaker": "folga",
+      "key": "town_bar_time.3.a.r"
+     },
+     "correct": false
+    },
+    {
+     "key": "town_bar_time.3.b",
+     "reply": {
+      "speaker": "folga",
+      "key": "town_bar_time.3.b.r"
+     },
+     "correct": true
+    },
+    {
+     "key": "town_bar_time.3.c",
+     "reply": {
+      "speaker": "folga",
+      "key": "town_bar_time.3.c.r"
+     },
+     "correct": false
+    }
+   ],
+   "retry": true
+  }
+ ],
+ "town_rail_time": [
+  {
+   "speaker": "walrus",
+   "key": "town_rail_time.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "town_rail_time.2"
+  },
+  {
+   "speaker": "walrus",
+   "key": "town_rail_time.3",
+   "choices": [
+    {
+     "key": "town_rail_time.3.a",
+     "reply": {
+      "speaker": "walrus",
+      "key": "town_rail_time.3.a.r"
+     },
+     "correct": true
+    },
+    {
+     "key": "town_rail_time.3.b",
+     "reply": {
+      "speaker": "walrus",
+      "key": "town_rail_time.3.b.r"
+     },
+     "correct": false
+    },
+    {
+     "key": "town_rail_time.3.c",
+     "reply": {
+      "speaker": "walrus",
+      "key": "town_rail_time.3.c.r"
+     },
+     "correct": false
+    }
+   ],
+   "retry": true
+  },
+  {
+   "speaker": "spitz",
+   "key": "town_rail_time.4"
+  }
+ ],
+ "town_compare": [
+  {
+   "speaker": "ksyusha",
+   "key": "town_compare.1"
+  },
+  {
+   "speaker": "spitz",
+   "key": "town_compare.2"
+  }
+ ],
+ "town_hair": [
+  {
+   "speaker": "spitz",
+   "key": "town_hair.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "town_hair.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "town_hair.3"
+  }
+ ],
+ "town_press": [
+  {
+   "speaker": "crow",
+   "key": "town_press.1"
+  },
+  {
+   "speaker": "spitz",
+   "key": "town_press.2"
+  },
+  {
+   "speaker": "crow",
+   "key": "town_press.3",
+   "choices": [
+    {
+     "key": "town_press.3.a",
+     "reply": {
+      "speaker": "crow",
+      "key": "town_press.3.a.r"
+     },
+     "correct": false
+    },
+    {
+     "key": "town_press.3.b",
+     "reply": {
+      "speaker": "crow",
+      "key": "town_press.3.b.r"
+     },
+     "correct": true
+    },
+    {
+     "key": "town_press.3.c",
+     "reply": {
+      "speaker": "crow",
+      "key": "town_press.3.c.r"
+     },
+     "correct": false
+    }
+   ],
+   "retry": true
+  },
+  {
+   "speaker": "spitz",
+   "key": "town_press.4"
+  }
+ ],
+ "town_order": [
+  {
+   "speaker": "fair_guest_1",
+   "key": "town_order.1"
+  },
+  {
+   "speaker": "fair_guest_2",
+   "key": "town_order.2"
+  },
+  {
+   "speaker": "fair_guest_1",
+   "key": "town_order.3"
+  }
+ ],
+ "town_stamp": [
+  {
+   "speaker": "shkoda",
+   "key": "town_stamp.1"
+  },
+  {
+   "speaker": "hmurych",
+   "key": "town_stamp.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "town_stamp.3"
+  },
+  {
+   "speaker": "hmurych",
+   "key": "town_stamp.4"
+  }
+ ],
+ "town_batch": [
+  {
+   "speaker": "ksyusha",
+   "key": "town_batch.1"
+  },
+  {
+   "speaker": "konditer",
+   "key": "town_batch.2"
+  },
+  {
+   "speaker": "konditer",
+   "key": "town_batch.3"
+  }
+ ],
+ "town_delivered": [
+  {
+   "speaker": "ksyusha",
+   "key": "town_delivered.1"
+  },
+  {
+   "speaker": "walrus",
+   "key": "town_delivered.2"
+  },
+  {
+   "speaker": "walrus",
+   "key": "town_delivered.3"
+  },
+  {
+   "speaker": "spitz",
+   "key": "town_delivered.4"
+  }
+ ],
+ "town_thanks": [
+  {
+   "speaker": "fair_guest_2",
+   "key": "town_thanks.1"
+  },
+  {
+   "speaker": "fair_guest_1",
+   "key": "town_thanks.2"
+  },
+  {
+   "speaker": "fair_guest_2",
+   "key": "town_thanks.3"
+  },
+  {
+   "speaker": "fair_guest_1",
+   "key": "town_thanks.4"
+  }
+ ],
+ "cave_plan_read": [
+  {
+   "speaker": "spitz",
+   "key": "cave_plan_read.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "cave_plan_read.2"
+  }
+ ],
+ "cave_pictures_read": [
+  {
+   "speaker": "spitz",
+   "key": "cave_pictures_read.1"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "cave_pictures_read.2"
+  },
+  {
+   "speaker": "spitz",
+   "key": "cave_pictures_read.3"
+  }
+ ],
  "square_minutkin": [
   {
    "speaker": "minutkin",

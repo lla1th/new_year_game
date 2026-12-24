@@ -12,13 +12,21 @@ export default defineScreen({
   walkable: [[[40, 1060], [40, 900], [500, 880], [900, 800], [1250, 730], [1500, 680], [1640, 680], [1700, 740], [1880, 820], [1880, 1060]]],
   blockers: [rect(0, 907, 86, 46)],
   points: { spawn: [430, 940], spitz_spawn: [520, 970] },
-  arrivals: { square: { ksyusha: [1538, 735], spitz: [1595, 710] } },
+  arrivals: {
+    square: { ksyusha: [1538, 735], spitz: [1595, 710] },
+    platform: { ksyusha: [1490, 935], spitz: [1416, 975] },
+  },
   async onEnter(g) {
     if (g.has('TOWER_CABINET_OPEN')) return;
     await g.cutscene('prologue_street');
     await g.goto('CHAPEL');
   },
   objects: {
+    lane_platform: sceneObject({
+      at: [1690, 840], click: { size: [240, 76], offset: [0, 38] },
+      approach: { at: [-200, 95], face: 'dr' }, enabledIf: 'SQUARE_REACHED',
+      exit: { to: { district: 'STATION', screen: 'platform' }, side: 'down', when: 'SQUARE_REACHED' },
+    }),
     lantern_keeper: sceneObject({
       at: [1040, 856], scale: 0.78,
       sprite: { texture: 'lantern_keeper_idle', ambient: 'ambient.lantern_keeper' },

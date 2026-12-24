@@ -60,6 +60,9 @@ export default defineScreen({
   points: { spawn: [300, 900], spitz_spawn: [380, 940] },
   // Куда встают Ксюша и шпиц, придя с другого экрана (бывшие spawn_from_* / spitz_from_*).
   arrivals: {
+    post: { ksyusha: [1100, 910], spitz: [1180, 930] },
+    press: { ksyusha: [2890, 915], spitz: [2970, 935] },
+    pond: { ksyusha: [3690, 912], spitz: [3610, 935] },
     street: { ksyusha: [110, 895], spitz: [184, 916] },
     chapel: { ksyusha: [3235, 740], spitz: [3190, 779] },
     entrance: { ksyusha: [3975, 760], spitz: [4030, 815] },
@@ -80,6 +83,21 @@ export default defineScreen({
   }]),
 
   objects: {
+    lane_post: sceneObject({
+      at: [1190, 840], click: { size: [240, 76], offset: [0, 38] },
+      approach: { at: [170, 75], face: 'dl' }, enabledIf: 'SQUARE_REACHED',
+      exit: { to: { district: 'SQUARE', screen: 'post' }, side: 'down', when: 'SQUARE_REACHED' },
+    }),
+    lane_press: sceneObject({
+      at: [2720, 840], click: { size: [240, 76], offset: [0, 38] },
+      approach: { at: [170, 75], face: 'dl' }, enabledIf: 'SQUARE_REACHED',
+      exit: { to: { district: 'SQUARE', screen: 'press' }, side: 'down', when: 'SQUARE_REACHED' },
+    }),
+    lane_pond: sceneObject({
+      at: [3860, 840], click: { size: [240, 76], offset: [0, 38] },
+      approach: { at: [-170, 75], face: 'dr' }, enabledIf: 'SQUARE_REACHED',
+      exit: { to: { district: 'SQUARE', screen: 'pond' }, side: 'down', when: 'SQUARE_REACHED' },
+    }),
     tree: sceneObject({
       at: [2005, 775], approach: { at: [35, 86], face: 'ur' }, cursor: 'eye',
       click: { absolute: true, shape: [[1690, 823], [1700, 670], [1760, 560], [1870, 350], [1950, 155], [2012, 88], [2080, 169], [2160, 370], [2250, 575], [2330, 710], [2320, 823]] },
@@ -134,7 +152,7 @@ export default defineScreen({
     // Город оживает от дел Ксюши: тележка — после ярмарки, санки — после цеха, приезжие — после экспресса, жители — после пещеры
     gift_sled: guest('prop_square_gift_sled', 'FACTORY_VALVE_ON', 'square.gift_sled.look', { at: [542, 786], scale: 0.49, size: [178, 122], approach: [-120, 94], cursor: 'hand' }),
     travellers: guest('square_travellers', 'EXPRESS_SOLVED', 'square.travellers.look', { at: [1050, 768], scale: 0.39, size: [184, 204], approach: [122, 86], cursor: 'eye' }),
-    crowd: guest('square_crowd_back', 'CAVE_DONE', 'square.crowd.look', { at: [2005, 844], scale: 1.15, size: [780, 230], offset: [0, -65], approach: [-80, 72], cursor: 'eye' }),
+    crowd: guest('square_crowd_back', 'CAVE_DONE', 'square.crowd.look', { at: [2005, 805], scale: 0.84, size: [590, 185], offset: [0, -65], approach: [-80, 111], cursor: 'eye' }),
     // Мелочи города: окна и снежная шапка на крыше (`cutscenes/squareTricks.ts`)
     window_cat: windowTrick('square_window_cat', 'square.window_cat.look', [118, 250, 72, 68], [230, 870]),
     window_dance: windowTrick('square_window_dance', 'square.window_dance.look', [2320, 535, 90, 55], [2365, 880]),
@@ -179,7 +197,7 @@ export default defineScreen({
     penguin: sceneObject({
       at: [2784, 726], scale: 0.94, flip: false,
       sprite: { texture: 'penguin_body', anim: 'penguin_sort', ambient: 'ambient.penguin_sort', canTurn: true },
-      click: { size: [175, 190], offset: [-2.5, 14] }, approach: { at: [83, 53], face: 'ul' }, cursor: 'talk',
+      click: { size: [175, 190], offset: [-2.5, 14] }, approach: { at: [159, 84], face: 'ul' }, cursor: 'talk',
       onUse: g => gossipOrTalk(g, 'penguin'),
     }),
     // Ворона на фонаре; с открытия турникета она кричит новости на перроне (`station/platform.ts`)

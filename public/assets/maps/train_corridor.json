@@ -365,7 +365,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 950,
+              "value": 755,
               "type": "int"
             },
             {
@@ -416,7 +416,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 704,
+              "value": 499,
               "type": "int"
             },
             {
@@ -472,7 +472,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 746,
+              "value": 976,
               "type": "int"
             },
             {
@@ -738,8 +738,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 925,
-          "y": 891,
+          "x": 762,
+          "y": 914,
           "width": 0,
           "height": 0
         },
@@ -750,8 +750,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 865,
-          "y": 938,
+          "x": 650,
+          "y": 953,
           "width": 0,
           "height": 0
         }

@@ -82,6 +82,7 @@ const videoActive = ref(false);   // идёт ролик-катсцена: иг�
 const itemDragging = ref(false);
 const hudVisible = computed(() => !introActive.value && !videoActive.value && !fairCloseUp.value && !uiState.ending);
 const inventoryVisible = computed(() => hudVisible.value
+    && !(gameState.levelId === 'HOME' && gameState.screenId === 'party')
     && uiState.playAs !== 'spitz' && (!uiState.puzzleOpen || uiState.puzzleTakesItems));
 const pickupHold = computed(() => fairCloseUp.value || videoActive.value || !!uiState.ending || dialogBox.value?.hasChoices === true
     || uiState.notebookOpen || uiState.mapOpen);

@@ -1,4 +1,5 @@
 import { defineScreen, sceneObject, rect } from '../../game/scene/define';
+import { encounter } from '../town';
 import { FINALE_TREE } from '../../game/levels/finale';
 import { HANG_STAR, SVETA_STAR_STORY, SVETA_STORY } from '../../game/levels/squareSteps';
 import type { Pt, ScreenGame } from '../../game/scene/types';
@@ -10,7 +11,11 @@ import type { Pt, ScreenGame } from '../../game/scene/types';
 
 async function inspectStarHair(g: ScreenGame): Promise<void> {
   await g.say('ksyusha', g.has('EXPRESS_SOLVED') ? 'square.star_hair.solved' : 'square.star_hair.inspect');
-  if (!g.hasClue('CLUE_STAR_HAIR')) { g.clue('CLUE_STAR_HAIR'); g.checkpoint(); }
+  if (!g.hasClue('CLUE_STAR_HAIR')) {
+    g.clue('CLUE_STAR_HAIR');
+    if (!g.has('EXPRESS_SOLVED')) await encounter(g, 'SQUARE_TOWN_HAIR');
+    else g.checkpoint();
+  }
 }
 
 const guest = (name: 'woman' | 'boy' | 'man') => async (g: ScreenGame) => {
@@ -58,14 +63,14 @@ export default defineScreen({
       exit: { to: { district: 'FAIR' }, side: 'up' },
     }),
     square_guest_woman: sceneObject({
-      at: [296, 768], scale: 0.88, sprite: { texture: 'square_guest_woman' }, frozen: { until: 'MIDNIGHT', thawed: 'square_guest_woman_happy' },
+      at: [260, 748], scale: 0.88, sprite: { texture: 'square_guest_woman' }, frozen: { until: 'MIDNIGHT', thawed: 'square_guest_woman_happy' },
       click: { size: [80, 247], offset: [0, 2] }, approach: { at: [9, 70], face: 'ul' }, cursor: 'eye',
       onUse: guest('woman'), onInspect: guest('woman'),
     }),
     vara: sceneObject({
-      at: [189, 775], scale: 0.88,
+      at: [145, 775], scale: 0.88,
       sprite: { texture: 'square_vara', speaker: 'vara', ambient: 'ambient.vara' },
-      click: { size: [158, 300] }, approach: { at: [-120, 55], face: 'ur' }, cursor: 'talk',
+      click: { size: [158, 300] }, approach: { at: [-100, 55], face: 'ur' }, cursor: 'talk',
       async onUse(g) {
         if (g.has('MIDNIGHT')) return g.dialog('square_vara_midnight');
         await g.cutscene('vara_taps_neighbor');
@@ -134,7 +139,7 @@ export default defineScreen({
     sveta: sceneObject({
       at: [484, 839], scale: 0.68, sprite: { texture: 'sveta_frozen' }, frozen: { until: 'SVETA_THAWED', thawed: 'sveta_frozen' }, states: [{ when: 'SVETA_THAWED', visible: false }],
       click: { shape: [[-60, -340], [86, -340], [148, -289], [148, -89], [83, 12], [-88, 12], [-88, -255]] },
-      approach: { at: [-56, 60], face: 'ur' }, cursor: 'eye',
+      approach: { at: [-155, 70], face: 'ur' }, cursor: 'eye',
       highlight: { mode: 'glow', with: ['sveta_thawed'] },
       async onUse(g) { await talkSveta(g); },
       async onInspect(g) { await talkSveta(g); },

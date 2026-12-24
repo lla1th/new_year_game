@@ -55,7 +55,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 9,
+          "id": 11,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -128,6 +128,118 @@
       "objects": [
         {
           "id": 1,
+          "name": "lane_entrance",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1280,
+          "y": 802,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 240,
+              "y": 0
+            },
+            {
+              "x": 240,
+              "y": 76
+            },
+            {
+              "x": 0,
+              "y": 76
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1200,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 935,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "exit",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "dr",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "FACTORY_PRYANYA_RODE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "lane_bar",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 180,
+          "y": 802,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 240,
+              "y": 0
+            },
+            {
+              "x": 240,
+              "y": 76
+            },
+            {
+              "x": 0,
+              "y": 76
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 460,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 935,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "exit",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "dl",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "FACTORY_PRYANYA_RODE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 3,
           "name": "chimneys",
           "type": "",
           "rotation": 0,
@@ -178,7 +290,7 @@
           ]
         },
         {
-          "id": 2,
+          "id": 4,
           "name": "sign",
           "type": "",
           "rotation": 0,
@@ -233,7 +345,7 @@
           ]
         },
         {
-          "id": 3,
+          "id": 5,
           "name": "to_hall",
           "type": "",
           "rotation": 0,
@@ -296,7 +408,7 @@
           ]
         },
         {
-          "id": 4,
+          "id": 6,
           "name": "boxes",
           "type": "",
           "rotation": 0,
@@ -355,7 +467,7 @@
           ]
         },
         {
-          "id": 5,
+          "id": 7,
           "name": "gift_star",
           "type": "",
           "rotation": 0,
@@ -416,7 +528,7 @@
           ]
         },
         {
-          "id": 6,
+          "id": 8,
           "name": "pryanya_waits",
           "type": "",
           "rotation": 0,
@@ -477,13 +589,13 @@
           ]
         },
         {
-          "id": 7,
+          "id": 9,
           "name": "konditer_out",
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 517.5,
-          "y": 634,
+          "x": 622.5,
+          "y": 550,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -507,12 +619,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 760,
+              "value": 865,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 985,
+              "value": 922,
               "type": "int"
             },
             {
@@ -533,7 +645,7 @@
           ]
         },
         {
-          "id": 8,
+          "id": 10,
           "name": "to_alley",
           "type": "",
           "rotation": 0,
@@ -600,7 +712,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 10,
+          "id": 12,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -612,7 +724,7 @@
           "height": 0
         },
         {
-          "id": 11,
+          "id": 13,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -624,7 +736,7 @@
           "height": 0
         },
         {
-          "id": 12,
+          "id": 14,
           "name": "hall_door",
           "type": "",
           "rotation": 0,
@@ -636,7 +748,55 @@
           "height": 0
         },
         {
-          "id": 13,
+          "id": 15,
+          "name": "spawn_from_entrance",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1490,
+          "y": 935,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 16,
+          "name": "spitz_from_entrance",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1416,
+          "y": 975,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 17,
+          "name": "spawn_from_bar",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 510,
+          "y": 935,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 18,
+          "name": "spitz_from_bar",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 584,
+          "y": 975,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 19,
           "name": "spawn_from_sleigh",
           "type": "",
           "rotation": 0,
@@ -648,7 +808,7 @@
           "height": 0
         },
         {
-          "id": 14,
+          "id": 20,
           "name": "spitz_from_sleigh",
           "type": "",
           "rotation": 0,
@@ -660,7 +820,7 @@
           "height": 0
         },
         {
-          "id": 15,
+          "id": 21,
           "name": "spawn_from_hall",
           "type": "",
           "rotation": 0,
@@ -672,7 +832,7 @@
           "height": 0
         },
         {
-          "id": 16,
+          "id": 22,
           "name": "spitz_from_hall",
           "type": "",
           "rotation": 0,
@@ -696,7 +856,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 17,
+          "id": 23,
           "name": "gift_star",
           "type": "",
           "rotation": 0,
@@ -730,7 +890,7 @@
           ]
         },
         {
-          "id": 18,
+          "id": 24,
           "name": "pryanya_waits",
           "type": "",
           "rotation": 0,
@@ -784,20 +944,20 @@
           ]
         },
         {
-          "id": 19,
+          "id": 25,
           "name": "konditer_out",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 600,
-          "y": 950,
+          "x": 705,
+          "y": 866,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 950,
+              "value": 866,
               "type": "int"
             },
             {
@@ -808,7 +968,7 @@
             {
               "name": "scale",
               "type": "float",
-              "value": 0.9
+              "value": 0.84
             },
             {
               "name": "showIf",
@@ -841,5 +1001,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 20
+  "nextobjectid": 26
 }

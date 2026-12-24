@@ -1,0 +1,568 @@
+{
+  "compressionlevel": -1,
+  "height": 135,
+  "width": 240,
+  "tilewidth": 8,
+  "tileheight": 8,
+  "infinite": false,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.11.2",
+  "tilesets": [],
+  "properties": [
+    {
+      "name": "background",
+      "value": "bg_post",
+      "type": "string"
+    },
+    {
+      "name": "footsteps",
+      "value": "floor",
+      "type": "string"
+    },
+    {
+      "name": "levelId",
+      "value": "SQUARE",
+      "type": "string"
+    },
+    {
+      "name": "music",
+      "value": "mus_square",
+      "type": "string"
+    },
+    {
+      "name": "pixelArt",
+      "value": false,
+      "type": "bool"
+    },
+    {
+      "name": "depthScale",
+      "value": "{\"stops\":[[755,0.79],[935,0.96],[1060,1.04]]}",
+      "type": "string"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "walkable",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 8,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 65,
+          "y": 765,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 1790,
+              "y": 0
+            },
+            {
+              "x": 1790,
+              "y": 295
+            },
+            {
+              "x": 0,
+              "y": 295
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "blockers",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": []
+    },
+    {
+      "id": 3,
+      "name": "hotspots",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 1,
+          "name": "to_square",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 25,
+          "y": 160,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 310,
+              "y": 0
+            },
+            {
+              "x": 310,
+              "y": 580
+            },
+            {
+              "x": 0,
+              "y": 580
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 190,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 827,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "exit",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "penguin",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 882.5,
+          "y": 326,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 165,
+              "y": 0
+            },
+            {
+              "x": 165,
+              "y": 203
+            },
+            {
+              "x": 0,
+              "y": 203
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 810,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 880,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "post_box",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 467,
+          "y": 377,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 196,
+              "y": 0
+            },
+            {
+              "x": 196,
+              "y": 370
+            },
+            {
+              "x": 0,
+              "y": 370
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 478,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 847,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "post_bell",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1062,
+          "y": 393,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 146,
+              "y": 0
+            },
+            {
+              "x": 146,
+              "y": 117
+            },
+            {
+              "x": 0,
+              "y": 117
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1080,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 845,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "post_letters",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1260,
+          "y": 424,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 320,
+              "y": 0
+            },
+            {
+              "x": 320,
+              "y": 80
+            },
+            {
+              "x": 0,
+              "y": 80
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1320,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 846,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "post_shelves",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1225,
+          "y": 175,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 660,
+              "y": 0
+            },
+            {
+              "x": 660,
+              "y": 240
+            },
+            {
+              "x": 0,
+              "y": 240
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1580,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 845,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "post_parcel",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1610,
+          "y": 398,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 220,
+              "y": 0
+            },
+            {
+              "x": 220,
+              "y": 110
+            },
+            {
+              "x": 0,
+              "y": 110
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1660,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 848,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "points",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 9,
+          "name": "spawn",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 355,
+          "y": 910,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 10,
+          "name": "spitz_spawn",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 255,
+          "y": 940,
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "sprites",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 11,
+          "name": "penguin",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 965,
+          "y": 529,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 529,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "penguin_body",
+              "type": "string"
+            },
+            {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 1.16
+            },
+            {
+              "name": "anim",
+              "value": "penguin_sort",
+              "type": "string"
+            },
+            {
+              "name": "canTurn",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.post_penguin",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "nextlayerid": 6,
+  "nextobjectid": 12
+}

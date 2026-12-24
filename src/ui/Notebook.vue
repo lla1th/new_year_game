@@ -3,6 +3,8 @@ import { computed, onMounted, ref } from 'vue';
 import { getGameData } from '../game/data/gameData';
 import { SHADOW_FLAGS, shadowCount } from '../game/systems/shadowSightings';
 import { currentGoalKey } from '../game/levels/goals';
+import { townLeads } from '../scenes/town';
+import { passengerPlaces } from '../scenes/station/passengers';
 import { notebookView } from '../game/notebook/view';
 import type { ClueId } from '../game/data/types';
 import { gameState } from '../state/gameState';
@@ -28,6 +30,14 @@ const clueText = (id: ClueId) => t((id === 'CLUE_STAR_HAIR' || id === 'CLUE_HATB
 const tab = ref<Tab>('diary');
 const sightings = computed(() => shadowCount(gameState));
 const goal = computed(() => currentGoalKey(flag => gameState.hasFlag(flag)));
+const leads = computed(() => townLeads(f => gameState.hasFlag(f), c => gameState.hasClue(c)));
+const passengers = computed(() => {
+    const places = (next: boolean) => passengerPlaces(f => gameState.hasFlag(f), next)
+        .map(({ room, people }) => t('map.STATION.' + room) + ' — ' + people.map(id => t('station.' + id + '.name')).join(', '))
+        .join(' · ');
+    const now = places(false), next = places(true);
+    return { now, next: now === next ? '' : next };
+});
 const book = ref<HTMLElement | null>(null);
 const view = computed(() => notebookView(gameState));
 // «Убийство?» есть только пока идёт расследование в экспрессе.
@@ -93,6 +103,10 @@ function close () { uiState.notebookOpen = false; }
             <div v-else v-game-scroll.outside class="index-page">
                 <p v-if="tutorial && tab === 'clues'" class="tutorial" data-test="nb-tutorial">{{ t(`ui.notebook.tutorial.${tab}`) }}</p>
                 <div v-if="tab === 'clues'" class="clues">
+                    <section v-if="leads.length" class="shadow-count" data-test="town-leads">
+                        <b>{{ t('town.lead.title') }}</b>
+                        <div v-for="key in leads" :key="key">{{ t(key) }}</div>
+                    </section>
                     <p v-if="sightings" class="shadow-count" data-test="shadow-count">{{ t('shadow.count') }} {{ sightings }} / {{ SHADOW_FLAGS.length }}</p>
                     <div v-for="(c, i) in view.clues" :key="i" class="clue" :data-test="`nb-clue-${i}`">
                         <template v-if="c.id">
@@ -106,6 +120,11 @@ function close () { uiState.notebookOpen = false; }
                 </div>
                 <div v-else-if="tab === 'murder'" class="clues">
                     <h3 class="express-title">{{ t('notebook.express.title') }}</h3>
+                    <section v-if="gameState.hasFlag('EXPRESS_LEKHA_BRIEFED') && !gameState.hasFlag('EXPRESS_VERDICT')" class="shadow-count" data-test="passenger-places">
+                        <b>{{ t('town.passengers') }}</b>
+                        <div>{{ passengers.now }}</div>
+                        <div v-if="passengers.next">{{ t('town.next') }} {{ passengers.next }}</div>
+                    </section>
                     <p v-if="!view.express.length" class="express-empty">{{ t('notebook.empty.murder') }}</p>
                     <div v-for="c in view.express" :key="c" class="clue express" :data-test="`nb-express-${c}`">
                         <img v-if="clueCloseup(c)" class="closeup" :src="clueCloseup(c)!" loading="lazy" alt="" />

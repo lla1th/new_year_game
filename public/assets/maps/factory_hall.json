@@ -225,7 +225,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1220,
+              "value": 1171,
               "type": "int"
             },
             {
@@ -281,7 +281,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1080,
+              "value": 1030,
               "type": "int"
             },
             {

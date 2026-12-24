@@ -55,7 +55,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 9,
+          "id": 10,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -84,7 +84,7 @@
           ]
         },
         {
-          "id": 10,
+          "id": 11,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -113,7 +113,7 @@
           ]
         },
         {
-          "id": 11,
+          "id": 12,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -154,7 +154,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 12,
+          "id": 13,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -183,7 +183,7 @@
           ]
         },
         {
-          "id": 13,
+          "id": 14,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -225,6 +225,62 @@
       "objects": [
         {
           "id": 1,
+          "name": "lane_platform",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 405,
+          "y": 802,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 240,
+              "y": 0
+            },
+            {
+              "x": 240,
+              "y": 76
+            },
+            {
+              "x": 0,
+              "y": 76
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 730,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 935,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "exit",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "dl",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "SQUARE_REACHED",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 2,
           "name": "snail",
           "type": "",
           "rotation": 0,
@@ -275,7 +331,7 @@
           ]
         },
         {
-          "id": 2,
+          "id": 3,
           "name": "tik",
           "type": "",
           "rotation": 0,
@@ -326,7 +382,7 @@
           ]
         },
         {
-          "id": 3,
+          "id": 4,
           "name": "tak",
           "type": "",
           "rotation": 0,
@@ -377,7 +433,7 @@
           ]
         },
         {
-          "id": 4,
+          "id": 5,
           "name": "pendulum",
           "type": "",
           "rotation": 0,
@@ -428,7 +484,7 @@
           ]
         },
         {
-          "id": 5,
+          "id": 6,
           "name": "door",
           "type": "",
           "rotation": 0,
@@ -479,7 +535,7 @@
           ]
         },
         {
-          "id": 6,
+          "id": 7,
           "name": "clock",
           "type": "",
           "rotation": 0,
@@ -530,7 +586,7 @@
           ]
         },
         {
-          "id": 7,
+          "id": 8,
           "name": "bench",
           "type": "",
           "rotation": 0,
@@ -581,7 +637,7 @@
           ]
         },
         {
-          "id": 8,
+          "id": 9,
           "name": "stairs",
           "type": "",
           "rotation": 0,
@@ -644,7 +700,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 14,
+          "id": 15,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -656,7 +712,7 @@
           "height": 0
         },
         {
-          "id": 15,
+          "id": 16,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -668,7 +724,31 @@
           "height": 0
         },
         {
-          "id": 16,
+          "id": 17,
+          "name": "spawn_from_platform",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 730,
+          "y": 935,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 18,
+          "name": "spitz_from_platform",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 804,
+          "y": 975,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 19,
           "name": "spawn_from_square",
           "type": "",
           "rotation": 0,
@@ -680,7 +760,7 @@
           "height": 0
         },
         {
-          "id": 17,
+          "id": 20,
           "name": "spitz_from_square",
           "type": "",
           "rotation": 0,
@@ -692,7 +772,7 @@
           "height": 0
         },
         {
-          "id": 18,
+          "id": 21,
           "name": "spawn_from_tower",
           "type": "",
           "rotation": 0,
@@ -704,7 +784,7 @@
           "height": 0
         },
         {
-          "id": 19,
+          "id": 22,
           "name": "spitz_from_tower",
           "type": "",
           "rotation": 0,
@@ -728,7 +808,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 20,
+          "id": 23,
           "name": "snail",
           "type": "",
           "rotation": 0,
@@ -767,7 +847,7 @@
           ]
         },
         {
-          "id": 21,
+          "id": 24,
           "name": "tik",
           "type": "",
           "rotation": 0,
@@ -801,7 +881,7 @@
           ]
         },
         {
-          "id": 22,
+          "id": 25,
           "name": "tak",
           "type": "",
           "rotation": 0,
@@ -835,7 +915,7 @@
           ]
         },
         {
-          "id": 23,
+          "id": 26,
           "name": "pendulum",
           "type": "",
           "rotation": 0,
@@ -872,5 +952,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 24
+  "nextobjectid": 27
 }

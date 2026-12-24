@@ -563,7 +563,7 @@
           "rotation": 0,
           "visible": true,
           "x": 495,
-          "y": 694,
+          "y": 638,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -587,12 +587,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 450,
+              "value": 420,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 999,
+              "value": 943,
               "type": "int"
             },
             {
@@ -643,7 +643,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 914,
+              "value": 701,
               "type": "int"
             },
             {
@@ -658,7 +658,7 @@
             },
             {
               "name": "facing",
-              "value": "ul",
+              "value": "ur",
               "type": "string"
             },
             {
@@ -699,7 +699,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1120,
+              "value": 1300,
               "type": "int"
             },
             {
@@ -714,7 +714,7 @@
             },
             {
               "name": "facing",
-              "value": "ur",
+              "value": "ul",
               "type": "string"
             },
             {
@@ -755,7 +755,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1455,
+              "value": 1544,
               "type": "int"
             },
             {
@@ -811,7 +811,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1740,
+              "value": 1623,
               "type": "int"
             },
             {
@@ -1219,12 +1219,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 771,
+              "value": 1010,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 872,
+              "value": 909,
               "type": "int"
             },
             {
@@ -1331,7 +1331,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1865,
+              "value": 1769,
               "type": "int"
             },
             {
@@ -1484,7 +1484,7 @@
           "visible": true,
           "point": true,
           "x": 580,
-          "y": 936,
+          "y": 880,
           "width": 0,
           "height": 0
         },
@@ -1496,7 +1496,7 @@
           "visible": true,
           "point": true,
           "x": 1070,
-          "y": 936,
+          "y": 880,
           "width": 0,
           "height": 0
         },
@@ -1846,13 +1846,13 @@
           "visible": true,
           "point": true,
           "x": 580,
-          "y": 936,
+          "y": 880,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 936,
+              "value": 880,
               "type": "int"
             },
             {

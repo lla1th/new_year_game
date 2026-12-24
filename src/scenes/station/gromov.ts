@@ -18,7 +18,7 @@ export default defineScreen({
   objects: {
     // Маркиз пришёл извиняться сам и уходит, когда Ксюша выйдет из купе.
     peacock_guest: sceneObject({
-      at: [760, 925],
+      at: [878, 922],
       scale: 0.9,
       sprite: { texture: 'beloper_body', anim: 'beloper_express', speaker: 'peacock', ambient: 'ambient.beloper_tea' },
       states: [{ when: 'EXP_GROMOV_LEFT', visible: false }],

@@ -13,6 +13,9 @@ type Plume = {
 
 // World coordinates of painted lamps and bulbs, including the full width of panoramas.
 const WARM_LIGHTS: Partial<Record<string, Glow[]>> = {
+    bg_post: [[1140, 158, 180], [1880, 135, 125], [1127, 443, 55]],
+    bg_press: [[301, 181, 136], [1536, 175, 200], [843, 490, 101]],
+    bg_pond: [[402, 191, 176], [1164, 321, 110], [591, 450, 56], [1430, 471, 66]],
     bg_apartment: [[446, 428, 142], [617, 337, 66], [734, 348, 60], [829, 342, 62]],
     bg_apartment_party: [[446, 428, 142], [617, 337, 66], [734, 348, 60], [829, 342, 62]],
     bg_street_home: [[98, 440, 145], [263, 398, 210], [685, 521, 180], [1745, 561, 106]],
@@ -129,7 +132,31 @@ function driftingSnow(scene: Scene, width: number) {
     };
 }
 
+/** На валике остаётся свежий оттиск. При возвращении в редакцию он уже напечатан. */
+function edition(scene: Scene, has: (flag: FlagId) => boolean) {
+    const paper = scene.add.graphics().setDepth(4);
+    let elapsed = has('SQUARE_PRESS_PRINTED') ? 900 : 0;
+    let last = -1;
+    return (delta: number, reduced: boolean) => {
+        if (!has('SQUARE_PRESS_PRINTED')) return;
+        elapsed = reduced ? 900 : Math.min(900, elapsed + delta);
+        if (last === elapsed) return;
+        last = elapsed;
+        const height = 152 * (1 - (1 - elapsed / 900) ** 2);
+        paper.clear();
+        paper.fillStyle(0x3f1e12, 0.38).fillRect(1240, 582, 200, height);
+        paper.fillStyle(0xffe6b3, 1).fillRect(1235, 578, 200, height);
+        if (height > 26) paper.fillStyle(0x8c3320, 1).fillRect(1247, 589, 176, 12);
+        for (let i = 0; i < 10 && 42 + i * 11 < height; i++) {
+            for (let col = 0; col < 2; col++) {
+                paper.fillStyle(0x5d392b, 0.82).fillRect(1247 + col * 92, 614 + i * 11, 80 - (i + col) % 4 * 5, 4);
+            }
+        }
+    };
+}
+
 export function buildAmbientMotion(scene: Scene, map: LevelMap, has: (flag: FlagId) => boolean) {
+    const press = map.background === 'bg_press' ? edition(scene, has) : undefined;
     const lights = (WARM_LIGHTS[map.background] ?? []).map((spec, index) => glow(scene, spec, index));
     const plumes = (PLUMES[map.background] ?? []).map(spec => spec.rings ? smokeRings(scene, spec) : plume(scene, spec));
     const snow = map.footsteps === 'snow' || map.background === 'bg_station'
@@ -140,6 +167,7 @@ export function buildAmbientMotion(scene: Scene, map: LevelMap, has: (flag: Flag
     return (delta: number) => {
         const reduced = preference.matches;
         if (!reduced) seconds += delta / 1000;
+        press?.(delta, reduced);
         for (const update of lights) update(seconds, has, reduced);
         for (const update of plumes) update(seconds, has, reduced);
         const thawed = has('MIDNIGHT') || (map.background.startsWith('bg_fair_') && has('FAIR_LIT'));

@@ -1,4 +1,5 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
+import { encounter } from '../town';
 
 export default defineScreen({
   id: 'entrance', district: 'FAIR',
@@ -13,17 +14,27 @@ export default defineScreen({
   ],
   points: { spawn: [380, 930], spitz_spawn: [290, 970] },
   arrivals: {
+    yard: { ksyusha: [740, 935], spitz: [814, 975] },
     square: { ksyusha: [220, 875], spitz: [280, 910] },
     tree: { ksyusha: [220, 875], spitz: [280, 910] },
     backyard: { ksyusha: [2698, 778], spitz: [2635, 830] },
   },
   objects: {
+    lane_yard: sceneObject({
+      at: [680, 840], click: { size: [240, 76], offset: [0, 38] },
+      approach: { at: [185, 95], face: 'dl' }, enabledIf: 'FACTORY_PRYANYA_RODE',
+      exit: { to: { district: 'FACTORY', screen: 'yard' }, side: 'down', when: 'FACTORY_PRYANYA_RODE' },
+    }),
     guest1: sceneObject({ at: [1922, 851], scale: 0.91, sprite: { texture: 'fair_guest_1_body', anim: 'fair_guest_1_cocoa', speaker: 'fair_guest_1', ambient: 'ambient.fair_guest_1' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }],
       enabledIf: 'FAIR_LIT', click: { size: [140, 300], offset: [0, 0] }, approach: { at: [-120, 70], face: 'ur' }, cursor: 'talk',
-      onUse: g => g.say('fair_guest_1', 'fair.guest1.talk'),
+      async onUse(g) {
+        if (!g.has('SQUARE_TOWN_ORDER')) await encounter(g, 'SQUARE_TOWN_ORDER');
+        if (!g.has('MIDNIGHT') && g.has('SQUARE_TOWN_DELIVERED') && !g.has('SQUARE_TOWN_THANKS')) return encounter(g, 'SQUARE_TOWN_THANKS');
+        await g.say('fair_guest_1', 'fair.guest1.talk');
+      },
     }),
-    guest2: sceneObject({ at: [2202, 932], scale: 0.96, flip: true, sprite: { texture: 'fair_guest_2_body', anim: 'fair_guest_2_dance', speaker: 'fair_guest_2', ambient: 'ambient.fair_guest_2' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }],
-      enabledIf: 'FAIR_LIT', click: { size: [150, 340], offset: [0, 0] }, approach: { at: [-140, 40], face: 'ur' }, cursor: 'talk',
+    guest2: sceneObject({ at: [2202, 808], scale: 0.91, flip: true, sprite: { texture: 'fair_guest_2_body', anim: 'fair_guest_2_dance', speaker: 'fair_guest_2', ambient: 'ambient.fair_guest_2' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }],
+      enabledIf: 'FAIR_LIT', click: { size: [150, 340], offset: [0, 0] }, approach: { at: [-140, 112], face: 'ur' }, cursor: 'talk',
       onUse: g => g.say('fair_guest_2', 'fair.guest2.talk'),
     }),
     orange_seller: sceneObject({

@@ -1,4 +1,5 @@
 import { defineScreen, sceneObject, rect } from '../../game/scene/define';
+import { encounter } from '../town';
 import type { ScreenGame } from '../../game/scene/types';
 
 /** Хмурыч отдаёт пробку один раз; если карманы полны, она ждёт у него. */
@@ -43,13 +44,21 @@ export default defineScreen({
   walkable: [[[70, 1060], [70, 850], [800, 850], [840, 785], [2500, 785], [2540, 810], [2820, 810], [2820, 1060]]],
   blockers: [rect(1205, 785, 190, 38), rect(1750, 785, 150, 34), rect(2010, 800, 235, 62)],
   points: { spawn: [955, 850], spitz_spawn: [1080, 895] },
-  arrivals: { square: { ksyusha: [955, 850], spitz: [1080, 895] } },
+  arrivals: {
+    square: { ksyusha: [955, 850], spitz: [1080, 895] },
+    yard: { ksyusha: [2420, 935], spitz: [2346, 975] },
+  },
   async onEnter(g) {
     if (g.has('SQUARE_BAR_HEARD') || g.has('MIDNIGHT')) return;
     await g.dialog('bar_quarrel');
     g.set('SQUARE_BAR_HEARD');
   },
   objects: {
+    lane_yard: sceneObject({
+      at: [2610, 840], click: { size: [240, 76], offset: [0, 38] },
+      approach: { at: [-190, 95], face: 'dr' }, enabledIf: 'FACTORY_PRYANYA_RODE',
+      exit: { to: { district: 'FACTORY', screen: 'yard' }, side: 'down', when: 'FACTORY_PRYANYA_RODE' },
+    }),
     bar_masks: sceneObject({
       at: [400, 790], click: { absolute: true, shape: [[20, 780], [60, 470], [130, 340], [290, 350], [380, 330], [560, 350], [690, 360], [760, 690], [760, 780]] },
       approach: { at: [150, 90], face: 'ul' }, cursor: 'eye',
@@ -57,11 +66,17 @@ export default defineScreen({
     }),
     bar_sign: sceneObject({
       at: [1169, 351], click: { size: [150, 140] }, approach: { at: [-20, 500], face: 'ul' }, cursor: 'eye',
-      onUse: g => g.say('ksyusha', g.has('MIDNIGHT') ? 'square.bar_sign.midnight' : 'square.bar_sign.inspect'),
+      async onInspect(g) {
+        await g.say('ksyusha', g.has('MIDNIGHT') ? 'square.bar_sign.midnight' : 'square.bar_sign.inspect');
+        if (g.has('SQUARE_TOWN_ORDER')) await encounter(g, 'SQUARE_TOWN_STAMP');
+      },
     }),
     bar_clock: sceneObject({
       at: [2011, 296], click: { size: [160, 160] }, approach: { at: [-50, 600], face: 'ur' }, cursor: 'eye',
-      onUse: g => g.say('ksyusha', g.has('MIDNIGHT') ? 'square.bar_clock.midnight' : 'square.bar_clock.inspect'),
+      async onInspect(g) {
+        await g.say('ksyusha', g.has('MIDNIGHT') ? 'square.bar_clock.midnight' : 'square.bar_clock.inspect');
+        if (!g.has('EXPRESS_SOLVED')) await encounter(g, 'SQUARE_TOWN_BAR_TIME');
+      },
     }),
     bar_stove: sceneObject({
       at: [2288, 750], click: { size: [300, 460] }, approach: { at: [70, 110], face: 'ul' }, cursor: 'eye',
@@ -71,15 +86,15 @@ export default defineScreen({
       onUse: g => g.say('ksyusha', g.has('MIDNIGHT') ? 'square.bar_crow.midnight' : 'square.bar_crow.inspect'),
     }),
     hmurych: sceneObject({
-      at: [1595, 543], depthY: 543, scale: 0.86, supported: true,
+      at: [1595, 543], depthY: 543, scale: 0.775, supported: true,
       sprite: { texture: 'hmurych_idle', ambient: 'ambient.hmurych' },
-      click: { size: [330, 380] }, approach: { at: [-40, 305], face: 'ur' }, cursor: 'talk',
+      click: { size: [308, 346] }, approach: { at: [-130, 305], face: 'ur' }, cursor: 'talk',
       onUse: talkToHmurych,
     }),
     shkoda: sceneObject({
       at: [1871, 550], depthY: 550, scale: 0.7, supported: true,
       sprite: { texture: 'shkoda_idle', ambient: 'ambient.shkoda' },
-      click: { size: [180, 185] }, approach: { at: [-60, 300], face: 'ur' }, cursor: 'talk',
+      click: { size: [180, 185] }, approach: { at: [-135, 310], face: 'ur' }, cursor: 'talk',
       onUse: g => visitor(g, 'shkoda', 'bar_shkoda'),
     }),
     folga: sceneObject({

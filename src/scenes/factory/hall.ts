@@ -69,7 +69,7 @@ export default defineScreen({
       sprite: { texture: 'marmeladych_body', anim: 'marmeladych_hide', ambient: 'ambient.marmeladych_hide' },
       states: [{ when: 'FACTORY_MARM_COCOA', visible: false }],
       click: { size: [220, 270], offset: [8, 22] },
-      approach: { at: [-125, 90], face: 'ur' },
+      approach: { at: [-174, 90], face: 'ur' },
       cursor: 'talk',
       hiddenIf: 'FACTORY_MARM_COCOA',
       onUse: g => g.say('marmeladych', 'factory.marmeladych.shake'),
@@ -89,7 +89,7 @@ export default defineScreen({
       sprite: { texture: 'marmeladych_body', anim: 'marmeladych_chew', speaker: 'marmeladych', canTurn: true, ambient: 'ambient.marmeladych_chew' },
       states: [{ when: { not: 'FACTORY_MARM_COCOA' }, visible: false }],
       click: { size: [158, 287], offset: [0, 17] },
-      approach: { at: [-135, 90], face: 'ur' },
+      approach: { at: [-185, 90], face: 'ur' },
       cursor: 'talk',
       enabledIf: 'FACTORY_MARM_COCOA',
       async onUse(g) {

@@ -1,4 +1,5 @@
 import { defineScreen, rect, sceneObject } from '../../game/scene/define';
+import { encounter } from '../town';
 import type { ScreenGame } from '../../game/scene/types';
 import { fillBucket } from './doors';
 
@@ -33,10 +34,22 @@ export default defineScreen({
   blockersUntil: 'STATION_TURNSTILE_OPEN', closedBlockers: [[[720, 855], [835, 855], [835, 1065], [720, 1065]]],
   points: { spawn: [400, 930], spitz_spawn: [320, 970] },
   arrivals: {
+    street: { ksyusha: [330, 935], spitz: [404, 975] },
+    chapel: { ksyusha: [420, 935], spitz: [346, 975] },
     square: { ksyusha: [218, 866], spitz: [272, 920] },
     corridor: { ksyusha: [2370, 832], spitz: [2350, 912] },
   },
   objects: {
+    lane_street: sceneObject({
+      at: [155, 840], click: { size: [240, 76], offset: [0, 38] },
+      approach: { at: [175, 95], face: 'dl' }, enabledIf: 'SQUARE_REACHED',
+      exit: { to: { district: 'HOME', screen: 'street' }, side: 'down', when: 'SQUARE_REACHED' },
+    }),
+    lane_chapel: sceneObject({
+      at: [520, 840], click: { size: [240, 76], offset: [0, 38] },
+      approach: { at: [-155, 95], face: 'dr' }, enabledIf: 'SQUARE_REACHED',
+      exit: { to: { district: 'CHAPEL', screen: 'chapel' }, side: 'down', when: 'SQUARE_REACHED' },
+    }),
     // Клик по вагону или за ограждением до проверки билета приводит к моржу со стороны входа.
     guarded_platform: sceneObject({
       at: [690, 928], click: { absolute: true, shape: rect(835, 349, 2045, 731) },
@@ -69,7 +82,13 @@ export default defineScreen({
       click: { size: [226, 336], offset: [-4, 6] },
       approach: { at: [-342, 44], face: 'ur' },
       cursor: 'talk',
-      onUse: g => g.has('STATION_TURNSTILE_OPEN') ? g.say('walrus', 'station.walrus.after') : checkTicket(g),
+      async onUse(g) {
+        if (!g.has('STATION_TURNSTILE_OPEN') && g.hasItem('ITEM_TRAIN_TICKET')) return checkTicket(g);
+        if (g.has('SQUARE_TOWN_BATCH') && !g.has('SQUARE_TOWN_DELIVERED') && !g.has('MIDNIGHT')) return encounter(g, 'SQUARE_TOWN_DELIVERED');
+        if (!g.has('EXPRESS_SOLVED')) await encounter(g, 'SQUARE_TOWN_RAIL_TIME');
+        if (g.has('STATION_TURNSTILE_OPEN')) await g.say('walrus', 'station.walrus.after');
+        else await checkTicket(g);
+      },
       onItem: { ITEM_TRAIN_TICKET: g => g.has('STATION_TURNSTILE_OPEN') ? g.wrongItem() : checkTicket(g) },
     }),
     bin: sceneObject({
@@ -107,14 +126,17 @@ export default defineScreen({
       // Прилетает с площади, когда открыт турникет: до этого к киоску не подойти, и одна Ворона не сидит в двух местах.
       states: [{ when: { not: 'STATION_TURNSTILE_OPEN' }, visible: false }],
       click: { size: [82, 116], offset: [-1, 4] },
-      approach: { at: [3, 349], face: 'ur' },
+      approach: { at: [-149, 367], face: 'ur' },
       cursor: 'talk',
       enabledIf: 'STATION_TURNSTILE_OPEN',
-      onUse: g => g.openTalk('crow'),
+      async onUse(g) {
+        if (g.hasClue('CLUE_STAR_HAIR') && !g.has('EXPRESS_SOLVED')) await encounter(g, 'SQUARE_TOWN_PRESS');
+        await g.openTalk('crow');
+      },
     }),
     to_square: sceneObject({
       at: [190, 840],
-      click: { absolute: true, shape: [[0, 903], [0, 455], [172, 420], [291, 477], [348, 610], [366, 903]] },
+      click: { absolute: true, shape: [[0, 455], [172, 420], [291, 477], [348, 610], [357, 789], [0, 789]] },
       approach: { at: [20, -2], face: 'ul' },
       cursor: 'exit',
       exit: { to: { district: 'SQUARE' }, side: 'left' },

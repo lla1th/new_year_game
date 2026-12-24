@@ -1,4 +1,5 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
+import { encounter } from '../town';
 import { collectGift } from './gifts';
 import { FACTORY_TICKET, factoryStarted } from './steps';
 
@@ -13,6 +14,8 @@ export default defineScreen({
   walkable: [[[60, 1060], [60, 930], [130, 905], [840, 905], [840, 815], [1160, 815], [1160, 905], [1860, 915], [1860, 1060]]],
   points: { spawn: [420, 985], spitz_spawn: [530, 1010], hall_door: [1000, 835] },
   arrivals: {
+    entrance: { ksyusha: [1490, 935], spitz: [1416, 975] },
+    bar: { ksyusha: [510, 935], spitz: [584, 975] },
     sleigh: { ksyusha: [230, 985], spitz: [270, 1020] },
     hall: { ksyusha: [1000, 860], spitz: [920, 890] },
   },
@@ -28,6 +31,16 @@ export default defineScreen({
     if (g.has('FACTORY_DONE') && !g.has('FACTORY_PRYANYA_RODE') && !g.has('MIDNIGHT')) await g.say('pryanya', 'factory.pryanya_waits.hurry', 'happy');
   },
   objects: {
+    lane_entrance: sceneObject({
+      at: [1400, 840], click: { size: [240, 76], offset: [0, 38] },
+      approach: { at: [-200, 95], face: 'dr' }, enabledIf: 'FACTORY_PRYANYA_RODE',
+      exit: { to: { district: 'FAIR', screen: 'entrance' }, side: 'down', when: 'FACTORY_PRYANYA_RODE' },
+    }),
+    lane_bar: sceneObject({
+      at: [300, 840], click: { size: [240, 76], offset: [0, 38] },
+      approach: { at: [160, 95], face: 'dl' }, enabledIf: 'FACTORY_PRYANYA_RODE',
+      exit: { to: { district: 'SQUARE', screen: 'bar' }, side: 'down', when: 'FACTORY_PRYANYA_RODE' },
+    }),
     chimneys: sceneObject({
       at: [1427, 270], approach: { at: [-150, 660], face: 'ur' }, cursor: 'eye',
       click: { absolute: true, shape: [[1360, 0], [1490, 0], [1490, 285], [1360, 270]] },
@@ -70,15 +83,16 @@ export default defineScreen({
     }),
     // После поездки Кондитер впервые вышел подышать — без бумаг.
     konditer_out: sceneObject({
-      at: [600, 950], scale: 0.9,
+      at: [705, 866], scale: 0.84,
       sprite: { texture: 'konditer_body', anim: 'konditer_calm', speaker: 'konditer', canTurn: true, ambient: 'ambient.konditer_out' },
       states: [{ when: { not: 'FACTORY_PRYANYA_RODE' }, visible: false }],
-      click: { size: [165, 320], offset: [0, 4] }, approach: { at: [160, 35], face: 'ul' }, cursor: 'talk',
+      click: { size: [165, 320], offset: [0, 4] }, approach: { at: [160, 56], face: 'ul' }, cursor: 'talk',
       enabledIf: 'FACTORY_PRYANYA_RODE',
       onInspect: g => g.say('ksyusha', 'factory.konditer_out.inspect'),
       async onUse(g) {
         if (g.has('MIDNIGHT')) return g.say('konditer', 'factory.konditer_out.midnight', 'happy');
         await g.run(FACTORY_TICKET);
+        if (g.has('SQUARE_TOWN_STAMP') && !g.has('SQUARE_TOWN_BATCH')) return encounter(g, 'SQUARE_TOWN_BATCH');
         await g.dialog('factory_konditer_yard');
       },
       onItem: { ITEM_COCOA: g => g.say('konditer', 'factory.konditer_calm.cocoa_done') },

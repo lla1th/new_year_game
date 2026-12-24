@@ -32,6 +32,7 @@ import { uiState } from '../../ui/uiState';
 import { canvasButton, canvasLabel, UI_FONT, UI_GOLD } from '../../ui/canvasTheme';
 import { pickAmbient, placeBubble } from '../systems/ambient';
 import { routeStep } from '../systems/route';
+import { skatingPose } from '../systems/skating';
 import { depthScaleAt } from '../systems/depthScale';
 import { foregroundParts, isInFrontOfPoint } from '../systems/foreground';
 import { followScrollX, zoomScrollX } from '../systems/camera';
@@ -48,10 +49,11 @@ import { openShortcut } from './overlayClose';
 import { backgroundContour } from './interactionContours';
 import { buildAtmosphere } from './sceneAtmosphere';
 import { buildAmbientMotion } from './ambientMotion';
+import { buildResidentMotion } from './residentMotion';
 import { buildFactoryMotion } from './factoryMotion';
 import { buildFairMotion } from './fairMotion';
 import { buildSquareMotion } from './squareMotion';
-import { characterLighting, createContactShadow, groundSquareProp } from './characterGrounding';
+import { characterLighting, createContactShadow, groundSquareProp, groundWorkplace } from './characterGrounding';
 import { applyNameChoice, applySpitzName } from '../data/names';
 import { CROSSFADE_MS, getAudio } from '../audio/AudioManager';
 import { ambientForLevel, musicForScreen } from '../audio/volume';
@@ -221,6 +223,7 @@ export class LevelScene extends Scene
     private fairCounter: GameObjects.Image | null = null;
     private syncAtmosphere?: ReturnType<typeof buildAtmosphere>;
     private updateAmbientMotion?: ReturnType<typeof buildAmbientMotion>;
+    private residentMotion?: ReturnType<typeof buildResidentMotion>;
     /** Работающие машины цеха; запуск (`cutscenes/factory.ts`) включает их по очереди. */
     factoryMotion?: ReturnType<typeof buildFactoryMotion>;
     /** Карусель ярмарки. */
@@ -395,6 +398,30 @@ export class LevelScene extends Scene
         const spr = this.sprites.get(def.name);
         const points = (def.route ?? []).map(r => this.map.points[r]);
         if (!spr || points.length < 2) return;
+        if (def.name === 'skaters') {
+            // На повороте замедляются. Лезвия проходят по двум дугам, а не по прямой туда-обратно.
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+            const middle = (points[0].x + points[1].x) / 2;
+            const radius = (points[0].x - points[1].x) / 2;
+            const shadow = createContactShadow(this, 0x273264, 265, 26).setAlpha(0.44).setVisible(true);
+            let angle = 0;
+            this.animateHotspot(def.name, delta => {
+                if (!reduced.matches && !uiState.dialogActive && !uiState.mapOpen && !uiState.notebookOpen
+                    && this.actionHotspot?.id !== def.name && this.ambientBubble?.name !== def.name) {
+                    angle += Math.min(delta, 80) * 0.00042;
+                }
+                const pose = skatingPose(angle, reduced.matches || this.actionHotspot?.id === def.name
+                    || this.ambientBubble?.name === def.name);
+                const y = points[0].y + pose.dy;
+                spr.setPosition(middle - radius * Math.cos(angle), y).setDepth(y).setFlipX(pose.flip);
+                if (!isPlaceholder(def.texture)) {
+                    spr.setFrame(pose.frame).setOrigin(0.5, pose.blade / 512).setScale((def.scale ?? 1) * pose.scale);
+                }
+                shadow.setPosition(spr.x, y).setDepth(y - 1).setVisible(spr.visible)
+                    .setDisplaySize(265 * pose.scale, 26 * pose.scale);
+            });
+            return;
+        }
         let state = { pos: { x: spr.x, y: spr.y }, index: 0, pausedFor: 0 };
         const walk = npcAnimKey(def, 'walk');
         const play = (kind: 'idle' | 'walk') => {
@@ -566,6 +593,7 @@ export class LevelScene extends Scene
             this.fairCounter = null;
             this.syncAtmosphere = undefined;
             this.updateAmbientMotion = undefined;
+            this.residentMotion = undefined;
             this.factoryMotion = undefined;
             this.fairMotion = undefined;
             this.squareMotion = undefined;
@@ -737,7 +765,9 @@ export class LevelScene extends Scene
             this.frozen.set(def.name, now);
             if (before === now) continue;
             if (now) {
-                spr.setTint(FROST_TINT);
+                if (def.name === 'vasilisa' && this.map.background === 'bg_cave') {
+                    spr.setTint(FROST_TINT, 0xffecd3, FROST_TINT, 0xffddbf);
+                } else spr.setTint(FROST_TINT);
                 const idle = npcAnimKey(def, 'idle');
                 const frozenKey = npcAnimKey(def, 'frozen');
                 if (this.textures.exists(frozenKey) && !isPlaceholder(frozenKey)) {
@@ -973,6 +1003,7 @@ export class LevelScene extends Scene
             this.musicHeld = false;
             this.musicKey = null;
             this.updateAmbientMotion = undefined;
+            this.residentMotion = undefined;
             this.factoryMotion = undefined;
             this.fairMotion = undefined;
             this.squareMotion = undefined;
@@ -1001,6 +1032,7 @@ export class LevelScene extends Scene
             cam.scrollX = followScrollX(this.pos.x, cam.scrollX, this.map.widthPx);
         }
         this.updateAmbientMotion?.(delta);
+        this.residentMotion?.(delta, this.isBusy || uiState.dialogActive || uiState.mapOpen || uiState.notebookOpen);
         this.factoryMotion?.update(delta);
         this.fairMotion?.update(delta);
         this.squareMotion?.update(delta);
@@ -1137,6 +1169,18 @@ export class LevelScene extends Scene
                     else showVisual(spr, this.snailSpeaking ? SNAIL_TALK : SNAIL_IDLE);
                 });
             }
+            const workplace = groundWorkplace(this, this.map.background, s.name, spr);
+            if (workplace) {
+                this.npcShadows.set(spr, { image: workplace });
+                continue;
+            }
+            if (['train_bucket', 'train_feather', 'train_passenger_list', 'train_tea_order'].includes(s.texture)) {
+                const paper = s.texture !== 'train_bucket';
+                spr.setTint(0xffeccd, 0xfff1dc, 0xe9c5ae, 0xe3c4b8);
+                const image = createContactShadow(this, 0x270f25, spr.displayWidth * 1.24, paper ? 22 : 36);
+                this.npcShadows.set(spr, { image });
+                continue;
+            }
             if (!framedNpc && !s.frozenUntil && s.name !== 'vasilisa' && !SUPPORTED_NPCS.has(s.name)) continue;
             spr.setTint(this.lighting.tint);
             // A different depth anchor often means the figure is placed on a prop, as on the tree ladder.
@@ -1145,6 +1189,18 @@ export class LevelScene extends Scene
             const width = contact ? 104 : Math.min(140, Math.max(50, spr.displayHeight * 0.42));
             const image = createContactShadow(this, this.lighting.shadow, width, width * 0.28);
             this.npcShadows.set(spr, { image, contact });
+        }
+        if (!this.editorMode && !bgMissing) {
+            this.residentMotion = buildResidentMotion(this, this.sprites);
+            for (const h of this.map.hotspots) {
+                if (!h.id.startsWith('lane_')) continue;
+                const c = centroid(h.shape);
+                const title = getGameData()!.texts.t(`${this.script!.levelId.toLowerCase()}.${h.id}.name`);
+                const sign = this.add.text(c.x, c.y, title, {
+                    ...canvasLabel, fontSize: '30px', color: '#ffdfa0', backgroundColor: '#301a24dc', padding: { x: 16, y: 7 },
+                }).setOrigin(0.5).setDepth(GAME_HEIGHT + 2);
+                this.placeholderBoxes.push({ h, objs: [sign] });
+            }
         }
         for (const s of this.map.sprites) if (s.route && s.route.length > 1) this.startRoute(s);
         this.walkDirections.clear();
@@ -2006,7 +2062,7 @@ export class LevelScene extends Scene
         for (const def of this.map.sprites) {
             const sprite = this.sprites.get(def.name);
             if (!def.canTurn || !sprite) continue;
-            if (speakingNames.has(def.name)) sprite.setFlipX(this.pos.x < sprite.x);
+            if (speakingNames.has(def.name) || (line && this.actionHotspot?.id === def.name)) sprite.setFlipX(this.pos.x < sprite.x);
             else sprite.setFlipX(def.flip === true);
         }
         if (this.pose === 'use' || this.pose === 'loupe') return;
@@ -2284,7 +2340,8 @@ export class LevelScene extends Scene
         const left = this.facing === 'dl' || this.facing === 'ul';
         const framedPose = KSYUSHA_POSE_VISUALS[this.pose];
         const hasFramedPose = this.pose === 'loupe' ? this.textures.exists(framedPose) : this.anims.exists(framedPose);
-        if (this.hasWalkFrames && !this.walk && (this.pose !== 'idle' || this.restingThreeQuarter) && hasFramedPose) {
+        const listening = this.actionHotspot?.cursor === 'talk' || this.actionHotspot?.id === 'sveta';
+        if (this.hasWalkFrames && !this.walk && (this.pose !== 'idle' || this.restingThreeQuarter || listening) && hasFramedPose) {
             this.restingThreeQuarter = true;
             showVisual(this.ksyusha, framedPose);
             this.ksyusha.setScale(this.depthFactor(this.pos)).setOrigin(0.5, FULL_POSE_ORIGIN_Y).setFlipX(left);

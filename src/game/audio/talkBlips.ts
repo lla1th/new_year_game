@@ -30,6 +30,7 @@ export const VOICES: Record<SpeakerId, Voice> = {
     spitz:       { sample: 'voice_spitz', rate: 1.2, gain: 0.55 },
     vasilisa:    { sample: 'voice_cat', rate: 1.05, gain: 0.5 },
     crow:        { sample: 'voice_crow', gain: 0.4 },
+    skaters:     { sample: 'voice_grunt', rate: 1.65, gain: 0.3 },
     bryuzgin:    { sample: 'voice_grunt', rate: 0.9, gain: 0.55 },
     // Улитка: медленное стеклянное «м-м-м» с лёгкой дрожью
     snail:       { synth: [tone(0, 0.55, 330, 0.45, { f1: 311, attack: 0.08, vibrato: [5, 4] }), tone(0, 0.45, 660, 0.08, { attack: 0.08 })] },

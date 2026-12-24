@@ -13,6 +13,7 @@ import fairBackyard from '../../src/scenes/fair/backyard';
 import factoryStorage from '../../src/scenes/factory/storage';
 import forestPath from '../../src/scenes/forest/path';
 import { isSpriteShown } from '../../src/game/systems/spriteRules';
+import { skatingPose } from '../../src/game/systems/skating';
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(`../../public/${p}`, import.meta.url), 'utf8'));
 const ru: Record<string, string> = read('data/texts/ru.json');
@@ -25,6 +26,44 @@ const residents = (m: ReturnType<typeof parseTiledMap>) =>
   m.sprites.filter(s => (s.speaker ?? s.name) in names && !['ksyusha', 'spitz'].includes(s.speaker ?? s.name));
 // Замерший Брюзгин на кровати — отдельная неподвижная поза; он говорит сидя в ресторане.
 const speakingResidents = (m: ReturnType<typeof parseTiledMap>) => residents(m).filter(s => !s.frozenUntil || s.anim);
+
+test('подписи переулков и их зоны целиком выше инвентаря на 640×360', () => {
+  for (const { f, map } of maps) for (const h of map.hotspots.filter(h => h.id.startsWith('lane_'))) {
+    const key = f + ':' + h.id;
+    expect(Math.max(...h.shape.map(p => p.y)), key).toBeLessThan(888);
+    const x = h.shape.reduce((sum, p) => sum + p.x, 0) / h.shape.length;
+    for (const offset of [-72, 0, 72]) {
+      expect(hitTestHotspots(map.hotspots, { x: x + offset, y: 840 }, flag => flag === h.enabledIf)?.id, key).toBe(h.id);
+    }
+  }
+});
+
+test('при разговоре Ксюша не стоит перед лицом жителя', () => {
+  const covered: string[] = [];
+  for (const { f, map } of maps) for (const h of map.hotspots) {
+    if (h.cursor !== 'talk' && h.id !== 'sveta') continue;
+    const actor = map.sprites.find(s => s.name === h.id);
+    if (!actor || h.approach.y - actor.pos.y > 320) continue;
+    if (Math.abs(h.approach.x - actor.pos.x) < 105) covered.push(f + ':' + h.id);
+  }
+  expect(covered).toEqual([]);
+});
+
+test('фигуристы меняют шаг, останавливаются на двух коньках и не выходят на берег', () => {
+  const frames = new Set<number>();
+  const pond = maps.find(m => m.f === 'square_pond.json')!.map;
+  const tracks = pond.hotspots.find(h => h.id === 'pond_tracks')!;
+  for (let i = 0; i < 360; i++) {
+    const angle = i * Math.PI / 180;
+    const pose = skatingPose(angle, false);
+    frames.add(pose.frame);
+    const y = 625 + pose.dy;
+    expect(y).toBeGreaterThan(550);
+    expect(pointInPolygon({ x: 982.5 - 427.5 * Math.cos(angle), y }, tracks.shape)).toBe(false);
+    expect(skatingPose(angle, true).frame).toBe(3);
+  }
+  expect(frames.size).toBe(4);
+});
 
 test('панорамы: площадь 4320, цех 3840, двор ярмарки 3240, четыре экрана по 2880, остальные 1920', () => {
   const wide: Record<string, number> = { 'square.json': 4320, 'fair_backyard.json': 3240, 'train_dining.json': 2880, 'fair_entrance.json': 2880, 'factory_hall.json': 3840, 'station_platform.json': 2880, 'square_bar.json': 2880 };
@@ -68,7 +107,7 @@ const episodePoses = new Set(['konditer_panic']);
 const keepsMoving = new Set(['fair_guest_1_cocoa', 'fair_guest_2_dance', 'balloon_boy']);
 
 test('у жителей есть кадровые записи _idle и _talk или отдельная статичная поза', () => {
-  const stillPoses = new Set(['fifa_stand', 'ledenchik_seated', 'gromov_still']);
+  const stillPoses = new Set(['fifa_stand', 'ledenchik_seated', 'gromov_still', 'pond_skaters']);
   for (const { f, map } of maps) for (const s of speakingResidents(map)) {
     if (episodePoses.has(s.name)) continue;
     if (stillPoses.has(s.texture)) {
@@ -292,7 +331,11 @@ test('тележка выше Ксюши, жители стоят по цент�
   const crowd = map.sprites.find(s => s.name === 'crowd')!;
   expect(480 * (cart.scale ?? 1)).toBeGreaterThan(384 * depthScaleAt(map.depthScale!, cart.pos));
   expect(crowd.pos.x).toBe(squareScreen.objects.tree.at[0]);
-  expect(440 * (crowd.scale ?? 1)).toBeGreaterThan(450);
+  // Дальний ряд гостей по росту сопоставим с героиней на той же глубине.
+  const height = 440 * (crowd.scale ?? 1);
+  const localHeight = 384 * depthScaleAt(map.depthScale!, crowd.pos);
+  expect(height).toBeGreaterThan(localHeight * 0.85);
+  expect(height).toBeLessThan(localHeight * 1.15);
   expect(crowd.pos.y).toBeLessThan(910);
 });
 

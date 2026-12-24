@@ -857,6 +857,12 @@
    ]
   },
   {
+   "key": "bg_post", "path": "img/backgrounds/bg_post.png", "kind": "image", "levels": ["SQUARE"]
+  },
+  {"key": "bg_press", "path": "img/backgrounds/bg_press.png", "kind": "image", "levels": ["SQUARE"]},
+  {"key": "bg_pond", "path": "img/backgrounds/bg_pond.png", "kind": "image", "levels": ["SQUARE"]},
+  {"key": "pond_skaters", "path": "img/characters/pond_skaters_sheet.webp", "kind": "spritesheet", "frameWidth": 768, "frameHeight": 512, "levels": ["SQUARE"]},
+  {
    "key": "bg_square",
    "path": "img/backgrounds/bg_square_dark_t23.webp",
    "kind": "image",
@@ -1963,7 +1969,7 @@
   {"key": "duel_hmurych", "path": "img/puzzles/duel_hmurych.webp", "kind": "spritesheet", "levels": ["demand"], "frameWidth": 512, "frameHeight": 480},
   {"key": "duel_counter", "path": "img/puzzles/duel_counter.webp", "kind": "image", "levels": ["demand"]},
   {"key": "bg_bar", "path": "img/backgrounds/bg_bar_t23.webp", "kind": "image", "levels": ["SQUARE"]},
-  {"key": "hmurych_idle", "path": "img/characters/hmurych_idle.webp", "kind": "spritesheet", "levels": ["SQUARE"], "frameWidth": 431, "frameHeight": 460, "anims": { "loop": { "frames": [0, 1, 0, 2, 0, 1, 0, 2, 0, 0, 3, 0, 0, 0], "frameRate": 4 } } },
+  {"key": "hmurych_idle", "path": "img/characters/hmurych_idle.webp", "kind": "spritesheet", "levels": ["SQUARE"], "frameWidth": 431, "frameHeight": 460, "anims": { "loop": { "frames": [0, 0, 2, 1, 2, 1, 2, 1, 0, 0, 0, 2, 3, 3, 3, 3, 2, 0, 0, 0, 0, 0, 0], "frameRate": 4 } } },
   {"key": "hmurych_talk", "path": "img/characters/hmurych_talk.webp", "kind": "spritesheet", "levels": ["SQUARE"], "frameWidth": 431, "frameHeight": 460, "anims": { "loop": { "frames": [0, 1, 2, 1, 3, 1], "frameRate": 8 } } },
   {"key": "shkoda_idle", "path": "img/characters/shkoda_idle.webp", "kind": "spritesheet", "levels": ["SQUARE"], "frameWidth": 259, "frameHeight": 260, "anims": { "loop": { "frames": [0, 0, 0, 0, 1, 1, 0, 0, 2, 2, 0, 0, 3, 0, 0], "frameRate": 4 } } },
   {"key": "shkoda_talk", "path": "img/characters/shkoda_talk.webp", "kind": "spritesheet", "levels": ["SQUARE"], "frameWidth": 259, "frameHeight": 260, "anims": { "loop": { "frames": [0, 1, 2, 1, 2, 3], "frameRate": 8 } } },
@@ -2375,44 +2381,7 @@
    ],
    "anims": {
     "loop": {
-     "frames": [
-      "0",
-      "0",
-      "0",
-      "0",
-      "0",
-      "0",
-      "0",
-      "0",
-      "0",
-      "1",
-      "2",
-      "3",
-      "4",
-      "5",
-      "6",
-      "7",
-      "8",
-      "9",
-      "10",
-      "11",
-      "12",
-      "12",
-      "12",
-      "12",
-      "12",
-      "13",
-      "14",
-      "15",
-      "16",
-      "17",
-      "18",
-      "19",
-      "20",
-      "21",
-      "22",
-      "23"
-     ],
+     "frames": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
      "frameRate": 18,
      "repeat": -1
     }
@@ -2795,10 +2764,7 @@
    "frameHeight": 384,
    "anims": {
     "loop": {
-     "frames": {
-      "start": 0,
-      "end": 7
-     },
+     "frames": [0, 0, 0, 1, 2, 3, 3, 4, 4, 4, 3, 4, 4, 5, 6, 7, 0, 0, 0, 0, 0, 1, 2, 3, 5, 6, 7, 0, 0, 0, 0, 0],
      "frameRate": 6,
      "repeat": -1
     }
@@ -3147,10 +3113,7 @@
    "frameHeight": 384,
    "anims": {
     "loop": {
-     "frames": {
-      "start": 0,
-      "end": 7
-     },
+     "frames": [0, 0, 0, 1, 2, 3, 4, 4, 5, 4, 4, 5, 6, 7, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 0, 0, 0],
      "frameRate": 6,
      "repeat": -1
     }
@@ -3442,10 +3405,7 @@
      "repeat": 0
     },
     "loop": {
-     "frames": {
-      "start": 0,
-      "end": 7
-     },
+     "frames": [0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 6, 6, 5, 6, 6, 7, 0, 0, 0, 0, 0, 0, 0],
      "frameRate": 6,
      "repeat": -1
     }
@@ -4493,7 +4453,7 @@
   {"key": "train_door_peacock_closed", "path": "img/props/train_door_peacock_closed.webp", "kind": "image", "levels": ["STATION"]},
   {"key": "train_door_plombir_closed", "path": "img/props/train_door_plombir_closed.webp", "kind": "image", "levels": ["STATION"]},
   {"key": "train_door_fifa_closed", "path": "img/props/train_door_fifa_closed.webp", "kind": "image", "levels": ["STATION"]},
-  {"key": "train_gromov", "path": "img/backgrounds/train_gromov.webp", "kind": "image", "levels": ["STATION"]},
+  {"key": "train_gromov", "path": "img/backgrounds/train_gromov_stage.webp", "kind": "image", "levels": ["STATION"]},
   {"key": "gromov_still", "path": "img/characters/gromov_still.webp", "kind": "image", "levels": ["STATION"]},
   {"key": "train_passenger_list", "path": "img/items/inventory/item_passenger_list.webp", "kind": "image", "levels": ["STATION"]},
   {

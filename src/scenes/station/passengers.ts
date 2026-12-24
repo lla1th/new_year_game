@@ -24,10 +24,28 @@ const FINALE: readonly SuspectId[] = ['samovarova', 'fifa', 'ledenchik'];
 const awayFlag = (who: SuspectId) => `EXP_AWAY_${who.toUpperCase()}` as FlagId;
 
 /** Первая непрослушанная сценка ждёт Ксюшу; когда всё услышано, пассажиры остаются там, где разговаривали последними. */
-function currentScene(g: Placement) {
+function currentScene(g: Pick<Placement, 'has'>) {
   if (g.has('EXPRESS_VERDICT')) return undefined;
   const open = GOSSIPS.filter(item => !g.has(item.until) && (!item.when || g.has(item.when)));
   return open.find(item => !g.has(item.seen)) ?? open.at(-1);
+}
+
+/** После разговора компания может смениться при следующем переходе между вагонами. */
+export function passengerPlaces(has: ScreenGame['has'], next = false) {
+  const scene = next ? currentScene({ has }) : GOSSIPS.find(item => has(item.at));
+  const corridor = scene?.at === 'EXP_AT_ICE' ? 'corridor'
+    : scene?.at === 'EXP_AT_HAT' || scene?.at === 'EXP_AT_KEY' ? 'corridor_rear' : undefined;
+  const away = corridor && scene ? LEAVES[scene.at] : [];
+  const groups: { room: string; people: (SuspectId | 'gromov')[] }[] = [
+    { room: 'dining', people: SUSPECT_IDS.filter(id => !away.includes(id)) },
+  ];
+  if (corridor) groups.push({ room: corridor, people: [...away] });
+  if (has('EXP_GROMOV_LEFT')) {
+    const atTable = next ? scene?.at === 'EXP_AT_ALL' : has('EXP_AT_GROMOV');
+    if (atTable) groups[0].people.push('gromov');
+    else groups.push({ room: 'gromov', people: ['gromov'] });
+  }
+  return groups;
 }
 
 /** Расставляет пассажиров. Вызывается при входе в вагон, пока шторка закрыта: на глазах у Ксюши никто не исчезает. */

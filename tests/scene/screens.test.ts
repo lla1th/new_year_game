@@ -1,5 +1,8 @@
 import { expect, test } from 'vitest';
 import squareScreen from '../../src/scenes/square/square';
+import post from '../../src/scenes/square/post';
+import press from '../../src/scenes/square/press';
+import pond from '../../src/scenes/square/pond';
 import type { ScreenDef } from '../../src/game/scene/types';
 import apartment from '../../src/scenes/home/apartment';
 import street from '../../src/scenes/home/street';
@@ -29,7 +32,7 @@ import stationGromov from '../../src/scenes/station/gromov';
 import stationCompartment from '../../src/scenes/station/compartment';
 import stationDining from '../../src/scenes/station/dining';
 import { compileScreen } from '../../src/game/scene/compile';
-import { hitTestHotspots } from '../../src/game/systems/hotspots';
+import { hitTestHotspots, isHotspotActive } from '../../src/game/systems/hotspots';
 import { checkScreen } from './screenChecks';
 
 /** Имена спрайтов, которые катсцены площади ищут через scene.getSprite (src/game/cutscenes/square.ts). */
@@ -86,23 +89,27 @@ test('экраны STATION проходят смысловые проверки'
 test('клик по видимому входу, табличке или дорожке попадает в свой переход', () => {
   const screens: [ScreenDef, Record<string, [number, number]>][] = [
     [apartment, { door: [1720, 405] }],
-    [street, { to_apartment: [410, 868], to_square: [1560, 710] }],
-    [chapel, { door: [155, 327], stairs: [1815, 120] }],
+    [street, { to_apartment: [410, 868], to_square: [1560, 710], lane_platform: [1690, 840] }],
+    [chapel, { door: [155, 327], stairs: [1815, 120], lane_platform: [525, 840] }],
     [tower, { to_chapel: [180, 350] }],
+    [post, { to_square: [180, 400] }],
+    [press, { to_square: [140, 400] }],
+    [pond, { to_square: [200, 465] }],
     [squareScreen, {
+      lane_post: [1190, 840], lane_press: [2720, 840], lane_pond: [3860, 840],
       tree: [2020, 810], to_chapel: [3230, 358], to_factory: [836, 416], to_home: [72, 410],
       to_station: [1278, 448], to_fair: [3960, 475], gate: [3675, 252], to_bar: [384, 620],
     }],
     [tree, { to_fair: [1280, 675], to_square: [1790, 978] }],
     [gate, { to_square: [486, 260], to_forest: [1305, 870] }],
-    [bar, { to_square: [952, 560] }],
+    [bar, { to_square: [952, 560], lane_yard: [2610, 840] }],
     [sleigh, { to_factory: [1388, 149], to_square: [240, 976] }],
-    [fairEntrance, { to_square: [150, 500], to_backyard: [2710, 341] }],
+    [fairEntrance, { to_square: [150, 500], to_backyard: [2710, 341], lane_yard: [680, 840] }],
     [fairBackyard, { to_entrance: [2900, 427] }],
-    [factoryYard, { to_hall: [1000, 620], to_alley: [90, 1000] }],
+    [factoryYard, { to_hall: [1000, 620], to_alley: [90, 1000], lane_bar: [300, 840], lane_entrance: [1400, 840] }],
     [factoryHall, { to_storage: [148, 408], to_yard: [3620, 278] }],
     [factoryStorage, { to_hall: [106, 211] }],
-    [stationPlatform, { to_square: [130, 501], train_door: [2440, 400] }],
+    [stationPlatform, { to_square: [130, 501], train_door: [2440, 400], lane_street: [155, 840], lane_chapel: [520, 840] }],
     [stationCorridor, {
       door_left: [528, 272], door_bryuzgin: [925, 272], door_third: [1346, 272],
       to_platform: [123, 250], to_dining: [1808, 290],
@@ -130,6 +137,22 @@ test('клик по видимому входу, табличке или дор�
       const hotspot = map.hotspots.find(h => h.id === id)!;
       const hit = hitTestHotspots(map.hotspots, { x, y }, flag => flag === hotspot.enabledIf);
       expect(hit?.id, `${screen.id} (${x}, ${y})`).toBe(id);
+    }
+  }
+});
+
+test('переулки открываются попарно, обе стороны ведут к месту возвращения', () => {
+  for (const [a, b, unlock] of [
+    [street, stationPlatform, 'SQUARE_REACHED'], [chapel, stationPlatform, 'SQUARE_REACHED'],
+    [fairEntrance, factoryYard, 'FACTORY_PRYANYA_RODE'], [bar, factoryYard, 'FACTORY_PRYANYA_RODE'],
+  ] as const) {
+    for (const [from, to] of [[a, b], [b, a]]) {
+      const id = 'lane_' + to.id;
+      const h = compileScreen(from).map.hotspots.find(item => item.id === id)!;
+      expect(isHotspotActive(h, () => false)).toBe(false);
+      expect(isHotspotActive(h, flag => flag === unlock)).toBe(true);
+      expect(from.objects[id].exit?.to).toEqual({ district: to.district, screen: to.id });
+      expect(to.arrivals?.[from.id]).toBeDefined();
     }
   }
 });

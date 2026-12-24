@@ -60,6 +60,7 @@ export default defineScreen({
   blockers: [[[355, 797], [770, 797], [770, 842], [355, 842]], [[1030, 834], [1230, 834], [1230, 883], [1030, 883]]],
   points: { spawn: [300, 920], spitz_spawn: [380, 960] },
   arrivals: {
+    platform: { ksyusha: [730, 935], spitz: [804, 975] },
     square: { ksyusha: [175, 880], spitz: [240, 920] },
     tower: { ksyusha: [1740, 860], spitz: [1660, 900] },
   },
@@ -68,6 +69,11 @@ export default defineScreen({
     if (g.has('CHAPEL_CAGED') && !g.has('CAGE_DONE')) await g.goto('CHAPEL', 'tower');
   },
   objects: {
+    lane_platform: sceneObject({
+      at: [525, 840], click: { size: [240, 76], offset: [0, 38] },
+      approach: { at: [205, 95], face: 'dl' }, enabledIf: 'SQUARE_REACHED',
+      exit: { to: { district: 'STATION', screen: 'platform' }, side: 'down', when: 'SQUARE_REACHED' },
+    }),
     // Улитка, Тик, Так и маятник — жители со спрайтом и зоной разговора
     snail: sceneObject({
       at: [1130, 875], scale: 0.86, flip: true, sprite: { texture: 'snail_body', ambient: 'ambient.snail' },

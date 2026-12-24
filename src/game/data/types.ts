@@ -89,6 +89,12 @@ export const FLAG_IDS = [
   'CHAPEL_CAGED', 'CHAPEL_CAGE_INTRO_SEEN', 'FOREST_FORK_1', 'FOREST_FORK_2', 'FOREST_HEARD',
   // спор Сплетникова и Карины на площади (один раз)
   'SQUARE_GOSSIP_SEEN',
+  'SQUARE_TOWN_BAR_TIME', 'SQUARE_TOWN_RAIL_TIME', 'SQUARE_TOWN_COMPARE', 'SQUARE_TOWN_HAIR', 'SQUARE_TOWN_PRESS',
+  'SQUARE_TOWN_ORDER', 'SQUARE_TOWN_STAMP', 'SQUARE_TOWN_BATCH', 'SQUARE_TOWN_DELIVERED', 'SQUARE_TOWN_THANKS',
+  'CAVE_PLAN_READ', 'CAVE_PICTURES_READ',
+  'SQUARE_POST_STARTED', 'SQUARE_POST_HELD', 'SQUARE_POST_SENT', 'SQUARE_POST_SORTED',
+  'SQUARE_PRESS_SOURCE', 'SQUARE_PRESS_PRINTED', 'SQUARE_POND_TRACKS', 'SQUARE_POND_SCARF',
+  'SQUARE_POND_PAIR', 'SQUARE_POND_INVITED',
   'GAME_COMPLETED',
   'SQUARE_SHADOW_SEEN', 'FAIR_SHADOW_SEEN', 'FACTORY_SHADOW_SEEN', 'STATION_SHADOW_SEEN', 'FOREST_SHADOW_SEEN',
 ] as const;
@@ -103,7 +109,7 @@ export type SpeakerId = 'ksyusha' | 'spitz' | 'snail' | 'vasilisa' | 'nika' | 'l
   | 'tik' | 'tak' | 'pendulum' | 'vendor' | 'ball' | 'penguin' | 'crow' | 'konditer' | 'pryanya' | 'marmeladych'
   | 'bryuzgin' | 'samovarova' | 'fifa' | 'peacock' | 'plombir' | 'ledenchik' | 'gromov' | 'walrus' | 'minutkin' | 'vara'
   | 'lantern_keeper' | 'bell_busker' | 'orange_seller' | 'fair_guest_1' | 'fair_guest_2' | 'balloon_boy'
-  | 'hmurych' | 'shkoda' | 'folga' | 'bar_guest';
+  | 'hmurych' | 'shkoda' | 'folga' | 'bar_guest' | 'skaters';
 /** Реакция говорящего: определяет, какой портрет показать (characters.json → moods). Нет реакции = обычный портрет. */
 export const MOOD_IDS = ['happy', 'sad', 'angry', 'surprised', 'scared', 'thinking', 'smug', 'embarrassed'] as const;
 export type MoodId = typeof MOOD_IDS[number];

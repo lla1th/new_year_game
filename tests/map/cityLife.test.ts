@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import type { FlagId } from '../../src/game/data/types';
 import { DISTRICT_ORDER } from '../../src/game/data/types';
 import { mapLife } from '../../src/game/map/cityLife';
-import { PLACES, pointAlong, walkMs, walkPath } from '../../src/game/map/cityRoutes';
+import { LANES, PLACES, pointAlong, walkMs, walkPath } from '../../src/game/map/cityRoutes';
 
 const life = (...flags: FlagId[]) => mapLife(f => flags.includes(f));
 
@@ -31,6 +31,15 @@ test('путь ведёт от входа до входа для любой па
 test('из дома на вокзал — не через площадь, в пещеру — через лес', () => {
   expect(walkPath('HOME', 'STATION')).not.toContainEqual(PLACES.SQUARE);
   expect(walkPath('SQUARE', 'CAVE')).toContainEqual(PLACES.FOREST);
+});
+
+test('по открытым переулкам идём в обе стороны мимо площади', () => {
+  for (const { origin, destination, points } of LANES) {
+    const path = walkPath(origin, destination);
+    expect(path).toEqual([PLACES[origin], ...points, PLACES[destination]]);
+    expect(path).toEqual(walkPath(destination, origin).reverse());
+    expect(walkPath(origin, destination, [])).not.toEqual(path);
+  }
 });
 
 test('фигурка смотрит туда, куда бежит', () => {

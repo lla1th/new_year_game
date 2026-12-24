@@ -5,7 +5,7 @@ import { getGameData } from '../game/data/gameData';
 import { DISTRICT_ORDER, type FlagId, type LevelId } from '../game/data/types';
 import { discovered, districtAccess, SHORTCUTS, travelStatus } from '../game/map/cityAccess';
 import { mapLife, type MapSight } from '../game/map/cityLife';
-import { MAP_SIZE, PLACES, pointAlong, ROUTES, walkMs, walkPath, type MapPoint } from '../game/map/cityRoutes';
+import { BAR_DOOR, LANES, MAP_SIZE, PLACES, pointAlong, ROUTES, SERVICE_PATH, walkMs, walkPath, type MapPoint } from '../game/map/cityRoutes';
 import { gameState } from '../state/gameState';
 import CloseButton from './CloseButton.vue';
 import { vGameScroll } from './gameScroll';
@@ -66,7 +66,11 @@ function boardPoint([x, y]: MapPoint): MapPoint {
 
 const positions = Object.fromEntries(DISTRICT_ORDER.map(district => [district, boardPoint(PLACES[district])])) as Record<LevelId, MapPoint>;
 
-const roads = ROUTES.filter(r => districts.includes(r.origin) && districts.includes(r.destination)).map(({ origin, destination, points }) => {
+const lanes = LANES.filter(r => has(r.origin === 'FACTORY' ? 'FACTORY_PRYANYA_RODE' : 'SQUARE_REACHED'));
+const service = has('FACTORY_PRYANYA_RODE') && travelStatus(gameState, 'SQUARE', 'bar') === 'open';
+const [barX, barY] = boardPoint(BAR_DOOR);
+const inBar = gameState.levelId === 'SQUARE' && gameState.screenId === 'bar';
+const roads = [...ROUTES, ...lanes].filter(r => districts.includes(r.origin) && districts.includes(r.destination)).map(({ origin, destination, points }) => {
     const path = [PLACES[origin], ...points, PLACES[destination]].map(boardPoint);
     return {
         origin, destination,
@@ -82,7 +86,7 @@ const roads = ROUTES.filter(r => districts.includes(r.origin) && districts.inclu
     };
 });
 
-const party = ref<{ at: MapPoint; facing: 1 | -1 }>({ at: PLACES[gameState.levelId], facing: 1 });
+const party = ref<{ at: MapPoint; facing: 1 | -1 }>({ at: inBar && service ? BAR_DOOR : PLACES[gameState.levelId], facing: 1 });
 const partyStyle = computed(() => {
     const [x, y] = boardPoint(party.value.at);
     return { left: `${x}px`, top: `${y}px` };
@@ -107,7 +111,14 @@ function travel(district: LevelId, screen?: string) {
     const target = { level: district, screen };
     if (district === gameState.levelId || travelStatus(gameState, district, screen) === 'held'
         || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return arrive(target);
-    const path = walkPath(gameState.levelId, district);
+    const path = walkPath(gameState.levelId, district, lanes);
+    if (service && inBar) {
+        if (district === 'FACTORY') path.splice(0, path.length, ...SERVICE_PATH);
+        else path.unshift(BAR_DOOR);
+    } else if (service && district === 'SQUARE' && screen === 'bar') {
+        if (gameState.levelId === 'FACTORY') path.splice(0, path.length, ...[...SERVICE_PATH].reverse());
+        else path.push(BAR_DOOR);
+    }
     const duration = walkMs(path);
     const start = performance.now();
     running.value = target;
@@ -216,19 +227,21 @@ function applyKeys(event: KeyboardEvent) {
                         <polygon v-for="district in districts" :key="district" class="area" :data-test="`map-area-${district}`"
                             :class="{ pointed: pointed === district }" :points="areas[district]"
                             @pointerenter="pointed = district" @pointerleave="pointed = null" @click="pick(district)" />
+                        <polyline v-if="service" :points="SERVICE_PATH.map(p => p.join(',')).join(' ')" fill="none"
+                            stroke="#ffe2a6" stroke-width="4" stroke-dasharray="9 6" pointer-events="none" />
                     </svg>
                 </div>
                 <div class="roads" aria-hidden="true">
-                    <div v-for="road in roads" :key="road.destination" class="road"
+                    <div v-for="road in roads" :key="road.origin + road.destination" class="road"
                         :class="{ 'road-open': access[road.origin].open && access[road.destination].open }">
                         <span v-for="(segment, i) in road.segments" :key="i" :style="segment"></span>
                     </div>
                 </div>
                 <div v-for="district in districts" :data-level="district" :key="district" class="place"
-                    :class="{ square: district === 'SQUARE', current: district === gameState.levelId, locked: !access[district].open }"
+                    :class="{ square: district === 'SQUARE', current: district === gameState.levelId && !(service && inBar), locked: !access[district].open }"
                     :style="{ left: `${positions[district][0]}px`, top: `${positions[district][1]}px` }">
                     <button type="button" class="landmark" :data-test="`map-${district}`"
-                        :aria-current="district === gameState.levelId ? 'location' : undefined"
+                        :aria-current="district === gameState.levelId && !(service && inBar) ? 'location' : undefined"
                         :aria-label="!access[district].open ? `${t(`map.${district}`)} · ${t('map.locked')}` : undefined"
                         @pointerenter="pointed = district" @pointerleave="pointed = null"
                         @focus="pointed = district" @blur="pointed = null" @click="pick(district)">
@@ -237,6 +250,13 @@ function applyKeys(event: KeyboardEvent) {
                             <span v-if="!access[district].open" class="lock" aria-hidden="true"></span>
                             {{ t(`map.${district}`) }}
                         </span>
+                    </button>
+                </div>
+                <div v-if="service" class="place" :class="{ current: inBar }" :style="{ left: barX + 'px', top: barY + 'px' }">
+                    <button type="button" class="landmark" data-test="map-bar" :aria-current="inBar ? 'location' : undefined"
+                        @click="running ? arrive(running) : inBar ? close() : travel('SQUARE', 'bar')">
+                        <span class="waypoint" aria-hidden="true"></span>
+                        <span class="name">{{ t('map.SQUARE.bar') }}</span>
                     </button>
                 </div>
                 <div class="party-marker" :class="{ running }" :style="partyStyle" data-test="map-party-marker" aria-hidden="true">

@@ -375,8 +375,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 256,
-          "y": 523,
+          "x": 220,
+          "y": 503,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -400,12 +400,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 305,
+              "value": 269,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 838,
+              "value": 818,
               "type": "int"
             },
             {
@@ -426,7 +426,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 110,
+          "x": 66,
           "y": 475,
           "width": 0,
           "height": 0,
@@ -451,7 +451,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 69,
+              "value": 45,
               "type": "int"
             },
             {
@@ -899,12 +899,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 428,
+              "value": 329,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 899,
+              "value": 909,
               "type": "int"
             },
             {
@@ -1274,14 +1274,14 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 296,
-          "y": 768,
+          "x": 260,
+          "y": 748,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 768,
+              "value": 748,
               "type": "int"
             },
             {
@@ -1313,7 +1313,7 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 189,
+          "x": 145,
           "y": 775,
           "width": 0,
           "height": 0,

@@ -378,14 +378,14 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 760,
-          "y": 925,
+          "x": 878,
+          "y": 922,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 925,
+              "value": 922,
               "type": "int"
             },
             {

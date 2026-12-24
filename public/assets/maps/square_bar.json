@@ -55,7 +55,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 12,
+          "id": 13,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -112,7 +112,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 13,
+          "id": 14,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -141,7 +141,7 @@
           ]
         },
         {
-          "id": 14,
+          "id": 15,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -170,7 +170,7 @@
           ]
         },
         {
-          "id": 15,
+          "id": 16,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -212,6 +212,62 @@
       "objects": [
         {
           "id": 1,
+          "name": "lane_yard",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 2490,
+          "y": 802,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 240,
+              "y": 0
+            },
+            {
+              "x": 240,
+              "y": 76
+            },
+            {
+              "x": 0,
+              "y": 76
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 2420,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 935,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "exit",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "dr",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "FACTORY_PRYANYA_RODE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 2,
           "name": "bar_masks",
           "type": "",
           "rotation": 0,
@@ -282,7 +338,7 @@
           ]
         },
         {
-          "id": 2,
+          "id": 3,
           "name": "bar_sign",
           "type": "",
           "rotation": 0,
@@ -333,7 +389,7 @@
           ]
         },
         {
-          "id": 3,
+          "id": 4,
           "name": "bar_clock",
           "type": "",
           "rotation": 0,
@@ -384,7 +440,7 @@
           ]
         },
         {
-          "id": 4,
+          "id": 5,
           "name": "bar_stove",
           "type": "",
           "rotation": 0,
@@ -435,7 +491,7 @@
           ]
         },
         {
-          "id": 5,
+          "id": 6,
           "name": "bar_crow",
           "type": "",
           "rotation": 0,
@@ -486,13 +542,13 @@
           ]
         },
         {
-          "id": 6,
+          "id": 7,
           "name": "hmurych",
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1430,
-          "y": 163,
+          "x": 1441,
+          "y": 197,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -501,22 +557,22 @@
               "y": 0
             },
             {
-              "x": 330,
+              "x": 308,
               "y": 0
             },
             {
-              "x": 330,
-              "y": 380
+              "x": 308,
+              "y": 346
             },
             {
               "x": 0,
-              "y": 380
+              "y": 346
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 1555,
+              "value": 1465,
               "type": "int"
             },
             {
@@ -537,7 +593,7 @@
           ]
         },
         {
-          "id": 7,
+          "id": 8,
           "name": "shkoda",
           "type": "",
           "rotation": 0,
@@ -567,12 +623,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1811,
+              "value": 1736,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 850,
+              "value": 860,
               "type": "int"
             },
             {
@@ -588,7 +644,7 @@
           ]
         },
         {
-          "id": 8,
+          "id": 9,
           "name": "folga",
           "type": "",
           "rotation": 0,
@@ -639,7 +695,7 @@
           ]
         },
         {
-          "id": 9,
+          "id": 10,
           "name": "bar_guest",
           "type": "",
           "rotation": 0,
@@ -690,7 +746,7 @@
           ]
         },
         {
-          "id": 10,
+          "id": 11,
           "name": "bar_plush",
           "type": "",
           "rotation": 0,
@@ -741,7 +797,7 @@
           ]
         },
         {
-          "id": 11,
+          "id": 12,
           "name": "to_square",
           "type": "",
           "rotation": 0,
@@ -816,7 +872,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 16,
+          "id": 17,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -828,7 +884,7 @@
           "height": 0
         },
         {
-          "id": 17,
+          "id": 18,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -840,7 +896,7 @@
           "height": 0
         },
         {
-          "id": 18,
+          "id": 19,
           "name": "spawn_from_square",
           "type": "",
           "rotation": 0,
@@ -852,7 +908,7 @@
           "height": 0
         },
         {
-          "id": 19,
+          "id": 20,
           "name": "spitz_from_square",
           "type": "",
           "rotation": 0,
@@ -860,6 +916,30 @@
           "point": true,
           "x": 1080,
           "y": 895,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 21,
+          "name": "spawn_from_yard",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 2420,
+          "y": 935,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 22,
+          "name": "spitz_from_yard",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 2346,
+          "y": 975,
           "width": 0,
           "height": 0
         }
@@ -876,7 +956,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 20,
+          "id": 23,
           "name": "hmurych",
           "type": "",
           "rotation": 0,
@@ -900,7 +980,7 @@
             {
               "name": "scale",
               "type": "float",
-              "value": 0.86
+              "value": 0.775
             },
             {
               "name": "ambient",
@@ -910,7 +990,7 @@
           ]
         },
         {
-          "id": 21,
+          "id": 24,
           "name": "shkoda",
           "type": "",
           "rotation": 0,
@@ -944,7 +1024,7 @@
           ]
         },
         {
-          "id": 22,
+          "id": 25,
           "name": "folga",
           "type": "",
           "rotation": 0,
@@ -978,7 +1058,7 @@
           ]
         },
         {
-          "id": 23,
+          "id": 26,
           "name": "bar_guest",
           "type": "",
           "rotation": 0,
@@ -1012,7 +1092,7 @@
           ]
         },
         {
-          "id": 24,
+          "id": 27,
           "name": "bar_plush",
           "type": "",
           "rotation": 0,
@@ -1044,5 +1124,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 25
+  "nextobjectid": 28
 }

@@ -5,6 +5,9 @@ import treeScreen from '../../scenes/square/tree';
 import gateScreen from '../../scenes/square/gate';
 import barScreen from '../../scenes/square/bar';
 import sleighScreen from '../../scenes/square/sleigh';
+import post from '../../scenes/square/post';
+import press from '../../scenes/square/press';
+import pond from '../../scenes/square/pond';
 
 /**
  * Центральная площадь — хаб и место возвращения звезды Свете (`docs/QUESTS.md` §2).
@@ -16,6 +19,9 @@ export const SQUARE: LevelScript = {
         // Новый формат: src/scenes/square/square.ts
         square: compileScreen(squareScreen).script,
         bar: compileScreen(barScreen).script,
+        post: compileScreen(post).script,
+        press: compileScreen(press).script,
+        pond: compileScreen(pond).script,
         // Под ёлкой, ворота и переулок с санями: src/scenes/square/{tree,gate,sleigh}.ts
         tree: compileScreen(treeScreen).script,
         gate: compileScreen(gateScreen).script,

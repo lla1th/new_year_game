@@ -1,0 +1,480 @@
+{
+  "compressionlevel": -1,
+  "height": 135,
+  "width": 240,
+  "tilewidth": 8,
+  "tileheight": 8,
+  "infinite": false,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.11.2",
+  "tilesets": [],
+  "properties": [
+    {
+      "name": "background",
+      "value": "bg_pond",
+      "type": "string"
+    },
+    {
+      "name": "footsteps",
+      "value": "snow",
+      "type": "string"
+    },
+    {
+      "name": "levelId",
+      "value": "SQUARE",
+      "type": "string"
+    },
+    {
+      "name": "music",
+      "value": "mus_square",
+      "type": "string"
+    },
+    {
+      "name": "pixelArt",
+      "value": false,
+      "type": "bool"
+    },
+    {
+      "name": "depthScale",
+      "value": "{\"stops\":[[620,0.62],[840,0.89],[1060,1.04]]}",
+      "type": "string"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "walkable",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 6,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 75,
+          "y": 622,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 1770,
+              "y": 0
+            },
+            {
+              "x": 1770,
+              "y": 438
+            },
+            {
+              "x": 0,
+              "y": 438
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "blockers",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": []
+    },
+    {
+      "id": 3,
+      "name": "hotspots",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 1,
+          "name": "to_square",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 11.5,
+          "y": 313,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 365,
+              "y": 0
+            },
+            {
+              "x": 365,
+              "y": 250
+            },
+            {
+              "x": 0,
+              "y": 250
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 229,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 725,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "exit",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "skaters",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 429.5,
+          "y": 463,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 251,
+              "y": 0
+            },
+            {
+              "x": 251,
+              "y": 162
+            },
+            {
+              "x": 0,
+              "y": 162
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 340,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 782,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "pond_tracks",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 627,
+          "y": 833,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 461,
+              "y": -235
+            },
+            {
+              "x": 573,
+              "y": -213
+            },
+            {
+              "x": 118,
+              "y": 77
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 805,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 942,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "pond_scarf",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1570,
+          "y": 365,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 310,
+              "y": 0
+            },
+            {
+              "x": 310,
+              "y": 181
+            },
+            {
+              "x": 0,
+              "y": 181
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1671,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 731,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "pond_ice",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1225,
+          "y": 739,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 420,
+              "y": 0
+            },
+            {
+              "x": 420,
+              "y": 160
+            },
+            {
+              "x": 0,
+              "y": 160
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1370,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 954,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "eye",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "points",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 7,
+          "name": "spawn",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 305,
+          "y": 831,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 8,
+          "name": "spitz_spawn",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 215,
+          "y": 890,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 9,
+          "name": "east",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1410,
+          "y": 625,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 10,
+          "name": "west",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 555,
+          "y": 625,
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "sprites",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 11,
+          "name": "skaters",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 555,
+          "y": 625,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 625,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "pond_skaters",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.34
+            },
+            {
+              "name": "route",
+              "value": "east,west",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.pond_skaters",
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "nextlayerid": 6,
+  "nextobjectid": 12
+}
