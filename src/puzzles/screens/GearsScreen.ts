@@ -248,11 +248,19 @@ export class GearsScreen extends OverlayScreen {
             return { piece: this.gears.get(id)!, turn: direction * Math.PI * 2 / size };
         });
         this.services.sfx('sfx_clock_tick');
+        if (result === 'still') {
+            const last = gears.at(-1)?.piece;
+            if (last) {
+                const ring = this.scene.add.circle(last.x, last.y, 64).setStrokeStyle(6, 0xffc258);
+                last.parentContainer?.add(ring);
+                this.scene.tweens.add({ targets: ring, alpha: 0, scale: 1.4, duration: 650, onComplete: () => ring.destroy() });
+            }
+        }
         this.scene.tweens.add({
-            targets: motion, elapsed: 1, duration: 1030, ease: 'Sine.easeInOut',
+            targets: motion, elapsed: 1, duration: result === 'jam' ? 350 : 1030, ease: 'Sine.easeInOut',
             onUpdate: () => {
                 gears.forEach(({ piece, turn }) => {
-                    piece.rotation = train.kind === 'jam' ? Math.sin(motion.elapsed * 24) * 0.1 : turn * motion.elapsed;
+                    piece.rotation = train.kind === 'jam' ? -Math.sin(motion.elapsed * Math.PI * 2) * 0.16 : turn * motion.elapsed;
                 });
             },
             onComplete: () => {

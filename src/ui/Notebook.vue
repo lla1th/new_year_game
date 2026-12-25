@@ -2,6 +2,8 @@
 import { computed, onMounted, ref } from 'vue';
 import { getGameData } from '../game/data/gameData';
 import { SHADOW_FLAGS, shadowCount } from '../game/systems/shadowSightings';
+import { passengerLocation } from '../game/levels/doorHints';
+import { SUSPECT_IDS, type SuspectId } from '../puzzles/logic/case';
 import { currentGoalKey } from '../game/levels/goals';
 import { notebookView } from '../game/notebook/view';
 import type { ClueId } from '../game/data/types';
@@ -28,6 +30,8 @@ const clueText = (id: ClueId) => t((id === 'CLUE_STAR_HAIR' || id === 'CLUE_HATB
 const tab = ref<Tab>('diary');
 const sightings = computed(() => shadowCount(gameState));
 const goal = computed(() => currentGoalKey(flag => gameState.hasFlag(flag)));
+const witness = ref<SuspectId>('samovarova');
+const locationKey = computed(() => passengerLocation(witness.value, f => gameState.hasFlag(f)) ?? 'hint.EXPRESS_WHERE.restaurant');
 const book = ref<HTMLElement | null>(null);
 const view = computed(() => notebookView(gameState));
 // «Убийство?» есть только пока идёт расследование в экспрессе.
@@ -106,6 +110,16 @@ function close () { uiState.notebookOpen = false; }
                 </div>
                 <div v-else-if="tab === 'murder'" class="clues">
                     <h3 class="express-title">{{ t('notebook.express.title') }}</h3>
+                    <div class="witness">
+                        <label>Где сейчас
+                            <select v-model="witness" data-test="witness-location">
+                                <option v-for="who in SUSPECT_IDS" :key="who" :value="who">{{ getGameData()!.texts.name(who) }}</option>
+                            </select>
+                        </label>
+                        <p>{{ t(locationKey) }}</p>
+                        <p v-if="gameState.hasFlag('EXP_GROMOV_HEARD') && !gameState.hasFlag('EXP_GROMOV_BOOK') && goal">{{ t(goal) }}</p>
+                        <p v-else-if="gameState.hasFlag('EXP_LIST_SEEN') && !gameState.hasFlag('EXP_GROMOV_LIST')">На койке Самоваровой видела список с заклеенной строкой.</p>
+                    </div>
                     <p v-if="!view.express.length" class="express-empty">{{ t('notebook.empty.murder') }}</p>
                     <div v-for="c in view.express" :key="c" class="clue express" :data-test="`nb-express-${c}`">
                         <img v-if="clueCloseup(c)" class="closeup" :src="clueCloseup(c)!" loading="lazy" alt="" />
@@ -151,6 +165,9 @@ function close () { uiState.notebookOpen = false; }
 .clue-art { float: right; width: 76px; height: 76px; object-fit: contain; margin: -4px 0 2px 6px; }
 .closeup { display: block; width: calc(100% + 2 * var(--ui-space-24)); margin: calc(-1 * var(--ui-space-24)) calc(-1 * var(--ui-space-24)) var(--ui-space-16); aspect-ratio: 16 / 9; object-fit: cover; border-radius: 13px 13px 0 0; }
 .clue p { margin: var(--ui-space-16) 0 0; }
+.witness { grid-column: 1 / -1; font-size: 32px; }
+.witness p { margin: 8px 0; }
+.witness select { font: inherit; color: inherit; padding: 4px 14px; background: #fff1c8; border-radius: 12px; }
 .express-title { grid-column: 1 / -1; margin: 0; font-size: 36px; }
 .shadow-count, .express-empty { grid-column: 1 / -1; margin: 0; font-size: 32px; }
 .unknown { display: flex; height: 100%; align-items: center; justify-content: center; font-size: 96px; opacity: .4; }

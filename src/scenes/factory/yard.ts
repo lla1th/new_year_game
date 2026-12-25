@@ -11,9 +11,9 @@ export default defineScreen({
   background: 'bg_factory_yard', footsteps: 'snow', music: 'mus_factory',
   depthScale: { stops: [[815, 0.66], [900, 0.82], [1060, 1.05]] },
   walkable: [[[60, 1060], [60, 930], [130, 905], [840, 905], [840, 815], [1160, 815], [1160, 905], [1860, 915], [1860, 1060]]],
-  points: { spawn: [420, 985], spitz_spawn: [530, 1010], hall_door: [1000, 835] },
+  points: { spawn: [420, 985], spitz_spawn: [600, 1010], hall_door: [1000, 835] },
   arrivals: {
-    sleigh: { ksyusha: [230, 985], spitz: [270, 1020] },
+    sleigh: { ksyusha: [250, 985], spitz: [85, 1000] },
     hall: { ksyusha: [1000, 860], spitz: [920, 890] },
   },
   async onEnter(g) {

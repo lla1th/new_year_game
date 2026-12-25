@@ -56,12 +56,12 @@ export default defineScreen({
       async onUse(g) {
         if (g.has('FAIR_LIT')) await g.say('ksyusha', 'fair.generator.done');
         else if (g.has('FAIR_BULBS_IN')) { if (await g.openPuzzle('P-GEN')) await lightsOn(g); }
-        else await g.say('ksyusha', 'fair.generator.need');
+        else await g.say('ksyusha', ['fair.generator.empty', 'fair.generator.one', 'fair.generator.few'][g.count('ITEM_BULB')] ?? 'fair.generator.ready');
       },
       onItem: {
         async ITEM_BULB(g) {
           if (g.has('FAIR_LIT') || g.has('FAIR_BULBS_IN')) return g.wrongItem();
-          if (g.count('ITEM_BULB') < 3) return g.say('ksyusha', 'fair.generator.few');
+          if (g.count('ITEM_BULB') < 3) return g.say('ksyusha', g.count('ITEM_BULB') === 1 ? 'fair.generator.one' : 'fair.generator.few');
           g.take('ITEM_BULB'); g.take('ITEM_BULB'); g.take('ITEM_BULB');
           g.sfx('sfx_bulb_in');
           g.set('FAIR_BULBS_IN');

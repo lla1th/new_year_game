@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import type { Game } from './helpers';
-import { ACTIONS, canPlay, createDuel, cupAt, play, type Action, type Mood } from '../../src/puzzles/logic/duel';
+import { canPlay, createDuel, cupAt, play, type Action, type Mood } from '../../src/puzzles/logic/duel';
 
 /** Строки листа `duel_hmurych`, как в `DuelScreen`. */
 const ROW: Record<Mood, number> = { away: 3, watch: 4, asleep: 5 };
@@ -15,15 +15,17 @@ export async function playDuel(game: Game, shot?: (name: string) => Promise<unkn
         await p.waitForFunction(row => {
             const o = (window as any).__levelScene.scene.get('OverlayScene');   // eslint-disable-line @typescript-eslint/no-explicit-any
             const find = (list: any[], name: string): any => { for (const c of list) { if (c.name === name) return c; const f = c.list && find(c.list, name); if (f) return f; } };   // eslint-disable-line @typescript-eslint/no-explicit-any
-            // Кнопка «Выпить» выключена, пока идёт ответ на прошлую кружку.
+            // Своя кружка недоступна, пока идёт ответ на прошлую кружку.
             return !!find(o.children.list, 'duel-drink')?.input?.enabled
                 && Math.floor(Number(find(o.children.list, 'duel-hmurych')?.frame.name) / 4) === row;
         }, ROW[mood], { timeout: 40_000, polling: 100 });
-        await game.click(330 + ACTIONS.indexOf(action) * 420, 902);
+        const targets = { drink: [960, 740], pour: [430, 680], swap: [1270, 665] } as const;
+        const [x, y] = targets[action];
+        await game.click(x, y);
         await p.waitForTimeout(500);
         if (s.round < 4) await shot?.(`duel-${s.round}-${action}`);
         s = play(s, action, mood).state;
-        if (s.round === 2) { await p.waitForTimeout(2000); await shot?.('duel-choice'); }
+        if (s.round === 2) { await p.waitForTimeout(2700); await shot?.('duel-choice'); }
     }
     await shot?.('duel-end');
     await game.overlayClosed();

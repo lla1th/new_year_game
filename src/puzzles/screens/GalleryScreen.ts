@@ -219,7 +219,7 @@ export class GalleryScreen extends OverlayScreen {
         }
         if (target) this.remaining.delete(target);
         this.impact = { x: LEFT + x, y: TOP + y, at: this.elapsed, color: points > 0 ? 0xffe088 : points < 0 ? 0xeb8b8b : 0xe7d9bb };
-        this.services.sfx(points > 0 ? (target?.kind === 'star' ? 'sfx_gallery_star' : 'sfx_gallery_hit')
+        this.services.sfx(points > 0 ? (target?.kind === 'star' ? 'sfx_gallery_star' : target?.kind === 'bell' ? 'sfx_gallery_wave' : 'sfx_gallery_hit')
             : points < 0 ? 'sfx_gallery_foul' : 'sfx_gallery_miss');
         this.feedback.setText(points > 0 ? `+${points}` : points < 0 ? `${points} · ${t('friendly')}` : t('miss'));
         this.feedbackUntil = this.elapsed + 780;

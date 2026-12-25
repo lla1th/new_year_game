@@ -3,7 +3,7 @@ import { getGameData } from '../../game/data/gameData';
 import { boxText, INK, zone } from './fullScene';
 import { puzzleButton } from './puzzleStyle';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
-import { questionsFor, topicStatus, type SuspectId, type Question } from '../logic/case';
+import { questionsFor, type SuspectId, type Question } from '../logic/case';
 
 const t = (k: string) => getGameData()?.texts.t(k) ?? k;
 const NOTEBOOK = 'pz_ask_notebook';
@@ -28,20 +28,18 @@ export class EvidenceScreen extends OverlayScreen {
         line(PAGE.y, NAME_H, getGameData()?.texts.name(this.who) ?? this.who, 50, true);
 
         const topics = questionsFor(state, this.who);
-        // Главного вопроса ещё нет — подсказываем, что сделать раньше.
-        const status = topicStatus(state, this.who);
-        const rows = topics.length + (status === 'open' ? 0 : 1);
+        const rows = topics.length;
+        if (!rows) { line(PAGE.y + NAME_H, 120, t('express.ask.empty'), 36); return; }
         const step = Math.min(250, (PAGE.h - NAME_H) / rows);
         const top = PAGE.y + NAME_H + (PAGE.h - NAME_H - step * rows) / 2;
         topics.forEach((topic, i) => {
             const key = 'record' in topic ? topic.record : topic.clue;
             const y = top + step * i;
             const done = 'flag' in topic ? state.hasFlag(topic.flag) : state.hasSeenTalk(key);
-            line(y, 56, (done ? '✓ ' : '') + t(`clue.${topic.clue}.title`), 34);
-            puzzleButton(container, PAGE.cx, y + 56 + 64, PAGE.w, 124, t(`express.question.${key}`), 34,
+            line(y, 46, (done ? '✓ ' : '') + t(`clue.${topic.clue}.title`), 34);
+            puzzleButton(container, PAGE.cx, y + 46 + (step - 54) / 2, PAGE.w, step - 54, t(`express.question.${key}`), 34,
                 `ask-card-${topic.clue}`, () => void this.ask(topic));
         });
-        if (status !== 'open') line(top + step * topics.length, step - 10, t(status === 'early' ? 'express.ask.early' : `express.ask.search.${this.who}`), 36);
     }
 
     private async ask(topic: Question): Promise<void> {
@@ -49,11 +47,11 @@ export class EvidenceScreen extends OverlayScreen {
         this.busy = true;
         const { state, say, progress, checkpoint } = this.services;
         const key = 'record' in topic ? topic.record : topic.clue;
+        const recorded = 'flag' in topic ? state.hasFlag(topic.flag) : state.hasSeenTalk(key);
         try {
             await say('ksyusha', `express.question.${key}`);
             await say(this.who, `express.answer.${key}`);
-            // Вывод Ксюши после ответа, если он есть (беруши: крик Белопера до Брюзгина не дошёл).
-            if (getGameData()?.texts.has(`express.after.${key}`)) await say('ksyusha', `express.after.${key}`);
+            if (recorded) { this.solve(); return; }
             if ('flag' in topic) state.setFlag(topic.flag);
             else state.markTalkSeen(key);
             progress();

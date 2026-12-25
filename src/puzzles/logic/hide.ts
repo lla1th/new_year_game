@@ -1,6 +1,3 @@
-// P-HIDE «Который из них Пряня?»: двенадцать пряников, рассеянный Кондитер вспоминает приметы.
-// Правила: docs/superpowers/specs/2026-12-22-factory-puzzles-design.md
-
 export interface Cookie {
     hair: 'curl' | 'zigzag';
     sleeves: boolean;
@@ -21,71 +18,72 @@ export const COOKIES: readonly Cookie[] = [
 /** Пряня: завиток, рукава в глазури, две пуговицы, без бабочки. */
 export const PRYANYA = 0;
 
-/** Последняя примета неверна: Кондитер забыл, сколько у Пряни пуговиц. */
-export const STORY_CLUES: readonly Clue[] = [
-    { trait: 'bow', value: false },
-    { trait: 'hair', value: 'curl' },
-    { trait: 'sleeves', value: true },
-    { trait: 'buttons', value: 3 },
-];
-/** После стольких промахов шпиц сам убирает лишнего (или возвращает убранного зря). */
-export const HELP_AFTER_MISSES = 2;
+export const fits = (cookie: Cookie, clue: Clue): boolean => cookie[clue.trait] === clue.value;
 
-export type HideResult = 'removed' | 'returned' | 'snort' | 'ask_first' | 'extra' | 'missing' | 'spitz' | null;
-
+// В сюжете все пряники выглядят одинаково. Номера обозначают места на двух лентах.
+export const COLUMNS = 4;
+export const COUNT = COLUMNS * 2;
+type Turn = readonly number[];
 export interface HideState {
-    asked: number;
-    removed: readonly number[];
-    misses: number;
-    result: HideResult;
-    /** Кого взял игрок, когда осталось двое. Дальше Пряня не выдерживает и выдаёт себя сам. */
-    picked: number | null;
+    phase: 'watch' | 'moving' | 'choose' | 'milk' | 'catch' | 'done';
+    target: number;
+    turns: Turn[];
     solved: boolean;
 }
 
-export const fits = (cookie: Cookie, clue: Clue): boolean => cookie[clue.trait] === clue.value;
+export function rotate(slot: number, turn: Turn): number {
+    const index = turn.indexOf(slot);
+    return index < 0 ? slot : turn[(index + 1) % turn.length];
+}
+
+// Три шага по соседним местам меняют цвет клетки на шахматной раскраске.
+// Поэтому ответ никогда не совпадает с исходной позицией.
+export function route(start: number): Turn[] {
+    const turns: Turn[] = [];
+    let previous = -1, current = start;
+    for (let step = 0; step < 3; step++) {
+        const choices: Turn[] = [];
+        for (let i = 0; i < COLUMNS - 1; i++) {
+            const square = [i, i + 1, i + 1 + COLUMNS, i + COLUMNS];
+            if (!square.includes(current)) continue;
+            for (const turn of [square, [...square].reverse()]) {
+                if (rotate(current, turn) !== previous) choices.push(turn);
+            }
+        }
+        const turn = choices[Math.floor(Math.random() * choices.length)];
+        turns.push(turn);
+        previous = current;
+        current = rotate(current, turn);
+    }
+    return turns;
+}
 
 export function createHide(): HideState {
-    return { asked: 0, removed: [], misses: 0, result: null, picked: null, solved: false };
+    return { phase: 'watch', target: Math.floor(Math.random() * COUNT), turns: [], solved: false };
 }
 
-export const remaining = (state: HideState): number[] => COOKIES.map((_, i) => i).filter(i => !state.removed.includes(i));
-
-/** Названы все приметы и остались двое: теперь нажатие — это выбор. */
-export const choosing = (state: HideState): boolean => state.asked === STORY_CLUES.length;
-
-/** Подходит под всё, что уже сказал Кондитер. Последняя примета неверна и никого не отсеивает. */
-const suits = (state: HideState, index: number) => STORY_CLUES.slice(0, Math.min(state.asked, STORY_CLUES.length - 1)).every(clue => fits(COOKIES[index], clue));
-
-/** Стоят на ленте, хотя под приметы не подходят. */
-export const impostors = (state: HideState): number[] => remaining(state).filter(i => !suits(state, i));
-/** Убраны зря: под приметы подходят. */
-export const wronged = (state: HideState): number[] => state.removed.filter(i => suits(state, i));
-
-/** Промах; на втором подряд шпиц исправляет одну ошибку. */
-function miss(state: HideState, result: HideResult): HideState {
-    if (state.misses + 1 < HELP_AFTER_MISSES) return { ...state, misses: state.misses + 1, result };
-    const [extra] = impostors(state);
-    const [back] = wronged(state);
-    const removed = extra === undefined ? state.removed.filter(i => i !== back) : [...state.removed, extra];
-    return { ...state, removed, misses: 0, result: 'spitz' };
+export function stopBelt(state: HideState): HideState {
+    if (state.phase !== 'moving') return state;
+    return { ...state, phase: 'choose', target: state.turns.reduce(rotate, state.target), turns: [] };
 }
 
-/** Следующую примету Кондитер вспоминает, когда с прежними разобрались. */
-export function ask(state: HideState): HideState {
-    if (state.solved || choosing(state)) return state;
-    if (impostors(state).length) return miss(state, 'extra');
-    if (wronged(state).length) return miss(state, 'missing');
-    return { ...state, asked: state.asked + 1, misses: 0, result: null };
+export function showMilk(state: HideState): HideState {
+    return state.phase === 'milk' ? { ...state, phase: 'catch' } : state;
 }
 
-/** Нажатие на пряника: отвернуть, вернуть, а когда осталось двое — выбрать. */
-export function tap(state: HideState, index: number): HideState {
-    if (state.solved || !COOKIES[index]) return state;
-    if (choosing(state)) return state.removed.includes(index) ? state : { ...state, picked: index, solved: true, result: null };
-    if (state.asked === 0) return { ...state, result: 'ask_first' };
-    if (state.removed.includes(index)) return { ...state, removed: state.removed.filter(i => i !== index), result: 'returned' };
-    return { ...state, removed: [...state.removed, index], result: index === PRYANYA ? 'snort' : 'removed' };
+export function tap(state: HideState, slot: number): HideState {
+    if (!Number.isInteger(slot) || slot < 0 || slot >= COUNT) return state;
+    const right = slot === state.target;
+    switch (state.phase) {
+        case 'watch':
+            return right ? { ...state, phase: 'moving', turns: route(slot) } : createHide();
+        case 'choose':
+            return right ? { ...createHide(), phase: 'milk' } : createHide();
+        case 'catch':
+            return right ? { ...state, phase: 'done', solved: true } : { ...createHide(), phase: 'milk' };
+        default:
+            return state;
+    }
 }
 
 // --- Мини-игра после прохождения: приметы верные и названы сразу, искать надо быстро ---

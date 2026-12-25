@@ -427,6 +427,7 @@ export class VerdictScreen extends OverlayScreen {
     private question(): string {
         const { state } = this.services;
         const stage = stageOf(flag => state.hasFlag(flag));
+        if (['blood', 'tea', 'cry', 'snow', 'prank', 'theft'].includes(stage)) return t('goal.EXPRESS_SOLVED');
         return t(stage === 'visits' && !visitsOpen(state) ? 'express.stage.steps' : `express.stage.${stage}`);
     }
 
@@ -753,7 +754,8 @@ export class VerdictScreen extends OverlayScreen {
             const added = toggleThread(state.expressThreads, from, to);
             checkpoint();
             if (this.mobile) { this.drawTouchThreads(); this.services.sfx('sfx_click'); }
-            this.setMessage(t(added ? 'express.board.draft' : 'express.board.unthread'));
+            const recordCount = [from, to].filter(node => !node.startsWith('CLUE_')).length;
+            this.setMessage(t(added ? 'express.board.draft.' + recordCount : 'express.board.unthread'));
             if (!this.mobile) this.refresh();
             return;
         }
@@ -781,7 +783,7 @@ export class VerdictScreen extends OverlayScreen {
     private async review(clue: typeof CASE_CLUES[number]): Promise<void> {
         this.busy = true;
         try {
-            await this.services.say('lekha', `express.review.${clue}`);
+            await this.services.say('spitz', `express.review.${clue}`);
         } finally { this.busy = false; }
     }
 

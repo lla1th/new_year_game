@@ -1,4 +1,5 @@
 import { reactive } from 'vue';
+import type { PuzzleId } from '../game/data/types';
 import type { SceneCursor } from '../events';
 import { loadSettings, type Settings } from '../state/SaveService';
 
@@ -14,7 +15,8 @@ export const uiState = reactive({
     settings: loadSettings() as Settings,
     cursor: 'default' as SceneCursor,
     checkpointVisible: false,
-    puzzleOpen: false,
+    activePuzzle: null as PuzzleId | null,
+    get puzzleOpen(): boolean { return this.activePuzzle !== null; },
     talkId: null as string | null,   // открыто меню разговоров с этим персонажем
     nameOpen: false,          // экран выбора имени шпица
     puzzleTakesItems: false,

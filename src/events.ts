@@ -12,6 +12,7 @@ export type GameEvents = {
     'item:arrive': { itemId: ItemId };
     'hint:request': void;
     'highlight:all': void;
+    'puzzle:highlight': void;
     'cursor': { kind: SceneCursor };
     'scene:ready': { levelId: LevelId; screenId: string | null };
     'l01:intro': { active: boolean };

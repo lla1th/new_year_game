@@ -7,6 +7,22 @@ import { NavGrid } from '../../src/game/nav/NavGrid';
 import { isFrozen } from '../../src/game/systems/frozen';
 import { backgroundFor } from '../../src/game/systems/spriteRules';
 
+test('Ника придерживает какао до освобождения места и не дублирует ключ из саней', async () => {
+  const h = harness(FAIR);
+  h.state.setFlag('FAIR_LIT');
+  h.state.inventory = ['ITEM_CORK', 'ITEM_HOOK', 'ITEM_BUCKET_SNOW', 'ITEM_STAR', 'ITEM_CANE'];
+  await h.enter('entrance');
+  await h.click('nika');
+  expect(h.state.hasItem('ITEM_SLEIGH_KEY')).toBe(true);
+  expect(h.state.hasItem('ITEM_COCOA')).toBe(false);
+  expect(h.log).toContain('say:ksyusha:common.pickup_inventory_full');
+  h.state.removeItem('ITEM_SLEIGH_KEY');
+  h.state.setFlag('SLEIGH_MOVED');
+  await h.click('nika');
+  expect(h.state.itemCount('ITEM_COCOA')).toBe(1);
+  expect(h.state.hasItem('ITEM_SLEIGH_KEY')).toBe(false);
+});
+
 async function playAct2() {
   const sq = harness(SQUARE); await sq.enter();
   await sq.click('bench');

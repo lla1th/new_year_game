@@ -3,7 +3,7 @@ import { computed, onUnmounted, ref } from 'vue';
 import { bus } from '../events';
 import { getGameData } from '../game/data/gameData';
 import type { TalkTopic } from '../game/data/schemas';
-import { availableTopics, talkKey, topicMarksSeen } from '../game/talk/topics';
+import { availableTopics, finishTopic, talkKey, topicMarksSeen } from '../game/talk/topics';
 import { gameState } from '../state/gameState';
 import CloseButton from './CloseButton.vue';
 import { vGameScroll } from './gameScroll';
@@ -44,7 +44,7 @@ function pick (topic: TalkTopic) {
         if (e.dialogId !== dialogId) return;
         offDialog?.();
         offDialog = null;
-        if (topicMarksSeen(topic)) gameState.markTalkSeen(talkKey(props.talkId, topic.id));
+        finishTopic(gameState, props.talkId, topic);
         playing.value = false;
     });
     bus.emit('dialog:start', { dialogId });

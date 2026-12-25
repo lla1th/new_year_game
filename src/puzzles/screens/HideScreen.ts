@@ -3,7 +3,7 @@ import { getGameData } from '../../game/data/gameData';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
 import { loadArcadeProgress, saveArcadeProgress } from '../../state/SaveService';
 import { UI_GOLD, UI_INK } from '../../ui/canvasTheme';
-import { ask, choosing, COOKIES, createArcadeRound, createHide, impostors, PRYANYA, STORY_CLUES, tap, type ArcadeRound, type Clue, type Cookie, type HideState } from '../logic/hide';
+import { COLUMNS, COUNT, COOKIES, createArcadeRound, createHide, PRYANYA, rotate, showMilk, stopBelt, tap, type ArcadeRound, type Clue, type Cookie } from '../logic/hide';
 import { zone } from './fullScene';
 import { puzzleButton, puzzleLabel } from './puzzleStyle';
 
@@ -23,9 +23,8 @@ const t = (id: string) => getGameData()?.texts.t(`factory.hide.${id}`) ?? id;
 const clueKey = ({ trait, value }: Clue) => `${trait}.${value}`;
 const PRYANYA_MOODS = { peek: 0, angry: 1, caught: 2 } as const;
 
-/** Пряник с листа: порядок кадров — порядок COOKIES (logic/hide.ts). Убранный темнеет и отходит назад. */
-function showCookie(face: GameObjects.Image, cookie: Cookie, out = false): void {
-    face.setTexture(COOKIE_SHEET, COOKIES.indexOf(cookie)).setTint(out ? 0x8a5560 : 0xffffff).setAlpha(out ? .55 : 1);
+function showCookie(face: GameObjects.Image, cookie: Cookie): void {
+    face.setTexture(COOKIE_SHEET, COOKIES.indexOf(cookie));
     face.setScale(COOKIE_H / face.height);
 }
 
@@ -36,7 +35,7 @@ function showPryanya(face: GameObjects.Image, mood: keyof typeof PRYANYA_MOODS):
 
 interface Figure { box: GameObjects.Container; face: GameObjects.Image; x: number; y: number }
 
-/** Две ленты с пряниками: по приметам рассеянного Кондитера найти среди них Пряню. */
+/** Две ленты с пряниками: следим за Пряней в сюжете, ищем по приметам в аркаде. */
 export class HideScreen extends OverlayScreen {
     readonly fullscreen = true;
     readonly bg = 'pz_hide_bg';
@@ -49,9 +48,11 @@ export class HideScreen extends OverlayScreen {
     private root!: GameObjects.Container;
     private row!: GameObjects.Container;
     private figures: Figure[] = [];
+    private instruction!: GameObjects.Text;
     private speech!: GameObjects.Text;
     private notes!: GameObjects.Container;
-    private askButton: ReturnType<typeof puzzleButton> | null = null;
+    private peekTimer?: import('phaser').Time.TimerEvent;
+    private milk: ReturnType<typeof puzzleButton> | null = null;
     private timer: GameObjects.Text | null = null;
 
     /** Мини-игра после прохождения: приметы верные и сразу все, раунды бесконечные, на время. */
@@ -85,11 +86,10 @@ export class HideScreen extends OverlayScreen {
             this.nextRound();
             return;
         }
-        this.askButton = puzzleButton(root, ASK.cx, ASK.cy, ASK.w, ASK.h, t('ask'), 34, 'hide-ask', () => this.askKonditer());
+        this.milk = puzzleButton(root, ASK.cx, ASK.cy, ASK.w, ASK.h, t('milkButton'), 34, 'hide-milk', () => this.showMilk());
         this.buildRow();
-        this.refresh();
-        const { asked, solved } = this.state;
-        this.say(solved ? 'solved' : asked ? `clue.${clueKey(STORY_CLUES[asked - 1])}` : 'intro');
+        this.refreshStory();
+        this.peekTimer = scene.time.delayedCall(900, () => this.peek());
     }
 
     private drawSpeech(): void {
@@ -102,22 +102,25 @@ export class HideScreen extends OverlayScreen {
         const portrait = !this.arcade && scene.textures.exists(KONDITER);
         if (portrait) root.add(scene.add.image(x + 108, y + h / 2 + 4, KONDITER).setDisplaySize(176, 176));
         const left = x + (portrait ? 214 : 40), width = x + w - 34 - left;
-        root.add(puzzleLabel(scene, left, y + 40, t(this.arcade ? 'arcade.title' : 'title'), 27, { color: '#9a5a2c', strokeThickness: 0, fontStyle: 'bold' }).setOrigin(0, .5));
+        this.instruction = puzzleLabel(scene, left, y + 40, t(this.arcade ? 'arcade.title' : 'title'), 27, { color: '#9a5a2c', strokeThickness: 0, fontStyle: 'bold' }).setOrigin(0, .5);
+        root.add(this.instruction);
         this.speech = puzzleLabel(scene, left, y + h / 2 + 24, '', 36, { color: UI_INK, strokeThickness: 0, align: 'left', wordWrap: { width } }).setOrigin(0, .5).setName('hide-status');
         root.add(this.speech);
     }
 
     private drawNote(): void {
-        this.root.add(puzzleLabel(this.scene, NOTE.cx, NOTE.y + 44, t('traits'), 32, { color: '#9a5a2c', strokeThickness: 0, fontStyle: 'bold' }));
+        this.root.add(puzzleLabel(this.scene, NOTE.cx, NOTE.y + 44, t(this.arcade ? 'traits' : 'plan'), 32, { color: '#9a5a2c', strokeThickness: 0, fontStyle: 'bold' }));
     }
 
     private buildRow(): void {
         const { scene } = this;
         this.row.removeAll(true);
-        this.figures = this.cookies.map((cookie, i) => {
-            const z = ROWS[Math.floor(i / PER_ROW)];
-            const step = z.w / PER_ROW;
-            const x = z.x + step * (i % PER_ROW + .5), y = z.y + z.h - COOKIE_H / 2;
+        const columns = this.arcade ? PER_ROW : COLUMNS;
+        const cookies = this.arcade ? this.cookies : Array<Cookie>(COUNT).fill(COOKIES[PRYANYA]);
+        this.figures = cookies.map((cookie, i) => {
+            const z = ROWS[Math.floor(i / columns)];
+            const step = z.w / columns;
+            const x = z.x + step * (i % columns + .5), y = z.y + z.h - COOKIE_H / 2;
             const face = scene.add.image(0, 0, COOKIE_SHEET);
             const hit = scene.add.rectangle(0, 0, step - 8, COOKIE_H + 12).setName(`hide-${i}`).setInteractive({ cursor: 'var(--cursor-action)' });
             hit.on('pointerdown', () => this.pick(i));
@@ -133,55 +136,113 @@ export class HideScreen extends OverlayScreen {
     private writeNotes(clues: readonly Clue[]): void {
         this.notes.removeAll(true);
         clues.forEach((clue, i) => {
-            const wrong = this.state.solved && !this.arcade && clue === STORY_CLUES[3];
-            const text = puzzleLabel(this.scene, NOTE.cx, NOTE.y + 128 + 88 * i, t(`note.${clueKey(clue)}`), 32, { color: wrong ? '#b3262f' : UI_INK, strokeThickness: 0, wordWrap: { width: NOTE.w - 20 } });
+            const text = puzzleLabel(this.scene, NOTE.cx, NOTE.y + 128 + 88 * i, t(`note.${clueKey(clue)}`), 32, { color: UI_INK, strokeThickness: 0, wordWrap: { width: NOTE.w - 20 } });
             this.notes.add(text);
         });
     }
 
-    private refresh(): void {
-        const { removed, asked, solved } = this.state;
-        this.figures.forEach(({ face, box }, i) => {
-            const out = removed.includes(i);
-            showCookie(face, this.cookies[i], out);
-            box.setScale(out ? .84 : 1);
-        });
-        const done = solved || choosing(this.state);
-        this.askButton?.setState(!done, !done && (asked === 0 || removed.length > 0) && impostors(this.state).length === 0);
-        this.askButton?.caption.setText(t(done ? 'ask_done' : asked ? 'ask_more' : 'ask'));
-        this.writeNotes(STORY_CLUES.slice(0, asked));
+    private refreshStory(message?: string): void {
+        const { phase } = this.state;
+        const step = phase === 'watch' ? 0 : phase === 'moving' || phase === 'choose' ? 1 : 2;
+        this.instruction.setText(t(`step.${step}`));
+        this.say(message ?? phase);
+        this.notes.removeAll(true);
+        for (let i = 0; i < 3; i++) {
+            const active = step === i;
+            const label = puzzleLabel(this.scene, NOTE.cx, NOTE.y + 120 + i * 92,
+                t(`step.${i}`), 32, { color: active ? '#ab3020' : UI_INK, fontStyle: active ? 'bold' : 'normal', strokeThickness: 0 });
+            this.notes.add(label.setAlpha(i < step ? .55 : 1));
+        }
+        this.milk?.setState(phase === 'milk', phase === 'milk');
+        this.milk?.caption.setText(t(phase === 'catch' || phase === 'done' ? 'milkShown' : 'milkButton'));
     }
 
-    private askKonditer(): void {
-        const before = this.state;
-        this.state = ask(before);
-        if (this.state === before) return;
-        const { asked, result } = this.state;
-        this.services.sfx(asked > before.asked ? 'sfx_click' : 'sfx_nope');
-        this.say(result ?? `clue.${clueKey(STORY_CLUES[asked - 1])}`);
-        this.refresh();
-        if (result === 'spitz') this.shakeChanged(before);
+    private peek(): void {
+        if (this.state.phase !== 'watch' && this.state.phase !== 'catch') return;
+        const scared = this.state.phase === 'catch';
+        const { face } = this.figures[this.state.target];
+        showPryanya(face, scared ? 'angry' : 'peek');
+        this.scene.tweens.add({ targets: face, y: scared ? -46 : -18, angle: scared ? -9 : 7,
+            duration: 230, hold: 380, yoyo: true, onComplete: () => {
+                showCookie(face, COOKIES[PRYANYA]);
+                this.peekTimer = this.scene.time.delayedCall(1500, () => this.peek());
+            } });
+    }
+
+    private showMilk(): void {
+        const next = showMilk(this.state);
+        if (next === this.state || this.busy) return;
+        this.state = next;
+        this.refreshStory();
+        this.services.sfx('sfx_hihik');
+        const glass = this.scene.add.graphics({ x: NOTE.cx, y: NOTE.y + 394 });
+        glass.fillStyle(0xcceaf0).fillRoundedRect(-43, -58, 86, 108, 14);
+        glass.fillStyle(0xfffefa).fillRoundedRect(-35, -34, 70, 76, 8);
+        glass.lineStyle(5, 0x644537).strokeRoundedRect(-43, -58, 86, 108, 14);
+        this.notes.add(glass);
+        this.scene.tweens.add({ targets: glass, y: glass.y - 16, duration: 200, yoyo: true });
+        this.peek();
     }
 
     private pick(i: number): void {
         if (this.busy) return;
         if (this.round) { this.pickArcade(i); return; }
         const before = this.state;
-        this.state = tap(before, i);
-        if (this.state === before) return;
-        if (this.state.solved) { this.reveal(i); return; }
-        const { result } = this.state;
-        this.services.sfx(result === 'ask_first' ? 'sfx_nope' : 'sfx_click');
-        if (result === 'snort') this.services.sfx('sfx_hihik');
-        this.say(result!);
-        this.refresh();
-        if (result === 'ask_first' || result === 'snort') this.shake(i);
+        const next = tap(before, i);
+        if (next === before) return;
+        this.state = next;
+        this.busy = true;
+        const { face } = this.figures[before.target];
+        this.scene.tweens.killTweensOf(face);
+        face.setAngle(0).setY(0);
+        showCookie(face, COOKIES[PRYANYA]);
+        this.peekTimer?.remove();
+        if (next.solved) { this.reveal(i); return; }
+        if (next.phase === 'moving') {
+            this.services.sfx('sfx_click');
+            this.refreshStory();
+            showPryanya(face, 'peek');
+            this.scene.time.delayedCall(1200, () => {
+                showCookie(face, COOKIES[PRYANYA]);
+                this.moveBelt(0);
+            });
+            return;
+        }
+        const miss = i !== before.target;
+        this.services.sfx(miss ? 'sfx_nope' : 'sfx_hihik');
+        if (miss) this.shake(i);
+        this.refreshStory(miss ? 'retry' : 'escaped');
+        this.milk?.setState(false);
+        this.scene.tweens.add({ targets: this.row, alpha: 0, delay: 650, duration: 300, yoyo: true,
+            onComplete: () => {
+                this.busy = false;
+                this.refreshStory();
+                if (next.phase === 'watch') this.peek();
+            } });
     }
 
-    /** Кого шпиц убрал или вернул. */
-    private shakeChanged(before: HideState): void {
-        const { removed } = this.state;
-        this.figures.forEach((_, i) => { if (removed.includes(i) !== before.removed.includes(i)) this.shake(i); });
+    // Двигаются только картинки. После поворота одинаковые пряники снова
+    // привязаны к неподвижным областям нажатия на ленте.
+    private moveBelt(index: number): void {
+        const turn = this.state.turns[index];
+        if (!turn) {
+            this.state = stopBelt(this.state);
+            this.busy = false;
+            this.refreshStory();
+            return;
+        }
+        this.services.sfx('sfx_click');
+        let pending = turn.length;
+        for (const slot of turn) {
+            const { face, x, y } = this.figures[slot];
+            const to = this.figures[rotate(slot, turn)];
+            this.scene.tweens.add({ targets: face, x: to.x - x, y: to.y - y, duration: 880 - index * 90,
+                ease: 'Sine.easeInOut', onComplete: () => {
+                    if (--pending) return;
+                    for (const i of turn) this.figures[i].face.setPosition(0, 0);
+                    this.scene.time.delayedCall(230, () => this.moveBelt(index + 1));
+                } });
+        }
     }
 
     private shake(i: number): void {
@@ -191,26 +252,19 @@ export class HideScreen extends OverlayScreen {
         this.scene.tweens.add({ targets: box, angle: 7, duration: 80, yoyo: true, repeat: 3, onComplete: () => box.setAngle(0) });
     }
 
-    /** Осталось двое. Кого бы ни взяли — Пряня не выдерживает: пуговиц две, а не три. */
-    private reveal(picked: number): void {
-        const { scene } = this;
-        this.busy = true;
-        this.refresh();
-        const right = picked === PRYANYA;
-        this.say(right ? 'picked_pryanya' : 'picked_cookie');
-        this.services.sfx(right ? 'sfx_click' : 'sfx_nope');
-        this.shake(picked);
-        const { box, face, y } = this.figures[PRYANYA];
+    private reveal(i: number): void {
+        const { box, face, y } = this.figures[i];
+        this.services.sfx('sfx_solve');
+        this.refreshStory();
+        this.instruction.setText(t('caught'));
         this.row.bringToTop(box);
-        showPryanya(face, 'peek');
-        scene.time.delayedCall(right ? 900 : 1500, () => {
-            this.services.sfx('sfx_solve');
-            this.say('outburst');
-            showPryanya(face, 'angry');
-            scene.tweens.add({ targets: box, y: y - 46, scale: 1.16, duration: 190, yoyo: true, repeat: 2, ease: 'Quad.easeOut' });
-            scene.time.delayedCall(2300, () => showPryanya(face, 'caught'));
-            scene.time.delayedCall(3400, () => this.solve());
+        showPryanya(face, 'angry');
+        this.scene.tweens.add({ targets: box, y: y - 46, duration: 190, yoyo: true, repeat: 2 });
+        this.scene.time.delayedCall(1800, () => {
+            showPryanya(face, 'caught');
+            this.say('reply');
         });
+        this.scene.time.delayedCall(3900, () => this.solve());
     }
 
     // --- мини-игра ---

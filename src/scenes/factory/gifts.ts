@@ -38,6 +38,7 @@ export async function rememberGift(g: ScreenGame, item: GiftItem): Promise<void>
   g.set(memory);
   g.checkpoint();
   await g.say('pryanya', reply);
+  if (memories(g) === 2) await g.say('pryanya', g.has('FACTORY_MEM_HAT') ? 'factory.memory.hat' : 'factory.memory.ride');
   if (memories(g) === MEMORIES_NEEDED) await g.say('ksyusha', 'factory.pryanya.almost');
 }
 

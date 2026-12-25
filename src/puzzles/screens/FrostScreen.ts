@@ -54,7 +54,9 @@ type Label = ReturnType<typeof boxText>;
 export class FrostScreen extends OverlayScreen {
     readonly fullscreen = true;
     readonly bg = 'pz_frost_bg';
-    readonly art = [PIECES, ICE, TOOL_ART];
+    readonly art: string[];
+    private photo?: GameObjects.Image;
+    private readonly stageCount: number;
     private tiles!: number[];
     // Closing during an animation must not cancel an already paid move.
     private pending?: ReturnType<typeof wave>;
@@ -83,6 +85,10 @@ export class FrostScreen extends OverlayScreen {
 
     constructor(private readonly endless = false) {
         super();
+        this.art = [PIECES, ICE, TOOL_ART];
+        if (!endless) this.art.push('clue_close_snapshot');
+        this.stageCount = !endless && import.meta.env.DEV && typeof location !== 'undefined'
+            && new URLSearchParams(location.search).get('shortFrost') === '1' ? 1 : STAGES.length;
         const saved = endless ? loadFrostProgress() : null;
         if (saved) {
             this.stage = saved.stage;
@@ -114,7 +120,7 @@ export class FrostScreen extends OverlayScreen {
         saveFrostProgress({ stage, kind, moveLimit, moves, initialGoal, goal, tiles, stock, refillSeed, pending });
     }
 
-    isSolved() { return !this.endless && this.stage === STAGES.length - 1 && complete(this.goal); }
+    isSolved() { return !this.endless && this.stage === this.stageCount - 1 && complete(this.goal); }
 
     private setChallenge(previousKind?: number) {
         const challenge = this.endless ? endlessRound(this.stage, previousKind)
@@ -140,6 +146,10 @@ export class FrostScreen extends OverlayScreen {
         this.press = undefined;
         this.board = scene.add.graphics();
         this.tool = null;
+        if (!this.endless) {
+            this.photo = scene.add.image(x(3), y(24), 'clue_close_snapshot').setDisplaySize(PITCH * SIDE, PITCH * SIDE);
+            playfield.add(this.photo);
+        }
         playfield.add(this.board);
         this.title = boxText(root, TITLE, 40, { ...DEEP, fontStyle: 'bold' });
         this.counter = boxText(root, COUNTER, 36, DEEP, 'frost-moves');
@@ -269,7 +279,7 @@ export class FrostScreen extends OverlayScreen {
         const g = this.board.clear();
         this.tiles.forEach((v, i) => {
             const ice = this.goal.ice[i];
-            g.fillStyle(i % 2 ? 0x0a2350 : 0x123469, .5).fillRoundedRect(x(i)-43, y(i)-43, 86, 86, 12);
+            g.fillStyle(i % 2 ? 0x0a2350 : 0x123469, this.photo && ice ? .98 : .5).fillRoundedRect(x(i)-43, y(i)-43, 86, 86, 12);
             const { box, image, bonus, ice: sheet } = this.pieces[i];
             sheet.setVisible(ice > 0).setFrame(ice > 1 ? 1 : 0);
             if (marked.includes(i)) g.lineStyle(6, 0xffda73).strokeRoundedRect(x(i)-43, y(i)-43, 86, 86, 12);
@@ -289,7 +299,7 @@ export class FrostScreen extends OverlayScreen {
             mark.fillTriangle(x(i)-10, y(42+i%SIDE)+30, x(i)+10, y(42+i%SIDE)+30, x(i), y(42+i%SIDE)+41);
         }
         const config = STAGES[this.kind];
-        const progress = this.endless ? `Раунд ${this.stage + 1}` : `${this.stage + 1} / ${STAGES.length}`;
+        const progress = this.endless ? `Раунд ${this.stage + 1}` : `${this.stage + 1} / ${this.stageCount}`;
         this.title.set(`${progress}   ·   ${config.title}`);
         this.rule.set(config.rule);
         const layers = ice.reduce((a,b) => a+b, 0);
@@ -312,6 +322,10 @@ export class FrostScreen extends OverlayScreen {
         if (this.isSolved()) {
             this.busy = true;
             this.message.set('Снимок оттаял!');
+            if (this.photo) {
+                this.scene.tweens.add({ targets: [this.board, this.markers, ...this.pieces.flatMap(p => [p.box, p.ice])], alpha: 0, duration: 300 });
+                this.scene.tweens.add({ targets: this.photo, displayHeight: PITCH * SIDE * 9 / 16, duration: 300 });
+            }
             this.services.sfx('sfx_solve');
             this.scene.time.delayedCall(650, () => this.solve());
         } else if (complete(this.goal)) {

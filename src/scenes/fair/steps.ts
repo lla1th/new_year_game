@@ -10,7 +10,17 @@ export async function lightsOn(g: ScreenGame): Promise<void> {
   await g.walkTo([595, 816]);
   g.face('ul');
   await g.dialog('fair_nika_thaw');
-  g.give('ITEM_COCOA');
-  g.give('ITEM_SLEIGH_KEY');
+  await collectNikaGifts(g);
   g.checkpoint();
+}
+
+/** Сначала ключ, чтобы игрок мог освободить место у саней и вернуться за какао. */
+export async function collectNikaGifts(g: ScreenGame): Promise<boolean> {
+  const key = !g.has('SLEIGH_MOVED') && !g.has('FACTORY_RECONCILED') && !g.hasItem('ITEM_SLEIGH_KEY');
+  const cocoa = !g.has('FACTORY_MARM_COCOA') && !g.hasItem('ITEM_COCOA');
+  if (!key && !cocoa) return false;
+  if ((key && !g.giveOnce('ITEM_SLEIGH_KEY')) || (cocoa && !g.giveOnce('ITEM_COCOA'))) {
+    await g.say('ksyusha', 'common.pickup_inventory_full');
+  }
+  return true;
 }

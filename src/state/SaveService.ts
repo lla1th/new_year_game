@@ -218,7 +218,22 @@ function migrate(v: unknown): unknown {
             if (flags.FACTORY_RECONCILED || out.inventory.includes('ITEM_GIFT_WHEEL')) flags.FACTORY_GIFT_WHEEL_GONE = true;
             if (flags.FACTORY_RECONCILED || out.inventory.includes('ITEM_GIFT_HAT')) flags.FAIR_GIFT_HAT_GONE = true;
         }
-        openVisitedCabins(flags, Array.isArray(v.clues) ? v.clues : [], v.levelId, v.screenId);
+        // Старое отдельное купе суфлёра теперь общее с маркизом.
+        if (v.levelId === 'STATION' && v.screenId === 'gromov') out.screenId = 'peacock';
+        if (flags.EXP_GROMOV_OPEN || flags.EXP_GROMOV_BOOK) flags.EXP_DOOR_PEACOCK = true;
+        openVisitedCabins(flags, Array.isArray(v.clues) ? v.clues : [], v.levelId, out.screenId);
+        // В старом сохранении неудачная выдача могла скрыть ещё не использованный предмет.
+        if (Array.isArray(out.inventory) && !flags.EXPRESS_VERDICT && !flags.EXPRESS_SOLVED) {
+            for (const [taken, item, used] of [
+                ['EXP_GROMOV_LIST', 'ITEM_PASSENGER_LIST', 'EXP_GROMOV_NAME'],
+                ['EXP_GROMOV_FOIL', 'ITEM_FOIL', 'EXP_GROMOV_LIPSTICK'],
+                ['EXP_ICICLE_TAKEN', 'ITEM_ICICLE', 'EXP_CANE_TAKEN'],
+                ['EXP_FEATHER_TAKEN', 'ITEM_FEATHER', 'EXP_KEY_SHAPE'],
+                ['EXP_BUCKET_TAKEN', 'ITEM_BUCKET', 'EXP_BUCKET_FILLED'],
+            ]) {
+                if (flags[taken] && !flags[used] && !out.inventory.includes(item)) delete flags[taken];
+            }
+        }
         if (flags.FACTORY_PRYANYA_RODE) flags.FACTORY_SLEIGH_DEPARTED = true;
         const hasMidnightNote = Array.isArray(out.notes) && out.notes.includes('NOTE_M5');
         if (flags.MIDNIGHT) {

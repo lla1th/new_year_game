@@ -1,3 +1,5 @@
+import post from '../../scenes/square/post';
+import rink from '../../scenes/square/rink';
 import type { LevelScript } from '../script/types';
 import { compileScreen } from '../scene/compile';
 import squareScreen from '../../scenes/square/square';
@@ -16,6 +18,8 @@ export const SQUARE: LevelScript = {
         // Новый формат: src/scenes/square/square.ts
         square: compileScreen(squareScreen).script,
         bar: compileScreen(barScreen).script,
+        post: compileScreen(post).script,
+        rink: compileScreen(rink).script,
         // Под ёлкой, ворота и переулок с санями: src/scenes/square/{tree,gate,sleigh}.ts
         tree: compileScreen(treeScreen).script,
         gate: compileScreen(gateScreen).script,

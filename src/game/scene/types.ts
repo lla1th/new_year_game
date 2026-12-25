@@ -66,7 +66,7 @@ export interface BanterDef { when: FlagId; lines: [sprite: string, key: string][
 
 export interface ScreenDef {
     id: string; district: LevelId;
-    background: string; pixelArt?: boolean; width?: 1920 | 2880 | 3240 | 3840 | 4320;
+    background: string; pixelArt?: boolean; width?: 1920 | 2880 | 3240 | 3840 | 4320 | 6480;
     /** Левая граница вырезки полноразмерной панорамы в пикселях. */
     backgroundOffsetX?: number;
     footsteps: 'snow' | 'floor' | 'metal'; music: string;
@@ -87,7 +87,7 @@ export interface ScreenDef {
 /** API действий (спека §5.4): обёртка над ScriptContext. */
 export interface ScreenGame {
     has(flag: FlagId): boolean; set(flag: FlagId): void; clear(flag: FlagId): void;
-    hasItem(item: ItemId): boolean; give(item: ItemId): void; giveOnce(item: ItemId): boolean; take(item: ItemId): void;
+    hasSpace(): boolean; hasItem(item: ItemId): boolean; give(item: ItemId): void; giveOnce(item: ItemId): boolean; take(item: ItemId): void;
     count(item: ItemId): number; hasClue(id: ClueId): boolean; clue(id: ClueId): void; hasNote(id: NoteId): boolean;
     spitzName(): 1 | 2 | null;
     say(speaker: SpeakerId, key: string, mood?: MoodId): Promise<void>;

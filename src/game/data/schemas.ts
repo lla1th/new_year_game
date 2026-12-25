@@ -17,7 +17,8 @@ export interface TalkTopic {
     id: string;                 // 'clock' → ключ просмотра `${talkId}.${id}`
     menuKey: string;            // `talk.<talk>.<id>.menu`
     dialog?: string;            // id в dialogs.json (нет у темы-подсказки)
-    evidence?: true;            // «Спросить о находке»: видна, пока есть незаданный вопрос по делу; диалога нет
+    evidence?: true;            // «Спросить о находке»: видна при наличии подходящей улики; диалога нет
+    setFlag?: FlagId;           // результат выбранного разговора после последней реплики
     clue?: ClueId;              // тема открывается этой находкой
     hint?: true;                // тема «Что делать дальше»: выдаёт ступень подсказки
     once?: true;

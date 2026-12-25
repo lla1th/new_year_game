@@ -70,10 +70,12 @@ test('экспресс: три запертых купе открываются 
     await spot('door_plombir', 'ITEM_COCOA');
     await spot('door_plombir', 'ITEM_HEATER');
     await flag('EXP_DOOR_PLOMBIR');
+    await screen('plombir');
+    await spot('to_corridor');
+    await screen('corridor_rear');
     await shot('icicle');
     await spot('icicle');
     await spot('door_peacock', 'ITEM_PEACOCK_KEY');
-    await spot('door_peacock');
     await screen('peacock');
     await shot('feather');
     await spot('feather');
@@ -87,7 +89,6 @@ test('экспресс: три запертых купе открываются 
     await spot('to_corridor');
     await screen('corridor');
     await spot('door_third', 'ITEM_CANDY_KEY');
-    await spot('door_third');
     await screen('fifa');
     expect(await game.inv()).toEqual(['ITEM_COCOA']);
     expectNoErrors(game.errors);

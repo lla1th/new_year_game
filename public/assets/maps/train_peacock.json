@@ -55,7 +55,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 5,
+          "id": 6,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -84,7 +84,7 @@
           ]
         },
         {
-          "id": 6,
+          "id": 7,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -137,6 +137,62 @@
       "objects": [
         {
           "id": 1,
+          "name": "gromov",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1500,
+          "y": 585,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 240,
+              "y": 0
+            },
+            {
+              "x": 240,
+              "y": 340
+            },
+            {
+              "x": 0,
+              "y": 340
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1410,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 950,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "EXP_AT_GROMOV",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 2,
           "name": "music_stand",
           "type": "",
           "rotation": 0,
@@ -187,7 +243,7 @@
           ]
         },
         {
-          "id": 2,
+          "id": 3,
           "name": "earplug_packet",
           "type": "",
           "rotation": 0,
@@ -238,7 +294,7 @@
           ]
         },
         {
-          "id": 3,
+          "id": 4,
           "name": "feather",
           "type": "",
           "rotation": 0,
@@ -294,7 +350,7 @@
           ]
         },
         {
-          "id": 4,
+          "id": 5,
           "name": "to_corridor",
           "type": "",
           "rotation": 0,
@@ -357,7 +413,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 7,
+          "id": 8,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -369,7 +425,7 @@
           "height": 0
         },
         {
-          "id": 8,
+          "id": 9,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -393,7 +449,110 @@
       "y": 0,
       "objects": [
         {
-          "id": 9,
+          "id": 10,
+          "name": "peacock_guest",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 965,
+          "y": 925,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 925,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "beloper_body",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.9
+            },
+            {
+              "name": "showIf",
+              "value": "EXP_GROMOV_OPEN",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "EXP_GROMOV_LEFT",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "beloper_express",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "peacock",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.beloper_tea",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "gromov",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1620,
+          "y": 925,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 925,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "gromov_still",
+              "type": "string"
+            },
+            {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.82
+            },
+            {
+              "name": "hideIf",
+              "value": "EXP_AT_GROMOV",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "gromov_express",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.gromov",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 12,
           "name": "earplug_packet",
           "type": "",
           "rotation": 0,
@@ -422,7 +581,7 @@
           ]
         },
         {
-          "id": 10,
+          "id": 13,
           "name": "feather",
           "type": "",
           "rotation": 0,
@@ -459,5 +618,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 11
+  "nextobjectid": 14
 }

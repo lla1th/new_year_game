@@ -122,7 +122,7 @@ function play (level: LevelId, screen?: string | null) {
     closeGameOverlays();
     uiState.paused = false;
     uiState.dialogActive = false;
-    uiState.puzzleOpen = false;
+    uiState.activePuzzle = null;
     uiState.nameOpen = false;
     uiState.talkId = null;
     uiState.screen = 'game';
@@ -146,6 +146,15 @@ function continueGame () {
     if (!save) { menuKey.value++; return; }
     gameState.loadFrom(save);   // an unfinished puzzle starts over: puzzle state is not saved
     play(save.levelId, startScreen(save.levelId, save.screenId));
+}
+
+function holidayWalk () {
+    const save = loadGame();
+    if (save && save.flags.GAME_COMPLETED && save.flags.MIDNIGHT) gameState.loadFrom(save);
+    else if (!gameState.hasFlag('GAME_COMPLETED') || !gameState.hasFlag('MIDNIGHT')) return;
+    gameState.holidayWalk = true;
+    uiState.ending = null;
+    play('SQUARE', 'tree');
 }
 
 function showArcade () {
@@ -211,7 +220,7 @@ watch(() => uiState.screen, menuAudio);
 watch(() => gameState.inventory.length, (n, o) => { if (n > o) getAudio()?.playSfx('sfx_pickup'); });
 watch(() => gameState.parts.length, (n, o) => { if (n > o) getAudio()?.playSfx('sfx_part'); });
 // Ачивки выводятся из флагов прогресса: открываем комиксы Альбома, как только флаг поставлен.
-watch(() => earnedIds(gameState).join(), () => { if (uiState.screen === 'game') unlockEarned(gameState); });
+watch(() => earnedIds(gameState).join(), () => { if (uiState.screen === 'game' && !gameState.holidayWalk) unlockEarned(gameState); });
 // Тосты — только в игре; ачивка, открытая финалом, ждёт в Альбоме главного меню.
 watch(() => uiState.screen, s => { if (s !== 'game') album.toasts = []; });
 function onUiClick (e: MouseEvent) {
@@ -239,7 +248,7 @@ function toMenu () {
     uiState.puzzleTakesItems = false;
     uiState.paused = false;
     uiState.dialogActive = false;
-    uiState.puzzleOpen = false;
+    uiState.activePuzzle = null;
     uiState.nameOpen = false;
     uiState.talkId = null;
     uiState.screen = 'menu';
@@ -286,10 +295,10 @@ onMounted(async () => {
         bus.on('video:done', () => { videoActive.value = false; }),
         bus.on('video:stop', () => { videoActive.value = false; }),
         bus.on('puzzle:open', ({ puzzleId }) => {
-            uiState.puzzleOpen = true;
+            uiState.activePuzzle = puzzleId;
             uiState.puzzleTakesItems = PUZZLES_WITH_ITEMS.includes(puzzleId);
         }),
-        bus.on('puzzle:close', () => { uiState.puzzleOpen = false; uiState.puzzleTakesItems = false; }),
+        bus.on('puzzle:close', () => { uiState.activePuzzle = null; uiState.puzzleTakesItems = false; }),
         bus.on('name:open', () => { uiState.nameOpen = true; }),
         bus.on('name:done', () => { uiState.nameOpen = false; }),
         bus.on('talk:open', ({ talkId }) => { uiState.talkId = talkId; }),
@@ -405,11 +414,11 @@ onUnmounted(() => {
                     <DebugPanel v-if="debug && !introActive && !videoActive && !fairCloseUp" @jump="s => play(s.level, s.screen)" />
                     <EndingCard v-if="uiState.ending === 'card'" @next="endingNext" />
                     <Credits v-if="uiState.ending === 'credits'" @done="creditsDone" />
-                    <PostCredits v-if="uiState.ending === 'post'" @done="toMenu" />
+                    <PostCredits v-if="uiState.ending === 'post'" @walk="holidayWalk" @done="toMenu" />
                     <LoadingOverlay />
                     <PauseMenu v-if="uiState.paused" @resume="pause(false)" @to-menu="toMenu" />
                 </template>
-                <MainMenu v-else-if="uiState.screen === 'menu'" :key="menuKey" :debug="debug" @start="newGame" @continue="continueGame" @arcade="showArcade" />
+                <MainMenu v-else-if="uiState.screen === 'menu'" :key="menuKey" :debug="debug" @start="newGame" @continue="continueGame" @arcade="showArcade" @walk="holidayWalk" />
                 <ArcadeMenu v-else-if="!closeArcadePuzzle" @play="playArcadePuzzle" @back="toMenu" />
             </div>
         </div>

@@ -27,7 +27,7 @@ export default defineScreen({
   walkable: [rect(35, 760, 1850, 300), [[1130, 565], [1235, 565], [1421, 757], [1080, 780]]],
   blockers: [rect(490, 748, 545, 65), rect(794, 826, 162, 47), rect(453, 811, 62, 42), rect(1120, 765, 68, 42)],
   points: {
-    spawn: [1350, 905], spitz_spawn: [1430, 912],
+    spawn: [1350, 905], spitz_spawn: [1180, 955],
     finale_ksyusha: finaleKsyusha, finale_spitz: finaleSpitz,
     star_ladder_start: [925, 890], star_ladder_foot: [912, 889], star_ladder_lower: [864, 787],
     star_ladder_rung: [873, 742], star_ladder_step: [896, 649], star_mount: [788, 277], star_ladder_clear: [1255, 911],
@@ -35,7 +35,7 @@ export default defineScreen({
   },
   arrivals: {
     tower: { ksyusha: finaleKsyusha, spitz: finaleSpitz },
-    square: { ksyusha: [1600, 980], spitz: [1525, 970] },
+    square: { ksyusha: [1650, 980], spitz: [1490, 995] },
     sleigh: { ksyusha: [1110, 954], spitz: [1020, 987] },
   },
   async onEnter(g) {

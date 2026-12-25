@@ -50,6 +50,7 @@ export function doorHint(stage: StageId, has: Has): string | undefined {
 
 /** К кому ведёт подсказка: пассажиры не сидят на месте. */
 const HINT_TARGET: Record<string, SuspectId> = {
+    'EXPRESS_DOORS.tell': 'peacock', 'EXPRESS_DOORS.saucer': 'peacock',
     'EXPRESS_DOORS.cool': 'plombir', 'EXPRESS_DOORS.water': 'samovarova', 'EXPRESS_DOORS.shape': 'fifa',
     'EXPRESS_DOORS.steam': 'samovarova', 'EXPRESS_DOORS.lipstick': 'fifa', 'EXPRESS_DOORS.trade': 'fifa',
     'EXPRESS_SOLVED.tea': 'samovarova', 'EXPRESS_SOLVED.snow': 'plombir', 'EXPRESS_SOLVED.prank': 'ledenchik', 'EXPRESS_SOLVED.theft': 'fifa',
@@ -57,8 +58,11 @@ const HINT_TARGET: Record<string, SuspectId> = {
 
 /** Добавка к подсказке, когда нужный пассажир ушёл из ресторана в коридор. */
 export function whereHint(key: string, has: Has): string | undefined {
-    const who = HINT_TARGET[key.replace(/^hint\./, '')];
-    if (!who) return undefined;
+    const who = HINT_TARGET[key.replace(/^hint\./, '').replace(/\.[12]$/, '')];
+    return who && passengerLocation(who, has);
+}
+
+export function passengerLocation(who: SuspectId, has: Has): string | undefined {
     if (has('EXP_AT_ICE') && (who === 'samovarova' || who === 'plombir')) return 'hint.EXPRESS_WHERE.front';
     if (has('EXP_AT_HAT') && (who === 'fifa' || who === 'ledenchik')) return 'hint.EXPRESS_WHERE.rear';
     if (has('EXP_AT_KEY') && (who === 'peacock' || who === 'plombir')) return 'hint.EXPRESS_WHERE.key';

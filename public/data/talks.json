@@ -503,6 +503,18 @@
     "evidence": true
    },
    {
+    "id": "heater",
+    "menuKey": "talk.samovarova.heater.menu",
+    "dialog": "express_door_heater",
+    "once": true,
+    "when": "EXP_SEEN_PLOMBIR",
+    "unless": [
+     "EXP_ASKED_HEATER",
+     "EXP_HEATER_GOT"
+    ],
+    "setFlag": "EXP_ASKED_HEATER"
+   },
+   {
     "id": "bryuzgin",
     "menuKey": "talk.samovarova.bryuzgin.menu",
     "dialog": "talk_samovarova_bryuzgin",
@@ -539,6 +551,30 @@
     "id": "evidence",
     "menuKey": "talk.evidence.menu",
     "evidence": true
+   },
+   {
+    "id": "trade",
+    "menuKey": "talk.fifa.trade.menu",
+    "dialog": "express_gromov_trade",
+    "once": true,
+    "when": "EXP_GROMOV_TOLD",
+    "unless": [
+     "EXP_GROMOV_TRADE",
+     "EXP_GROMOV_LIPSTICK"
+    ],
+    "setFlag": "EXP_GROMOV_TRADE"
+   },
+   {
+    "id": "fifa",
+    "menuKey": "talk.fifa.fifa.menu",
+    "dialog": "express_door_fifa",
+    "once": true,
+    "when": "EXP_SEEN_FIFA",
+    "unless": [
+     "EXP_ASKED_SHAPE",
+     "EXP_KEY_SHAPE"
+    ],
+    "setFlag": "EXP_ASKED_SHAPE"
    },
    {
     "id": "bryuzgin",
@@ -585,6 +621,30 @@
     "id": "evidence",
     "menuKey": "talk.evidence.menu",
     "evidence": true
+   },
+   {
+    "id": "told",
+    "menuKey": "talk.peacock.told.menu",
+    "dialog": "express_gromov_told",
+    "once": true,
+    "when": "EXP_GROMOV_NAME",
+    "unless": [
+     "EXP_GROMOV_TOLD",
+     "EXP_GROMOV_OPEN"
+    ],
+    "setFlag": "EXP_GROMOV_TOLD"
+   },
+   {
+    "id": "ask",
+    "menuKey": "talk.peacock.ask.menu",
+    "dialog": "express_gromov_ask",
+    "once": true,
+    "when": "EXP_GROMOV_HEARD",
+    "unless": [
+     "EXP_GROMOV_ASKED",
+     "EXP_GROMOV_NAME"
+    ],
+    "setFlag": "EXP_GROMOV_ASKED"
    },
    {
     "id": "bryuzgin",
@@ -634,6 +694,18 @@
     "id": "evidence",
     "menuKey": "talk.evidence.menu",
     "evidence": true
+   },
+   {
+    "id": "key",
+    "menuKey": "talk.plombir.key.menu",
+    "dialog": "express_door_key",
+    "once": true,
+    "when": "EXP_SEEN_PEACOCK",
+    "unless": [
+     "EXP_ASKED_KEY",
+     "EXP_PLOMBIR_COOLED"
+    ],
+    "setFlag": "EXP_ASKED_KEY"
    },
    {
     "id": "bryuzgin",

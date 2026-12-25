@@ -179,6 +179,12 @@ export class SpitzEpisode {
         }
         this.state = result.state;
         if (!this.active) return;
+        // Переводим внимание с убежавших близнецов на оставшийся стопор.
+        const pin = scene.getSprite('stopper');
+        if (pin?.visible) {
+            const glow = scene.add.circle(pin.x, pin.y - 20, 42).setStrokeStyle(6, 0xffdc81).setDepth(pin.depth + 1);
+            scene.tweens.add({ targets: glow, alpha: 0, scale: 1.65, duration: 540, repeat: 1, onComplete: () => glow.destroy() });
+        }
         await scene.dialog('chapel_cage_lock');
     }
 

@@ -857,6 +857,15 @@
    ]
   },
   {
+   "key": "bg_annex", "path": "img/backgrounds/bg_annex.webp", "kind": "image", "levels": ["SQUARE"]
+  },
+  {
+   "key": "bg_post", "path": "img/backgrounds/bg_post.webp", "kind": "image", "levels": ["SQUARE"]
+  },
+  {
+   "key": "bg_rink", "path": "img/backgrounds/bg_rink.webp", "kind": "image", "levels": ["SQUARE"]
+  },
+  {
    "key": "bg_square",
    "path": "img/backgrounds/bg_square_dark_t23.webp",
    "kind": "image",

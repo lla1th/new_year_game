@@ -10,22 +10,21 @@ import { uiState } from './uiState';
  * звук в самом ролике), затем крупный план обратного билета — имя Ксюши пишет игра поверх картинки билета.
  * Не запустился ролик со звуком (браузер не дал) — пробуем без звука; не грузится вовсе — сразу билет.
  */
-const emit = defineEmits<{ done: [] }>();
+const emit = defineEmits<{ walk: []; done: [] }>();
 const { texts } = getGameData()!;
 const audio = getAudio();
 const base = import.meta.env.BASE_URL;
-/** Сколько билет держится на экране до возврата в меню (кнопка «Дальше» — раньше). */
-const TICKET_HOLD_MS = 6000;
+
 
 const video = ref<HTMLVideoElement | null>(null);
 const phase = ref<'film' | 'ticket'>('film');
-let holdTimer = 0;
+
 let startTimer = 0;
 
 function showTicket () {
     if (phase.value === 'ticket') return;
     phase.value = 'ticket';
-    holdTimer = window.setTimeout(() => emit('done'), TICKET_HOLD_MS);
+
 }
 
 async function play () {
@@ -49,7 +48,7 @@ onMounted(() => {
 });
 onUnmounted(() => {
     window.clearTimeout(startTimer);
-    window.clearTimeout(holdTimer);
+
     audio?.setMuted(false);
 });
 </script>
@@ -66,7 +65,10 @@ onUnmounted(() => {
                 <div class="ticket-type">{{ texts.t('postcredits.return') }}</div>
                 <div class="passenger">{{ texts.t('postcredits.passenger') }}</div>
             </div>
-            <button type="button" class="brass-button secondary" @click="emit('done')">{{ texts.t('ui.next') }}</button>
+            <div class="choices">
+                <button class="brass-button" data-test="post-walk" @click="emit('walk')">{{ texts.t('ui.walk') }}</button>
+                <button class="brass-button secondary" data-test="post-menu" @click="emit('done')">{{ texts.t('ui.walk.menu') }}</button>
+            </div>
         </div>
     </div>
 </template>
@@ -87,7 +89,7 @@ onUnmounted(() => {
     place-items: center;
     /* Ролик кончается наездом на билет на перроне: тот же тёплый свет фонаря */
     background: radial-gradient(ellipse at 50% 50%, #423128 0%, #171521 43%, #070a13 77%);
-    animation: ticket-shot 700ms ease-out both, fade-out var(--hold, 6000ms) linear both;
+    animation: ticket-shot 700ms ease-out both;
 }
 /* Картинка билета 1200×640: три пустых поля — узкое над линией y 269, узкое над линией 310, крупное над 468 */
 .return-ticket {
@@ -104,11 +106,10 @@ onUnmounted(() => {
 .railway { top: calc(248 / 640 * 100%); left: calc(305 / 1200 * 100%); right: calc(315 / 1200 * 100%); font-size: 26px; letter-spacing: .14em; text-transform: uppercase; }
 .ticket-type { top: calc(291 / 640 * 100%); left: calc(122 / 1200 * 100%); right: calc(120 / 1200 * 100%); color: #782f35; font-size: 25px; letter-spacing: .16em; text-transform: uppercase; }
 .passenger { top: calc(400 / 640 * 100%); left: calc(130 / 1200 * 100%); right: calc(240 / 1200 * 100%); font-size: 104px; line-height: 1; font-variation-settings: var(--ui-display-style); }
-button { position: absolute; right: 44px; bottom: max(34px, var(--home, 0px)); font-size: 29px; }
+.choices { display: flex; gap: 30px; position: absolute; bottom: max(34px, var(--home, 0px)); font-size: 29px; }
 
 @keyframes ticket-shot { from { opacity: 0; } to { opacity: 1; } }
 @keyframes turnover { from { transform: perspective(1200px) rotateX(55deg) rotate(-8deg) scale(.7); } to { transform: rotate(-2deg); } }
-@keyframes fade-out { 0%, 92% { filter: none; } 100% { filter: brightness(0); } }
 
 @media (prefers-reduced-motion: reduce) {
     .return-ticket { animation: none; }

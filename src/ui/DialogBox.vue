@@ -9,6 +9,7 @@ import { getAudio } from '../game/audio/AudioManager';
 import { VOICES } from '../game/audio/talkBlips';
 import { isHihik } from '../game/scenes/LevelScene';
 import { charsVisible } from './typewriter';
+import { gameState } from '../state/gameState';
 import { uiState } from './uiState';
 import { resolvePortrait } from '../game/data/portraits';
 import Placeholder from './Placeholder.vue';
@@ -31,7 +32,13 @@ const shown = computed(() => {
 const done = computed(() => shown.value.length >= fullText.value.length);
 const choices = computed(() => (done.value && line.value?.choices?.length ? line.value.choices.slice(0, 3) : []));
 const hasChoices = computed(() => !!line.value?.choices?.length);
-const name = computed(() => (line.value ? data.texts.name(line.value.speaker) : ''));
+const name = computed(() => {
+    const speaker = line.value?.speaker;
+    if (speaker === 'gromov' && !gameState.hasFlag('EXP_GROMOV_NAME') && !gameState.hasFlag('EXP_GROMOV_BOOK')) {
+        return data.texts.t('station.gromov.name');
+    }
+    return speaker ? data.texts.name(speaker) : '';
+});
 const portrait = computed(() => {
     if (!line.value) return undefined;
     const p = resolvePortrait(data.characters, line.value.speaker, line.value.mood);

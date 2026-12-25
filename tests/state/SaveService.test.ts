@@ -18,6 +18,17 @@ function fakeStorage(): Storage {
   };
 }
 
+test('старое купе суфлёра переносится в открытое купе Белопера', () => {
+  const fake = fakeStorage();
+  const state = new GameStateModel();
+  state.setFlag('EXP_GROMOV_BOOK');
+  saveGame({ ...state.toSaveData(), levelId: 'STATION', screenId: 'gromov' }, fake);
+  const save = loadGame(fake);
+  expect(save?.screenId).toBe('peacock');
+  expect(save?.flags.EXP_DOOR_PEACOCK).toBe(true);
+  expect(save?.flags.EXP_GROMOV_BOOK).toBe(true);
+});
+
 describe('SaveService', () => {
   const s = new GameStateModel();
   s.addItem('ITEM_TANGERINE');
@@ -135,4 +146,20 @@ describe('SaveService', () => {
     expect(() => saveGame(d, broken)).not.toThrow();
     expect(loadSettings(broken)).toEqual(DEFAULT_SETTINGS);
   });
+});
+
+test('экспресс возвращает потерянные при выдаче предметы, не дублируя использованные', () => {
+  const storage = fakeStorage();
+  const state = new GameStateModel();
+  state.levelId = 'STATION';
+  state.setFlag('EXP_GROMOV_LIST');
+  state.setFlag('EXP_GROMOV_FOIL');
+  state.setFlag('EXP_FEATHER_TAKEN');
+  state.addItem('ITEM_FEATHER');
+  saveGame(state.toSaveData(), storage);
+  expect(loadGame(storage)?.flags).toEqual({ EXP_FEATHER_TAKEN: true });
+  state.setFlag('EXP_GROMOV_NAME');
+  state.setFlag('EXP_GROMOV_LIPSTICK');
+  saveGame(state.toSaveData(), storage);
+  expect(loadGame(storage)?.flags).toEqual(state.flags);
 });

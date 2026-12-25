@@ -14,10 +14,19 @@ const ORDER: FlagId[] = [
 export const GOALS: Goal[] = ORDER.map(flag => ({
     flag,
     hintKeys: [`hint.${flag}.1`, `hint.${flag}.2`, `hint.${flag}.3`],
-    contextualHint: flag === 'FACTORY_DONE' ? giftHint : flag === 'CAVE_FOUND' ? forestHint : flag === 'EXPRESS_SOLVED' ? expressHint : undefined,
+    contextualHint: flag === 'FAIR_LIT' ? fairHint : flag === 'FACTORY_DONE' ? giftHint : flag === 'CAVE_FOUND' ? forestHint : flag === 'EXPRESS_SOLVED' ? expressHint : undefined,
 }));
 
-/** Загадка «Что обещал Кондитер» (`src/scenes/factory/gifts.ts`): где искать вещь, показать ли её, когда идти к саням. */
+/** Лопату даёт Морковкин. Крюк можно подобрать до визита к нему. */
+function fairHint(has: (flag: FlagId) => boolean): string {
+    if (has('FAIR_BULBS_IN')) return 'hint.fair.wires';
+    if (!has('FAIR_SNOWMAN_NOSE')) return has('SQUARE_BAR_DUEL_WON') ? 'hint.fair.cork' : 'hint.fair.nose';
+    if (!has('FAIR_DRIFT_BULB')) return 'hint.fair.snow';
+    if (!has('FAIR_BLESK_HUNG')) return has('FAIR_HOOK_TAKEN') ? 'hint.fair.hang' : 'hint.fair.hook';
+    return 'hint.fair.install';
+}
+
+/** Где искать памятную вещь и когда возвращаться к саням. */
 function giftHint(hasFlag: (flag: FlagId) => boolean): string | undefined {
     if (!hasFlag('FACTORY_PRYANYA_HEARD')) return undefined;
     if (hasFlag('FACTORY_RECONCILED')) return 'hint.FACTORY_DONE.valve';
@@ -52,6 +61,12 @@ export function currentGoalKey(hasFlag: (flag: FlagId) => boolean): string | nul
     if (flag === 'EXPRESS_SOLVED') {
         if (hasFlag('EXPRESS_BRYUZGIN_THAWED')) return 'goal.EXPRESS_SOLVED.star';
         if (!hasFlag('EXPRESS_ENTERED')) return 'goal.EXPRESS_SOLVED.train';
+        if (stageOf(hasFlag) === 'visits' && !hasFlag('EXP_GROMOV_BOOK')) {
+            if (hasFlag('EXP_GROMOV_OPEN')) return 'goal.book';
+            if (hasFlag('EXP_GROMOV_TOLD')) return 'goal.sign';
+            if (hasFlag('EXP_GROMOV_NAME')) return 'goal.marquis';
+            return hasFlag('EXP_GROMOV_LIST') ? 'goal.steam' : 'goal.name';
+        }
     }
     return `goal.${flag}`;
 }

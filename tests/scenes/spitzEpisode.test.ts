@@ -26,13 +26,13 @@ function makeEpisode () {
         seated: sprites.get('ksyusha_caged')!.visible,
     });
     const line = {
-        setDepth: () => line, clear: () => line, lineStyle: () => line,
+        setStrokeStyle: () => line, setDepth: () => line, clear: () => line, lineStyle: () => line,
         lineBetween: () => line, destroy: () => {},
     };
     const scene = {
         map: tower.spec,
         getSprite: (name: string) => sprites.get(name),
-        add: { graphics: () => line },
+        add: { graphics: () => line, circle: vi.fn(() => line) },
         time: { delayedCall: (_ms: number, callback: () => void) => { frame(); callback(); } },
         tweens: {
             add: ({ targets, x, y, angle, alpha, onUpdate, onComplete }: {
@@ -101,6 +101,7 @@ test('вступление начинается с клетки на полу; �
         expect(scene.playSfx.mock.calls.filter(([key]) => key === 'sfx_spitz_bark')).toHaveLength(2);
         expect(scene.say).toHaveBeenCalledWith('tik', 'chapel.cage.tictac_taunt');
         expect(scene.say).toHaveBeenCalledWith('tak', 'chapel.cage.tictac_flee');
+        expect(scene.add.circle).toHaveBeenCalledWith(sprites.get('stopper')!.x, sprites.get('stopper')!.y - 20, 42);
         expect(scene.dialog).toHaveBeenLastCalledWith('chapel_cage_lock');
         // Стопор от лая не сдвигается — его держит замок.
         expect(moves.map(move => move.name)).toEqual(['tak_cage', 'tak_cage', 'tik_cage', 'tik_cage']);

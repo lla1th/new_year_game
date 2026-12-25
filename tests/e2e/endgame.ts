@@ -100,7 +100,7 @@ export async function playEndgame(game: Game) {
     await expect(ticket).toBeVisible({ timeout: 25_000 });   // ролик отправления 12 с
     await expect(ticket).toContainText('Ксюша');
     await expect(ticket).toContainText('Обратный');
+    await p.locator('[data-test=post-menu]').click();
     await expect(p.locator('[data-test=menu-start]')).toBeVisible({ timeout: 20_000 });
     expectNoErrors(game.errors);
 }
-

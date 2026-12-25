@@ -4,6 +4,8 @@ import { NavGrid } from '../../src/game/nav/NavGrid';
 import { screenMap } from '../../src/game/script/screenMap';
 import { hitTestHotspots } from '../../src/game/systems/hotspots';
 import { STATION } from '../../src/game/levels/STATION';
+import { availableTopics, finishTopic } from '../../src/game/talk/topics';
+import type { TalksFile } from '../../src/game/data/schemas';
 import { GOALS } from '../../src/game/levels/goals';
 import { doorHint } from '../../src/game/levels/doorHints';
 import { GameStateModel } from '../../src/state/GameStateModel';
@@ -116,15 +118,18 @@ describe('запертые купе экспресса', () => {
     expect(h.state.inventory).toEqual(['ITEM_COCOA']);
   });
 
-  test('пассажир говорит о своей беде один раз и только когда дверь осмотрена', async () => {
+  test('после осмотра двери Пломбира можно спросить про ключ по желанию', async () => {
     const h = start();
-    const asked = () => h.log.filter(line => line === 'say:plombir:station.doors.ask.key_reply').length;
-    await at(h, 'dining', () => h.click('plombir'));
-    expect(asked()).toBe(0);
+    const talks: TalksFile = readJson('data/talks.json');
+    const question = () => availableTopics(talks.plombir, 'plombir', h.state).find(t => t.id === 'key');
+    expect(question()).toBeUndefined();
     await at(h, 'corridor_rear', () => h.click('door_peacock'));
     await at(h, 'dining', () => h.click('plombir'));
-    await h.click('plombir');
-    expect(asked()).toBe(1);
+    expect(h.state.hasFlag('EXP_ASKED_KEY')).toBe(false);
+    expect(question()?.dialog).toBe('express_door_key');
+    finishTopic(h.state, 'plombir', question()!);
+    expect(question()).toBeUndefined();
+    expect(h.state.hasFlag('EXP_ASKED_KEY')).toBe(true);
   });
 
   test('все реплики этих задач есть в текстах', async () => {

@@ -55,7 +55,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 9,
+          "id": 10,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -84,7 +84,7 @@
           ]
         },
         {
-          "id": 10,
+          "id": 11,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -125,7 +125,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 11,
+          "id": 12,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -167,6 +167,62 @@
       "objects": [
         {
           "id": 1,
+          "name": "table_tangerine",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1011,
+          "y": 660,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 58,
+              "y": 0
+            },
+            {
+              "x": 58,
+              "y": 48
+            },
+            {
+              "x": 0,
+              "y": 48
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1030,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 960,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "hand",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "HOME_LEFT",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 2,
           "name": "wall_clock",
           "type": "",
           "rotation": 0,
@@ -217,7 +273,7 @@
           ]
         },
         {
-          "id": 2,
+          "id": 3,
           "name": "tree",
           "type": "",
           "rotation": 0,
@@ -268,7 +324,7 @@
           ]
         },
         {
-          "id": 3,
+          "id": 4,
           "name": "window",
           "type": "",
           "rotation": 0,
@@ -319,7 +375,7 @@
           ]
         },
         {
-          "id": 4,
+          "id": 5,
           "name": "sofa",
           "type": "",
           "rotation": 0,
@@ -370,7 +426,7 @@
           ]
         },
         {
-          "id": 5,
+          "id": 6,
           "name": "table",
           "type": "",
           "rotation": 0,
@@ -421,7 +477,7 @@
           ]
         },
         {
-          "id": 6,
+          "id": 7,
           "name": "terrarium",
           "type": "",
           "rotation": 0,
@@ -472,7 +528,7 @@
           ]
         },
         {
-          "id": 7,
+          "id": 8,
           "name": "fridge",
           "type": "",
           "rotation": 0,
@@ -523,7 +579,7 @@
           ]
         },
         {
-          "id": 8,
+          "id": 9,
           "name": "door",
           "type": "",
           "rotation": 0,
@@ -586,7 +642,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 12,
+          "id": 13,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -598,7 +654,7 @@
           "height": 0
         },
         {
-          "id": 13,
+          "id": 14,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
@@ -610,7 +666,7 @@
           "height": 0
         },
         {
-          "id": 14,
+          "id": 15,
           "name": "sofa_spitz_hidden",
           "type": "",
           "rotation": 0,
@@ -622,7 +678,7 @@
           "height": 0
         },
         {
-          "id": 15,
+          "id": 16,
           "name": "sofa_spitz_edge",
           "type": "",
           "rotation": 0,
@@ -634,7 +690,7 @@
           "height": 0
         },
         {
-          "id": 16,
+          "id": 17,
           "name": "sofa_spitz_rug",
           "type": "",
           "rotation": 0,
@@ -646,7 +702,7 @@
           "height": 0
         },
         {
-          "id": 17,
+          "id": 18,
           "name": "spitz_intro",
           "type": "",
           "rotation": 0,
@@ -670,7 +726,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 18,
+          "id": 19,
           "name": "table_sweets",
           "type": "",
           "rotation": 0,
@@ -694,7 +750,7 @@
           ]
         },
         {
-          "id": 19,
+          "id": 20,
           "name": "table_notebook",
           "type": "",
           "rotation": 0,
@@ -728,7 +784,7 @@
           ]
         },
         {
-          "id": 20,
+          "id": 21,
           "name": "table_tangerine",
           "type": "",
           "rotation": 0,
@@ -770,5 +826,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 21
+  "nextobjectid": 22
 }
