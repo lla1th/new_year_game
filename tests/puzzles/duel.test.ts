@@ -14,6 +14,11 @@ const states = [createDuel(), { ...createDuel(), awake: 2 }, { ...createDuel(), 
 const FULL = 60_000;
 
 describe('дуэль «Ворчливая кружка»', () => {
+  test('есть время распознать примету и выбрать предмет', () => {
+    expect(TELL_MS).toBeGreaterThanOrEqual(2000);
+    expect(Math.min(...Object.values(HOLD_MS))).toBeGreaterThanOrEqual(4500);
+    expect(GRACE_MS).toBeGreaterThanOrEqual(750);
+  });
   test('Хмурыч не следит вечно: из любого состояния скоро отворачивается', () => {
     for (const s of states) for (let from = 0; from < FULL; from += 100) {
       let wait = 0;
@@ -26,6 +31,14 @@ describe('дуэль «Ворчливая кружка»', () => {
     expect(lookAt(createDuel(), TELL_MS).turning).toBe(false);
     expect(loopOf(createDuel())).toContain('yawn');
     expect(loopOf({ ...createDuel(), awake: 1 })).not.toContain('yawn');
+  });
+  test('рискованный ход доступен даже под взглядом Хмурыча', () => {
+    const s = createDuel();
+    const watch = TELL_MS + HOLD_MS.away + GRACE_MS;
+    for (const action of ['pour', 'swap'] as const) {
+      expect(canPlay(s, action)).toBe(true);
+      expect(play(s, action, moodFor(s, action, watch)).caught).toBe(true);
+    }
   });
   test('нажала на миг позже — засчитано, заметно позже — попалась', () => {
     const end = TELL_MS + HOLD_MS.away;

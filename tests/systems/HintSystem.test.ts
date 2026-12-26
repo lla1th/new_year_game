@@ -56,3 +56,17 @@ test('цель в Дневнике: у каждой есть текст, дел�
   }
   expect(key()).toBeNull();
 });
+
+test('ярмарка даёт три разные подсказки и начинает заново после находки', () => {
+  const flags = new Set<FlagId>();
+  const hints = new HintSystem(GOALS.filter(g => g.flag === 'FAIR_LIT'), f => flags.has(f));
+  for (const [part, flag] of [
+    ['nose', 'SQUARE_BAR_DUEL_WON'], ['cork', 'FAIR_SNOWMAN_NOSE'], ['snow', 'FAIR_DRIFT_BULB'],
+    ['hook', 'FAIR_HOOK_TAKEN'], ['hang', 'FAIR_BLESK_HUNG'], ['install', 'FAIR_BULBS_IN'], ['wires', 'FAIR_LIT'],
+  ] as const) {
+    const key = 'hint.fair.' + part;
+    expect([hints.nextHint(), hints.nextHint(), hints.nextHint(), hints.nextHint()]).toEqual([key + '.1', key + '.2', key, key]);
+    flags.add(flag);
+  }
+  expect(hints.nextHint()).toBeNull();
+});

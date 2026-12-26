@@ -5,7 +5,7 @@ import { doorHint } from '../../src/game/levels/doorHints';
 import { GOSSIPS } from '../../src/scenes/station/gossip';
 import { NavGrid } from '../../src/game/nav/NavGrid';
 import { screenMap } from '../../src/game/script/screenMap';
-import { availableTopics } from '../../src/game/talk/topics';
+import { availableTopics, finishTopic } from '../../src/game/talk/topics';
 import { SUSPECT_IDS } from '../../src/puzzles/logic/case';
 import { CONNECTIONS, visitsOpen } from '../../src/puzzles/logic/expressBoard';
 import { GameStateModel } from '../../src/state/GameStateModel';
@@ -18,21 +18,28 @@ const talks: TalksFile = readJson('data/talks.json');
 function start(talk?: TalkResult) {
   const h = harness(STATION, { talk });
   for (const flag of ['EXPRESS_ENTERED', 'EXPRESS_LEKHA_BRIEFED', ...GOSSIPS.map(g => g.seen)] as FlagId[]) h.state.setFlag(flag);
+  h.state.setFlag('EXP_DOOR_PEACOCK');
   return h;
 }
 type H = ReturnType<typeof start>;
 const at = async (h: H, screen: string, act: () => Promise<unknown>) => { h.setScreen(screen); await act(); };
 
+function choose(h: H, who: string, id: string) {
+  const topic = availableTopics(talks[who], who, h.state).find(t => t.id === id);
+  expect(topic, id).toBeDefined();
+  finishTopic(h.state, who, topic!);
+}
+
 const STEPS: [FlagId, string, (h: H) => Promise<unknown>][] = [
-  ['EXP_GROMOV_HEARD', 'whisper', h => at(h, 'corridor_rear', () => h.click('door_gromov'))],
+  ['EXP_GROMOV_HEARD', 'whisper', h => at(h, 'peacock', () => h.click('gromov'))],
   ['EXP_GROMOV_LIST', 'list', h => at(h, 'samovarova', () => h.click('passenger_list'))],
   ['EXP_GROMOV_NAME', 'steam', h => at(h, 'dining', () => h.use('samovarova', 'ITEM_PASSENGER_LIST'))],
-  ['EXP_GROMOV_TOLD', 'tell', h => at(h, 'dining', () => h.click('peacock'))],
-  ['EXP_GROMOV_TRADE', 'lipstick', h => at(h, 'dining', () => h.click('fifa'))],
+  ['EXP_GROMOV_TOLD', 'tell', async h => choose(h, 'peacock', 'told')],
+  ['EXP_GROMOV_TRADE', 'lipstick', async h => choose(h, 'fifa', 'trade')],
   ['EXP_GROMOV_FOIL', 'foil', h => at(h, 'ledenchik', () => h.click('candy_table'))],
   ['EXP_GROMOV_LIPSTICK', 'trade', h => at(h, 'dining', () => h.use('fifa', 'ITEM_FOIL'))],
   ['EXP_GROMOV_OPEN', 'saucer', h => at(h, 'dining', () => h.use('peacock', 'ITEM_LIPSTICK'))],
-  ['EXP_GROMOV_BOOK', 'enter', h => h.enter('gromov')],
+  ['EXP_GROMOV_BOOK', 'enter', h => h.enter('peacock')],
 ];
 
 describe('суфлёр Громов', () => {
@@ -50,8 +57,9 @@ describe('суфлёр Громов', () => {
     expect(h.log).toContain('dialog:express_gromov_meeting');
     await h.click('to_corridor');
     expect(h.state.hasFlag('EXP_GROMOV_LEFT')).toBe(true);
-    await h.click('door_gromov');
-    expect(h.screen).toBe('gromov');
+    expect(STATION.screens).not.toHaveProperty('gromov');
+    await h.click('door_peacock');
+    expect(h.screen).toBe('peacock');
   });
 
   test('раньше времени ни список, ни фантик не взять', async () => {
@@ -60,8 +68,8 @@ describe('суфлёр Громов', () => {
     await at(h, 'ledenchik', () => h.click('candy_table'));
     expect(h.state.inventory).toEqual([]);
     await STEPS[0][2](h);
-    await h.click('door_gromov');
-    expect(h.screen).toBe('corridor_rear');
+    await h.click('gromov');
+    expect(h.screen).toBe('peacock');
     expect(h.log.at(-1)).toBe('say:gromov:station.gromov.again');
   });
 
@@ -74,17 +82,17 @@ describe('суфлёр Громов', () => {
     expect(visitsOpen(state)).toBe(true);
   });
 
-  test('после раскрытого дела без Громова дверь не заводит в тупик', async () => {
+  test('после раскрытого дела без Громова разговор не заводит в тупик', async () => {
     const h = start();
     h.state.setFlag('EXPRESS_VERDICT');
-    await at(h, 'corridor_rear', () => h.click('door_gromov'));
+    await at(h, 'peacock', () => h.click('gromov'));
     expect(h.state.hasFlag('EXP_GROMOV_HEARD')).toBe(false);
     await at(h, 'samovarova', () => h.click('passenger_list'));
     expect(h.state.inventory).toEqual([]);
   });
 
   test('к новым местам можно дойти', () => {
-    for (const [screen, ids] of [['corridor_rear', ['door_gromov']], ['samovarova', ['passenger_list']], ['ledenchik', ['candy_table']], ['gromov', ['gromov', 'scripts', 'to_corridor']]] as const) {
+    for (const [screen, ids] of [['samovarova', ['passenger_list']], ['ledenchik', ['candy_table']], ['peacock', ['gromov', 'music_stand', 'earplug_packet', 'feather', 'to_corridor']]] as const) {
       const map = screenMap(STATION.screens[screen], readJson);
       const grid = new NavGrid(map.walkable, map.blockers, 16, map.widthPx);
       for (const id of ids) {
@@ -105,17 +113,17 @@ describe('разговор с пассажиром', () => {
     quiet.state.setFlag('EXPRESS_LINK_STAIN');
     await at(quiet, 'dining', () => quiet.click('samovarova'));
     expect(quiet.log).not.toContain('puzzle:P-ASK-SAMOVAROVA');
-    expect(quiet.log).toContain('say:ksyusha:express.ask.search.samovarova');
+    expect(quiet.log.some(line => line.includes('express.ask.search'))).toBe(false);
   });
 
-  test('«Спросить о находке» видно, пока есть незаданный вопрос', () => {
+  test('«Спросить о находке» доступно и после первого ответа', () => {
     const state = new GameStateModel();
     const ids = () => availableTopics(talks.samovarova, 'samovarova', state).map(t => t.id);
     expect(ids()).not.toContain('evidence');
     state.addClue('CLUE_SALT');
     expect(ids()).toContain('evidence');
     state.markTalkSeen('CLUE_SALT');
-    expect(ids()).not.toContain('evidence');
+    expect(ids()).toContain('evidence');
   });
 
   test('темы пассажиров одноразовые, находка открывает новую, а пустому меню есть замена', () => {

@@ -35,10 +35,10 @@ export const createDuel = (soft = 0): DuelState =>
 /** После «Хихик!» наливают заново, но Хмурыч остаётся наполовину размякшим. */
 export const pourAgain = (s: DuelState): DuelState => createDuel(Math.floor(s.soft / 2));
 
-export const TELL_MS = 1100;
-export const HOLD_MS: Record<Mood, number> = { away: 4000, watch: 2600, asleep: 4000 };
+export const TELL_MS = 2200;
+export const HOLD_MS: Record<Mood, number> = { away: 6200, watch: 4800, asleep: 6200 };
 /** Нажала на миг позже, чем он обернулся, — засчитываем. */
-export const GRACE_MS = 450;
+export const GRACE_MS = 800;
 
 /** Чем Хмурыч занят над этой кружкой, по кругу: выспавшийся не зевает. */
 export const loopOf = (s: DuelState): Tell[] => {

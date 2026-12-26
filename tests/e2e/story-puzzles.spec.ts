@@ -2,10 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { GameStateModel } from '../../src/state/GameStateModel';
 import { SAVE_KEY } from '../../src/state/SaveService';
 import { HELP_AFTER } from '../../src/puzzles/logic/sacks';
-import { PRYANYA } from '../../src/puzzles/logic/hide';
 import type { Fork } from '../../src/puzzles/logic/tracks';
 import { expectNoErrors, openGame, type Game } from './helpers';
-import { chooseTrail, control, field, narrowCookies, playSacks, playTracks, press } from './story-puzzles';
+import { chooseTrail, control, field, catchPryanya, playSacks, playTracks, press } from './story-puzzles';
 
 /* Три загадки «След Василисы», «Завал на складе», «Который из них Пряня?» — мышью на ПК и пальцем на iPhone. */
 
@@ -93,18 +92,13 @@ function suite() {
         expectNoErrors(game.errors);
     });
 
-    test('который из них Пряня: приметы, лишние, обман про пуговицы', async ({ page }) => {
+    test('который из них Пряня: наблюдение, погоня и молоко', async ({ page }) => {
         const game = await start(page);
         await open(game, 'P-HIDE');
         await shot(game, 'hide-start');
-        await press(game, `hide-${PRYANYA}`);
-        await expect.poll(() => text(game, 'hide-status')).toContain('спросить Кондитера');
-        const pair = await narrowCookies(game);
-        expect(pair).toHaveLength(2);
-        await expect.poll(() => text(game, 'hide-status')).toContain('Кажется, три');
-        await shot(game, 'hide-pair');
-        await press(game, `hide-${pair.find(i => i !== PRYANYA)}`);
-        await expect.poll(() => text(game, 'hide-status')).toContain('Две пуговицы');
+        await expect.poll(() => text(game, 'hide-status')).toContain('подглядывает');
+        await catchPryanya(game);
+        await expect.poll(() => text(game, 'hide-status')).toContain('икнул');
         await shot(game, 'hide-angry');
         await game.overlayClosed();
         await result(page).toBe(true);

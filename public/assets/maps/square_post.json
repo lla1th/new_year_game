@@ -39,7 +39,7 @@
     },
     {
       "name": "depthScale",
-      "value": "{\"stops\":[[755,0.79],[935,0.96],[1060,1.04]]}",
+      "value": "{\"stops\":[[790,0.79],[1055,1]]}",
       "type": "string"
     }
   ],
@@ -55,13 +55,13 @@
       "y": 0,
       "objects": [
         {
-          "id": 8,
+          "id": 4,
           "name": "",
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 65,
-          "y": 765,
+          "x": 70,
+          "y": 790,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -70,16 +70,16 @@
               "y": 0
             },
             {
-              "x": 1790,
+              "x": 1780,
               "y": 0
             },
             {
-              "x": 1790,
-              "y": 295
+              "x": 1780,
+              "y": 265
             },
             {
               "x": 0,
-              "y": 295
+              "y": 265
             }
           ]
         }
@@ -112,8 +112,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 25,
-          "y": 160,
+          "x": 60,
+          "y": 145,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -122,27 +122,27 @@
               "y": 0
             },
             {
-              "x": 310,
+              "x": 340,
               "y": 0
             },
             {
-              "x": 310,
-              "y": 580
+              "x": 340,
+              "y": 620
             },
             {
               "x": 0,
-              "y": 580
+              "y": 620
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 190,
+              "value": 260,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 827,
+              "value": 835,
               "type": "int"
             },
             {
@@ -159,12 +159,12 @@
         },
         {
           "id": 2,
-          "name": "penguin",
+          "name": "postcard",
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 882.5,
-          "y": 326,
+          "x": 820,
+          "y": 445,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -173,32 +173,32 @@
               "y": 0
             },
             {
-              "x": 165,
+              "x": 660,
               "y": 0
             },
             {
-              "x": 165,
-              "y": 203
+              "x": 660,
+              "y": 300
             },
             {
               "x": 0,
-              "y": 203
+              "y": 300
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 810,
+              "value": 1095,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 880,
+              "value": 830,
               "type": "int"
             },
             {
               "name": "cursor",
-              "value": "talk",
+              "value": "hand",
               "type": "string"
             },
             {
@@ -210,12 +210,12 @@
         },
         {
           "id": 3,
-          "name": "post_box",
+          "name": "mailbox",
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 467,
-          "y": 377,
+          "x": 1562.5,
+          "y": 40,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -224,236 +224,32 @@
               "y": 0
             },
             {
-              "x": 196,
+              "x": 355,
               "y": 0
             },
             {
-              "x": 196,
-              "y": 370
+              "x": 355,
+              "y": 705
             },
             {
               "x": 0,
-              "y": 370
+              "y": 705
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 478,
+              "value": 1640,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 847,
+              "value": 830,
               "type": "int"
             },
             {
               "name": "cursor",
-              "value": "eye",
-              "type": "string"
-            },
-            {
-              "name": "facing",
-              "value": "ur",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 4,
-          "name": "post_bell",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 1062,
-          "y": 393,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 146,
-              "y": 0
-            },
-            {
-              "x": 146,
-              "y": 117
-            },
-            {
-              "x": 0,
-              "y": 117
-            }
-          ],
-          "properties": [
-            {
-              "name": "approachX",
-              "value": 1080,
-              "type": "int"
-            },
-            {
-              "name": "approachY",
-              "value": 845,
-              "type": "int"
-            },
-            {
-              "name": "cursor",
-              "value": "eye",
-              "type": "string"
-            },
-            {
-              "name": "facing",
-              "value": "ur",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 5,
-          "name": "post_letters",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 1260,
-          "y": 424,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 320,
-              "y": 0
-            },
-            {
-              "x": 320,
-              "y": 80
-            },
-            {
-              "x": 0,
-              "y": 80
-            }
-          ],
-          "properties": [
-            {
-              "name": "approachX",
-              "value": 1320,
-              "type": "int"
-            },
-            {
-              "name": "approachY",
-              "value": 846,
-              "type": "int"
-            },
-            {
-              "name": "cursor",
-              "value": "eye",
-              "type": "string"
-            },
-            {
-              "name": "facing",
-              "value": "ur",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 6,
-          "name": "post_shelves",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 1225,
-          "y": 175,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 660,
-              "y": 0
-            },
-            {
-              "x": 660,
-              "y": 240
-            },
-            {
-              "x": 0,
-              "y": 240
-            }
-          ],
-          "properties": [
-            {
-              "name": "approachX",
-              "value": 1580,
-              "type": "int"
-            },
-            {
-              "name": "approachY",
-              "value": 845,
-              "type": "int"
-            },
-            {
-              "name": "cursor",
-              "value": "eye",
-              "type": "string"
-            },
-            {
-              "name": "facing",
-              "value": "ul",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 7,
-          "name": "post_parcel",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 1610,
-          "y": 398,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 220,
-              "y": 0
-            },
-            {
-              "x": 220,
-              "y": 110
-            },
-            {
-              "x": 0,
-              "y": 110
-            }
-          ],
-          "properties": [
-            {
-              "name": "approachX",
-              "value": 1660,
-              "type": "int"
-            },
-            {
-              "name": "approachY",
-              "value": 848,
-              "type": "int"
-            },
-            {
-              "name": "cursor",
-              "value": "eye",
+              "value": "hand",
               "type": "string"
             },
             {
@@ -476,26 +272,26 @@
       "y": 0,
       "objects": [
         {
-          "id": 9,
+          "id": 5,
           "name": "spawn",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 355,
-          "y": 910,
+          "x": 260,
+          "y": 850,
           "width": 0,
           "height": 0
         },
         {
-          "id": 10,
+          "id": 6,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 255,
-          "y": 940,
+          "x": 350,
+          "y": 890,
           "width": 0,
           "height": 0
         }
@@ -510,59 +306,9 @@
       "visible": true,
       "x": 0,
       "y": 0,
-      "objects": [
-        {
-          "id": 11,
-          "name": "penguin",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 965,
-          "y": 529,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 529,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "penguin_body",
-              "type": "string"
-            },
-            {
-              "name": "flip",
-              "value": true,
-              "type": "bool"
-            },
-            {
-              "name": "scale",
-              "type": "float",
-              "value": 1.16
-            },
-            {
-              "name": "anim",
-              "value": "penguin_sort",
-              "type": "string"
-            },
-            {
-              "name": "canTurn",
-              "value": true,
-              "type": "bool"
-            },
-            {
-              "name": "ambient",
-              "value": "ambient.post_penguin",
-              "type": "string"
-            }
-          ]
-        }
-      ]
+      "objects": []
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 12
+  "nextobjectid": 7
 }

@@ -34,10 +34,10 @@ export default defineScreen({
   depthScale: { stops: [[750,0.76],[940,0.96],[1060,1.02]] },
   walkable: [[[120, 860], [2760, 860], [2760, 1060], [120, 1060]], [[120, 740], [320, 740], [320, 890], [120, 890]], [[2220, 745], [2430, 745], [2430, 890], [2220, 890]]],
   blockers: [[[2640, 952], [2880, 905], [2880, 1080], [2530, 1080]]],
-  points: { spawn: [235, 920], spitz_spawn: [160, 935], gifts_lookout: [1850, 1005], award_lookout: [2410, 969], contact_fifa: [928, 677], contact_fifa_finale: [928, 677], contact_peacock: [1456, 680], contact_peacock_tail: [614, 680], board_lookout: [2330, 925], samovarova_a: [580, 880], samovarova_b: [1070, 880] },
+  points: { spawn: [235, 920], spitz_spawn: [390, 950], gifts_lookout: [1850, 1005], award_lookout: [2410, 969], contact_fifa: [928, 677], contact_fifa_finale: [928, 677], contact_peacock: [1456, 680], contact_peacock_tail: [614, 680], board_lookout: [2330, 925], samovarova_a: [580, 936], samovarova_b: [1070, 936] },
   arrivals: {
-    corridor: { ksyusha: [235, 920], spitz: [160, 935] },
-    corridor_rear: { ksyusha: [2320, 880], spitz: [2275, 930] },
+    corridor: { ksyusha: [295, 920], spitz: [135, 950] },
+    corridor_rear: { ksyusha: [2370, 890], spitz: [2205, 930] },
   },
   banter: banter('EXP_AT_TAIL', 'EXP_AT_ALL'),
   async onEnter(g) {
@@ -60,7 +60,7 @@ export default defineScreen({
       sprite: { texture: 'ledenchik_body', anim: 'ledenchik_sleep', speaker: 'ledenchik', ambient: 'ambient.ledenchik_sleep' },
       states: [{ when: { not: 'EXPRESS_BODY_MOVED' }, visible: false }],
       click: { size: [110, 250], offset: [0, 4] },
-      approach: { at: [-46, 127], face: 'ur' },
+      approach: { at: [-115, 127], face: 'ur' },
       enabledIf: 'EXPRESS_BODY_MOVED',
       ...passenger('ledenchik'),
     }),

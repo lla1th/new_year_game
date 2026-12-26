@@ -1,6 +1,8 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
 import { encounter } from '../town';
 
+import { collectNikaGifts } from './steps';
+
 export default defineScreen({
   id: 'entrance', district: 'FAIR',
   background: 'bg_fair_entrance', width: 2880, footsteps: 'snow', music: 'mus_fair',
@@ -12,11 +14,11 @@ export default defineScreen({
     [[1455, 862], [1665, 862], [1665, 912], [1455, 912]], // площадка прямо перед подвесом
     [[1880, 778], [2355, 778], [2355, 810], [1880, 810]],
   ],
-  points: { spawn: [380, 930], spitz_spawn: [290, 970] },
+  points: { spawn: [380, 930], spitz_spawn: [205, 960] },
   arrivals: {
     yard: { ksyusha: [740, 935], spitz: [814, 975] },
-    square: { ksyusha: [220, 875], spitz: [280, 910] },
-    tree: { ksyusha: [220, 875], spitz: [280, 910] },
+    square: { ksyusha: [285, 885], spitz: [125, 910] },
+    tree: { ksyusha: [285, 885], spitz: [125, 910] },
     backyard: { ksyusha: [2698, 778], spitz: [2635, 830] },
   },
   objects: {
@@ -60,9 +62,13 @@ export default defineScreen({
       sprite: { texture: 'nika_body', anim: 'nika_pour', ambient: 'ambient.nika_pour' },
       frozen: { until: 'FAIR_LIT' },
       click: { shape: [[-48, -94], [-48, -123], [-31, -158], [-32, -220], [-17, -236], [12, -230], [34, -204], [31, -154], [63, -128], [88, -94]] },
-      approach: { at: [35, 68], face: 'ul' },
+      approach: { at: [115, 68], face: 'ul' },
       cursor: 'talk',
-      async onUse(g) { if (g.has('FAIR_LIT')) await g.openTalk('nika'); else await g.say('ksyusha', 'fair.nika.frozen'); },
+      async onUse(g) {
+        if (!g.has('FAIR_LIT')) return g.say('ksyusha', 'fair.nika.frozen');
+        if (await collectNikaGifts(g)) g.checkpoint();
+        else await g.openTalk('nika');
+      },
       onInspect: g => g.say('ksyusha', g.has('FAIR_LIT') ? 'fair.nika.inspect' : 'fair.nika.frozen'),
       onItem: {
         ITEM_SHOVEL: g => g.has('FAIR_LIT')

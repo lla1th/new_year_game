@@ -177,6 +177,11 @@ export class WiresScreen extends OverlayScreen {
     private onUp(p: Input.Pointer): void {
         const drag = this.drag;
         if (!drag || drag.pointerId !== p.id) return;
+        if (joinsPair(this.state.paths[drag.pair.color] ?? [], drag.pair) && !joinsPair(drag.cells, drag.pair)) {
+            this.drag = this.touchPath = null;
+            this.redraw();
+            return;
+        }
         this.state = this.mobile ? commitTouchPath(this.state, drag.pair, drag.cells) : drawPath(this.state, drag.pair.color, drag.cells);
         this.touchPath = this.mobile && !joinsPair(drag.cells, drag.pair) ? { pair: drag.pair, cells: [...drag.cells] } : null;
         this.drag = null;
@@ -250,7 +255,18 @@ export class WiresScreen extends OverlayScreen {
                 const last = knots[knots.length - 1];
                 if (Math.hypot(last.x - drag.tip.x, last.y - drag.tip.y) > 5) knots.push(drag.tip);
             }
-            if (knots.length > 1) drawCable(g, knots, color, !joined, Boolean(drag && blocked));
+            if (knots.length > 1) drawCable(g, knots, color, !joined, false);
+            if (drag && !joined) {
+                const { x, y } = drag.tip;
+                if (this.mobile) g.lineStyle(5, 0xffe6aa).lineBetween(x, y, x, y - 50).strokeCircle(x, y - 58, 9);
+                if (blocked && cellAt(drag.position)) {
+                    g.lineStyle(5, 0xffbd52);
+                    for (let i = 0; i < 6; i++) {
+                        const dx = Math.cos(i * Math.PI / 3), dy = Math.sin(i * Math.PI / 3);
+                        g.lineBetween(x + dx * 14, y + dy * 14, x + dx * 30, y + dy * 30);
+                    }
+                }
+            }
             if (this.mobile && !joined && (drag || this.touchPath?.pair === pair) && cells.length) {
                 const { x, y } = center(cells[cells.length - 1]);
                 g.lineStyle(4, 0xffe6aa, 0.95).strokeCircle(x, y, CELL * 0.42);

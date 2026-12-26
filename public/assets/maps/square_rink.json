@@ -14,22 +14,22 @@
   "properties": [
     {
       "name": "background",
-      "value": "train_gromov",
+      "value": "bg_rink",
       "type": "string"
     },
     {
       "name": "footsteps",
-      "value": "floor",
+      "value": "snow",
       "type": "string"
     },
     {
       "name": "levelId",
-      "value": "STATION",
+      "value": "SQUARE",
       "type": "string"
     },
     {
       "name": "music",
-      "value": "mus_express",
+      "value": "mus_square",
       "type": "string"
     },
     {
@@ -39,7 +39,7 @@
     },
     {
       "name": "depthScale",
-      "value": "{\"stops\":[[850,0.96],[930,1.14],[1050,1.27]]}",
+      "value": "{\"stops\":[[650,0.65],[1050,1]]}",
       "type": "string"
     }
   ],
@@ -60,8 +60,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 70,
-          "y": 873,
+          "x": 65,
+          "y": 650,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -70,45 +70,16 @@
               "y": 0
             },
             {
-              "x": 1770,
+              "x": 1790,
               "y": 0
             },
             {
-              "x": 1770,
-              "y": 177
+              "x": 1790,
+              "y": 405
             },
             {
               "x": 0,
-              "y": 177
-            }
-          ]
-        },
-        {
-          "id": 5,
-          "name": "",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 60,
-          "y": 824,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 200,
-              "y": 0
-            },
-            {
-              "x": 200,
-              "y": 80
-            },
-            {
-              "x": 0,
-              "y": 80
+              "y": 405
             }
           ]
         }
@@ -123,37 +94,7 @@
       "visible": true,
       "x": 0,
       "y": 0,
-      "objects": [
-        {
-          "id": 6,
-          "name": "",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 600,
-          "y": 868,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 172,
-              "y": 0
-            },
-            {
-              "x": 172,
-              "y": 70
-            },
-            {
-              "x": 0,
-              "y": 70
-            }
-          ]
-        }
-      ]
+      "objects": []
     },
     {
       "id": 3,
@@ -167,12 +108,12 @@
       "objects": [
         {
           "id": 1,
-          "name": "gromov",
+          "name": "to_square",
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1170,
-          "y": 585,
+          "x": 65,
+          "y": 75,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -181,54 +122,49 @@
               "y": 0
             },
             {
-              "x": 240,
+              "x": 330,
               "y": 0
             },
             {
-              "x": 240,
-              "y": 340
+              "x": 330,
+              "y": 525
             },
             {
               "x": 0,
-              "y": 340
+              "y": 525
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 1080,
+              "value": 235,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 950,
+              "value": 720,
               "type": "int"
             },
             {
               "name": "cursor",
-              "value": "talk",
+              "value": "exit",
               "type": "string"
             },
             {
               "name": "facing",
-              "value": "ur",
-              "type": "string"
-            },
-            {
-              "name": "hiddenIf",
-              "value": "EXP_AT_GROMOV",
+              "value": "ul",
               "type": "string"
             }
           ]
         },
         {
           "id": 2,
-          "name": "scripts",
+          "name": "skates",
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 451,
-          "y": 570,
+          "x": 637.5,
+          "y": 160,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -237,32 +173,32 @@
               "y": 0
             },
             {
-              "x": 400,
+              "x": 535,
               "y": 0
             },
             {
-              "x": 400,
-              "y": 130
+              "x": 535,
+              "y": 440
             },
             {
               "x": 0,
-              "y": 130
+              "y": 440
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 521,
+              "value": 870,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 900,
+              "value": 700,
               "type": "int"
             },
             {
               "name": "cursor",
-              "value": "eye",
+              "value": "hand",
               "type": "string"
             },
             {
@@ -274,12 +210,12 @@
         },
         {
           "id": 3,
-          "name": "to_corridor",
+          "name": "rink_bell",
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 9,
-          "y": 139,
+          "x": 1560,
+          "y": 90,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -288,37 +224,37 @@
               "y": 0
             },
             {
-              "x": 316,
+              "x": 310,
               "y": 0
             },
             {
-              "x": 316,
-              "y": 735
+              "x": 310,
+              "y": 490
             },
             {
               "x": 0,
-              "y": 735
+              "y": 490
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 125,
+              "value": 1640,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 860,
+              "value": 700,
               "type": "int"
             },
             {
               "name": "cursor",
-              "value": "exit",
+              "value": "hand",
               "type": "string"
             },
             {
               "name": "facing",
-              "value": "ul",
+              "value": "ur",
               "type": "string"
             }
           ]
@@ -336,26 +272,26 @@
       "y": 0,
       "objects": [
         {
-          "id": 7,
+          "id": 5,
           "name": "spawn",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 345,
-          "y": 935,
+          "x": 235,
+          "y": 720,
           "width": 0,
           "height": 0
         },
         {
-          "id": 8,
+          "id": 6,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 245,
-          "y": 966,
+          "x": 330,
+          "y": 775,
           "width": 0,
           "height": 0
         }
@@ -370,108 +306,9 @@
       "visible": true,
       "x": 0,
       "y": 0,
-      "objects": [
-        {
-          "id": 9,
-          "name": "peacock_guest",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 878,
-          "y": 922,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 922,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "beloper_body",
-              "type": "string"
-            },
-            {
-              "name": "scale",
-              "type": "float",
-              "value": 0.9
-            },
-            {
-              "name": "hideIf",
-              "value": "EXP_GROMOV_LEFT",
-              "type": "string"
-            },
-            {
-              "name": "anim",
-              "value": "beloper_express",
-              "type": "string"
-            },
-            {
-              "name": "speaker",
-              "value": "peacock",
-              "type": "string"
-            },
-            {
-              "name": "ambient",
-              "value": "ambient.beloper_tea",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 10,
-          "name": "gromov",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 1290,
-          "y": 925,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 925,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "gromov_still",
-              "type": "string"
-            },
-            {
-              "name": "flip",
-              "value": true,
-              "type": "bool"
-            },
-            {
-              "name": "scale",
-              "type": "float",
-              "value": 0.82
-            },
-            {
-              "name": "hideIf",
-              "value": "EXP_AT_GROMOV",
-              "type": "string"
-            },
-            {
-              "name": "anim",
-              "value": "gromov_express",
-              "type": "string"
-            },
-            {
-              "name": "ambient",
-              "value": "ambient.gromov",
-              "type": "string"
-            }
-          ]
-        }
-      ]
+      "objects": []
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 11
+  "nextobjectid": 7
 }

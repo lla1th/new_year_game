@@ -451,7 +451,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 45,
+              "value": 260,
               "type": "int"
             },
             {
@@ -466,7 +466,7 @@
             },
             {
               "name": "facing",
-              "value": "ur",
+              "value": "ul",
               "type": "string"
             }
           ]
@@ -1005,8 +1005,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1430,
-          "y": 912,
+          "x": 1180,
+          "y": 955,
           "width": 0,
           "height": 0
         },
@@ -1185,7 +1185,7 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1600,
+          "x": 1650,
           "y": 980,
           "width": 0,
           "height": 0
@@ -1197,8 +1197,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1525,
-          "y": 970,
+          "x": 1490,
+          "y": 995,
           "width": 0,
           "height": 0
         },

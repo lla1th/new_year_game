@@ -78,11 +78,14 @@ test.each(['town_bar_time', 'town_rail_time', 'town_press'])('%s даёт пер
 });
 
 test('Громов появляется в списке после визита и присоединяется к общему столу', () => {
-  const flags = new Set<FlagId>(['EXPRESS_LINK_THEFT', 'EXPRESS_LINK_CRY', 'EXP_GOSSIP_KEY']);
+  const flags = new Set<FlagId>([
+    'EXPRESS_LINK_SAMPLE', 'EXPRESS_LINK_STAIN', 'EXPRESS_LINK_POUR', 'EXPRESS_LINK_CRY',
+    'EXPRESS_LINK_SNOW', 'EXPRESS_LINK_PRANK', 'EXPRESS_LINK_THEFT', 'EXP_GOSSIP_KEY',
+  ]);
   const has = (f: FlagId) => flags.has(f);
   expect(passengerPlaces(has).flatMap(group => group.people)).not.toContain('gromov');
   flags.add('EXP_GROMOV_LEFT');
-  expect(passengerPlaces(has)[1]).toEqual({ room: 'gromov', people: ['gromov'] });
+  expect(passengerPlaces(has)[1]).toEqual({ room: 'peacock', people: ['gromov'] });
   expect(passengerPlaces(has, true)[0].people).toContain('gromov');
 });
 

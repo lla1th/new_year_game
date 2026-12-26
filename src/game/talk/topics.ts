@@ -1,6 +1,6 @@
 import type { TalkDef, TalkTopic } from '../data/schemas';
 import type { GameStateModel } from '../../state/GameStateModel';
-import { hasNewQuestion, SUSPECT_IDS } from '../../puzzles/logic/case';
+import { questionsFor, SUSPECT_IDS } from '../../puzzles/logic/case';
 
 export const talkKey = (talkId: string, topicId: string): string => `${talkId}.${topicId}`;
 
@@ -16,10 +16,15 @@ export function availableTopics(def: TalkDef, talkId: string, state: GameStateMo
         if (asList(t.unless).some(f => state.hasFlag(f))) return false;
         if (t.level !== undefined && !t.level.includes(state.levelId)) return false;
         if (t.clue && !state.hasClue(t.clue)) return false;
-        if (t.evidence && !SUSPECT_IDS.some(id => id === def.speaker && hasNewQuestion(state, id))) return false;
+        if (t.evidence && !SUSPECT_IDS.some(id => id === def.speaker && questionsFor(state, id).length > 0)) return false;
         if (t.once === true && state.hasSeenTalk(talkKey(talkId, t.id))) return false;
         return true;
     });
+}
+
+export function finishTopic(state: GameStateModel, talkId: string, topic: TalkTopic): void {
+    if (topic.setFlag) state.setFlag(topic.setFlag);
+    if (topicMarksSeen(topic)) state.markTalkSeen(talkKey(talkId, topic.id));
 }
 
 /** Просмотренной отмечается только тема `once`; подсказка и обычные повторяемые темы — никогда. */

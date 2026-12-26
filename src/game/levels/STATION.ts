@@ -8,7 +8,6 @@ import fifaScreen from '../../scenes/station/fifa';
 import peacockScreen from '../../scenes/station/peacock';
 import plombirScreen from '../../scenes/station/plombir';
 import ledenchikScreen from '../../scenes/station/ledenchik';
-import gromovScreen from '../../scenes/station/gromov';
 import compartmentScreen from '../../scenes/station/compartment';
 import diningScreen from '../../scenes/station/dining';
 
@@ -25,7 +24,6 @@ export const STATION: LevelScript = {
         peacock: compileScreen(peacockScreen).script,
         plombir: compileScreen(plombirScreen).script,
         ledenchik: compileScreen(ledenchikScreen).script,
-        gromov: compileScreen(gromovScreen).script,
         compartment: compileScreen(compartmentScreen).script,
         dining: compileScreen(diningScreen).script,
     },

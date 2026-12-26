@@ -3517,5 +3517,35 @@
    "speaker": "shkoda",
    "key": "bar.plush.3"
   }
+ ],
+ "express_door_key": [
+  {
+   "speaker": "ksyusha",
+   "key": "station.doors.ask.key"
+  },
+  {
+   "speaker": "plombir",
+   "key": "station.doors.ask.key_reply"
+  }
+ ],
+ "express_door_heater": [
+  {
+   "speaker": "ksyusha",
+   "key": "station.doors.ask.heater"
+  },
+  {
+   "speaker": "samovarova",
+   "key": "station.doors.ask.heater_reply"
+  }
+ ],
+ "express_door_fifa": [
+  {
+   "speaker": "ksyusha",
+   "key": "station.doors.ask.fifa"
+  },
+  {
+   "speaker": "fifa",
+   "key": "station.doors.ask.fifa_reply"
+  }
  ]
 }

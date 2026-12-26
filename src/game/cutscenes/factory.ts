@@ -52,8 +52,10 @@ registerCutscene('factory_papers', async (scene, skipped) => {
     const sheets = Array.from({ length: PAPERS }, (_, i) => {
         const sheet = scene.add.rectangle(door.x, door.y - 90, 26, 34, 0xfff6e2).setDepth(door.y + 400).setVisible(false);
         const side = i % 2 ? 1 : -1;
-        const spread = side * (60 + i * 26);
-        const drop = 60 + (i % 5) * 45;
+        // Один листок зацепится за бант коробки, рядом с будущей находкой.
+        const ribbon = i === 1;
+        const spread = ribbon ? 1640 - door.x : side * (60 + i * 26);
+        const drop = ribbon ? 705 - door.y : 60 + (i % 5) * 45;
         const delay = i * 55;
         const flight = scene.tweens.addCounter({
             from: 0, to: 1, delay, duration: PAPERS_MS - PAPERS * 55,
@@ -63,11 +65,15 @@ registerCutscene('factory_papers', async (scene, skipped) => {
                     .setPosition(door.x + spread * t, door.y - 90 + (drop + 90) * t * t - Math.sin(Math.PI * t) * (110 + i % 4 * 30))
                     .setAngle(side * t * (200 + i * 25))
                     .setScale(0.6 + 0.6 * t, (0.6 + 0.6 * t) * (0.35 + 0.65 * Math.abs(Math.cos(t * 7 + i))))
-                    .setAlpha(Math.min(1, (1 - t) * 5));
+                    .setAlpha(ribbon ? 1 : Math.min(1, (1 - t) * 5));
             },
         });
-        return { sheet, flight };
+        return { sheet, flight, ribbon };
     });
     await Promise.race([skipped, new Promise<void>(resolve => { scene.time.delayedCall(PAPERS_MS, resolve); })]);
-    for (const { sheet, flight } of sheets) { flight.remove(); sheet.destroy(); }
+    for (const { sheet, flight, ribbon } of sheets) {
+        flight.remove();
+        if (ribbon) sheet.setPosition(1640, 705).setAngle(-20).setScale(1).setVisible(true);
+        else sheet.destroy();
+    }
 });

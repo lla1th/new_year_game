@@ -1,10 +1,11 @@
 import type { FlagId, PuzzleId } from '../../game/data/types';
 import type { SceneObjectDef, ScreenGame } from '../../game/scene/types';
 import type { SuspectId } from '../../puzzles/logic/case';
-import { flagOf, SUSPECT_IDS, topicStatus } from '../../puzzles/logic/case';
-import { askForHelp, boilWater, coolPlombir, giveFeather, swapCane } from './doors';
+import { stageOf } from '../../puzzles/logic/expressBoard';
+import { flagOf, SUSPECT_IDS } from '../../puzzles/logic/case';
+import { boilWater, coolPlombir, giveFeather, swapCane } from './doors';
 import { gossip, GOSSIPS } from './gossip';
-import { askAboutGromov, signSaucer, steamList, tradeFoil } from './gromovSteps';
+import { signSaucer, steamList, tradeFoil } from './gromovSteps';
 
 /** Пассажиры экспресса: где они сейчас и что с ними можно делать — одинаково в любом вагоне. */
 
@@ -26,7 +27,9 @@ const awayFlag = (who: SuspectId) => `EXP_AWAY_${who.toUpperCase()}` as FlagId;
 /** Первая непрослушанная сценка ждёт Ксюшу; когда всё услышано, пассажиры остаются там, где разговаривали последними. */
 function currentScene(g: Pick<Placement, 'has'>) {
   if (g.has('EXPRESS_VERDICT')) return undefined;
-  const open = GOSSIPS.filter(item => !g.has(item.until) && (!item.when || g.has(item.when)));
+  // После раннего признания Фифы остальные могут ещё скрывать свои проделки.
+  const open = GOSSIPS.filter(item => !g.has(item.until) && (!item.when || g.has(item.when))
+    && (item.at !== 'EXP_AT_ALL' || stageOf(flag => g.has(flag)) === 'visits'));
   return open.find(item => !g.has(item.seen)) ?? open.at(-1);
 }
 
@@ -43,7 +46,7 @@ export function passengerPlaces(has: ScreenGame['has'], next = false) {
   if (has('EXP_GROMOV_LEFT')) {
     const atTable = next ? scene?.at === 'EXP_AT_ALL' : has('EXP_AT_GROMOV');
     if (atTable) groups[0].people.push('gromov');
-    else groups.push({ room: 'gromov', people: ['gromov'] });
+    else groups.push({ room: 'peacock', people: ['gromov'] });
   }
   return groups;
 }
@@ -58,12 +61,10 @@ export function movePassengers(g: Placement): void {
   for (const who of SUSPECT_IDS) put(awayFlag(who), away.includes(who));
 }
 
-/** Пассажир: разговор с соседом, просьба, первый расспрос, дальше — меню тем с пунктом «Спросить о находке». */
+/** Пассажир: разговор с соседом, первый расспрос, дальше — меню тем с пунктом «Спросить о находке». */
 const suspect = (id: SuspectId) => async (g: ScreenGame) => {
   if (g.has('EXPRESS_BRYUZGIN_THAWED')) return g.say(id, `express.${id}.after`);
   if (await gossip(g, id)) return;
-  await askForHelp(g, id);
-  await askAboutGromov(g, id);
   const asked = flagOf('ASKED', id);
   if (!g.has(asked)) {
     await g.dialog(`express_ask_${id}`);
@@ -71,7 +72,6 @@ const suspect = (id: SuspectId) => async (g: ScreenGame) => {
   }
   const talk = await g.openTalk(id);
   if (talk === 'evidence') await g.openPuzzle(`P-ASK-${id.toUpperCase()}` as PuzzleId);
-  else if (talk === 'idle' && topicStatus({ hasClue: c => g.hasClue(c), hasFlag: f => g.has(f) }, id) === 'search') await g.say('ksyusha', `express.ask.search.${id}`);
   g.checkpoint();
 };
 

@@ -11,7 +11,7 @@ async function gossipOrTalk(g: ScreenGame, talk: 'penguin' | 'crow') {
 }
 
 /*
- * Центральная площадь — хаб. Панорама 4320×1080: `bg_square_dark_t23.webp` (огни дел — `squareMotion.ts`), после полуночи — `bg_square_midnight_t23.webp`.
+ * Центральная площадь — хаб. Панорама 6480×1080 с восточным крылом bg_annex: `bg_square_dark_t23.webp` (огни дел — `squareMotion.ts`), после полуночи — `bg_square_midnight_t23.webp`.
  * Ёлка (со Светой), ворота и сани открываются отдельными экранами: `tree`, `gate`, `sleigh` (старый формат).
  * `at` — подошвы в пикселях всей панорамы; `click`, `approach` — смещения от `at`.
  * Размер клика — коробка по центру над подошвами (`offset` двигает её).
@@ -38,12 +38,12 @@ const windowTrick = (anim: string, line: string, [x, y, w, h]: [number, number, 
 
 export default defineScreen({
   id: 'square', district: 'SQUARE',
-  background: 'bg_square', width: 4320, footsteps: 'snow', music: 'mus_square',
+  background: 'bg_square', width: 6480, footsteps: 'snow', music: 'mus_square',
   backgroundIf: { flag: 'MIDNIGHT', key: 'bg_square_midnight' },
   depthScale: { stops: [[600, 0.44], [690, 0.64], [850, 0.93], [1060, 1.03]] },
   walkable: [
     // У правой лавки мостовая доходит до нижнего ряда клеток, перед её ножкой.
-    [[40, 760], [4280, 760], [4280, 1072], [3952, 1072], [3952, 1060], [40, 1060]],
+    [[40, 760], [6440, 760], [6440, 1072], [3952, 1072], [3952, 1060], [40, 1060]],
     [[30, 680], [95, 680], [132, 780], [30, 780]],
     // переулок к фабрике (вглубь у витрины слева)
     [[780, 600], [940, 600], [1100, 776], [640, 776]],
@@ -60,9 +60,11 @@ export default defineScreen({
   points: { spawn: [300, 900], spitz_spawn: [380, 940] },
   // Куда встают Ксюша и шпиц, придя с другого экрана (бывшие spawn_from_* / spitz_from_*).
   arrivals: {
-    post: { ksyusha: [1100, 910], spitz: [1180, 930] },
+    sorting: { ksyusha: [1100, 910], spitz: [1180, 930] },
     press: { ksyusha: [2890, 915], spitz: [2970, 935] },
     pond: { ksyusha: [3690, 912], spitz: [3610, 935] },
+    post: { ksyusha: [4825, 808], spitz: [4740, 845] },
+    rink: { ksyusha: [6010, 808], spitz: [6100, 845] },
     street: { ksyusha: [110, 895], spitz: [184, 916] },
     chapel: { ksyusha: [3235, 740], spitz: [3190, 779] },
     entrance: { ksyusha: [3975, 760], spitz: [4030, 815] },
@@ -73,7 +75,7 @@ export default defineScreen({
     tower: { ksyusha: [2365, 891], spitz: [2441, 919] },
     gate: { ksyusha: [3680, 755], spitz: [3750, 805] },
     bar: { ksyusha: [452, 822], spitz: [540, 850] },
-    sleigh: { ksyusha: [900, 790], spitz: [840, 830] },
+    sleigh: { ksyusha: [1090, 835], spitz: [1240, 880] },
   },
   // Сохранения, сделанные в полуночной панораме, продолжают финал под ёлкой.
   onEnter: g => g.run([{
@@ -83,10 +85,10 @@ export default defineScreen({
   }]),
 
   objects: {
-    lane_post: sceneObject({
+    lane_sorting: sceneObject({
       at: [1190, 840], click: { size: [240, 76], offset: [0, 38] },
       approach: { at: [170, 75], face: 'dl' }, enabledIf: 'SQUARE_REACHED',
-      exit: { to: { district: 'SQUARE', screen: 'post' }, side: 'down', when: 'SQUARE_REACHED' },
+      exit: { to: { district: 'SQUARE', screen: 'sorting' }, side: 'down', when: 'SQUARE_REACHED' },
     }),
     lane_press: sceneObject({
       at: [2720, 840], click: { size: [240, 76], offset: [0, 38] },
@@ -97,6 +99,16 @@ export default defineScreen({
       at: [3860, 840], click: { size: [240, 76], offset: [0, 38] },
       approach: { at: [-170, 75], face: 'dr' }, enabledIf: 'SQUARE_REACHED',
       exit: { to: { district: 'SQUARE', screen: 'pond' }, side: 'down', when: 'SQUARE_REACHED' },
+    }),
+    to_post: sceneObject({
+      at: [4825, 710], approach: { at: [0, 98], face: 'ul' },
+      click: { size: [485, 650] },
+      exit: { to: { district: 'SQUARE', screen: 'post' }, side: 'up' },
+    }),
+    to_rink: sceneObject({
+      at: [6010, 715], approach: { at: [0, 93], face: 'ur' },
+      click: { size: [670, 590] },
+      exit: { to: { district: 'SQUARE', screen: 'rink' }, side: 'up' },
     }),
     tree: sceneObject({
       at: [2005, 775], approach: { at: [35, 86], face: 'ur' }, cursor: 'eye',
@@ -176,10 +188,11 @@ export default defineScreen({
       click: { size: [220, 310], offset: [14, 13] }, approach: { at: [236, 68], face: 'ur' }, cursor: 'talk',
       // Меню тем — `talks.json` → `snowman`
       onUse: g => g.openTalk('snowman'),
-      onInspect: g => g.say('ksyusha', g.has('FAIR_SNOWMAN_NOSE') ? 'square.snowman.cork.inspect' : 'square.snowman.inspect'),
+      onInspect: g => g.say('ksyusha', g.has('FAIR_SNOWMAN_NOSE') ? 'square.snowman.cork.inspect' : g.hasItem('ITEM_CORK') ? 'square.snowman.fit' : 'square.snowman.inspect'),
       onItem: {
         async ITEM_CORK(g) {
           if (g.has('FAIR_SNOWMAN_NOSE')) return g.wrongItem();
+          if (!g.hasItem('ITEM_BULB') && !g.hasSpace()) return g.say('ksyusha', 'common.pickup_inventory_full');
           g.take('ITEM_CORK'); g.set('FAIR_SNOWMAN_NOSE');
           await g.say('snowman', 'square.snowman.cork');
           await g.say('snowman', 'square.snowman.gift');

@@ -61,6 +61,7 @@ export function puzzleButton(layer: GameObjects.Container, x: number, y: number,
     hit.on('pointerout', () => { hovered = false; paint(); });
     hit.on(event, press);
     const setState = (active = true, selected = false) => {
+        if (enabled === active && highlighted === selected) return;
         enabled = active;
         highlighted = selected;
         if (enabled) hit.setInteractive({ cursor: 'var(--cursor-action)' });

@@ -18,11 +18,12 @@ const SCREENS: Record<string, string> = {
   factory_yard: 'factory/yard', factory_hall: 'factory/hall', factory_storage: 'factory/storage',
   forest_path: 'forest/path', cave_inside: 'cave/cave',
   home_apartment: 'home/apartment', home_street: 'home/street', home_party: 'home/party',
-  square_post: 'square/post', square_press: 'square/press', square_pond: 'square/pond',
+  square_sorting: 'square/sorting', square_press: 'square/press', square_pond: 'square/pond',
   square: 'square/square', square_gate: 'square/gate', square_sleigh: 'square/sleigh', square_tree: 'square/tree', square_bar: 'square/bar',
+  square_post: 'square/post', square_rink: 'square/rink',
   station_platform: 'station/platform', train_corridor: 'station/corridor', train_corridor_rear: 'station/corridor_rear',
   train_samovarova: 'station/samovarova', train_fifa: 'station/fifa', train_peacock: 'station/peacock',
-  train_plombir: 'station/plombir', train_ledenchik: 'station/ledenchik', train_gromov: 'station/gromov',
+  train_plombir: 'station/plombir', train_ledenchik: 'station/ledenchik',
   train_compartment: 'station/compartment', train_dining: 'station/dining',
 };
 

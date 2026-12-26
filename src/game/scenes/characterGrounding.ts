@@ -46,7 +46,7 @@ export function groundSquareProp(scene: Scene, sprite: GameObjects.Sprite, textu
 
 export function characterLighting(map: LevelMap) {
     switch (map.background) {
-        case 'bg_post':
+        case 'bg_sorting':
         case 'bg_press':
             return { tint: 0xffedd7, shadow: 0x502331, opacity: 0.56 };
         case 'bg_pond':
@@ -67,7 +67,7 @@ export function characterLighting(map: LevelMap) {
 
 /** Мебель и пятно опоры перемещаются и скрываются вместе с актёром. */
 export function groundWorkplace(scene: Scene, background: string, name: string, actor: GameObjects.Sprite) {
-    const desk = background === 'bg_post' && name === 'penguin';
+    const desk = background === 'bg_sorting' && name === 'penguin';
     const proof = background === 'bg_press' && name === 'crow';
     const crate = background === 'bg_factory_hall' && name === 'marmeladych_chew';
     if (!desk && !proof && !crate) return;

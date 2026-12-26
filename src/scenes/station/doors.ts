@@ -18,6 +18,7 @@ async function unlock(g: ScreenGame, cabin: Cabin): Promise<void> {
   g.sfx(sfx);
   g.checkpoint();
   await g.say('ksyusha', `station.doors.${cabin}.open`);
+  await g.goto('STATION', cabin);
 }
 
 async function locked(g: ScreenGame, cabin: Cabin): Promise<void> {
@@ -50,7 +51,8 @@ export function cabinDoor(cabin: Cabin, inspectKey: string): Pick<SceneObjectDef
 export function pickUp(item: ItemId, taken: FlagId, line: string) {
   const take = async (g: ScreenGame) => {
     if (g.has(taken)) return;
-    g.give(item); g.set(taken);
+    if (!g.giveOnce(item)) return g.say('ksyusha', 'common.pickup_inventory_full');
+    g.set(taken);
     g.checkpoint();
     await g.say('ksyusha', line);
   };
@@ -66,6 +68,9 @@ export async function fillBucket(g: ScreenGame): Promise<void> {
 
 /** Пломбир остужает ноги и отдаёт то, что ещё нужно: ключ маркиза и талую воду. */
 export async function coolPlombir(g: ScreenGame): Promise<void> {
+  if (!g.has('EXP_DOOR_PEACOCK') && !g.has('EXP_DOOR_PLOMBIR') && !g.hasSpace()) {
+    return g.say('ksyusha', 'common.pickup_inventory_full');
+  }
   await g.say('plombir', 'station.doors.plombir.bliss');
   g.take('ITEM_BUCKET_SNOW'); g.set('EXP_PLOMBIR_COOLED');
   if (!g.has('EXP_DOOR_PEACOCK')) g.give('ITEM_PEACOCK_KEY');
@@ -114,22 +119,4 @@ export async function swapCane(g: ScreenGame): Promise<void> {
     await g.say('ledenchik', 'station.doors.cane.mint');
   }
   await carveKey(g);
-}
-
-/** Один раз за игру пассажир сам говорит, чего ему не хватает: дверь уже осмотрена, а дело с места не сдвинулось. */
-const REQUESTS: { who: string; seen: FlagId; done: FlagId; asked: FlagId; lines: ['ksyusha' | 'plombir' | 'samovarova' | 'fifa', string][] }[] = [
-  { who: 'plombir', seen: 'EXP_SEEN_PEACOCK', done: 'EXP_PLOMBIR_COOLED', asked: 'EXP_ASKED_KEY',
-    lines: [['ksyusha', 'station.doors.ask.key'], ['plombir', 'station.doors.ask.key_reply']] },
-  { who: 'samovarova', seen: 'EXP_SEEN_PLOMBIR', done: 'EXP_HEATER_GOT', asked: 'EXP_ASKED_HEATER',
-    lines: [['ksyusha', 'station.doors.ask.heater'], ['samovarova', 'station.doors.ask.heater_reply']] },
-  { who: 'fifa', seen: 'EXP_SEEN_FIFA', done: 'EXP_KEY_SHAPE', asked: 'EXP_ASKED_SHAPE',
-    lines: [['ksyusha', 'station.doors.ask.fifa'], ['fifa', 'station.doors.ask.fifa_reply']] },
-];
-
-export async function askForHelp(g: ScreenGame, who: string): Promise<void> {
-  const request = REQUESTS.find(r => r.who === who);
-  if (!request || !g.has(request.seen) || g.has(request.done) || g.has(request.asked)) return;
-  for (const [speaker, key] of request.lines) await g.say(speaker, key);
-  g.set(request.asked);
-  g.checkpoint();
 }

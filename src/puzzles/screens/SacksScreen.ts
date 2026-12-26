@@ -90,14 +90,22 @@ export class SacksScreen extends OverlayScreen {
         const before = this.state;
         this.state = press(before, place);
         if (this.state === before) {
-            if (before.held !== null) { this.services.sfx('sfx_nope'); this.status.set(t('full')); }
+            if (before.held !== null) {
+                this.state = press(before, before.held);
+                this.refresh(true);
+                this.services.sfx('sfx_nope');
+                this.status.set(t('full'));
+            }
             else if (!before.solved) this.status.set(t('empty'));
             return;
         }
         const { held, solved, moves, places, seen } = this.state;
         if (held !== null && seen.length > before.seen.length) this.shakeDust(places[held].at(-1)!);
         this.services.sfx(solved ? 'sfx_solve' : 'sfx_click');
-        this.status.set(t(solved ? 'solved' : held !== null ? 'held' : 'start'));
+        if (held !== null && held !== CART && moves === 0) {
+            const actual = places[held].at(-1)!.kind;
+            this.status.set(`На бирке — ${t('label.' + TAGS[held])}. На крюке — ${t('label.' + actual)}. Куда поставить?`);
+        } else this.status.set(t(solved ? 'solved' : held !== null ? 'held' : 'start'));
         this.refresh(true);
         if (solved) this.leave();
         else if (moves >= HELP_AFTER && moves > before.moves) this.offerHelp();

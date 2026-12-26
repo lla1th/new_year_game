@@ -1,28 +1,22 @@
 import { canPlace, HAND_SIZE, handPosition, panRange, positionAt, STEP } from '../../src/puzzles/logic/expressLayout';
 import { test, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { noteFor, questionsFor, SUSPECT_IDS, TOPICS, topicStatus } from '../../src/puzzles/logic/case';
+import { noteFor, questionsFor, SUSPECT_IDS, TOPICS } from '../../src/puzzles/logic/case';
 import { activeRecords, CASE_CLUES, CONNECTIONS, findConnection, records, stageOf, STAGES, toggleThread, isCaseProven, versionAgainst, VERSIONS, visitsOpen } from '../../src/puzzles/logic/expressBoard';
 import { VISITS } from '../../src/puzzles/logic/visits';
 import { ALL_CLUE_IDS } from '../../src/game/data/types';
 import { GameStateModel } from '../../src/state/GameStateModel';
 
-test('главный вопрос открывают находка и вывод предыдущего шага, показание — только ответ', () => {
+test('главный вопрос открывает сама находка, показание — только ответ', () => {
   for (const topic of TOPICS) {
     const main = (state: GameStateModel) => questionsFor(state, topic.who).filter(q => 'record' in q);
     const state = new GameStateModel();
-    expect(topicStatus(state, topic.who)).toBe('early');
-    state.addClue(topic.clue);
     expect(main(state)).toEqual([]);
-    state.setFlag(topic.lead);
+    state.addClue(topic.clue);
     expect(main(state)).toEqual([topic]);
-    expect(topicStatus(state, topic.who)).toBe('open');
     expect(records(state)).not.toContain(topic.record);
     state.setFlag(topic.flag);
     expect(records(state)).toContain(topic.record);
-    const empty = new GameStateModel();
-    empty.setFlag(topic.lead);
-    expect(topicStatus(empty, topic.who)).toBe('search');
   }
 });
 
@@ -43,12 +37,52 @@ function solve(state: GameStateModel): string[] {
   return path;
 }
 
-test('дело проходится по цепочке, даже если все находки собраны заранее', () => {
+test('дело проходится, даже если все находки собраны заранее', () => {
   const state = new GameStateModel();
   for (const clue of CASE_CLUES) if (clue !== 'CLUE_SNOWFLAKE') state.addClue(clue);
   expect(solve(state)).toEqual(['samovarova', 'peacock', 'plombir', 'ledenchik', 'fifa', 'visits']);
   expect(isCaseProven(state)).toBe(true);
   expect(activeRecords(state)).toEqual([]);
+});
+
+test('каждую улику можно обсудить, а снимок доступен обоим собеседникам независимо', () => {
+  for (const clue of CASE_CLUES) {
+    const state = new GameStateModel();
+    state.addClue(clue);
+    const topics = SUSPECT_IDS.flatMap(id => questionsFor(state, id));
+    expect(topics.length, clue).toBeGreaterThan(0);
+    expect(topics.every(q => q.clue === clue)).toBe(true);
+    if (clue === 'CLUE_SNAPSHOT') {
+      state.markTalkSeen(clue);
+      expect(questionsFor(state, 'plombir')).toHaveLength(1);
+      expect(questionsFor(state, 'ledenchik')).toContain(TOPICS.find(t => t.who === 'ledenchik'));
+    }
+  }
+});
+
+test('порядок вопросов следует за находками, без приоритета главной улики', () => {
+  const state = new GameStateModel();
+  state.addClue('CLUE_SLIPPERS');
+  state.addClue('CLUE_SANDAL');
+  expect(questionsFor(state, 'plombir').map(q => q.clue)).toEqual(['CLUE_SLIPPERS', 'CLUE_SANDAL']);
+});
+
+test('можно начать с Фифы и пройти допросы и связи в обратном порядке', () => {
+  const state = new GameStateModel();
+  for (const q of [...TOPICS].reverse()) {
+    state.addClue(q.clue);
+    expect(questionsFor(state, q.who)).toContain(q);
+    state.setFlag(q.flag);
+  }
+  for (const clue of CASE_CLUES) state.addClue(clue);
+  for (const edge of [...CONNECTIONS].reverse()) {
+    if (edge.after) continue;
+    expect(findConnection(state, ...edge.pair)).toBe(edge);
+    for (const node of edge.pair) expect(activeRecords(state)).toContain(node);
+    state.setFlag(edge.flag);
+  }
+  expect(solve(state)).toEqual(['visits']);
+  expect(isCaseProven(state)).toBe(true);
 });
 
 test('старое сохранение с частью нитей доводится до конца', () => {
@@ -84,7 +118,6 @@ test('у каждого вывода и показания есть тексты
     ...SUSPECT_IDS.flatMap(id => {
       const state = new GameStateModel();
       ALL_CLUE_IDS.forEach(c => state.addClue(c));
-      TOPICS.forEach(q => state.setFlag(q.lead));
       return questionsFor(state, id).flatMap(q => {
         const key = 'record' in q ? q.record : q.clue;
         return [`express.question.${key}`, `express.answer.${key}`, `clue.${q.clue}.title`];

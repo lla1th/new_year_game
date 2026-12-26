@@ -1,69 +1,53 @@
 import { expect, test } from 'vitest';
-import { ask, COOKIES, createArcadeRound, createHide, fits, impostors, PRYANYA, remaining, STORY_CLUES, tap, wronged, type HideState } from '../../src/puzzles/logic/hide';
+import { createArcadeRound, createHide, fits, rotate, route, tap, showMilk, stopBelt, COUNT } from '../../src/puzzles/logic/hide';
 
-const clean = (state: HideState) => impostors(state).reduce((s, i) => tap(s, i), state);
-function toPair() {
+test('нельзя выиграть одной кнопкой или выбором одного места', () => {
   let state = createHide();
-  const left: number[] = [];
-  for (let i = 0; i < 3; i++) { state = clean(ask(state)); left.push(remaining(state).length); }
-  return { state, left };
-}
-
-test('приметы сужают круг 12 → 7 → 4 → 2, Пряня всегда остаётся', () => {
-  const { state, left } = toPair();
-  expect(COOKIES).toHaveLength(12);
-  expect(new Set(COOKIES.map(c => JSON.stringify(c))).size).toBe(12);
-  expect(left).toEqual([7, 4, 2]);
-  const [a, b] = remaining(state);
-  expect(a).toBe(PRYANYA);
-  expect({ ...COOKIES[a], buttons: 0 }).toEqual({ ...COOKIES[b], buttons: 0 });   // двое отличаются только пуговицами
+  for (let i = 0; i < 80; i++) {
+    state = tap(showMilk(state), 0);
+    if (state.phase === 'moving') state = stopBelt(state);
+    expect(state.solved).toBe(false);
+  }
 });
 
-test('последняя примета неверна: Кондитер забыл, сколько у Пряни пуговиц', () => {
-  expect(STORY_CLUES.slice(0, 3).every(clue => fits(COOKIES[PRYANYA], clue))).toBe(true);
-  expect(fits(COOKIES[PRYANYA], STORY_CLUES[3])).toBe(false);
-});
-
-test('кого ни возьми из двоих — Пряня выдаёт себя', () => {
-  const pair = ask(toPair().state);
-  expect(remaining(pair)).toHaveLength(2);
-  for (const i of remaining(pair)) expect(tap(pair, i)).toMatchObject({ solved: true, picked: i });
-});
-
-test('до первой приметы никого не убрать; убранный возвращается вторым нажатием', () => {
+test('пока лента движется, выбор закрыт, после промаха нужно снова найти Пряню', () => {
   const start = createHide();
-  expect(tap(start, 3)).toMatchObject({ result: 'ask_first', removed: [] });
-  const first = ask(start);
-  const out = tap(first, 2);
-  expect(out).toMatchObject({ result: 'removed', removed: [2] });
-  expect(tap(out, 2)).toMatchObject({ result: 'returned', removed: [] });
+  const moving = tap(start, start.target);
+  expect(moving.phase).toBe('moving');
+  expect(tap(moving, moving.target)).toBe(moving);
+  const stopped = stopBelt(moving);
+  expect(stopped.phase).toBe('choose');
+  expect(stopped.target === start.target).toBe(false);
+  expect(tap(stopped, start.target).phase).toBe('watch');
 });
 
-test('убрали Пряню — он фыркает; без него следующей приметы нет', () => {
-  const out = tap(clean(ask(createHide())), PRYANYA);
-  expect(out.result).toBe('snort');
-  expect(wronged(out)).toEqual([PRYANYA]);
-  expect(ask(out)).toMatchObject({ asked: 1, result: 'missing' });
-  expect(ask(tap(out, PRYANYA))).toMatchObject({ asked: 2, result: null });
+test('молоко только вызывает реакцию, промах в финале не сбрасывает погоню', () => {
+  const start = createHide();
+  const stopped = stopBelt(tap(start, start.target));
+  const hidden = tap(stopped, stopped.target);
+  expect(hidden.phase).toBe('milk');
+  expect(tap(hidden, hidden.target)).toBe(hidden);
+  const scared = showMilk(hidden);
+  expect(scared.solved).toBe(false);
+  expect(showMilk(scared)).toBe(scared);
+  expect(tap(scared, (scared.target + 1) % COUNT).phase).toBe('milk');
+  expect(tap(scared, scared.target).solved).toBe(true);
 });
 
-test('следующая примета — когда убраны все лишние; на втором промахе помогает шпиц', () => {
-  const first = ask(createHide());
-  const one = ask(first);
-  expect(one).toMatchObject({ asked: 1, result: 'extra', removed: [] });
-  const two = ask(one);
-  expect(two.result).toBe('spitz');
-  expect(two.removed).toHaveLength(1);
-  expect(impostors(first)).toContain(two.removed[0]);
-  const back = ask(ask(tap(clean(first), PRYANYA)));      // убран зря — шпиц возвращает
-  expect(back.result).toBe('spitz');
-  expect(remaining(back)).toContain(PRYANYA);
-});
-
-test('все приметы названы: больше Кондитер не помнит, убранного не выбрать', () => {
-  const pair = ask(toPair().state);
-  expect(ask(pair)).toBe(pair);
-  expect(tap(pair, 2)).toBe(pair);
+test('каждый поворот переставляет четыре места, Пряня меняет позицию', () => {
+  const slots = Array.from({ length: COUNT }, (_, i) => i);
+  for (const start of slots) {
+    for (let n = 0; n < 50; n++) {
+      let target = start;
+      for (const turn of route(start)) {
+        const next = slots.map(i => rotate(i, turn));
+        expect(next.filter((v, i) => v !== i).length).toBe(4);
+        expect(next.sort()).toEqual(slots);
+        target = rotate(target, turn);
+      }
+      expect(target === start).toBe(false);
+    }
+  }
 });
 
 test('мини-игра: приметы всегда указывают ровно на одного', () => {

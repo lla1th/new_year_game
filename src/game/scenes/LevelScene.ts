@@ -53,6 +53,7 @@ import { buildResidentMotion } from './residentMotion';
 import { buildFactoryMotion } from './factoryMotion';
 import { buildFairMotion } from './fairMotion';
 import { buildSquareMotion } from './squareMotion';
+import { buildTownLights, SQUARE_CORE } from './townLights';
 import { characterLighting, createContactShadow, groundSquareProp, groundWorkplace } from './characterGrounding';
 import { applyNameChoice, applySpitzName } from '../data/names';
 import { CROSSFADE_MS, getAudio } from '../audio/AudioManager';
@@ -133,6 +134,11 @@ const OUTLINE_SPRITES: Record<string, readonly string[]> = {
     table: ['table_notebook', 'table_tangerine'],
 };
 const SPITZ_FOLLOW_DIST = 80;
+
+function holidayDestination(level: LevelId, screen?: string | null): boolean {
+    return (level === 'SQUARE' && ['square', 'tree', 'bar'].includes(screen ?? 'square'))
+        || (level === 'HOME' && screen === 'street');
+}
 const SPITZ_SPEED_BONUS = 60;
 const SPITZ_SPEED = WALK_SPEED + SPITZ_SPEED_BONUS;
 const SPITZ_STEP_PX = 64;
@@ -229,6 +235,7 @@ export class LevelScene extends Scene
     /** Карусель ярмарки. */
     fairMotion?: ReturnType<typeof buildFairMotion>;
     /** Огни города, которые загораются на площади вслед за делами Ксюши. */
+    private townLights?: ReturnType<typeof buildTownLights>;
     private squareMotion?: ReturnType<typeof buildSquareMotion>;
     private hasWalkFrames = false;
     private readonly walkDirections = new Set<MoveDir>();
@@ -254,6 +261,7 @@ export class LevelScene extends Scene
     spitz: GameObjects.Sprite | null = null;
     spitzFollows = true;
     private spitzParked = false;
+    private restSpot?: { origin: Vec2; facing: Facing; point: Vec2 | null };
     private nameCancel: (() => void) | null = null;
     private talkCancel: (() => void) | null = null;
     private pos: Vec2 = { x: 0, y: 0 };
@@ -597,6 +605,8 @@ export class LevelScene extends Scene
             this.factoryMotion = undefined;
             this.fairMotion = undefined;
             this.squareMotion = undefined;
+            this.townLights?.destroy();
+            this.townLights = undefined;
             this.movingHotspots.clear();
             this.walkers.clear();
             if (this.script?.levelId !== script.levelId) this.screens.clear();   // puzzle state lives until the level ends
@@ -742,6 +752,7 @@ export class LevelScene extends Scene
         this.applyFrost();
         this.applySpriteRules();
         this.applyBackground();
+        this.townLights?.sync();
         this.syncAtmosphere?.(gameState.hasFlag('MIDNIGHT'), gameState.hasFlag('FAIR_LIT'), gameState.hasFlag('FAIR_BULBS_IN'));
         this.updateAmbientMotion?.(0);
         this.factoryMotion?.update(0);
@@ -1007,6 +1018,8 @@ export class LevelScene extends Scene
             this.factoryMotion = undefined;
             this.fairMotion = undefined;
             this.squareMotion = undefined;
+            this.townLights?.destroy();
+            this.townLights = undefined;
             this.dropAmbientBubble();
             this.pendingNpcSpeech.clear();
             this.cancelWalk();
@@ -1108,7 +1121,7 @@ export class LevelScene extends Scene
             frame = `view:${backgroundOffsetX}:${widthPx}`;
             if (!texture.has(frame)) texture.add(frame, 0, backgroundOffsetX, 0, widthPx, GAME_HEIGHT);
         }
-        return this.add.image(0, 0, key, frame).setOrigin(0, 0).setDepth(-1).setDisplaySize(widthPx, GAME_HEIGHT);
+        return this.add.image(0, 0, key, frame).setOrigin(0, 0).setDepth(-1).setDisplaySize(this.map.background === 'bg_square' ? SQUARE_CORE : widthPx, GAME_HEIGHT);
     }
 
     private buildScene (bgKey: string)
@@ -1118,6 +1131,8 @@ export class LevelScene extends Scene
         const shownBg = backgroundFor(this.map, f => gameState.hasFlag(f));
         const startKey = this.textures.exists(shownBg) ? shownBg : bgKey;
         this.bgImage = this.addBackground(startKey);
+        if (!bgMissing) this.townLights = buildTownLights(this, bgKey, this.map.widthPx, f => gameState.hasFlag(f));
+        const artWidth = bgKey === 'bg_square' ? SQUARE_CORE : this.map.widthPx;
         if (bgMissing) this.drawPlaceholderObjects();
         // The scenery, residents and the two companions share world depth.
         const fgKey = bgKey.replace(/^bg_/, 'fg_');
@@ -1128,10 +1143,10 @@ export class LevelScene extends Scene
                     continue;
                 }
                 const image = this.add.image(0, 0, fgKey).setOrigin(0, 0).setDepth(part.depth)
-                    .setDisplaySize(this.map.widthPx, GAME_HEIGHT);
+                    .setDisplaySize(artWidth, GAME_HEIGHT);
                 if (part.bounds) {
                     const [left, top, right, bottom] = part.bounds;
-                    const scaleX = image.width / this.map.widthPx;
+                    const scaleX = image.width / artWidth;
                     const scaleY = image.height / GAME_HEIGHT;
                     image.setCrop(left * scaleX, top * scaleY, (right - left) * scaleX, (bottom - top) * scaleY);
                 }
@@ -1237,6 +1252,7 @@ export class LevelScene extends Scene
         const initialTexture = this.hasWalkFrames ? FULL_POSES.d : this.ksyushaKey(false, 'idle');
         this.ksyusha = this.add.sprite(this.pos.x, this.pos.y, initialTexture).setOrigin(0.5, 1)
             .setTint(this.lighting.tint).setVisible(!this.screen?.illustration);
+        this.restSpot = undefined;
         this.setFacing('dr');
         this.cameras.main.setBounds(0, 0, this.map.widthPx, GAME_HEIGHT).setScroll(followScrollX(this.pos.x, 0, this.map.widthPx), 0);
         this.outlineGfx = this.add.graphics().setDepth(OUTLINE_DEPTH);
@@ -1591,6 +1607,7 @@ export class LevelScene extends Scene
         const target = script?.exitTarget?.(gameState);
         const texts = getGameData()?.texts;
         if (!target || !texts) return undefined;
+        if (gameState.holidayWalk && !holidayDestination(target.district, target.screen)) return texts.t('holiday.label');
         const districtKey = `map.${target.district}`;
         const screenKey = `${districtKey}.${target.screen}`;
         return texts.t(target.screen && texts.has(screenKey) ? screenKey : districtKey);
@@ -1804,6 +1821,10 @@ export class LevelScene extends Scene
             face: dir => this.setFacing(dir),
             openPuzzle: id => this.openPuzzle(id),
             goto: async (level, screen) => {
+                if (gameState.holidayWalk && !holidayDestination(level, screen)) {
+                    this.exitHeading = null;
+                    return this.say('ksyusha', 'holiday.closed');
+                }
                 const next = LevelScene.resolveLevel(level);
                 if (!next) { console.warn(`[LevelScene] level ${level} is not available`); return; }
                 // The script that asked for the move goes on after it (e.g. a thaw scene on the new screen);
@@ -1940,7 +1961,7 @@ export class LevelScene extends Scene
         const inFront = foregroundParts(key).some(part => isInFrontOfPoint(part, pt, spitz.depth));
         if (!inFront) return true;
         const frame = this.textures.getFrame(key);
-        const x = Math.floor(pt.x * frame.width / this.map.widthPx);
+        const x = Math.floor(pt.x * frame.width / (key === 'fg_square' ? SQUARE_CORE : this.map.widthPx));
         const y = Math.floor(pt.y * frame.height / GAME_HEIGHT);
         return (pixelAlpha(this.textures, x, y, key) ?? 0) < 128;
     }
@@ -2238,7 +2259,7 @@ export class LevelScene extends Scene
 
     checkpoint (): void
     {
-        if (this.editorMode) return;   // редактор не пишет сохранение игры
+        if (this.editorMode || gameState.holidayWalk) return;
         saveGame(gameState.toSaveData());
         bus.emit('checkpoint');
     }
@@ -2677,6 +2698,27 @@ export class LevelScene extends Scene
                 break;
             }
             remaining -= d;
+        }
+        // Выбираем место один раз за остановку. Катсцены сами управляют парой.
+        if (this.walk || this.skipCutscene || this.spitzParked) this.restSpot = undefined;
+        else {
+            if (!this.restSpot || this.restSpot.facing !== this.facing || distance(this.restSpot.origin, this.pos) > 1) {
+                const scale = this.depthFactor(this.pos);
+                const behind = this.facing === 'ul' || this.facing === 'dl' ? 1 : -1;
+                const free = (p: Vec2) => this.nav.isWalkable(p) && this.nav.canWalkBetween(sp, p)
+                    && !this.hotspotAt(p) && !this.hotspotAt({ x: p.x, y: p.y - 65 * scale });
+                const options = [behind, -behind].map(sign => ({
+                    x: this.pos.x + sign * 175 * scale, y: this.pos.y + 32 * scale,
+                }));
+                if (Math.abs(sp.x - this.pos.x) >= 145 * scale && distance(sp, this.pos) < 225 * scale)
+                    options.unshift({ x: sp.x, y: sp.y });
+                const point = options.find(free) ?? this.trail.find(p => distance(p, this.pos) >= 140 * scale && free(p));
+                this.restSpot = { origin: { ...this.pos }, facing: this.facing, point: point ?? null };
+            }
+            if (this.restSpot.point) {
+                target = this.restSpot.point;
+                remaining = 0;
+            }
         }
         // The chord to the trail can cross a corner even when Ksyusha's trail goes around it.
         if (this.nav.canWalkBetween(sp, target)) {

@@ -36,6 +36,7 @@ registerScreen('P-FROST', () => new FrostScreen());
 registerScreen('P-SIGNALS', () => new SignalScreen());
 
 import { EchoScreen } from './EchoScreen';
+// Резерв для старых сценариев. Клетка использует P-LOCK15.
 registerScreen('P-LATCH', () => new EchoScreen());
 import { TracksScreen } from './TracksScreen';
 for (const n of [1, 2, 3] as const) registerScreen(`P-ECHO-${n}`, () => new TracksScreen(n));

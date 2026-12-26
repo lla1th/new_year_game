@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { applyEdits, EditError, resolveScreenFile } from '../../tools/editor/applyEdits';
 
@@ -117,7 +118,7 @@ describe('applyEdits', () => {
 describe('resolveScreenFile', () => {
   const root = '/proj';
   test('разрешает только .ts внутри src/scenes', () => {
-    expect(resolveScreenFile('src/scenes/square/square.ts', root)).toBe('/proj/src/scenes/square/square.ts');
+    expect(resolveScreenFile('src/scenes/square/square.ts', root)).toBe(resolve(root, 'src/scenes/square/square.ts'));
     for (const bad of ['../package.json', 'src/game/x.ts', 'src/scenes/../game/x.ts', '/etc/passwd', 'src/scenes/a.json', 'src/scenes']) {
       expect(() => resolveScreenFile(bad, root), bad).toThrowError(expect.objectContaining({ code: 'FORBIDDEN_PATH' }));
     }

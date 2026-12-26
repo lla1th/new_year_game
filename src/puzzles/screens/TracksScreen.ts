@@ -19,8 +19,6 @@ const PATH: Record<Side, { from: [number, number]; to: [number, number]; sign: [
     right: { from: [50, 84], to: [90, 27], sign: [89.5, 21] },
 };
 const WIPE_RADIUS = 82;
-/** Сколько пикселей провести по сугробу, чтобы его смахнуть; одно касание снимает половину. */
-const WIPE_LENGTH = 170;
 
 const t = (id: string) => getGameData()?.texts.t(`forest.tracks.${id}`) ?? id;
 
@@ -38,6 +36,8 @@ export class TracksScreen extends OverlayScreen {
     private crosses!: GameObjects.Graphics;
     private status!: ReturnType<typeof statusPill>;
     private sniffButton!: ReturnType<typeof puzzleButton>;
+    private progressLabels = new Map<Side, GameObjects.Text>();
+    private activePointer?: number;
     private last: { x: number; y: number } | null = null;
 
     constructor(fork: Fork) {
@@ -52,10 +52,14 @@ export class TracksScreen extends OverlayScreen {
         const { fork } = state;
         this.root = root;
         this.spots = [];
+        this.activePointer = undefined;
         this.last = null;
         for (const side of SIDES) this.createTrail(side);
         for (const side of SIDES) {
             const [x, y] = PATH[side].sign;
+            const count = puzzleLabel(scene, x * 19.2, y * 10.8 + 89, '', 30, { strokeThickness: 5 });
+            this.progressLabels.set(side, count);
+            root.add(count);
             this.signs.set(side, puzzleButton(root, x * 19.2, y * 10.8, 300, 124, t(`go.${side}`), 34, `tracks-go-${side}`, () => this.choose(side)));
         }
         this.crosses = scene.add.graphics();
@@ -72,10 +76,12 @@ export class TracksScreen extends OverlayScreen {
         scene.input.on('pointerdown', this.onDown, this);
         scene.input.on('pointermove', this.onMove, this);
         scene.input.on('pointerup', this.onUp, this);
+        scene.input.on('pointerupoutside', this.onUp, this);
         scene.events.once('shutdown', () => {
             scene.input.off('pointerdown', this.onDown, this);
             scene.input.off('pointermove', this.onMove, this);
             scene.input.off('pointerup', this.onUp, this);
+            scene.input.off('pointerupoutside', this.onUp, this);
         });
         this.refresh();
         if (state.reason) this.explain();
@@ -133,31 +139,47 @@ export class TracksScreen extends OverlayScreen {
     }
 
     private onDown(p: Input.Pointer): void {
+        if (this.activePointer !== undefined || p.rightButtonDown()) return;
+        this.activePointer = p.id;
         this.last = localPointer(this.root, p);
-        this.wipe(this.last.x, this.last.y, WIPE_LENGTH / 2);
+        this.wipe(this.last.x, this.last.y);
     }
 
     private onMove(p: Input.Pointer): void {
-        if (!p.isDown || !this.last) return;
+        if (p.id !== this.activePointer || !p.isDown || !this.last) return;
         const at = localPointer(this.root, p);
         const length = Math.hypot(at.x - this.last.x, at.y - this.last.y);
         // Быстрый мах: проверяем и точки между двумя событиями.
         const steps = Math.max(1, Math.ceil(length / 50));
         for (let i = 1; i <= steps; i++) {
-            this.wipe(this.last.x + (at.x - this.last.x) * i / steps, this.last.y + (at.y - this.last.y) * i / steps, length / steps);
+            this.wipe(this.last.x + (at.x - this.last.x) * i / steps, this.last.y + (at.y - this.last.y) * i / steps);
         }
         this.last = at;
     }
 
-    private onUp(): void { this.last = null; }
+    private onUp(p: Input.Pointer): void {
+        if (p.id !== this.activePointer) return;
+        this.activePointer = undefined;
+        this.last = null;
+    }
 
-    private wipe(x: number, y: number, amount: number): void {
+    private wipe(x: number, y: number): void {
         if (this.state.solved) return;
+        // В зоне пересечения кругов выбираем только ближайший отпечаток.
+        let nearest: Spot | undefined;
+        let radius = WIPE_RADIUS;
         for (const spot of this.spots) {
-            if (spot.wiped >= 1 || Math.hypot(spot.x - x, spot.y - y) > WIPE_RADIUS) continue;
-            spot.wiped = Math.min(1, spot.wiped + amount / WIPE_LENGTH);
-            spot.snow.setAlpha(1 - spot.wiped * .55);
-            if (spot.wiped < 1) continue;
+            const d = Math.hypot(spot.x - x, spot.y - y);
+            if (d <= radius) { nearest = spot; radius = d; }
+        }
+        if (nearest && !nearest.wiped) {
+            const spot = nearest;
+            spot.wiped = 1;
+            for (const dx of [-50, 0, 50]) {
+                const snow = this.scene.add.circle(x, y, 8, 0xffffff);
+                this.root.add(snow);
+                this.scene.tweens.add({ targets: snow, x: x + dx, y: y - 52, alpha: 0, duration: 230, onComplete: () => snow.destroy() });
+            }
             this.scene.tweens.add({ targets: spot.snow, alpha: 0, scale: 1.35, duration: 260, onComplete: () => spot.snow.setVisible(false) });
             this.services.sfx('sfx_step_snow');
             this.state = clearSpot(this.state, spot.side, spot.index);
@@ -191,8 +213,12 @@ export class TracksScreen extends OverlayScreen {
         this.crosses.clear();
         for (const side of SIDES) {
             const ready = canChoose(this.state, side);
+            const count = this.state.cleared[side].filter(Boolean).length;
+            this.progressLabels.get(side)!.setText(count && !ready && !solved && !rejected.includes(side) ? 'Открыто 1 из 2' : '');
             this.signs.get(side)!.setState(ready, ready || (solved && FORKS[fork].answer === side));
             if (!rejected.includes(side)) continue;
+            const sample = this.spots.find(s => s.side === side && s.wiped);
+            if (sample) this.crosses.lineStyle(6, 0xc8434b, .85).strokeCircle(sample.x, sample.y, 74);
             const [x, y] = [PATH[side].sign[0] * 19.2, PATH[side].sign[1] * 10.8];   // крест на указателе: следы остаются видны
             for (const [width, color] of [[26, 0x3b1420], [15, 0xc8434b]] as const) {
                 this.crosses.lineStyle(width, color, .9).lineBetween(x - 58, y - 58, x + 58, y + 58).lineBetween(x + 58, y - 58, x - 58, y + 58);

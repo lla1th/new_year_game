@@ -1,6 +1,8 @@
+import post from '../../src/scenes/square/post';
+import rink from '../../src/scenes/square/rink';
 import { expect, test } from 'vitest';
 import squareScreen from '../../src/scenes/square/square';
-import post from '../../src/scenes/square/post';
+import sorting from '../../src/scenes/square/sorting';
 import press from '../../src/scenes/square/press';
 import pond from '../../src/scenes/square/pond';
 import type { ScreenDef } from '../../src/game/scene/types';
@@ -28,7 +30,6 @@ import stationFifa from '../../src/scenes/station/fifa';
 import stationPeacock from '../../src/scenes/station/peacock';
 import stationPlombir from '../../src/scenes/station/plombir';
 import stationLedenchik from '../../src/scenes/station/ledenchik';
-import stationGromov from '../../src/scenes/station/gromov';
 import stationCompartment from '../../src/scenes/station/compartment';
 import stationDining from '../../src/scenes/station/dining';
 import { compileScreen } from '../../src/game/scene/compile';
@@ -92,17 +93,20 @@ test('клик по видимому входу, табличке или дор�
     [street, { to_apartment: [410, 868], to_square: [1560, 710], lane_platform: [1690, 840] }],
     [chapel, { door: [155, 327], stairs: [1815, 120], lane_platform: [525, 840] }],
     [tower, { to_chapel: [180, 350] }],
-    [post, { to_square: [180, 400] }],
+    [sorting, { to_square: [180, 400] }],
     [press, { to_square: [140, 400] }],
     [pond, { to_square: [200, 465] }],
     [squareScreen, {
-      lane_post: [1190, 840], lane_press: [2720, 840], lane_pond: [3860, 840],
+      lane_sorting: [1190, 840], lane_press: [2720, 840], lane_pond: [3860, 840],
+      to_post: [4825, 580], to_rink: [6010, 500],
       tree: [2020, 810], to_chapel: [3230, 358], to_factory: [836, 416], to_home: [72, 410],
       to_station: [1278, 448], to_fair: [3960, 475], gate: [3675, 252], to_bar: [384, 620],
     }],
     [tree, { to_fair: [1280, 675], to_square: [1790, 978] }],
     [gate, { to_square: [486, 260], to_forest: [1305, 870] }],
     [bar, { to_square: [952, 560], lane_yard: [2610, 840] }],
+    [post, { to_square: [225, 490] }],
+    [rink, { to_square: [230, 430] }],
     [sleigh, { to_factory: [1388, 149], to_square: [240, 976] }],
     [fairEntrance, { to_square: [150, 500], to_backyard: [2710, 341], lane_yard: [680, 840] }],
     [fairBackyard, { to_entrance: [2900, 427] }],
@@ -115,14 +119,13 @@ test('клик по видимому входу, табличке или дор�
       to_platform: [123, 250], to_dining: [1808, 290],
     }],
     [stationCorridorRear, {
-      door_peacock: [530, 272], door_plombir: [938, 272], door_ledenchik: [1346, 272], door_gromov: [1787, 560], to_dining: [110, 214],
+      door_peacock: [530, 272], door_plombir: [938, 272], door_ledenchik: [1346, 272], to_dining: [110, 214],
     }],
     [stationSamovarova, { to_corridor: [155, 189] }],
     [stationFifa, { to_corridor: [155, 189] }],
     [stationPeacock, { to_corridor: [155, 189] }],
     [stationPlombir, { to_corridor: [155, 189] }],
     [stationLedenchik, { to_corridor: [155, 189] }],
-    [stationGromov, { to_corridor: [155, 189] }],
     [stationCompartment, { to_corridor: [155, 189] }],
     [stationDining, { to_corridor: [185, 218], to_corridor_rear: [2320, 275] }],
     [forestPath, { to_square: [110, 485], to_cave: [1860, 513] }],

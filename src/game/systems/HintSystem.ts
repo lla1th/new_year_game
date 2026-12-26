@@ -7,6 +7,8 @@ import type { Goal } from '../script/types';
  */
 export class HintSystem {
     private step = 0;
+    private obstacle?: string;
+    private detail = 0;
     private goalFlag: FlagId | null;
 
     constructor(
@@ -26,7 +28,15 @@ export class HintSystem {
         const g = this.currentGoal();
         if (!g) return null;
         const contextualHint = g.contextualHint?.(this.hasFlag);
-        if (contextualHint) return contextualHint;
+        if (this.obstacle !== contextualHint) {
+            this.obstacle = contextualHint;
+            this.detail = 0;
+        }
+        if (contextualHint) {
+            if (contextualHint.startsWith('hint.CAVE_FOUND.')) return contextualHint;
+            if (this.detail < 2) return contextualHint + '.' + ++this.detail;
+            return contextualHint;
+        }
         const key = g.hintKeys[Math.min(this.step, 2)];
         this.step = Math.min(this.step + 1, 3);
         return key;
@@ -41,6 +51,7 @@ export class HintSystem {
         const flag = this.currentGoal()?.flag ?? null;
         if (flag !== this.goalFlag) {
             this.goalFlag = flag;
+            this.obstacle = undefined;
             this.step = 0;
         }
     }

@@ -107,6 +107,12 @@ describe('пассажиры ходят по вагонам', () => {
   test('Громов приходит в ресторан, только когда вышел из купе', () => {
     const state = new GameStateModel();
     state.setFlag('EXPRESS_LINK_THEFT');
+    place(state);
+    expect(state.hasFlag('EXP_AT_ALL')).toBe(false);
+    for (const stage of STAGES) {
+      if (stage.id === 'visits') break;
+      for (const flag of stage.needs) state.setFlag(flag);
+    }
     for (const g of GOSSIPS) if (g.at !== 'EXP_AT_ALL') state.setFlag(g.seen);
     place(state); expect(whereIs(state, 'gromov')).toEqual([]);
     state.setFlag('EXP_GROMOV_LEFT');
@@ -161,4 +167,12 @@ test('первый вход в ресторан: постановка идёт �
   expect(lines.filter(line => line.speaker === 'ksyusha').length).toBeGreaterThanOrEqual(6);
   await h.enter('dining');
   expect(h.log.filter(line => line === 'dialog:express_dining_noise')).toHaveLength(1);
+});
+
+test('подсказки о подписи ведут к Белоперу в задний коридор', () => {
+  for (const key of ['tell', 'saucer']) {
+    for (const suffix of ['', '.1', '.2']) {
+      expect(whereHint('hint.EXPRESS_DOORS.' + key + suffix, f => f === 'EXP_AT_KEY')).toBe('hint.EXPRESS_WHERE.key');
+    }
+  }
 });

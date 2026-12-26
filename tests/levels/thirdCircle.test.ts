@@ -6,11 +6,11 @@ import { travelStatus } from '../../src/game/map/cityAccess';
 import { DialogQueue, type DialogQueueLine } from '../../src/ui/dialogQueue';
 import { checkScreen } from '../scene/screenChecks';
 import { expectEquivalent } from '../scene/equivalence';
-import post from '../../src/scenes/square/post';
+import sorting from '../../src/scenes/square/sorting';
 import press from '../../src/scenes/square/press';
 import pond from '../../src/scenes/square/pond';
 
-for (const scene of [post, press, pond]) {
+for (const scene of [sorting, press, pond]) {
   test(scene.id + ' — подходы, карта, возврат на площадь и быстрый переход', async () => {
     expect(checkScreen(scene)).toEqual([]);
     expectEquivalent(scene, 'assets/maps/square_' + scene.id + '.json');
@@ -32,13 +32,13 @@ test.each(['post', 'pond', 'press'])('Третий круг, начало на �
   const h = harness(SQUARE);
   const visits = {
     async post() {
-      h.setScreen('post');
+      h.setScreen('sorting');
       await h.click('penguin');
       await h.click('post_box');
       expect(h.state.hasFlag('SQUARE_POST_HELD')).toBe(false);
       await h.click('post_shelves');
       await h.click('to_square');
-      await h.click('lane_post');
+      await h.click('lane_sorting');
       await h.click('post_bell');
       expect(h.state.hasFlag('SQUARE_POST_SORTED')).toBe(false);
       await h.click('post_box');

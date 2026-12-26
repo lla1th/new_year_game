@@ -14,7 +14,7 @@ import MenuAmbience from './MenuAmbience.vue';
 import { album } from '../game/achievements/album';
 import { ACHIEVEMENTS } from '../game/achievements/achievements';
 
-const emit = defineEmits<{ start: []; continue: []; arcade: [] }>();
+const emit = defineEmits<{ start: []; continue: []; walk: []; arcade: [] }>();
 const props = defineProps<{ debug?: boolean }>();
 const t = (k: string) => getGameData()!.texts.t(k);
 const [titlePrefix, title] = t('ui.title').split(': ');
@@ -54,6 +54,7 @@ function closeArtbook () {
             <AdventureTitle :series="t('ui.seriesTitle')" :episode-prefix="titlePrefix" :episode-name="title" :artwork="titleArtwork" />
             <div class="buttons">
                 <button v-if="canContinue" class="brass-button primary" data-test="menu-continue" @click="emit('continue')">{{ t('ui.menu.continue') }}</button>
+                <button v-if="save?.flags.GAME_COMPLETED && save.flags.MIDNIGHT" class="brass-button" data-test="menu-walk" @click="emit('walk')">{{ t('ui.walk') }}</button>
                 <button v-if="canPlayArcade" class="brass-button" :class="{ primary: !canContinue }" data-test="menu-arcade" @click="emit('arcade')">{{ t('ui.arcade.title') }}</button>
                 <button class="brass-button" :class="{ primary: !canContinue && !canPlayArcade }" data-test="menu-start" @click="onStart">{{ t(save ? 'ui.menu.restart' : 'ui.menu.start') }}</button>
                 <button class="brass-button" :class="{ fresh: album.fresh.length }" data-test="menu-achievements" @click="view = 'achievements'">{{ t('ui.menu.achievements') }} <small class="count">{{ album.unlocked.length }}/{{ ACHIEVEMENTS.length }}</small></button>

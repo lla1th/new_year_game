@@ -147,6 +147,13 @@ export class BakeScreen extends OverlayScreen {
         const result = sendTray(this.batch, station, this.wanted);
         if (result.batch === this.batch) {
             this.refresh(result.feedback);
+            this.slots.forEach(({ well }, i) => {
+                const shape = this.batch.shapes[i];
+                const mark = result.feedback === 'missing_shapes' ? !shape
+                    : result.feedback === 'wrong_order' ? shape !== this.wanted.shapes[i]
+                    : result.feedback === 'wrong_glaze' && this.batch.nozzles[i] !== (shape !== this.wanted.plain);
+                if (mark) well.lineStyle(8, 0xff6142).strokeRoundedRect(-108, -118, 216, 236, 26);
+            });
             return;
         }
         this.moving = true;

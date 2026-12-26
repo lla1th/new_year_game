@@ -65,8 +65,8 @@ test('фигуристы меняют шаг, останавливаются н�
   expect(frames.size).toBe(4);
 });
 
-test('панорамы: площадь 4320, цех 3840, двор ярмарки 3240, четыре экрана по 2880, остальные 1920', () => {
-  const wide: Record<string, number> = { 'square.json': 4320, 'fair_backyard.json': 3240, 'train_dining.json': 2880, 'fair_entrance.json': 2880, 'factory_hall.json': 3840, 'station_platform.json': 2880, 'square_bar.json': 2880 };
+test('панорамы: площадь 6480, цех 3840, двор ярмарки 3240, четыре экрана по 2880, остальные 1920', () => {
+  const wide: Record<string, number> = { 'square.json': 6480, 'fair_backyard.json': 3240, 'train_dining.json': 2880, 'fair_entrance.json': 2880, 'factory_hall.json': 3840, 'station_platform.json': 2880, 'square_bar.json': 2880 };
   for (const { f, map } of maps) expect(map.widthPx, f).toBe(wide[f] ?? 1920);
 });
 

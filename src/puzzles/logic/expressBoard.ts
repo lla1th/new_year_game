@@ -21,7 +21,7 @@ type Connection = {
 /** Версия против пассажира: две улики убедительны, но вывод из них неверный. */
 type Version = Connection & { who: SuspectId; refutedBy: FlagId };
 
-/** Доказательства. Все нужны для вердикта; порядок задают `STAGES` и вопросы пассажирам (`TOPICS.lead`). */
+/** Доказательства. Все нужны для вердикта; показания можно собирать в любом порядке. */
 export const CONNECTIONS: readonly Connection[] = [
     { flag: 'EXPRESS_LINK_SAMPLE', pair: ['CLUE_STAIN', 'CLUE_NAPKIN'], conclusion: 'sample' },
     { flag: 'EXPRESS_LINK_STAIN', pair: ['CLUE_NAPKIN', 'CLUE_HOTDOG'], conclusion: 'stain', witness: 'spitz' },

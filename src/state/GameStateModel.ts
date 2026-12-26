@@ -24,6 +24,8 @@ export interface SaveData {
  * Vue's reactive() proxy can wrap it.
  */
 export class GameStateModel {
+    /** Только текущая сессия после титров. В SaveData не входит. */
+    holidayWalk = false;
     levelId: LevelId = 'HOME';
     screenId: string | null = null;
     flags: Partial<Record<FlagId, boolean>> = {};
@@ -115,6 +117,7 @@ export class GameStateModel {
     }
 
     loadFrom(d: SaveData): void {
+        this.holidayWalk = false;
         this.levelId = d.levelId;
         this.screenId = d.screenId;
         this.flags = { ...d.flags };
@@ -144,6 +147,7 @@ export class GameStateModel {
 
     /** Back to the very beginning: home, nothing collected. */
     reset(): void {
+        this.holidayWalk = false;
         this.levelId = 'HOME';
         this.screenId = null;
         this.visitedScreens = [];
