@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { videoSrc } from '../game/assets/preload';
+import { videoSrc, vReleaseVideo } from '../game/assets/preload';
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue';
 import { bus } from '../events';
 import { getGameData } from '../game/data/gameData';
@@ -88,7 +88,7 @@ onUnmounted(() => {
 <template>
     <div v-if="covered && !videoId" class="video-layer full-bleed" aria-hidden="true" />
     <div v-if="videoId" class="video-layer full-bleed" data-test="video">
-        <video
+        <video v-release-video
             ref="video" class="film" :src="videoSrc(videoId)" playsinline preload="auto"
             @ended="finish" @pause="onPause" @playing="needsTap = false" @error="fail(video?.error)"
         />

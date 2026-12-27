@@ -2,7 +2,7 @@ import { Scene, type GameObjects, type Input, type Textures, type Tweens } from 
 import { bus, type GameEvents, type SceneCursor } from '../../events';
 import { GAME_HEIGHT, GAME_WIDTH, type NoteId, type Facing, type FlagId, type ItemId, type LevelId, type MoodId, type PuzzleId, type SpeakerId } from '../data/types';
 import { colorFromKey, ensureTexture, isPlaceholder } from '../assets/placeholder';
-import { evictIdleMusic, evictOtherLevelPictures, isDistrictMusic, loadLevelAssets } from '../assets/loadLevelAssets';
+import { evictIdleMusic, evictOtherLevelPictures, isDistrictMusic, loadLevelAssets, unusedScreenLayers } from '../assets/loadLevelAssets';
 import { animOwner, firstAnimated, playVisualOnce, showVisual, walkAnimChoices, type WalkChoice } from '../assets/anims';
 import { getGameData } from '../data/gameData';
 import type { TalkResult } from '../data/schemas';
@@ -59,7 +59,7 @@ import { ambientForLevel, musicForScreen } from '../audio/volume';
 import { MIN_TOUCH_CSS } from '../../ui/stage';
 import { isTouchDevice } from '../../ui/fullscreen';
 import { releaseAction, DRAG_THRESHOLD_PX, LONG_PRESS_MS } from '../../ui/input/press';
-import { mobileAssets, pixelAlpha, pixelScale } from '../assets/mobile';
+import { mobileAssets, pixelAlpha, pixelScale, wantsMobileAssets } from '../assets/mobile';
 
 /** Rejection reason of walkTo() when the walk is replaced by a new one. */
 export class WalkInterruptedError extends Error {
@@ -629,12 +629,13 @@ export class LevelScene extends Scene
             const manifest = getGameData()?.manifest;
             bus.emit('loading', { progress: 0 });
             // The old screen is destroyed above: other levels' pictures can go before the new ones arrive (GPU memory).
-            if (manifest && this.script?.levelId !== script.levelId && !this.scene.isActive('OverlayScene')) {
-                evictOtherLevelPictures(this, script.levelId, manifest);
+            const unused = wantsMobileAssets() && !this.editorMode ? unusedScreenLayers(script, this.map) : undefined;
+            if (manifest && (unused || this.script?.levelId !== script.levelId) && !this.scene.isActive('OverlayScene')) {
+                evictOtherLevelPictures(this, script.levelId, manifest, unused);
                 evictIdleMusic(this.cache.audio, manifest, k => getAudio()?.isUsing(k) ?? false);
             }
             // The music is loaded by updateMusic: only the track that has to sound.
-            const files = manifest && { entries: manifest.entries.filter(e => !isDistrictMusic(e)) };
+            const files = manifest && { entries: manifest.entries.filter(e => !isDistrictMusic(e) && !unused?.has(e.key)) };
             if (files) await loadLevelAssets(this, script.levelId, files, undefined, p => bus.emit('loading', { progress: p }));
 
             this.arrivedFrom = this.screenId;

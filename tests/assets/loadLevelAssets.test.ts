@@ -196,6 +196,33 @@ test('после любого маршрута в памяти столько ж
   vi.restoreAllMocks();
 });
 
+test('мобильные фоны выгружаются внутри района и возвращаются при повторном входе', async () => {
+  const { unusedScreenLayers, evictOtherLevelPictures } = await import('../../src/game/assets/loadLevelAssets');
+  const { STATION } = await import('../../src/game/levels/STATION');
+  const { SQUARE } = await import('../../src/game/levels/SQUARE');
+  const { FAIR } = await import('../../src/game/levels/FAIR');
+  const keys = ['bg_station', 'fg_station', 'bg_train_corridor_rear', 'train_peacock', 'train_fifa'];
+  const manifest: Manifest = { entries: keys.map(key => ({ key, path: key + '.webp', kind: 'image', levels: ['STATION'] })) };
+  const { scene, textures } = fakeScene(keys);
+  for (const [id, expected] of [
+    ['platform', ['bg_station', 'fg_station']],
+    ['corridor_rear', ['bg_train_corridor_rear', 'train_peacock']],
+    ['fifa', ['train_fifa']],
+    ['platform', ['bg_station', 'fg_station']],
+  ] as const) {
+    const unused = unusedScreenLayers(STATION, STATION.screens[id].mapData!);
+    evictOtherLevelPictures(scene, 'STATION', manifest, unused);
+    await loadLevelAssets(scene, 'STATION', { entries: manifest.entries.filter(e => !unused.has(e.key)) }, async () => true);
+    expect([...textures.keys()].sort()).toEqual([...expected].sort());
+  }
+  const square = unusedScreenLayers(SQUARE, SQUARE.screens[SQUARE.firstScreen].mapData!);
+  expect(square.has('bg_square_midnight')).toBe(false);
+  expect(square.has('bg_bar')).toBe(true);
+  const fair = unusedScreenLayers(FAIR, FAIR.screens[FAIR.firstScreen].mapData!);
+  expect(fair.has('bg_gallery_stage')).toBe(false);
+  expect(fair.has('bg_fair_entrance_lit')).toBe(false);
+});
+
 test('evictIdleMusic: остаётся только звучащая тема, меню и звуки', async () => {
   const { evictIdleMusic } = await import('../../src/game/assets/loadLevelAssets');
   const m: Manifest = { entries: [

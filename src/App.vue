@@ -43,7 +43,7 @@ import RotateOverlay from './ui/RotateOverlay.vue';
 import { UI_FONT } from './ui/canvasTheme';
 import preloadList from 'virtual:preload-files';
 import { audioFormat, preloadFiles, selectFiles } from './game/assets/preload';
-import { mobileAssets } from './game/assets/mobile';
+import { wantsMobileAssets } from './game/assets/mobile';
 import { preferMediaPlayback, unmuteWithSilentLoop } from './ui/audioSession';
 import { enterMobileFullscreen, isFullscreen } from './ui/fullscreen';
 import { useStageRect } from './ui/stage';
@@ -322,11 +322,11 @@ onMounted(async () => {
             document.fonts.load(`36px ${UI_FONT}`, 'Реплика').catch(() => []),
         ]);
         setGameData(data);
-        // Вся игра (картинки, звук, ролики) скачивается до меню — дальше в игре нет пауз на сеть.
+        // На телефоне загружаем по мере игры, даже если список мобильных копий недоступен.
         // На dev-сервере выключено (редактор, e2e); включить: ?preload=1.
-        if (import.meta.env.PROD || new URLSearchParams(location.search).has('preload')) {
+        if (!wantsMobileAssets() && (import.meta.env.PROD || new URLSearchParams(location.search).has('preload'))) {
             const probe = document.createElement('audio');
-            const files = selectFiles(preloadList, audioFormat(t => probe.canPlayType(t)), mobileAssets());
+            const files = selectFiles(preloadList, audioFormat(t => probe.canPlayType(t)));
             preload.value = { loaded: 0, total: files.reduce((n, f) => n + f.size, 0) };
             await preloadFiles(files, { onProgress: (loaded, total) => { preload.value = { loaded, total }; } });
             preload.value = null;

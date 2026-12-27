@@ -15,6 +15,7 @@ import './cutscenes/forest';
 import './cutscenes/chapel';
 import '../puzzles/screens';
 import { isDebug } from './debug';
+import { wantsMobileAssets } from './assets/mobile';
 import { AudioManager, setAudio, type SoundManagerLike } from './audio/AudioManager';
 
 LevelScene.resolveLevel = id => LEVELS[id];
@@ -33,7 +34,10 @@ const config: Types.Core.GameConfig = {
 };
 
 const StartGame = (parent: string): Game => {
-    const game = new Game({ ...config, scale: { ...config.scale, parent } });
+    const game = new Game({
+        ...config, scale: { ...config.scale, parent },
+        loader: wantsMobileAssets() ? { maxParallelDownloads: 4 } : {},
+    });
     const synth = () => {
         const s = game.sound as Partial<Sound.WebAudioSoundManager>;
         return s.context && s.destination ? { ctx: s.context, out: s.destination } : null;

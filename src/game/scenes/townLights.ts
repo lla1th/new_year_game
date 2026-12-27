@@ -1,5 +1,6 @@
 import { newlyLitDistricts } from './squareMotion';
 import { moonlight } from './moonlight';
+import { wantsMobileAssets } from '../assets/mobile';
 import type { Scene } from 'phaser';
 import { GAME_HEIGHT, type FlagId } from '../data/types';
 
@@ -126,7 +127,10 @@ export function buildTownLights(scene: Scene, key: string, width: number, has: H
     if (!areas) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const base = source(scene, key);
-    const w = Math.min(4096, base?.width || width), h = base?.height || GAME_HEIGHT;
+    // При смене света одновременно живут два слоя инея и буфер пикселей.
+    const scaleLimit = wantsMobileAssets() ? 0.5 : 1;
+    const w = Math.min(4096, base?.width || width, Math.ceil(width * scaleLimit));
+    const h = Math.min(base?.height || GAME_HEIGHT, Math.ceil(GAME_HEIGHT * scaleLimit));
     let last = '';
     let serial = 0;
     let layer: Phaser.GameObjects.Image | undefined;

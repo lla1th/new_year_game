@@ -1,4 +1,6 @@
 import type { LevelId } from '../data/types';
+import type { LevelScript } from '../script/types';
+import type { LevelMap } from '../map/parseTiledMap';
 import { createAnims, removeAnims, type AnimConfig } from './anims';
 import { assetsForLevel, audioUrls, dataPath, isPicture, type AssetEntry, type Manifest } from './manifest';
 import { fitTexture, mobileAssets, type TextureLike } from './mobile';
@@ -7,6 +9,23 @@ import { cleanSnailSheet, type SheetSource } from './snailEdges';
 
 /** NEAREST texture filtering (Phaser.Textures.FilterMode.NEAREST = 1, checked in phaser/src/textures/const.js). */
 const FILTER_NEAREST = 1;
+
+/** Убираем только известные слои других карт. Фоны головоломок и обе фазы освещения остаются. */
+export function unusedScreenLayers(script: LevelScript, current: LevelMap): Set<string> {
+    const layers = (map: LevelMap) => {
+        const keys = [map.background, map.background.replace(/^bg_/, 'fg_')];
+        if (map.backgroundIf) keys.push(map.backgroundIf.key);
+        return keys;
+    };
+    const unused = new Set<string>();
+    for (const { mapData } of Object.values(script.screens)) {
+        if (mapData) for (const key of layers(mapData)) unused.add(key);
+    }
+    for (const key of layers(current)) unused.delete(key);
+    // В проёме двери коридора показывается часть купе (express_beloper_knock).
+    if (current.background === 'bg_train_corridor_rear') unused.delete('train_peacock');
+    return unused;
+}
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /** The part of a Phaser scene this loader needs (kept small so it can be tested without Phaser). */
@@ -165,11 +184,12 @@ function mobileCopy(e: AssetEntry) {
  */
 export function evictOtherLevelPictures(
     scene: { textures: { exists(key: string): boolean; remove(key: string): unknown }; anims: { remove(key: string): unknown } },
-    level: LevelId, manifest: Manifest,
+    level: LevelId, manifest: Manifest, unused?: ReadonlySet<string>,
 ): string[] {
     const removed: string[] = [];
     for (const e of manifest.entries) {
-        if (!isPicture(e.kind) || e.levels.includes(level) || e.levels.includes('common')) continue;
+        if (!isPicture(e.kind) || e.levels.includes('common')) continue;
+        if (e.levels.includes(level) && !unused?.has(e.key)) continue;
         if (!scene.textures.exists(e.key)) continue;
         removeAnims(scene.anims, e.key);
         scene.textures.remove(e.key);
