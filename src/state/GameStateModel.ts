@@ -1,3 +1,4 @@
+import { previousVisits } from '../game/map/cityAccess';
 import { clampPan, restoreLayout, type Placement } from '../puzzles/logic/expressLayout';
 import { records, type BoardNode, type Thread } from '../puzzles/logic/expressBoard';
 import type { GalleryCourseId } from '../puzzles/logic/gallery';
@@ -14,6 +15,7 @@ export interface SaveData {
     expressThreads?: Thread[];
     expressBoard?: Placement[] | (BoardNode | null)[];
     expressScroll?: number;
+    visitedScreens?: string[];
     galleryScores?: GalleryScores;
 }
 
@@ -22,6 +24,8 @@ export interface SaveData {
  * Vue's reactive() proxy can wrap it.
  */
 export class GameStateModel {
+    /** Только текущая сессия после титров. В SaveData не входит. */
+    holidayWalk = false;
     levelId: LevelId = 'HOME';
     screenId: string | null = null;
     flags: Partial<Record<FlagId, boolean>> = {};
@@ -39,6 +43,7 @@ export class GameStateModel {
     expressThreads: Thread[] = [];
     expressBoard: Placement[] = [];
     expressScroll = 0;
+    visitedScreens: string[] = [];
     galleryScores: GalleryScores = {};
 
     hasFlag(f: FlagId): boolean { return this.flags[f] === true; }
@@ -95,6 +100,7 @@ export class GameStateModel {
             version: 3,
             levelId: this.levelId,
             screenId: this.screenId,
+            visitedScreens: [...this.visitedScreens],
             flags: { ...this.flags },
             inventory: [...this.inventory],
             parts: [...this.parts],
@@ -111,9 +117,18 @@ export class GameStateModel {
     }
 
     loadFrom(d: SaveData): void {
+        this.holidayWalk = false;
         this.levelId = d.levelId;
-        this.screenId = d.screenId;
+        // Удалённые экраны в старых сохранениях ведут на площадь.
+        const destination = (screen: string) => {
+            return ['post', 'sorting', 'press', 'rink', 'pond', 'annex', 'river', 'west', 'east'].includes(screen) ? 'square' : screen;
+        };
+        this.screenId = d.levelId === 'SQUARE' && d.screenId ? destination(d.screenId) : d.screenId;
         this.flags = { ...d.flags };
+        this.visitedScreens = Array.isArray(d.visitedScreens)
+            ? [...new Set(d.visitedScreens.filter(key => typeof key === 'string')
+                .map(key => key.startsWith('SQUARE.') ? 'SQUARE.' + destination(key.slice(7)) : key))]
+            : previousVisits(flag => this.hasFlag(flag));
         this.inventory = [...d.inventory];
         this.parts = [...d.parts];
         this.clues = [...d.clues];
@@ -137,8 +152,10 @@ export class GameStateModel {
 
     /** Back to the very beginning: home, nothing collected. */
     reset(): void {
+        this.holidayWalk = false;
         this.levelId = 'HOME';
         this.screenId = null;
+        this.visitedScreens = [];
         this.flags = {};
         this.inventory = [];
         this.parts = [];

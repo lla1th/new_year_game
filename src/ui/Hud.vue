@@ -13,9 +13,10 @@ const t = (k: string) => getGameData()!.texts.t(k);
 /** На ПК в подсказке кнопки — клавиша; на телефоне подсказок при наведении нет, клавиш тоже. */
 const finePointer = typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches;
 const tip = (k: string, key: string) => (finePointer ? `${t(k)} (${key})` : t(k));
+const highlightVisible = computed(() => !uiState.puzzleOpen || uiState.activePuzzle === 'P-DUEL');
 const spitzVisible = computed(() => gameState.hasFlag('HOME_SPITZ_FREED'));
 const notebookVisible = computed(() => gameState.hasFlag('HOME_NOTEBOOK_GOT'));
-const mapVisible = computed(() => gameState.hasFlag('SQUARE_REACHED'));
+const mapVisible = computed(() => !gameState.holidayWalk && gameState.hasFlag('SQUARE_REACHED'));
 const offClue = bus.on('clue:new', () => { uiState.notebookNew = true; });
 const offMode = bus.on('spitz:mode', ({ on }) => { uiState.playAs = on ? 'spitz' : 'ksyusha'; });
 
@@ -37,8 +38,8 @@ function hint () {
     bus.emit('hint:request');
 }
 function highlight () {
-    if (uiState.dialogActive || uiState.paused || uiState.puzzleOpen) return;
-    bus.emit('highlight:all');
+    if (uiState.dialogActive || uiState.paused || !highlightVisible.value) return;
+    bus.emit(uiState.puzzleOpen ? 'puzzle:highlight' : 'highlight:all');
 }
 function onKey (e: KeyboardEvent) {
     if (uiState.screen !== 'game' || uiState.paused) return;
@@ -74,20 +75,20 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); offClue(); off
                     <img :src="`${art}/ui/hud_map.png`" alt="" />
                     <span class="tip" aria-hidden="true">{{ tip('ui.map', 'M') }}</span>
                 </button>
-                <button class="btn brass-button round" data-test="highlight" :aria-label="t('ui.highlight')" @click="highlight">
-                    <img :src="`${art}/ui/hud_highlight.png`" alt="" />
-                    <span class="tip" aria-hidden="true">{{ tip('ui.highlight', 'Пробел') }}</span>
-                </button>
             </template>
+            <button v-if="highlightVisible" class="btn brass-button round" data-test="highlight" :aria-label="t('ui.highlight')" @click="highlight">
+                <img :src="`${art}/ui/hud_highlight.png`" alt="" />
+                <span class="tip" aria-hidden="true">{{ tip('ui.highlight', 'Пробел') }}</span>
+            </button>
             <button class="btn brass-button round" data-test="pause" :aria-label="t('ui.pause')" @click="emit('pause')">
                 <img :src="`${art}/ui/hud_pause.png`" alt="" />
                 <span class="tip" aria-hidden="true">{{ tip('ui.pause', 'Esc') }}</span>
             </button>
         </nav>
         <div v-if="uiState.playAs === 'spitz'" class="spitz-bar" data-test="spitz-bar">
-            <button class="wide brass-button" data-test="spitz-bark" @click="bus.emit('spitz:bark')">{{ t('ui.spitz.bark') }}</button>
+            <button class="wide brass-button" data-test="spitz-bark" @click="bus.emit('spitz:bark')"><img :src="`${art}/ui/hud_bark.webp`" alt="" />{{ t('ui.spitz.bark') }}</button>
         </div>
-        <div v-if="uiState.checkpointVisible" class="checkpoint" data-test="checkpoint">❄</div>
+        <div v-if="uiState.checkpointVisible" class="checkpoint" data-test="checkpoint"><img :src="`${art}/ui/ui_checkpoint.webp`" alt="" /></div>
     </div>
 </template>
 
@@ -104,17 +105,21 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); offClue(); off
 @media (hover: hover) and (pointer: fine) { .btn:is(:hover, :focus-visible) .tip { opacity: 1; } }
 /* Широкий экран: столбик кнопок посередине правого поля (stage.ts `railsFit`), сцена свободна. */
 .buttons.rails { right: calc((var(--ox) - max(80px, var(--min-touch, 0px))) / 2); flex-direction: column; }
-.buttons.rails .tip { top: 50%; right: calc(100% + 12px); transform: translateY(-50%); }
+.buttons.rails .tip, .buttons.solo [data-test="highlight"] .tip { top: 50%; right: calc(100% + 12px); transform: translateY(-50%); }
 .buttons.compact-rails { --target: max(80px, var(--min-touch)); display: grid; grid-template-columns: repeat(2, var(--target)); right: calc((var(--ox) - 2 * var(--target) - 16px) / 2); }
 /* iPhone: столбик у правого края поверх сцены. Кнопка видна в 40 точек, нажимается в 50 — поэтому зазора нет. */
 .buttons.phone { top: calc((100% - var(--home, 0px)) / 2); right: calc(-3 * var(--css)); flex-direction: column; gap: 0; transform: translateY(-50%); }
 .buttons.phone .btn { --button-size: calc(50 * var(--css)); --button-inset: calc(5 * var(--css)); }
 .buttons.phone.solo { top: var(--ui-edge); transform: none; }
+/* В дуэли лупа под паузой, чтобы не перекрывать крестик на сцене. */
+.buttons.solo:not(.compact-rails) { flex-direction: column-reverse; }
 .buttons.phone.away { opacity: 0; }
 .spitz-bar { position: absolute; left: 50%; bottom: var(--ui-bottom); transform: translateX(-50%); display: flex; gap: var(--ui-space-16); pointer-events: auto; }
-.wide { --button-size: 72px; padding-inline: var(--ui-space-32); font-size: max(32px, calc(var(--min-touch) / 2.75)); }
+.wide { --button-size: 72px; display: flex; align-items: center; gap: var(--ui-space-16); padding-inline: var(--ui-space-32); font-size: max(32px, calc(var(--min-touch) / 2.75)); }
+.wide img { height: 1.9em; margin-block: -.4em; pointer-events: none; }
 .dot { position: absolute; right: calc(var(--button-inset) + 4%); top: calc(var(--button-inset) + 4%); width: 20%; height: 20%; border: 2px solid var(--ui-cream); border-radius: 50%; background: #d8434f; box-shadow: 0 0 8px #f4bd6f; }
-.checkpoint { position: absolute; right: var(--ui-edge); bottom: var(--ui-bottom); font-size: 64px; color: var(--ui-cream); text-shadow: 0 0 14px var(--ui-brass); animation: spin 1.5s linear; }
+.checkpoint { position: absolute; right: var(--ui-edge); bottom: var(--ui-bottom); width: 72px; filter: drop-shadow(0 0 8px var(--ui-brass)); animation: spin 1.5s linear; }
+.checkpoint img { display: block; width: 100%; }
 @keyframes spin { from { transform: rotate(0deg); opacity: 0; } 20% { opacity: 1; } to { transform: rotate(180deg); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .checkpoint { animation: none; } }
 </style>

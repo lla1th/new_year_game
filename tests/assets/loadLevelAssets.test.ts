@@ -56,6 +56,24 @@ const manifest: Manifest = { entries: [
 
 beforeEach(() => { resetAssetFailures(); resetAnimOwners(); });
 
+test('в сборке оба формата звука передаются загрузчику без предварительных HEAD', async () => {
+  const { scene, calls } = fakeScene(['sfx_click']);
+  const request = vi.fn().mockRejectedValue(new Error('HEAD недоступен'));
+  vi.stubGlobal('fetch', request);
+  vi.stubEnv('PROD', true);
+  try {
+    const result = await loadLevelAssets(scene, 'HOME', manifest);
+    expect(request).not.toHaveBeenCalled();
+    expect(result.missing).toEqual([]);
+    expect(calls[0].args).toEqual(['sfx_click', [
+      expect.stringMatching(/sfx_click\.ogg$/), expect.stringMatching(/sfx_click\.m4a$/),
+    ]]);
+  } finally {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  }
+});
+
 test('a manifest entry whose file is missing → listed as missing with a warning; nothing throws', async () => {
   const { scene, textures } = fakeScene(['w1_fair_bg']);
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});

@@ -11,8 +11,10 @@ export default defineScreen({
   depthScale: { stops: [[667, 0.32], [841, 0.8], [918, 0.96], [1060, 1]] },
   walkable: [[[40, 1060], [40, 900], [500, 880], [900, 800], [1250, 730], [1500, 680], [1640, 680], [1700, 740], [1880, 820], [1880, 1060]]],
   blockers: [rect(0, 907, 86, 46)],
-  points: { spawn: [430, 940], spitz_spawn: [520, 970] },
-  arrivals: { square: { ksyusha: [1538, 735], spitz: [1595, 710] } },
+  points: { spawn: [430, 940], spitz_spawn: [598, 970] },
+  arrivals: {
+    square: { ksyusha: [1538, 735], spitz: [1655, 749] },
+  },
   async onEnter(g) {
     if (g.has('TOWER_CABINET_OPEN')) return;
     await g.cutscene('prologue_street');

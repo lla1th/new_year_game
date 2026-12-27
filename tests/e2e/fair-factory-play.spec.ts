@@ -1,3 +1,4 @@
+import { field, playHide, playSacks } from './story-puzzles';
 import { test, expect, type Page } from '@playwright/test';
 import { expectNoErrors, hotspotCenter as hc, openGame, startNewGame, type Game } from './helpers';
 import { WIRES_LEVEL, RETURN_CIRCUIT, solveWires } from '../../src/puzzles/logic/wires';
@@ -177,9 +178,10 @@ test('выход из цеха через карту открывается по
     expectNoErrors(game.errors);
 });
 
-/** P-GEN: клетка (r, c) сетки 6×6 по 100 px, панель по центру (960, 500). */
+/** P-GEN: клетка (r, c) сетки 6×6; место и увеличение панели берём из экрана. */
 async function drawWire(p: Page, cells: [number, number][]) {
-    const at = (r: number, c: number) => toScreen(p, 710 + c * 100, 250 + r * 100);
+    const board = await field<{ x: number; y: number; scale: { x: number } }>(p, 'playfield');
+    const at = (r: number, c: number) => toScreen(p, board.x + (c - 2.5) * 100 * board.scale.x, board.y + (r - 2.5) * 100 * board.scale.x);
     const s = await at(...cells[0]);
     await p.mouse.move(s.x, s.y);
     await p.mouse.down();
@@ -198,13 +200,21 @@ test('ярмарка и фабрика руками: лампочки, пров�
     await startNewGame(game);
     await page.evaluate(() => (window as unknown as { __levelScene: { runScript(s: unknown[]): Promise<void> } }).__levelScene.runScript([
         { setFlag: 'HOME_SPITZ_FREED' }, { setFlag: 'HOME_NAME_CHOSEN' }, { setFlag: 'HOME_NOTEBOOK_GOT' }, { setFlag: 'HOME_LEFT' }, { setFlag: 'CHAPEL_BRIEFED' }, { setFlag: 'TOWER_CABINET_OPEN' },
-        { setFlag: 'SQUARE_REACHED' }, { setFlag: 'TOWER_LOUPE_GOT' }, { goto: { level: 'SQUARE' } },
+        { setFlag: 'SQUARE_REACHED' }, { setFlag: 'TOWER_LOUPE_GOT' },
+        { setFlag: 'SQUARE_BAR_TOASTED' }, { setFlag: 'SQUARE_BAR_DUEL_WON' }, { goto: { level: 'SQUARE' } },
     ]));
     await game.waitLevel('SQUARE');
-    const sq = panorama(game, 1), fe = panorama(game, 1), yard = panorama(game, 1), fh = panorama(game, 1);
+    const sq = panorama(game, 1), bar = panorama(game, 1), fe = panorama(game, 1), yard = panorama(game, 1), fh = panorama(game, 1);
 
     // Акт 2: пробка → снеговик → ярмарка.
-    await sq.click(...hc('square', 'bench'));                                                       // скамейка → пробка
+    await sq.click(...hc('square', 'to_bar'));                                                      // бар: спор посетителей
+    await game.waitLevel('SQUARE', 'bar');
+    await game.settle();
+    await bar.click(...hc('square_bar', 'hmurych'));                                                // тосты и дуэль целиком проверяет bar.spec.ts
+    await game.settle();
+    expect(await game.inv()).toContain('ITEM_CORK');
+    await bar.click(...hc('square_bar', 'to_square'));
+    await game.waitLevel('SQUARE', 'square');
     await sq.drag('ITEM_CORK', ...hc('square', 'snowman'));                                             // нос снеговику → лампочка, лопата
     expect(await game.inv()).toEqual(expect.arrayContaining(['ITEM_BULB', 'ITEM_SHOVEL']));
     await sq.click(...hc('square', 'to_fair'));
@@ -232,20 +242,20 @@ test('ярмарка и фабрика руками: лампочки, пров�
     expect(st?.flags).toContain('FAIR_LIT');
     expect(await game.inv()).toEqual(expect.arrayContaining(['ITEM_COCOA', 'ITEM_SLEIGH_KEY']));
 
-    await expectGiftHidden(game, 'gift_star');
     // Акт 3: сани → фабрика.
     await fe.click(...hc('fair_entrance', 'to_square'));
     await game.waitLevel('SQUARE');
-    await expectGiftHidden(game, 'gift_bell');
     await sq.click(...hc('square', 'to_factory'));                                    // переулок с санями — отдельный экран
     await game.waitLevel('SQUARE', 'sleigh');
-    await game.act(async () => game.drag(await game.slot('ITEM_SLEIGH_KEY'), ...hc('square_sleigh', 'sleigh')));                                       // сани отъехали, ключ остался
-    expect(await game.inv()).toContain('ITEM_SLEIGH_KEY');
+    await game.act(async () => game.drag(await game.slot('ITEM_SLEIGH_KEY'), ...hc('square_sleigh', 'sleigh')));                                       // сани отъехали, ключ остался в них
+    expect(await game.inv()).not.toContain('ITEM_SLEIGH_KEY');
     await game.act(() => game.click(...hc('square_sleigh', 'to_factory')));
-    await game.waitLevel('FACTORY', 'hall');
+    await enterHall(game);
     await completeFactory(game);
 
-    await fh.click(...hc('factory_hall', 'to_square'));
+    await fh.click(...hc('factory_hall', 'to_yard'));
+    await game.waitLevel('FACTORY', 'yard');
+    await game.act(() => game.click(...hc('factory_yard', 'to_alley')));
     await game.waitLevel('SQUARE', 'tree');
     expect((await game.state())?.flags).toContain('FACTORY_PRYANYA_RODE');
     await game.act(() => game.click(...hc('square_tree', 'to_square')));
@@ -267,33 +277,66 @@ test('кладовщик, два заказа и примирение на фа�
     await page.evaluate(() => (window as unknown as { __levelScene: LevelScene }).__levelScene.runScript([
         { setFlag: 'HOME_SPITZ_FREED' }, { setFlag: 'HOME_NAME_CHOSEN' }, { setFlag: 'HOME_NOTEBOOK_GOT' },
         { setFlag: 'HOME_LEFT' }, { setFlag: 'SQUARE_REACHED' }, { setFlag: 'FAIR_LIT' }, { setFlag: 'SLEIGH_MOVED' },
-        { setFlag: 'TOWER_LOUPE_GOT' }, { giveItem: 'ITEM_COCOA' }, { giveItem: 'ITEM_SLEIGH_KEY' },
+        { setFlag: 'TOWER_LOUPE_GOT' }, { giveItem: 'ITEM_COCOA' },
         { goto: { level: 'FAIR' } },
     ]));
     const map = panorama(game, 1);
     await game.waitLevel('FAIR', 'entrance');
-    await expectGiftHidden(game, 'gift_star');
     await map.click(...hc('fair_entrance', 'to_square'));
     await game.waitLevel('SQUARE', 'square');
-    await expectGiftHidden(game, 'gift_bell');
     await map.click(...hc('square', 'to_factory'));
-    await game.waitLevel('FACTORY', 'hall');
+    await enterHall(game);
     await completeFactory(game);
     expectNoErrors(game.errors);
 });
 
-async function expectGiftHidden(game: Game, name: string) {
-    expect(await game.p.evaluate(id => {
-        const scene = (window as unknown as { __levelScene: LevelScene }).__levelScene;
-        return scene.getSprite(id)?.visible ?? false;
-    }, name)).toBe(false);
+/** Первый приход: крик из арки, и Ксюша сама идёт со двора в цех. */
+async function enterHall(game: Game) {
+    await game.waitLevel('FACTORY', 'hall');
+}
+
+/** Три вещи с прошлогоднего вечера: колпак в цехе, руль на складе, звёздочка во дворе. */
+async function rememberPromise(game: Game) {
+    const hall = panorama(game, 1);
+    await hall.click(...hc('factory_hall', 'gift_hat'));
+    await hall.useSprite('pryanya', 'ITEM_GIFT_HAT');
+    await hall.click(...hc('factory_hall', 'to_storage'));
+    await game.waitLevel('FACTORY', 'storage');
+    await game.act(() => game.click(...hc('factory_storage', 'gift_wheel')));
+    await game.act(() => game.click(...hc('factory_storage', 'to_hall')));
+    await game.waitLevel('FACTORY', 'hall');
+    await hall.useSprite('pryanya', 'ITEM_GIFT_WHEEL');
+    await hall.click(...hc('factory_hall', 'to_yard'));
+    await game.waitLevel('FACTORY', 'yard');
+    await game.act(() => game.click(...hc('factory_yard', 'gift_star')));
+    await game.act(() => game.click(...hc('factory_yard', 'to_hall')));
+    await game.waitLevel('FACTORY', 'hall');
+    await hall.useSprite('pryanya', 'ITEM_GIFT_STAR');
+    expect((await game.state())?.flags).toEqual(expect.arrayContaining(['FACTORY_MEM_HAT', 'FACTORY_MEM_WHEEL', 'FACTORY_MEM_STAR']));
+}
+
+/** За ключом от саней: цех → двор → переулок и обратно. */
+async function fetchSleighKey(game: Game) {
+    const hall = panorama(game, 1);
+    await hall.click(...hc('factory_hall', 'to_yard'));
+    await game.waitLevel('FACTORY', 'yard');
+    await game.act(() => game.click(...hc('factory_yard', 'to_alley')));
+    await game.waitLevel('SQUARE', 'sleigh');
+    await game.act(() => game.click(...hc('square_sleigh', 'to_square')));   // в город пока нельзя
+    expect(await game.state()).toMatchObject({ level: 'SQUARE', screen: 'sleigh' });
+    await game.act(() => game.click(...hc('square_sleigh', 'sleigh_parked')));
+    expect(await game.inv()).toContain('ITEM_SLEIGH_KEY');
+    await game.act(() => game.click(...hc('square_sleigh', 'to_factory')));
+    await game.waitLevel('FACTORY', 'yard');
+    await game.act(() => game.click(...hc('factory_yard', 'to_hall')));
+    await game.waitLevel('FACTORY', 'hall');
 }
 
 async function completeFactory(game: Game) {
     const page = game.p;
     const fh = panorama(game, 1);
-    // Правая сторона Мармеладыча остаётся видна, когда Кондитер проходит перед ним.
-    await fh.drag('ITEM_COCOA', 1210, 590);
+    // Мармеладыч прячется за лентой: до него Кондитер не доходит.
+    await fh.drag('ITEM_COCOA', 1345, 650);
     expect(await game.inv()).toContain('ITEM_STORAGE_KEY');
     await fh.click(...hc('factory_hall', 'to_storage'));                                                          // склад (ключ)
     await game.waitLevel('FACTORY', 'storage');
@@ -305,73 +348,49 @@ async function completeFactory(game: Game) {
         if (!control) throw new Error(`Missing factory control ${name}`);
         await game.click(control.x, control.y);
     };
-    const status = async () => (await overlayControl(page, 'sacks-status'))?.text;
-    await press('sacks-scoop-salt');                                                                          // неоднозначная проба
-    await expect.poll(status).toContain('Проба в ложке');
-    await press('sacks-heat');
-    await expect.poll(status).toContain('могла быть из смеси');
-    await press('sacks-scoop-mix');
-    await expect.poll(async () => (await overlayControl(page, 'sacks-status'))?.text).toContain('Проба в ложке');
-    await press('sacks-heat');
-    const sample = async () => (await overlayControl(page, 'sacks-result'))?.text;
-    await expect.poll(sample).toMatch(/Янтарная капля|Белый кристалл/);
-    const labels = await sample() === 'Янтарная капля'
-        ? [['salt', 'sugar'], ['mix', 'salt'], ['sugar', 'mix']]
-        : [['mix', 'sugar'], ['sugar', 'salt'], ['salt', 'mix']];
-    for (const [card, sack] of labels) {
-        await press(`sacks-card-${card}`);
-        await press(`sacks-slot-${sack}`);
-    }
-    await press('sacks-done');
-    await game.overlayClosed();
+    await playSacks(game);
     expect((await game.state())?.flags).not.toContain('FACTORY_DONE');
     await game.act(() => game.click(...hc('factory_storage', 'to_hall')));
     await game.waitLevel('FACTORY', 'hall');
     expect(await fh.useSprite('konditer')).toBe('overlay');
     await game.overlay();
+    const trayReady = (phase: string) => expect.poll(async () => await field<boolean>(page, 'moving') ? '' : (await field<{ phase: string }>(page, 'batch')).phase).toBe(phase);
     await press('bake-dispatch');
-    expect((await overlayControl(page, 'bake-feedback'))?.text).toContain('Тесто сырое');
+    await trayReady('raw');
+    expect(await overlayControl(page, 'bake-feedback')).toBeFalsy();
+    expect(await overlayControl(page, 'bake-reset')).toBeFalsy();
     for (const [index, shape] of ['star', 'tree', 'bell'].entries()) {
         await press(`bake-shape-${shape}`);
         await press(`bake-slot-${index}`);
     }
     await press('bake-oven');
-    await expect.poll(async () => (await overlayControl(page, 'bake-tray'))?.x).toBe(830);
+    await trayReady('baked');
     await press('bake-slot-0');
     await press('bake-glazer');
-    expect((await overlayControl(page, 'bake-feedback'))?.text).toContain('Заслонки выставлены не по заказу');
+    await trayReady('baked');
     await press('bake-slot-2');
     await press('bake-glazer');
-    await expect.poll(async () => (await overlayControl(page, 'bake-tray'))?.x).toBe(1090);
+    await trayReady('glazed');
     await press('bake-dispatch');
-    await expect.poll(async () => (await overlayControl(page, 'bake-tray'))?.x).toBe(570);
+    await trayReady('raw');
     for (const [index, shape] of ['bell', 'star', 'tree'].entries()) {
         await press(`bake-shape-${shape}`);
         await press(`bake-slot-${index}`);
     }
     await press('bake-oven');
-    await expect.poll(async () => (await overlayControl(page, 'bake-tray'))?.x).toBe(830);
+    await trayReady('baked');
     await press('bake-slot-1');
     await press('bake-slot-2');
     await press('bake-glazer');
-    await expect.poll(async () => (await overlayControl(page, 'bake-tray'))?.x).toBe(1090);
+    await trayReady('glazed');
     await press('bake-dispatch');
     await game.overlayClosed();
     expect(await fh.click(...hc('factory_hall', 'conveyor'))).toBe('overlay');
-    for (let round = 0; round < 3; round++) {
-        const hider = await page.waitForFunction(expected => {
-            interface HideOverlay { data_: { screen: { busy: boolean; state: { round: number; hider: number } } } }
-            const scene = (window as unknown as { __levelScene: LevelScene }).__levelScene;
-            const { busy, state } = (scene.scene.get('OverlayScene') as unknown as HideOverlay).data_.screen;
-            return !busy && state.round === expected ? `hide-${state.hider}` : null;
-        }, round);
-        const control = await hider.jsonValue();
-        if (control === null) throw new Error('Пряня не появился на конвейере');
-        await press(control);
-    }
-    await game.overlayClosed();
+    await playHide(game);
     await fh.useSprite('pryanya');
     expect((await game.state())?.flags).toContain('FACTORY_PRYANYA_HEARD');
+    await rememberPromise(game);
+    await fetchSleighKey(game);
     // Кондитер ходит от печи к столу; на медленной машине он успевает уйти, пока ключ тащат, — целимся заново.
     for (let i = 0; i < 10 && !(await game.inv()).includes('ITEM_VALVE'); i++) await fh.useSprite('konditer', 'ITEM_SLEIGH_KEY');
     expect(await game.inv()).toContain('ITEM_VALVE');

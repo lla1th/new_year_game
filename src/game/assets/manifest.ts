@@ -26,7 +26,8 @@ export interface AssetEntry {
     path: string;
     kind: AssetKind;
     pixelArt?: boolean;
-    levels: (LevelId | 'common')[];
+    /** Districts that need the file; 'common' — all of them; 'demand' — an overlay screen loads and frees it itself. */
+    levels: (LevelId | 'common' | 'demand')[];
     /** spritesheet: size of one frame in pixels. */
     frameWidth?: number;
     frameHeight?: number;
@@ -37,7 +38,7 @@ export interface AssetEntry {
 }
 export interface Manifest { entries: AssetEntry[] }
 
-const LEVELS: string[] = [...DISTRICT_ORDER, 'common'];
+const LEVELS: string[] = [...DISTRICT_ORDER, 'common', 'demand'];
 const KINDS: AssetKind[] = ['image', 'audio', 'spritesheet', 'atlas', 'aseprite'];
 
 function fail(msg: string): never {

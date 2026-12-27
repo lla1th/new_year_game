@@ -60,7 +60,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 9,
+          "id": 10,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -89,7 +89,7 @@
           ]
         },
         {
-          "id": 10,
+          "id": 11,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "id": 11,
+          "id": 12,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -159,7 +159,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 12,
+          "id": 13,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -188,7 +188,7 @@
           ]
         },
         {
-          "id": 13,
+          "id": 14,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -225,7 +225,7 @@
           ]
         },
         {
-          "id": 14,
+          "id": 15,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -254,7 +254,7 @@
           ]
         },
         {
-          "id": 15,
+          "id": 16,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -617,6 +617,62 @@
         },
         {
           "id": 7,
+          "name": "snow_edge",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 2590,
+          "y": 690,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 270,
+              "y": 0
+            },
+            {
+              "x": 270,
+              "y": 72
+            },
+            {
+              "x": 0,
+              "y": 72
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 2680,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 875,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "hand",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "STATION_TURNSTILE_OPEN",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 8,
           "name": "crow",
           "type": "",
           "rotation": 0,
@@ -646,12 +702,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1640,
+              "value": 1488,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 900,
+              "value": 918,
               "type": "int"
             },
             {
@@ -672,13 +728,13 @@
           ]
         },
         {
-          "id": 8,
+          "id": 9,
           "name": "to_square",
           "type": "",
           "rotation": 0,
           "visible": true,
           "x": 0,
-          "y": 903,
+          "y": 455,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -687,35 +743,35 @@
               "y": 0
             },
             {
-              "x": 0,
-              "y": -448
-            },
-            {
               "x": 172,
-              "y": -483
+              "y": -35
             },
             {
               "x": 291,
-              "y": -426
+              "y": 22
             },
             {
               "x": 348,
-              "y": -293
+              "y": 155
             },
             {
-              "x": 366,
-              "y": 0
+              "x": 357,
+              "y": 334
+            },
+            {
+              "x": 0,
+              "y": 334
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 210,
+              "value": 290,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 838,
+              "value": 970,
               "type": "int"
             },
             {
@@ -743,55 +799,55 @@
       "y": 0,
       "objects": [
         {
-          "id": 16,
+          "id": 17,
           "name": "spawn",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 400,
-          "y": 930,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 17,
-          "name": "spitz_spawn",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 320,
-          "y": 970,
+          "x": 337,
+          "y": 961,
           "width": 0,
           "height": 0
         },
         {
           "id": 18,
-          "name": "spawn_from_square",
+          "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 218,
-          "y": 866,
+          "x": 158,
+          "y": 1030,
           "width": 0,
           "height": 0
         },
         {
           "id": 19,
-          "name": "spitz_from_square",
+          "name": "spawn_from_square",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 272,
-          "y": 920,
+          "x": 323,
+          "y": 926,
           "width": 0,
           "height": 0
         },
         {
           "id": 20,
+          "name": "spitz_from_square",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 170,
+          "y": 1030,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 21,
           "name": "spawn_from_corridor",
           "type": "",
           "rotation": 0,
@@ -803,13 +859,13 @@
           "height": 0
         },
         {
-          "id": 21,
+          "id": 22,
           "name": "spitz_from_corridor",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 2350,
+          "x": 2210,
           "y": 912,
           "width": 0,
           "height": 0
@@ -827,7 +883,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 22,
+          "id": 23,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -867,35 +923,6 @@
       "x": 0,
       "y": 0,
       "objects": [
-        {
-          "id": 23,
-          "name": "crate_gate",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 1906,
-          "y": 798,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 798,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "station_crate",
-              "type": "string"
-            },
-            {
-              "name": "hideIf",
-              "value": "STATION_TURNSTILE_OPEN",
-              "type": "string"
-            }
-          ]
-        },
         {
           "id": 24,
           "name": "walrus",

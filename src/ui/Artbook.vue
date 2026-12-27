@@ -202,7 +202,7 @@ onMounted(() => close.value?.focus());
 
 <style scoped>
 .artbook { position: relative; width: 1740px; height: 946px; max-width: 100%; max-height: 100%; box-sizing: border-box; border: 1px solid transparent; border-image: url('/assets/img/ui/ui_window_frame.webp') 96 fill / 96px stretch; padding: 40px 64px 36px; color: var(--ui-ink); }
-.book-body { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; min-height: 0; }
+.book-body { isolation: isolate; height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; min-height: 0; }
 .book-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 24px; color: var(--ui-cream); }
 .book-title { min-width: 300px; }
 .book-title p { margin: 0; font-size: 23px; color: var(--ui-gold); }
@@ -230,14 +230,14 @@ onMounted(() => close.value?.focus());
 .illustration:hover { border-color: #8d5543; box-shadow: 0 6px 20px #70432652; }
 .character-illustration { position: relative; height: 500px; border: 10px solid #fffaf0; outline: 1px solid #bf9b72; background: radial-gradient(ellipse at 50% 40%, #fff8df 10%, var(--accent, #bd9e75) 160%); }
 .character-art { padding: 15px; }
-.character-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(125px, var(--min-touch)), 1fr)); gap: 15px; width: 100%; align-items: start; }
+.character-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 184px), 1fr)); gap: 15px; width: 100%; align-items: start; }
 .character-gallery figure { min-width: 0; margin: 0; }
 .character-gallery .illustration { width: 100%; height: max(128px, var(--min-touch)); border: 5px solid #fffaf0; }
-.character-gallery figcaption { margin-top: 6px; font-size: 21px; line-height: 1.15; text-align: center; color: #765044; overflow-wrap: anywhere; }
+.character-gallery figcaption { margin-top: 6px; font-size: 21px; line-height: 1.15; text-align: center; color: #765044; text-wrap: balance; }
 blockquote { margin: 0; text-align: center; font-size: 30px; font-weight: 600; color: #815749; }
 .profile-story { align-self: start; padding: 6px 0; min-width: 0; }
 .field-role { margin: 0 0 7px; color: #805a48; font-size: 27px; }
-.profile-story h3, .gallery-page h3 { margin: 0 0 24px; color: #702b30; font-size: 54px; font-variation-settings: var(--ui-display-style); font-weight: 750; line-height: 1.08; overflow-wrap: anywhere; }
+.profile-story h3, .gallery-page h3 { margin: 0 0 24px; color: #702b30; font-size: 54px; font-variation-settings: var(--ui-display-style); font-weight: 750; line-height: 1.08; text-wrap: balance; }
 .description, .interests { white-space: pre-line; font-size: 30px; line-height: 1.4; margin: 0 0 20px; font-weight: 500; }
 .profile-story h4 { font-size: 25px; color: #8b5a43; margin: 16px 0 10px; }
 .traits { margin: 0 0 25px; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 9px; }
@@ -273,7 +273,7 @@ blockquote { margin: 0; text-align: center; font-size: 30px; font-weight: 600; c
     .index-page { padding: 12px; }
     .filters { gap: 6px; margin-bottom: 8px; }
     .filters input, .filters select { font-size: max(var(--mobile-small), calc(var(--min-touch) * 16 / 44)); }
-    .index-item { grid-template-columns: 72px minmax(0, 1fr); font-size: var(--mobile-text); gap: 8px; overflow-wrap: anywhere; }
+    .index-item { grid-template-columns: 72px minmax(0, 1fr); font-size: var(--mobile-text); gap: 8px; text-wrap: balance; }
     .index-item small { font-size: var(--mobile-small); }
     .mini-portrait { width: 72px; height: 72px; }
     .chapter-preview { max-width: 100%; }
@@ -282,7 +282,7 @@ blockquote { margin: 0; text-align: center; font-size: 30px; font-weight: 600; c
     .portrait-page { gap: 12px; }
     .character-illustration { height: min(460px, calc(var(--min-touch) * 3)); }
     .character-art { padding: 12px; }
-    .character-gallery { grid-template-columns: repeat(auto-fit, minmax(calc(var(--min-touch) * 2.1), 1fr)); }
+    .character-gallery { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--mobile-small) * 10)), 1fr)); }
     .character-gallery figcaption { font-size: var(--mobile-small); }
     .profile-story { padding-top: 20px; }
     .profile-story h3, .gallery-page h3 { font-size: var(--mobile-title); margin-bottom: 14px; }

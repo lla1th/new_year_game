@@ -1,13 +1,22 @@
-// Запуск: node --experimental-strip-types tools/build-texts.ts [--check]
+// Без сценария проверяем действующий словарь. Для импорта: npm run texts:build -- путь/к/сценарию.md
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parseScriptTables } from './scriptTexts.ts';
 
 const check = process.argv.includes('--check');
-const scriptPath = new URL('../docs/SCRIPT.md', import.meta.url);
+const scriptPath = process.argv.slice(2).find(arg => !arg.startsWith('--'));
 const ruPath = new URL('../public/data/texts/ru.json', import.meta.url);
 
-const parsed = parseScriptTables(readFileSync(scriptPath, 'utf8'));
 const existing: Record<string, string> = JSON.parse(readFileSync(ruPath, 'utf8'));
+if (!scriptPath) {
+  if (!check) throw new Error('Укажите актуальный сценарий: npm run texts:build -- путь/к/сценарию.md');
+  const entries = Object.entries(existing);
+  const invalid = entries.filter(([key, text]) => !key.trim() || typeof text !== 'string'
+    || !text.trim() || /⟨заполнить:|\[ЧЕРНОВИК\]/i.test(text));
+  console.log(`В ru.json ключей: ${entries.length}, незаполненных или черновых: ${invalid.length}`);
+  for (const [key] of invalid) console.error(key);
+  process.exit(!entries.length || invalid.length ? 1 : 0);
+}
+const parsed = parseScriptTables(readFileSync(scriptPath, 'utf8'));
 const merged = { ...existing, ...parsed.texts };
 const sorted = Object.fromEntries(Object.entries(merged).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 

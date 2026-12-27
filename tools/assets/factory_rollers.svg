@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="160" viewBox="-35 -20 1600 160">
+  <defs>
+    <linearGradient id="brass" x2="0" y2="1">
+      <stop stop-color="#fff5b0"/>
+      <stop offset=".18" stop-color="#ffb332"/>
+      <stop offset=".48" stop-color="#b85018"/>
+      <stop offset=".79" stop-color="#f09322"/>
+      <stop offset="1" stop-color="#75281a"/>
+    </linearGradient>
+    <radialGradient id="hub" cx=".35" cy=".25" r=".75">
+      <stop stop-color="#70cbc4"/>
+      <stop offset=".45" stop-color="#24737b"/>
+      <stop offset="1" stop-color="#13273c"/>
+    </radialGradient>
+    <radialGradient id="shade">
+      <stop stop-color="#1b0b23" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#1b0b23" stop-opacity="0"/>
+    </radialGradient>
+    <ellipse id="foot" cy="116" rx="50" ry="10" fill="url(#shade)"/>
+    <g id="roller" stroke="#351222" stroke-width="2.5">
+      <path d="M37 -2 H10 A26 26 0 0 0 10 50 H37 Z" fill="#362036"/>
+      <circle cx="18" cy="25" r="31" fill="url(#brass)"/>
+      <circle cx="18" cy="25" r="23" fill="url(#hub)"/>
+      <path d="M-8 22 A26 26 0 0 1 32 3" fill="none" stroke="#ffe59a" stroke-linecap="round"/>
+      <circle cx="18" cy="25" r="13" fill="url(#brass)"/>
+      <path d="M12 25 L15 19 H21 L24 25 L21 31 H15 Z" fill="#74321d" stroke-width="1.5"/>
+      <path d="M13 24 L16 20 H20" fill="none" stroke="#ffc24a" stroke-width="1.5"/>
+      <circle cx="18" cy="7" r="2" fill="#ffe89c" stroke-width="1"/>
+      <circle cx="18" cy="43" r="2" fill="#e79337" stroke-width="1"/>
+    </g>
+  </defs>
+  <ellipse cx="765" cy="108" rx="800" ry="25" fill="url(#shade)" opacity=".6"/>
+  <use xlink:href="#foot" x="22"/>
+  <use xlink:href="#foot" x="270"/>
+  <use xlink:href="#foot" x="517"/>
+  <use xlink:href="#foot" x="765"/>
+  <use xlink:href="#foot" x="1013"/>
+  <use xlink:href="#foot" x="1260"/>
+  <use xlink:href="#foot" x="1508"/>
+  <use xlink:href="#roller"/>
+  <use xlink:href="#roller" transform="translate(1530 0) scale(-1 1)"/>
+</svg>

@@ -1,0 +1,75 @@
+bg_fair_entrance_empty.png
+
+Edit the attached picture. Keep everything pixel-for-pixel the same: size, framing, outlines, colors, light, tents, garlands, arch.
+Change only the carousel: remove the four horses and their four twisted golden poles with the round bases. Show the empty round
+wooden platform and one thick central column, cream and gold with small mirrors and warm bulbs, going from the platform up under
+the canopy. The canopy, its fringe, bulbs and the platform rim stay exactly as they are.
+Opaque PNG 2880x1080, preserve existing lettering.
+
+fair_horses.png
+
+STYLE: hand-painted 2D cartoon art for a cozy winter fairy-tale point-and-click adventure, 1930s cartoon charm. Lively dark-brown
+ink outline of varying weight, soft painted shading in 2-3 tones, warm lantern light against blue night.
+Match the manner of the attached references exactly.
+AVOID: letters, numbers, user interface, photorealism, 3D render.
+SUBJECT: sprite sheet, one row, four equal cells, transparent background. In each cell one wooden carousel horse from the attached
+picture, exact side view, galloping, facing RIGHT, on a vertical twisted golden pole that passes through the saddle. The pole is
+straight, the same length in every cell, and rises well above the head and below the hooves. Cell 1 white horse with a red saddle,
+cell 2 chestnut with a green saddle, cell 3 white with a blue mane and blue saddle, cell 4 golden with a red saddle. Same size and same
+height in all cells, wide empty gaps between cells. No platform, no bases.
+2:1 aspect ratio PNG, true transparency, no ground shadow, no glow around objects, nothing clipped.
+
+ksyusha_carousel_ride.png
+
+STYLE: hand-painted 2D cartoon art for a cozy winter fairy-tale point-and-click adventure, 1930s cartoon charm. Lively dark-brown
+ink outline of varying weight, soft painted shading in 2-3 tones, warm lantern light against blue night.
+Match the manner of the attached references exactly.
+AVOID: letters, numbers, user interface, photorealism, 3D render.
+SUBJECT: the same girl and the same small fluffy spitz dog from the references, riding ONE wooden carousel horse: the white horse with
+the red saddle from the attached sheet, exact side view, facing RIGHT, on its golden pole. The girl sits in the saddle, one hand holds
+the pole, she laughs. The spitz sits in front of her, held by her other arm, ears back in the wind, mouth open with joy. Her scarf flies
+back to the left. Keep her face, hair, clothes and the dog's colors exactly as in the references. Transparent background.
+1:1 aspect ratio PNG, true transparency, no ground shadow, no glow around objects, nothing clipped. Critical: both ends of the single straight vertical pole must align on EXACTLY the same x coordinate, passing through the saddle. Leave clear transparent padding above and below both finials.
+
+bg_fair_backyard_lit.png
+
+Edit the attached picture. Keep every object, outline and position exactly in place: the shed with the generator, the cable, the
+striped tent with the open chest and hooks, the fence, the stage with the painted ghost, the arch. Same size and framing. Add light only:
+warm round bulbs on strings from the shed to the tent and from the tent to the stage, lit lanterns on the fence posts, warm bulbs along
+the stage arch and the front edge of the stage, warm light on the stage floor, curtains, tent and snow nearby. The sky stays night blue.
+Opaque PNG 2304x768. Image 1 is the exact base, image 2 lighting reference only.
+
+fair_puppets.png
+
+STYLE: hand-painted 2D cartoon art for a cozy winter fairy-tale point-and-click adventure, 1930s cartoon charm. Lively dark-brown
+ink outline of varying weight, soft painted shading in 2-3 tones, warm lantern light against blue night.
+Match the manner of the attached references exactly.
+AVOID: letters, numbers, user interface, photorealism, 3D render.
+SUBJECT: sprite sheet, one row, three equal cells, transparent background. Three handmade wooden string puppets with visible joints, full
+body, front view slightly turned to the middle, arms open, without strings. Cell 1: a small child puppet in a green coat and a red hat.
+Cell 2: a white cloth ghost puppet like the one painted on the attached stage, with round black button eyes, holding a small golden clock;
+funny and a little sad, not scary. Cell 3: Ded Moroz puppet, long blue coat with white fur, white beard, staff. Same height for all three,
+feet or hem on one line, wide empty gaps between cells.
+3:1 aspect ratio PNG, true transparency, no ground shadow, no glow around objects, nothing clipped.
+
+fair_kids_back.png
+
+STYLE: hand-painted 2D cartoon art for a cozy winter fairy-tale point-and-click adventure, 1930s cartoon charm. Lively dark-brown
+ink outline of varying weight, soft painted shading in 2-3 tones, warm lantern light against blue night.
+Match the manner of the attached references exactly.
+AVOID: letters, numbers, user interface, photorealism, 3D render.
+SUBJECT: three children sitting side by side on one low wooden bench, seen from BEHIND, watching a show in front of them. Winter coats,
+knitted hats with pompoms, scarves: one red, one green, one yellow. One child raises a hand. Warm rim light from the front. No faces
+visible. Transparent background.
+2:1 aspect ratio PNG, true transparency, no ground shadow, no glow around objects, nothing clipped.
+
+fair_balloon_boy.png
+
+STYLE: hand-painted 2D cartoon art for a cozy winter fairy-tale point-and-click adventure, 1930s cartoon charm. Lively dark-brown
+ink outline of varying weight, soft painted shading in 2-3 tones, warm lantern light against blue night.
+Match the manner of the attached references exactly.
+AVOID: letters, numbers, user interface, photorealism, 3D render.
+SUBJECT: a boy about seven years old, full body, standing, three-quarter view facing LEFT, looking up in delight. Blue coat, red knitted hat,
+mittens. He holds the string of one round red balloon floating above his head. Same proportions, outline and face manner as the
+attached fair character. Transparent background.
+2:3 aspect ratio PNG, true transparency, no ground shadow, no glow around objects, nothing clipped. One human boy, single pose.

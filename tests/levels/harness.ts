@@ -3,6 +3,7 @@ import { ScriptRunner, type ScriptContext } from '../../src/game/script/ScriptRu
 import { inspectSteps, itemSteps, useSteps } from '../../src/game/script/selectSteps';
 import type { LevelScript, Step } from '../../src/game/script/types';
 import { GameStateModel } from '../../src/state/GameStateModel';
+import type { TalkResult } from '../../src/game/data/schemas';
 import type { ItemId, PuzzleId } from '../../src/game/data/types';
 import { hitTestHotspots } from '../../src/game/systems/hotspots';
 import { screenMap } from '../../src/game/script/screenMap';
@@ -14,14 +15,16 @@ export const dialogs: Record<string, unknown[]> = readJson('data/dialogs.json');
 
 /**
  * Runs a level script with a fake ScriptContext (no Phaser), the same step selection as LevelScene.
+ * `talk` — чем игрок закончил меню разговора (по умолчанию выбрал «Спросить о находке»).
  * `puzzles` decides what openPuzzle returns (default: solved). goto to the same level switches the screen.
  */
-export function harness(level: LevelScript, opts: { puzzles?: Partial<Record<PuzzleId, boolean>>; onPuzzle?: (id: PuzzleId, state: GameStateModel) => void } = {}) {
-  const state = new GameStateModel();
+export function harness(level: LevelScript, opts: { state?: GameStateModel; puzzles?: Partial<Record<PuzzleId, boolean>>; talk?: TalkResult; onPuzzle?: (id: PuzzleId, state: GameStateModel) => void } = {}) {
+  const state = opts.state ?? new GameStateModel();
   // Остальные районы открываются только после получения лупы в башне.
-  if (level.levelId !== 'HOME' && level.levelId !== 'CHAPEL') state.setFlag('TOWER_LOUPE_GOT');
+  if (!opts.state && level.levelId !== 'HOME' && level.levelId !== 'CHAPEL') state.setFlag('TOWER_LOUPE_GOT');
   const log: string[] = [];
   let screen = level.firstScreen;
+  let destination: { level: LevelScript['levelId']; screen?: string } | undefined;
   const ctx: ScriptContext = {
     state,
     say: async (s, k) => { log.push(`say:${s}:${k}`); },
@@ -29,8 +32,10 @@ export function harness(level: LevelScript, opts: { puzzles?: Partial<Record<Puz
     anim: async n => { log.push(`anim:${n}`); },
     sfx: n => { log.push(`sfx:${n}`); },
     walkTo: async p => { log.push(`walkTo:${p}`); },
+    walkToXY: async p => { log.push(`walkTo:${p.x},${p.y}`); },
     openPuzzle: async id => { log.push(`puzzle:${id}`); opts.onPuzzle?.(id, state); return opts.puzzles?.[id] ?? true; },
     goto: async (l, s) => {
+      destination = { level: l, screen: s };
       log.push(`goto:${l}:${s ?? ''}`);
       if (l === level.levelId) screen = s ?? level.firstScreen;
     },
@@ -39,7 +44,7 @@ export function harness(level: LevelScript, opts: { puzzles?: Partial<Record<Puz
     checkpoint: () => { log.push('checkpoint'); },
     progress: () => {},
     chooseName: async () => { log.push('chooseName'); },
-    openTalk: async id => { log.push(`openTalk:${id}`); },
+    openTalk: async id => { log.push(`openTalk:${id}`); return opts.talk ?? 'evidence'; },
     note: async id => { log.push(`note:${id}`); },
     notebookArrive: async () => { log.push('notebook:arrive'); },
   };
@@ -48,6 +53,7 @@ export function harness(level: LevelScript, opts: { puzzles?: Partial<Record<Puz
   const script = (id: string) => runner.pickScript(scr().hotspots, id);
   return {
     state, log, runner,
+    get destination() { return destination; },
     get screen() { return screen; },
     setScreen: (s: string) => { screen = s; },
     enter: async (s?: string) => { if (s) screen = s; await runner.run(scr().onEnter ?? []); },
@@ -92,7 +98,9 @@ export function checkLevelData(level: LevelScript, expect: (v: unknown, msg?: st
       const hs = map.hotspots.find(h => h.id === id)!;
       const xs = hs.shape.map(v => v.x), ys = hs.shape.map(v => v.y);
       const c = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
-      const hasFlag = (flag: string) => flag !== hs.hiddenIf;
+      // Пассажир на своём месте: сценок в других местах и финала сейчас нет.
+      const seated = hs.hiddenIf?.startsWith('EXP_AWAY_') || hs.enabledIf?.startsWith('EXP_AT_');
+      const hasFlag = (flag: string) => flag !== hs.hiddenIf && !(seated && flag !== hs.enabledIf && (flag.startsWith('EXP_AT_') || flag === 'EXPRESS_BODY_MOVED'));
       expect(hitTestHotspots(map.hotspots, c, hasFlag)?.id, `${name}:${id} covered`).toBe(id);
     }
     for (const [p, v] of Object.entries(map.points)) {

@@ -4,6 +4,7 @@ import { playVisualOnce } from '../assets/anims';
 import { getGameData } from '../data/gameData';
 import { registerAnim, registerCutscene, registerLevelVisual } from '../scenes/registry';
 import { playVideo } from './video';
+import type { GameObjects } from 'phaser';
 import type { LevelScene } from '../scenes/LevelScene';
 
 const FROZEN_BRYUZGIN = 'bryuzgin_lying_frozen';
@@ -13,6 +14,11 @@ const FROZEN_BRYUZGIN = 'bryuzgin_lying_frozen';
 registerLevelVisual('STATION', scene => {
     const body = scene.getSprite('bryuzgin') ?? scene.getSprite('bryuzgin_carried');
     if (!body?.visible || body.texture.key !== 'bryuzgin_lying' || scene.registryState().hasFlag('EXPRESS_BRYUZGIN_THAWED')) return;
+    // В купе иней становится виден, когда Ксюша нашла его лупой (`docs/CASE_FILE.md` §5.3).
+    if (body === scene.getSprite('bryuzgin') && !scene.registryState().hasClue('CLUE_SNOWFLAKE')) {
+        body.clearTint();
+        return;
+    }
     if (!scene.textures.exists(FROZEN_BRYUZGIN)) {
         const source = body.texture.getSourceImage();
         if (!(source instanceof HTMLImageElement || source instanceof HTMLCanvasElement || source instanceof ImageBitmap)) return;
@@ -31,6 +37,25 @@ registerLevelVisual('STATION', scene => {
             rgb[i + 2] = Math.floor(0.38 * rgb[i + 2] + 0.62 * (1.12 * lum + 70));
         }
         ctx.putImageData(pixels, 0, 0);
+        // Ресницы на исходном рисунке 630 × 189. Контур отделяет снежинку от седых бровей.
+        ctx.save();
+        ctx.translate(width * 544 / 630, height * 65 / 189);
+        ctx.beginPath();
+        for (let ray = 0; ray < 6; ray++) {
+            ctx.moveTo(0, 0);
+            ctx.lineTo(0, -11);
+            ctx.moveTo(-3, -9);
+            ctx.lineTo(0, -6);
+            ctx.lineTo(3, -9);
+            ctx.rotate(Math.PI / 3);
+        }
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = '#247ba4';
+        ctx.stroke();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = '#efffff';
+        ctx.stroke();
+        ctx.restore();
         texture.refresh();
     }
     body.setTexture(FROZEN_BRYUZGIN).clearTint();
@@ -59,8 +84,152 @@ registerAnim('express_front_labels', async scene => {
 
 registerAnim('express_rear_labels', async scene => {
     labelDoors(scene, ['door_peacock', 'door_plombir', 'door_ledenchik']);
+});
+
+/** У маркиза нет листа ходьбы. В кадре 384×384 отделяем лапы по линии оперения. */
+registerAnim('express_beloper_knock', async scene => {
+    const door = scene.getSprite('peacock_door_closed');
+    const x = (door?.x ?? 536) - 14;
+    const y = (door?.y ?? 782) + 71;
+    const idle = 'beloper_express_idle';
+    const actor = scene.add.container(-55, 985).setScale(0.82);
+    const shadow = scene.add.ellipse(0, -3, 137, 21, 0x321f26, 0.26);
+    const body = scene.add.sprite(0, 0, idle, 0).setOrigin(0.5, 378 / 384);
+    const tail = scene.add.image(0, 0, idle, 0).setOrigin(0.5, 378 / 384).setCrop(0, 324, 184, 60);
+    const leg = (hip: number, left: number, width: number) => scene.add.image(hip - 192, -54, idle, 0)
+        .setOrigin(hip / 384, 324 / 384).setCrop(left, 324, width, 60);
+    const back = leg(216, 212, 36);
+    const front = leg(200, 184, 28);
+    body.setCrop(0, 0, 384, 324);
+    actor.add([shadow, back, tail, front, body]);
+    const animate = (duration: number, draw: (t: number) => void) => new Promise<void>(resolve => {
+        const clock = { t: 0 };
+        scene.tweens.add({
+            targets: clock, t: 1, duration, onUpdate: () => draw(clock.t),
+            onComplete: () => resolve(), onStop: () => resolve(),
+        });
+    });
+    try {
+        scene.setFacing('ur', 'r');
+        const closeUp = scene.panCamera(560, 731, 1.55, 1900);
+        // Проходит перед спутниками и сворачивает к двери. Длина шага уменьшается у порога.
+        const steps = 16;
+        let step = 0;
+        await animate(2700, t => {
+            const p = t * (1.3 - 0.3 * t);
+            const phase = p * steps * Math.PI;
+            const swing = Math.sin(phase);
+            const lift = Math.abs(swing) * 4;
+            actor.setPosition(-55 + (x + 55) * p, 985 + (y - 985) * p ** 5).setDepth(actor.y);
+            actor.setScale(0.88 - 0.06 * p);
+            front.setAngle(27 * swing).setY(-54 - lift - 6 * Math.max(0, swing));
+            back.setAngle(-27 * swing).setY(-54 - lift + 6 * Math.min(0, swing));
+            body.setY(-lift).setAngle(1.6 * swing);
+            tail.setY(-lift).setAngle(body.angle);
+            if (Math.floor(p * steps) > step) {
+                step = Math.floor(p * steps);
+                scene.playSfx('sfx_beloper_knock', 0.085);
+            }
+        });
+        await closeUp;
+        if (!actor.active) return;
+        for (const piece of [tail, front, back]) piece.setVisible(false);
+        body.setCrop().setY(0).setAngle(0);
+        // Короткий замах, удар клювом и более медленный отскок.
+        for (const gain of [0.72, 0.65, 0.95]) {
+            await animate(145, t => body.setAngle(-4 * Math.sin(Math.PI * t) + 9 * t ** 4));
+            if (!actor.active) return;
+            scene.playSfx('sfx_beloper_knock', gain);
+            await animate(195, t => body.setAngle(9 * (1 - t) ** 3));
+        }
+        await gromovAtDoor(scene, actor, body, door, animate);
+        if (!actor.active) return;
+        const fromX = actor.x, fromY = actor.y;
+        await Promise.all([
+            scene.panCamera(960, 540, 1, 770),
+            animate(650, t => {
+                actor.setPosition(fromX + (x + 10 - fromX) * t, fromY + (y - 86 - fromY) * t - 5 * Math.abs(Math.sin(t * Math.PI * 3)));
+                actor.setScale(0.82 - 0.16 * t).setAlpha(Math.min(1, (1 - t) * 3));
+            }),
+        ]);
+    } finally {
+        actor.destroy();
+        scene.releaseCamera();
+    }
+});
+
+/** Правая петля остаётся неподвижной. До извинения видна только щель слева. */
+async function gromovAtDoor(
+    scene: LevelScene, actor: GameObjects.Container, body: GameObjects.Sprite, door: GameObjects.Sprite | undefined,
+    animate: (duration: number, draw: (t: number) => void) => Promise<void>,
+): Promise<void> {
+    const { x, y } = actor;
+    const cx = door?.x ?? 536, floor = door?.y ?? 782;
+    const width = door?.displayWidth ?? 143, height = door?.displayHeight ?? 319;
+    const depth = door?.depth ?? 782;
+    const scale = door?.scaleX ?? 1;
+    const ajar = 0.55;
+    // В проёме видны диван и картина из самого купе. Оставляем их до закрытия шторки.
+    const room = scene.add.image(cx, floor, 'train_peacock').setOrigin(1340 / 1920, 906 / 1080)
+        .setCrop(1160, 106, 360, 800).setScale(width / 360, height / 800)
+        .setTint(0x916b63).setDepth(depth - 2);
+    const mole = scene.add.sprite(cx + 30, floor - 4, 'gromov_express_idle', 0)
+        .setOrigin(0.5, 378 / 384).setFlipX(true).setScale(0.62).setDepth(depth - 1).setVisible(false);
+    door?.setOrigin(1, 1).setX(cx + width / 2);
+    const off = bus.on('dialog:line', line => {
+        if (body.active) body.play(line?.speaker === 'peacock' ? 'beloper_express_talk_loop' : 'beloper_express_idle_loop', true);
+        if (mole.active) mole.play(line?.speaker === 'gromov' ? 'gromov_express_talk_loop' : 'gromov_express_idle_loop', true);
+    });
+    const ease = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
+    try {
+        await Promise.all([
+            scene.say('peacock', 'express_gromov_call'),
+            animate(1100, t => {
+                const step = ease(Math.min(1, t * 1.65));
+                actor.setPosition(x - 184 * step, y + 49 * step - 5 * Math.abs(Math.sin(step * Math.PI * 3)));
+                actor.setDepth(actor.y);
+                const gap = ease(Math.max(0, (t - 0.32) / 0.68));
+                door?.setScale(scale * (1 - (1 - ajar) * gap), door.scaleY);
+                const peek = ease(Math.max(0, (t - 0.52) / 0.48));
+                mole.setVisible(peek > 0).setX(cx + 12 - 4 * peek).setAngle(-12 * peek);
+            }),
+        ]);
+        if (!actor.active) return;
+        await scene.dialog('express_gromov_apology');
+        if (!actor.active) return;
+        scene.playSfx('sfx_door_creak');
+        await animate(680, t => {
+            const p = ease(t);
+            door?.setScale(scale * ajar * (1 - p), door.scaleY);
+            mole.setAngle(-12 * (1 - p)).setX(cx + 8 + 5 * p);
+            const light = Math.round(58 * p);
+            room.setTint(0x916b63 + light * 0x010101);
+        });
+        door?.setVisible(false);
+        await scene.say('gromov', 'express_gromov_meeting.4');
+        if (!actor.active) return;
+        await animate(460, t => {
+            mole.setY(floor - 4 - 31 * t).setScale(0.62 - 0.14 * t).setAlpha(1 - ease(t));
+        });
+    } finally {
+        off();
+        mole.destroy();
+    }
+}
+
+/** Табло загорается после ремонта. */
+registerAnim('express_station_time', async scene => {
     scene.add.text(296, 464, '23:59', { fontFamily: 'monospace', fontSize: '24px', color: '#ffd985' })
         .setOrigin(0.5).setDepth(1);
+});
+
+/** Из-под крышки шляпной коробки Фифы светит спрятанная звезда. */
+registerAnim('express_hatbox_glow', async scene => {
+    const box = scene.map.hotspots.find(hotspot => hotspot.id === 'hatbox');
+    if (!box) return;
+    const glow = scene.add.graphics({ x: 504, y: 634 }).setDepth(1).setBlendMode('ADD');
+    for (let i = 9; i > 0; i--) glow.fillStyle(0xffd76a, 0.06).fillEllipse(0, 0, 17 * i, 5 * i);
+    scene.tweens.add({ targets: glow, alpha: 0.4, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 });
 
 registerAnim('express_samovarova_label', async scene => {
@@ -141,9 +310,18 @@ registerAnim('express_fifa_apology', async scene => {
 });
 
 registerAnim('express_star_handover', async scene => {
-    const lekha = scene.getSprite('lekha');
-    if (!lekha?.visible || !scene.textures.exists('item_star')) return;
-    const star = scene.add.image(lekha.x - 39, lekha.y - 140, 'item_star').setDisplaySize(78, 78).setDepth(1100);
+    const fifa = scene.getSprite('fifa_standing');
+    if (!fifa?.visible || !scene.textures.exists('item_star')) return;
+    // У отдельного рисунка нет полей листа анимации, ступни у нижнего края.
+    if (scene.textures.exists('fifa_star_give')) {
+        const { scaleX, scaleY, originX, originY } = fifa;
+        fifa.anims.stop();
+        fifa.setTexture('fifa_star_give').setOrigin(0.5, 1).setDisplaySize(170 * scaleX, 308 * scaleY);
+        await new Promise<void>(resolve => { scene.time.delayedCall(900, resolve); });
+        if (!fifa.active) return;
+        fifa.setScale(scaleX, scaleY).setOrigin(originX, originY).play('fifa_express_idle_loop');
+    }
+    const star = scene.add.image(fifa.x - 30, fifa.y - 105, 'item_star').setDisplaySize(78, 78).setDepth(1100);
     try {
         await new Promise<void>(resolve => scene.tweens.add({
             targets: star, x: scene.ksyusha.x + 41, y: scene.ksyusha.y - 112, angle: -22, duration: 720,
@@ -302,4 +480,80 @@ registerAnim('station_check_ticket', async scene => {
     if (walrus && scene.anims.exists('walrus_tickets_idle_check')) {
         await playVisualOnce(walrus, 'walrus_tickets_idle_check', 'walrus_tickets_idle_loop');
     }
+});
+
+/** Постановка первого входа в ресторан (`docs/CASE_FILE.md` §5.9): крупный план 1.3, центр кадра по X. */
+const DINING_ZOOM = 1.3;
+const DINING_Y = 665;
+const DINING_SHOT = { door: 740, seats: 1300, board: 2140 };
+const diningShot = (scene: LevelScene, shot: keyof typeof DINING_SHOT, ms: number) =>
+    scene.panCamera(DINING_SHOT[shot], DINING_Y, DINING_ZOOM, ms);
+
+const tweenTo = (scene: LevelScene, targets: GameObjects.Sprite, to: { x: number; y: number }, duration: number) =>
+    new Promise<void>(resolve => scene.tweens.add({
+        onUpdate: () => targets.setDepth(targets.y),
+        targets, ...to, duration, ease: 'Sine.easeInOut', onComplete: () => resolve(), onStop: () => resolve(),
+    }));
+
+/** Повернуть сидящего: фигура маркиза в кадре стоит не по центру, поэтому `shift` возвращает её на диван. */
+function turnSeated(scene: LevelScene, name: string, left: boolean, shift = 0): void {
+    const sprite = scene.getSprite(name);
+    if (!sprite?.visible || sprite.flipX === left) return;
+    sprite.setFlipX(left).setX(sprite.x + (left ? -shift : shift));
+}
+const turnToDoor = (scene: LevelScene, on: boolean) => {
+    turnSeated(scene, 'peacock_tail', on, 78);
+    turnSeated(scene, 'plombir', on);
+};
+
+registerAnim('express_dining_door', scene => diningShot(scene, 'door', 700));
+
+// Все замолчали и смотрят на Ксюшу; камера медленно едет вдоль столиков, пока они представляются.
+registerAnim('express_dining_silence', async scene => {
+    turnToDoor(scene, true);
+    void diningShot(scene, 'seats', 3200);
+});
+
+registerAnim('express_dining_lekha', scene => diningShot(scene, 'board', 1000));
+
+// Самоварова с подносом уходит к доске, Ксюша идёт следом через весь вагон.
+registerAnim('express_dining_walk', async scene => {
+    const samovarova = scene.getSprite('samovarova');
+    await scene.panCamera(960, 540, 1, 700);
+    scene.releaseCamera();
+    let arrived: Promise<void> = Promise.resolve();
+    if (samovarova?.visible) {
+        const { x, y, flipX } = samovarova;
+        scene.routeDetours.set(samovarova, { home: { x, y }, flipX });
+        samovarova.setFlipX(false).play('samovarova_pour_walk_loop');
+        arrived = tweenTo(scene, samovarova, { x: 2170, y: 915 }, 4200).then(() => {
+            if (samovarova.active) samovarova.play('samovarova_pour_idle_loop');
+        });
+    }
+    await scene.walkTo(scene.map.points.board_lookout, 560);
+    turnToDoor(scene, false);
+    scene.setFacing('ur', 'r');
+    await Promise.all([arrived, diningShot(scene, 'board', 700)]);
+});
+
+// «По вагонам гулять можно»: Самоварова сразу возвращается к столикам.
+registerAnim('express_dining_marquis', async scene => {
+    scene.setFacing('dl', 'l');
+    const samovarova = scene.getSprite('samovarova');
+    const detour = samovarova && scene.routeDetours.get(samovarova);
+    if (samovarova && detour) {
+        samovarova.setFlipX(true).play('samovarova_pour_walk_loop');
+        detour.returning = tweenTo(scene, samovarova, detour.home, 3600).then(() => {
+            scene.routeDetours.delete(samovarova);
+            if (samovarova.active) samovarova.setFlipX(detour.flipX).play('samovarova_pour_idle_loop');
+        });
+    }
+    await diningShot(scene, 'door', 900);
+});
+
+registerAnim('express_dining_end', async scene => {
+    await scene.panCamera(1920, 540, 1, 900);
+    scene.releaseCamera();
+    const samovarova = scene.getSprite('samovarova');
+    if (samovarova) await scene.routeDetours.get(samovarova)?.returning;
 });

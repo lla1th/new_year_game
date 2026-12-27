@@ -134,3 +134,11 @@ test('старая лупа освобождает ячейку, сохраня�
   expect(loaded.flags.TOWER_LOUPE_GOT).toBe(true);
   expect(loaded.inventory).toEqual(['ITEM_CORK']);
 });
+
+test('после клетки Тик и Так извиняются: приняли Ксюшу за Василису', async () => {
+  const h = harness(CHAPEL);
+  for (const flag of ['CHAPEL_BRIEFED', 'CHAPEL_CAGED', 'CAGE_DONE'] as const) h.state.setFlag(flag);
+  await h.click('tik');
+  await h.click('tak');
+  expect(h.log.slice(-2)).toEqual(['say:tik:chapel.tik.sorry', 'say:tak:chapel.tak.sorry']);
+});

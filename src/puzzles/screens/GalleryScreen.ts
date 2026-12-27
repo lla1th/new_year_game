@@ -1,14 +1,14 @@
-import type { GameObjects, Input, Scene } from 'phaser';
+import type { GameObjects, Input } from 'phaser';
 import { isPlaceholder } from '../../game/assets/placeholder';
 import { getGameData } from '../../game/data/gameData';
 import { isTouchDevice } from '../../ui/fullscreen';
+import { UI_INK } from '../../ui/canvasTheme';
 import { MIN_TOUCH_CSS, stageRect } from '../../ui/stage';
 import { puzzleButton, puzzleLabel } from './puzzleStyle';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
-import { queueImage } from '../../game/assets/mobile';
 import { MOBILE_PUZZLE } from './mobileLayout';
 import {
-    GALLERY_COURSE_IDS, GALLERY_COURSES, GALLERY_WIDTH, GALLERY_HEIGHT, GalleryRun,
+    GALLERY_COURSE_IDS, GALLERY_COURSES, GALLERY_POINTS, GALLERY_WIDTH, GALLERY_HEIGHT, GalleryRun,
     galleryPosition, galleryTargetActive, galleryTargetAt, gallerySignRadius, galleryWave,
     type GalleryCourseId, type GalleryTarget, type GalleryTargetKind, type GalleryWave,
 } from '../logic/gallery';
@@ -19,13 +19,16 @@ const MOBILE_STAGE_SCALE = 1.18;
 const GOLD = '#ffe088', CREAM = '#fff2d6';
 export const GALLERY_CABINET = 'bg_gallery_cabinet';
 const STAGE = 'bg_gallery_stage';
-const GALLERY_ART = new Set([GALLERY_CABINET, STAGE, 'ui_gallery_button',
-    ...(['flake', 'bell', 'star', 'spitz'] as const).map(kind => `gallery_target_${kind}`)]);
+const POSTERS = 'pz_gallery_posters';
+const GALLERY_ART = [POSTERS, STAGE,
+    ...(['flake', 'bell', 'star', 'spitz'] as const).map(kind => `gallery_target_${kind}`)];
 const COLORS: Record<GalleryTargetKind, number> = { flake: 0x9fe5ef, bell: 0xf4825b, star: 0xffd268, spitz: 0xac91ca };
 const t = (key: string) => getGameData()?.texts.t(`gallery.${key}`) ?? key;
 
 export class GalleryScreen extends OverlayScreen {
-    readonly closeStyle = { color: '#fff0cf', backgroundColor: '#56272c', stroke: '#c89852', strokeThickness: 1 };
+    override readonly desktopPanelScale = 1.1;
+    readonly bg = GALLERY_CABINET;
+    readonly art = GALLERY_ART;
     private content: GameObjects.Container;
     private targetLayer: GameObjects.Container;
     private readonly signs = new Map<GalleryTarget, GameObjects.Image | GameObjects.Graphics>();
@@ -46,14 +49,6 @@ export class GalleryScreen extends OverlayScreen {
     private impact: { x: number; y: number; at: number; color: number } | null = null;
 
     constructor(private readonly arcade = false) { super(); }
-
-    preload(scene: Scene): void {
-        if (!this.arcade) return;
-        const entries = getGameData()?.manifest.entries ?? [];
-        for (const entry of entries) {
-            if (GALLERY_ART.has(entry.key) && !scene.textures.exists(entry.key)) queueImage(scene, entry, import.meta.env.BASE_URL);
-        }
-    }
 
     create(container: GameObjects.Container): void {
         this.touch = isTouchDevice();
@@ -101,24 +96,54 @@ export class GalleryScreen extends OverlayScreen {
     }
 
     private menu(): void {
-        this.frame(t('choose'));
+        this.frame();
+        const touch = this.touch;
+        const height = touch ? 470 : 360, pitch = touch ? 400 : 304, top = touch ? -300 : -180;
         GALLERY_COURSE_IDS.forEach((id, index) => {
-            const x = (index - 1) * (this.touch ? 435 : 365);
-            const score = this.services.state.galleryScores[id];
-            this.button(x, this.touch ? -210 : -104, this.touch ? 410 : 335, t(`course.${id}`), () => this.start(id), `gallery-course-${id}`, 27);
-            this.label(x, this.touch ? -116 : -43, t(`motion.${id}`), 24);
-            this.label(x, this.touch ? -72 : -6, `${t('spitzRecord')} ${GALLERY_COURSES[id].record}`, 23);
-            this.label(x, this.touch ? -31 : 30, `${t('best')} ${score ?? '—'}`, 25, GOLD);
+            const x = (index - 1) * pitch;
+            const poster = this.scene.add.image(x, top + height / 2, POSTERS, index).setName(`gallery-course-${id}`)
+                .setInteractive({ cursor: 'var(--cursor-action)' });
+            const scale = height / poster.height;
+            poster.setScale(scale).on('pointerdown', () => this.start(id));
+            poster.on('pointerover', () => poster.setScale(scale * 1.03)).on('pointerout', () => poster.setScale(scale));
+            this.content.add(poster);
+            // Название — на чистой бумаге внизу афиши.
+            const ink = { color: UI_INK, strokeThickness: 0, wordWrap: { width: height * .4 } };
+            this.content.add([
+                puzzleLabel(this.scene, x, top + height * .805, t(`course.${id}`), touch ? 30 : 20, { ...ink, fontStyle: 'bold' }),
+            ]);
+            this.label(x, top + height + 30, t(`motion.${id}`), touch ? 36 : 28, GOLD);
         });
+        const row = touch ? 320 : 298;
         const kinds = ['flake', 'bell', 'star', 'spitz'] as const;
         kinds.forEach((kind, index) => {
-            const x = (index - 1.5) * (this.touch ? 315 : 270);
-            this.content.add(this.sign(kind).setPosition(x, this.touch ? 65 : 101));
-            this.label(x, this.touch ? 140 : 170, t(`target.${kind}`), 23);
+            const x = touch ? -560 + index * 235 : -420 + index * 175;
+            const points = GALLERY_POINTS[kind];
+            this.content.add(this.sign(kind).setPosition(x, row));
+            this.label(x + (touch ? 112 : 87), row, points > 0 ? `+${points}` : `−${-points}`,
+                touch ? 36 : 28, points > 0 ? CREAM : '#ff9988');
         });
-        this.label(0, this.touch ? 215 : 236, t('instructions'), 25);
-        this.label(0, this.touch ? 277 : 290, t('bonusRule'), 24, GOLD);
-        this.label(0, 344, t(this.touch ? 'controlsTouch' : 'controls'), 24);
+        this.button(touch ? 480 : 358, row, touch ? 300 : 210, t('rules'), () => this.rules(), 'gallery-rules');
+    }
+
+    private rules(): void {
+        this.frame(t('rules'));
+        const touch = this.touch;
+        const y = touch ? -220 : -105;
+        const gap = touch ? 62 : 46;
+        this.label(0, y, t(touch ? 'controlsTouch' : 'controls'), 26);
+        this.label(0, y + gap, t('instructions'), 26);
+        this.label(0, y + gap * 2, t('bonusRule'), 26, GOLD);
+        const columns = touch ? [-420, -65, 200, 465] : [-310, -60, 150, 365];
+        const header = touch ? 20 : 80;
+        ['ammo', 'spitzRecord', 'best'].forEach((key, i) => this.label(columns[i + 1], header, t(key), 23, GOLD));
+        GALLERY_COURSE_IDS.forEach((id, i) => {
+            const { capacity, record } = GALLERY_COURSES[id];
+            const best = this.services.state.galleryScores[id];
+            [t(`course.${id}`), capacity, record, best ?? '—'].forEach((value, j) =>
+                this.label(columns[j], header + (i + 1) * (touch ? 55 : 40), String(value), 22));
+        });
+        this.button(0, touch ? 315 : 293, 380, t('courses'), () => this.menu(), 'gallery-courses');
     }
 
     private start(id: GalleryCourseId): void {
@@ -136,7 +161,8 @@ export class GalleryScreen extends OverlayScreen {
         });
         playfield.add(stage);
         if (this.hasArt(STAGE)) {
-            playfield.add(this.scene.add.image(0, TOP + HEIGHT / 2, STAGE).setDisplaySize(WIDTH - 4, HEIGHT - 4));
+            const stage = this.scene.add.image(0, TOP + HEIGHT / 2, STAGE);
+            playfield.add(stage.setScale(Math.min((WIDTH - 4) / stage.width, (HEIGHT - 4) / stage.height)));
         } else {
             const rails = this.scene.add.graphics();
             for (const y of [66, 171, 276]) {
@@ -213,7 +239,7 @@ export class GalleryScreen extends OverlayScreen {
         }
         if (target) this.remaining.delete(target);
         this.impact = { x: LEFT + x, y: TOP + y, at: this.elapsed, color: points > 0 ? 0xffe088 : points < 0 ? 0xeb8b8b : 0xe7d9bb };
-        this.services.sfx(points > 0 ? (target?.kind === 'star' ? 'sfx_gallery_star' : 'sfx_gallery_hit')
+        this.services.sfx(points > 0 ? (target?.kind === 'star' ? 'sfx_gallery_star' : target?.kind === 'bell' ? 'sfx_gallery_wave' : 'sfx_gallery_hit')
             : points < 0 ? 'sfx_gallery_foul' : 'sfx_gallery_miss');
         this.feedback.setText(points > 0 ? `+${points}` : points < 0 ? `${points} · ${t('friendly')}` : t('miss'));
         this.feedbackUntil = this.elapsed + 780;

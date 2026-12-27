@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { assignWitness, checkTimeline, checkCatEvidence } from '../../src/puzzles/logic/deduce';
+import { assignWitness, checkTimeline, checkCatEvidence, checkRoute } from '../../src/puzzles/logic/deduce';
 
 test('наблюдения встают на свои отметки времени', () => {
   expect(checkTimeline({ earlier: 'platform', later: 'window' })).toBe('ok');
@@ -24,4 +24,10 @@ test('для разных несостыковок есть отдельная �
   expect(checkCatEvidence(['CLUE_PAWS', 'CLUE_PAWS'])).toBe('incomplete');
   expect(checkCatEvidence(['CLUE_CAT_HAT', 'CLUE_FUR'])).toBe('missing-tracks');
   expect(checkCatEvidence(['CLUE_PAWS', 'CLUE_SVETA'])).toBe('missing-identity');
+});
+
+test('путь беглеца: склад → ёлка → перрон → ворота', () => {
+  expect(checkRoute([2, 3, 4])).toBe('incomplete');
+  expect(checkRoute([2, 3, 1, 0])).toBe('wrong');
+  expect(checkRoute([2, 3, 4, 0])).toBe('ok');
 });

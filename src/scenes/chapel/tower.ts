@@ -20,13 +20,15 @@ export default defineScreen({
   walkable: [rect(100, 870, 1700, 190), rect(125, 800, 205, 88)],
   blockers: [rect(1590, 830, 230, 56)],
   points: {
-    spawn: [320, 920], spitz_spawn: [400, 960], cage_exit: [976, 935],
+    spawn: [320, 920], spitz_spawn: [484, 960], cage_exit: [976, 935],
     cage_hook: [648, 151], cage_suspended: [648, 645], cage_lowered: [648, 815], cage_jammed: [657, 827],
     cage_settled: [648, 938], cage_rebound: [648, 930], cage_release_stand: [641, 910], cage_bolt: [705, 751],
     cage_threshold: [746, 920], cage_spitz_wait: NEAR_CAGE,
     cage_stopper_released: [720, 770], cage_twins_run: [852, 610], cage_twins_exit: [946, 660],
   },
   async onEnter(g) {
+    // Старое сохранение могло привести из пещеры прямо к механизму.
+    if (g.has('CAVE_DONE') && !g.has('MIDNIGHT') && !g.has('CHAPEL_FINALE_SNAIL_SEEN')) return g.goto('CHAPEL', 'chapel');
     if (g.has('CHAPEL_CAGED') && !g.has('CAGE_DONE')) await cageEpisode(g);
   },
   objects: {

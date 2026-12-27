@@ -2,7 +2,7 @@
 """Ролик «Бегом к Часовне» (street.mp4): живой комикс из картинок docs/cutscenes/street/.
 
 Раскадровка — docs/cutscenes/CUTSCENES.md §1, картинки — STREET_CHATGPT.md. Слои, камера, иней, снег в воздухе,
-пузыри и звук делаются здесь; общие функции (blit, Cam, panel, sfx_word, синтезаторы звука) берутся из render_intro.
+звук делаются здесь; общие функции (blit, Cam, panel, sfx_word, синтезаторы звука) берутся из render_intro.
 
     python3 tools/cutscenes/render_street.py               # → public/assets/video/street.mp4
     python3 tools/cutscenes/render_street.py --stills 1,5,9 # кадры PNG в /tmp/street_stills
@@ -92,31 +92,6 @@ def _flake() -> Image.Image:
 
 
 R._IMGS['__flake'] = _flake()
-
-
-@lru_cache(maxsize=None)
-def balloon(sym: str) -> Image.Image:
-    """Пустой пузырь комикса со знаком внутри («?», «!»)."""
-    w, h = 190, 170
-    im = Image.new('RGBA', (w + 20, h + 60), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.polygon([(70, h - 10), (100, h - 10), (52, h + 48)], fill=(30, 16, 24, 255))
-    d.ellipse((6, 6, w + 6, h + 4), fill=(30, 16, 24, 255))
-    d.ellipse((14, 14, w - 2, h - 4), fill=(255, 252, 240, 255))
-    d.polygon([(76, h - 16), (96, h - 16), (60, h + 32)], fill=(255, 252, 240, 255))
-    word = sfx_word(sym, 120, fill=(250, 90, 60) if sym == '!' else (70, 120, 230))
-    im.alpha_composite(word, (int((w + 20 - word.width) / 2), int((h - word.height) / 2) + 4))
-    return im
-
-
-@lru_cache(maxsize=None)
-def arrow_img() -> Image.Image:
-    im = Image.new('RGBA', (260, 120), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    pts = [(10, 45), (170, 45), (170, 12), (250, 60), (170, 108), (170, 75), (10, 75)]
-    d.polygon([(x + 5, y + 6) for x, y in pts], fill=(30, 16, 24, 180))
-    d.polygon(pts, fill=(255, 220, 120, 255), outline=(40, 18, 30, 255), width=6)
-    return im
 
 
 def hanging_snow(f, cam, n, seed, area, t, size=1.0):
@@ -228,9 +203,7 @@ def s04_snap(f, t):
     snap = math.sin(math.pi * seg(t, 0.55, 0.75)) * 10
     blit(f, 's04_ksyusha_snap', 660, H + 10, 0.86 * z, rot=snap * 0.2, anchor=(0.5, 1.0))
     sc, al = pop(t, 0.62, 99)
-    put_img(f, sfx_word('ЩЁЛК!', 92), 1140, 170, sc, rot=-10, alpha=al)
-    sc, al = pop(t, 1.25, 99)
-    put_img(f, balloon('?'), 330, 150, sc * 0.95, alpha=al)
+    put_img(f, sfx_word('ЩЁЛК!', 92), 1130, 235, sc, rot=-10, alpha=al)
     frost_rim(f, 0.25)
     f.alpha_composite(vignette(W, H, 0.45))
 
@@ -240,6 +213,13 @@ def run_bob(t, speed=11.0, amp=10):
     return -abs(math.sin(t * speed)) * amp
 
 
+def runners(img, x, y, s, tl, duck=0.0):
+    """Шпиц тянет Ксюшу за шарф: одна цельная картинка, лента нарисована от шеи до зубов. x — середина пары, y — земля.
+    Листы бега s07/s08 сюда не годятся: на них шарф обрезан, и кодом его без изломов не состыковать."""
+    blit(img, 's05_scarf_pull', x, y + run_bob(tl) * (1 - duck), s, anchor=(0.5, 0.97),
+         rot=math.sin(tl * 11) - 4 * duck)
+
+
 def panel_a(img, tl):
     """Шпиц тянет за шарф по улице, улица мчится назад."""
     cam = Cam(img, 's02_street_wide', clamp(0.15 + tl * 0.11, 0, 1), 0.62, 1.15)
@@ -247,9 +227,9 @@ def panel_a(img, tl):
     for name, u, v, h, lift in STATUES[:1]:
         cam.put(name, u, v, h, mode='frozen')
     hanging_snow(img, cam, 90, 41, (0, 0, 2304, 700), tl)
-    blit(img, 's05_scarf_pull', img.width * 0.55, img.height - 12 + run_bob(tl), lerp(0.42, 0.66, seg(img.height, 480, 1010)), anchor=(0.5, 0.97))
+    runners(img, img.width * 0.55, img.height - 12, 0.42, tl)
     sc, al = pop(tl, 0.35, 99)
-    put_img(img, sfx_word('ВЖУХ!', 84), img.width * 0.2, img.height * 0.3, sc, rot=-12, alpha=al)
+    put_img(img, sfx_word('ВЖУХ!', 84), img.width * 0.31, img.height * 0.25, sc, rot=-10, alpha=al)
 
 
 def panel_b(img, tl):
@@ -259,7 +239,7 @@ def panel_b(img, tl):
     cam.put('__aunt', 2140, 610, 160, mode='frozen')
     hanging_snow(img, cam, 70, 53, (1800, 200, 2304, 700), tl, size=1.3)
     x = lerp(-250, img.width + 250, seg(tl, 0.0, 3.2))
-    blit(img, 's05_scarf_pull', x, img.height - 6 + run_bob(tl), 0.4, anchor=(0.5, 0.97))
+    runners(img, x, img.height - 10, 0.4, tl)
 
 
 def panel_c(img, tl):
@@ -271,7 +251,7 @@ def panel_c(img, tl):
     k = seg(tl, 0.0, 3.2)
     x = lerp(-250, img.width + 260, k)
     duck = math.sin(math.pi * clamp((x - img.width * 0.3) / (img.width * 0.45)))
-    blit(img, 's05_scarf_pull', x, img.height - 6 + run_bob(tl), 0.34, anchor=(0.5, 0.97), sy=1 - 0.14 * duck)
+    runners(img, x, img.height - 10, 0.34, tl, duck=duck)
 
 
 # 6. Часовая башня: на одной панели циферблат 23:59, на другой — шпиц у двери Часовни зовёт, Ксюша переводит дух
@@ -307,62 +287,38 @@ def s06_door(f, t):
         else:
             breath = math.sin((t - 2.2) * 6.5) * 0.012
             cam.put('s06_ksyusha_breath', 330, 1420, 320, anchor=(0.5, 0.98), sy=1 + breath)
-    if t >= 1.5:
-        x, y = cam.pt(560, STEP_V - 120)
-        sc, al = pop(t, 1.5, 99)
-        put_img(f, balloon('!'), x - 10, y - 110, sc * 0.95, alpha=al)
-        ax, ay = cam.pt(640, STEP_V - 175)
-        sc2, al2 = pop(t, 1.8, 99)
-        put_img(f, arrow_img(), ax + 40 + math.sin(t * 8) * 10, ay, sc2 * 0.75, alpha=al2)
     f.alpha_composite(vignette(W, H, 0.35))
 
 
-# ------------------------------------------------------------------ страницы
-def native(fn):
-    """Рисовалка, которая сама подстраивается под размер панели."""
-    def draw(size, tl):
-        img = Image.new('RGBA', size, (0, 0, 0, 255))
-        fn(img, tl)
-        return img
-    return draw
+# раскадровка CUTSCENES.md §1: четыре кадра во весь экран → страница «бег» → башня во весь экран
+T_STREET, T_NOSE, T_SNAP, PAGE2, PAGE3, T_DOOR = 3.2, 8.4, 11.4, 14.2, 21.0, 2.0
+T_ARCH, T_CROW = 2.2, 4.0
 
 
-# страницы ролика: начало страницы и моменты панелей внутри неё
-PAGE2, PAGE3 = 13.2, 20.4
-T_STREET, T_NOSE, T_SNAP = 2.9, 6.9, 9.9
-T_ARCH, T_CROW = 2.3, 4.5
-T_DOOR = 1.9
-
-
-@shot(0.0, PAGE2)
-def page_frozen(f, t):
-    """Страница 1: из тёплого дома — в замерший город."""
-    C.pieces(f, t, (
-        ((60, 50, 640, 470), 0.0, C.crop_of(s01_door, (190, 0, 1470)), 2.3, (0, 0)),
-        ((730, 50, 1130, 470), T_STREET, C.crop_of(s02_street, (0, 230, 1920)), 6.0, (1, 0)),
-        ((60, 550, 885, 480), T_NOSE, C.crop_of(s03_nose, (0, 20, 1920)), 99, (0, 1)),
-        ((975, 550, 885, 480), T_SNAP, C.crop_of(s04_snap, (0, 20, 1920)), 99, (0, 1))),
-             out=PAGE2 - 0.55)
+@shot(0.0, T_STREET)
+def k1(f, t):
+    s01_door(f, t)
     tint(f, (0, 0, 0), 1 - seg(t, 0, 0.5))
+
+
+shot(T_STREET, T_NOSE - T_STREET)(s02_street)
+shot(T_NOSE, T_SNAP - T_NOSE)(s03_nose)
+shot(T_SNAP, PAGE2 - T_SNAP)(s04_snap)
 
 
 @shot(PAGE2, PAGE3 - PAGE2)
 def page_run(f, t):
-    """Страница 2: бег."""
-    C.pieces(f, t, (
-        ((60, 50, 1800, 480), 0.0, native(panel_a), 3.0, (0, 0)),
-        ((60, 570, 860, 460), T_ARCH, native(panel_b), 1.25, (0, 1)),
-        ((960, 570, 900, 460), T_CROW, native(panel_c), 1.75, (0, 1))),
-             out=PAGE3 - PAGE2 - 0.55)
+    C.page(f, t, (((60, 50, 1800, 480), 0.0, panel_a), ((60, 570, 860, 460), T_ARCH, panel_b),
+                  ((960, 570, 900, 460), T_CROW, panel_c)), 'cold', end=PAGE3 - PAGE2, hold=1.0)
 
 
-@shot(PAGE3, DUR - PAGE3)
-def page_tower(f, t):
-    """Страница 3: Часовня."""
-    C.pieces(f, t, (
-        ((60, 50, 640, 980), 0.0, C.crop_of(s06_clock, (607, 0, 705)), 99, (0, 0)),
-        ((730, 50, 1130, 980), T_DOOR, C.crop_of(s06_door, (180, 0, 1245)), 99, (1, 0))))
-    tint(f, (0, 0, 0), ease_io(seg(t, DUR - PAGE3 - 1.0, DUR - PAGE3 - 0.1)))
+shot(PAGE3, T_DOOR)(s06_clock)
+
+
+@shot(PAGE3 + T_DOOR, DUR - PAGE3 - T_DOOR)
+def k7(f, t):
+    s06_door(f, t)
+    tint(f, (0, 0, 0), ease_io(seg(t, DUR - PAGE3 - T_DOOR - 0.8, DUR - PAGE3 - T_DOOR - 0.05)))
 
 
 # ------------------------------------------------------------------ звук
@@ -394,7 +350,7 @@ def build_audio(path: Path):
 
 
 # ------------------------------------------------------------------ режиссура
-FILM = C.Film('street', OUT, DUR, SHOTS, build_audio,
+FILM = C.Film('street', OUT, DUR, SHOTS, build_audio, cuts={T_STREET: C.dissolve(0.3), PAGE2: C.dissolve(0.3), PAGE3: C.dissolve(0.3)},
               live={'s04_ksyusha_snap': (1.0, 0), 's03_spitz_nose': (0.9, 1), 's06_ksyusha_breath': (0.8, 0),
                     's06_spitz_point': (1.2, 2)},
               blinks={'s03_spitz_nose': ([(945, 598, 106, 108, (226, 134, 62), 0), (1062, 556, 20, 58, (226, 134, 62), 0)], (T_NOSE + 0.35, T_NOSE + 3.2)),

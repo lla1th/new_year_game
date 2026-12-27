@@ -12,9 +12,13 @@ export type GameEvents = {
     'item:arrive': { itemId: ItemId };
     'hint:request': void;
     'highlight:all': void;
+    'puzzle:highlight': void;
     'cursor': { kind: SceneCursor };
     'scene:ready': { levelId: LevelId; screenId: string | null };
     'l01:intro': { active: boolean };
+    'fair:closeup': { active: boolean };
+    'fair:caption': string | null;
+    'fair:skip': void;
     'puzzle:open': { puzzleId: PuzzleId };
     'puzzle:close': { puzzleId: PuzzleId; solved: boolean };
     'checkpoint': void;
@@ -25,7 +29,7 @@ export type GameEvents = {
     'name:pick': { option: 1 | 2 | 3 };       // игрок нажал кнопку имени (Vue → Phaser)
     'name:done': { option: 1 | 2 };           // имя выбрано, экран закрыть
     'talk:open': { talkId: string };          // показать меню разговоров (Phaser → Vue)
-    'talk:close': { hint?: boolean };         // меню закрыто, игрок может попросить подсказку
+    'talk:close': { hint?: boolean; evidence?: boolean };         // меню закрыто, игрок может попросить подсказку
     'part:drop': { partId: PartId; x: number; y: number };   // a Clock part dropped from the indicator (game coordinates)
     'note:show': { noteId: NoteId };          // записка «М.» падает (Phaser → Vue)
     'note:closed': void;                      // игрок закрыл записку (Vue → Phaser)
@@ -36,7 +40,8 @@ export type GameEvents = {
     'item:dragging': { on: boolean };         // игрок тащит предмет из инвентаря: ходячие жители замирают (Vue → Phaser)
     'item:hover': { x: number; y: number } | null;   // тащимый предмет над сценой (экранные координаты 1920×1080) — подсветить цель
     'clue:new': { clueId: ClueId };           // новая улика в Блокноте
-    'map:travel': { level: LevelId };         // карта города: перейти в район (Vue → Phaser)
+    'map:travel': { level: LevelId; screen?: string };         // карта города: перейти в район (Vue → Phaser)
+    'video:cover': { active: boolean };      // скрыть игру от начала затухания до готовности следующей сцены
     'video:play': { id: string };             // показать ролик public/assets/video/<id>.mp4 (Phaser → Vue)
     'video:done': void;                       // ролик досмотрен, пропущен или не загрузился (Vue → Phaser)
     'video:stop': void;                       // сцена прервала ролик (Phaser → Vue)

@@ -3,7 +3,7 @@ import { GameStateModel } from '../../src/state/GameStateModel';
 import { SAVE_KEY } from '../../src/state/SaveService';
 import { expectNoErrors, openGame } from './helpers';
 
-test('длинная реплика использует высокую рамку с постоянным размером украшений', async ({ page }) => {
+test('короткая и длинная реплики помещаются в компактное окно внизу экрана', async ({ page }) => {
     const fixture = new GameStateModel();
     fixture.levelId = 'CHAPEL';
     fixture.screenId = 'chapel';
@@ -26,21 +26,21 @@ test('длинная реплика использует высокую рамк
     const text = page.locator('[data-test=dialog-text]');
     const next = box.locator('.next');
     await expect(next).toBeVisible({ timeout: 20_000 });
-    await expect(box).toHaveCSS('height', '504px');
+    const height = await box.evaluate((el: HTMLElement) => el.offsetHeight);
+    expect(height).toBeLessThan(270);
+    expect(await box.evaluate(el => el.getBoundingClientRect().top / innerHeight)).toBeGreaterThan(0.7);
     if (process.env.SHOTS_DIR) await box.screenshot({ path: `${process.env.SHOTS_DIR}/dialog-short.png`, animations: 'disabled' });
 
     await next.click();
-    await expect(box).toHaveClass(/long-line/);
     await expect(next).toBeVisible({ timeout: 20_000 });
     await expect(text).toContainText('Кто гасит свет');
-    await expect(box).toHaveCSS('height', '680px');
-    const decorations = () => box.evaluate(el => ['::before', '::after'].map(pseudo => getComputedStyle(el, pseudo).height));
-    expect(await decorations()).toEqual(['301px', '172px']);
+    expect(await box.evaluate((el: HTMLElement) => el.offsetHeight)).toBe(height);
+    expect(await text.evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
     if (process.env.SHOTS_DIR) await box.screenshot({ path: `${process.env.SHOTS_DIR}/dialog-long.png`, animations: 'disabled' });
 
     await page.setViewportSize({ width: 844, height: 390 });
     await expect.poll(() => box.evaluate(el => el.getBoundingClientRect().right)).toBeLessThan(844);
-    expect(await decorations()).toEqual(['301px', '172px']);
+    expect(await box.evaluate(el => el.getBoundingClientRect().height / innerHeight)).toBeLessThan(0.3);
     expect(await text.evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
     if (process.env.SHOTS_DIR) await box.screenshot({ path: `${process.env.SHOTS_DIR}/dialog-long-narrow.png`, animations: 'disabled' });
     await next.click();

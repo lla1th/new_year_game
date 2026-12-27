@@ -47,7 +47,10 @@ function spriteDefs(name: string, o: SceneObjectDef): SpriteDef[] {
             if (o.frozen.thawed) d.thawedTexture = o.frozen.thawed;
         }
         if (flip) d.flip = true;
-        if (scale) d.scale = scale;
+        if (scale !== undefined) {
+            if (!Number.isFinite(scale) || scale <= 0) throw new Error(`${where}: масштаб спрайта должен быть положительным`);
+            d.scale = scale;
+        }
         if (sp.anim) d.anim = sp.anim;
         if (sp.speaker) d.speaker = sp.speaker;
         if (sp.canTurn) d.canTurn = true;
@@ -105,7 +108,8 @@ function hotspotScript(name: string, o: SceneObjectDef): HotspotScript | undefin
             await g.goto(district, screen);
         }, leaves }];
     }
-    if (o.onUse) h.onUse = [{ run: o.onUse, leaves }];
+    const { onUse } = o;
+    if (onUse) h.onUse = [{ run: async g => { await onUse(g); }, leaves }];
     if (o.onItem) {
         h.onItem = {};
         for (const [item, fn] of Object.entries(o.onItem)) {
@@ -169,5 +173,6 @@ export function compileScreen(def: ScreenDef): { map: LevelMap; script: ScreenSc
     }
     const script: ScreenScript = { map: `inline:${def.district}/${def.id}`, mapData: map, objects, hotspots: scripts };
     if (def.onEnter) script.onEnter = [{ run: def.onEnter }];
+    if (def.banter) script.banter = def.banter;
     return { map, script };
 }

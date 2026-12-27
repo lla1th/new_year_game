@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test';
 import { expectNoErrors, hotspotCenter, startNewGame, type Game } from './helpers';
-import { fire, lines, playCage, repeatEcho, waitTowerEpisode } from './episode';
+import { fire, lines, playCage, waitTowerEpisode } from './episode';
+import { playTracks } from './story-puzzles';
 
 interface OverlayControl {
     name: string;
@@ -60,27 +61,22 @@ export async function playEndgame(game: Game) {
     await clickDeductionControl(game, 'deduce-card-CLUE_PAWS');
     await clickDeductionControl(game, 'deduce-card-CLUE_CAT_HAT');
     await clickDeductionControl(game, 'deduce-go');
-    for (const i of [2,3,0]) await clickDeductionControl(game, 'deduce-place-' + i);
+    for (const i of [2, 3, 4, 0]) await clickDeductionControl(game, 'deduce-place-' + i);
     await clickDeductionControl(game, 'deduce-go');
     await game.overlayClosed();
     await game.settle();
     expect((await game.state())?.flags).toContain('DEDUCED');
 
-    // Ворота (сцена с совой покрыта юнит-тестами) → лес: зов и три верные дороги.
+    // Ворота (сцена с совой покрыта юнит-тестами) → лес: зов, следы под снегом, Ксюша сама идёт по верной тропе.
     await fire(p, [{ setFlag: 'GATES_OPEN' }, { goto: { level: 'FOREST' } }]);
     await game.waitLevel('FOREST', 'path');
-    for (const road of ['path_right', 'path_left', 'path_ahead'] as const) {
-        await game.act(() => game.click(...hotspotCenter('forest_path', 'call')));   // позвать
-        await repeatEcho(game);
+    for (const [fork, flag] of [[1, 'FOREST_FORK_1'], [2, 'FOREST_FORK_2'], [3, 'CAVE_FOUND']] as const) {
+        // Тень на первой развилке может перехватить клик своей сценкой: тогда зовём ещё раз.
+        for (let i = 0; i < 3; i++) if (await game.act(() => game.click(...hotspotCenter('forest_path', 'call'))) === 'overlay') break;
+        await playTracks(game, fork);
         await game.settle();
-        // Верная дорога. Тень на первой развилке может перехватить клик своей сценкой: тогда идём ещё раз.
-        const passed = async () => {
-            const flags = (await game.state())?.flags ?? [];
-            return flags.includes(road === 'path_right' ? 'FOREST_FORK_1' : road === 'path_left' ? 'FOREST_FORK_2' : 'CAVE_FOUND');
-        };
-        for (let i = 0; i < 3 && !(await passed()); i++) await game.act(() => game.click(...hotspotCenter('forest_path', road)));
-        expect(await passed()).toBe(true);
-        if (road !== 'path_ahead') await game.waitLevel('FOREST', 'path');
+        expect((await game.state())?.flags).toContain(flag);
+        if (fork < 3) await game.waitLevel('FOREST', 'path');
     }
     expect((await game.state())?.flags).toContain('CAVE_FOUND');
 
@@ -104,7 +100,7 @@ export async function playEndgame(game: Game) {
     await expect(ticket).toBeVisible({ timeout: 25_000 });   // ролик отправления 12 с
     await expect(ticket).toContainText('Ксюша');
     await expect(ticket).toContainText('Обратный');
+    await p.locator('[data-test=post-menu]').click();
     await expect(p.locator('[data-test=menu-start]')).toBeVisible({ timeout: 20_000 });
     expectNoErrors(game.errors);
 }
-

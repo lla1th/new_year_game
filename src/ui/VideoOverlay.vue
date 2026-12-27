@@ -10,6 +10,7 @@ import { uiState } from './uiState';
  * не оборвал вступление. Если браузер не дал запустить звук без клика — большая кнопка «▶».
  * Ошибка загрузки не держит игру: ролик сразу считается досмотренным.
  */
+defineProps<{ covered?: boolean }>();
 const t = (k: string) => getGameData()?.texts.t(k) ?? 'Пропустить';
 const videoId = ref<string | null>(null);
 const video = ref<HTMLVideoElement | null>(null);
@@ -85,6 +86,7 @@ onUnmounted(() => {
 </script>
 
 <template>
+    <div v-if="covered && !videoId" class="video-layer full-bleed" aria-hidden="true" />
     <div v-if="videoId" class="video-layer full-bleed" data-test="video">
         <video
             ref="video" class="film" :src="videoSrc(videoId)" playsinline preload="auto"

@@ -29,7 +29,7 @@ from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render_intro as R                                    # noqa: E402
 import cine as C                                            # noqa: E402
-import render_pryanya as P                                  # noqa: E402  (искры, пузырь, сердечко, звуки)
+import render_pryanya as P                                  # noqa: E402  (искры, звуки)
 from render_intro import (Cam, blit, clamp, lerp, seg, ease_io, ease_out, ease_in, hashf,  # noqa: E402
                           put_img, sfx_word, pop, tint, vignette)
 
@@ -38,7 +38,7 @@ R.SRC = ROOT / 'docs/cutscenes/vasilisa_thaw'
 OUT = ROOT / 'public/assets/video/vasilisa_thaw.mp4'
 W, H, FPS = R.W, R.H, R.FPS
 OUT_W, OUT_H = R.OUT_W, R.OUT_H
-DUR = 25.0
+DUR = 27.5
 SR = R.SR
 
 SHOTS: list = []
@@ -303,10 +303,9 @@ def s02_hug(f, t):
         f.alpha_composite(layer)
         P.sparkle(f, lx, ly - 10, 40 * math.sin(math.pi * ph), math.sin(math.pi * ph))
         sc, al = pop(tl, T_LAND, 1.1)
-        put_img(f, sfx_word('кап', 72, fill=(220, 236, 255)), lx - 170, ly - 120, sc, rot=-8, alpha=al)
+        put_img(f, sfx_word('кап', 72, fill=(220, 236, 255)), lx - 600, ly - 330, sc, rot=-8, alpha=al)
     tint(f, (40, 70, 140), 0.12 * (1 - seg(t, 7, 9)))
     f.alpha_composite(vignette(W, H, 0.55))
-    tint(f, (0, 0, 0), 1 - seg(t, 0, 0.3))
 
 
 # 4. Иней тает: от места слезы круг расходится, мордочка теплеет, нос дрогнул, вдох
@@ -345,37 +344,45 @@ def s04_thaw(f, t):
     f.alpha_composite(vignette(W, H, 0.5))
 
 
-# 5. Глаза открываются; шпиц в стороне вытирает лапой глаза, пузырь с сердечком
-@shot(18.0, 3.0)
+# 5. Глаза открываются; шпиц в стороне вытирает лапой глаза
+@shot(18.0, 5.5)
+@C.soft(1.8, 4.3)
 def s05_eyes(f, t):
     if t < 1.8:
         cam = Cam(f, 'v05_cat_face', 0.45, 0.42, 1.0 + 0.04 * seg(t, 0, 1.8))
         cam.draw_bg()
-        op = ease_io(seg(t, 0.25, 0.5))
+        half = ease_io(seg(t, 0.2, 0.42))                   # сперва щёлочки, потом глаза целиком
+        blit(f, 'v10_cat_eyes_half', *cam.pt(0, 0), cam.s, anchor=(0, 0), alpha=half)
+        op = ease_io(seg(t, 0.75, 0.95))
         blit(f, 'v06_cat_eyes_open', *cam.pt(0, 0), cam.s, anchor=(0, 0), alpha=op)
         for i, e in enumerate(CAT_EYES):
-            ph = seg(t, 0.5 + i * 0.08, 1.3 + i * 0.08)
+            ph = seg(t, 0.9 + i * 0.08, 1.6 + i * 0.08)
             x, y = cam.pt(*e)
             P.sparkle(f, x - 30, y - 40, 40 * math.sin(math.pi * ph), math.sin(math.pi * ph))
         sc, al = pop(t, 0.9, 0.9)
-        put_img(f, sfx_word('мур…', 80, fill=(255, 220, 200)), W * 0.8, H * 0.2, sc, rot=8, alpha=al)
+        put_img(f, sfx_word('мур…', 80, fill=(255, 220, 200)), W * 0.12, H * 0.16, sc, rot=-8, alpha=al)
         f.alpha_composite(vignette(W, H, 0.45))
-    else:
+    elif t < 4.3:                                        # развязка: Ксюша смеётся сквозь слёзы, кошка смотрит на неё
         tl = t - 1.8
+        Cam(f, blurred('v01_cave_plaid', 10, 0.75), 0.45, 0.5, 1.3).draw_bg()
+        P.add_glow(f, (255, 190, 120), W * 0.5, H * 0.45, 1000, 0.32)
+        laugh = 1 + 0.006 * math.sin(tl * 13) * (1 - seg(tl, 1.4, 2.3))
+        C.figure(f, 'v09_ksyusha_tears_smile', W * 0.5, lerp(1.0, 1.1, ease_io(seg(tl, 0, 2.5))), sink=10, sy=laugh)
+        twinkles(f, [(W * (0.18 + 0.64 * hashf(i)), H * (0.15 + 0.4 * hashf(i * 5))) for i in range(5)], t, 14, seed=7)
+        f.alpha_composite(vignette(W, H, 0.42))
+    else:
+        tl = t - 4.3
         Cam(f, blurred('v01_cave_plaid', 10, 0.75), 0.3, 0.6, 1.4).draw_bg()
         P.add_glow(f, (255, 190, 120), W * 0.6, H * 0.6, 800, 0.3)
         bb = R.bbox('v07_spitz_teary')
         sniff = 1 + 0.015 * math.sin(tl * 9)
         blit(f, 'v07_spitz_teary', W * 0.42, H * 1.02, H * 0.92 / (bb[3] - bb[1]), anchor=R.banchor('v07_spitz_teary', 0.5, 1.0),
              sy=sniff)
-        sc, al = pop(tl, 0.15, 9)
-        P.bubble(f, W * 0.74, H * 0.26, 90, al, sc, lambda im, d, cx, cy, r: P.heart(d, cx, cy + 4, r * 0.62),
-                 tail=(W * 0.55, H * 0.42))
         f.alpha_composite(vignette(W, H, 0.4))
 
 
 # 6. Общий план, как в игре: Ксюша у пледа, Василиса рядом, шпиц слева; свет теплеет
-@shot(21.0, 4.0)
+@shot(23.5, 4.0)
 def s06_final(f, t):
     cam = Cam(f, 'v08_cave_final', 0.5, 0.5, lerp(1.12, 1.0, ease_io(seg(t, 0, 2.6))))
     cam.draw_bg()
@@ -409,7 +416,7 @@ def purr(buf, t0, dur, gain=0.08):
 
 
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-SCORE = [('mus_cave', 24.0, 0.0, 12.0, 0.5, 1.2, 1.4), ('mus_menu', 0.0, 14.6, 25.0, 0.95, 1.6, 1.0)]
+SCORE = [('mus_cave', 24.0, 0.0, 12.6, 0.5, 1.2, 2.4), ('mus_menu', 0.0, 13.3, DUR, 0.95, 2.8, 1.6)]
 SAMPLES = [('voice_cat', 17.0, 0.45, 0.88)]   # (звук, момент, громкость, скорость)
 
 
@@ -417,38 +424,20 @@ def build_audio(path: Path):
     n = int(DUR * SR)
     music = np.zeros(n, np.float32)
     fx = np.zeros(n, np.float32)
-    mb, bell = R.music_box, R.bell
+    bell = R.bell
     # 0–4: ветер, тишина
     R.wind(fx, 0.0, 6.0, 0.05)
-    # 4–13: тихая тема Василисы (ля минор), медленно
-    theme = (69, 72, 76, 74, 72, 71, 69, None, 67, 69, 71, 72, 71, 69, 68, None, 69, 72, 76, 77, 76, 74, 72, 71)
-    for i, m_ in enumerate(theme):
-        tb = 4.2 + i * 0.6
-        if tb > 13.0:
-            break
-        if m_:
-            mb(music, tb, m_, 0.08, tau=0.9)
-        if i % 4 == 0:
-            mb(music, tb, (45, 41, 43, 40, 45, 41)[(i // 4) % 6], 0.09, tau=1.6)
     # слеза: «кап»
     bell(fx, 9.0 + T_LAND, 98, 0.1)
     bell(fx, 9.0 + T_LAND + 0.02, 103, 0.05)
-    # 13–18: капель, шкатулка теплеет (до мажор)
+    # Сначала слышны капли, затем постепенно вступает тёплая тема.
     for j in range(16):
         bell(fx, 13.6 + j * 0.27 + hashf(j) * 0.12, 96 + (j * 7) % 10, 0.025)
-    for i, m_ in enumerate((60, 64, 67, 72, 71, 67, 64, 67, 69, 72, 76, 72)):
-        mb(music, 13.3 + i * 0.4, m_, 0.08, tau=1.0)
-    for i, m_ in enumerate((48, 53, 55)):
-        mb(music, 13.3 + i * 1.6, m_, 0.1, tau=2.0)
     R.noise_burst(fx, 17.1, 0.6, 0.03, lp=0.05)                     # вдох
-    # 18–21: «мур», колокольчик сердечка
+    # 18–23.5: «мур», колокольчик сердечка
     purr(fx, 18.8, 2.4, 0.1)
     bell(fx, 18.35, 91, 0.05)
-    bell(fx, 19.95, 103, 0.05)
-    # 21–25: тёплый аккорд
-    for m_, g in ((48, 0.1), (55, 0.09), (60, 0.09), (64, 0.08), (67, 0.07), (72, 0.06)):
-        mb(music, 21.2, m_, g, tau=2.8)
-    music = R.reverb(music)
+    bell(fx, 22.45, 103, 0.05)
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
     C.mixdown(path, music, fx, SCORE)
@@ -456,8 +445,8 @@ def build_audio(path: Path):
 
 # ------------------------------------------------------------------ режиссура
 FILM = C.Film('thaw', OUT, DUR, SHOTS, build_audio,
-              cuts={18.0: C.dissolve(0.5), 21.0: C.dissolve(0.8)}, settle=1.6, drift=0.7,
-              live={'v03_ksyusha_kneel': (0.6, 0), 'v07_spitz_teary': (0.9, 0)})
+              cuts={18.0: C.dissolve(0.3), 23.5: C.dissolve(0.45)}, settle=1.6, drift=0.7,
+              live={'v03_ksyusha_kneel': (0.6, 0), 'v07_spitz_teary': (0.9, 0), 'v09_ksyusha_tears_smile': (0.6, 1)})
 render = FILM.render
 
 if __name__ == '__main__':

@@ -1,13 +1,8 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
-import type { ExitTarget, ScreenGame } from '../../game/scene/types';
-import type { ItemId } from '../../game/data/types';
-import { FACTORY_TICKET, TEST_BATCH } from './steps';
-
-function squareExitTarget(g: ScreenGame): ExitTarget {
-  return g.has('FACTORY_RECONCILED') && !g.has('FACTORY_PRYANYA_RODE') && !g.has('MIDNIGHT')
-    ? { district: 'SQUARE', screen: 'sleigh' }
-    : { district: 'SQUARE' };
-}
+import type { ScreenGame } from '../../game/scene/types';
+import { factoryHallOpen } from '../../game/map/cityAccess';
+import { collectGift, migrateGivenGifts, rememberGift } from './gifts';
+import { FACTORY_TICKET, TEST_BATCH, factoryStarted } from './steps';
 
 async function unlockStorage(g: ScreenGame): Promise<void> {
   g.take('ITEM_STORAGE_KEY'); g.set('FACTORY_STORAGE_OPEN');
@@ -22,10 +17,13 @@ function giveStorageKey(g: ScreenGame) {
 
 /** Старые сохранения: цех уже начат — вступление и прятки не повторяем. */
 function migrateOldSave(g: ScreenGame) {
-  const started = (['FACTORY_ORDERS_DONE', 'FACTORY_MARM_COCOA', 'FACTORY_STORAGE_OPEN', 'FACTORY_SACKS_DONE',
-    'FACTORY_PRYANYA_HEARD', 'FACTORY_RECONCILED', 'FACTORY_DONE'] as const).some(f => g.has(f));
-  if (started && !g.has('FACTORY_INTRO')) g.set('FACTORY_INTRO');
+  if (factoryStarted(g) && !g.has('FACTORY_INTRO')) g.set('FACTORY_INTRO');
   if ((g.has('FACTORY_PRYANYA_HEARD') || g.has('FACTORY_RECONCILED')) && !g.has('FACTORY_PRYANYA_FOUND')) g.set('FACTORY_PRYANYA_FOUND');
+  migrateGivenGifts(g);
+}
+
+async function lookAtConveyor(g: ScreenGame) {
+  await g.say('ksyusha', g.has('FACTORY_VALVE_ON') ? 'factory.conveyor.running' : 'factory.conveyor.inspect');
 }
 
 /** Прятки на конвейере: Пряня притворяется пряником. Найден — знакомится с Ксюшей, но о подарке пока молчит. */
@@ -45,18 +43,13 @@ async function suggestGift(g: ScreenGame, reply: string) {
   await g.say('konditer', reply);
 }
 
-async function acceptGift(g: ScreenGame, item: ItemId, reply: string) {
-  if (!g.has('FACTORY_PRYANYA_HEARD') || g.has('FACTORY_RECONCILED') || !g.hasItem(item)) return;
-  g.take(item);
-  g.checkpoint();
-  await g.say('pryanya', reply);
-}
-
 export default defineScreen({
   id: 'hall', district: 'FACTORY',
-  background: 'bg_factory_hall', width: 2880, footsteps: 'floor', music: 'mus_factory',
+  background: 'bg_factory_hall', width: 3840, footsteps: 'floor', music: 'mus_factory',
   depthScale: { stops: [[735,0.76],[950,0.96],[1060,1.02]] },
-  walkable: [[[100, 800], [2780, 800], [2780, 1060], [100, 1060]], [[100, 725], [240, 725], [240, 835], [100, 835]], [[2610, 725], [2780, 725], [2780, 835], [2610, 835]]],
+  walkable: [[[80, 800], [3790, 800], [3790, 1060], [80, 1060]], [[80, 750], [270, 750], [270, 835], [80, 835]], [[3470, 750], [3770, 750], [3770, 835], [3470, 835]]],
+  // Лента и готовые коробки стоят на полу перед баком.
+  blockers: [[[1130, 760], [1270, 760], [1270, 810], [1130, 810]], [[1270, 700], [3120, 700], [3120, 868], [1270, 868]]],
   async onEnter(g) {
     migrateOldSave(g);
     if (g.has('FACTORY_INTRO')) return;
@@ -65,17 +58,18 @@ export default defineScreen({
     g.set('FACTORY_INTRO');
     g.checkpoint();
   },
-  points: { spawn: [1440, 960], spitz_spawn: [1360, 990], konditer_oven: [742, 870], konditer_desk: [997, 853] },
+  points: { spawn: [3595, 948], spitz_spawn: [3760, 986], konditer_oven: [700, 870], konditer_desk: [1020, 853] },
   arrivals: {
-    storage: { ksyusha: [265, 822], spitz: [353, 881] },
+    storage: { ksyusha: [265, 822], spitz: [420, 881] },
+    yard: { ksyusha: [3560, 809], spitz: [3715, 865] },
   },
   objects: {
     marmeladych: sceneObject({
-      at: [1146, 731],
+      at: [1358, 756],
       sprite: { texture: 'marmeladych_body', anim: 'marmeladych_hide', ambient: 'ambient.marmeladych_hide' },
       states: [{ when: 'FACTORY_MARM_COCOA', visible: false }],
       click: { size: [220, 270], offset: [8, 22] },
-      approach: { at: [178, 149], face: 'ul' },
+      approach: { at: [-203, 118], face: 'ur' },
       cursor: 'talk',
       hiddenIf: 'FACTORY_MARM_COCOA',
       onUse: g => g.say('marmeladych', 'factory.marmeladych.shake'),
@@ -91,12 +85,11 @@ export default defineScreen({
       flip: false,
     }),
     marmeladych_chew: sceneObject({
-      at: [1153, 727],
-      depthY: 747,
+      at: [1204, 786], depthY: 799,
       sprite: { texture: 'marmeladych_body', anim: 'marmeladych_chew', speaker: 'marmeladych', canTurn: true, ambient: 'ambient.marmeladych_chew' },
       states: [{ when: { not: 'FACTORY_MARM_COCOA' }, visible: false }],
       click: { size: [158, 287], offset: [0, 17] },
-      approach: { at: [-128, 174], face: 'ur' },
+      approach: { at: [-185, 90], face: 'ur' },
       cursor: 'talk',
       enabledIf: 'FACTORY_MARM_COCOA',
       async onUse(g) {
@@ -111,7 +104,7 @@ export default defineScreen({
       flip: true,
     }),
     konditer: sceneObject({
-      at: [742, 870],
+      at: [700, 870],
       sprite: { texture: 'konditer_body', anim: 'konditer_papers', ambient: 'ambient.konditer_papers', route: ['konditer_oven', 'konditer_desk'] },
       // Во вступлении (`factory_arrival`) вместо него мечется `konditer_panic`.
       states: [{ when: 'FACTORY_RECONCILED', visible: false }, { when: { not: 'FACTORY_INTRO' }, visible: false }],
@@ -156,38 +149,52 @@ export default defineScreen({
         },
       },
     }),
+    // Колпак для Пряни Кондитер купил ещё в прошлом году и забыл под бумагами на столе. Стоит после Кондитера: клик берёт колпак.
+    gift_hat: sceneObject({
+      at: [1074.5, 685], depthY: 730, sprite: { texture: 'prop_hidden_hat' },
+      states: [{ when: { not: 'FACTORY_PRYANYA_HEARD' }, visible: false }, { when: 'FAIR_GIFT_HAT_GONE', visible: false }],
+      enabledIf: 'FACTORY_PRYANYA_HEARD', hiddenIf: 'FAIR_GIFT_HAT_GONE',
+      click: { size: [117, 108] }, approach: { at: [-40, 145], face: 'ur' }, cursor: 'hand',
+      onUse: g => collectGift(g, 'ITEM_GIFT_HAT', 'factory.gift_hat.take'),
+    }),
     // Паника на время вступительного разговора: «Соль! Опять соль!» — бумаги летят из рук.
     konditer_panic: sceneObject({
-      at: [742, 870],
+      at: [700, 870],
       sprite: { texture: 'konditer_body', anim: 'konditer_panic', speaker: 'konditer' },
       states: [{ when: 'FACTORY_INTRO', visible: false }],
     }),
     // Пряники на ленте: среди них прячется Пряня (P-HIDE). Левее бака, чтобы не закрыть гнездо вентиля.
-    cookie_rows: sceneObject({ at: [1532, 595], depthY: 700, scale: 0.5, sprite: { texture: 'prop_factory_cookie_rows' } }),
-    // Вентиль в гнезде бака и струя глазури на ленту — видно, что бак ожил.
+    cookie_rows: sceneObject({
+      at: [2330, 752], depthY: 846, scale: 0.5, sprite: { texture: 'prop_factory_cookie_rows' },
+      // Лента поехала — вместо солёных рядов по ней едут новые пряники (`factoryMotion.ts`).
+      states: [{ when: 'FACTORY_VALVE_ON', visible: false }],
+    }),
+    // Вентиль и струя за движущимися пряниками (глубина ленты 845, пряников 847).
     glaze_flow: sceneObject({
-      at: [1807, 604], depthY: 701, scale: 0.35, sprite: { texture: 'prop_factory_glaze_flow' },
+      at: [2590, 745], depthY: 846, scale: 0.16, sprite: { texture: 'prop_factory_glaze_flow' },
       states: [{ when: { not: 'FACTORY_VALVE_ON' }, visible: false }],
     }),
     valve_on: sceneObject({
-      at: [1807, 566], depthY: 702, scale: 0.55, sprite: { texture: 'prop_factory_valve_on' },
+      at: [2590, 709], depthY: 846, scale: 0.45, sprite: { texture: 'prop_factory_valve_on' },
       states: [{ when: { not: 'FACTORY_VALVE_ON' }, visible: false }],
     }),
     // После примирения стоит справа от Пряни и смотрит на неё: мир виден в одном кадре.
     konditer_calm: sceneObject({
-      at: [2445, 845],
+      at: [3400, 872],
       flip: true,
       sprite: { texture: 'konditer_body', anim: 'konditer_calm', speaker: 'konditer', canTurn: true, ambient: 'ambient.konditer_calm' },
-      states: [{ when: { not: 'FACTORY_RECONCILED' }, visible: false }],
+      // После поездки Пряни выходит во двор (`yard.ts`, `konditer_out`).
+      states: [{ when: { not: 'FACTORY_RECONCILED' }, visible: false }, { when: 'FACTORY_PRYANYA_RODE', visible: false }],
       click: { size: [168, 327], offset: [1, 4] },
       approach: { at: [170, 75], face: 'ul' },
       cursor: 'talk',
       enabledIf: 'FACTORY_RECONCILED',
+      hiddenIf: 'FACTORY_PRYANYA_RODE',
       onInspect: g => g.say('ksyusha', 'factory.konditer_calm.inspect'),
       async onUse(g) {
         if (!g.has('FACTORY_DONE')) return g.run([TEST_BATCH]);
         await g.run(FACTORY_TICKET);
-        await g.say('konditer', g.has('FACTORY_PRYANYA_RODE') ? 'factory.konditer_calm.after_ride' : 'factory.konditer.after');
+        await g.say('konditer', 'factory.konditer.after');
       },
       onItem: {
         ITEM_COCOA: g => g.say('konditer', g.has('FACTORY_DONE')
@@ -196,13 +203,13 @@ export default defineScreen({
     }),
     pryanya: sceneObject({
       // В ролике Пряня высотой примерно до колена Кондитера.
-      at: [2263, 760], scale: 0.34,
+      at: [3165, 824], scale: 0.34,
       flip: true,
       sprite: { texture: 'pryanya_body_strike', anim: 'pryanya_strike', canTurn: true, ambient: 'ambient.pryanya_strike' },
       // До пряток Пряня сидит на конвейере, притворяясь пряником (P-HIDE).
       states: [{ when: { not: 'FACTORY_PRYANYA_FOUND' }, visible: false }, { when: 'FACTORY_RECONCILED', visible: false }],
       click: { size: [80, 104], offset: [0, 5] },
-      approach: { at: [-212, 104], face: 'ur' },
+      approach: { at: [-130, 90], face: 'ur' },
       cursor: 'talk',
       enabledIf: 'FACTORY_PRYANYA_FOUND',
       hiddenIf: 'FACTORY_RECONCILED',
@@ -222,48 +229,47 @@ export default defineScreen({
           if (!g.has('FACTORY_PRYANYA_HEARD')) return g.say('pryanya', 'factory.pryanya.key_talk');
           await g.say('pryanya', 'factory.pryanya.key');
         },
-        ITEM_GIFT_BELL: g => g.say('pryanya', 'factory.pryanya.bell'),
-        ITEM_GIFT_STAR: g => g.say('pryanya', 'factory.pryanya.star'),
-        ITEM_GIFT_WHEEL: g => acceptGift(g, 'ITEM_GIFT_WHEEL', 'factory.pryanya.wheel'),
-        ITEM_GIFT_HAT: g => acceptGift(g, 'ITEM_GIFT_HAT', 'factory.pryanya.hat'),
+        ITEM_GIFT_BELL: g => rememberGift(g, 'ITEM_GIFT_BELL'),
+        ITEM_GIFT_STAR: g => rememberGift(g, 'ITEM_GIFT_STAR'),
+        ITEM_GIFT_WHEEL: g => rememberGift(g, 'ITEM_GIFT_WHEEL'),
+        ITEM_GIFT_HAT: g => rememberGift(g, 'ITEM_GIFT_HAT'),
       },
     }),
+    // Мирится и ждёт, пока цех заработает; потом убегает во двор (`yard.ts`, `pryanya_waits`).
     pryanya_ready: sceneObject({
-      at: [2283, 845], scale: 0.34,
+      at: [3210, 874], scale: 0.34,
       flip: true,
       sprite: { texture: 'pryanya_ready_idle', anim: 'pryanya_ready', speaker: 'pryanya', ambient: 'ambient.pryanya_ready' },
-      states: [{ when: 'FACTORY_PRYANYA_RODE', visible: false }, { when: { not: 'FACTORY_RECONCILED' }, visible: false }],
+      states: [{ when: 'FACTORY_DONE', visible: false }, { when: { not: 'FACTORY_RECONCILED' }, visible: false }],
       click: { size: [66, 104], offset: [0, 5] },
       approach: { at: [-145, 57], face: 'ur' },
       cursor: 'talk',
       enabledIf: 'FACTORY_RECONCILED',
-      hiddenIf: 'FACTORY_PRYANYA_RODE',
+      hiddenIf: 'FACTORY_DONE',
       onInspect: g => g.say('ksyusha', 'factory.pryanya_ready.inspect'),
-      async onUse(g) {
-        if (g.has('MIDNIGHT')) return g.say('pryanya', 'factory.pryanya_ready.midnight');
-        if (!g.has('FACTORY_DONE')) return g.say('ksyusha', 'factory.to_square.blocked');
-        await g.goto('SQUARE', 'sleigh');
-      },
+      onUse: g => g.say('ksyusha', 'factory.to_square.blocked'),
     }),
     ovens: sceneObject({
-      at: [645, 707],
-      click: { size: [480, 380] },
-      approach: { at: [80, 220], face: 'ul' },
+      at: [610, 745],
+      click: { size: [560, 440] },
+      approach: { at: [40, 95], face: 'ul' },
       cursor: 'eye',
-      highlight: { mode: { contour: [[366,684],[372,476],[414,404],[456,364],[480,244],[474,124],[546,88],[588,104],[600,304],[666,368],[702,300],[690,176],[744,144],[792,160],[810,340],[864,408],[894,488],[894,696],[438,712]] } },
+      onInspect: g => g.say('ksyusha', g.has('FACTORY_VALVE_ON') ? 'factory.ovens.burning' : 'factory.ovens.cold'),
+      highlight: { mode: { contour: [[330,735],[326,420],[375,345],[438,250],[446,115],[430,85],[455,55],[505,44],[560,60],[568,100],[556,190],[620,195],[650,215],[668,190],[664,150],[645,125],[675,95],[720,88],[770,98],[782,140],[768,200],[782,265],[840,335],[888,430],[884,735],[640,752],[380,752]] } },
     }),
     vat: sceneObject({
-      at: [1810, 580],
-      click: { size: [420, 380] },
-      approach: { at: [-56, 235], face: 'ur' },
+      at: [2590, 725],
+      click: { size: [640, 640] },
+      approach: { at: [-60, 160], face: 'ur' },
       cursor: 'hand',
-      highlight: { mode: { contour: [[1524,580],[1530,476],[1626,444],[1632,376],[1698,332],[1752,308],[1764,244],[1812,224],[1848,248],[1854,308],[1926,340],[1962,396],[2010,420],[2016,568],[1974,612],[1608,608]] } },
+      highlight: { mode: { contour: [[2282,728],[2300,665],[2340,655],[2275,520],[2250,455],[2252,425],[2285,300],[2345,195],[2470,120],[2466,70],[2485,45],[2700,45],[2726,70],[2722,115],[2835,190],[2895,300],[2918,425],[2915,460],[2890,560],[2830,655],[2870,680],[2884,728]] } },
       onUse: g => g.say('ksyusha', g.has('FACTORY_VALVE_ON') ? 'factory.vat.flowing' : 'factory.vat.empty'),
       onInspect: g => g.say('ksyusha', g.has('FACTORY_VALVE_ON') ? 'factory.vat.flowing' : 'factory.vat.inspect'),
       onItem: {
         async ITEM_VALVE(g) {
           if (g.has('FACTORY_VALVE_ON')) return g.wrongItem();
-          g.take('ITEM_VALVE'); g.sfx('sfx_glaze_flow'); g.set('FACTORY_VALVE_ON');
+          g.take('ITEM_VALVE'); g.set('FACTORY_VALVE_ON');
+          await g.cutscene('factory_launch');
           await g.say('ksyusha', 'factory.vat.on');
           await g.say('ksyusha', g.has('FACTORY_SACKS_DONE') ? 'factory.bake.ready' : 'factory.need.sugar');
           g.checkpoint();
@@ -271,25 +277,31 @@ export default defineScreen({
       },
     }),
     conveyor: sceneObject({
-      at: [1910, 750],
-      click: { size: [835, 163], offset: [-207, 0] },
-      approach: { at: [-91, 74], face: 'ur' },
+      at: [2055, 845], sprite: { texture: 'prop_factory_belt' },
+      click: { absolute: true, shape: [[1450, 728], [2100, 728], [2100, 665], [2480, 665], [2480, 728], [2820, 728], [2820, 845], [1290, 845], [1290, 770], [1450, 770]] },
+      approach: { at: [250, 45], face: 'ur' },
       cursor: 'eye',
       async onUse(g) {
         if (g.has('FACTORY_INTRO') && !g.has('FACTORY_PRYANYA_FOUND')) return findPryanya(g);
-        await g.say('ksyusha', 'factory.conveyor.inspect');
+        await lookAtConveyor(g);
       },
-      highlight: { mode: { contour: [[1266,600],[2070,592],[2118,624],[2118,672],[2082,688],[2082,724],[2034,724],[2022,696],[1356,700],[1350,728],[1302,720],[1296,692],[1260,676],[1242,636]] } },
+      onInspect: lookAtConveyor,
     }),
+    // Торцы закрывают движущиеся рёбра ленты. Под опорами ещё 23 px для тени.
+    belt_rollers: sceneObject({
+      at: [2055, 868], depthY: 847, sprite: { texture: 'prop_factory_rollers' },
+    }),
+    // Полосатая колонна на переднем плане: за ней проходят герои.
+    column: sceneObject({ at: [1907, 1100], depthY: 1070, sprite: { texture: 'prop_factory_column' } }),
     storage_door: sceneObject({
-      at: [170, 780], depthY: 724,
+      at: [167, 744], depthY: 744,
       sprite: { texture: 'prop_factory_storage_door_closed' },
       states: [{ when: 'FACTORY_STORAGE_OPEN', visible: false }],
     }),
     to_storage: sceneObject({
-      at: [170, 800],
-      click: { size: [382, 578], offset: [21, 48] },
-      approach: { at: [5, -14], face: 'ul' },
+      at: [167, 744],
+      click: { absolute: true, shape: [[20, 750], [20, 440], [80, 340], [167, 315], [255, 340], [312, 440], [312, 750]] },
+      approach: { at: [5, 40], face: 'ul' },
       cursor: 'exit',
       exit: { to: { district: 'FACTORY', screen: 'storage' }, side: 'left', when: g => g.has('FACTORY_STORAGE_OPEN') || g.hasItem('ITEM_STORAGE_KEY') },
       async onUse(g) {
@@ -299,16 +311,15 @@ export default defineScreen({
       },
       onItem: { ITEM_STORAGE_KEY: unlockStorage },
     }),
-    to_square: sceneObject({
-      at: [2706, 736],
-      click: { size: [340, 548], offset: [4, 51] },
-      approach: { at: [-10, 44], face: 'ur' },
+    to_yard: sceneObject({
+      at: [3620, 745],
+      click: { absolute: true, shape: [[3420, 750], [3420, 420], [3500, 270], [3620, 235], [3740, 270], [3800, 420], [3800, 750]] },
+      approach: { at: [0, 40], face: 'ur' },
       cursor: 'exit',
-      exit: { to: squareExitTarget, side: 'right', when: 'FACTORY_DONE' },
+      exit: { to: { district: 'FACTORY', screen: 'yard' }, side: 'right', when: g => factoryHallOpen(f => g.has(f)) },
       async onUse(g) {
-        if (!g.has('FACTORY_DONE')) return g.say('ksyusha', 'factory.to_square.blocked');
-        const { district, screen } = squareExitTarget(g);
-        await g.goto(district, screen);
+        if (!factoryHallOpen(f => g.has(f))) return g.say('ksyusha', 'factory.to_square.blocked');
+        await g.goto('FACTORY', 'yard');
       },
     }),
   },

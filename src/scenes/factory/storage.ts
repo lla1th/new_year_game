@@ -7,28 +7,28 @@ export default defineScreen({
   depthScale: { stops: [[760,0.8],[930,0.96],[1060,1.02]] },
   walkable: [[[150, 800], [1880, 800], [1880, 1060], [150, 1060]], [[175, 750], [280, 750], [280, 828], [175, 828]], [[440, 766], [730, 766], [730, 831], [440, 831]], [[870, 770], [1210, 770], [1210, 830], [870, 830]]],
   blockers: [[[0, 760], [172, 760], [172, 885], [0, 885]], [[1370, 750], [1890, 750], [1890, 816], [1370, 816]]],
-  points: { spawn: [509, 915], spitz_spawn: [420, 945] },
+  points: { spawn: [509, 915], spitz_spawn: [340, 945] },
   arrivals: {
-    hall: { ksyusha: [224, 790], spitz: [290, 840] },
+    hall: { ksyusha: [224, 790], spitz: [375, 840] },
   },
   objects: {
     freezer: sceneObject({
       at: [605, 740],
-      click: { size: [330, 520] },
+      click: { size: [390, 540] },
       approach: { at: [-20, 50], face: 'ul' },
       cursor: 'eye',
       highlight: { mode: { contour: [[328,704],[332,344],[356,264],[424,208],[516,184],[668,184],[740,208],[776,264],[800,712],[768,740],[380,752]] } },
     }),
     window: sceneObject({
       at: [1155, 660],
-      click: { size: [230, 190] },
+      click: { size: [300, 370] },
       approach: { at: [-2, 140], face: 'ur' },
       cursor: 'eye',
-      highlight: { mode: { contour: [[980,556],[984,428],[1020,356],[1092,324],[1160,332],[1208,364],[1256,424],[1268,572],[1232,608],[1008,608]] } },
+      highlight: { mode: { contour: [[955,650],[960,430],[985,360],[1040,300],[1125,266],[1205,298],[1260,358],[1288,430],[1295,650]] } },
     }),
     paws: sceneObject({
       at: [973, 1000],
-      click: { shape: [[147,-356],[217,-352],[162,-211],[447,-193],[437,-145],[77,-162],[-108,0],[-255,0],[-73,-163],[-448,-182],[-448,-240],[12,-220]] },
+      click: { shape: [[137,-350],[217,-350],[87,-210],[452,-200],[452,-138],[57,-138],[-173,0],[-273,0],[-93,-150],[-433,-180],[-433,-238],[-13,-215]] },
       approach: { at: [-113, -70], face: 'ur' },
       cursor: 'eye',
       async onUse(g) { g.clue('CLUE_PAWS'); await g.say('ksyusha', 'factory.paws.clue'); },
@@ -56,7 +56,7 @@ export default defineScreen({
           else await g.say('ksyusha', g.has('FACTORY_VALVE_ON') ? 'factory.bake.ready' : 'factory.need.glaze');
           g.checkpoint();
         }
-        // Старые сохранения могли записать ошибки, пока игрок ещё не увидел М3.
+        // Старые сохранения могли попросить помощь, пока игрок ещё не увидел М3.
         if (g.has('FACTORY_SACKS_HELP') && !g.has('FACTORY_HINT_NOTED')) {
           g.set('FACTORY_HINT_NOTED');
           await g.note('NOTE_M3');
@@ -71,14 +71,14 @@ export default defineScreen({
       cursor: 'exit',
       exit: { to: { district: 'FACTORY', screen: 'hall' }, side: 'left' },
     }),
-    // Игрушка прислонена к ободу бочки у входа.
+    // Игрушка висит на гвозде: столб между морозильной дверью и окном.
     gift_wheel: sceneObject({
-      at: [62, 564], depthY: 931, scale: 0.62, sprite: { texture: 'ITEM_GIFT_WHEEL' },
+      at: [857.5, 599], sprite: { texture: 'prop_hidden_wheel' },
       states: [{ when: { not: 'FACTORY_PRYANYA_HEARD' }, visible: false }, { when: 'FACTORY_GIFT_WHEEL_GONE', visible: false }],
-      click: { size: [94, 88], offset: [0, 5] },
-      approach: { at: [162, 282], face: 'ul' }, cursor: 'hand',
+      click: { size: [115, 129] },
+      approach: { at: [0, 215], face: 'ur' }, cursor: 'hand',
       enabledIf: 'FACTORY_PRYANYA_HEARD', hiddenIf: 'FACTORY_GIFT_WHEEL_GONE',
-      onUse: g => collectGift(g, 'ITEM_GIFT_WHEEL', 'FACTORY_GIFT_WHEEL_GONE', 'factory.gift_wheel.take'),
+      onUse: g => collectGift(g, 'ITEM_GIFT_WHEEL', 'factory.gift_wheel.take'),
     }),
   },
 });

@@ -5,6 +5,8 @@ import { colorFromKey, ensureTexture, isPlaceholder } from '../assets/placeholde
 import { evictIdleMusic, evictOtherLevelPictures, isDistrictMusic, loadLevelAssets } from '../assets/loadLevelAssets';
 import { animOwner, firstAnimated, playVisualOnce, showVisual, walkAnimChoices, type WalkChoice } from '../assets/anims';
 import { getGameData } from '../data/gameData';
+import type { TalkResult } from '../data/schemas';
+import { availableTopics } from '../talk/topics';
 import { isDebug } from '../debug';
 import { screenMap } from '../script/screenMap';
 import { isEditorMode } from '../../editor/flag';
@@ -18,6 +20,7 @@ import { advanceWalk, continuingSpeed, crossedHeelContact, walkFrameForSpeed, WA
 import { ScriptRunner, type ScriptContext } from '../script/ScriptRunner';
 import type { HotspotScript, LevelScript, ScreenScript, Step } from '../script/types';
 import { inspectSteps, itemSteps, leadsAway, needsLoupe, useSteps } from '../script/selectSteps';
+import { whereHint } from '../levels/doorHints';
 import { HintSystem } from '../systems/HintSystem';
 import { FROST_TINT, isFrozen } from '../systems/frozen';
 import { SpitzEpisode } from './SpitzEpisode';
@@ -35,7 +38,7 @@ import { followScrollX, zoomScrollX } from '../systems/camera';
 import { hasMatchedNpcLoops, npcAnimKey, npcGestureInProgress, spritesForSpeaker } from '../systems/npcAnim';
 import { backgroundFor, isSpriteShown } from '../systems/spriteRules';
 import { GOALS } from '../levels/goals';
-import { canOpenMap, districtAccess } from '../map/cityAccess';
+import { canOpenMap, travelStatus } from '../map/cityAccess';
 import { exitSide, hitTestHotspots, hitTestNearbyExits, hitTestTouch, isHotspotActive } from '../systems/hotspots';
 import { gameState } from '../../state/gameState';
 import { saveGame } from '../../state/SaveService';
@@ -45,7 +48,11 @@ import { openShortcut } from './overlayClose';
 import { backgroundContour } from './interactionContours';
 import { buildAtmosphere } from './sceneAtmosphere';
 import { buildAmbientMotion } from './ambientMotion';
-import { characterLighting, createContactShadow } from './characterGrounding';
+import { buildResidentMotion } from './residentMotion';
+import { buildFactoryMotion } from './factoryMotion';
+import { buildFairMotion } from './fairMotion';
+import { buildTownLights } from './townLights';
+import { characterLighting, createContactShadow, groundProp, groundWorkplace, residentOriginY } from './characterGrounding';
 import { applyNameChoice, applySpitzName } from '../data/names';
 import { CROSSFADE_MS, getAudio } from '../audio/AudioManager';
 import { ambientForLevel, musicForScreen } from '../audio/volume';
@@ -110,7 +117,6 @@ const HIGHLIGHT_MS = 2000;
 const OUTLINE_SPRITES: Record<string, readonly string[]> = {
     bryuzgin: ['bryuzgin_thawed', 'bryuzgin'],
     fifa_finale: ['fifa_finale', 'fifa_standing'],
-    ledenchik: ['ledenchik', 'ledenchik_standing'],
     cabinet: ['cabinet_open'],
     cage: ['cage_hung', 'cage_open', 'cage_back', 'cage_front'],
     cage_latch: ['cage_front'],
@@ -125,7 +131,12 @@ const OUTLINE_SPRITES: Record<string, readonly string[]> = {
     sveta: ['sveta_thawed', 'sveta'],
     table: ['table_notebook', 'table_tangerine'],
 };
-const SPITZ_FOLLOW_DIST = 80;
+const SPITZ_FOLLOW_DIST = 145;
+
+function holidayDestination(level: LevelId, screen?: string | null): boolean {
+    return (level === 'SQUARE' && ['square', 'tree', 'bar'].includes(screen ?? 'square'))
+        || (level === 'HOME' && screen === 'street');
+}
 const SPITZ_SPEED_BONUS = 60;
 const SPITZ_SPEED = WALK_SPEED + SPITZ_SPEED_BONUS;
 const SPITZ_STEP_PX = 64;
@@ -140,6 +151,7 @@ const SPITZ_ACTION_KEYS = new Set(Object.values(SPITZ_ACTIONS));
 const SNAIL_IDLE = 'snail_idle_loop';
 const SNAIL_TALK = 'snail_talk_loop';
 const SNAIL_PUFF = 'snail_puff_once';
+const LEKHA_CALL = 'lekha_express_talk_call';
 const SNAIL_EXHALE_FRAME = 3;
 const SNAIL_PUFF_DELAY_MS = 8000;
 const SNAIL_DIALOG_PUFF_MS = 950;
@@ -215,6 +227,13 @@ export class LevelScene extends Scene
     private fairCounter: GameObjects.Image | null = null;
     private syncAtmosphere?: ReturnType<typeof buildAtmosphere>;
     private updateAmbientMotion?: ReturnType<typeof buildAmbientMotion>;
+    private residentMotion?: ReturnType<typeof buildResidentMotion>;
+    /** Работающие машины цеха; запуск (`cutscenes/factory.ts`) включает их по очереди. */
+    factoryMotion?: ReturnType<typeof buildFactoryMotion>;
+    /** Карусель ярмарки. */
+    fairMotion?: ReturnType<typeof buildFairMotion>;
+    /** Огни города, которые загораются на площади вслед за делами Ксюши. */
+    private townLights?: ReturnType<typeof buildTownLights>;
     private hasWalkFrames = false;
     private readonly walkDirections = new Set<MoveDir>();
     private runner: ScriptRunner;
@@ -239,6 +258,7 @@ export class LevelScene extends Scene
     spitz: GameObjects.Sprite | null = null;
     spitzFollows = true;
     private spitzParked = false;
+    private restSpot?: { origin: Vec2; facing: Facing; point: Vec2 | null };
     private nameCancel: (() => void) | null = null;
     private talkCancel: (() => void) | null = null;
     private pos: Vec2 = { x: 0, y: 0 };
@@ -264,7 +284,7 @@ export class LevelScene extends Scene
     private lighting: ReturnType<typeof characterLighting>;
     private ksyushaShadow: GameObjects.Image;
     private spitzShadow: GameObjects.Image | null = null;
-    private readonly npcShadows = new Map<GameObjects.Sprite, { image: GameObjects.Image; contact?: Vec2 }>();
+    private readonly npcShadows = new Map<GameObjects.Sprite, { image: GameObjects.Image | GameObjects.Container; contact?: Vec2 }>();
 
     // walking
     private path: Vec2[] = [];
@@ -287,6 +307,8 @@ export class LevelScene extends Scene
     /** Реплики мимоходом: кто уже говорил в этот визит, и таймер проверки. */
     private ambientSaid = new Set<string>();
     private ambientElapsed = 0;
+    /** Сколько реплик разговора пары (`ScreenDef.banter`) уже прозвучало в этот визит. */
+    private banterSaid = 0;
     /** Единственное облачко реплики мимоходом: едет за жителем, пока не истечёт `until`. */
     private ambientBubble: { text: GameObjects.Text; name: string; until: number; sprite?: GameObjects.Sprite; restorePose?: () => void } | null = null;
     /** Когда можно бросить следующую реплику мимоходом (время сцены, мс). */
@@ -308,11 +330,30 @@ export class LevelScene extends Scene
     private movingHotspots = new Map<string, (delta: number) => void>();
     /** Ходячие жители без хотспота (с хотспотом — через animateHotspot). */
     private walkers = new Map<string, (delta: number) => void>();
+    /** Пока катсцена ведёт жителя, сохраняем точку возврата и не двигаем его по маршруту. */
+    readonly routeDetours = new WeakMap<GameObjects.Sprite, { home: Vec2; flipX: boolean; returning?: Promise<void> }>();
     private pendingNpcSpeech = new Map<GameObjects.Sprite, () => void>();
     private screens = new Map<PuzzleId, OverlayScreen>();
     private skipCutscene: (() => void) | null = null;
     /** После смены экрана шторка ещё закрыта: открыть её перед первым видимым шагом (см. `goto`). */
     private pendingReveal: (() => Promise<void>) | null = null;
+    private videoCovered = false;
+    private readonly uncoverAfterRender = () => bus.emit('video:cover', { active: false });
+
+    private coverVideo (active: boolean): void
+    {
+        if (this.videoCovered === active) return;
+        this.videoCovered = active;
+        // До отрисовки на холсте ещё может оставаться предыдущая локация или кнопка пропуска.
+        if (active) {
+            this.events.off('render', this.uncoverAfterRender);
+            bus.emit('video:cover', { active: true });
+        } else {
+            this.events.once('render', this.uncoverAfterRender);
+        }
+    }
+    /** Новый экран ещё закрыт: его музыка ждёт — вдруг первым идёт ролик, и тема оборвалась бы на первых нотах. */
+    private musicHeld = false;
     private pendingTalk = new Set<() => void>();   // resolvers of say/dialog promises waiting for the UI
     private placeholderBoxes: { h: HotspotDef; objs: GameObjects.Components.Visible[] }[] = [];
 
@@ -386,7 +427,7 @@ export class LevelScene extends Scene
             if (this.anims.exists(key) && spr.anims.currentAnim?.key !== key) showVisual(spr, key);
         };
         const advance = (delta: number) => {
-            if (!spr.active || !spr.visible || this.frozen.get(def.name)) return;
+            if (!spr.active || !spr.visible || this.frozen.get(def.name) || this.routeDetours.has(spr)) return;
             if (delta === 0 || uiState.dialogActive || this.actionHotspot?.id === def.name || this.ambientBubble?.name === def.name) {
                 if (spr.anims.currentAnim?.key === walk) play('idle');
                 return;
@@ -550,6 +591,11 @@ export class LevelScene extends Scene
             this.fairCounter = null;
             this.syncAtmosphere = undefined;
             this.updateAmbientMotion = undefined;
+            this.residentMotion = undefined;
+            this.factoryMotion = undefined;
+            this.fairMotion = undefined;
+            this.townLights?.destroy();
+            this.townLights = undefined;
             this.movingHotspots.clear();
             this.walkers.clear();
             if (this.script?.levelId !== script.levelId) this.screens.clear();   // puzzle state lives until the level ends
@@ -575,6 +621,7 @@ export class LevelScene extends Scene
             this.map = screenMap(screenScript, () => this.cache.json.get(mapKey));
             this.ambientSaid.clear();
             this.ambientElapsed = 0;
+            this.banterSaid = 0;
             this.ambientNextAt = 0;
             this.nameTag = null;
             this.syncNavigation();
@@ -596,7 +643,9 @@ export class LevelScene extends Scene
             this.screen = screenScript;
             gameState.levelId = script.levelId;
             gameState.screenId = screen ?? null;
+            const visit = `${script.levelId}.${screenId}`;
             this.buildScene(bgKey);
+            if (!this.editorMode && !gameState.visitedScreens.includes(visit)) gameState.visitedScreens.push(visit);
             const sighting = shadowSighting(script.levelId, screenId);
             if (!this.editorMode && sighting && !gameState.hasFlag(sighting.flag) && !gameState.hasFlag('MIDNIGHT')) {
                 this.shadowEncounter = new ShadowEncounter(this, sighting, p => this.depthFactor(p), this.lighting);
@@ -623,7 +672,7 @@ export class LevelScene extends Scene
     /** Music of the screen (or its district) and the district's background noise. */
     updateMusic (): void
     {
-        if (!this.script || this.transitioning) return;
+        if (!this.script || this.transitioning || this.musicHeld) return;
         const lvl = this.script.levelId;
         const audio = getAudio();
         const music = musicForScreen(lvl, this.map?.music, gameState.hasFlag('MIDNIGHT'));
@@ -692,8 +741,11 @@ export class LevelScene extends Scene
         this.applyFrost();
         this.applySpriteRules();
         this.applyBackground();
-        this.syncAtmosphere?.(gameState.hasFlag('MIDNIGHT'), gameState.hasFlag('FAIR_LIT'), gameState.hasFlag('FAIR_BULBS_IN'));
+        this.townLights?.sync();
+        this.syncAtmosphere?.(flag => gameState.hasFlag(flag));
         this.updateAmbientMotion?.(0);
+        this.factoryMotion?.update(0);
+        this.fairMotion?.update(0);
         if (this.script) getLevelVisual(this.script.levelId)?.(this);
     }
 
@@ -712,7 +764,9 @@ export class LevelScene extends Scene
             this.frozen.set(def.name, now);
             if (before === now) continue;
             if (now) {
-                spr.setTint(FROST_TINT);
+                if (def.name === 'vasilisa' && this.map.background === 'bg_cave') {
+                    spr.setTint(FROST_TINT, 0xffecd3, FROST_TINT, 0xffddbf);
+                } else spr.setTint(FROST_TINT);
                 const idle = npcAnimKey(def, 'idle');
                 const frozenKey = npcAnimKey(def, 'frozen');
                 if (this.textures.exists(frozenKey) && !isPlaceholder(frozenKey)) {
@@ -921,7 +975,7 @@ export class LevelScene extends Scene
             bus.on('item:drop', ({ itemId, x, y }) => this.onItemDrop(itemId, { x, y })),
             bus.on('highlight:all', () => { this.highlightUntil = this.time.now + HIGHLIGHT_MS; }),
             bus.on('hint:request', () => this.onHintRequest()),
-            bus.on('map:travel', ({ level }) => this.onMapTravel(level)),
+            bus.on('map:travel', ({ level, screen }) => this.onMapTravel(level, screen)),
             bus.on('item:combine', ({ a, b }) => this.onCombine(a, b)),
             bus.on('dialog:line', line => this.presentLine(line)),
             bus.on('clue:new', () => this.onNewClue()),
@@ -929,6 +983,9 @@ export class LevelScene extends Scene
             bus.on('item:hover', p => this.onItemHover(p)),
         );
         this.events.once('shutdown', () => {
+            this.events.off('render', this.uncoverAfterRender);
+            this.videoCovered = false;
+            this.uncoverAfterRender();
             // Drop everything that belongs to the stopped game: running scripts end at their next step,
             // pending speech and dialogue are released so they cannot resume the stopped script.
             this.levelGeneration++;
@@ -945,8 +1002,14 @@ export class LevelScene extends Scene
             this.busy = false;
             this.scriptPhase = false;
             this.transitioning = false;
+            this.musicHeld = false;
             this.musicKey = null;
             this.updateAmbientMotion = undefined;
+            this.residentMotion = undefined;
+            this.factoryMotion = undefined;
+            this.fairMotion = undefined;
+            this.townLights?.destroy();
+            this.townLights = undefined;
             this.dropAmbientBubble();
             this.pendingNpcSpeech.clear();
             this.cancelWalk();
@@ -972,6 +1035,9 @@ export class LevelScene extends Scene
             cam.scrollX = followScrollX(this.pos.x, cam.scrollX, this.map.widthPx);
         }
         this.updateAmbientMotion?.(delta);
+        this.residentMotion?.(delta, this.isBusy || uiState.dialogActive || uiState.mapOpen || uiState.notebookOpen);
+        this.factoryMotion?.update(delta);
+        this.fairMotion?.update(delta);
         this.updateAmbient(delta);
         this.followAmbientBubble();
         this.shadowEncounter?.update(delta, this.canCatchShadow());
@@ -1054,6 +1120,14 @@ export class LevelScene extends Scene
         const shownBg = backgroundFor(this.map, f => gameState.hasFlag(f));
         const startKey = this.textures.exists(shownBg) ? shownBg : bgKey;
         this.bgImage = this.addBackground(startKey);
+        if (!bgMissing) this.townLights = buildTownLights(this, bgKey, this.map.widthPx, f => gameState.hasFlag(f), f => gameState.setFlag(f));
+        const artWidth = this.map.widthPx;
+        // Снаружи арка шире, чем в цехе. Створки остаются за героями и оттаивают вместе с фасадом.
+        if (bgKey === 'bg_factory_yard' && this.textures.exists('prop_factory_storage_door_closed')) {
+            const gate = this.add.image(998, 856, 'prop_factory_storage_door_closed')
+                .setOrigin(0.5, 1).setDisplaySize(394, 318).setDepth(-0.7);
+            this.townLights?.shadeForeground(gate, gate.x);
+        }
         if (bgMissing) this.drawPlaceholderObjects();
         // The scenery, residents and the two companions share world depth.
         const fgKey = bgKey.replace(/^bg_/, 'fg_');
@@ -1064,10 +1138,11 @@ export class LevelScene extends Scene
                     continue;
                 }
                 const image = this.add.image(0, 0, fgKey).setOrigin(0, 0).setDepth(part.depth)
-                    .setDisplaySize(this.map.widthPx, GAME_HEIGHT);
+                    .setDisplaySize(artWidth, GAME_HEIGHT);
+                this.townLights?.shadeForeground(image, part.bounds ? (part.bounds[0] + part.bounds[2]) / 2 : artWidth / 2);
                 if (part.bounds) {
                     const [left, top, right, bottom] = part.bounds;
-                    const scaleX = image.width / this.map.widthPx;
+                    const scaleX = image.width / artWidth;
                     const scaleY = image.height / GAME_HEIGHT;
                     image.setCrop(left * scaleX, top * scaleY, (right - left) * scaleX, (bottom - top) * scaleY);
                 }
@@ -1076,13 +1151,16 @@ export class LevelScene extends Scene
         this.lighting = characterLighting(this.map);
         if (!this.editorMode) this.syncAtmosphere = buildAtmosphere(this, this.map);
         if (!this.editorMode && !bgMissing) this.updateAmbientMotion = buildAmbientMotion(this, this.map, flag => gameState.hasFlag(flag));
+        if (!this.editorMode && !bgMissing) this.factoryMotion = buildFactoryMotion(this, this.map, flag => gameState.hasFlag(flag));
+        if (!this.editorMode && !bgMissing) this.fairMotion = buildFairMotion(this, this.map, flag => gameState.hasFlag(flag));
         for (const [index, s] of this.map.sprites.entries()) {
             const idle = npcAnimKey(s, 'idle');
             const idleAnim = this.anims.get(idle);
             const framedNpc = idleAnim ? animOwner(idle) : undefined;
             const key = framedNpc?.key ?? ensureTexture(this, s.texture, SPRITE_PLACEHOLDER_W, SPRITE_PLACEHOLDER_H, s.name);
             // an animation with the same key as the sprite's texture (e.g. `l01b_tik`) plays in a loop: the world lives
-            const spr = this.add.sprite(s.pos.x, s.pos.y, key).setOrigin(0.5, framedNpc ? FULL_POSE_ORIGIN_Y : 1).setDepth(s.depthY);
+            const originY = residentOriginY(s.name, framedNpc ? FULL_POSE_ORIGIN_Y : 1);
+            const spr = this.add.sprite(s.pos.x, s.pos.y, key).setOrigin(0.5, originY).setDepth(s.depthY);
             if (framedNpc && idleAnim && !this.editorMode && !s.frozenUntil && !s.route && s.name !== 'ksyusha_caged') {
                 // Разводим фоновые жесты по времени, чтобы жители в одной сцене не двигались в такт.
                 spr.play({ key: idle, startFrame: index * 3 % idleAnim.frames.length });
@@ -1098,14 +1176,27 @@ export class LevelScene extends Scene
                     else showVisual(spr, this.snailSpeaking ? SNAIL_TALK : SNAIL_IDLE);
                 });
             }
-            if (!framedNpc && !s.frozenUntil && s.name !== 'vasilisa' && !SUPPORTED_NPCS.has(s.name)) continue;
+            const workplace = groundWorkplace(this, this.map.background, s.name, spr);
+            if (workplace) {
+                this.npcShadows.set(spr, { image: workplace });
+                continue;
+            }
+            const support = groundProp(this, this.map.background, s.texture, spr, this.lighting.shadow);
+            if (support) {
+                this.npcShadows.set(spr, { image: support });
+                continue;
+            }
+            const contact = this.map.points[`contact_${s.name}`];
+            if (!contact && !framedNpc && !s.frozenUntil && s.name !== 'vasilisa' && !SUPPORTED_NPCS.has(s.name)) continue;
             spr.setTint(this.lighting.tint);
             // A different depth anchor often means the figure is placed on a prop, as on the tree ladder.
-            const contact = this.map.points[`contact_${s.name}`];
             if (SUPPORTED_NPCS.has(s.name) || (!contact && s.depthY !== s.pos.y)) continue;
             const width = contact ? 104 : Math.min(140, Math.max(50, spr.displayHeight * 0.42));
             const image = createContactShadow(this, this.lighting.shadow, width, width * 0.28);
             this.npcShadows.set(spr, { image, contact });
+        }
+        if (!this.editorMode && !bgMissing) {
+            this.residentMotion = buildResidentMotion(this, this.sprites);
         }
         for (const s of this.map.sprites) if (s.route && s.route.length > 1) this.startRoute(s);
         this.walkDirections.clear();
@@ -1142,6 +1233,7 @@ export class LevelScene extends Scene
         const initialTexture = this.hasWalkFrames ? FULL_POSES.d : this.ksyushaKey(false, 'idle');
         this.ksyusha = this.add.sprite(this.pos.x, this.pos.y, initialTexture).setOrigin(0.5, 1)
             .setTint(this.lighting.tint).setVisible(!this.screen?.illustration);
+        this.restSpot = undefined;
         this.setFacing('dr');
         this.cameras.main.setBounds(0, 0, this.map.widthPx, GAME_HEIGHT).setScroll(followScrollX(this.pos.x, 0, this.map.widthPx), 0);
         this.outlineGfx = this.add.graphics().setDepth(OUTLINE_DEPTH);
@@ -1258,7 +1350,7 @@ export class LevelScene extends Scene
         this.playSfx('sfx_gallery_star', 0.55);
         const speaker = this.spitz?.visible ? this.spitz : this.ksyusha;
         ghostCaughtFlair(this, speaker, this.headTopOf(speaker), CAPTION_DEPTH - 1);
-        const text = getGameData()?.texts.t('shadow.caught');
+        const text = getGameData()?.texts.t(speaker === this.spitz ? 'shadow.caught' : 'shadow.caught.ksyusha');
         if (text) this.sayInPassing(speaker, text);
         return true;
     }
@@ -1337,21 +1429,46 @@ export class LevelScene extends Scene
         const tb = getGameData()?.texts;
         if (!tb || !this.map) return;
         if (this.ambientBubble || this.time.now < this.ambientNextAt) return;
+        if (this.sayBanter()) return;
         const npcs = this.map.sprites
             .filter(d => d.ambient && this.sprites.get(d.name)?.visible && !this.frozen.get(d.name))
             .map(d => { const s = this.sprites.get(d.name)!; return { name: d.name, x: s.x, y: s.y, ambient: d.ambient }; });
-        const keysOf = (prefix: string): string[] => {
+        const keysOf = (base: string): string[] => {
             const keys: string[] = [];
+            // В полночь житель бормочет праздничное, если такие строки есть.
+            const prefix = gameState.hasFlag('MIDNIGHT') && tb.has(`${base}.midnight.1`) ? `${base}.midnight` : base;
             for (let i = 1; tb.has(`${prefix}.${i}`); i++) keys.push(`${prefix}.${i}`);
             return keys;
         };
         const pick = pickAmbient(npcs, this.pos, this.ambientSaid, keysOf);
         if (!pick) return;
         this.ambientSaid.add(pick.name);
-        const text = this.ambientText(tb.t(pick.key));
-        const def = this.map.sprites.find(d => d.name === pick.name)!;
-        const spr = this.sprites.get(pick.name)!;
-        this.ambientBubble = { text, name: pick.name, until: this.time.now + 2500, restorePose: this.animateAmbientLine(def, spr) };
+        this.showAmbientLine(pick.name, pick.key, 2500);
+    }
+
+    /** Следующая реплика разговора пары; звучит, только когда все собеседники в кадре. */
+    private sayBanter (): boolean
+    {
+        const lines = this.screen?.banter?.find(b => gameState.hasFlag(b.when))?.lines;
+        const line = lines?.[this.banterSaid];
+        if (!lines || !line) return false;
+        const { left, right } = this.cameras.main.worldView;
+        const together = lines.every(([name]) => {
+            const spr = this.sprites.get(name);
+            return spr?.visible === true && spr.x > left && spr.x < right;
+        });
+        if (!together) return false;
+        this.banterSaid++;
+        this.showAmbientLine(line[0], line[1], 3200);
+        return true;
+    }
+
+    private showAmbientLine (name: string, key: string, ms: number): void
+    {
+        const def = this.map.sprites.find(d => d.name === name)!;
+        const spr = this.sprites.get(name)!;
+        const text = this.ambientText(getGameData()?.texts.t(key) ?? key);
+        this.ambientBubble = { text, name, until: this.time.now + ms, restorePose: this.animateAmbientLine(def, spr) };
         this.followAmbientBubble();
     }
 
@@ -1471,6 +1588,7 @@ export class LevelScene extends Scene
         const target = script?.exitTarget?.(gameState);
         const texts = getGameData()?.texts;
         if (!target || !texts) return undefined;
+        if (gameState.holidayWalk && !holidayDestination(target.district, target.screen)) return texts.t('holiday.label');
         const districtKey = `map.${target.district}`;
         const screenKey = `${districtKey}.${target.screen}`;
         return texts.t(target.screen && texts.has(screenKey) ? screenKey : districtKey);
@@ -1622,16 +1740,16 @@ export class LevelScene extends Scene
         return { busy: this.busy || this.scriptPhase || this.loading || this.isWalking, cutscene: this.skipCutscene !== null, talking: this.talking > 0, playingAsSpitz: this.episode !== null };
     }
 
-    /** City map: travel to the first screen of an open district (a locked one is refused by the map UI already). */
-    private onMapTravel (level: LevelId): void
+    private onMapTravel (level: LevelId, screen?: string): void
     {
         if (!canOpenMap({ mapUnlocked: gameState.hasFlag('SQUARE_REACHED'), ...this.mapStatus })) return;
-        if (!districtAccess(gameState)[level].open) return;
-        if (this.script?.levelId === 'FACTORY' && level !== 'FACTORY' && !gameState.hasFlag('FACTORY_DONE')) {
+        const status = travelStatus(gameState, level, screen);
+        if (status === 'hidden') return;
+        if (status === 'held') {
             void this.runScript([{ say: 'ksyusha', key: 'factory.to_square.blocked' }]);
             return;
         }
-        void this.runScript([{ goto: { level } }]);
+        void this.runScript([{ goto: { level, screen } }]);
     }
 
     async runScript (steps: Step[]): Promise<void>
@@ -1645,6 +1763,7 @@ export class LevelScene extends Scene
             if (!(e instanceof ScriptAbortedError)) console.error('[LevelScene] script failed', e);
         } finally {
             this.scriptLives.splice(this.scriptLives.indexOf(life), 1);
+            if (!this.scriptLives.length) this.coverVideo(false);
             if (life.gen === this.levelGeneration) this.scriptPhase = false;
         }
     }
@@ -1684,6 +1803,10 @@ export class LevelScene extends Scene
             face: dir => this.setFacing(dir),
             openPuzzle: id => this.openPuzzle(id),
             goto: async (level, screen) => {
+                if (gameState.holidayWalk && !holidayDestination(level, screen)) {
+                    this.exitHeading = null;
+                    return this.say('ksyusha', 'holiday.closed');
+                }
                 const next = LevelScene.resolveLevel(level);
                 if (!next) { console.warn(`[LevelScene] level ${level} is not available`); return; }
                 // The script that asked for the move goes on after it (e.g. a thaw scene on the new screen);
@@ -1693,30 +1816,34 @@ export class LevelScene extends Scene
                 this.exitHeading = null;
                 const side = heading?.side ?? 'right';
                 // Экран уже закрыт (ролик при входе, затем сразу переход дальше): шторку второй раз не задёргиваем.
-                const alreadyCovered = this.pendingReveal !== null;
+                const alreadyCovered = this.pendingReveal !== null || this.videoCovered;
                 this.pendingReveal = null;
                 if (!alreadyCovered) {
                     if (heading) this.walkOffScreen(heading);
                     await this.curtain(side, true);
                     await this.fade(true, 1);   // hold the black while the old screen is torn down and the new one loads
                 }
+                const onEnter = next.screens[screen ?? next.firstScreen].onEnter;
+                this.musicHeld = !!(life && onEnter?.length);
                 await this.loadLevel(next, screen, true);
                 if (life) { life.gen = this.levelGeneration; this.scriptPhase = true; }
                 let revealing: Promise<void> | null = null;
                 const reveal = (): Promise<void> => revealing ??= (async () => {
+                    this.releaseMusic();
                     const walkIn = heading ? this.walkOnScreen(side) : Promise.resolve();
                     const opening = this.curtain(side, false);
                     this.cameras.main.resetFX();
+                    this.coverVideo(false);
                     await Promise.all([opening, walkIn]);
                 })();
                 // Шторка откроется перед первым видимым шагом onEnter. Ролик при входе идёт ещё на тёмном экране:
                 // игрок не видит новую локацию до катсцены (`revealFirst`, `playCutscene`).
-                const onEnter = next.screens[screen ?? next.firstScreen].onEnter;
                 if (life && onEnter) {
                     this.pendingReveal = reveal;
                     try {
                         await this.runner.run(onEnter, () => life.gen === this.levelGeneration);
                     } catch (e) {
+                        this.musicHeld = false;
                         this.cameras.main.resetFX();   // сцену остановили посреди входа: не оставлять экран чёрным
                         throw e;
                     } finally {
@@ -1744,12 +1871,21 @@ export class LevelScene extends Scene
         };
     }
 
+    /** Музыке нового экрана пора: шторка открывается или уже идёт ролик (под ним тема сменится неслышно). */
+    private releaseMusic (): void
+    {
+        if (!this.musicHeld) return;
+        this.musicHeld = false;
+        this.updateMusic();
+    }
+
     /** Открыть шторку нового экрана, если она ещё закрыта. */
     private async flushReveal (): Promise<void>
     {
         const reveal = this.pendingReveal;
         this.pendingReveal = null;
         if (reveal) await reveal();
+        this.coverVideo(false);
     }
 
     /** Всё, что игрок видит или с чем играет, сначала открывает шторку нового экрана. Флаги, звук и переходы — нет. */
@@ -1761,9 +1897,13 @@ export class LevelScene extends Scene
         for (const key of visible) {
             const fn = ctx[key] as ((...args: unknown[]) => Promise<unknown>) | undefined;
             // Без закрытой шторки — вызов как есть, синхронно (подписки на события не должны запаздывать).
-            if (fn) wrapped[key] = (...args: unknown[]) => this.pendingReveal
-                ? this.flushReveal().then(() => fn(...args))
-                : fn(...args);
+            if (fn) wrapped[key] = (...args: unknown[]) => {
+                // Поздравление само закрывает экран. Не показываем квартиру между фильмом и титрами.
+                if (key === 'anim' && args[0] === 'finale_ending') return fn(...args);
+                return this.pendingReveal || this.videoCovered
+                    ? this.flushReveal().then(() => fn(...args))
+                    : fn(...args);
+            };
         }
         return wrapped as unknown as ScriptContext;
     }
@@ -1773,16 +1913,23 @@ export class LevelScene extends Scene
      * имя только восстанавливается в текстах. «Марат» не выбирается: шпиц говорит реплику, экран остаётся.
      */
     /** Меню разговоров: ждёт, пока игрок нажмёт «Ладно, пока». Сцена остановилась — меню закрывается само. */
-    async openTalk (talkId: string): Promise<void>
+    async openTalk (talkId: string): Promise<TalkResult>
     {
+        const def = getGameData()?.talks[talkId];
+        if (def?.idle && !availableTopics(def, talkId, gameState).length) {
+            await this.say(def.speaker, def.idle);
+            return 'idle';
+        }
         const generation = this.levelGeneration;
-        const hint = await new Promise<boolean>(resolve => {
-            const finish = (hint: boolean) => { this.talkCancel = null; off(); resolve(hint); };
-            const off = bus.on('talk:close', result => finish(result.hint === true));
-            this.talkCancel = () => { finish(false); bus.emit('talk:close', {}); };
+        const { hint, evidence } = await new Promise<{ hint?: boolean; evidence?: boolean }>(resolve => {
+            const finish = (result: { hint?: boolean; evidence?: boolean }) => { this.talkCancel = null; off(); resolve(result); };
+            const off = bus.on('talk:close', finish);
+            this.talkCancel = () => { finish({}); bus.emit('talk:close', {}); };
             bus.emit('talk:open', { talkId });
         });
-        if (hint && generation === this.levelGeneration) await this.sayNextHint();
+        if (generation !== this.levelGeneration) return;
+        if (hint) await this.sayNextHint();
+        if (evidence) return 'evidence';
     }
 
     /** Клик по шпице-напарнику открывает меню разговоров. */
@@ -1900,7 +2047,10 @@ export class LevelScene extends Scene
             }
             const talk = npcAnimKey(def, 'talk');
             if (speakingNames.has(def.name) && this.anims.exists(talk)) {
-                if (sprite.anims.isPlaying && sprite.anims.currentAnim?.key === idle
+                // Лёха зовёт Ксюшу взмахом карандаша только в начале знакомства.
+                if (def.anim === 'lekha_express' && line?.textKey === 'express.dining.call.1' && this.anims.exists(LEKHA_CALL)) {
+                    void playVisualOnce(sprite, LEKHA_CALL, talk);
+                } else if (sprite.anims.isPlaying && sprite.anims.currentAnim?.key === idle
                     && npcGestureInProgress(def, sprite.anims.currentFrame?.textureFrame)) {
                     // Finish the gesture before switching to the speaking pose, where the prop is at rest.
                     const startSpeech = () => {
@@ -1914,12 +2064,14 @@ export class LevelScene extends Scene
                     this.pendingNpcSpeech.set(sprite, startSpeech);
                     sprite.on('animationupdate', startSpeech);
                 } else this.playNpcLoop(sprite, talk, def);
-            } else if (sprite.anims.currentAnim?.key === talk) this.playNpcLoop(sprite, idle, def);
+            } else if (sprite.anims.currentAnim?.key === talk || sprite.anims.currentAnim?.key === LEKHA_CALL) {
+                this.playNpcLoop(sprite, idle, def);
+            }
         }
         for (const def of this.map.sprites) {
             const sprite = this.sprites.get(def.name);
             if (!def.canTurn || !sprite) continue;
-            if (speakingNames.has(def.name)) sprite.setFlipX(this.pos.x < sprite.x);
+            if (speakingNames.has(def.name) || (line && this.actionHotspot?.id === def.name)) sprite.setFlipX(this.pos.x < sprite.x);
             else sprite.setFlipX(def.flip === true);
         }
         if (this.pose === 'use' || this.pose === 'loupe') return;
@@ -2032,6 +2184,19 @@ export class LevelScene extends Scene
         return solved;
     }
 
+    /** Постановка сцены: камера плавно встаёт центром на точку и больше не следит за Ксюшей до `releaseCamera`. */
+    panCamera (x: number, y: number, zoom: number, ms: number): Promise<void>
+    {
+        const cam = this.cameras.main;
+        this.cameraLocked = true;
+        cam.pan(x, y, ms, 'Sine.easeInOut', true);
+        cam.zoomTo(zoom, ms, 'Sine.easeInOut', true);
+        return new Promise(resolve => { this.time.delayedCall(ms, resolve); });
+    }
+
+    /** Камера снова ведёт Ксюшу. Перед этим её надо вернуть к масштабу 1 через `panCamera`. */
+    releaseCamera (): void { this.cameraLocked = false; }
+
     /** Plays a registered cutscene; any click or the skip button ends it at once (with its final state). */
     async playCutscene (name: string): Promise<void>
     {
@@ -2039,36 +2204,51 @@ export class LevelScene extends Scene
         if (!fn) { console.warn(`[LevelScene] unknown cutscene "${name}"`); return; }
         // Ролик закрывает весь экран: показываем его, пока шторка нового экрана ещё закрыта.
         // Катсцена на движке играет на самой сцене, ей нужна открытая шторка.
-        if (!isVideoCutscene(name)) await this.flushReveal();
+        const video = isVideoCutscene(name);
+        if (video) this.coverVideo(true);
+        else await this.flushReveal();
         let skip!: () => void;
         const skipped = new Promise<void>(resolve => { skip = resolve; });
         const label = getGameData()?.texts.t('ui.skip') ?? 'Пропустить';
         const btn = this.add.text(GAME_WIDTH - 32, GAME_HEIGHT - 32, `${label} ▶▶`, {
             ...canvasButton, fontSize: '34px',
         }).setOrigin(1, 1).setDepth(CAPTION_DEPTH + 1).setScrollFactor(0);
+        this.pinToScreen(btn);
         this.skipCutscene = () => { this.skipCutscene = null; skip(); };
+        // На ярмарке кнопка оформлена вместе с репликами в слое Vue.
+        const offCloseUp = bus.on('fair:closeup', ({ active }) => btn.setVisible(!active));
+        const offSkip = bus.on('fair:skip', () => this.skipCutscene?.());
+        const offFilm = bus.on('video:play', () => this.releaseMusic());
+        const resumeMusic = video ? undefined : getAudio()?.holdMusic();
         try {
             await fn(this, skipped);
         } finally {
+            resumeMusic?.();
+            offFilm();
+            offCloseUp();
+            offSkip();
             this.skipCutscene = null;
             btn.destroy();
             this.refreshVisuals();
         }
     }
 
-    /** Caption at the top of the screen for cutscenes (text key from ru.json). Returns the text object. */
-    caption (key: string): GameObjects.Text
+    /** `setScrollFactor(0)` не спасает от масштаба камеры: держит надпись того же размера на том же месте экрана. */
+    private pinToScreen (label: GameObjects.Text): void
     {
-        const text = getGameData()?.texts.t(key) ?? key;
-        return this.add.text(GAME_WIDTH / 2, 80, text, {
-            ...canvasLabel, fontSize: '42px', backgroundColor: '#301a24ed', padding: { x: 24, y: 12 },
-            align: 'center', wordWrap: { width: 1600 },
-        }).setOrigin(0.5, 0).setDepth(CAPTION_DEPTH).setScrollFactor(0);
+        const { x, y } = label;
+        const place = () => {
+            const { zoom } = this.cameras.main;
+            label.setScale(1 / zoom).setPosition(GAME_WIDTH / 2 + (x - GAME_WIDTH / 2) / zoom, GAME_HEIGHT / 2 + (y - GAME_HEIGHT / 2) / zoom);
+        };
+        place();
+        this.events.on('postupdate', place);
+        label.once('destroy', () => this.events.off('postupdate', place));
     }
 
     checkpoint (): void
     {
-        if (this.editorMode) return;   // редактор не пишет сохранение игры
+        if (this.editorMode || gameState.holidayWalk) return;
         saveGame(gameState.toSaveData());
         bus.emit('checkpoint');
     }
@@ -2090,7 +2270,10 @@ export class LevelScene extends Scene
     private async sayNextHint (): Promise<void>
     {
         const key = this.hints?.nextHint();
-        if (key) await this.say(this.hintSpeaker(), key);
+        if (!key) return;
+        await this.say(this.hintSpeaker(), key);
+        const where = whereHint(key, f => gameState.hasFlag(f));
+        if (where) await this.say(this.hintSpeaker(), where);
     }
 
     // --- walking internals --------------------------------------------------
@@ -2167,7 +2350,8 @@ export class LevelScene extends Scene
         const left = this.facing === 'dl' || this.facing === 'ul';
         const framedPose = KSYUSHA_POSE_VISUALS[this.pose];
         const hasFramedPose = this.pose === 'loupe' ? this.textures.exists(framedPose) : this.anims.exists(framedPose);
-        if (this.hasWalkFrames && !this.walk && (this.pose !== 'idle' || this.restingThreeQuarter) && hasFramedPose) {
+        const listening = this.actionHotspot?.cursor === 'talk' || this.actionHotspot?.id === 'sveta';
+        if (this.hasWalkFrames && !this.walk && (this.pose !== 'idle' || this.restingThreeQuarter || listening) && hasFramedPose) {
             this.restingThreeQuarter = true;
             showVisual(this.ksyusha, framedPose);
             this.ksyusha.setScale(this.depthFactor(this.pos)).setOrigin(0.5, FULL_POSE_ORIGIN_Y).setFlipX(left);
@@ -2315,7 +2499,7 @@ export class LevelScene extends Scene
         if (animation === SNAIL_PUFF) {
             if (!this.snailHasExhaled && Number(snail.frame.name) >= SNAIL_EXHALE_FRAME) {
                 this.snailHasExhaled = true;
-                const texture = this.snailSmokeCues.shift();
+                const texture = this.snailSmokeCues.shift() ?? (!this.isBusy ? 'anim_smoke_question' : undefined);
                 if (texture) this.releaseSnailSmoke(snail, texture);
             }
             return;
@@ -2490,7 +2674,8 @@ export class LevelScene extends Scene
     {
         const sp = this.spitz;
         if (!this.spitzFollows || this.episode || !sp || !sp.visible || this.trail.length === 0 || this.tweens.isTweening(sp) || this.spitzActing(sp)) return;
-        let remaining = SPITZ_FOLLOW_DIST;
+        const followDistance = SPITZ_FOLLOW_DIST * this.depthFactor(this.pos);
+        let remaining = followDistance;
         let target = this.trail[0];
         for (let i = this.trail.length - 1; i > 0; i--) {
             const a = this.trail[i];
@@ -2504,6 +2689,35 @@ export class LevelScene extends Scene
             }
             remaining -= d;
         }
+        // Выбираем место один раз за остановку. Катсцены сами управляют парой.
+        if (this.walk || this.skipCutscene || this.spitzParked) this.restSpot = undefined;
+        else {
+            if (!this.restSpot || this.restSpot.facing !== this.facing || distance(this.restSpot.origin, this.pos) > 1) {
+                const scale = this.depthFactor(this.pos);
+                const behind = this.facing === 'ul' || this.facing === 'dl' ? 1 : -1;
+                // Проверяем ширину лап и корпуса, чтобы край спрайта не заходил за ограду или на собеседника.
+                const free = (p: Vec2) => {
+                    const size = this.depthFactor(p);
+                    if (Math.abs(p.x - this.pos.x) < 130 * Math.max(scale, size)) return false;
+                    for (const offset of [0, -48, 48]) {
+                        const x = p.x + offset * size;
+                        if (!this.nav.isWalkable({ x, y: p.y }) || this.hotspotAt({ x, y: p.y })
+                            || this.hotspotAt({ x, y: p.y - 65 * size })) return false;
+                    }
+                    return this.nav.canWalkBetween(sp, p);
+                };
+                const options = [32, -40, 80].flatMap(dy => [behind, -behind].map(sign => ({
+                    x: this.pos.x + sign * 175 * scale, y: this.pos.y + dy * scale,
+                })));
+                if (distance(sp, this.pos) < 225 * scale) options.unshift({ x: sp.x, y: sp.y });
+                const point = options.find(free) ?? this.trail.find(free);
+                this.restSpot = { origin: { ...this.pos }, facing: this.facing, point: point ?? null };
+            }
+            if (this.restSpot.point) {
+                target = this.restSpot.point;
+                remaining = 0;
+            }
+        }
         // The chord to the trail can cross a corner even when Ksyusha's trail goes around it.
         if (this.nav.canWalkBetween(sp, target)) {
             this.spitzDetour = [];
@@ -2513,11 +2727,17 @@ export class LevelScene extends Scene
             target = this.spitzDetour[0] ?? sp;
         }
         // With a short trail, stop as soon as the companion is close enough.
-        const close = remaining > 0 && distance(sp, this.pos) <= SPITZ_FOLLOW_DIST && !this.spitzDetour.length;
+        const close = remaining > 0 && distance(sp, this.pos) <= followDistance && !this.spitzDetour.length;
         const gap = close ? 0 : distance(sp, target);
         if (gap <= 0.5) {
             this.spitzSpeed = 0;
             this.spitzPhase = SPITZ_STEP_PX / 2;
+            // У подиума оба спутника смотрят на часовщицу.
+            if (!this.walk && this.screenId === 'chapel') {
+                const approach = this.map.hotspots.find(h => h.id === 'snail')?.approach;
+                const snail = this.sprites.get('snail');
+                if (approach && snail && distance(this.pos, approach) < 2) sp.setFlipX(snail.x < sp.x);
+            }
             this.applySpitzVisual(false);
             return;
         }
@@ -2709,16 +2929,7 @@ export function isHihik (text: string): boolean
 /** Background picture of each close-up screen (ASSET_REQUIREMENTS §2), drawn under the screen when it exists. */
 /** Background of a close-up screen (key of assets.json); plans 2–4 add theirs. */
 const CLOSEUP_BG: Partial<Record<PuzzleId, string>> = {
-    'X1-GALLERY': 'bg_gallery_cabinet',
     fridge: 'close_fridge',
-    'P-GEN': 'close_generator',   // ART_BIBLE T21; until the picture exists the panel stays plain
-    'P-SACKS': 'close_sacks',
-    'P-HIDE': 'close_hide',
-    'P-BAKE': 'close_bake',
-    'P-GEARS': 'close_gears',
-    'P-LOCK15': 'close_lock15',   // docs/fix/LOCK15_CHATGPT.md
-    'P-DEDUCE': 'close_clue_board',
-    'P-VERDICT': 'close_clue_board',
 };
 
 function centroid (poly: readonly Vec2[]): Vec2

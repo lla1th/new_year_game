@@ -55,7 +55,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 7,
+          "id": 9,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -112,7 +112,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 8,
+          "id": 10,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -141,7 +141,7 @@
           ]
         },
         {
-          "id": 9,
+          "id": 11,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -365,7 +365,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 950,
+              "value": 755,
               "type": "int"
             },
             {
@@ -387,6 +387,118 @@
         },
         {
           "id": 5,
+          "name": "samovarova_ice",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 589,
+          "y": 620,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 150,
+              "y": 0
+            },
+            {
+              "x": 150,
+              "y": 246
+            },
+            {
+              "x": 0,
+              "y": 246
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 499,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 952,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ul",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "EXP_AT_ICE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "plombir_ice",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 741,
+          "y": 687,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 130,
+              "y": 0
+            },
+            {
+              "x": 130,
+              "y": 174
+            },
+            {
+              "x": 0,
+              "y": 174
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 976,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 958,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "enabledIf",
+              "value": "EXP_AT_ICE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 7,
           "name": "to_platform",
           "type": "",
           "rotation": 0,
@@ -437,7 +549,7 @@
           ]
         },
         {
-          "id": 6,
+          "id": 8,
           "name": "to_dining",
           "type": "",
           "rotation": 0,
@@ -500,7 +612,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 10,
+          "id": 12,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -512,19 +624,19 @@
           "height": 0
         },
         {
-          "id": 11,
+          "id": 13,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 220,
-          "y": 960,
+          "x": 145,
+          "y": 966,
           "width": 0,
           "height": 0
         },
         {
-          "id": 12,
+          "id": 14,
           "name": "spawn_from_dining",
           "type": "",
           "rotation": 0,
@@ -536,43 +648,43 @@
           "height": 0
         },
         {
-          "id": 13,
+          "id": 15,
           "name": "spitz_from_dining",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1740,
+          "x": 1600,
           "y": 930,
           "width": 0,
           "height": 0
         },
         {
-          "id": 14,
+          "id": 16,
           "name": "spawn_from_platform",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 205,
-          "y": 895,
+          "x": 150,
+          "y": 887,
           "width": 0,
           "height": 0
         },
         {
-          "id": 15,
+          "id": 17,
           "name": "spitz_from_platform",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 270,
-          "y": 935,
+          "x": 306,
+          "y": 934,
           "width": 0,
           "height": 0
         },
         {
-          "id": 16,
+          "id": 18,
           "name": "spawn_from_samovarova",
           "type": "",
           "rotation": 0,
@@ -584,19 +696,19 @@
           "height": 0
         },
         {
-          "id": 17,
+          "id": 19,
           "name": "spitz_from_samovarova",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 468,
+          "x": 365,
           "y": 945,
           "width": 0,
           "height": 0
         },
         {
-          "id": 18,
+          "id": 20,
           "name": "spawn_from_fifa",
           "type": "",
           "rotation": 0,
@@ -608,38 +720,38 @@
           "height": 0
         },
         {
-          "id": 19,
+          "id": 21,
           "name": "spitz_from_fifa",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1286,
+          "x": 1180,
           "y": 945,
           "width": 0,
           "height": 0
         },
         {
-          "id": 20,
+          "id": 22,
           "name": "spawn_from_compartment",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 925,
-          "y": 891,
+          "x": 984,
+          "y": 900,
           "width": 0,
           "height": 0
         },
         {
-          "id": 21,
+          "id": 23,
           "name": "spitz_from_compartment",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 865,
-          "y": 938,
+          "x": 1150,
+          "y": 963,
           "width": 0,
           "height": 0
         }
@@ -654,9 +766,142 @@
       "visible": true,
       "x": 0,
       "y": 0,
-      "objects": []
+      "objects": [
+        {
+          "id": 24,
+          "name": "fifa_door_closed",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1347,
+          "y": 760,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 760,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "train_door_fifa_closed",
+              "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "EXP_DOOR_FIFA",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "name": "samovarova_ice",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 664,
+          "y": 862,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 862,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "samovarova_body",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.78
+            },
+            {
+              "name": "showIf",
+              "value": "EXP_AT_ICE",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "samovarova_express",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "samovarova",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.samovarova_pour",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "name": "plombir_ice",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 806,
+          "y": 858,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 858,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "plombir_body",
+              "type": "string"
+            },
+            {
+              "name": "flip",
+              "value": true,
+              "type": "bool"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.72
+            },
+            {
+              "name": "showIf",
+              "value": "EXP_AT_ICE",
+              "type": "string"
+            },
+            {
+              "name": "anim",
+              "value": "plombir_express",
+              "type": "string"
+            },
+            {
+              "name": "speaker",
+              "value": "plombir",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.plombir_fan",
+              "type": "string"
+            }
+          ]
+        }
+      ]
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 22
+  "nextobjectid": 27
 }

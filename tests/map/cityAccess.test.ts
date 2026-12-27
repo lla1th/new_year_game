@@ -1,6 +1,7 @@
 import { test, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { canOpenMap, districtAccess } from '../../src/game/map/cityAccess';
+import { LEVELS } from '../../src/game/levels';
+import { canOpenMap, districtAccess, discovered, SHORTCUTS, travelStatus } from '../../src/game/map/cityAccess';
 import { GameStateModel } from '../../src/state/GameStateModel';
 import { DISTRICT_ORDER } from '../../src/game/data/types';
 
@@ -39,5 +40,60 @@ test('у каждого района есть map.<id> и map.lock.<id>', () => 
   for (const d of DISTRICT_ORDER) {
     expect(ru[`map.${d}`], d).toBeDefined();
     if (d !== 'HOME') expect(ru[`map.lock.${d}`], d).toBeDefined();
+  }
+});
+
+test('разрешение на вход не открывает метку без визита, история сохраняется и сбрасывается', () => {
+  const s = new GameStateModel();
+  s.setFlag('TOWER_CABINET_OPEN');
+  expect(travelStatus(s, 'FAIR')).toBe('hidden');
+  s.visitedScreens.push('FAIR.entrance');
+  expect(travelStatus(s, 'FAIR')).toBe('open');
+  expect(travelStatus(s, 'FAIR', 'backyard')).toBe('hidden');
+  s.visitedScreens.push('FAIR.backyard');
+  const save = s.toSaveData();
+  s.reset();
+  expect(discovered(s, 'FAIR')).toBe(false);
+  s.loadFrom(save);
+  expect(travelStatus(s, 'FAIR', 'backyard')).toBe('open');
+  expect(travelStatus(s, 'HOME', 'party')).toBe('hidden');
+});
+
+test('старое сохранение восстанавливает известные места без подсказки про пещеру', () => {
+  const s = new GameStateModel();
+  s.setFlag('SQUARE_REACHED');
+  s.setFlag('CAVE_FOUND');
+  s.loadFrom({ ...s.toSaveData(), visitedScreens: undefined });
+  expect(discovered(s, 'CHAPEL')).toBe(true);
+  expect(discovered(s, 'FOREST')).toBe(true);
+  expect(discovered(s, 'CAVE')).toBe(false);
+});
+
+test('карта не обходит замки и обязательную работу в цехе', () => {
+  const s = new GameStateModel();
+  s.levelId = 'FACTORY';
+  s.screenId = 'hall';
+  s.visitedScreens = ['FACTORY.hall', 'FACTORY.storage', 'HOME.apartment', 'STATION.fifa', 'SQUARE.sleigh'];
+  s.setFlag('SLEIGH_MOVED');
+  s.setFlag('TOWER_CABINET_OPEN');
+  s.setFlag('FACTORY_INTRO');
+  expect(travelStatus(s, 'HOME')).toBe('held');
+  expect(travelStatus(s, 'FACTORY')).toBe('held');
+  expect(travelStatus(s, 'FACTORY', 'storage')).toBe('hidden');
+  s.setFlag('FACTORY_STORAGE_OPEN');
+  expect(travelStatus(s, 'FACTORY', 'storage')).toBe('open');
+  s.setFlag('FACTORY_RECONCILED');
+  expect(travelStatus(s, 'SQUARE', 'sleigh')).toBe('hidden');
+  s.setFlag('FACTORY_DONE');
+  s.setFlag('STATION_TURNSTILE_OPEN');
+  expect(travelStatus(s, 'STATION', 'fifa')).toBe('hidden');
+  s.setFlag('EXP_DOOR_FIFA');
+  expect(travelStatus(s, 'STATION', 'fifa')).toBe('open');
+});
+
+test('все дополнительные адреса имеют экран и подпись', () => {
+  for (const level of DISTRICT_ORDER) for (const screen of SHORTCUTS[level]) {
+    expect(LEVELS[level].screens[screen]).toBeDefined();
+    expect(ru[`map.${level}.${screen}`]).toBeTruthy();
   }
 });

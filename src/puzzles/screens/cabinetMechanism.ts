@@ -5,12 +5,12 @@ import { RING_STEPS, type GearSize, type Ring, type RingOffsets } from '../logic
 export const RING_ANGLE = 2 * Math.PI / RING_STEPS;
 export const RING_RADII = [161, 118, 75] as const;
 export const RING_WIDTH = 32;
-const ASSETS: Record<GearSize, string> = { 1: 'prop_spare_gear_s', 2: 'prop_spare_gear_m', 3: 'prop_spare_gear_l' };
+export const GEAR_ART: Record<GearSize, string> = { 1: 'prop_spare_gear_s', 2: 'prop_spare_gear_m', 3: 'prop_spare_gear_l' };
 const INK = 0x28171b;
 const GOLD = 0xe9aa5d;
 
 export function createGear(scene: Scene, size: GearSize, radius: number): GameObjects.Container {
-    const key = ASSETS[size];
+    const key = GEAR_ART[size];
     if (scene.textures.exists(key) && !isPlaceholder(key)) {
         return scene.add.container(0, 0, [scene.add.image(0, 0, key).setDisplaySize(radius * 2.06, radius * 2.06)]);
     }
@@ -37,14 +37,6 @@ export function drawAxle(g: GameObjects.Graphics, x: number, y: number, r: numbe
     if (blocked) {
         g.lineStyle(2, 0xa6554f).lineBetween(x - r, y - r, x + r, y + r).lineBetween(x - r, y + r, x + r, y - r);
     }
-}
-
-export function drawRack(g: GameObjects.Graphics): void {
-    g.fillStyle(INK, 0.94).fillRoundedRect(-318, 202, 636, 96, 13);
-    g.fillStyle(0x69402f).fillRoundedRect(-313, 204, 626, 86, 11);
-    g.lineStyle(2, 0xba804d).strokeRoundedRect(-311, 205, 622, 84, 9);
-    g.lineStyle(1, 0xe4a569, 0.55).lineBetween(-294, 212, 294, 212);
-    for (const x of [-295, 295]) for (const y of [216, 278]) drawAxle(g, x, y, 4);
 }
 
 function ringSegment(g: GameObjects.Graphics, outer: number, inner: number, color: number, edge: number): void {

@@ -13,6 +13,8 @@ import forestPath from '../../src/scenes/forest/path';
 import cave from '../../src/scenes/cave/cave';
 import fairEntrance from '../../src/scenes/fair/entrance';
 import fairBackyard from '../../src/scenes/fair/backyard';
+import bar from '../../src/scenes/square/bar';
+import factoryYard from '../../src/scenes/factory/yard';
 import factoryHall from '../../src/scenes/factory/hall';
 import factoryStorage from '../../src/scenes/factory/storage';
 import stationPlatform from '../../src/scenes/station/platform';
@@ -26,7 +28,7 @@ import stationLedenchik from '../../src/scenes/station/ledenchik';
 import stationCompartment from '../../src/scenes/station/compartment';
 import stationDining from '../../src/scenes/station/dining';
 import { compileScreen } from '../../src/game/scene/compile';
-import { hitTestHotspots } from '../../src/game/systems/hotspots';
+import { hitTestHotspots, isHotspotActive } from '../../src/game/systems/hotspots';
 import { checkScreen } from './screenChecks';
 
 /** Имена спрайтов, которые катсцены площади ищут через scene.getSprite (src/game/cutscenes/square.ts). */
@@ -66,7 +68,12 @@ test('экраны FAIR проходят смысловые проверки', (
   expect(checkScreen(fairBackyard, { cutsceneSprites: ['shed_snowdrift', 'shed_snow_left', 'shed_snow_right'] })).toEqual([]);
 });
 
+test('бар проходит смысловые проверки', () => {
+  expect(checkScreen(bar)).toEqual([]);
+});
+
 test('экраны FACTORY проходят смысловые проверки', () => {
+  expect(checkScreen(factoryYard)).toEqual([]);
   expect(checkScreen(factoryHall)).toEqual([]);
   expect(checkScreen(factoryStorage)).toEqual([]);
 });
@@ -82,15 +89,17 @@ test('клик по видимому входу, табличке или дор�
     [chapel, { door: [155, 327], stairs: [1815, 120] }],
     [tower, { to_chapel: [180, 350] }],
     [squareScreen, {
-      tree: [2020, 810], to_chapel: [3230, 358], to_factory: [836, 416], to_home: [72, 410],
-      to_station: [1278, 448], to_fair: [3960, 475], gate: [3675, 252],
+      tree: [2490, 620], to_chapel: [3712, 431], to_factory: [1330, 530], to_home: [255, 624],
+      to_station: [1762, 460], to_fair: [4470, 496], gate: [4168, 552], to_bar: [864, 634],
     }],
     [tree, { to_fair: [1280, 675], to_square: [1790, 978] }],
     [gate, { to_square: [486, 260], to_forest: [1305, 870] }],
+    [bar, { to_square: [952, 560], lane_yard: [2610, 840] }],
     [sleigh, { to_factory: [1388, 149], to_square: [240, 976] }],
-    [fairEntrance, { to_square: [150, 500], to_backyard: [2710, 341] }],
+    [fairEntrance, { to_square: [150, 500], to_backyard: [2710, 341], lane_yard: [680, 840] }],
     [fairBackyard, { to_entrance: [2900, 427] }],
-    [factoryHall, { to_storage: [148, 408], to_square: [2700, 278] }],
+    [factoryYard, { to_hall: [1000, 620], to_alley: [90, 1000], lane_bar: [300, 840], lane_entrance: [1400, 840] }],
+    [factoryHall, { to_storage: [148, 408], to_yard: [3620, 278] }],
     [factoryStorage, { to_hall: [106, 211] }],
     [stationPlatform, { to_square: [130, 501], train_door: [2440, 400] }],
     [stationCorridor, {
@@ -119,6 +128,34 @@ test('клик по видимому входу, табличке или дор�
       const hotspot = map.hotspots.find(h => h.id === id)!;
       const hit = hitTestHotspots(map.hotspots, { x, y }, flag => flag === hotspot.enabledIf);
       expect(hit?.id, `${screen.id} (${x}, ${y})`).toBe(id);
+    }
+  }
+});
+
+test('с улицы и из часовни на перрон можно пройти только через площадь', () => {
+  for (const screen of [street, chapel]) {
+    for (const { exit } of Object.values(screen.objects)) {
+      if (!exit) continue;
+      expect(typeof exit.to).toBe('object');
+      expect(exit.to).not.toMatchObject({ district: 'STATION' });
+    }
+  }
+  expect(squareScreen.objects.to_station.exit?.to).toMatchObject({ district: 'STATION' });
+  expect(stationPlatform.objects.to_square.exit?.to).toMatchObject({ district: 'SQUARE' });
+  expect(Object.keys(stationPlatform.arrivals ?? {}).sort()).toEqual(['corridor', 'square']);
+});
+
+test('переулки открываются попарно, обе стороны ведут к месту возвращения', () => {
+  for (const [a, b, unlock] of [
+    [fairEntrance, factoryYard, 'FACTORY_PRYANYA_RODE'], [bar, factoryYard, 'FACTORY_PRYANYA_RODE'],
+  ] as const) {
+    for (const [from, to] of [[a, b], [b, a]]) {
+      const id = 'lane_' + to.id;
+      const h = compileScreen(from).map.hotspots.find(item => item.id === id)!;
+      expect(isHotspotActive(h, () => false)).toBe(false);
+      expect(isHotspotActive(h, flag => flag === unlock)).toBe(true);
+      expect(from.objects[id].exit?.to).toEqual({ district: to.district, screen: to.id });
+      expect(to.arrivals?.[from.id]).toBeDefined();
     }
   }
 });

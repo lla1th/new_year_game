@@ -1,5 +1,6 @@
 import { test, expect } from 'vitest';
 import { harness, checkLevelData, ru, readJson } from './harness';
+import { isSpriteShown } from '../../src/game/systems/spriteRules';
 import { screenMap } from '../../src/game/script/screenMap';
 import { CHAPEL } from '../../src/game/levels/CHAPEL';
 import { SQUARE } from '../../src/game/levels/SQUARE';
@@ -92,26 +93,50 @@ test('ворота: без звезды на ёлке не открываютс�
   expect(h.state.hasFlag('GATES_OPEN')).toBe(false);
 });
 
-test('пещера: Василиса оттаивает перед разговором, отдаёт три детали, переход в башню', async () => {
+test('пещера: Василиса оттаивает перед разговором, отдаёт три детали, переход в часовню', async () => {
   const h = harness(CAVE); await h.enter();
+  const { sprites } = screenMap(CAVE.screens.cave, readJson);
+  const sackTextures = () => sprites.filter(s => s.name.startsWith('sack') && isSpriteShown(s, f => h.state.hasFlag(f))).map(s => s.texture);
+  expect(sackTextures()).toEqual(['prop_clock_parts_sack']);
   await h.click('vasilisa');
+  expect(sackTextures()).toEqual(['prop_clock_parts_empty']);
   expect(h.state.hasFlag('CAVE_DONE')).toBe(true);
   expect(h.state.parts.sort()).toEqual(['PART_GEAR', 'PART_HANDS', 'PART_SPRING']);
   expect(h.log).toEqual([
     'say:ksyusha:cave_hug.1', 'cutscene:vasilisa_thaw', 'say:ksyusha:cave_hug.2',
-    'dialog:cave_talk', 'checkpoint', 'goto:CHAPEL:tower',
+    'dialog:cave_talk', 'checkpoint', 'goto:CHAPEL:chapel',
   ]);
   await h.inspect('sack');
   expect(h.log).toContain('say:ksyusha:cave.sack.empty');
+});
+
+test('старое сохранение у механизма ведёт к Улитке, после разговора повторного спуска нет', async () => {
+  const h = harness(CHAPEL);
+  h.state.setFlag('CAVE_DONE');
+  await h.enter('tower');
+  expect(h.screen).toBe('chapel');
+  expect(h.log).not.toContain('dialog:finale_snail');
+  await h.enter('chapel');
+  const restored = harness(CHAPEL);
+  restored.state.loadFrom(loadGame({ getItem: () => JSON.stringify(h.state.toSaveData()) } as unknown as Storage)!);
+  await restored.enter('chapel');
+  await restored.enter('tower');
+  expect(restored.screen).toBe('tower');
+  expect(restored.log).not.toContain('dialog:finale_snail');
 });
 
 test('финал в башне: детали в механизм, полночь, затем встреча под ёлкой один раз', async () => {
   const t = harness(CHAPEL);
   t.state.setFlag('CAVE_DONE');
   t.state.addPart('PART_SPRING'); t.state.addPart('PART_GEAR'); t.state.addPart('PART_HANDS');
+  await t.enter('chapel');
+  expect(t.log).toEqual(['walkTo:1585,958', 'dialog:finale_snail', 'checkpoint', 'walkTo:1783,860', 'goto:CHAPEL:tower']);
+  expect(t.state.hasFlag('CHAPEL_FINALE_SNAIL_SEEN')).toBe(true);
   await t.enter('tower');
   expect(t.state.hasFlag('MIDNIGHT')).toBe(false);
   await t.click('mechanism');
+  expect(t.log).toContain('dialog:finale_snail');
+  expect(t.log.indexOf('dialog:finale_snail')).toBeLessThan(t.log.indexOf('say:ksyusha:finale_clock.start'));
   expect(t.log).toContain('dialog:finale_clock');
   expect(t.state.parts).toHaveLength(0);
   expect(t.state.hasFlag('MIDNIGHT')).toBe(true);
@@ -123,6 +148,7 @@ test('финал в башне: детали в механизм, полночь
   t.state.setFlag('TOWER_LOUPE_GOT');
   await t.inspect('mechanism');
   expect(t.log).toContain('say:ksyusha:tower.mechanism.running');
+  expect(t.log.filter(l => l === 'dialog:finale_snail')).toHaveLength(1);
   expect(t.log.filter(l => l === 'dialog:finale_clock')).toHaveLength(1);
 
   const h = harness(SQUARE);

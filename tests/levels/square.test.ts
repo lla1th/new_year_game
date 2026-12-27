@@ -2,6 +2,7 @@ import { test, expect } from 'vitest';
 import { harness, checkLevelData, readJson } from './harness';
 import { SQUARE } from '../../src/game/levels/SQUARE';
 import { screenMap } from '../../src/game/script/screenMap';
+import { hitTestHotspots } from '../../src/game/systems/hotspots';
 import { isFrozen } from '../../src/game/systems/frozen';
 import { isSpriteShown } from '../../src/game/systems/spriteRules';
 import { gameState } from '../../src/state/gameState';
@@ -162,12 +163,6 @@ test('звезда с общего плана сразу вешается на �
   expect(h.state.hasItem('ITEM_STAR')).toBe(false);
 });
 
-test('пробка берётся один раз', async () => {
-  const h = harness(SQUARE); await h.enter();
-  await h.click('bench'); await h.click('bench');
-  expect(h.state.itemCount('ITEM_CORK')).toBe(1);
-});
-
 test('рыжий волос можно записать до экспресса, а после признания осмотр меняется', async () => {
   const h = harness(SQUARE);
   await h.enter('tree');
@@ -184,7 +179,7 @@ test('рыжий волос можно записать до экспресса,
 });
 
 test('снеговик берёт пробку-нос: отдаёт лампочку и лопату один раз', async () => {
-  const h = harness(SQUARE); await h.enter(); await h.click('bench');
+  const h = harness(SQUARE); await h.enter(); h.state.addItem('ITEM_CORK');
   await h.use('snowman', 'ITEM_CORK');
   expect(h.state.hasItem('ITEM_CORK')).toBe(false);
   expect(h.state.hasFlag('FAIR_SNOWMAN_NOSE')).toBe(true);
@@ -242,7 +237,7 @@ test.each(['до конца', 'пропуск'])('первая парковка 
   expect(scene.spitzFollows).toBe(true);
 });
 
-test('после сохранения первой парковки ключ, сани и проход восстанавливаются', async () => {
+test('после сохранения первой парковки сани и проход восстанавливаются, ключ — в санях', async () => {
   const before = harness(SQUARE);
   await before.enter('sleigh');
   before.state.levelId = 'SQUARE';
@@ -255,7 +250,7 @@ test('после сохранения первой парковки ключ, с
   after.state.loadFrom(before.state.toSaveData());
   await after.enter(after.state.screenId!);
   expect(after.screen).toBe('sleigh');
-  expect(after.state.itemCount('ITEM_SLEIGH_KEY')).toBe(1);
+  expect(after.state.itemCount('ITEM_SLEIGH_KEY')).toBe(0);
   const map = screenMap(SQUARE.screens.sleigh, readJson);
   expect(map.sprites.filter(s => isSpriteShown(s, f => after.state.hasFlag(f))).map(s => s.name))
     .toEqual(['sleigh_parked_back', 'sleigh_parked_front']);
@@ -340,3 +335,47 @@ test('из-под ёлки можно пройти прямо на вход яр
 });
 
 test('тексты, хотспоты и точки площади согласованы', () => checkLevelData(SQUARE, expect));
+
+test('Карина уезжает на вокзал, Сплетников остаётся на площади', () => {
+  const h = harness(SQUARE);
+  const map = screenMap(SQUARE.screens.square, readJson);
+  const outside = () => map.sprites.filter(s => ['penguin', 'crow'].includes(s.name)
+    && isSpriteShown(s, f => h.state.hasFlag(f))).map(s => s.name);
+  expect(outside()).toHaveLength(2);
+  h.state.setFlag('STATION_TURNSTILE_OPEN');
+  expect(outside()).toEqual(['penguin']);
+});
+
+test('мелочи площади: окна, крыша и снежки', async () => {
+  const h = harness(SQUARE);
+  h.state.setFlag('SQUARE_REACHED');
+  await h.enter('square');
+  for (const [id, anim] of [['window_cat', 'square_window_cat'], ['window_dance', 'square_window_dance'], ['window_cake', 'square_window_cake'], ['roof_snow', 'square_roof_snow']]) {
+    await h.click(id);
+    expect(h.log).toContain(`anim:${anim}`);
+  }
+  const map = screenMap(SQUARE.screens.square, readJson);
+  const pile = map.hotspots.find(s => s.id === 'snowman_pile')!;
+  expect(pile.enabledIf).toBe('FAIR_SNOWMAN_NOSE');
+  h.state.setFlag('FAIR_SNOWMAN_NOSE');
+  await h.click('snowman_pile');
+  expect(h.log.slice(-3)).toEqual(['say:snowman:square.snowballs.start', 'anim:square_snowballs', 'say:spitz:square.snowballs.after']);
+});
+
+test('после всех дел площадь остаётся свободной, входы доступны', async () => {
+  const h = harness(SQUARE);
+  h.state.setFlag('SQUARE_REACHED');
+  await h.enter('square');
+  const map = screenMap(SQUARE.screens.square, readJson);
+  for (const flag of ['FAIR_LIT', 'FACTORY_VALVE_ON', 'EXPRESS_SOLVED', 'CAVE_DONE'] as const) h.state.setFlag(flag);
+  expect(map.sprites.some(s => ['cocoa_cart', 'gift_sled', 'travellers', 'crowd'].includes(s.name))).toBe(false);
+  const at = (x: number, y: number) => hitTestHotspots(map.hotspots, { x, y }, f => h.state.hasFlag(f))?.id;
+  expect(at(1250, 606)).toBe('to_factory');
+  expect(at(1762, 632)).toBe('to_station');
+  expect(at(3712, 602)).toBe('to_chapel');
+  expect(at(4168, 560)).toBe('gate');
+  expect(at(4470, 508)).toBe('to_fair');
+  expect(at(2490, 450)).toBe('tree');
+  expect(at(2027, 760)).toBe('minutkin');
+  expect(at(2965, 760)).toBe('bell_busker');
+});

@@ -13,7 +13,7 @@ const pick = (option: 1 | 2 | 3) => bus.emit('name:pick', { option });
             <button class="brass-button" data-test="name-1" @click="pick(1)">{{ t('name.option.1') }}</button>
             <button class="brass-button" data-test="name-2" @click="pick(2)">{{ t('name.option.2') }}</button>
             <!-- «Марат» недоступен: серая, но кликабельная — шпиц отвечает репликой автора -->
-            <button class="locked brass-button" data-test="name-3" @click="pick(3)">{{ t('name.option.3') }}</button>
+            <button class="locked plain brass-button" data-test="name-3" @click="pick(3)">{{ t('name.option.3') }}</button>
         </div>
     </div>
 </template>

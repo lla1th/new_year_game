@@ -21,8 +21,8 @@ test('панорама: камера прокручивается, клик у �
     }
     expect(await scroll()).toBeGreaterThan(0);
     if (process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/square_right.png` });
-    const fairX = 3990 - await scroll();
-    await game.act(() => game.click(fairX, 650));
+    const fairX = 4470 - await scroll();
+    await game.act(() => game.click(fairX, 520));
     await game.waitLevel('FAIR');
     expectNoErrors(game.errors);
 });
@@ -50,17 +50,17 @@ test('фасады на площади показывают место назн�
         const scene = (window as unknown as { __levelScene: { nameTag?: { visible: boolean; text: string } } }).__levelScene;
         return scene.nameTag?.visible ? scene.nameTag.text : null;
     });
-    await hover(3232, 360);
+    await hover(3712, 360);
     await expect.poll(label).toBe('Часовня');
-    await hover(3682, 240);
+    await hover(4168, 555);
     await expect.poll(label).toBe('Городские ворота');
-    await hover(3682, 920);
+    await hover(4168, 920);
     await expect.poll(label).toBeNull();
-    await hover(4250, 400);
+    await hover(4470, 527);
     await expect.poll(label).toBe('Ярмарка');
     if (process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/square_exit_label.png` });
     await expect(page.getByRole('button', { name: 'Часовня' })).toHaveCount(0);
-    await game.act(async () => game.click(3232 - await scroll(), 360));
+    await game.act(async () => game.click(3712 - await scroll(), 360));
     expect(await game.state()).toMatchObject({ level: 'CHAPEL', screen: 'chapel' });
     expectNoErrors(game.errors);
 });
@@ -99,13 +99,13 @@ test('проезд Пряни ведёт на отдельный экран по
 
     await game.act(() => game.click(...hotspotCenter('square_tree', 'to_square')));
     await game.waitLevel('SQUARE', 'square');
-    expect(await background()).toEqual({ key: 'bg_square', width: 4320 });
+    expect(await background()).toEqual({ key: 'bg_square', width: 4800 });
 
     const scrollX = await page.evaluate(() => {
         const scene = (window as unknown as { __levelScene: { cameras: { main: { scrollX: number } } } }).__levelScene;
         return scene.cameras.main.scrollX;
     });
-    await game.act(() => game.click(2005 - scrollX, 500));
+    await game.act(() => game.click(2490 - scrollX, 500));
     expect(await game.state()).toMatchObject({ level: 'SQUARE', screen: 'tree' });
     expect(await background()).toEqual({ key: 'bg_square_tree', width: 1920 });
     await game.act(() => game.click(...hotspotCenter('square_tree', 'to_fair')));

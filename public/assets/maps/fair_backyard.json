@@ -41,6 +41,16 @@
       "name": "depthScale",
       "value": "{\"stops\":[[700,0.62],[825,0.81],[920,0.94],[1050,1.04]]}",
       "type": "string"
+    },
+    {
+      "name": "backgroundAlt",
+      "value": "bg_fair_backyard_lit",
+      "type": "string"
+    },
+    {
+      "name": "backgroundAltIf",
+      "value": "FAIR_LIT",
+      "type": "string"
     }
   ],
   "layers": [
@@ -147,8 +157,8 @@
               "y": 93
             },
             {
-              "x": 195,
-              "y": 135
+              "x": 245,
+              "y": 140
             },
             {
               "x": -85,
@@ -167,7 +177,37 @@
       "visible": true,
       "x": 0,
       "y": 0,
-      "objects": []
+      "objects": [
+        {
+          "id": 11,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 2065,
+          "y": 868,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 300,
+              "y": 0
+            },
+            {
+              "x": 300,
+              "y": 28
+            },
+            {
+              "x": 0,
+              "y": 28
+            }
+          ]
+        }
+      ]
     },
     {
       "id": 3,
@@ -644,58 +684,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 2116,
-              "type": "int"
-            },
-            {
-              "name": "approachY",
-              "value": 907,
-              "type": "int"
-            },
-            {
-              "name": "cursor",
-              "value": "eye",
-              "type": "string"
-            },
-            {
-              "name": "facing",
-              "value": "ur",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 7,
-          "name": "gift_hat",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 2042,
-          "y": 563,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 100,
-              "y": 0
-            },
-            {
-              "x": 100,
-              "y": 92
-            },
-            {
-              "x": 0,
-              "y": 92
-            }
-          ],
-          "properties": [
-            {
-              "name": "approachX",
-              "value": 2085,
+              "value": 2000,
               "type": "int"
             },
             {
@@ -710,17 +699,63 @@
             },
             {
               "name": "facing",
-              "value": "ul",
+              "value": "ur",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "balloon_boy",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 2600,
+          "y": 605,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 130,
+              "y": 0
+            },
+            {
+              "x": 130,
+              "y": 300
+            },
+            {
+              "x": 0,
+              "y": 300
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 2545,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 955,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "talk",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
               "type": "string"
             },
             {
               "name": "enabledIf",
-              "value": "FACTORY_PRYANYA_HEARD",
-              "type": "string"
-            },
-            {
-              "name": "hiddenIf",
-              "value": "FAIR_GIFT_HAT_GONE",
+              "value": "FAIR_LIT",
               "type": "string"
             }
           ]
@@ -789,7 +824,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 11,
+          "id": 12,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -801,19 +836,19 @@
           "height": 0
         },
         {
-          "id": 12,
+          "id": 13,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 2920,
-          "y": 855,
+          "x": 2960,
+          "y": 854,
           "width": 0,
           "height": 0
         },
         {
-          "id": 13,
+          "id": 14,
           "name": "spawn_from_entrance",
           "type": "",
           "rotation": 0,
@@ -825,14 +860,14 @@
           "height": 0
         },
         {
-          "id": 14,
+          "id": 15,
           "name": "spitz_from_entrance",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 2920,
-          "y": 855,
+          "x": 2960,
+          "y": 854,
           "width": 0,
           "height": 0
         }
@@ -849,7 +884,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 15,
+          "id": 16,
           "name": "drift_bulb",
           "type": "",
           "rotation": 0,
@@ -883,7 +918,7 @@
           ]
         },
         {
-          "id": 16,
+          "id": 17,
           "name": "shed_snowdrift",
           "type": "",
           "rotation": 0,
@@ -917,7 +952,7 @@
           ]
         },
         {
-          "id": 17,
+          "id": 18,
           "name": "shed_snow_left",
           "type": "",
           "rotation": 0,
@@ -951,7 +986,7 @@
           ]
         },
         {
-          "id": 18,
+          "id": 19,
           "name": "shed_snow_right",
           "type": "",
           "rotation": 0,
@@ -990,7 +1025,7 @@
           ]
         },
         {
-          "id": 19,
+          "id": 20,
           "name": "wall_hook",
           "type": "",
           "rotation": -41,
@@ -1029,7 +1064,7 @@
           ]
         },
         {
-          "id": 20,
+          "id": 21,
           "name": "shovel_in_drift",
           "type": "",
           "rotation": 11,
@@ -1063,7 +1098,7 @@
           ]
         },
         {
-          "id": 21,
+          "id": 22,
           "name": "lever_up",
           "type": "",
           "rotation": 0,
@@ -1097,7 +1132,7 @@
           ]
         },
         {
-          "id": 22,
+          "id": 23,
           "name": "lever",
           "type": "",
           "rotation": 0,
@@ -1136,40 +1171,79 @@
           ]
         },
         {
-          "id": 23,
-          "name": "gift_hat",
+          "id": 24,
+          "name": "kids",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 2092,
-          "y": 649,
+          "x": 2215,
+          "y": 896,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 649,
+              "value": 896,
               "type": "int"
             },
             {
               "name": "texture",
-              "value": "ITEM_GIFT_HAT",
+              "value": "fair_kids_idle",
               "type": "string"
             },
             {
               "name": "scale",
               "type": "float",
-              "value": 0.9
+              "value": 0.92
             },
             {
               "name": "showIf",
-              "value": "FACTORY_PRYANYA_HEARD",
+              "value": "FAIR_LIT",
               "type": "string"
             },
             {
-              "name": "hideIf",
-              "value": "FAIR_GIFT_HAT_GONE",
+              "name": "anim",
+              "value": "fair_kids",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "name": "balloon_boy",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 2665,
+          "y": 905,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 905,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "balloon_boy_idle",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.95
+            },
+            {
+              "name": "showIf",
+              "value": "FAIR_LIT",
+              "type": "string"
+            },
+            {
+              "name": "ambient",
+              "value": "ambient.balloon_boy",
               "type": "string"
             }
           ]
@@ -1178,5 +1252,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 24
+  "nextobjectid": 26
 }

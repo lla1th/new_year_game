@@ -291,7 +291,7 @@ def thought(f, x, y, rw, rh, tail, alpha, draw_in=None, scale=1.0):
     put_img(f, im, x, y, scale, alpha=alpha)
     dd = R.pen(f)
     for j, rr in enumerate((22, 14, 9)):
-        k = 0.45 + j * 0.2
+        k = (0.5, 0.7, 0.88)[j]
         px, py = lerp(x, tail[0], k), lerp(y + rh * 0.6 * scale, tail[1], k)
         rr *= scale
         a = int(255 * alpha)
@@ -354,7 +354,7 @@ def stairs_panel(img, tl):
     blit(img, 'c06_ksyusha_look_up', img.width * 0.5, top, s, anchor=R.banchor('c06_ksyusha_look_up', 0.5, 0.0),
          rot=math.sin(tl * 2.0) * 1.0)
     sc, al = pop(tl, 0.3, 3.0)
-    put_img(img, sfx_word('топ… топ…', 48, fill=(240, 225, 255)), img.width * 0.3, img.height * 0.06, sc * 0.9, rot=-6,
+    put_img(img, sfx_word('топ… топ…', 48, fill=(240, 225, 255)), img.width * 0.28, img.height * 0.1, sc * 0.9, rot=-6,
             alpha=al)
 
 
@@ -363,7 +363,6 @@ def s01_peek(f, t):
     f.alpha_composite(page_bg('warm'))
     panel(f, (40, 40, 1120, 1000), t, 0.0, peek_panel, frm=(-1, 0))
     panel(f, (1200, 40, 680, 1000), t, 0.25, stairs_panel, frm=(1, 0))
-    tint(f, (255, 246, 220), seg(t, 3.7, 4.0))
 
 
 # 2. Вспышка-план: чертёж мелом на большой шестерёнке, пункты появляются по одному, Маятник отбивает такт
@@ -406,13 +405,7 @@ def chalk_item(f, cam, i, tl):
 
 @shot(4.0, 10.0)
 def s02_plan(f, t):
-    # камера подъезжает к пункту, который сейчас рисуется (плавно, без состояния между кадрами)
-    cu, cv, cz = 0.5, 0.48, 1.0
-    for a, (box, (u, v)) in zip(PLAN_AT, CHALK):
-        k = ease_io(seg(t, a - 0.45, a + 0.35))
-        cu, cv, cz = lerp(cu, lerp(0.5, u / 1536, 0.95), k), lerp(cv, lerp(0.48, v / 1024, 0.9), k), lerp(cz, 1.75, k)
-    k = ease_io(seg(t, 9.0, 9.7))
-    cam_u, cam_v, cam_z = lerp(cu, 0.5, k), lerp(cv, 0.47, k), lerp(cz, 1.0, k)
+    cam_u, cam_v, cam_z = 0.5, 0.48, lerp(1.0, 1.05, ease_io(seg(t, 0, 9.5)))      # камера почти стоит: ведёт мел
     cam = Cam(f, 'c03_plan_board', cam_u, cam_v, cam_z)
     cam.draw_bg()
     for i in range(5):
@@ -428,12 +421,10 @@ def s02_plan(f, t):
         sc, al = pop(t, a + 0.05, 0.6)
         box, (u, v) = CHALK[i]
         x, y = cam.pt(u, v)
-        put_img(f, sfx_word(f'{i + 1}', 64, fill=(250, 246, 225)), x - (box[2] - box[0]) * cam.s * CHALK_K / 2 - 10,
-                y - (box[3] - box[1]) * cam.s * CHALK_K / 2, sc, alpha=al)
+        put_img(f, sfx_word(f'{i + 1}', 64, fill=(250, 246, 225)), x - (box[2] - box[0]) * cam.s * CHALK_K / 2 + (-70 if i == 3 else 20),
+                y - (box[3] - box[1]) * cam.s * CHALK_K / 2 + (75 if i == 3 else 30), sc, alpha=al)
     tint(f, (120, 80, 30), 0.12)                              # сепия «воспоминания»
     f.alpha_composite(vignette(W, H, 0.5))
-    tint(f, (255, 246, 220), 1 - seg(t, 0, 0.35))
-    tint(f, (0, 0, 0), seg(t, 9.75, 10.0))
 
 
 # 3. Тик и Так жмут друг другу ручки; Так сдувает пылинку со стопора — «тинь»
@@ -462,8 +453,6 @@ def s03_deal(f, t):
     sc, al = pop(t, 2.65, 1.2)
     put_img(f, sfx_word('тинь!', 60, fill=(255, 250, 220)), sx + 60, sy - 190, sc, rot=6, alpha=al)
     f.alpha_composite(vignette(W, H, 0.45))
-    tint(f, (0, 0, 0), 1 - seg(t, 0, 0.25))   # выход из затемнения — весь кадр целиком
-    tint(f, (0, 0, 0), seg(t, 3.75, 4.0))
 
 
 # 4. Близнецы крутят привод — клетка спускается почти до пола, дверца открыта; Ксюша смотрит снизу
@@ -498,15 +487,39 @@ def s04_lower(f, t):
             rot=math.sin(t * 2.2) * 1.2 * (1 - w))
     for a in (0.4, 1.6):
         sc, al = pop(t, a, 1.1)
-        cx, cy = cam.pt(CAGE_U - 150, HOOK[1] + 120)
+        cx, cy = cam.pt(CAGE_U - 200, HOOK[1] + 130)
         put_img(f, sfx_word('скри-и-ип', 54), cx, cy + (a - 0.4) * 50, sc, rot=-8, alpha=al)
     f.alpha_composite(vignette(W, H, 0.4))
-    tint(f, (0, 0, 0), 1 - seg(t, 0, 0.25))   # выход из затемнения — весь кадр целиком
 
 
 # 5. Ксюша в клетке разглядывает щеколду изнутри; над прутьями начинает качаться Маятник
+def pendulum(f, t):
+    """Маятник раскачивается всё сильнее, тиканье ускоряется."""
+    amp = lerp(3, 24, seg(t, 0.4, 3.8))
+    sw = math.sin(t * lerp(2.0, 5.0, seg(t, 0, 4)) * math.pi * 0.5) * amp
+    blit(f, '__pend', W * 0.83, -60, 0.95, anchor=(0.5, 0.02), rot=sw)
+    tk = [0.5, 1.4, 2.1, 2.6, 3.0, 3.3, 3.55, 3.8]
+    for j, a in enumerate(tk):
+        sc, al = pop(t, a, 0.4)
+        put_img(f, sfx_word('тик' if j % 2 == 0 else 'так', 40 + j * 4), W * 0.83 + (-90 if j % 2 else 90), 560 - j * 8,
+                sc, alpha=al)
+
+
+def ksyusha_close(f, name, zoom, dy=0.0):
+    """Крупно в клетке: прутья за спиной, фигура перед ними."""
+    Cam(f, blurred('c01_tower_bg', 12, 0.6), CAGE_U / 1536, 0.62, 2.2).draw_bg()
+    f.alpha_composite(bars_layer())
+    tint(f, (30, 14, 26), 0.35)
+    C.figure(f, name, W * 0.42, zoom, sink=10 + dy)
+
+
 @shot(22.0, 4.0)
 def s05_inside(f, t):
+    if t >= 1.7:
+        ksyusha_close(f, 'c11_ksyusha_in_cage', lerp(0.95, 1.02, ease_io(seg(t, 1.7, 4.0))))
+        pendulum(f, t)
+        f.alpha_composite(vignette(W, H, 0.42))
+        return
     cam = Cam(f, blurred('c01_tower_bg', 3, 0.85), lerp(CAGE_U, CAGE_U + 60, ease_io(seg(t, 0, 4))) / 1536, lerp(665, 640, ease_io(seg(t, 0, 4))) / 1024,
               lerp(1.75, 2.25, ease_io(seg(t, 0.2, 3.9))))
     cam.draw_bg()
@@ -521,15 +534,7 @@ def s05_inside(f, t):
         blit(f, 'c07_ksyusha_latch', px, py, s * KS_IN / (bb[3] - bb[1]), anchor=R.banchor('c07_ksyusha_latch', 0.42, 1.0),
              rot=lean)
     draw_cage(f, x, y, s, closed=False, inner=ksyusha)
-    # Маятник над клеткой раскачивается всё сильнее, тиканье ускоряется
-    amp = lerp(3, 24, seg(t, 0.4, 3.8))
-    sw = math.sin(t * lerp(2.0, 5.0, seg(t, 0, 4)) * math.pi * 0.5) * amp
-    blit(f, '__pend', W * 0.83, -60, 0.95, anchor=(0.5, 0.02), rot=sw)
-    tk = [0.5, 1.4, 2.1, 2.6, 3.0, 3.3, 3.55, 3.8]
-    for j, a in enumerate(tk):
-        sc, al = pop(t, a, 0.4)
-        put_img(f, sfx_word('тик' if j % 2 == 0 else 'так', 40 + j * 4), W * 0.83 + (-90 if j % 2 else 90), 560 - j * 8,
-                sc, alpha=al)
+    pendulum(f, t)
     f.alpha_composite(vignette(W, H, 0.42))
 
 
@@ -593,8 +598,19 @@ def cage_fall(t):
     return v, sq, t >= T_HIT + 0.12
 
 
+T_REACT = 2.15                 # Ксюша поняла, что заперта
+
+
 @shot(29.0, 3.0)
 def s07_fall(f, t):
+    if t >= T_REACT:
+        tl = t - T_REACT
+        jump = math.sin(math.pi * seg(tl, 0, 0.32)) * 70
+        ksyusha_close(f, 'c12_ksyusha_startled', 0.98, dy=30 - jump)
+        sc, al = pop(tl, 0.05, 2.0)
+        put_img(f, sfx_word('?!', 170, fill=(255, 220, 150)), W * 0.8, H * 0.3, sc, rot=10, alpha=al)
+        f.alpha_composite(vignette(W, H, 0.42))
+        return
     sh = shake(t, T_HIT, 0.6, 26)
     cam = wide_cam(f, 1.5, CAGE_U / 1536, 0.64, sh)
     cam.draw_bg()
@@ -615,11 +631,11 @@ def s07_fall(f, t):
         else:
             bb = R.bbox('__react')
             jump = math.sin(math.pi * seg(t, T_HIT, T_HIT + 0.35)) * 18 * s
-            blit(f, '__react', px, py - jump, s * 343 / (bb[3] - bb[1]), anchor=R.banchor('__react', 0.5, 1.0), sy=sq)
+            blit(f, '__react', px, py - jump, s * 343 / (bb[3] - bb[1]), anchor=R.banchor('__react', 0.5, 1.0))
     draw_cage(f, x, y, s, closed=closed, inner=ksyusha, sy=sq)
     if T_SNAP <= t < T_SNAP + 0.6:
         sc, al = pop(t, T_SNAP, 0.6)
-        put_img(f, sfx_word('дзынь', 50), hook[0] + 110, hook[1] + 40, sc, rot=10, alpha=al)
+        put_img(f, sfx_word('дзынь', 50), hook[0] + 150, max(90, hook[1] + 40), sc, rot=10, alpha=al)
     # близнецы прыгают справа на захлопнутую дверцу: Так вставляет стопор в щеколду — «щёлк»
     for i, (name, dx, dy, h_, t0) in enumerate((('__tak', 45, 20, 110, T_HIT + 0.45), ('__tik', -45, 10, 105, T_HIT + 0.7))):
         j = ease_out(seg(t, t0, t0 + 0.5))
@@ -633,13 +649,13 @@ def s07_fall(f, t):
             blit(f, '__stopper', px - 30 * s, py + 10 * s, s * 60 / 102, rot=-20 * (1 - j))
     sc, al = pop(t, T_HIT + 0.95, 1.0)
     lx, ly = cage_pt(x, y, s, *CAGE_LATCH)
-    put_img(f, sfx_word('щёлк', 54), lx + 160, ly - 120, sc, rot=8, alpha=al)
+    put_img(f, sfx_word('щёлк', 54), lx + 235, ly - 10, sc, rot=8, alpha=al)
     fx_, fy_ = cam.pt(CAGE_U, V_FLOOR)
     dust(f, fx_, fy_ - 10 * cam.s, t, T_HIT, cam.s, spread=300)
     sc, al = pop(t, T_HIT, 1.6)
-    put_img(f, sfx_word('БДЫЩ!', 140, fill=(255, 220, 150)), W * 0.73, H * 0.24, sc, rot=8, alpha=al)
-    sc, al = pop(t, T_HIT + 0.15, 1.4)
-    put_img(f, sfx_word('хлоп!', 64), W * 0.26, H * 0.36, sc, rot=-10, alpha=al)
+    put_img(f, sfx_word('БДЫЩ!', 140, fill=(255, 220, 150)), W * 0.79, H * 0.84, sc, rot=-6, alpha=al)
+    sc, al = pop(t, T_HIT + 0.12, 0.85)
+    put_img(f, sfx_word('хлоп!', 64), W * 0.7, H * 0.5, sc, rot=8, alpha=al)
     f.alpha_composite(vignette(W, H, 0.42))
     tint(f, (255, 250, 235), 0.25 * (1 - seg(t, T_HIT, T_HIT + 0.15)) * (t >= T_HIT))
 
@@ -655,7 +671,7 @@ def s08_latch(f, t):
     words = (('тик!', -1), ('тик!', 1), ('так!', -1), ('тик!', 1), ('тик!', -1), ('так!', 1))
     for j, (w, side) in enumerate(words):
         sc, al = pop(t, 0.2 + j * 0.42, 0.6)
-        put_img(f, sfx_word(w, 70 if 'так' in w else 58), lx + side * (480 + 40 * (j % 2)), ly - 200 + (j % 3) * 60,
+        put_img(f, sfx_word(w, 70 if 'так' in w else 58), lx + side * 620, ly - 90 + (j % 3) * 50,
                 sc, rot=side * 8, alpha=al)
     for i in range(5):                                          # нотки дразнилки
         ph = (t * 0.6 + i / 5) % 1
@@ -688,7 +704,7 @@ def s09_doubt(f, t):
         fs = 150 / fc.height
         small = fc.resize((int(fc.width * fs), int(fc.height * fs)), Image.Resampling.LANCZOS)
         im.alpha_composite(small, (int(cx + 150 - small.width / 2), int(cy - small.height / 2 + 6)))
-    thought(f, W * 0.24, 230, 290, 120, (300, H - 330), al, doubt, sc)
+    thought(f, W * 0.22, 230, 290, 120, (270, H - 170), al, doubt, sc)
     f.alpha_composite(vignette(W, H, 0.45))
 
 
@@ -712,12 +728,12 @@ def s10_spitz(f, t):
     k = ease_out(seg(t, 0.0, 0.7))
     u = lerp(-180, 255, k)
     bristle = math.sin(math.pi * seg(t, 0.75, 1.05))
-    cam.put('c10_spitz_burst', u, 935, 175, anchor=(0.6, 1.0), sx=1 + 0.06 * bristle, sy=1 + 0.1 * bristle)
+    cam.put('c10_spitz_burst', u, 935 - 8 * bristle, 175, anchor=(0.6, 1.0), rot=-3 * bristle)
     fx_, fy_ = cam.pt(u + 40, 932)
     if 0.35 < t < 1.6:
         dust(f, fx_, fy_, t, 0.4, cam.s * 0.6, n=8, spread=160, seed=7)
     sc, al = pop(t, 0.85, 2.0)
-    put_img(f, sfx_word('Р-Р-Р!', 110, fill=(255, 210, 160)), fx_ - 40, fy_ - 330, sc, rot=-8, alpha=al)
+    put_img(f, sfx_word('Р-Р-Р!', 110, fill=(255, 210, 160)), fx_ - 90, fy_ - 410, sc, rot=-8, alpha=al)
     f.alpha_composite(vignette(W, H, 0.4))
     tint(f, (0, 0, 0), seg(t, 1.7, 2.0))
 
@@ -766,7 +782,7 @@ def growl(buf, t0, dur, gain=0.12):
 
 
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-SCORE = [('mus_chapel', 0.0, 0.0, 26.9, 0.85, 0.2, 0.12), ('mus_chapel', 32.0, 32.0, 35.1, 0.95, 0.03, 0.15)]
+SCORE = [('mus_chapel', 0.0, 0.0, 27.6, 0.85, 0.6, 1.4)]
 SAMPLES = [('sfx_couplings', 29 + T_HIT - 0.03, 1.0, 0.9), ('sfx_train_door', 29 + T_HIT + 0.1, 0.9, 1.1), ('voice_spitz', 38.3, 0.9, 1.0), ('voice_spitz', 38.6, 0.9, 1.04)]   # (звук, момент, громкость, скорость)
 
 
@@ -775,24 +791,7 @@ def build_audio(path: Path):
     music = np.zeros(n, np.float32)
     fx = np.zeros(n, np.float32)
     mb, bell, burst = R.music_box, R.bell, R.noise_burst
-    # «шпионы на цыпочках»: пиццикато в ля миноре, 0–29 с
-    beat = 0.3
-    mel = (57, None, 60, None, 64, 63, 64, None, 57, None, 60, None, 65, 64, 62, None,
-           57, None, 60, None, 64, 63, 64, 67, 69, None, 67, 64, 62, 60, 59, None)
-    bass = (45, 45, 41, 40)
-    tb, i = 0.15, 0
-    while tb < 28.8:
-        if 4.0 <= tb < 14.0:                     # на чертеже — только метроном и мел
-            tb += beat
-            i += 1
-            continue
-        m_ = mel[i % len(mel)]
-        if m_:
-            mb(music, tb, m_ + 12, 0.09, tau=0.18)
-        if i % 4 == 0:
-            mb(music, tb, bass[(i // 8) % 4], 0.12, tau=0.3)
-        tb += beat
-        i += 1
+    # После щелчка остаются цепь, удар клетки и дразнилка шестерёнок.
     # 0–4: тиканье механизма, шаги по лестнице
     for k in range(13):
         click(fx, 0.2 + k * 0.3, 0.05, 1800 if k % 2 else 2300)
@@ -851,7 +850,6 @@ def build_audio(path: Path):
         bell(fx, 38.05 + k * 0.12, 93, 0.05)
     burst(fx, 38.4, 0.5, 0.1, lp=0.25)
     growl(fx, 38.85, 0.9)
-    music = R.reverb(music)
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
     C.mixdown(path, music, fx, SCORE)
@@ -859,10 +857,10 @@ def build_audio(path: Path):
 
 # ------------------------------------------------------------------ режиссура
 FILM = C.Film('cage', OUT, DUR, SHOTS, build_audio,
-              cuts={22.0: C.dissolve(0.5), 26.0: C.whip(-1), 29.0: C.whip(1), 35.0: C.whip(-1), 38.0: C.whip(-1)},
+              cuts={4.0: C.dissolve(0.3), 14.0: C.dissolve(0.3), 22.0: C.dissolve(0.3), 29.0: C.dissolve(0.12), 38.0: C.dissolve(0.3)},
               hits=((27.6, 0.8), (29 + T_HIT, 1.8), (38.85, 0.6)),
               live={'c06_ksyusha_look_up': (0.7, 0), 'c09_ksyusha_hands_on_hips': (0.7, 1), 'c05_twins_stopper': (0.8, 0),
-                    'c07_ksyusha_latch': (0.6, 0)},
+                    'c07_ksyusha_latch': (0.6, 0), 'c11_ksyusha_in_cage': (0.8, 0)},
               blinks={'c06_ksyusha_look_up': ([(429, 233, 21, 31, (240, 165, 122), 0), (511, 246, 35, 28, (240, 165, 122), 0)], (1.9, 3.1, 19.2, 20.6))})
 render = FILM.render
 

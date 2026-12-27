@@ -16,29 +16,12 @@ describe('foreground depth', () => {
     expect(isInFrontOfPoint(turnstile, { x: 900, y: 925 }, 872)).toBe(false);
   });
 
-  test('the square lamp and bench use separate ground anchors', () => {
-    const [lamp, bench] = foregroundParts('fg_square');
-    expect(lamp).toEqual({ depth: 994, bounds: [16, 427, 223, 1017] });
-    expect(bench).toEqual({ depth: 1054, bounds: [4042, 813, 4320, 1064] });
-    expect(isInFrontOfPoint(lamp, { x: 90, y: 920 }, 970)).toBe(true);
-    expect(isInFrontOfPoint(lamp, { x: 90, y: 920 }, 994)).toBe(false);
-    expect(isInFrontOfPoint(bench, { x: 4090, y: 925 }, 950)).toBe(true);
-    expect(isInFrontOfPoint(bench, { x: 4090, y: 925 }, 1068)).toBe(false);
-    expect(isInFrontOfPoint(bench, { x: 4090, y: 812 }, 950)).toBe(false);
-    expect(isInFrontOfPoint(bench, { x: 4041, y: 925 }, 950)).toBe(false);
-  });
-
-  test('the square routes pass the lamp and bench on both sides of their bases', () => {
+  test('the square path stays clear of the benches and tree fence', () => {
     const map = parseTiledMap(square);
     const nav = new NavGrid(map.walkable, map.blockers, 16, map.widthPx, GAME_HEIGHT);
-    expect(nav.findPath(map.points.spawn, { x: 3650, y: 900 }).at(-1)).toEqual({ x: 3650, y: 900 });
-    expect(nav.isWalkable({ x: 4096, y: 1054 })).toBe(false);
-    for (const [left, right, y] of [[40, 145, 930], [40, 145, 1024], [3980, 4250, 950], [3980, 4250, 1068]]) {
-      const a = { x: left, y };
-      const b = { x: right, y };
-      expect(nav.findPath(a, b)).toEqual([b]);
-      expect(nav.findPath(b, a)).toEqual([a]);
-    }
+    for (const x of [670, 2485, 3460]) expect(nav.isWalkable({ x, y: x === 3460 ? 744 : 776 })).toBe(false);
+    const end = { x: 4640, y: 920 };
+    expect(nav.findPath(map.points.spawn, end).at(-1)).toEqual(end);
   });
 
   test('the platform control point is reachable through the open turnstile', () => {

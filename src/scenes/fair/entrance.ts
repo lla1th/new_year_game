@@ -1,5 +1,7 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
-import { collectGift } from '../factory/gifts';
+import { encounter } from '../town';
+
+import { collectNikaGifts } from './steps';
 
 export default defineScreen({
   id: 'entrance', district: 'FAIR',
@@ -12,17 +14,33 @@ export default defineScreen({
     [[1455, 862], [1665, 862], [1665, 912], [1455, 912]], // площадка прямо перед подвесом
     [[1880, 778], [2355, 778], [2355, 810], [1880, 810]],
   ],
-  points: { spawn: [380, 930], spitz_spawn: [290, 970] },
+  points: { spawn: [380, 930], spitz_spawn: [205, 960] },
   arrivals: {
-    square: { ksyusha: [220, 875], spitz: [280, 910] },
-    tree: { ksyusha: [220, 875], spitz: [280, 910] },
-    backyard: { ksyusha: [2698, 778], spitz: [2635, 830] },
+    yard: { ksyusha: [740, 935], spitz: [910, 975] },
+    square: { ksyusha: [285, 885], spitz: [125, 910] },
+    tree: { ksyusha: [285, 885], spitz: [125, 910] },
+    backyard: { ksyusha: [2698, 778], spitz: [2570, 833] },
   },
   objects: {
-    guest1: sceneObject({ at: [1922, 851], scale: 0.91, sprite: { texture: 'fair_guest_1_body', anim: 'fair_guest_1_cocoa' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }] }),
-    guest2: sceneObject({ at: [2202, 932], scale: 0.96, flip: true, sprite: { texture: 'fair_guest_2_body', anim: 'fair_guest_2_dance' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }] }),
+    lane_yard: sceneObject({
+      at: [680, 840], click: { size: [240, 76], offset: [0, 38] },
+      approach: { at: [185, 95], face: 'dl' }, enabledIf: 'FACTORY_PRYANYA_RODE',
+      exit: { to: { district: 'FACTORY', screen: 'yard' }, side: 'down', when: 'FACTORY_PRYANYA_RODE' },
+    }),
+    guest1: sceneObject({ at: [1922, 872], scale: 0.91, sprite: { texture: 'fair_guest_1_body', anim: 'fair_guest_1_cocoa', speaker: 'fair_guest_1', ambient: 'ambient.fair_guest_1' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }],
+      enabledIf: 'FAIR_LIT', click: { size: [140, 300], offset: [0, 0] }, approach: { at: [-120, 70], face: 'ur' }, cursor: 'talk',
+      async onUse(g) {
+        if (!g.has('SQUARE_TOWN_ORDER')) await encounter(g, 'SQUARE_TOWN_ORDER');
+        if (!g.has('MIDNIGHT') && g.has('SQUARE_TOWN_DELIVERED') && !g.has('SQUARE_TOWN_THANKS')) return encounter(g, 'SQUARE_TOWN_THANKS');
+        await g.say('fair_guest_1', 'fair.guest1.talk');
+      },
+    }),
+    guest2: sceneObject({ at: [2202, 828], scale: 0.91, flip: true, sprite: { texture: 'fair_guest_2_body', anim: 'fair_guest_2_dance', speaker: 'fair_guest_2', ambient: 'ambient.fair_guest_2' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }],
+      enabledIf: 'FAIR_LIT', click: { size: [150, 340], offset: [0, 0] }, approach: { at: [-140, 112], face: 'ur' }, cursor: 'talk',
+      onUse: g => g.say('fair_guest_2', 'fair.guest2.talk'),
+    }),
     orange_seller: sceneObject({
-      at: [2433, 868], scale: 0.82, flip: true,
+      at: [2455, 880], scale: 0.82, flip: true,
       sprite: { texture: 'orange_seller_idle', ambient: 'ambient.orange_seller' },
       states: [{ when: { not: 'FAIR_LIT' }, visible: false }],
       enabledIf: 'FAIR_LIT',
@@ -44,9 +62,13 @@ export default defineScreen({
       sprite: { texture: 'nika_body', anim: 'nika_pour', ambient: 'ambient.nika_pour' },
       frozen: { until: 'FAIR_LIT' },
       click: { shape: [[-48, -94], [-48, -123], [-31, -158], [-32, -220], [-17, -236], [12, -230], [34, -204], [31, -154], [63, -128], [88, -94]] },
-      approach: { at: [35, 68], face: 'ul' },
+      approach: { at: [115, 68], face: 'ul' },
       cursor: 'talk',
-      async onUse(g) { if (g.has('FAIR_LIT')) await g.openTalk('nika'); else await g.say('ksyusha', 'fair.nika.frozen'); },
+      async onUse(g) {
+        if (!g.has('FAIR_LIT')) return g.say('ksyusha', 'fair.nika.frozen');
+        if (await collectNikaGifts(g)) g.checkpoint();
+        else await g.openTalk('nika');
+      },
       onInspect: g => g.say('ksyusha', g.has('FAIR_LIT') ? 'fair.nika.inspect' : 'fair.nika.frozen'),
       onItem: {
         ITEM_SHOVEL: g => g.has('FAIR_LIT')
@@ -68,14 +90,6 @@ export default defineScreen({
       approach: { at: [105, 140], face: 'ul' },
       cursor: 'eye',
       highlight: { mode: { contour: [[840,736],[864,556],[870,472],[936,432],[1050,408],[1086,348],[1128,348],[1170,404],[1266,436],[1332,500],[1308,552],[1320,740],[1248,768],[888,768]] } },
-    }),
-    gift_star: sceneObject({
-      at: [1238, 663], depthY: 776, scale: 0.39, sprite: { texture: 'ITEM_GIFT_STAR' },
-      states: [{ when: { not: 'FACTORY_PRYANYA_HEARD' }, visible: false }, { when: 'FAIR_GIFT_STAR_GONE', visible: false }],
-      enabledIf: 'FACTORY_PRYANYA_HEARD', hiddenIf: 'FAIR_GIFT_STAR_GONE',
-      click: { size: [82, 78], offset: [0, 5] },
-      approach: { at: [118, 217], face: 'ul' }, cursor: 'hand',
-      onUse: g => collectGift(g, 'ITEM_GIFT_STAR', 'FAIR_GIFT_STAR_GONE', 'fair.gift_star.take'),
     }),
     vendor: sceneObject({
       at: [991, 757],
@@ -125,7 +139,13 @@ export default defineScreen({
       at: [2050, 760],
       click: { size: [600, 560] },
       approach: { at: [0, 120], face: 'ur' },
-      cursor: 'eye',
+      cursor: 'hand',
+      onInspect: g => g.say('ksyusha', g.has('FAIR_LIT') ? 'fair.carousel.lit' : 'fair.carousel.inspect'),
+      async onUse(g) {
+        if (!g.has('FAIR_LIT')) return g.say('ksyusha', 'fair.carousel.inspect');
+        await g.cutscene('fair_carousel_ride');
+        await g.say('ksyusha', 'fair.carousel.after');
+      },
       highlight: { mode: { contour: [[1902,700],[1908,524],[1854,488],[1914,444],[2040,396],[2100,312],[2142,196],[2178,256],[2190,328],[2268,400],[2364,456],[2418,516],[2394,560],[2400,696],[2430,724],[2370,760],[1944,760],[1878,736]] } },
     }),
     to_square: sceneObject({

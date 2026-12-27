@@ -30,7 +30,7 @@ from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render_intro as R                                    # noqa: E402
 import cine as C                                            # noqa: E402
-import render_pryanya as P                                  # noqa: E402  (снег, искры, сердечки, звуки)
+import render_pryanya as P                                  # noqa: E402  (снег, искры, звуки)
 from render_intro import (Cam, blit, clamp, lerp, seg, ease_io, ease_out, ease_in, hashf,  # noqa: E402
                           put_img, sfx_word, pop, tint, vignette)
 
@@ -251,7 +251,7 @@ def s01_parts(f, t):
             P.sparkle(f, sx_ + 20, sy_ - 70, 70 * math.sin(math.pi * ph), math.sin(math.pi * ph))
             P.sparkle(f, sx_ - 70, sy_ + 10, 40 * math.sin(math.pi * ph), math.sin(math.pi * ph))
         sc, al = pop(t, click, 0.9)
-        put_img(f, sfx_word('щёлк!', 70), sx_ + 120, sy_ - 170, sc, rot=(-8, 6, -4)[j], alpha=al)
+        put_img(f, sfx_word('щёлк!', 70), sx_ + 150, sy_ - 360, sc, rot=(-8, 6, -4)[j], alpha=al)
     f.alpha_composite(vignette(W, H, 0.45))
 
 
@@ -292,7 +292,7 @@ def s02_key(f, t):
         f.alpha_composite(layer)
     for j, (word, a) in enumerate(zip(('раз…', 'два…', 'ТРИ!'), PUSH_AT)):
         sc, al = pop(t, a - 6.0, 0.95 if j < 2 else 1.6)
-        put_img(f, sfx_word(word, 84 if j < 2 else 140), (420, 1500, W / 2)[j], (230, 230, 150)[j], sc,
+        put_img(f, sfx_word(word, 84 if j < 2 else 140), (400, 1670, W / 2)[j], (230, 230, 150)[j], sc,
                 rot=(-8, 8, -4)[j], alpha=al)
     # тик-так набирает ход
     t0 = PUSH_AT[2] - 6.0 + 0.6
@@ -302,7 +302,7 @@ def s02_key(f, t):
             at = t0 + m * 0.42
             sc, al = pop(t, at, 0.5)
             word = 'тик' if m % 2 == 0 else 'так'
-            put_img(f, sfx_word(word, 60), (300 if m % 2 == 0 else W - 300), 900 - (m % 3) * 40, sc,
+            put_img(f, sfx_word(word, 60), (200 if m % 2 == 0 else W - 200), 900 - (m % 3) * 40, sc,
                     rot=(-10 if m % 2 == 0 else 10), alpha=al)
     if 0 < turned < 1:
         P.add_glow(f, (255, 220, 150), kx, ky, 520, 0.4 * math.sin(math.pi * turned))
@@ -342,7 +342,7 @@ def s03_dial(f, t):
         ring_wave(f, cx, cy, hit / 1.1, r_max=1300, width=40)
         ring_wave(f, cx, cy, (hit - 0.18) / 1.1, r_max=1300, width=20, amount=0.7)
         sc, al = pop(t, BOM1, 1.75)
-        put_img(f, sfx_word('БОМ!', 220, fill=(255, 236, 160)), cx + 20, cy - 20, sc * (1 + 0.04 * math.sin(hit * 30) * max(0, 1 - hit)),
+        put_img(f, sfx_word('БОМ!', 220, fill=(255, 236, 160)), cx + 10, cy + 270, sc * (1 + 0.04 * math.sin(hit * 30) * max(0, 1 - hit)),
                 rot=-6, alpha=al)
         tint(f, (255, 245, 225), 0.6 * (1 - seg(hit, 0, 0.25)))
     for j in range(5):
@@ -390,19 +390,19 @@ def s04_town(f, t):
 
 # 5. Подруги бегут к Ксюше; Ксюша смеётся со шпицем на руках
 @shot(21.0, 6.0)
+@C.soft(3.0)
 def s05_friends(f, t):
     if t < 3.0:
         Cam(f, blurred(PANO, 10, 0.7), TREE_X / 4320, 0.55, 1.6).draw_bg()
         k = ease_in(seg(t, 0, 3.0))
         bb = R.bbox('m09_friends_run')
-        s = lerp(0.55, 1.25, k) * 1700 / (bb[2] - bb[0])
+        s = lerp(0.55, 1.02, k) * 1700 / (bb[2] - bb[0])
         bob = abs(math.sin(t * 9)) * 26
-        blit(f, 'm09_friends_run', W / 2, H * 0.98 - bob + k * 160, s, anchor=R.banchor('m09_friends_run', 0.5, 1.0),
+        blit(f, 'm09_friends_run', W / 2, H * 0.98 - bob + k * 60, s, anchor=R.banchor('m09_friends_run', 0.5, 1.0),
              rot=math.sin(t * 9) * 1.5)
         P.falling_snow(f, t + 21, 70, alpha=0.7)
         sc, al = pop(t, 0.4, 2.4)
-        put_img(f, sfx_word('топ-топ-топ', 70), W * 0.22, H * 0.16, sc, rot=-8, alpha=al)
-        tint(f, (255, 250, 240), 0.8 * seg(t, 2.8, 3.0))
+        put_img(f, sfx_word('топ-топ-топ', 60), W * 0.115, H * 0.88, sc, rot=-6, alpha=al)
     else:
         tl = t - 3.0
         Cam(f, blurred(PANO, 10, 0.7), (TREE_X + 300) / 4320, 0.5, 1.5).draw_bg()
@@ -412,22 +412,13 @@ def s05_friends(f, t):
         laugh = abs(math.sin(tl * 7)) * 14
         blit(f, 'm10_ksyusha_laugh', W / 2, H + 40 - laugh, (H * 1.0) / (bb[3] - bb[1]) * z,
              anchor=R.banchor('m10_ksyusha_laugh', 0.5, 1.0), rot=math.sin(tl * 3.5) * 2)
-        layer = Image.new('RGBA', f.size, (0, 0, 0, 0))
-        d = ImageDraw.Draw(layer)
-        for j in range(7):
-            ph = (tl * 0.45 + j / 7) % 1
-            x = W * (0.12 + 0.76 * hashf(j * 5.1)) + math.sin(tl * 2 + j) * 30
-            y = H * (0.9 - 0.8 * ph)
-            P.heart(d, x, y, 22 + 10 * hashf(j), fill=(226, 60, 80, int(230 * math.sin(math.pi * ph))))
-        f.alpha_composite(layer)
         for j in range(4):
             ph = (tl * 0.7 + j / 4) % 1
             P.sparkle(f, W * (0.25 + 0.17 * j), H * (0.25 + 0.1 * (j % 2)), 26 * math.sin(math.pi * ph), math.sin(math.pi * ph))
         sc, al = pop(tl, 0.2, 2.6)
-        put_img(f, sfx_word('ха-ха!', 96), W * 0.8, H * 0.2, sc, rot=8, alpha=al)
+        put_img(f, sfx_word('ха-ха!', 96), W * 0.2, H * 0.24, sc, rot=-8, alpha=al)
         sc, al = pop(tl, 0.8, 2.0)
-        put_img(f, sfx_word('тяв!', 70), W * 0.2, H * 0.3, sc, rot=-8, alpha=al)
-        tint(f, (255, 250, 240), 0.8 * (1 - seg(tl, 0, 0.25)))
+        put_img(f, sfx_word('тяв!', 76), W * 0.78, H * 0.2, sc, rot=8, alpha=al)
     f.alpha_composite(vignette(W, H, 0.35))
 
 
@@ -440,8 +431,27 @@ SALUTE = ((0.4, 2300, 230, 0, 260), (0.9, 3350, 170, 1, 220), (1.6, 2850, 250, 2
           (9.5, 2500, 170, 2, 290), (9.65, 1800, 160, 3, 260), (10.8, 1650, 180, 1, 240))
 
 
+FACES = (3.3, 5.5)             # врезка: лица к небу
+
+
+def salute_faces(f, t):
+    """Крупно: Ксюша, шпиц и Василиса смотрят на салют, залпы подсвечивают лица."""
+    k = seg(t, *FACES)
+    cam = Cam(f, blurred(PANO, 7, 0.85), 2300 / 4320, 0.1, 1.5)
+    cam.draw_bg()
+    fireworks(f, cam, t, ((3.35, 1850, 170, 0, 200), (3.9, 2720, 200, 1, 210), (4.6, 1880, 230, 3, 220), (5.1, 2700, 130, 2, 220)))
+    C.figure(f, 'm12_faces_firework', W * 0.5, lerp(0.9, 0.96, k), sink=6)
+    for tb, x, ci in ((3.35, 0.3, 0), (3.9, 0.72, 1), (4.6, 0.3, 3), (5.1, 0.7, 2)):
+        if 0 <= t - tb < 0.7:
+            P.add_glow(f, FW_COLORS[ci], W * x, H * 0.35, 1000, 0.36 * (1 - (t - tb) / 0.7))
+    P.falling_snow(f, t + 27, 40, alpha=0.6)
+    f.alpha_composite(vignette(W, H, 0.35))
+
+
 @shot(27.0, 13.0)
 def s06_salute(f, t):
+    if FACES[0] <= t < FACES[1]:
+        return salute_faces(f, t)
     k = ease_io(seg(t, 0, 7.0))
     cx = lerp(CLOCK_X, GAME_CX, k)
     zoom = lerp(1.18, 1.0, k)
@@ -461,7 +471,10 @@ def s06_salute(f, t):
         sc, al = pop(t, tb, 0.8)
         if al and tb in (0.4, 1.6, 3.5, 5.2):
             x, y = cam.pt(u, v)
-            put_img(f, sfx_word('БУМ!', 90, fill=FW_COLORS[ci]), x + 160, y + 120, sc * 0.9, rot=8, alpha=al)
+            put_img(f, sfx_word('БУМ!', 90, fill=FW_COLORS[ci]), min(max(x + 190, W * 0.1), W * 0.9), max(y + 20, H * 0.1), sc * 0.9, rot=8, alpha=al)
+    # друзья на переднем плане; камера уходит влево — они уплывают вправо, и к концу площадь пуста, как в игре
+    if t < 7.0:
+        C.figure(f, 'm11_friends_watch_sky', W * (0.4 + 1.1 * k), 0.6, sink=10)
     P.falling_snow(f, t + 27, 60, alpha=0.6)
     f.alpha_composite(vignette(W, H, 0.25 * (1 - seg(t, 7, 8))))
     tint(f, (0, 0, 0), seg(t, 12.5, 13.0))
@@ -477,7 +490,7 @@ def big_bom(buf, t0, gain=0.5):
 
 
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-SCORE = [('mus_chapel', 0.0, 0.0, 6.0, 0.7, 0.2, 0.3), ('mus_finale', 24.0, 20.9, 40.0, 1.1, 0.1, 1.0)]
+SCORE = [('mus_chapel', 0.0, 0.0, 7.0, 0.7, 0.6, 2.0), ('mus_finale', 24.0, 20.9, DUR, 1.05, 1.6, 1.8)]
 SAMPLES = [('voice_spitz', 24.9, 0.8, 1.0), ('voice_spitz', 25.2, 0.8, 1.06), ('voice_grunt', 6.4, 0.2, 1.4)]   # (звук, момент, громкость, скорость)
 
 
@@ -486,11 +499,7 @@ def build_audio(path: Path):
     music = np.zeros(n, np.float32)
     fx = np.zeros(n, np.float32)
     mb, bell, burst = R.music_box, R.bell, R.noise_burst
-    # 0–6: тихая настороженная тема, три «щёлк» в ритм
-    for i, m_ in enumerate((64, 67, 71, 67, 64, 67, 72, 71, 69, 67, 64, 62, 64, 67, 71, 74)):
-        mb(music, 0.15 + i * 0.36, m_, 0.08, tau=0.45)
-        if i % 4 == 0:
-            mb(music, 0.15 + i * 0.36, 40 + (0, 3, 5, 7)[(i // 4) % 4], 0.1, tau=0.9)
+    # Щелчки механизма на фоне темы часовни.
     for a in INSERT_AT:
         burst(fx, a + 0.85, 0.035, 0.2, lp=0.7)
         bell(fx, a + 0.86, 96, 0.05)
@@ -517,20 +526,9 @@ def build_audio(path: Path):
         bell(fx, 15.8 + j * 0.27 + hashf(j) * 0.1, 91 + (j * 5) % 12, 0.03)
     for j, m_ in enumerate((60, 64, 67, 72)):
         mb(music, 18.4 + j * 0.25, m_, 0.08, tau=1.4)
-    # 21–34: праздничная тема (до мажор), колокольчики
-    theme = (67, 72, 72, 74, 72, 71, 69, 69, 69, 74, 74, 76, 74, 72, 71, 67, 67, 76, 76, 77, 76, 74, 72, 69, 67, 67, 69, 74, 71, 72, None, None)
-    bass = (48, 53, 50, 43, 48, 53, 43, 48)
-    for i, m_ in enumerate(theme * 2):
-        tb = 21.0 + i * 0.3
-        if tb > 36.0:
-            break
-        if m_:
-            mb(music, tb, m_, 0.1, tau=0.5)
-            mb(music, tb, m_ - 12, 0.04, tau=0.4)
-        if i % 4 == 0:
-            mb(music, tb, bass[(i // 4) % len(bass)], 0.14, tau=1.0)
-        if i % 2 == 1:
-            P.jingle(fx, tb, 0.12, 0.012)
+    # Бубенцы поверх темы финала.
+    for i in range(1, 51, 2):
+        P.jingle(fx, 21.0 + i * 0.3, 0.12, 0.012)
     for j in range(10):
         burst(fx, 21.2 + j * 0.27, 0.05, 0.05, lp=0.2)           # шаги по снегу
     # 27–40: салют — свист ракеты, хлопок, треск
@@ -541,12 +539,11 @@ def build_audio(path: Path):
         burst(fx, tb, 0.08, 0.22, lp=0.35)
         for c in range(6):
             burst(fx, tb + 0.35 + c * 0.13 + hashf(i * 9 + c) * 0.08, 0.015, 0.05, lp=0.9)
-    # 34–40: бой часов затихает, тёплый аккорд
+    # Последние удары часов затихают под музыку площади.
     for j, a in enumerate((34.2, 36.0, 37.8)):
         big_bom(fx, a, 0.22 * (0.7 ** j))
-    for m_, g in ((48, 0.1), (55, 0.09), (60, 0.09), (64, 0.08), (67, 0.07), (72, 0.06)):
-        mb(music, 36.2, m_, g, tau=2.6)
     music = R.reverb(music)
+    music *= np.interp(np.arange(n) / SR, [19.6, 20.85], [1.0, 0.0])
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
     C.mixdown(path, music, fx, SCORE)
@@ -554,9 +551,10 @@ def build_audio(path: Path):
 
 # ------------------------------------------------------------------ режиссура
 FILM = C.Film('midnight', OUT, DUR, SHOTS, build_audio,
-              cuts={6.0: C.whip(-1), 11.0: C.dissolve(0.35), 15.0: C.whip(1), 21.0: C.whip(-1), 27.0: C.dissolve(0.7)}, settle=2.0,
+              cuts={6.0: C.dissolve(0.3), 11.0: C.dissolve(0.3), 15.0: C.dissolve(0.3), 21.0: C.dissolve(0.3), 27.0: C.dissolve(0.45)}, settle=2.0,
               hits=((11 + BOM1, 1.4), (15 + BOMS4[0], 0.8), (15 + BOMS4[1], 0.8), (PUSH_AT[2] + 0.15, 0.8)),
-              live={'m03_ksyusha_insert': (0.5, 0), 'm09_friends_run': (0.6, 0), 'm10_ksyusha_laugh': (0.9, 0)})
+              live={'m03_ksyusha_insert': (0.5, 0), 'm09_friends_run': (0.6, 0), 'm10_ksyusha_laugh': (0.9, 0),
+                    'm11_friends_watch_sky': (0.35, 0), 'm12_faces_firework': (0.6, 1)})
 render = FILM.render
 
 if __name__ == '__main__':

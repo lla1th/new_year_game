@@ -51,6 +51,12 @@ async function openArcade(p: Page, key: string): Promise<void> {
     await p.click(`[data-test=arcade-${key}]`, { force: true });
     await p.waitForFunction(() => (window as unknown as { __game: any }).__game.scene.isActive('OverlayScene'));   // eslint-disable-line @typescript-eslint/no-explicit-any
     await p.waitForTimeout(400);
+    const missing = await screen(p, s => {
+        const { bg, art, scene } = s as unknown as import('../../src/game/scenes/OverlayScene').OverlayScreen;
+        const keys = [bg, ...art, 'ui_btn_round', 'ui_icon_close', 'ui_btn_red', 'ui_btn_gold'];
+        return keys.filter(k => k && !scene.textures.exists(k));
+    });
+    expect(missing, `Текстуры мини-игры ${key}`).toEqual([]);
 }
 
 async function closeArcade(p: Page): Promise<void> {
@@ -103,7 +109,8 @@ test('мини-игры после прохождения: фабрика, ге�
     await openArcade(p, 'wires');
     const level = await screen(p, s => (s.state as { level: WiresLevel }).level);
     const solution = solveWires(level)!;
-    const cell = (r: number, c: number) => gamePoint(p, 960 + (c - 3) * CELL + CELL / 2, 500 + (r - 3) * CELL + CELL / 2);
+    const board = await screen(p, s => { const { x, y, scale } = s.playfield as { x: number; y: number; scale: number }; return { x, y, scale }; });
+    const cell = (r: number, c: number) => gamePoint(p, board.x + (c - 2.5) * CELL * board.scale, board.y + (r - 2.5) * CELL * board.scale);
     for (const pair of level.pairs) {
         const path = solution[pair.color];
         const start = await cell(path[0].r, path[0].c);
@@ -119,23 +126,25 @@ test('мини-игры после прохождения: фабрика, ге�
     await expect.poll(() => screen(p, s => (s.container as { list: { name: string; text?: string }[] }).list.find(o => o.name === 'wires-step')?.text)).toBe('Панель 2');
     await closeArcade(p);
 
-    // Прятки: поймать Пряню два раза — раунды идут дальше, окно не закрывается.
+    // Прятки: найти Пряню по приметам два раза — раунды идут дальше, окно не закрывается.
     await openArcade(p, 'hide');
     for (let n = 1; n <= 2; n++) {
         await expect.poll(() => screen(p, s => s.busy as boolean), { timeout: 10_000 }).toBe(false);
-        const hider = await screen(p, s => (s.state as { hider: number }).hider);
+        const hider = await screen(p, s => (s.round as { hider: number }).hider);
         await clickNamed(p, `hide-${hider}`);
         await expect.poll(() => progress(p).then(v => v.hide)).toBe(n);
     }
+    expect((await progress(p)).hideBest).toBeGreaterThan(0);
+    if (process.env.SHOTS_DIR) await p.screenshot({ path: `${process.env.SHOTS_DIR}/arcade-hide.png` });
     expect(await screen(p, s => (s.state as { solved: boolean }).solved)).toBe(false);
     await closeArcade(p);
 
     // Пятнашки: собрать по решателю — рекорд сохранён, есть кнопка нового расклада.
     await openArcade(p, 'lock15');
-    const board = await screen(p, s => s.board as number[]);
-    const moves = solveFifteen(board)!;
+    const layout = await screen(p, s => s.board as number[]);
+    const moves = solveFifteen(layout)!;
     expect(moves).not.toBeNull();
-    let current = [...board];
+    let current = [...layout];
     for (const index of moves) {
         await clickNamed(p, `lock-tile-${current[index]}`);
         const empty = current.indexOf(0);
@@ -150,5 +159,9 @@ test('мини-игры после прохождения: фабрика, ге�
     await closeArcade(p);
     await expect(p.locator('[data-test=arcade-lock15-stat]')).toContainText(String(moves.length));
 
+    for (const key of ['frost', 'gallery']) {
+        await openArcade(p, key);
+        await closeArcade(p);
+    }
     expect(errors).toEqual([]);
 });

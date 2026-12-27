@@ -21,7 +21,50 @@
 | `sfx/voice_cat.ogg`, `.m4a` | [Meow](https://opengameart.org/content/meow) | ignasd | CC0 |
 | `sfx/voice_crow.ogg`, `.m4a` | [Crow caw](https://opengameart.org/content/crow-caw) | zeroisnotnull | CC0 |
 | `sfx/voice_grunt.ogg`, `.m4a` | [Dog Grunt](https://opengameart.org/content/dog-grunt) | qubodup | CC0 |
-| `sfx/sfx_clock_tick.ogg` | Синтезирован для заставки L01 из затухающего сигнала | Проект | Собственный ассет проекта |
+| `ambient/amb_city.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `ambient/amb_factory.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `ambient/amb_fair.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `ambient/amb_forest.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `ambient/amb_freezer.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `ambient/amb_station.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_bell_1.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_bell_2.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_bell_3.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_bell_4.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_bell_wrong.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_box_open.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_bulb_in.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_bulb_wrong.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_cat_giggle.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_chime.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_click.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_combine.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_crate_hit.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_door_creak.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_fireworks.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_fridge.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_garland_on.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_gate.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_hihik.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_ice_slide.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_meow.ogg`, `.m4a` | Изменена высота звука `voice_cat.ogg` | ignasd | CC0 |
+| `sfx/sfx_nope.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_page_swap.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_part.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_pickup.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_portal.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_solve.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_spitz_bark.ogg`, `.m4a` | Изменена высота звука `voice_spitz.ogg` | pauliuw | CC0 |
+| `sfx/sfx_spitz_sneeze.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_step_floor.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_step_metal.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_step_snow.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_thaw.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_tile_slide.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_transition.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_typing.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_whoosh.ogg`, `.m4a` | Синтез в `tools/audio/build_game_sounds.py` | Проект | Собственный ассет проекта |
+| `sfx/sfx_clock_tick.ogg`, `.m4a` | Синтезирован для заставки L01 из затухающего сигнала | Проект | Собственный ассет проекта |
 | `sfx/sfx_factory_door.ogg`, `sfx/sfx_factory_door.m4a` | Три синтезированные ноты для двери L04 | Проект | Собственный ассет проекта |
 | `sfx/sfx_pipe_rotate.ogg`, `sfx/sfx_pipe_rotate.m4a` | Синтезированный щелчок трубы L04 | Проект | Собственный ассет проекта |
 | `sfx/sfx_glaze_flow.ogg`, `sfx/sfx_glaze_flow.m4a` | Синтезированный звук пуска глазури L04 | Проект | Собственный ассет проекта |

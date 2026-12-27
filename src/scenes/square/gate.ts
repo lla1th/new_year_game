@@ -36,8 +36,8 @@ export default defineScreen({
   blockers: [[[800, 815], [1100, 815], [1100, 894], [800, 894]], [[1530, 810], [1770, 810], [1770, 901], [1530, 901]]],
   // Пока ворота заперты, проход к ним перекрыт.
   blockersUntil: 'GATES_OPEN', closedBlockers: [rect(1110, 840, 420, 40)],
-  points: { spawn: [490, 907], spitz_spawn: [440, 945] },
-  arrivals: { path: { ksyusha: [1316, 871], spitz: [1255, 899] } },
+  points: { spawn: [490, 907], spitz_spawn: [315, 945] },
+  arrivals: { path: { ksyusha: [1316, 871], spitz: [1160, 899] } },
   objects: {
     gate_closed: sceneObject({ at: [1316, 842], scale: 1.45, sprite: { texture: 'prop_town_gate_closed' }, states: [{ when: 'GATES_OPEN', visible: false }] }),
     gate_open: sceneObject({ at: [1316, 842], scale: 1.45, sprite: { texture: 'prop_town_gate_open' }, states: [{ when: { not: 'GATES_OPEN' }, visible: false }] }),

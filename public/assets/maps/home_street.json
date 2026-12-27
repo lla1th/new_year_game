@@ -421,7 +421,7 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 520,
+          "x": 598,
           "y": 970,
           "width": 0,
           "height": 0
@@ -445,8 +445,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1595,
-          "y": 710,
+          "x": 1655,
+          "y": 749,
           "width": 0,
           "height": 0
         }

@@ -1,4 +1,5 @@
 import type { ClueId, CursorKind, Facing, FlagId, ItemId, LevelId, NoteId, PuzzleId, SpeakerId, MoodId } from '../data/types';
+import type { TalkResult } from '../data/schemas';
 import type { Step } from '../script/types';
 
 export type Pt = [number, number];
@@ -55,14 +56,17 @@ export interface SceneObjectDef {
     highlight?: HighlightSpec;
     supported?: boolean;
     enabledIf?: FlagId; hiddenIf?: FlagId;
-    onUse?: (g: ScreenGame) => Promise<void>;
+    onUse?: (g: ScreenGame) => Promise<unknown>;
     onInspect?: (g: ScreenGame) => Promise<void>;
     onItem?: Partial<Record<ItemId, (g: ScreenGame) => Promise<void>>>;
 }
 
+/** Разговор жителей между собой мимоходом: реплики идут по очереди, пока оба в кадре. */
+export interface BanterDef { when: FlagId; lines: [sprite: string, key: string][] }
+
 export interface ScreenDef {
     id: string; district: LevelId;
-    background: string; pixelArt?: boolean; width?: 1920 | 2880 | 3240 | 3840 | 4320;
+    background: string; pixelArt?: boolean; width?: 1920 | 2880 | 3240 | 3456 | 3840 | 4320 | 4800;
     /** Левая граница вырезки полноразмерной панорамы в пикселях. */
     backgroundOffsetX?: number;
     footsteps: 'snow' | 'floor' | 'metal'; music: string;
@@ -75,6 +79,7 @@ export interface ScreenDef {
     closedBlockers?: PolyDef[]; blockersUntil?: FlagId;
     points: Record<string, Pt>;
     arrivals?: Record<string, { ksyusha: Pt; spitz: Pt }>;
+    banter?: BanterDef[];
     onEnter?: (g: ScreenGame) => Promise<void>;
     objects: Record<string, SceneObjectDef>;
 }
@@ -82,7 +87,7 @@ export interface ScreenDef {
 /** API действий (спека §5.4): обёртка над ScriptContext. */
 export interface ScreenGame {
     has(flag: FlagId): boolean; set(flag: FlagId): void; clear(flag: FlagId): void;
-    hasItem(item: ItemId): boolean; give(item: ItemId): void; giveOnce(item: ItemId): boolean; take(item: ItemId): void;
+    hasSpace(): boolean; hasItem(item: ItemId): boolean; give(item: ItemId): void; giveOnce(item: ItemId): boolean; take(item: ItemId): void;
     count(item: ItemId): number; hasClue(id: ClueId): boolean; clue(id: ClueId): void; hasNote(id: NoteId): boolean;
     spitzName(): 1 | 2 | null;
     say(speaker: SpeakerId, key: string, mood?: MoodId): Promise<void>;
@@ -95,7 +100,7 @@ export interface ScreenGame {
     wait(ms: number): Promise<void>;
     goto(district: LevelId, screen?: string): Promise<void>;
     openPuzzle(id: PuzzleId): Promise<boolean>;
-    openTalk(id: string): Promise<void>;
+    openTalk(id: string): Promise<TalkResult>;
     note(id: NoteId): Promise<void>;
     checkpoint(): void;
     chooseName(): Promise<void>;

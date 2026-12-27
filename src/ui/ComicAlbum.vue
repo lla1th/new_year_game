@@ -42,7 +42,7 @@ function show (a: Achievement) {
                 </button>
             </div>
         </template>
-        <ComicViewer v-else :id="open.id" :missing="missing.has(open.id)" :back-label="t('album.back')" @back="open = null" />
+        <ComicViewer v-else :key="open.id" :id="open.id" :missing="missing.has(open.id)" :back-label="t('album.back')" @select="show" @back="open = null" />
     </div>
 </template>
 

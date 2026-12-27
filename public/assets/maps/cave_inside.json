@@ -328,7 +328,7 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 940,
+              "value": 825,
               "type": "int"
             },
             {
@@ -442,7 +442,7 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 240,
+          "x": 160,
           "y": 930,
           "width": 0,
           "height": 0
@@ -504,11 +504,45 @@
               "name": "texture",
               "value": "prop_clock_parts_sack",
               "type": "string"
+            },
+            {
+              "name": "hideIf",
+              "value": "CAVE_DONE",
+              "type": "string"
             }
           ]
         },
         {
           "id": 13,
+          "name": "sack_empty",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 542,
+          "y": 754,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 754,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "prop_clock_parts_empty",
+              "type": "string"
+            },
+            {
+              "name": "showIf",
+              "value": "CAVE_DONE",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 14,
           "name": "board",
           "type": "",
           "rotation": 0,
@@ -537,7 +571,7 @@
           ]
         },
         {
-          "id": 14,
+          "id": 15,
           "name": "drawing",
           "type": "",
           "rotation": 0,
@@ -566,7 +600,7 @@
           ]
         },
         {
-          "id": 15,
+          "id": 16,
           "name": "kitten_drawing",
           "type": "",
           "rotation": 0,
@@ -595,7 +629,7 @@
           ]
         },
         {
-          "id": 16,
+          "id": 17,
           "name": "vasilisa",
           "type": "",
           "rotation": 0,
@@ -637,5 +671,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 17
+  "nextobjectid": 18
 }

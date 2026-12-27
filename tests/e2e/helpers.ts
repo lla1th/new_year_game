@@ -99,6 +99,8 @@ export async function openGame(p: Page, query = '?debug=1'): Promise<Game> {
                 continue;
             }
             if (await overlayActive()) return 'overlay';
+            // Меню разговора ждёт выбора: дальше решает сам сценарий.
+            if (!(await p.locator('[data-test=dialog]').count()) && await p.locator('[data-test=talk-menu]').isVisible()) return 'idle';
             const st = await state();
             if (st && !st.busy && !st.walking) { if (++quiet >= 3) return 'idle'; } else quiet = 0;
             await p.waitForTimeout(200);

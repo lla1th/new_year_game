@@ -2,7 +2,7 @@ import type { ScriptContext } from '../script/ScriptRunner';
 import type { Step } from '../script/types';
 import { bus } from '../../events';
 import type { GameStateModel } from '../../state/GameStateModel';
-import type { ItemId } from '../data/types';
+import { INVENTORY_SIZE, type ItemId } from '../data/types';
 import type { Condition, Pt, ScreenGame } from './types';
 
 /** Сцена остановлена или экран сменился: действие-функция обрывается на следующем вызове `g`. */
@@ -14,12 +14,15 @@ export class ScriptAbortedError extends Error {
 }
 
 /** Чтение состояния после остановки безопасно; всё остальное — нет. */
-const READS = new Set<keyof ScreenGame>(['has', 'hasItem', 'count', 'hasClue', 'hasNote', 'spitzName']);
+const READS = new Set<keyof ScreenGame>(['hasSpace', 'has', 'hasItem', 'count', 'hasClue', 'hasNote', 'spitzName']);
 
-export function giveItem(ctx: ScriptContext, itemId: ItemId): void {
+export function giveItem(ctx: ScriptContext, itemId: ItemId): boolean {
     const added = ctx.state.addItem(itemId);
-    ctx.progress();
-    if (added) bus.emit('item:arrive', { itemId });
+    if (added) {
+        ctx.progress();
+        bus.emit('item:arrive', { itemId });
+    }
+    return added;
 }
 
 /**
@@ -47,11 +50,11 @@ function screenGame(ctx: ScriptContext, runSteps: (steps: Step[]) => Promise<voi
         set: f => { s.setFlag(f); ctx.progress(); },
         clear: f => { s.clearFlag(f); ctx.progress(); },
         hasItem: i => s.hasItem(i),
+        hasSpace: () => new Set(s.inventory).size < INVENTORY_SIZE,
         give: i => { giveItem(ctx, i); },
         giveOnce: i => {
             if (s.hasItem(i)) return false;
-            giveItem(ctx, i);
-            return true;
+            return giveItem(ctx, i);
         },
         take: i => { s.removeItem(i); ctx.progress(); },
         count: i => s.itemCount(i),

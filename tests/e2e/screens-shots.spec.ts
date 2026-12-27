@@ -8,6 +8,7 @@ import { expectNoErrors, openGame, startNewGame } from './helpers';
 const SHOTS: { name: string; level: string; screen?: string; flags?: string[] }[] = [
     { name: 'square', level: 'SQUARE', flags: ['SQUARE_REACHED'] },
     { name: 'square_tree', level: 'SQUARE', screen: 'tree', flags: ['SQUARE_REACHED'] },
+    { name: 'square_bar', level: 'SQUARE', screen: 'bar', flags: ['SQUARE_REACHED', 'SQUARE_BAR_HEARD'] },
     { name: 'square_gate', level: 'SQUARE', screen: 'gate', flags: ['SQUARE_REACHED', 'DEDUCED'] },
     { name: 'square_sleigh', level: 'SQUARE', screen: 'sleigh', flags: ['SQUARE_REACHED'] },
     { name: 'tower', level: 'CHAPEL', screen: 'tower', flags: ['HOME_NOTEBOOK_GOT', 'CHAPEL_BRIEFED', 'TOWER_CABINET_OPEN', 'TOWER_LOUPE_GOT'] },

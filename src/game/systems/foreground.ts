@@ -12,13 +12,11 @@ interface ForegroundPart {
 const PARTS: Readonly<Record<string, readonly ForegroundPart[]>> = {
     fg_apartment: [{ depth: 899 }],          // кромка и подлокотник между опорами sofa_spitz_edge и sofa_spitz_rug
     fg_street_home: [{ depth: 950 }],        // фонарь у дома
-    fg_chapel: [{ depth: 795 }],             // кромка верстака
+    fg_chapel: [],                           // новый верстак целиком за границей прохода
     fg_square: [
-        { depth: 994, bounds: [16, 427, 223, 1017] },      // основание фонаря около (87, 994)
-        { depth: 1054, bounds: [4042, 813, 4320, 1064] },  // ножка лавки около (4096, 1054)
+        { depth: 1054, bounds: [4522, 813, 4800, 1064] },  // ножка лавки около (4576, 1054)
     ],
     fg_fair_entrance: [{ depth: 775 }],      // бортик тира перед зазывалой
-    fg_factory_hall: [{ depth: 742 }],       // конвейер перед Мармеладычем
     fg_factory_storage: [{ depth: 930 }],    // бочка перед стеллажом
     fg_station: [{ depth: 910, bounds: [715, 683, 963, 925] }], // основание стойки около (805, 910)
     fg_train_dining: [{ depth: 1055 }],      // нижний правый столик

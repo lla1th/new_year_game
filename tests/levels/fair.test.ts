@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { harness, checkLevelData, readJson } from './harness';
+import { harness, checkLevelData, readJson, ru } from './harness';
 import { FAIR } from '../../src/game/levels/FAIR';
 import { SQUARE } from '../../src/game/levels/SQUARE';
 import { screenMap } from '../../src/game/script/screenMap';
@@ -7,11 +7,30 @@ import { NavGrid } from '../../src/game/nav/NavGrid';
 import { isFrozen } from '../../src/game/systems/frozen';
 import { backgroundFor } from '../../src/game/systems/spriteRules';
 
+test('Ника придерживает какао до освобождения места и не дублирует ключ из саней', async () => {
+  const h = harness(FAIR);
+  h.state.setFlag('FAIR_LIT');
+  h.state.inventory = ['ITEM_CORK', 'ITEM_HOOK', 'ITEM_BUCKET_SNOW', 'ITEM_STAR', 'ITEM_CANE'];
+  await h.enter('entrance');
+  await h.click('nika');
+  expect(h.state.hasItem('ITEM_SLEIGH_KEY')).toBe(true);
+  expect(h.state.hasItem('ITEM_COCOA')).toBe(false);
+  expect(h.log).toContain('say:ksyusha:common.pickup_inventory_full');
+  h.state.removeItem('ITEM_SLEIGH_KEY');
+  h.state.setFlag('SLEIGH_MOVED');
+  await h.click('nika');
+  expect(h.state.itemCount('ITEM_COCOA')).toBe(1);
+  expect(h.state.hasItem('ITEM_SLEIGH_KEY')).toBe(false);
+});
+
 async function playAct2() {
   const sq = harness(SQUARE); await sq.enter();
   await sq.click('bench');
   await sq.inspect('bench');
   expect(sq.log.at(-1)).toBe('say:ksyusha:square.bench.empty');
+  await sq.click('to_bar'); await sq.enter();
+  await sq.click('hmurych');
+  await sq.click('to_square');
   await sq.use('snowman', 'ITEM_CORK');
   await sq.inspect('snowman');
   expect(sq.log.at(-1)).toBe('say:ksyusha:square.snowman.cork.inspect');
@@ -132,4 +151,36 @@ test('зазывала открывает тир только после вкл�
   await h.click('vendor');
   await h.click('vendor');
   expect(h.log.filter(entry => entry === 'puzzle:X1-GALLERY')).toHaveLength(2);
+});
+
+test('карусель и сцена: до света — осмотр, после — катание и спектакль', async () => {
+  const h = harness(FAIR);
+  await h.enter('entrance');
+  await h.click('carousel');
+  expect(h.log.at(-1)).toBe('say:ksyusha:fair.carousel.inspect');
+  h.setScreen('backyard');
+  await h.click('stage');
+  expect(h.log.at(-1)).toBe('say:ksyusha:fair.stage.inspect');
+  expect(h.log.some(l => l.startsWith('cutscene:'))).toBe(false);
+
+  h.state.setFlag('FAIR_LIT');
+  await h.click('stage');
+  expect(h.log).toContain('cutscene:fair_puppet_show');
+  expect(h.state.hasFlag('FAIR_SHOW_SEEN')).toBe(true);
+  await h.click('stage');
+  expect(h.log.at(-1)).toBe('cutscene:fair_puppet_show_short');
+  h.setScreen('entrance');
+  await h.click('carousel');
+  await h.click('carousel');
+  expect(h.log.filter(l => l === 'cutscene:fair_carousel_ride')).toHaveLength(2);
+  for (const guest of ['guest1', 'guest2']) {
+    await h.click(guest);
+    expect(h.log.at(-1)).toMatch(new RegExp(`fair\\.${guest}\\.talk$`));
+  }
+});
+
+test('подписи катания и спектакля есть в текстах', () => {
+  for (const n of [1, 2, 3]) for (const line of [1, 2]) expect(ru[`fair.carousel.ride.${n}.${line}`]).toBeTruthy();
+  for (const n of [1, 2, 3, 4, 5]) expect(ru[`fair.show.${n}`]).toBeTruthy();
+  for (const n of [1, 2]) expect(ru[`fair.show.again.${n}`]).toBeTruthy();
 });

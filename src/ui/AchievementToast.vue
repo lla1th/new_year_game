@@ -76,7 +76,7 @@ onUnmounted(() => { stopTimer(); offLoading(); offReady(); offNote(); offNoteClo
 .toast-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
 .toast { position: absolute; top: 28px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 22px; padding: 14px 34px 14px 18px; max-width: calc(100% - 2 * var(--ui-edge)); box-sizing: border-box; color: var(--ui-cream); background: var(--ui-panel-fill); border: 3px solid var(--ui-brass); border-radius: 16px; box-shadow: 0 12px 30px #1c1020a0; pointer-events: none; }
 .badge { display: flex; align-items: center; justify-content: center; width: 78px; height: 78px; border-radius: 50%; font-size: 50px; color: var(--ui-wine); background: radial-gradient(circle at 35% 30%, #fff1c4, var(--ui-gold) 60%, var(--ui-brass)); }
-.text { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.text { display: flex; flex-direction: column; gap: 2px; min-width: 0; text-wrap: balance; }
 .text small { font-size: 24px; color: var(--ui-muted); }
 .text b { font-size: 38px; color: var(--ui-gold); }
 .drop-enter-active, .drop-leave-active { transition: transform .35s ease, opacity .35s ease; }

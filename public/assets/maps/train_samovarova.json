@@ -55,7 +55,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 4,
+          "id": 6,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -84,7 +84,7 @@
           ]
         },
         {
-          "id": 5,
+          "id": 7,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -239,6 +239,118 @@
         },
         {
           "id": 3,
+          "name": "passenger_list",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1385,
+          "y": 547,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 130,
+              "y": 0
+            },
+            {
+              "x": 130,
+              "y": 125
+            },
+            {
+              "x": 0,
+              "y": 125
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1450,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 907,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "hand",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "EXP_GROMOV_LIST",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "bucket",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 1055,
+          "y": 735,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 150,
+              "y": 0
+            },
+            {
+              "x": 150,
+              "y": 160
+            },
+            {
+              "x": 0,
+              "y": 160
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 1020,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 940,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "hand",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "EXP_BUCKET_TAKEN",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 5,
           "name": "to_corridor",
           "type": "",
           "rotation": 0,
@@ -301,7 +413,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 6,
+          "id": 8,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -313,14 +425,14 @@
           "height": 0
         },
         {
-          "id": 7,
+          "id": 9,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 245,
-          "y": 966,
+          "x": 180,
+          "y": 971,
           "width": 0,
           "height": 0
         }
@@ -337,7 +449,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 8,
+          "id": 10,
           "name": "saucer",
           "type": "",
           "rotation": 0,
@@ -359,10 +471,78 @@
               "type": "string"
             }
           ]
+        },
+        {
+          "id": 11,
+          "name": "passenger_list",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1450,
+          "y": 672,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 672,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "train_passenger_list",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.5
+            },
+            {
+              "name": "hideIf",
+              "value": "EXP_GROMOV_LIST",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "bucket",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 1130,
+          "y": 895,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 895,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "train_bucket",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.62
+            },
+            {
+              "name": "hideIf",
+              "value": "EXP_BUCKET_TAKEN",
+              "type": "string"
+            }
+          ]
         }
       ]
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 9
+  "nextobjectid": 13
 }

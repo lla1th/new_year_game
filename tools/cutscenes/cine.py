@@ -2,19 +2,19 @@
 
 Каждый render_*.py рисует свои кадры как раньше, а в конце описывает режиссуру одним объектом Film:
 
-    FILM = C.Film('street', OUT, DUR, SHOTS, build_audio, cuts={3.2: C.whip(-1)}, hits=[(0.15, 1.0)], live={...})
+    FILM = C.Film('street', OUT, DUR, SHOTS, build_audio, cuts={3.2: C.dissolve(0.7)}, hits=[(0.15, 1.0)], live={...})
     render = FILM.render
     if __name__ == '__main__': FILM.main()
 
-Что здесь есть (обоснование и список приёмов — docs/cutscenes/CINEMATIC_REVIEW.md):
-- pieces() — страница графического романа: панели проступают по одной и остаются на месте (street);
-- page()   — страница комикса: каждая панель сначала идёт ВО ВЕСЬ ЭКРАН, потом улетает на своё место в сетке;
-- cuts     — склейки: whip (рывок камеры), iris (диафрагма, как в мультфильмах 1930-х), dissolve (наплыв);
-- hits     — удары: короткий рывок масштаба в момент «БУМ!»;
+Монтаж — по утверждённой раскадровке (INTRO.md §1, CUTSCENES.md): часть кадров во весь экран, часть — страницы.
+- page()   — страница комикса: панели появляются по очереди, камера плавно въезжает в нужную, в конце видна вся страница;
+- cuts     — между кадрами всегда мягкий наплыв; рывков камеры и диафрагмы нет;
+- hits     — слабый толчок масштаба на настоящих ударах;
 - live     — дыхание и лёгкое покачивание вырезанных персонажей (сетка, ноги на месте);
 - blinks   — моргание: веки рисуются по разметке глаз;
 - свечение ярких мест, цвет, едва заметное зерно (заодно прячет ступеньки сжатия на размытых фонах);
-- mixdown()— настоящая музыка игры вместо синтезатора, приглушение под звуки, стерео, единая громкость.
+- mixdown()— музыка игры кусками по раскадровке: вступает и смолкает там, где это написано в сценарии, треки не
+             накладываются; приглушение под звуки, стерео, единая громкость.
 """
 from __future__ import annotations
 
@@ -26,12 +26,12 @@ import shutil
 import subprocess
 import tempfile
 import wave
-from functools import lru_cache
+from functools import lru_cache, wraps
 from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 import render_intro as R
 
@@ -43,55 +43,48 @@ LUFS = -17.0            # чуть тише музыки игры (−16): в р
 
 
 # ------------------------------------------------------------------ страница комикса
-def _draw_panel(f, rect, g, fn, tl, fade=1.0):
-    """Панель между своим местом (g=0) и полным экраном (g=1). Содержимое рисуется заново под текущий формат и
-    в полном разрешении, поэтому не мылится и показывает больше фона, а не обрезается."""
-    x0, y0, w0, h0 = rect
-    x, y = lerp(x0, 0, g), lerp(y0, 0, g)
-    w, h = lerp(w0, W, g), lerp(h0, H, g)
-    pw, ph = max(2, round(w)), max(2, round(h))
-    if w0 / h0 < W / H:
-        ss = ph / h0
-        lw, lh = max(2, round(pw / ss)), h0
-    else:
-        ss = pw / w0
-        lw, lh = w0, max(2, round(ph / ss))
-    phys = Image.new('RGBA', (pw, ph), (0, 0, 0, 255))
-    fn(R.Surf(phys, (lw, lh), ss), tl)
-    b = round(8 * (1 - g))
-    if b > 0:
-        d = ImageDraw.Draw(phys)
-        d.rectangle((0, 0, pw - 1, ph - 1), outline=(250, 246, 232, 255), width=b)
-        d.rectangle((b, b, pw - 1 - b, ph - 1 - b), outline=(18, 10, 16, 255), width=3)
-    if g < 1:
-        sh = Image.new('RGBA', (pw, ph), (0, 0, 0, int(120 * fade)))
-        f.alpha_composite(sh, (int(x + 14), int(y + 16)))
-    if fade < 1:
-        phys.putalpha(int(255 * fade))
-    f.alpha_composite(phys, (int(x), int(y)))
+def _cam_on(rect, cover=0.93, zmax=2.3):
+    """Камера, в которой панель занимает cover кадра: (центр x, центр y, масштаб)."""
+    x, y, w, h = rect
+    z = clamp(min(W * cover / w, H * cover / h), 1.0, zmax)
+    return x + w / 2, y + h / 2, z
 
 
-def page(f, t, panels, kind='warm', end=None, hold=1.5, trans=0.5):
-    """panels — [(rect, когда, рисовалка, …)]. Первая панель стоит во весь экран с начала; когда приходит следующая,
-    прежняя улетает в сетку, новая вырастает из своего места. За hold секунд до end видна вся страница целиком."""
+def page(f, t, panels, kind='warm', end=None, hold=1.6, trans=0.85):
+    """Страница комикса из INTRO.md §1: панели появляются по очереди, камера плавно въезжает в нужную панель, а за hold
+    секунд до end отъезжает и показывает страницу целиком. panels — [(rect, когда, рисовалка(поверхность, время), …)]."""
     items = [(p[0], p[1], p[2]) for p in panels]
-    act = max([i for i, p in enumerate(items) if p[1] <= t], default=0)
-    grow = []
-    for i, (_rect, at, _fn) in enumerate(items[:act + 1]):
-        g = 1.0 if i == 0 else ease_io(seg(t, at + 0.12, at + 0.12 + trans))
-        leave = items[i + 1][1] if i + 1 < len(items) else (end - hold if end else 1e9)
-        g *= 1 - ease_io(seg(t, leave, leave + trans))
-        grow.append(g)
-    order = sorted(range(act + 1), key=lambda i: (i == act, grow[i]))
-    if grow[act] >= 0.999:
-        order = [act]
-    else:
-        f.alpha_composite(R.page_bg(kind))
-    for i in order:
-        rect, at, fn = items[i]
-        fade = 1.0 if i == 0 else seg(t, at, at + 0.15)
-        if fade > 0:
-            _draw_panel(f, rect, grow[i], fn, max(0.0, t - at), fade)
+    keys = [(-9.0, _cam_on(items[0][0]))]
+    keys += [(at - 0.25, _cam_on(rect)) for rect, at, _fn in items[1:]]
+    if end:
+        keys.append((max(end - hold, items[-1][1] + 0.9), (W / 2, H / 2, 1.0)))
+    cx, cy, z = keys[0][1]
+    for at, (x1, y1, z1) in keys[1:]:
+        k = ease_io(seg(t, at, at + trans))
+        cx, cy, z = lerp(cx, x1, k), lerp(cy, y1, k), math.exp(lerp(math.log(z), math.log(z1), k))
+    f.alpha_composite(R.page_bg(kind))
+    for i, ((x0, y0, w0, h0), at, fn) in enumerate(items):
+        fade = 1.0 if i == 0 else ease_io(seg(t, at, at + 0.45))
+        if fade <= 0:
+            continue
+        x, y = (x0 - cx) * z + W / 2, (y0 - cy) * z + H / 2
+        pw, ph = max(2, round(w0 * z)), max(2, round(h0 * z))
+        if x > W or y > H or x + pw < 0 or y + ph < 0:
+            continue
+        phys = Image.new('RGBA', (pw, ph), (0, 0, 0, 255))
+        fn(R.Surf(phys, (w0, h0), z), max(0.0, t - at))
+        d = ImageDraw.Draw(phys)
+        b = round(8 * z)
+        d.rectangle((0, 0, pw - 1, ph - 1), outline=(250, 246, 232, 255), width=b)
+        d.rectangle((b, b, pw - 1 - b, ph - 1 - b), outline=(18, 10, 16, 255), width=max(2, round(3 * z)))
+        layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        layer.paste((0, 0, 0, int(120 * fade)), (int(x + 14), int(y + 16), int(x + 14) + pw, int(y + 16) + ph))
+        f.alpha_composite(layer)
+        if fade < 1:
+            phys.putalpha(int(255 * fade))
+        layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        layer.paste(phys, (round(x), round(y)))
+        f.alpha_composite(layer)
 
 
 def settle(t, hold, soft=0.6):
@@ -134,32 +127,26 @@ def pieces(f, t, panels, kind='cold', fade=0.7, slide=36, out=None):
 
 
 # ------------------------------------------------------------------ склейки
-def whip(direction=-1): return ('whip', direction, 0.17)
-def iris(cx=0.5, cy=0.5, close=0.5, open_=0.45): return ('iris', (cx, cy, open_), close)
-def dissolve(dur=0.6): return ('dissolve', None, dur)
+SOFT = 0.3        # наплыв между кадрами по умолчанию, с
 
 
-def _smear(im, dx, k):
-    """Смаз рывка камеры: сдвиг (за краем — зеркальное продолжение, без шва) и горизонтальное размытие силой k."""
-    dx = int(dx)
-    out = Image.new('RGB', (W, H))
-    out.paste(ImageOps.mirror(im), (dx - W if dx > 0 else dx + W, 0))
-    out.paste(im, (dx, 0))
-    im = out
-    small = max(6, int(W / (1 + 90 * k)))
-    return im.resize((small, H), Image.Resampling.BOX).resize((W, H), Image.Resampling.BICUBIC)
+def dissolve(dur=SOFT): return ('dissolve', None, dur)
+def soft(*moments, dur=SOFT):
+    """Декоратор кадра, внутри которого план меняется в секунды moments: смена идёт наплывом, как и между кадрами."""
+    def deco(fn):
+        @wraps(fn)                                        # имя кадра остаётся своим: его ищут процессы рендера
+        def shot(f, t):
+            fn(f, t)
+            for at in moments:
+                if at <= t < at + dur:
+                    old = Image.new('RGBA', f.size, (0, 0, 0, 255))
+                    fn(old, at - 1 / FPS)
+                    f.paste(Image.blend(old, f, R.ease_io((t - at) / dur)))
+        return shot
+    return deco
 
 
-def _iris(im, cx, cy, k):
-    """Диафрагма: k=0 — закрыта, 1 — открыта."""
-    x, y = cx * W, cy * H
-    rmax = max(math.hypot(x - a, y - b) for a in (0, W) for b in (0, H)) + 20
-    r = rmax * k
-    m = Image.new('L', (W, H), 0)
-    if r > 1:
-        ImageDraw.Draw(m).ellipse((x - r, y - r, x + r, y + r), fill=255)
-        m = m.filter(ImageFilter.GaussianBlur(1.5))
-    return Image.composite(im, Image.new('RGB', (W, H), (6, 4, 10)), m)
+def cut(): return ('dissolve', None, 0.0)          # склейка встык: только там, где её просит действие
 
 
 # ------------------------------------------------------------------ свет и цвет
@@ -197,6 +184,24 @@ def look(im, t, amount):
 
 
 # ------------------------------------------------------------------ жизнь персонажей
+def figure(f, name, x, height, sink=0.0, fx=0.5, **kw):
+    """Фигура по пояс на переднем плане: низ — у нижнего края кадра (sink — насколько ниже), height — доля высоты кадра."""
+    bb = R.bbox(name)
+    s = f.height * height / (bb[3] - bb[1])
+    R.blit(f, name, x, f.height + sink, s, anchor=R.banchor(name, fx, 1.0), **kw)
+    return s
+
+
+def strip(name, n):
+    """Лист из n поз в ряд → имена отдельных кадров (ячейки одинаковые, поэтому позы не прыгают)."""
+    im = R.src(name)
+    w = im.width // n
+    keys = [f'__{name}_{i}' for i in range(n)]
+    for i, key in enumerate(keys):
+        R._IMGS[key] = im.crop((i * w, 0, (i + 1) * w, im.height))
+    return keys
+
+
 def make_blink(name, eyes, key=None):
     """Вариант картинки с закрытыми глазами. eyes — [(cx, cy, rx, ry, (кожа RGB), наклон°)], пиксели исходника."""
     key = key or f'__blink_{name}'
@@ -310,7 +315,10 @@ class Film:
                  grade=1.0, settle=0.0, drift=1.0, top=None, crf=27):
         self.name, self.out, self.dur, self.shots, self.build_audio = name, Path(out), dur, shots, build_audio
         self.raw = raw                    # рисует кадр целиком (если ролик не из SHOTS)
-        self.cuts, self.hits = cuts or {}, hits
+        # между всеми кадрами мягкий наплыв; cuts переопределяет его длину у отдельных склеек
+        self.cuts = {} if raw else {s[0]: dissolve() for s in shots if s[0] > 0}
+        self.cuts.update(cuts or {})
+        self.hits = hits
         self.live = live or {}            # {картинка: (сила, фаза)}
         self.blinks = blinks or {}        # {картинка: ([глаза], [моменты ролика, с])}
         self.grade, self.settle = grade, settle   # settle: за сколько секунд до конца цвет сходит к картинке игры
@@ -337,30 +345,18 @@ class Film:
         self._stage(t)
         f = self._shot(t).convert('RGB')
         for c, (kind, arg, d) in self.cuts.items():
-            if kind == 'dissolve' and c <= t < c + d:
-                i = max(j for j, s in enumerate(self.shots) if s[0] < c - 1e-6)
-                f = Image.blend(self._shot(t, i).convert('RGB'), f, ease_io((t - c) / d))
+            if c <= t < c + d:
+                if self.raw:
+                    old = self.raw(c - 1 / FPS).convert('RGB')
+                else:
+                    old = self._shot(t, max(j for j, s in enumerate(self.shots) if s[0] < c - 1e-6)).convert('RGB')
+                f = Image.blend(old, f, ease_io((t - c) / d))
         for at, power in self.hits:
             if at <= t < at + 0.5:
                 dt = t - at
-                z = 1 + 0.075 * power * math.exp(-8 * dt) * (0.6 + 0.4 * math.cos(dt * 42))
+                z = 1 + 0.035 * power * math.exp(-8 * dt) * (0.6 + 0.4 * math.cos(dt * 42))
                 w, h = W / z, H / z
                 f = f.resize((W, H), Image.Resampling.BICUBIC, box=((W - w) / 2, (H - h) / 2, (W + w) / 2, (H + h) / 2))
-        for c, (kind, arg, d) in self.cuts.items():
-            if kind == 'whip':
-                if c - d <= t < c:
-                    k = ease_in(seg(t, c - d, c))
-                    f = _smear(f, arg * k * W * 0.55, k)
-                elif c <= t < c + d:
-                    k = ease_in(1 - seg(t, c, c + d))
-                    f = _smear(f, -arg * k * W * 0.55, k)
-            elif kind == 'iris':
-                cx, cy, op = arg
-                if c - d <= t < c:
-                    k = seg(t, c - d, c)
-                    f = _iris(f, cx, cy, (1 - ease_out(seg(k, 0, 0.6))) * 0.85 + 0.15 * (1 - ease_in(seg(k, 0.72, 0.97))))
-                elif op and c <= t < c + op:
-                    f = _iris(f, 0.5, 0.5, ease_in(seg(t, c, c + op)) * 0.6 + 0.4 * seg(t, c, c + op))
         f = look(f, t, self.grade * (1 - (seg(t, self.dur - self.settle, self.dur - 0.3) if self.settle else 0)))
         if self.top:                      # плашки и титры — поверх цвета и склеек
             f = f.convert('RGBA')

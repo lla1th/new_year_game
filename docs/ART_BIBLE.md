@@ -83,7 +83,7 @@
 Света (`sveta_frozen`, `sveta_sit` + `_talk`, `prop_stepladder`). Листы ровные, ноги на одной линии — так и продолжай.
 
 **Листы ярмарки T22 готовы:** Ника, зазывала тира, Блеск и двое гостей с какао и танцем.
-**Фабрика T22:** замёрзшая поза Лёхи с надкушенным пряником, пять листов Кондитера, три имеющихся листа
+**Фабрика T22:** пять листов Кондитера, три имеющихся листа
 Пряни и четыре листа Мармеладыча. Для поездки используются большие сани Ники и отдельные позы
 Пряни из `pryanya_big_sleigh_poses.png`. Недостающие переходы описаны в [раскадровке](SCENE_DIRECTION.md#кадры-которые-доведут-сцену).
 **Вокзал и экспресс:** у контролёра готовы замёрзший зевок, проверка билетов и речь. У Брюзгина готовы
@@ -242,9 +242,9 @@ top-down view, important details in the bottom 15% of the image, blocking the wa
 | **Василиса** | Дворовая кошка, которую никто не любил; хотела стать важной | Худенькая серо-коричневая табби, **надорванное ухо**, свалявшаяся шерсть на боку, жёлто-зелёные глаза, осуждающий взгляд, за которым одиночество. Никакого ошейника — она ничья | см. T13; плюс `vasilisa_kitten_drawing.png` — её детский рисунок себя-котёнка у закрытой двери (для пещеры) |
 | **Тик, Так и Маятник** | Озорные части механизма; захлопывают клетку | Тик и Так — две шестерёнки-близнецы с хитрыми рожицами (у одного зуб выщерблен, чтобы различать); Маятник — длинный и важный, с усами | каждый: обычный, говорит, **испуган** (от лая шпица) |
 | **Ника** | Хозяйка ярмарки, тревожница | Фартук с чашками какао поверх пальто, варежки, термос; **приподнятые «домиком» брови**, из кармана торчит длинный свёрнутый список «что может пойти не так» | кукла-подруга; головы: обычная, моргает, говорит, тревога |
-| **Лёха** | Хозяйка пряничной фабрики | Уверенная поза, засученные рукава, мука на щеках, бандана; **связка ключей на поясе** (хозяйка), скалка | кукла-подруга; головы: обычная, моргает, говорит, «боевая» |
+| **Лёха** | Детектив в Новогоднем экспрессе | Светлое каре, коричневая фетровая шляпа, длинный тренч с поясом, руки скрещены на груди | кукла-подруга; головы: обычная, моргает, говорит, «боевая» |
 | **Света** | Украшает ёлку; уронила звезду | Шарф из мишуры, сумка с игрушками, бант на запястье, **гирлянда через плечо как пулемётная лента**; стильная, перфекционистка | кукла-подруга; головы: обычная, моргает, говорит, восторг |
-| **Кондитер** | Главный помощник Лёхи; вечно занят, ничего не замечает | Пухлый, высокий колпак, фартук; **карандаш за ухом, ворох бумажек в руках, взгляд всегда в бумаги** | тело + головы: обычная, говорит, **растерян**, растроган |
+| **Кондитер** | Отвечает за цех; вечно занят, ничего не замечает | Пухлый, высокий колпак, фартук; **карандаш за ухом, ворох бумажек в руках, взгляд всегда в бумаги** | тело + головы: обычная, говорит, **растерян**, растроган |
 | **Пряня** | Пряничный работник; обижен, что его ни разу не поздравили | Пряничный человечек с глазурью, **на груди глазурью нарисован грустный значок**; держит вентиль | позы: **бастует** (сидит на мешке, обнимает вентиль), **счастлив с рулём** (финал); головы: обида, говорит, слёзы счастья |
 | **Мармеладыч** | Желейный мастер, трусишка | Полупрозрачный зелёный, дрожит, комбинезон | тело + головы: дрожит, говорит, спокоен (после какао) |
 | **Снеговик Морковкин** | Стесняется: вместо носа лампочка | Классический снеговик в шапке-ведре, лопата | головы: **с лампочкой-носом** (смущён), **с пробкой-носом** (гордится) |
@@ -311,7 +311,7 @@ ChatGPT не рисует такие широкие картинки за раз
 |---|---|
 | **Ксюша** | Силуэт стоя 354–355 px при 100%, обувь на Y=378 в ячейке высотой 384. Меряем от кончика шапки до подошв. |
 | **Шпиц** | Силуэт покоя 153–154 px при 100% с ушами и хвостом. Лапы на Y=184 в ячейке высотой 192. Отношение полной высоты к Ксюше ≈ 43%. |
-| **Жители для сравнения** | Ника стоя 353–355 px, Лёха с пряником 340 px, Кондитер с бумагами 324 px, Самоварова у краника 296 px. Это высоты текущих спрайтов при 100%, включая одежду и головные уборы. |
+| **Жители для сравнения** | Ника стоя 353–355 px, Кондитер с бумагами 324 px, Самоварова у краника 296 px. Это высоты текущих спрайтов при 100%, включая одежду и головные уборы. |
 | **Панорамы** | Площадь 3840×1080. Вход ярмарки, цех, перрон и вагон-ресторан 2880×1080. Остальные активные фоны T23 — 1920×1080. Локальные версии света и передние слои сверяются в одних мировых координатах. |
 
 Масштаб при движении задаёт `depthScale` карты. На площади опорные значения 44% на Y=600 и 103%
@@ -542,7 +542,7 @@ ChatGPT не рисует такие широкие картинки за раз
 - **Фоны:** `bg_factory_hall.png` (`a gingerbread factory hall: conveyor belt, big ovens, a glaze tank with pipes, flour sacks, everything stopped`), `bg_factory_storage.png` (`a flour storage room with a big freezer door, flour spilled on the floor with small paw prints leading to a small window`).
 - **Передний план:** `fg_factory_hall.png` (`a pipe and a stack of trays`), `fg_factory_storage.png` (`flour sacks`).
 - **Анимированное:** `anim_conveyor_belt.png` (полоса ленты, бесшовная по горизонтали), `anim_gingerbread_cookie.png`, `anim_oven_fire.png`.
-- **Персонажи:** Лёха — **хозяйка фабрики** (`young woman, owner of the gingerbread factory, rolled-up sleeves, flour on her cheeks and apron, a bandana, energetic, a rolling pin`), Кондитер (`her chief assistant confectioner: a plump busy man in a tall chef's hat and apron, a pile of papers in his hands, a pencil behind his ear, eyes always on his papers, always rushing`; головы: обычная, говорит, растерян, растроган), Пряня (`a gingerbread man factory worker with icing details and a small sad icing badge on his chest, sulking on a flour sack hugging a big valve wheel, on strike`; вторая поза — `happy, crying with joy, holding a small sleigh steering wheel`), Мармеладыч (`wobbly translucent green jelly-candy man in overalls, trembling`).
+- **Персонажи:** Кондитер (`the confectioner: a plump busy man in a tall chef's hat and apron, a pile of papers in his hands, a pencil behind his ear, eyes always on his papers, always rushing`; головы: обычная, говорит, растерян, растроган), Пряня (`a gingerbread man factory worker with icing details and a small sad icing badge on his chest, sulking on a flour sack hugging a big valve wheel, on strike`; вторая поза — `happy, crying with joy, holding a small sleigh steering wheel`), Мармеладыч (`wobbly translucent green jelly-candy man in overalls, trembling`).
 
 ### T11. Вокзал и Новогодний экспресс (3 экрана) + пассажиры
 - **Фоны:** `bg_station.png` (`a small fairy-tale railway station platform at night: a turnstile, a steam locomotive with its steam frozen in the air, a decorated passenger train`), `bg_train_corridor.png` (`a cozy vintage sleeper car corridor with compartment doors, warm lamps, red carpet, frozen snowflakes outside the windows`), `bg_train_dining.png` (`a vintage dining car with small tables, lamps, an empty cork board on the wall`).
@@ -744,9 +744,6 @@ ChatGPT не рисует такие широкие картинки за раз
   кадр занимает около 205 px. Примерь танец и речь с отражением, как на текущей карте.
 
 **Фабрика.**
-- Лёха: `lekha_frozen` (1 кадр: `in flour, has just bitten a gingerbread and grimaces at the salty taste`).
-- **Посадка Лёхи [PROPOSED].** В `lekha_frozen.png` опора около (201, 377) в ячейке 384×384.
-  Высота совпадает с листом покоя. Пряник и скалка входят в спрайт, иней накладывает код (§3.2).
 - Кондитер: `konditer_walk_side_sheet` (`hurries to the right with papers in his hands`) · `konditer_papers_sheet` (`standing, frantically shuffles papers, too busy to look up`) · `konditer_papers_talk_sheet` · `konditer_calm_sheet` (`stands calmly, looks around warmly, hands behind his back`) · `konditer_calm_talk_sheet`.
 - **Посадка Кондитера [PROPOSED].** Во всех пяти листах ячейка 384×384, нижняя подошва около Y=376,
   видимая высота около 325 px. В листах с бумагами ширина силуэта до 166 px, в спокойной позе до 148 px,
@@ -1240,7 +1237,6 @@ ChatGPT не рисует такие широкие картинки за раз
     - [x] Блеск — поза с лампочкой в ящике и качание на крюке, обе с речью (четыре листа)
     - [x] Гости ярмарки — какао, танец и речь для обеих поз (четыре листа)
   - [x] Фабрика
-    - [x] Лёха — замёрзшая поза с пряником (`lekha_frozen.png`)
     - [x] Кондитер — ходьба с бумагами (`konditer_walk_side_sheet.png`)
     - [x] Кондитер — перебирает бумаги и отдыхает после примирения, обе позы с речью
       (`konditer_papers_sheet.png`, `konditer_papers_talk_sheet.png`, `konditer_calm_sheet.png`, `konditer_calm_talk_sheet.png`)

@@ -73,6 +73,7 @@ export default defineScreen({
           await g.say('spitz', 'home.sofa.sausage', 'happy');
           await g.play('spitz_out');
           g.set('HOME_SPITZ_FREED');
+          await g.say('ksyusha', 'home.missing');
           await g.dialog('home_intro_a');
           await g.chooseName();
           g.set('HOME_NAME_CHOSEN');

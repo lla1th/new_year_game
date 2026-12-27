@@ -9,16 +9,16 @@ export class EchoScreen extends OverlayScreen {
     private step = 0;
     private showing = false;
 
-    constructor(private fork: number) {
+    constructor() {
         super();
-        this.sequence = Array.from({ length: 3 + fork }, () => Math.floor(Math.random() * 3));
+        this.sequence = Array.from({ length: 3 }, () => Math.floor(Math.random() * 3));
         if (this.sequence.every(i => i === this.sequence[0])) this.sequence[1] = (this.sequence[0] + 1) % 3;
     }
 
     isSolved() { return this.step === this.sequence.length; }
 
     create(root: GameObjects.Container) {
-        const { scene, fork } = this;
+        const { scene } = this;
         const touch = this.mobile;
         const stepX = touch ? 435 : 320;
         const buttonWidth = touch ? 392 : 264;
@@ -29,13 +29,12 @@ export class EchoScreen extends OverlayScreen {
         const status = puzzleLabel(scene, 0, touch ? 199 : 172, '', touch ? 34 : 30, { color: UI_GOLD, wordWrap: { width: touch ? 1250 : 1000 } });
         const progress = puzzleLabel(scene, 0, -117, '', touch ? 42 : 32);
         root.add([
-            puzzleLabel(scene, 0, touch ? -355 : -307, fork ? 'Лесное эхо   ·   ' + fork + ' / 3' : 'Защёлка клетки', touch ? 48 : 42, { color: UI_GOLD }),
-            puzzleLabel(scene, 0, -217, fork ? 'Повтори, откуда доносится эхо, чтобы услышать Василису.' :
-                'Шпиц заметил, как мигает замок. Повтори порядок нажатий.', touch ? 36 : 27, { wordWrap: { width: touch ? 1250 : 900 } }),
+            puzzleLabel(scene, 0, touch ? -355 : -307, 'Защёлка клетки', touch ? 48 : 42, { color: UI_GOLD }),
+            puzzleLabel(scene, 0, -217, 'Шпиц заметил, как мигает замок. Повтори порядок нажатий.', touch ? 36 : 27, { wordWrap: { width: touch ? 1250 : 900 } }),
             progress, status,
         ]);
         const update = () => progress.setText(this.sequence.map((_, i) => i < this.step ? '●' : '○').join('   '));
-        const buttons = ['Слева', fork ? 'Прямо' : 'В центре', 'Справа'].map((name, i) =>
+        const buttons = ['Слева', 'В центре', 'Справа'].map((name, i) =>
             puzzleButton(root, (i - 1) * stepX, buttonY, buttonWidth, buttonHeight, name, touch ? 44 : 32, 'echo-' + i, () => {
                 if (this.showing || this.isSolved()) return;
                 if (i !== this.sequence[this.step]) {
@@ -44,7 +43,7 @@ export class EchoScreen extends OverlayScreen {
                     this.services.sfx('sfx_nope');
                 } else {
                     this.step++;
-                    status.setText(this.isSolved() ? (fork ? 'Слышишь?' : 'Замок открыт!') : 'Верно! Продолжай.');
+                    status.setText(this.isSolved() ? 'Замок открыт!' : 'Верно! Продолжай.');
                     this.services.sfx(this.isSolved() ? 'sfx_solve' : 'sfx_click');
                     if (this.isSolved()) scene.time.delayedCall(500, () => this.solve());
                 }

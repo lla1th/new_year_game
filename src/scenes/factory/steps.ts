@@ -1,4 +1,11 @@
+import type { ScreenGame } from '../../game/scene/types';
 import type { Step } from '../../game/script/types';
+
+/** Цех уже начат. В старых сохранениях `FACTORY_INTRO` может не быть. */
+export function factoryStarted(g: ScreenGame): boolean {
+    return (['FACTORY_INTRO', 'FACTORY_ORDERS_DONE', 'FACTORY_MARM_COCOA', 'FACTORY_STORAGE_OPEN', 'FACTORY_SACKS_DONE',
+        'FACTORY_PRYANYA_HEARD', 'FACTORY_RECONCILED', 'FACTORY_DONE'] as const).some(f => g.has(f));
+}
 
 // Цепочка выдачи билета и проверка пробной партии — в старом формате шагов, вызывается через `g.run`.
 

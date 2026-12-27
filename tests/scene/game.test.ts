@@ -1,3 +1,5 @@
+import { takeFoil, takeList } from '../../src/scenes/station/gromovSteps';
+import { coolPlombir, pickUp } from '../../src/scenes/station/doors';
 import { describe, expect, test } from 'vitest';
 import { ScriptRunner, type ScriptContext } from '../../src/game/script/ScriptRunner';
 import { leadsAway, useSteps, inspectSteps, itemSteps } from '../../src/game/script/selectSteps';
@@ -31,6 +33,24 @@ function fake() {
   const runner = new ScriptRunner(ctx);
   return { ctx, state, log, runner, g: makeScreenGame(ctx, steps => runner.run(steps)), progress: () => progress };
 }
+
+test('полный карман не скрывает находки и не разрывает обмен у Пломбира', async () => {
+  const { g, state, log } = fake();
+  state.inventory = ['ITEM_CORK', 'ITEM_HOOK', 'ITEM_BUCKET_SNOW', 'ITEM_STAR', 'ITEM_COCOA', 'ITEM_CANE'];
+  g.set('EXP_GROMOV_HEARD');
+  g.set('EXP_GROMOV_TRADE');
+  await takeList(g);
+  await takeFoil(g);
+  await pickUp('ITEM_FEATHER', 'EXP_FEATHER_TAKEN', 'found').onUse(g);
+  await coolPlombir(g);
+  expect(log).toEqual(Array(4).fill('say:ksyusha:common.pickup_inventory_full'));
+  expect(g.hasItem('ITEM_BUCKET_SNOW')).toBe(true);
+  expect(state.flags).toEqual({ EXP_GROMOV_HEARD: true, EXP_GROMOV_TRADE: true });
+  g.take('ITEM_CORK');
+  await takeList(g);
+  expect(g.hasItem('ITEM_PASSENGER_LIST')).toBe(true);
+  expect(g.has('EXP_GROMOV_LIST')).toBe(true);
+});
 
 describe('ScreenGame', () => {
   test('set ставит флаг и сообщает о прогрессе', () => {

@@ -110,20 +110,26 @@ export function pixelScale(source: { width: number; height: number; image?: unkn
 
 /** Загрузчик Phaser в той мере, в какой он нужен queueImage. */
 export interface ImageLoaderLike {
-    load: { image(key: string, url: string): unknown; once(ev: string, fn: () => void): unknown };
+    load: {
+        image(key: string, url: string): unknown;
+        spritesheet(key: string, url: string, frame: { frameWidth: number; frameHeight: number }): unknown;
+        once(ev: string, fn: () => void): unknown;
+    };
     textures: { get(key: string): unknown };
 }
 
 /**
  * Ставит в очередь загрузчика одну картинку из assets.json — копию для телефона, если она есть
- * (только для kind image: лист кадров, загруженный как картинка, берётся исходником).
+ * (для kind image и spritesheet; остальные листы грузятся картинкой-исходником).
  */
-export function queueImage(scene: ImageLoaderLike, entry: { key: string; path: string; kind: string }, base: string): void {
-    const copy = entry.kind === 'image' ? current?.pictures[entry.path] : undefined;
-    if (!copy) { scene.load.image(entry.key, `${base}assets/${entry.path}`); return; }
+export function queueImage(scene: ImageLoaderLike, entry: { key: string; path: string; kind: string; frameWidth?: number; frameHeight?: number }, base: string): void {
+    const kind = entry.kind === 'spritesheet' ? 'spritesheet' : 'image';
+    const copy = entry.kind === kind ? current?.pictures[entry.path] : undefined;
     // filecomplete приходит после того, как текстура уже в менеджере (LoaderPlugin.fileProcessComplete).
-    scene.load.once(`filecomplete-image-${entry.key}`, () => fitTexture(scene.textures.get(entry.key) as TextureLike, 'image', copy, {}));
-    scene.load.image(entry.key, `${base}assets/${copy.path}`);
+    if (copy) scene.load.once(`filecomplete-${kind}-${entry.key}`, () => fitTexture(scene.textures.get(entry.key) as TextureLike, kind, copy, entry));
+    const url = `${base}assets/${copy?.path ?? entry.path}`;
+    if (kind === 'image') scene.load.image(entry.key, url);
+    else scene.load.spritesheet(entry.key, url, { frameWidth: copy?.frameWidth ?? entry.frameWidth!, frameHeight: copy?.frameHeight ?? entry.frameHeight! });
 }
 
 let probe: CanvasRenderingContext2D | null = null;

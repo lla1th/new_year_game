@@ -7,11 +7,11 @@ const emit = defineEmits<{ play: [puzzle: ArcadePuzzle]; back: [] }>();
 const { texts } = getGameData()!;
 const artwork = `${import.meta.env.BASE_URL}assets/img/`;
 const games: readonly { id: ArcadePuzzle; key: string; image: string; focus?: string }[] = [
-    { id: 'P-FROST', key: 'frost', image: 'backgrounds/close_compartment_thawed.webp' },
+    { id: 'P-FROST', key: 'frost', image: 'puzzles/pz_frost_bg.webp' },
     { id: 'X1-GALLERY', key: 'gallery', image: 'gallery/bg_gallery_stage.webp' },
-    { id: 'P-BAKE', key: 'bake', image: 'backgrounds/bg_factory_hall_t23.webp', focus: '58% 60%' },
-    { id: 'P-GEN', key: 'wires', image: 'backgrounds/bg_fair_backyard_wire_t23.webp', focus: '8% 70%' },
-    { id: 'P-HIDE', key: 'hide', image: 'backgrounds/close_hide.webp', focus: '50% 70%' },
+    { id: 'P-BAKE', key: 'bake', image: 'puzzles/pz_bake_bg.webp' },
+    { id: 'P-GEN', key: 'wires', image: 'puzzles/pz_wires_bg.webp' },
+    { id: 'P-HIDE', key: 'hide', image: 'puzzles/pz_hide_bg.webp' },
     { id: 'P-LOCK15', key: 'lock15', image: 'backgrounds/close_lock15.webp' },
 ];
 
