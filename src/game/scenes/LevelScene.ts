@@ -16,7 +16,7 @@ import type { HotspotDef, LevelMap, SpriteDef } from '../map/parseTiledMap';
 import { NavGrid } from '../nav/NavGrid';
 import { facingFromVector, moveDirFromVector, type MoveDir } from '../nav/facing';
 import { distance, type Vec2 } from '../nav/geometry';
-import { advanceWalk, continuingSpeed, crossedHeelContact, walkFrameForSpeed, WALK_FRAME_COUNT, WALK_START_PHASE, WALK_TRANSITION_FRAMES } from '../nav/walkMotion';
+import { advanceWalk, continuingSpeed, walkFrameForSpeed, WALK_FRAME_COUNT, WALK_START_PHASE, WALK_TRANSITION_FRAMES } from '../nav/walkMotion';
 import { ScriptRunner, type ScriptContext } from '../script/ScriptRunner';
 import type { HotspotScript, LevelScript, ScreenScript, Step } from '../script/types';
 import { inspectSteps, itemSteps, leadsAway, needsLoupe, useSteps } from '../script/selectSteps';
@@ -1075,13 +1075,9 @@ export class LevelScene extends Scene
             }
             if (walk && motion) {
                 const traveled = allowance - budget;
-                const previousPhase = walk.phase;
                 walk.phase += traveled;
                 walk.remaining = Math.max(0, walk.remaining - traveled);
                 walk.speed = motion.speed;
-                if (crossedHeelContact(previousPhase, walk.phase)) this.playFootstep();
-            } else {
-                this.stepSound(delta);
             }
             if (this.path.length === 0) this.finishWalk();
             this.drawDebug();
@@ -2277,22 +2273,6 @@ export class LevelScene extends Scene
     }
 
     // --- walking internals --------------------------------------------------
-
-    private stepClock = 0;
-
-    /** Footsteps by the surface of the map (Tiled property `footsteps`), one per bob period. */
-    private stepSound (delta: number)
-    {
-        this.stepClock += delta;
-        if (this.stepClock < BOB_PERIOD_MS) return;
-        this.stepClock = 0;
-        this.playFootstep();
-    }
-
-    private playFootstep ()
-    {
-        if (this.map) this.playSfx(`sfx_step_${this.map.footsteps}`);
-    }
 
     private finishWalk ()
     {
