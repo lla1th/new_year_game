@@ -78,7 +78,7 @@ describe('compileScreen: объекты для подсветки', () => {
 describe('площадь: контуры переехали в объекты', () => {
   test.each(['tree', 'bench', 'to_chapel', 'to_factory'])('контур %s совпадает с interactionContours', name => {
     const { script } = compileScreen(squareScreen);
-    const want = backgroundContour('bg_square', name, 4320)!;
+    const want = backgroundContour('bg_square', name, 4800)!;
     expect(want).toBeDefined();
     const mode = script.objects![name].highlight?.mode;
     expect(mode).toEqual({ contour: want.map(p => [p.x, p.y]) });

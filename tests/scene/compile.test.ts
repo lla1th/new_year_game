@@ -20,6 +20,12 @@ function snowman() {
 }
 
 describe('compileScreen', () => {
+  test.each([0, -1, NaN, Infinity])('отклоняет некорректный масштаб %s вместо показа спрайта в полный размер', scale => {
+    expect(() => compileScreen(defineScreen({
+      ...base, objects: { crate: sceneObject({ at: [100, 800], sprite: { texture: 'box' }, scale }) },
+    }))).toThrow(/crate.*масштаб/);
+  });
+
   test('основания, действующие до флага (closedBlockers), переносятся в карту', () => {
     const { map } = compileScreen(defineScreen({
       ...base, blockersUntil: 'GATES_OPEN', closedBlockers: [rect(10, 20, 30, 40)], objects: {},

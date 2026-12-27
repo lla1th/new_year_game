@@ -36,6 +36,7 @@ export abstract class OverlayScreen {
     get mobile(): boolean { return isTouchDevice(); }
     /** The puzzle is a place of its own: it fills the whole 1920×1080 stage, `create` gets stage coordinates. */
     readonly fullscreen: boolean = false;
+    readonly desktopPanelScale: number = 1;
     /** Manifest key of the background picture (else the opener may pass its own). */
     readonly bg?: string;
     /** Manifest keys of the other pictures of this screen. */
@@ -115,7 +116,8 @@ export class OverlayScene extends Scene {
 
     preload() {
         const { screen } = this.data_;
-        const wanted = new Set([...screen.art, this.background]);
+        // Мини-игры из главного меню запускаются до загрузки общих картинок уровня.
+        const wanted = new Set([...screen.art, this.background, 'ui_btn_round', 'ui_icon_close', 'ui_btn_red', 'ui_btn_gold']);
         this.brought = [];
         for (const entry of getGameData()?.manifest.entries ?? []) {
             if (!wanted.has(entry.key) || this.textures.exists(entry.key)) continue;
@@ -139,25 +141,28 @@ export class OverlayScene extends Scene {
 
         const cx = touch ? MOBILE_PUZZLE.x : GAME_WIDTH / 2;
         const cy = touch ? MOBILE_PUZZLE.y : GAME_HEIGHT / 2 - 40;
-        const panelWidth = touch ? MOBILE_PUZZLE.width * MOBILE_PUZZLE.scale : PANEL_W + 2 * PANEL_PADDING;
-        const panelHeight = touch ? MOBILE_PUZZLE.height * MOBILE_PUZZLE.scale : PANEL_H + 2 * PANEL_PADDING;
+        const scale = touch ? MOBILE_PUZZLE.scale : screen.desktopPanelScale;
+        const panelWidth = (touch ? MOBILE_PUZZLE.width : PANEL_W + 2 * PANEL_PADDING) * scale;
+        const panelHeight = (touch ? MOBILE_PUZZLE.height : PANEL_H + 2 * PANEL_PADDING) * scale;
         // The panel swallows clicks so they do not reach the background.
         this.add.rectangle(cx, cy, panelWidth, panelHeight, 0x301a24)
             .setStrokeStyle(6, 0xc89852).setInteractive();
         const bg = this.background;
         if (bg && this.textures.exists(bg) && !isPlaceholder(bg)) {
             const image = this.add.image(cx, cy, bg);
-            if (touch) image.setDisplaySize(panelWidth - 12, panelHeight - 12).setAlpha(.28);
-            else image.setDisplaySize(PANEL_W - 12, PANEL_H - 12);
+            const width = touch ? panelWidth - 12 : (PANEL_W - 12) * scale;
+            const height = touch ? panelHeight - 12 : (PANEL_H - 12) * scale;
+            image.setScale(Math.min(width / image.width, height / image.height));
+            if (touch) image.setAlpha(.28);
         }
-        const container = this.add.container(cx, cy).setScale(touch ? MOBILE_PUZZLE.scale : 1);
+        const container = this.add.container(cx, cy).setScale(scale);
 
         if (touch) {
             // Dedicated close target in the right gutter, away from the board and the HUD pause button.
             const size = Math.min(196, Math.max(100, Math.ceil(44 / this.canvasScale())));
             this.addClose(GAME_WIDTH - size / 2 - 6, GAME_HEIGHT - size / 2 - 8, size);
         } else {
-            this.addClose(cx + PANEL_W / 2 + PANEL_PADDING - 30, cy - PANEL_H / 2 - PANEL_PADDING + 30, 76);
+            this.addClose(cx + panelWidth / 2 - 30, cy - panelHeight / 2 + 30, 76);
         }
 
         this.start(container);

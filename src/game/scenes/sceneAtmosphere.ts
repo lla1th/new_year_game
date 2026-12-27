@@ -2,6 +2,8 @@ import type { Scene } from 'phaser';
 import type { LevelMap } from '../map/parseTiledMap';
 import { FROST_TINT } from '../systems/frozen';
 import { createContactShadow } from './characterGrounding';
+import { locationThawed } from './townLights';
+import type { FlagId } from '../data/types';
 
 // Координаты источников света на игровых фонах. Блики лежат позади игровых объектов.
 const lights: Record<string, [number, number, number][]> = {
@@ -67,7 +69,7 @@ function generatorLights(scene: Scene) {
 export function buildAtmosphere(scene: Scene, map: LevelMap) {
     for (const [x, y, diameter] of lights[map.background] ?? []) {
         createContactShadow(scene, 0xffa13d, diameter, diameter).setPosition(x, y)
-            .setDepth(0).setBlendMode('ADD').setAlpha(0.22).setVisible(true);
+            .setDepth(-0.9).setBlendMode('ADD').setAlpha(0.22).setVisible(true);
     }
     if (map.footsteps !== 'snow') return;
     const cup = map.background === 'bg_fair_entrance' ? frozenCup(scene, map) : undefined;
@@ -90,11 +92,12 @@ export function buildAtmosphere(scene: Scene, map: LevelMap) {
             }
         }
     }
-    return (midnight: boolean, fairLit: boolean, bulbsIn: boolean) => {
-        generator?.glass.setVisible(bulbsIn || fairLit);
+    return (has: (flag: FlagId) => boolean) => {
+        const fairLit = has('FAIR_LIT');
+        generator?.glass.setVisible(has('FAIR_BULBS_IN') || fairLit);
         generator?.light.setVisible(fairLit);
         cup?.setVisible(!fairLit);
-        street?.setVisible(!midnight);
-        snow.setVisible(!midnight && !(fairLit && map.background.startsWith('bg_fair_')));
+        street?.setVisible(!has('MIDNIGHT'));
+        snow.setVisible(!locationThawed(map.background, has));
     };
 }

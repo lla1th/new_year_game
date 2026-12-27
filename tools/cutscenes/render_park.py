@@ -156,8 +156,8 @@ def s01_board(f, t):
     cam.draw_bg()
     plop = math.sin(math.pi * seg(t, 0.35, 0.65)) * (1 - seg(t, 0.65, 0.9))
     sett = math.sin(math.pi * seg(t, 0.6, 0.9)) * 0.4
-    cam.put('k01_board', *ACROSS, ACROSS_H, anchor=R.banchor('k01_board', 0.5, 1.0),
-            sy=1 - 0.05 * plop + 0.02 * sett, sx=1 + 0.03 * plop)
+    cam.put('k01_board', ACROSS[0], ACROSS[1] + 8 * (plop - sett), ACROSS_H,
+            anchor=R.banchor('k01_board', 0.5, 1.0), rot=1.4 * (sett - plop))
     sc, al = pop(t, 0.45, 1.2)
     x, y = cam.pt(ACROSS[0] - 130, ACROSS[1] - ACROSS_H * 0.95)
     put_img(f, sfx_word('скрип', 58), x - 330, y + 365, sc, rot=-8, alpha=al)
@@ -254,8 +254,7 @@ def s04_top(f, t):
     P.snow_spray(f, rear[0], rear[1], t, 0.0, s=0.9, n=10, seed=11, dir_=-1 if math.cos(rad) > 0 else 1, amount=amount)
     nose = (sx + math.cos(rad) * TOP_LEN * 0.5 * cam.s, sy + math.sin(rad) * TOP_LEN * 0.5 * cam.s)
     P.snow_spray(f, nose[0], nose[1], t, 2.05, s=1.1, n=12, seed=13, dir_=1.0, amount=1.4 * math.sin(math.pi * stop))
-    blit(f, 'k05_sleigh_top', sx, sy, s, rot=a + 90 + 3 * jolt, anchor=R.banchor('k05_sleigh_top', 0.5, 0.5),
-         sy=1 + 0.04 * jolt)
+    blit(f, 'k05_sleigh_top', sx, sy, s, rot=a + 90 + 3 * jolt, anchor=R.banchor('k05_sleigh_top', 0.5, 0.5))
     sc, al = pop(t, 2.05, 0.9)
     put_img(f, sfx_word('скр-р-р!', 76), nose[0] - 330, nose[1] + 310, sc, rot=-6, alpha=al)
     sc, al = pop(t, 2.5, 0.8)
@@ -293,15 +292,16 @@ def s05_parked(f, t):
 
 # ------------------------------------------------------------------ звук
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-SCORE = [('mus_fair', 0.0, 0.0, DUR, 0.82, 0.45, 1.0)]
+SCORE = [('mus_factory', 0.0, 0.0, 11.05, 1.0, 0.4, 0.55)]
+LEVEL = [(4.6, 0.85), (5.6, 1.05), (10.4, 1.05)]
 SAMPLES = [('voice_spitz', 7.2, 0.8, 1.15), ('voice_spitz', 7.5, 0.8, 1.2)]   # (звук, момент, громкость, скорость)
 
 
 def build_audio(path: Path):
     n = int(DUR * SR)
+    music = np.zeros(n, np.float32)
     fx = np.zeros(n, np.float32)
-    mb, bell, burst = C.in_key(R.music_box, 'mus_fair'), C.in_key(R.bell, 'mus_fair'), R.noise_burst
-    # 0–3: беззаботная тема «чего тут сложного»
+    mb, bell, burst = R.music_box, R.bell, R.noise_burst
     burst(fx, 0.45, 0.35, 0.08, lp=0.1)                 # скрип сиденья
     P.whistle(fx, 0.5, 0.3, 320, 240, 0.04)
     # 3–5: ключ, ДЗЫНЬ
@@ -314,17 +314,20 @@ def build_audio(path: Path):
     burst(fx, 5.25, 0.8, 0.22, lp=0.3)
     P.whistle(fx, 5.3, 3.4, 1300, 900, 0.035)
     P.jingle(fx, 5.3, 5.7, gain=0.025, rate=12)
-    # 9–12: дуга, скрежет торможения
+    # 9–12: дуга, скрежет торможения — и тишина
     burst(fx, 11.05, 0.45, 0.2, lp=0.5)
     P.whistle(fx, 11.05, 0.42, 1700, 600, 0.05)
     P.thump(fx, 11.45, 0.35, 70)
-    # 12–15: бубенчик, тёплый аккорд
+    # На торможении оставляем скрежет и удар, после паузы — только финальный аккорд.
     bell(fx, 12.6, 96, 0.06)
+    for m_, g in ((48, 0.1), (55, 0.1), (60, 0.09), (64, 0.08), (67, 0.07), (72, 0.06)):
+        mb(music, 12.2, m_, g * 0.6, tau=2.5)
     for j, m_ in enumerate((79, 76, 84)):
         mb(fx, 13.2 + j * 0.16, m_, 0.05, tau=0.4)     # «хихик»
+    music = R.reverb(music)
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
-    C.mixdown(path, fx, SCORE)
+    C.mixdown(path, music, fx, SCORE, level=LEVEL, fade_out=1.0)
 
 
 # ------------------------------------------------------------------ режиссура

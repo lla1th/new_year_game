@@ -3,6 +3,7 @@ import { createAnims, removeAnims, type AnimConfig } from './anims';
 import { assetsForLevel, audioUrls, dataPath, isPicture, type AssetEntry, type Manifest } from './manifest';
 import { fitTexture, mobileAssets, type TextureLike } from './mobile';
 import { forgetPlaceholder } from './placeholder';
+import { cleanSnailSheet, type SheetSource } from './snailEdges';
 
 /** NEAREST texture filtering (Phaser.Textures.FilterMode.NEAREST = 1, checked in phaser/src/textures/const.js). */
 const FILTER_NEAREST = 1;
@@ -21,7 +22,7 @@ export interface AssetSceneLike {
         once(ev: string, fn: (...a: any[]) => void): unknown;
         start(): unknown;
     };
-    textures: { exists(key: string): boolean; get(key: string): { setFilter(mode: number): unknown; has(frame: string | number): boolean; source?: unknown; frames?: object } };
+    textures: { exists(key: string): boolean; get(key: string): { setFilter(mode: number): unknown; has(frame: string | number): boolean; source?: SheetSource[]; frames?: object } };
     cache: { audio: { exists(key: string): boolean }; json: { get(key: string): unknown } };
     anims: { exists(key: string): boolean; create(config: AnimConfig): unknown };
 }
@@ -61,7 +62,7 @@ function httpProbe(kind: ProbeKind) {
 /**
  * Loads the level's (and common) files that are not in the cache yet. A missing file never stops the game:
  * its key is returned in `missing` (with one console warning) and ensureTexture draws a placeholder later.
- * Files are checked with a HEAD request first, so missing ones never reach the Phaser loader (no decode errors).
+ * In development, probe files first to keep missing assets out of the loader.
  * Pixel art pictures get NEAREST filtering (world 1 only — not global).
  */
 export async function loadLevelAssets(
@@ -72,10 +73,10 @@ export async function loadLevelAssets(
         !failed.has(e.key) && (isPicture(e.kind) ? !scene.textures.exists(e.key) : !scene.cache.audio.exists(e.key)));
     if (wanted.length === 0) return { missing: [] };
     const base = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env.BASE_URL : '/';
-    // Сборка: картинки и JSON есть всегда (проверяет tests/assets/manifestFiles.test.ts), лишний HEAD на каждый файл
-    // только удваивает число запросов. Звук проверяется: файлов музыки пока нет, а форматов два.
+    // В сборке наличие файлов, включая оба формата звука, проверяет manifestFiles.test.ts.
+    // Браузер может получить сам файл, даже если сервер не поддерживает HEAD.
     const prod = typeof import.meta !== 'undefined' && import.meta.env?.PROD === true;
-    const check = probe ?? ((url: string, kind: ProbeKind) => (prod && kind !== 'audio' ? Promise.resolve(true) : httpProbe(kind)(url)));
+    const check = probe ?? ((url: string, kind: ProbeKind) => prod ? Promise.resolve(true) : httpProbe(kind)(url));
     const missing: string[] = [];
     const queue: { e: AssetEntry; urls: string[] }[] = [];
     let checked = 0;
@@ -105,6 +106,11 @@ export async function loadLevelAssets(
         for (const { e } of queue) {
             const ok = isPicture(e.kind) ? scene.textures.exists(e.key) : scene.cache.audio.exists(e.key);
             if (!ok) { missing.push(e.key); continue; }   // present but broken (e.g. a corrupt file)
+            // updateSource восстанавливает физические размеры листа, поэтому вызываем до fitTexture.
+            if (e.key === 'snail_idle' || e.key === 'snail_talk' || e.key === 'snail_puff') {
+                const source = scene.textures.get(e.key).source?.[0];
+                if (source) cleanSnailSheet(source, e.key);
+            }
             const copy = mobileCopy(e);
             if (copy && e.kind !== 'audio') {
                 const texture = scene.textures.get(e.key);

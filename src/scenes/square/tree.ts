@@ -23,16 +23,18 @@ const guest = (name: 'woman' | 'boy' | 'man') => async (g: ScreenGame) => {
 };
 
 const finaleKsyusha: Pt = [813, 991];
-const finaleSpitz: Pt = [930, 1005];
+const finaleSpitz: Pt = [662, 1034];
 
 export default defineScreen({
   id: 'tree', district: 'SQUARE',
   background: 'bg_square_tree', footsteps: 'snow', music: 'mus_square',
   depthScale: { stops: [[760, 0.82], [900, 0.94], [1060, 1]] },
   walkable: [rect(35, 760, 1850, 300), [[1130, 565], [1235, 565], [1421, 757], [1080, 780]]],
-  blockers: [rect(490, 748, 545, 65), rect(794, 826, 162, 47), rect(453, 811, 62, 42), rect(1120, 765, 68, 42)],
+  blockers: [rect(490, 748, 545, 65), rect(794, 826, 162, 47), rect(453, 811, 62, 42), rect(1055, 765, 70, 42),
+    rect(98, 750, 94, 42), rect(246, 750, 64, 42)],
   points: {
-    spawn: [1350, 905], spitz_spawn: [1180, 955],
+    contact_vara: [145, 775], contact_sveta_thawed: [537, 854],
+    spawn: [1640, 975], spitz_spawn: [1470, 1010],
     finale_ksyusha: finaleKsyusha, finale_spitz: finaleSpitz,
     star_ladder_start: [925, 890], star_ladder_foot: [912, 889], star_ladder_lower: [864, 787],
     star_ladder_rung: [873, 742], star_ladder_step: [896, 649], star_mount: [788, 277], star_ladder_clear: [1255, 911],
@@ -41,7 +43,7 @@ export default defineScreen({
   arrivals: {
     tower: { ksyusha: finaleKsyusha, spitz: finaleSpitz },
     square: { ksyusha: [1650, 980], spitz: [1490, 995] },
-    sleigh: { ksyusha: [1110, 954], spitz: [1020, 987] },
+    sleigh: { ksyusha: [845, 965], spitz: [687, 1034] },
   },
   async onEnter(g) {
     if (g.has('MIDNIGHT')) {
@@ -63,14 +65,14 @@ export default defineScreen({
       exit: { to: { district: 'FAIR' }, side: 'up' },
     }),
     square_guest_woman: sceneObject({
-      at: [260, 748], scale: 0.88, sprite: { texture: 'square_guest_woman' }, frozen: { until: 'MIDNIGHT', thawed: 'square_guest_woman_happy' },
-      click: { size: [80, 247], offset: [0, 2] }, approach: { at: [9, 70], face: 'ul' }, cursor: 'eye',
+      at: [278, 774], scale: 0.88, sprite: { texture: 'square_guest_woman' }, frozen: { until: 'MIDNIGHT', thawed: 'square_guest_woman_happy' },
+      click: { size: [80, 247], offset: [0, 2] }, approach: { at: [115, 116], face: 'ul' }, cursor: 'eye',
       onUse: guest('woman'), onInspect: guest('woman'),
     }),
     vara: sceneObject({
       at: [145, 775], scale: 0.88,
       sprite: { texture: 'square_vara', speaker: 'vara', ambient: 'ambient.vara' },
-      click: { size: [158, 300] }, approach: { at: [115, 55], face: 'ul' }, cursor: 'talk',
+      click: { size: [158, 300] }, approach: { at: [115, 150], face: 'ul' }, cursor: 'talk',
       async onUse(g) {
         if (g.has('MIDNIGHT')) return g.dialog('square_vara_midnight');
         await g.cutscene('vara_taps_neighbor');
@@ -78,13 +80,13 @@ export default defineScreen({
       },
     }),
     square_guest_boy: sceneObject({
-      at: [1722, 699], depthY: 674, scale: 0.72, flip: true, sprite: { texture: 'square_guest_boy' }, frozen: { until: 'MIDNIGHT', thawed: 'square_guest_boy_happy' },
-      click: { size: [103, 183], offset: [-0.5, 2] }, approach: { at: [0, 84], face: 'ur' }, cursor: 'eye',
+      at: [1756, 707], depthY: 697, scale: 0.72, flip: true, sprite: { texture: 'square_guest_boy' }, frozen: { until: 'MIDNIGHT', thawed: 'square_guest_boy_happy' },
+      click: { size: [103, 183], offset: [-0.5, 2] }, approach: { at: [96, 156], face: 'ur' }, cursor: 'eye',
       onUse: guest('boy'), onInspect: guest('boy'),
     }),
     square_guest_man: sceneObject({
-      at: [1154, 785], scale: 0.83, flip: true, sprite: { texture: 'square_guest_man' }, frozen: { until: 'MIDNIGHT', thawed: 'square_guest_man_happy' },
-      click: { size: [154, 323], offset: [-21, 2] }, approach: { at: [54, 82], face: 'ul' }, cursor: 'eye',
+      at: [1090, 790], scale: 0.83, flip: true, sprite: { texture: 'square_guest_man' }, frozen: { until: 'MIDNIGHT', thawed: 'square_guest_man_happy' },
+      click: { size: [154, 323], offset: [-21, 2] }, approach: { at: [123, 92], face: 'ul' }, cursor: 'eye',
       onUse: guest('man'), onInspect: guest('man'),
     }),
     sleigh_wreck: sceneObject({
@@ -156,27 +158,27 @@ export default defineScreen({
       states: [{ when: { not: 'SVETA_THAWED' }, visible: false }],
     }),
     nika: sceneObject({
-      at: [1049, 904], scale: 0.9, flip: true,
+      at: [976, 905], scale: 0.9, flip: true,
       sprite: { texture: 'nika_body' },
       states: [{ when: { not: 'MIDNIGHT' }, visible: false }],
     }),
     lekha: sceneObject({
-      at: [1278, 933], scale: 0.9, flip: true,
+      at: [1240, 942], scale: 0.9, flip: true,
       sprite: { texture: 'lekha_detective_still', anim: 'lekha_detective' },
       states: [{ when: { not: 'MIDNIGHT' }, visible: false }],
     }),
     snail: sceneObject({
-      at: [414, 957], scale: 0.86, flip: true,
+      at: [340, 963], scale: 0.86, flip: true,
       sprite: { texture: 'snail_body' },
       states: [{ when: { not: 'MIDNIGHT' }, visible: false }],
     }),
     vasilisa: sceneObject({
-      at: [1108, 1019], scale: 0.65, flip: true,
+      at: [1138, 1002], scale: 0.65, flip: true,
       sprite: { texture: 'vasilisa_idle', anim: 'vasilisa' },
       states: [{ when: { not: 'MIDNIGHT' }, visible: false }],
     }),
     pryanya_celebrates: sceneObject({
-      at: [1496, 984], scale: 0.36, flip: true,
+      at: [1390, 988], scale: 0.36, flip: true,
       sprite: { texture: 'pryanya_ready_idle', anim: 'pryanya_ready' },
       states: [{ when: { not: 'MIDNIGHT' }, visible: false }],
     }),

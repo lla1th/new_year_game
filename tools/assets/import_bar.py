@@ -85,6 +85,8 @@ def main() -> None:
     save(coaster.resize((old.width, round(coaster.height * old.width / coaster.width)), Image.LANCZOS), 'props/prop_bar_coaster.webp')
 
     save(Image.open(SRC / '52-counter/duel_bg.png').convert('RGB'), 'puzzles/duel_bg.webp')
+    for prop in ('set_down', 'hand', 'snack_hand', 'sleeve'):
+        save(Image.open(SRC / f'52/duel_{prop}.png').convert('RGBA'), f'puzzles/duel_{prop}.webp')
     counter = Image.open(SRC / '52-counter/duel_counter.png').convert('RGBA')
     box = solid(counter)
     print('  стойка сверху на', box[1])
@@ -92,10 +94,13 @@ def main() -> None:
     mug = Image.open(SRC / '52/duel_mug.png').convert('RGBA')
     mug = mug.crop(mug.getchannel('A').getbbox())
     save(mug.resize((round(mug.width * 360 / mug.height), 360), Image.LANCZOS), 'puzzles/duel_mug.webp')
+    for prop, width in [('plate', 576), ('toast', 320)]:
+        image = Image.open(SRC / f'52/duel_{prop}.png').convert('RGBA')
+        save(image.resize((width, round(image.height * width / image.width)), Image.LANCZOS), f'puzzles/duel_{prop}.webp')
 
-    # Семь поз по четыре кадра: строка — поза. Ниже 480 — срез, его закрывает стойка.
-    poses = ['1_polish', '2_sniff', '3_yawn', '4_away', '5_watch', '6_asleep', '7_won']
-    out = Image.new('RGBA', (4 * 512, 7 * 480))
+    # По четыре кадра на позу. Ниже 480 — срез, его закрывает стойка.
+    poses = ['1_polish', '2_sniff', '3_yawn', '4_away', '5_watch', '6_asleep', '7_won', '8_sip']
+    out = Image.new('RGBA', (4 * 512, len(poses) * 480))
     for r, pose in enumerate(poses):
         for c, im in enumerate(cells(f'52/duel_{pose}_sheet.png')):
             out.paste(im.crop((0, 0, 512, 480)), (c * 512, r * 480))

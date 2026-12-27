@@ -356,7 +356,9 @@ async function completeFactory(game: Game) {
     await game.overlay();
     const trayReady = (phase: string) => expect.poll(async () => await field<boolean>(page, 'moving') ? '' : (await field<{ phase: string }>(page, 'batch')).phase).toBe(phase);
     await press('bake-dispatch');
-    expect((await overlayControl(page, 'bake-feedback'))?.text).toContain('Тесто сырое');
+    await trayReady('raw');
+    expect(await overlayControl(page, 'bake-feedback')).toBeFalsy();
+    expect(await overlayControl(page, 'bake-reset')).toBeFalsy();
     for (const [index, shape] of ['star', 'tree', 'bell'].entries()) {
         await press(`bake-shape-${shape}`);
         await press(`bake-slot-${index}`);
@@ -365,7 +367,7 @@ async function completeFactory(game: Game) {
     await trayReady('baked');
     await press('bake-slot-0');
     await press('bake-glazer');
-    expect((await overlayControl(page, 'bake-feedback'))?.text).toContain('Заслонки выставлены не по заказу');
+    await trayReady('baked');
     await press('bake-slot-2');
     await press('bake-glazer');
     await trayReady('glazed');

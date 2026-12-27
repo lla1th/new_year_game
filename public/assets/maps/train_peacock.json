@@ -55,7 +55,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 6,
+          "id": 5,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -84,7 +84,7 @@
           ]
         },
         {
-          "id": 7,
+          "id": 6,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -295,62 +295,6 @@
         },
         {
           "id": 4,
-          "name": "feather",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 1145,
-          "y": 795,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 130,
-              "y": 0
-            },
-            {
-              "x": 130,
-              "y": 110
-            },
-            {
-              "x": 0,
-              "y": 110
-            }
-          ],
-          "properties": [
-            {
-              "name": "approachX",
-              "value": 1120,
-              "type": "int"
-            },
-            {
-              "name": "approachY",
-              "value": 950,
-              "type": "int"
-            },
-            {
-              "name": "cursor",
-              "value": "hand",
-              "type": "string"
-            },
-            {
-              "name": "facing",
-              "value": "ur",
-              "type": "string"
-            },
-            {
-              "name": "hiddenIf",
-              "value": "EXP_FEATHER_TAKEN",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 5,
           "name": "to_corridor",
           "type": "",
           "rotation": 0,
@@ -413,7 +357,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 8,
+          "id": 7,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -425,14 +369,14 @@
           "height": 0
         },
         {
-          "id": 9,
+          "id": 8,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 245,
-          "y": 966,
+          "x": 180,
+          "y": 971,
           "width": 0,
           "height": 0
         }
@@ -449,7 +393,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 10,
+          "id": 9,
           "name": "peacock_guest",
           "type": "",
           "rotation": 0,
@@ -503,7 +447,7 @@
           ]
         },
         {
-          "id": 11,
+          "id": 10,
           "name": "gromov",
           "type": "",
           "rotation": 0,
@@ -552,7 +496,7 @@
           ]
         },
         {
-          "id": 12,
+          "id": 11,
           "name": "earplug_packet",
           "type": "",
           "rotation": 0,
@@ -579,44 +523,10 @@
               "value": 0.7
             }
           ]
-        },
-        {
-          "id": 13,
-          "name": "feather",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 1210,
-          "y": 905,
-          "width": 0,
-          "height": 0,
-          "properties": [
-            {
-              "name": "depthY",
-              "value": 905,
-              "type": "int"
-            },
-            {
-              "name": "texture",
-              "value": "train_feather",
-              "type": "string"
-            },
-            {
-              "name": "scale",
-              "type": "float",
-              "value": 0.55
-            },
-            {
-              "name": "hideIf",
-              "value": "EXP_FEATHER_TAKEN",
-              "type": "string"
-            }
-          ]
         }
       ]
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 14
+  "nextobjectid": 12
 }

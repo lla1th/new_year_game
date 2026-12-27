@@ -41,6 +41,7 @@ export type GameEvents = {
     'item:hover': { x: number; y: number } | null;   // тащимый предмет над сценой (экранные координаты 1920×1080) — подсветить цель
     'clue:new': { clueId: ClueId };           // новая улика в Блокноте
     'map:travel': { level: LevelId; screen?: string };         // карта города: перейти в район (Vue → Phaser)
+    'video:cover': { active: boolean };      // скрыть игру от начала затухания до готовности следующей сцены
     'video:play': { id: string };             // показать ролик public/assets/video/<id>.mp4 (Phaser → Vue)
     'video:done': void;                       // ролик досмотрен, пропущен или не загрузился (Vue → Phaser)
     'video:stop': void;                       // сцена прервала ролик (Phaser → Vue)

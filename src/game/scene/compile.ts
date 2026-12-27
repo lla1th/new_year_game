@@ -47,7 +47,10 @@ function spriteDefs(name: string, o: SceneObjectDef): SpriteDef[] {
             if (o.frozen.thawed) d.thawedTexture = o.frozen.thawed;
         }
         if (flip) d.flip = true;
-        if (scale) d.scale = scale;
+        if (scale !== undefined) {
+            if (!Number.isFinite(scale) || scale <= 0) throw new Error(`${where}: масштаб спрайта должен быть положительным`);
+            d.scale = scale;
+        }
         if (sp.anim) d.anim = sp.anim;
         if (sp.speaker) d.speaker = sp.speaker;
         if (sp.canTurn) d.canTurn = true;

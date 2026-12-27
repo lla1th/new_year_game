@@ -85,12 +85,12 @@ export class WiresScreen extends OverlayScreen {
             const { a, b, color } = pair;
             const bulb = sprite(scene, BULBS, BULB_FRAME[color], 66, 98).setPosition(center(a).x, center(a).y);
             const socket = scene.add.graphics(center(b));
-            const light = sprite(scene, BULBS, BULB_FRAME[color], 136, 204).setPosition(SOCKETS[index].x, SOCKETS[index].y - 12);
+            const light = sprite(scene, BULBS, BULB_FRAME[color], 108, 162).setPosition(SOCKETS[index].x, SOCKETS[index].y - 3);
             this.terminals.set(color, { glow, bulb, socket, light });
             this.playfield.add([bulb, socket]);
             container.add(light);
             for (const mark of [bulb, socket, light]) {
-                (mark === light ? container : this.playfield).add(puzzleLabel(scene, mark.x, mark.y + (mark === light ? 20 : mark === bulb ? 9 : -1), MARKS[color], mark === light ? 48 : 25, { color: '#fff3d4', strokeThickness: mark === light ? 6 : 4 }));
+                (mark === light ? container : this.playfield).add(puzzleLabel(scene, mark.x, mark.y + (mark === light ? -17 : mark === bulb ? -10 : -1), MARKS[color], mark === light ? 42 : 25, { color: '#fff3d4', strokeThickness: mark === light ? 6 : 4 }));
             }
         });
         this.reset = puzzleButton(container, 84 * 19.2, 78.6 * 10.8, 300, 104, `↺ ${texts?.t('ui.reset') ?? 'Сброс'}`, 34, 'wires-reset', () => {

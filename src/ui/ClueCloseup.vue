@@ -18,8 +18,7 @@ const off = bus.on('clue:new', ({ clueId }) => {
     if (src.value) timer = setTimeout(() => { if (!uiState.dialogActive) src.value = null; }, NO_DIALOG_MS);
 });
 watch(() => uiState.dialogActive, on => { if (!on) src.value = null; });
-watch(src, v => { uiState.clueCloseup = !!v; }, { flush: 'sync' });
-onUnmounted(() => { off(); clearTimeout(timer); uiState.clueCloseup = false; });
+onUnmounted(() => { off(); clearTimeout(timer); });
 </script>
 
 <template>

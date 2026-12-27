@@ -51,6 +51,12 @@ async function openArcade(p: Page, key: string): Promise<void> {
     await p.click(`[data-test=arcade-${key}]`, { force: true });
     await p.waitForFunction(() => (window as unknown as { __game: any }).__game.scene.isActive('OverlayScene'));   // eslint-disable-line @typescript-eslint/no-explicit-any
     await p.waitForTimeout(400);
+    const missing = await screen(p, s => {
+        const { bg, art, scene } = s as unknown as import('../../src/game/scenes/OverlayScene').OverlayScreen;
+        const keys = [bg, ...art, 'ui_btn_round', 'ui_icon_close', 'ui_btn_red', 'ui_btn_gold'];
+        return keys.filter(k => k && !scene.textures.exists(k));
+    });
+    expect(missing, `Текстуры мини-игры ${key}`).toEqual([]);
 }
 
 async function closeArcade(p: Page): Promise<void> {
@@ -153,5 +159,9 @@ test('мини-игры после прохождения: фабрика, ге�
     await closeArcade(p);
     await expect(p.locator('[data-test=arcade-lock15-stat]')).toContainText(String(moves.length));
 
+    for (const key of ['frost', 'gallery']) {
+        await openArcade(p, key);
+        await closeArcade(p);
+    }
     expect(errors).toEqual([]);
 });

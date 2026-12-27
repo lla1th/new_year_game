@@ -55,7 +55,16 @@ export async function tradeFoil(g: ScreenGame): Promise<void> {
 
 export async function signSaucer(g: ScreenGame): Promise<void> {
   await g.dialog('express_gromov_saucer');
-  g.take('ITEM_LIPSTICK'); g.set('EXP_GROMOV_OPEN');
+  g.take('ITEM_LIPSTICK'); g.set('EXP_GROMOV_READY');
+  g.checkpoint();
+  await g.goto('STATION', 'corridor_rear');
+}
+
+export async function admitGuests(g: ScreenGame): Promise<void> {
+  if (!g.has('EXP_GROMOV_READY') || g.has('EXP_GROMOV_OPEN')) return;
+  await g.play('express_beloper_knock');
+  g.set('EXP_GROMOV_OPEN');
+  g.set('EXP_DOOR_PEACOCK');
   g.checkpoint();
   await g.goto('STATION', 'peacock');
 }

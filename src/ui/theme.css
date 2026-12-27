@@ -6,6 +6,9 @@
 }
 
 :root {
+    hyphens: none;
+    overflow-wrap: normal;
+    word-break: normal;
     --ui-ink: #3e271d;
     --ui-cream: #fff0cf;
     --ui-paper: #fcf0d7;

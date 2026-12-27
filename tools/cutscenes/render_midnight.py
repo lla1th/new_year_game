@@ -490,21 +490,20 @@ def big_bom(buf, t0, gain=0.5):
 
 
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-# до боя часов музыки нет: щелчки, тик-так, БОМ; праздник вступает, когда выбегают друзья
-SCORE = [('mus_finale', 8.8, 21.05, 40.0, 1.0, 0.05, 1.4)]
+SCORE = [('mus_chapel', 0.0, 0.0, 7.0, 0.7, 0.6, 2.0), ('mus_finale', 24.0, 20.9, DUR, 1.05, 1.6, 1.8)]
 SAMPLES = [('voice_spitz', 24.9, 0.8, 1.0), ('voice_spitz', 25.2, 0.8, 1.06), ('voice_grunt', 6.4, 0.2, 1.4)]   # (звук, момент, громкость, скорость)
 
 
 def build_audio(path: Path):
     n = int(DUR * SR)
+    music = np.zeros(n, np.float32)
     fx = np.zeros(n, np.float32)
-    mb, bell, burst = C.in_key(R.music_box, 'mus_finale'), C.in_key(R.bell, 'mus_finale'), R.noise_burst
-    # 0–6: тихая настороженная тема, три «щёлк» в ритм
+    mb, bell, burst = R.music_box, R.bell, R.noise_burst
+    # Щелчки механизма на фоне темы часовни.
     for a in INSERT_AT:
-        burst(fx, a + 0.85, 0.035, 0.55, lp=0.7)
-        bell(fx, a + 0.86, 96, 0.11)
+        burst(fx, a + 0.85, 0.035, 0.2, lp=0.7)
+        bell(fx, a + 0.86, 96, 0.05)
         P.whistle(fx, a + 0.35, 0.45, 500, 900, 0.015)
-    R.wind(fx, 0.0, 11.0, 0.03)                                # машина часов молчит: сквозняк в башне
     # 6–11: натуга «раз-два-три», скрип ключа, тик-так набирает ход
     for j, a in enumerate(PUSH_AT):
         burst(fx, a, 0.3, 0.08, lp=0.1)
@@ -514,25 +513,22 @@ def build_audio(path: Path):
     t0 = PUSH_AT[2] + 0.6
     m = 0
     while t0 + m * 0.42 < 11.0:
-        burst(fx, t0 + m * 0.42, 0.02, 0.4 if m % 2 == 0 else 0.32, lp=0.9 if m % 2 == 0 else 0.5)
+        burst(fx, t0 + m * 0.42, 0.02, 0.14 if m % 2 == 0 else 0.1, lp=0.9 if m % 2 == 0 else 0.5)
         m += 1
     # 11–15: рывки стрелок, тишина, БОМ
     for j in range(5):
-        burst(fx, 11.25 + j * 0.3, 0.02, 0.42, lp=0.9 if j % 2 == 0 else 0.5)
+        burst(fx, 11.25 + j * 0.3, 0.02, 0.16, lp=0.9 if j % 2 == 0 else 0.5)
     big_bom(fx, 11.0 + BOM1, 0.55)
     # 15–21: ещё два БОМ, колокольчики, окна загораются
     for a in BOMS4:
         big_bom(fx, 15.0 + a, 0.45)
     for j in range(14):
         bell(fx, 15.8 + j * 0.27 + hashf(j) * 0.1, 91 + (j * 5) % 12, 0.03)
-    # 21–34: праздничная тема (до мажор), колокольчики
-    theme = (67, 72, 72, 74, 72, 71, 69, 69, 69, 74, 74, 76, 74, 72, 71, 67, 67, 76, 76, 77, 76, 74, 72, 69, 67, 67, 69, 74, 71, 72, None, None)
-    for i, m_ in enumerate(theme * 2):
-        tb = 21.0 + i * 0.3
-        if tb > 36.0:
-            break
-        if i % 2 == 1:
-            P.jingle(fx, tb, 0.12, 0.012)
+    for j, m_ in enumerate((60, 64, 67, 72)):
+        mb(music, 18.4 + j * 0.25, m_, 0.08, tau=1.4)
+    # Бубенцы поверх темы финала.
+    for i in range(1, 51, 2):
+        P.jingle(fx, 21.0 + i * 0.3, 0.12, 0.012)
     for j in range(10):
         burst(fx, 21.2 + j * 0.27, 0.05, 0.05, lp=0.2)           # шаги по снегу
     # 27–40: салют — свист ракеты, хлопок, треск
@@ -543,12 +539,14 @@ def build_audio(path: Path):
         burst(fx, tb, 0.08, 0.22, lp=0.35)
         for c in range(6):
             burst(fx, tb + 0.35 + c * 0.13 + hashf(i * 9 + c) * 0.08, 0.015, 0.05, lp=0.9)
-    # 34–40: бой часов затихает, тёплый аккорд
+    # Последние удары часов затихают под музыку площади.
     for j, a in enumerate((34.2, 36.0, 37.8)):
         big_bom(fx, a, 0.22 * (0.7 ** j))
+    music = R.reverb(music)
+    music *= np.interp(np.arange(n) / SR, [19.6, 20.85], [1.0, 0.0])
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
-    C.mixdown(path, fx, SCORE)
+    C.mixdown(path, music, fx, SCORE)
 
 
 # ------------------------------------------------------------------ режиссура

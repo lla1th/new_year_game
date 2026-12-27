@@ -55,7 +55,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 10,
+          "id": 9,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -84,7 +84,7 @@
           ]
         },
         {
-          "id": 11,
+          "id": 10,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -113,7 +113,7 @@
           ]
         },
         {
-          "id": 12,
+          "id": 11,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -154,7 +154,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 13,
+          "id": 12,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -169,11 +169,11 @@
               "y": 0
             },
             {
-              "x": 415,
+              "x": 361,
               "y": 0
             },
             {
-              "x": 415,
+              "x": 361,
               "y": 45
             },
             {
@@ -183,13 +183,13 @@
           ]
         },
         {
-          "id": 14,
+          "id": 13,
           "name": "",
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1030,
-          "y": 834,
+          "x": 858,
+          "y": 807,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -198,16 +198,16 @@
               "y": 0
             },
             {
-              "x": 200,
+              "x": 474,
               "y": 0
             },
             {
-              "x": 200,
-              "y": 49
+              "x": 474,
+              "y": 84
             },
             {
               "x": 0,
-              "y": 49
+              "y": 84
             }
           ]
         }
@@ -225,12 +225,12 @@
       "objects": [
         {
           "id": 1,
-          "name": "lane_platform",
+          "name": "snail",
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 405,
-          "y": 802,
+          "x": 898,
+          "y": 524,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -239,54 +239,49 @@
               "y": 0
             },
             {
-              "x": 240,
+              "x": 440,
               "y": 0
             },
             {
-              "x": 240,
-              "y": 76
+              "x": 440,
+              "y": 320
             },
             {
               "x": 0,
-              "y": 76
+              "y": 320
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 730,
+              "value": 1585,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 935,
+              "value": 958,
               "type": "int"
             },
             {
               "name": "cursor",
-              "value": "exit",
+              "value": "talk",
               "type": "string"
             },
             {
               "name": "facing",
-              "value": "dl",
-              "type": "string"
-            },
-            {
-              "name": "enabledIf",
-              "value": "SQUARE_REACHED",
+              "value": "ul",
               "type": "string"
             }
           ]
         },
         {
           "id": 2,
-          "name": "snail",
+          "name": "tik",
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1020,
-          "y": 700,
+          "x": 1441,
+          "y": 415,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -295,27 +290,27 @@
               "y": 0
             },
             {
-              "x": 220,
+              "x": 120,
               "y": 0
             },
             {
-              "x": 220,
-              "y": 190
+              "x": 120,
+              "y": 150
             },
             {
               "x": 0,
-              "y": 190
+              "y": 150
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 960,
+              "value": 1521,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 950,
+              "value": 904,
               "type": "int"
             },
             {
@@ -332,12 +327,12 @@
         },
         {
           "id": 3,
-          "name": "tik",
+          "name": "tak",
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1400,
-          "y": 411,
+          "x": 1549,
+          "y": 415,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -361,12 +356,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1480,
+              "value": 1661,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 900,
+              "value": 904,
               "type": "int"
             },
             {
@@ -383,12 +378,12 @@
         },
         {
           "id": 4,
-          "name": "tak",
+          "name": "pendulum",
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1508,
-          "y": 411,
+          "x": 692,
+          "y": 576,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -397,27 +392,27 @@
               "y": 0
             },
             {
-              "x": 120,
+              "x": 124,
               "y": 0
             },
             {
-              "x": 120,
-              "y": 150
+              "x": 124,
+              "y": 224
             },
             {
               "x": 0,
-              "y": 150
+              "y": 224
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 1620,
+              "value": 564,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 900,
+              "value": 940,
               "type": "int"
             },
             {
@@ -434,57 +429,6 @@
         },
         {
           "id": 5,
-          "name": "pendulum",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "x": 740,
-          "y": 620,
-          "width": 0,
-          "height": 0,
-          "polygon": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 150,
-              "y": 0
-            },
-            {
-              "x": 150,
-              "y": 260
-            },
-            {
-              "x": 0,
-              "y": 260
-            }
-          ],
-          "properties": [
-            {
-              "name": "approachX",
-              "value": 950,
-              "type": "int"
-            },
-            {
-              "name": "approachY",
-              "value": 940,
-              "type": "int"
-            },
-            {
-              "name": "cursor",
-              "value": "talk",
-              "type": "string"
-            },
-            {
-              "name": "facing",
-              "value": "ul",
-              "type": "string"
-            }
-          ]
-        },
-        {
-          "id": 6,
           "name": "door",
           "type": "",
           "rotation": 0,
@@ -535,13 +479,13 @@
           ]
         },
         {
-          "id": 7,
+          "id": 6,
           "name": "clock",
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 860,
-          "y": 100,
+          "x": 901,
+          "y": 94,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -550,27 +494,27 @@
               "y": 0
             },
             {
-              "x": 540,
+              "x": 450,
               "y": 0
             },
             {
-              "x": 540,
-              "y": 530
+              "x": 450,
+              "y": 425
             },
             {
               "x": 0,
-              "y": 530
+              "y": 425
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 1130,
+              "value": 1126,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 921,
+              "value": 949,
               "type": "int"
             },
             {
@@ -586,13 +530,13 @@
           ]
         },
         {
-          "id": 8,
+          "id": 7,
           "name": "bench",
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 321,
-          "y": 650,
+          "x": 329.5,
+          "y": 668,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -601,27 +545,27 @@
               "y": 0
             },
             {
-              "x": 435,
+              "x": 386,
               "y": 0
             },
             {
-              "x": 435,
-              "y": 150
+              "x": 386,
+              "y": 136
             },
             {
               "x": 0,
-              "y": 150
+              "y": 136
             }
           ],
           "properties": [
             {
               "name": "approachX",
-              "value": 540,
+              "value": 524,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 900,
+              "value": 904,
               "type": "int"
             },
             {
@@ -637,7 +581,7 @@
           ]
         },
         {
-          "id": 9,
+          "id": 8,
           "name": "stairs",
           "type": "",
           "rotation": 0,
@@ -700,7 +644,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 15,
+          "id": 14,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -712,67 +656,43 @@
           "height": 0
         },
         {
-          "id": 16,
+          "id": 15,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 380,
+          "x": 460,
           "y": 960,
           "width": 0,
           "height": 0
         },
         {
-          "id": 17,
-          "name": "spawn_from_platform",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 730,
-          "y": 935,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 18,
-          "name": "spitz_from_platform",
-          "type": "",
-          "rotation": 0,
-          "visible": true,
-          "point": true,
-          "x": 804,
-          "y": 975,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "id": 19,
+          "id": 16,
           "name": "spawn_from_square",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 175,
+          "x": 134,
           "y": 880,
           "width": 0,
           "height": 0
         },
         {
-          "id": 20,
+          "id": 17,
           "name": "spitz_from_square",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 240,
-          "y": 920,
+          "x": 290,
+          "y": 916,
           "width": 0,
           "height": 0
         },
         {
-          "id": 21,
+          "id": 18,
           "name": "spawn_from_tower",
           "type": "",
           "rotation": 0,
@@ -784,14 +704,14 @@
           "height": 0
         },
         {
-          "id": 22,
+          "id": 19,
           "name": "spitz_from_tower",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1660,
-          "y": 900,
+          "x": 1580,
+          "y": 913,
           "width": 0,
           "height": 0
         }
@@ -808,20 +728,20 @@
       "y": 0,
       "objects": [
         {
-          "id": 23,
+          "id": 20,
           "name": "snail",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1130,
-          "y": 875,
+          "x": 1118,
+          "y": 844,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 875,
+              "value": 844,
               "type": "int"
             },
             {
@@ -830,14 +750,9 @@
               "type": "string"
             },
             {
-              "name": "flip",
-              "value": true,
-              "type": "bool"
-            },
-            {
               "name": "scale",
               "type": "float",
-              "value": 0.86
+              "value": 1.36
             },
             {
               "name": "ambient",
@@ -847,20 +762,20 @@
           ]
         },
         {
-          "id": 24,
+          "id": 21,
           "name": "tik",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1460,
-          "y": 561,
+          "x": 1501,
+          "y": 565,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 561,
+              "value": 565,
               "type": "int"
             },
             {
@@ -881,20 +796,20 @@
           ]
         },
         {
-          "id": 25,
+          "id": 22,
           "name": "tak",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1576,
-          "y": 561,
+          "x": 1617,
+          "y": 565,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 561,
+              "value": 565,
               "type": "int"
             },
             {
@@ -915,26 +830,31 @@
           ]
         },
         {
-          "id": 26,
+          "id": 23,
           "name": "pendulum",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 816,
-          "y": 869,
+          "x": 754,
+          "y": 795,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 869,
+              "value": 795,
               "type": "int"
             },
             {
               "name": "texture",
               "value": "pendulum",
               "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.9
             },
             {
               "name": "anim",
@@ -952,5 +872,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 27
+  "nextobjectid": 24
 }

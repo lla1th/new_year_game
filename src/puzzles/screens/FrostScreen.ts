@@ -147,7 +147,8 @@ export class FrostScreen extends OverlayScreen {
         this.board = scene.add.graphics();
         this.tool = null;
         if (!this.endless) {
-            this.photo = scene.add.image(x(3), y(24), 'clue_close_snapshot').setDisplaySize(PITCH * SIDE, PITCH * SIDE);
+            this.photo = scene.add.image(x(3), y(24), 'clue_close_snapshot');
+            this.photo.setScale(PITCH * SIDE / Math.max(this.photo.width, this.photo.height));
             playfield.add(this.photo);
         }
         playfield.add(this.board);
@@ -324,7 +325,6 @@ export class FrostScreen extends OverlayScreen {
             this.message.set('Снимок оттаял!');
             if (this.photo) {
                 this.scene.tweens.add({ targets: [this.board, this.markers, ...this.pieces.flatMap(p => [p.box, p.ice])], alpha: 0, duration: 300 });
-                this.scene.tweens.add({ targets: this.photo, displayHeight: PITCH * SIDE * 9 / 16, duration: 300 });
             }
             this.services.sfx('sfx_solve');
             this.scene.time.delayedCall(650, () => this.solve());

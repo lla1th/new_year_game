@@ -562,14 +562,6 @@
    ]
   },
   {
-   "key": "bg_stub",
-   "path": "img/backgrounds/bg_stub.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
    "key": "ksyusha_t17",
    "path": "img/characters/ksyusha_walk_side_sheet.webp",
    "kind": "spritesheet",
@@ -857,23 +849,16 @@
    ]
   },
   {
-   "key": "bg_sorting", "path": "img/backgrounds/bg_post.png", "kind": "image", "levels": ["SQUARE"]
-  },
-  {"key": "bg_press", "path": "img/backgrounds/bg_press.png", "kind": "image", "levels": ["SQUARE"]},
-  {"key": "bg_pond", "path": "img/backgrounds/bg_pond.png", "kind": "image", "levels": ["SQUARE"]},
-  {"key": "pond_skaters", "path": "img/characters/pond_skaters_sheet.webp", "kind": "spritesheet", "frameWidth": 768, "frameHeight": 512, "levels": ["SQUARE"]},
-  {
-   "key": "bg_annex", "path": "img/backgrounds/bg_annex.webp", "kind": "image", "levels": ["SQUARE"]
-  },
-  {
-   "key": "bg_post", "path": "img/backgrounds/bg_post.webp", "kind": "image", "levels": ["SQUARE"]
-  },
-  {
-   "key": "bg_rink", "path": "img/backgrounds/bg_rink.webp", "kind": "image", "levels": ["SQUARE"]
+   "key": "fg_square",
+   "path": "img/backgrounds/fg_square_t23.webp",
+   "kind": "image",
+   "levels": [
+    "SQUARE"
+   ]
   },
   {
    "key": "bg_square",
-   "path": "img/backgrounds/bg_square_dark_t23.webp",
+   "path": "img/backgrounds/bg_square_t23.webp",
    "kind": "image",
    "levels": [
     "SQUARE"
@@ -1733,14 +1718,6 @@
    ]
   },
   {
-   "key": "fg_square",
-   "path": "img/backgrounds/fg_square_t23.webp",
-   "kind": "image",
-   "levels": [
-    "SQUARE"
-   ]
-  },
-  {
    "key": "anim_smoke_cage",
    "path": "img/props/anim_smoke_cage.png",
    "kind": "image",
@@ -1789,46 +1766,6 @@
    ]
   },
   {
-   "key": "prop_cage_bar_loose",
-   "path": "img/props/prop_cage_bar_loose.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "prop_champagne_cork",
-   "path": "img/props/prop_champagne_cork.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "prop_fridge_open",
-   "path": "img/props/prop_fridge_open.webp",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "prop_garland_lights",
-   "path": "img/props/prop_garland_lights.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "prop_golden_cage_closed",
-   "path": "img/props/prop_golden_cage_closed.webp",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
    "key": "prop_golden_cage_open",
    "path": "img/props/prop_golden_cage_open.webp",
    "kind": "image",
@@ -1864,22 +1801,6 @@
   {
    "key": "prop_lever_up",
    "path": "img/props/prop_lever_up.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "prop_sausage",
-   "path": "img/props/prop_sausage.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
-   "key": "prop_tangerine",
-   "path": "img/props/prop_tangerine.png",
    "kind": "image",
    "levels": [
     "common"
@@ -1975,6 +1896,12 @@
   },
   {"key": "duel_bg", "path": "img/puzzles/duel_bg.webp", "kind": "image", "levels": ["demand"]},
   {"key": "duel_mug", "path": "img/puzzles/duel_mug.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "duel_hand", "path": "img/puzzles/duel_hand.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "duel_snack_hand", "path": "img/puzzles/duel_snack_hand.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "duel_sleeve", "path": "img/puzzles/duel_sleeve.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "duel_set_down", "path": "img/puzzles/duel_set_down.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "duel_plate", "path": "img/puzzles/duel_plate.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "duel_toast", "path": "img/puzzles/duel_toast.webp", "kind": "image", "levels": ["demand"]},
   {"key": "duel_hmurych", "path": "img/puzzles/duel_hmurych.webp", "kind": "spritesheet", "levels": ["demand"], "frameWidth": 512, "frameHeight": 480},
   {"key": "duel_counter", "path": "img/puzzles/duel_counter.webp", "kind": "image", "levels": ["demand"]},
   {"key": "bg_bar", "path": "img/backgrounds/bg_bar_t23.webp", "kind": "image", "levels": ["SQUARE"]},
@@ -1988,8 +1915,6 @@
   {"key": "bar_guest_talk", "path": "img/characters/bar_guest.webp", "kind": "spritesheet", "levels": ["SQUARE"], "frameWidth": 282, "frameHeight": 480, "anims": { "loop": { "frames": [1, 2, 3, 4, 5], "frameRate": 8, "repeat": 0 } } },
   {"key": "prop_bar_plush", "path": "img/props/prop_bar_plush.webp", "kind": "image", "levels": ["SQUARE"]},
   {"key": "prop_bar_coaster", "path": "img/props/prop_bar_coaster.webp", "kind": "image", "levels": ["SQUARE"]},
-  {"key": "prop_bar_sign_off", "path": "img/props/prop_bar_sign_off.webp", "kind": "image", "levels": ["SQUARE"]},
-  {"key": "prop_bar_sign_on", "path": "img/props/prop_bar_sign_on.webp", "kind": "image", "levels": ["SQUARE"]},
   {"key": "bg_factory_yard", "path": "img/backgrounds/bg_factory_yard.webp", "kind": "image", "levels": ["FACTORY"]},
   {
    "key": "bg_factory_storage",
@@ -2226,14 +2151,6 @@
    ]
   },
   {
-   "key": "express_dining_chair",
-   "path": "img/props/express_dining_chair.webp",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
    "key": "express_stretcher",
    "path": "img/props/express_stretcher.webp",
    "kind": "image",
@@ -2351,16 +2268,8 @@
   {"key": "bg_fair_backyard_lit", "path": "img/backgrounds/bg_fair_backyard_lit.webp", "kind": "image", "levels": ["FAIR"]},
   {"key": "prop_carousel_column", "path": "img/props/prop_carousel_column.webp", "kind": "image", "levels": ["FAIR"]},
   {"key": "fg_carousel_canopy", "path": "img/props/fg_carousel_canopy.webp", "kind": "image", "levels": ["FAIR"]},
-  {"key": "prop_square_cocoa_cart", "path": "img/props/prop_square_cocoa_cart.webp", "kind": "image", "levels": ["SQUARE"]},
-  {"key": "prop_square_gift_sled", "path": "img/props/prop_square_gift_sled.webp", "kind": "image", "levels": ["SQUARE"]},
-  {"key": "square_travellers", "path": "img/characters/square_travellers.webp", "kind": "image", "levels": ["SQUARE"]},
-  {"key": "square_crowd_back", "path": "img/characters/square_crowd_back.webp", "kind": "image", "levels": ["SQUARE"]},
   {"key": "snowman_snowball", "path": "img/characters/snowman_snowball_sheet.webp", "kind": "spritesheet", "levels": ["SQUARE"], "frameWidth": 384, "frameHeight": 384},
   {"key": "square_window_shadows", "path": "img/props/square_window_shadows.webp", "kind": "spritesheet", "levels": ["SQUARE"], "frameWidth": 240, "frameHeight": 200},
-  {"key": "prop_square_fair_lit", "path": "img/props/prop_square_fair_lit.webp", "kind": "image", "levels": ["SQUARE"]},
-  {"key": "prop_square_factory_lit", "path": "img/props/prop_square_factory_lit.webp", "kind": "image", "levels": ["SQUARE"]},
-  {"key": "prop_square_garland_left_lit", "path": "img/props/prop_square_garland_left_lit.webp", "kind": "image", "levels": ["SQUARE"]},
-  {"key": "prop_square_garland_right_lit", "path": "img/props/prop_square_garland_right_lit.webp", "kind": "image", "levels": ["SQUARE"]},
   {"key": "prop_carousel_horses", "path": "img/props/prop_carousel_horses.webp", "kind": "spritesheet", "levels": ["FAIR"], "frameWidth": 205, "frameHeight": 400},
   {"key": "ksyusha_carousel_ride", "path": "img/characters/ksyusha_carousel_ride.webp", "kind": "image", "levels": ["FAIR"]},
   {"key": "fair_puppet_child", "path": "img/characters/fair_puppet_child.webp", "kind": "spritesheet", "levels": ["FAIR"], "frameWidth": 184, "frameHeight": 250, "anims": {"loop": {"frames": {"start": 0, "end": 23}, "frameRate": 6, "repeat": -1}}},
@@ -2482,14 +2391,6 @@
    }
   },
   {
-   "key": "lekha_body",
-   "path": "img/characters/lekha_body.png",
-   "kind": "image",
-   "levels": [
-    "common"
-   ]
-  },
-  {
    "key": "lekha_detective_still",
    "path": "img/characters/lekha_detective.webp",
    "kind": "image",
@@ -2599,14 +2500,6 @@
    ]
   },
   {
-   "key": "station_crate",
-   "path": "img/props/station_crate.png",
-   "kind": "image",
-   "levels": [
-    "STATION"
-   ]
-  },
-  {
    "key": "walrus_inspector_body",
    "path": "img/characters/walrus_inspector_body.png",
    "kind": "image",
@@ -2625,6 +2518,14 @@
   {
    "key": "bg_cave",
    "path": "img/backgrounds/bg_cave_t23.webp",
+   "kind": "image",
+   "levels": [
+    "CAVE"
+   ]
+  },
+  {
+   "key": "prop_clock_parts_empty",
+   "path": "img/props/prop_clock_parts_empty.png",
    "kind": "image",
    "levels": [
     "CAVE"
@@ -4046,14 +3947,6 @@
    }
   },
   {
-   "key": "prop_box_m",
-   "path": "img/props/prop_clock_box_m.png",
-   "kind": "image",
-   "levels": [
-    "CHAPEL"
-   ]
-  },
-  {
    "key": "prop_box_s",
    "path": "img/props/prop_clock_box_s.png",
    "kind": "image",
@@ -4423,6 +4316,7 @@
   {"key": "pz_wires_bg", "path": "img/puzzles/pz_wires_bg.webp", "kind": "image", "levels": ["demand"]},
   {"key": "pz_sacks_bg", "path": "img/puzzles/pz_sacks_bg.webp", "kind": "image", "levels": ["demand"]},
   {"key": "pz_hide_bg", "path": "img/puzzles/pz_hide_bg.webp", "kind": "image", "levels": ["demand"]},
+  {"key": "hide_konditer", "path": "img/portraits/portrait_konditer.png", "kind": "image", "levels": ["demand"]},
   {"key": "pz_lock_bg", "path": "img/puzzles/pz_lock_bg.webp", "kind": "image", "levels": ["demand"]},
   {"key": "pz_tracks_bg", "path": "img/puzzles/pz_tracks_bg.webp", "kind": "image", "levels": ["demand"]},
   {"key": "clue_close_snowflake", "path": "img/clues/clue_close_snowflake.webp", "kind": "image", "levels": ["demand"]},
@@ -4462,7 +4356,6 @@
   {"key": "train_door_peacock_closed", "path": "img/props/train_door_peacock_closed.webp", "kind": "image", "levels": ["STATION"]},
   {"key": "train_door_plombir_closed", "path": "img/props/train_door_plombir_closed.webp", "kind": "image", "levels": ["STATION"]},
   {"key": "train_door_fifa_closed", "path": "img/props/train_door_fifa_closed.webp", "kind": "image", "levels": ["STATION"]},
-  {"key": "train_gromov", "path": "img/backgrounds/train_gromov_stage.webp", "kind": "image", "levels": ["STATION"]},
   {"key": "gromov_still", "path": "img/characters/gromov_still.webp", "kind": "image", "levels": ["STATION"]},
   {"key": "train_passenger_list", "path": "img/items/inventory/item_passenger_list.webp", "kind": "image", "levels": ["STATION"]},
   {
@@ -4484,6 +4377,10 @@
    "key": "fifa_express_talk", "path": "img/characters/fifa_express_talk_sheet.webp",
    "kind": "spritesheet", "levels": ["STATION"], "frameWidth": 384, "frameHeight": 384,
    "anims": { "loop": { "frames": [1, 2, 2, 1, 0, 1, 0, 2, 1, 2, 0, 6, 7, 6, 3, 5, 4, 3, 4, 5, 5, 4, 3, 5, 4, 3, 6, 6], "frameRate": 9, "repeat": -1 } }
+  },
+  {
+   "key": "sfx_beloper_knock", "path": "audio/sfx/sfx_beloper_knock",
+   "kind": "audio", "levels": ["STATION"]
   },
   {
    "key": "beloper_express_idle", "path": "img/characters/beloper_express_idle_sheet.webp",

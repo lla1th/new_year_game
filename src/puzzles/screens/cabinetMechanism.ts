@@ -5,12 +5,12 @@ import { RING_STEPS, type GearSize, type Ring, type RingOffsets } from '../logic
 export const RING_ANGLE = 2 * Math.PI / RING_STEPS;
 export const RING_RADII = [161, 118, 75] as const;
 export const RING_WIDTH = 32;
-const ASSETS: Record<GearSize, string> = { 1: 'prop_spare_gear_s', 2: 'prop_spare_gear_m', 3: 'prop_spare_gear_l' };
+export const GEAR_ART: Record<GearSize, string> = { 1: 'prop_spare_gear_s', 2: 'prop_spare_gear_m', 3: 'prop_spare_gear_l' };
 const INK = 0x28171b;
 const GOLD = 0xe9aa5d;
 
 export function createGear(scene: Scene, size: GearSize, radius: number): GameObjects.Container {
-    const key = ASSETS[size];
+    const key = GEAR_ART[size];
     if (scene.textures.exists(key) && !isPlaceholder(key)) {
         return scene.add.container(0, 0, [scene.add.image(0, 0, key).setDisplaySize(radius * 2.06, radius * 2.06)]);
     }

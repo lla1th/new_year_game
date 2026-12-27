@@ -18,12 +18,13 @@ export const dialogs: Record<string, unknown[]> = readJson('data/dialogs.json');
  * `talk` — чем игрок закончил меню разговора (по умолчанию выбрал «Спросить о находке»).
  * `puzzles` decides what openPuzzle returns (default: solved). goto to the same level switches the screen.
  */
-export function harness(level: LevelScript, opts: { puzzles?: Partial<Record<PuzzleId, boolean>>; talk?: TalkResult; onPuzzle?: (id: PuzzleId, state: GameStateModel) => void } = {}) {
-  const state = new GameStateModel();
+export function harness(level: LevelScript, opts: { state?: GameStateModel; puzzles?: Partial<Record<PuzzleId, boolean>>; talk?: TalkResult; onPuzzle?: (id: PuzzleId, state: GameStateModel) => void } = {}) {
+  const state = opts.state ?? new GameStateModel();
   // Остальные районы открываются только после получения лупы в башне.
-  if (level.levelId !== 'HOME' && level.levelId !== 'CHAPEL') state.setFlag('TOWER_LOUPE_GOT');
+  if (!opts.state && level.levelId !== 'HOME' && level.levelId !== 'CHAPEL') state.setFlag('TOWER_LOUPE_GOT');
   const log: string[] = [];
   let screen = level.firstScreen;
+  let destination: { level: LevelScript['levelId']; screen?: string } | undefined;
   const ctx: ScriptContext = {
     state,
     say: async (s, k) => { log.push(`say:${s}:${k}`); },
@@ -31,8 +32,10 @@ export function harness(level: LevelScript, opts: { puzzles?: Partial<Record<Puz
     anim: async n => { log.push(`anim:${n}`); },
     sfx: n => { log.push(`sfx:${n}`); },
     walkTo: async p => { log.push(`walkTo:${p}`); },
+    walkToXY: async p => { log.push(`walkTo:${p.x},${p.y}`); },
     openPuzzle: async id => { log.push(`puzzle:${id}`); opts.onPuzzle?.(id, state); return opts.puzzles?.[id] ?? true; },
     goto: async (l, s) => {
+      destination = { level: l, screen: s };
       log.push(`goto:${l}:${s ?? ''}`);
       if (l === level.levelId) screen = s ?? level.firstScreen;
     },
@@ -50,6 +53,7 @@ export function harness(level: LevelScript, opts: { puzzles?: Partial<Record<Puz
   const script = (id: string) => runner.pickScript(scr().hotspots, id);
   return {
     state, log, runner,
+    get destination() { return destination; },
     get screen() { return screen; },
     setScreen: (s: string) => { screen = s; },
     enter: async (s?: string) => { if (s) screen = s; await runner.run(scr().onEnter ?? []); },

@@ -188,7 +188,7 @@ for (const finale of [false, true]) test(finale ? 'экспресс: поряд�
             await game.settle();
             return (await game.state())?.flags;
         }, { timeout: 60_000 }).toContain(flag);
-        await game.overlayClosed();
+        await leave();
     };
     if (!finale) {
         // Пока вопрос о пятне открыт, к Фифе главного вопроса нет.

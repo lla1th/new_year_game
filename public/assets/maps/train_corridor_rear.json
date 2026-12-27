@@ -55,7 +55,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 11,
+          "id": 12,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -112,7 +112,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 12,
+          "id": 13,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -141,7 +141,7 @@
           ]
         },
         {
-          "id": 13,
+          "id": 14,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -170,7 +170,7 @@
           ]
         },
         {
-          "id": 14,
+          "id": 15,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -263,6 +263,62 @@
         },
         {
           "id": 2,
+          "name": "feather",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 361,
+          "y": 765,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 130,
+              "y": 0
+            },
+            {
+              "x": 130,
+              "y": 110
+            },
+            {
+              "x": 0,
+              "y": 110
+            }
+          ],
+          "properties": [
+            {
+              "name": "approachX",
+              "value": 326,
+              "type": "int"
+            },
+            {
+              "name": "approachY",
+              "value": 929,
+              "type": "int"
+            },
+            {
+              "name": "cursor",
+              "value": "hand",
+              "type": "string"
+            },
+            {
+              "name": "facing",
+              "value": "ur",
+              "type": "string"
+            },
+            {
+              "name": "hiddenIf",
+              "value": "EXP_FEATHER_TAKEN",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 3,
           "name": "door_plombir",
           "type": "",
           "rotation": 0,
@@ -313,7 +369,7 @@
           ]
         },
         {
-          "id": 3,
+          "id": 4,
           "name": "door_ledenchik",
           "type": "",
           "rotation": 0,
@@ -364,7 +420,7 @@
           ]
         },
         {
-          "id": 4,
+          "id": 5,
           "name": "icicle",
           "type": "",
           "rotation": 0,
@@ -425,7 +481,7 @@
           ]
         },
         {
-          "id": 5,
+          "id": 6,
           "name": "fifa_hat",
           "type": "",
           "rotation": 0,
@@ -481,7 +537,7 @@
           ]
         },
         {
-          "id": 6,
+          "id": 7,
           "name": "ledenchik_hat",
           "type": "",
           "rotation": 0,
@@ -537,7 +593,7 @@
           ]
         },
         {
-          "id": 7,
+          "id": 8,
           "name": "peacock_key",
           "type": "",
           "rotation": 0,
@@ -593,7 +649,7 @@
           ]
         },
         {
-          "id": 8,
+          "id": 9,
           "name": "plombir_key",
           "type": "",
           "rotation": 0,
@@ -649,7 +705,7 @@
           ]
         },
         {
-          "id": 9,
+          "id": 10,
           "name": "station_time",
           "type": "",
           "rotation": 0,
@@ -700,7 +756,7 @@
           ]
         },
         {
-          "id": 10,
+          "id": 11,
           "name": "to_dining",
           "type": "",
           "rotation": 0,
@@ -763,7 +819,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 15,
+          "id": 16,
           "name": "spawn",
           "type": "",
           "rotation": 0,
@@ -775,19 +831,19 @@
           "height": 0
         },
         {
-          "id": 16,
+          "id": 17,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 185,
-          "y": 950,
+          "x": 425,
+          "y": 969,
           "width": 0,
           "height": 0
         },
         {
-          "id": 17,
+          "id": 18,
           "name": "spawn_from_peacock",
           "type": "",
           "rotation": 0,
@@ -799,19 +855,19 @@
           "height": 0
         },
         {
-          "id": 18,
+          "id": 19,
           "name": "spitz_from_peacock",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 470,
+          "x": 370,
           "y": 945,
           "width": 0,
           "height": 0
         },
         {
-          "id": 19,
+          "id": 20,
           "name": "spawn_from_plombir",
           "type": "",
           "rotation": 0,
@@ -823,19 +879,19 @@
           "height": 0
         },
         {
-          "id": 20,
+          "id": 21,
           "name": "spitz_from_plombir",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 878,
+          "x": 1100,
           "y": 945,
           "width": 0,
           "height": 0
         },
         {
-          "id": 21,
+          "id": 22,
           "name": "spawn_from_ledenchik",
           "type": "",
           "rotation": 0,
@@ -847,19 +903,19 @@
           "height": 0
         },
         {
-          "id": 22,
+          "id": 23,
           "name": "spitz_from_ledenchik",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1286,
+          "x": 1180,
           "y": 945,
           "width": 0,
           "height": 0
         },
         {
-          "id": 23,
+          "id": 24,
           "name": "spawn_from_dining",
           "type": "",
           "rotation": 0,
@@ -871,13 +927,13 @@
           "height": 0
         },
         {
-          "id": 24,
+          "id": 25,
           "name": "spitz_from_dining",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 242,
+          "x": 350,
           "y": 935,
           "width": 0,
           "height": 0
@@ -895,7 +951,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 25,
+          "id": 26,
           "name": "peacock_door_closed",
           "type": "",
           "rotation": 0,
@@ -924,7 +980,41 @@
           ]
         },
         {
-          "id": 26,
+          "id": 27,
+          "name": "feather",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 426,
+          "y": 875,
+          "width": 0,
+          "height": 0,
+          "properties": [
+            {
+              "name": "depthY",
+              "value": 875,
+              "type": "int"
+            },
+            {
+              "name": "texture",
+              "value": "train_feather",
+              "type": "string"
+            },
+            {
+              "name": "scale",
+              "type": "float",
+              "value": 0.55
+            },
+            {
+              "name": "hideIf",
+              "value": "EXP_FEATHER_TAKEN",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 28,
           "name": "plombir_door_closed",
           "type": "",
           "rotation": 0,
@@ -953,7 +1043,7 @@
           ]
         },
         {
-          "id": 27,
+          "id": 29,
           "name": "icicle",
           "type": "",
           "rotation": 82,
@@ -992,7 +1082,7 @@
           ]
         },
         {
-          "id": 28,
+          "id": 30,
           "name": "fifa_hat",
           "type": "",
           "rotation": 0,
@@ -1041,7 +1131,7 @@
           ]
         },
         {
-          "id": 29,
+          "id": 31,
           "name": "ledenchik_hat",
           "type": "",
           "rotation": 0,
@@ -1095,7 +1185,7 @@
           ]
         },
         {
-          "id": 30,
+          "id": 32,
           "name": "peacock_key",
           "type": "",
           "rotation": 0,
@@ -1144,7 +1234,7 @@
           ]
         },
         {
-          "id": 31,
+          "id": 33,
           "name": "plombir_key",
           "type": "",
           "rotation": 0,
@@ -1201,5 +1291,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 32
+  "nextobjectid": 34
 }

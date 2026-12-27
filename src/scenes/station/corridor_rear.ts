@@ -1,4 +1,5 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
+import { admitGuests } from './gromovSteps';
 import { banter } from './banter';
 import { cabinDoor, pickUp } from './doors';
 import { movePassengers, passenger } from './passengers';
@@ -10,18 +11,19 @@ export default defineScreen({
   depthScale: { stops: [[765,0.77],[935,0.96],[1060,1.03]] },
   walkable: [[[65, 775], [180, 775], [200, 838], [1680, 838], [1720, 765], [1850, 765], [1890, 1060], [65, 1060]]],
   blockers: [[[25, 790], [73, 790], [73, 895], [25, 895]], [[1850, 770], [1905, 770], [1905, 857], [1850, 857]], [[1690, 750], [1900, 750], [1900, 832], [1690, 832]]],
-  points: { spawn: [260, 930], spitz_spawn: [185, 950] },
+  points: { spawn: [260, 930], spitz_spawn: [425, 969] },
   arrivals: {
-    peacock: { ksyusha: [530, 900], spitz: [470, 945] },
-    plombir: { ksyusha: [938, 900], spitz: [878, 945] },
-    ledenchik: { ksyusha: [1346, 900], spitz: [1286, 945] },
-    dining: { ksyusha: [190, 880], spitz: [242, 935] },
+    peacock: { ksyusha: [530, 900], spitz: [370, 945] },
+    plombir: { ksyusha: [938, 900], spitz: [1100, 945] },
+    ledenchik: { ksyusha: [1346, 900], spitz: [1180, 945] },
+    dining: { ksyusha: [190, 880], spitz: [350, 935] },
   },
   banter: banter('EXP_AT_HAT', 'EXP_AT_KEY'),
   async onEnter(g) {
     movePassengers(g);
     await g.play('express_rear_labels');
     if (g.hasClue('CLUE_STATION_TIME')) await g.play('express_station_time');
+    await admitGuests(g);
   },
   objects: {
     door_peacock: sceneObject({
@@ -34,6 +36,17 @@ export default defineScreen({
       at: [536, 782],
       sprite: { texture: 'train_door_peacock_closed' },
       states: [{ when: 'EXP_DOOR_PEACOCK', visible: false }],
+    }),
+    feather: sceneObject({
+      at: [426, 875],
+      scale: 0.55,
+      sprite: { texture: 'train_feather' },
+      states: [{ when: 'EXP_FEATHER_TAKEN', visible: false }],
+      click: { size: [130, 110], offset: [0, 0] },
+      approach: { at: [-100, 54], face: 'ur' },
+      cursor: 'hand',
+      hiddenIf: 'EXP_FEATHER_TAKEN',
+      ...pickUp('ITEM_FEATHER', 'EXP_FEATHER_TAKEN', 'station.doors.feather.taken'),
     }),
     door_plombir: sceneObject({
       at: [938, 780],

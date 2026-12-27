@@ -49,7 +49,7 @@ export default defineScreen({
   depthScale: { stops: [[735,0.76],[950,0.96],[1060,1.02]] },
   walkable: [[[80, 800], [3790, 800], [3790, 1060], [80, 1060]], [[80, 750], [270, 750], [270, 835], [80, 835]], [[3470, 750], [3770, 750], [3770, 835], [3470, 835]]],
   // Лента и готовые коробки стоят на полу перед баком.
-  blockers: [[[1270, 700], [3120, 700], [3120, 868], [1270, 868]]],
+  blockers: [[[1130, 760], [1270, 760], [1270, 810], [1130, 810]], [[1270, 700], [3120, 700], [3120, 868], [1270, 868]]],
   async onEnter(g) {
     migrateOldSave(g);
     if (g.has('FACTORY_INTRO')) return;
@@ -58,18 +58,18 @@ export default defineScreen({
     g.set('FACTORY_INTRO');
     g.checkpoint();
   },
-  points: { spawn: [3380, 960], spitz_spawn: [3290, 990], konditer_oven: [700, 870], konditer_desk: [1020, 853] },
+  points: { spawn: [3595, 948], spitz_spawn: [3760, 986], konditer_oven: [700, 870], konditer_desk: [1020, 853] },
   arrivals: {
-    storage: { ksyusha: [265, 822], spitz: [353, 881] },
-    yard: { ksyusha: [3600, 830], spitz: [3510, 860] },
+    storage: { ksyusha: [265, 822], spitz: [420, 881] },
+    yard: { ksyusha: [3560, 809], spitz: [3715, 865] },
   },
   objects: {
     marmeladych: sceneObject({
-      at: [1345, 775],
+      at: [1358, 756],
       sprite: { texture: 'marmeladych_body', anim: 'marmeladych_hide', ambient: 'ambient.marmeladych_hide' },
       states: [{ when: 'FACTORY_MARM_COCOA', visible: false }],
       click: { size: [220, 270], offset: [8, 22] },
-      approach: { at: [-174, 90], face: 'ur' },
+      approach: { at: [-203, 118], face: 'ur' },
       cursor: 'talk',
       hiddenIf: 'FACTORY_MARM_COCOA',
       onUse: g => g.say('marmeladych', 'factory.marmeladych.shake'),
@@ -85,7 +85,7 @@ export default defineScreen({
       flip: false,
     }),
     marmeladych_chew: sceneObject({
-      at: [1215, 778], depthY: 790,
+      at: [1204, 786], depthY: 799,
       sprite: { texture: 'marmeladych_body', anim: 'marmeladych_chew', speaker: 'marmeladych', canTurn: true, ambient: 'ambient.marmeladych_chew' },
       states: [{ when: { not: 'FACTORY_MARM_COCOA' }, visible: false }],
       click: { size: [158, 287], offset: [0, 17] },
@@ -169,18 +169,18 @@ export default defineScreen({
       // Лента поехала — вместо солёных рядов по ней едут новые пряники (`factoryMotion.ts`).
       states: [{ when: 'FACTORY_VALVE_ON', visible: false }],
     }),
-    // Вентиль в гнезде бака и струя глазури на ленту — видно, что бак ожил.
+    // Вентиль и струя за движущимися пряниками (глубина ленты 845, пряников 847).
     glaze_flow: sceneObject({
-      at: [2590, 752], depthY: 848, scale: 0.35, sprite: { texture: 'prop_factory_glaze_flow' },
+      at: [2590, 745], depthY: 846, scale: 0.16, sprite: { texture: 'prop_factory_glaze_flow' },
       states: [{ when: { not: 'FACTORY_VALVE_ON' }, visible: false }],
     }),
     valve_on: sceneObject({
-      at: [2590, 716], depthY: 849, scale: 0.55, sprite: { texture: 'prop_factory_valve_on' },
+      at: [2590, 709], depthY: 846, scale: 0.45, sprite: { texture: 'prop_factory_valve_on' },
       states: [{ when: { not: 'FACTORY_VALVE_ON' }, visible: false }],
     }),
     // После примирения стоит справа от Пряни и смотрит на неё: мир виден в одном кадре.
     konditer_calm: sceneObject({
-      at: [3420, 850],
+      at: [3400, 872],
       flip: true,
       sprite: { texture: 'konditer_body', anim: 'konditer_calm', speaker: 'konditer', canTurn: true, ambient: 'ambient.konditer_calm' },
       // После поездки Пряни выходит во двор (`yard.ts`, `konditer_out`).
@@ -203,7 +203,7 @@ export default defineScreen({
     }),
     pryanya: sceneObject({
       // В ролике Пряня высотой примерно до колена Кондитера.
-      at: [3190, 805], scale: 0.34,
+      at: [3165, 824], scale: 0.34,
       flip: true,
       sprite: { texture: 'pryanya_body_strike', anim: 'pryanya_strike', canTurn: true, ambient: 'ambient.pryanya_strike' },
       // До пряток Пряня сидит на конвейере, притворяясь пряником (P-HIDE).
@@ -237,7 +237,7 @@ export default defineScreen({
     }),
     // Мирится и ждёт, пока цех заработает; потом убегает во двор (`yard.ts`, `pryanya_waits`).
     pryanya_ready: sceneObject({
-      at: [3250, 850], scale: 0.34,
+      at: [3210, 874], scale: 0.34,
       flip: true,
       sprite: { texture: 'pryanya_ready_idle', anim: 'pryanya_ready', speaker: 'pryanya', ambient: 'ambient.pryanya_ready' },
       states: [{ when: 'FACTORY_DONE', visible: false }, { when: { not: 'FACTORY_RECONCILED' }, visible: false }],

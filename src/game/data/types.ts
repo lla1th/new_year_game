@@ -52,11 +52,10 @@ export const FLAG_IDS = [
   'HOME_NOTEBOOK_GOT', 'TOWER_CABINET_OPEN', 'TOWER_LOUPE_GOT', 'NOTEBOOK_TUTORIAL_SEEN', 'TOWER_GAP_SEEN',
   'FAIR_LIT', 'FAIR_GALLERY_RECORD', 'SLEIGH_MOVED', 'FACTORY_DONE', 'EXPRESS_SOLVED', 'SVETA_THAWED', 'SQUARE_STAR_LIT', 'CAGE_DONE', 'DEDUCED',
   'GATES_OPEN', 'CAVE_FOUND', 'CAVE_DONE', 'MIDNIGHT', 'MIDNIGHT_SQUARE',
-  'MIDNIGHT_SQUARE_INTRO_SEEN',
+  'CHAPEL_FINALE_SNAIL_SEEN', 'MIDNIGHT_SQUARE_INTRO_SEEN',
   // план 2: ярмарка и фабрика
   'SQUARE_BAR_COASTER', 'SQUARE_BAR_HEARD', 'SQUARE_BAR_TOASTED', 'SQUARE_BAR_DUEL_WON',
   'FAIR_SNOWMAN_NOSE', 'FAIR_SHED_DUG', 'FAIR_HOOK_TAKEN', 'FAIR_DRIFT_BULB', 'FAIR_BLESK_HUNG', 'FAIR_BULBS_IN', 'FAIR_SHOW_SEEN', 'SQUARE_SEEN_FAIR', 'SQUARE_SEEN_FACTORY',
-  'SQUARE_POST_STAMPED', 'SQUARE_POST_SENT', 'SQUARE_RINK_SKATES', 'SQUARE_RINK_OPEN',
   'SQUARE_MAP_FAIR', 'SQUARE_MAP_FACTORY', 'SQUARE_MAP_STAR', 'SQUARE_MAP_FOREST', 'SQUARE_MAP_CAVE',
   'FAIR_GIFT_STAR_GONE', 'SQUARE_GIFT_BELL_GONE', 'FACTORY_GIFT_WHEEL_GONE', 'FAIR_GIFT_HAT_GONE',
   'FACTORY_MEM_BELL', 'FACTORY_MEM_STAR', 'FACTORY_MEM_WHEEL', 'FACTORY_MEM_HAT',
@@ -75,7 +74,7 @@ export const FLAG_IDS = [
   'EXPRESS_LEKHA_BRIEFED', 'EXPRESS_LINK_STAIN', 'EXPRESS_LINK_FROZEN', 'EXPRESS_LINK_TIME', 'EXPRESS_LINK_TEA', 'EXPRESS_LINK_SALT',
   'EXPRESS_LINK_FIFA', 'EXPRESS_LINK_PEACOCK', 'EXPRESS_LINK_PLOMBIR', 'EXPRESS_LINK_LEDENCHIK',
   // запертые купе: дверь осмотрена, дверь открыта, просьба услышана, шаги задач
-  'EXP_SEEN_PEACOCK', 'EXP_SEEN_PLOMBIR', 'EXP_SEEN_FIFA', 'EXP_DOOR_PEACOCK', 'EXP_DOOR_PLOMBIR', 'EXP_DOOR_FIFA',
+  'EXP_SEEN_PEACOCK', 'EXP_SEEN_PLOMBIR', 'EXP_SEEN_FIFA', 'EXP_PEACOCK_UNLOCKED', 'EXP_DOOR_PEACOCK', 'EXP_DOOR_PLOMBIR', 'EXP_DOOR_FIFA',
   'EXP_ASKED_KEY', 'EXP_ASKED_HEATER', 'EXP_ASKED_SHAPE', 'EXP_BUCKET_TAKEN', 'EXP_BUCKET_FILLED', 'EXP_PLOMBIR_COOLED',
   'EXP_HEATER_GOT', 'EXP_FEATHER_TAKEN', 'EXP_ICICLE_TAKEN', 'EXP_KEY_SHAPE', 'EXP_CANE_TAKEN', 'EXP_CANDY_KEY',
   // разговоры пассажиров между собой
@@ -85,7 +84,7 @@ export const FLAG_IDS = [
   'EXP_GOSSIP_TAIL', 'EXP_GOSSIP_ICE', 'EXP_GOSSIP_HAT', 'EXP_GOSSIP_KEY', 'EXP_GOSSIP_ALL',
   // суфлёр Громов: голос за дверью, шаги к паролю, дверь, суфлёрская книга, маркиз ушёл к себе
   'EXP_LIST_SEEN', 'EXP_GROMOV_HEARD', 'EXP_GROMOV_ASKED', 'EXP_GROMOV_LIST', 'EXP_GROMOV_NAME', 'EXP_GROMOV_TOLD', 'EXP_GROMOV_TRADE',
-  'EXP_GROMOV_FOIL', 'EXP_GROMOV_LIPSTICK', 'EXP_GROMOV_OPEN', 'EXP_GROMOV_BOOK', 'EXP_GROMOV_LEFT',
+  'EXP_GROMOV_FOIL', 'EXP_GROMOV_LIPSTICK', 'EXP_GROMOV_READY', 'EXP_GROMOV_OPEN', 'EXP_GROMOV_BOOK', 'EXP_GROMOV_LEFT',
   // планы 4–5: клетка, озарение, лес, пещера, финал
   'CHAPEL_CAGED', 'CHAPEL_CAGE_INTRO_SEEN', 'FOREST_FORK_1', 'FOREST_FORK_2', 'FOREST_HEARD',
   // спор Сплетникова и Карины на площади (один раз)
@@ -93,9 +92,6 @@ export const FLAG_IDS = [
   'SQUARE_TOWN_BAR_TIME', 'SQUARE_TOWN_RAIL_TIME', 'SQUARE_TOWN_COMPARE', 'SQUARE_TOWN_HAIR', 'SQUARE_TOWN_PRESS',
   'SQUARE_TOWN_ORDER', 'SQUARE_TOWN_STAMP', 'SQUARE_TOWN_BATCH', 'SQUARE_TOWN_DELIVERED', 'SQUARE_TOWN_THANKS',
   'CAVE_PLAN_READ', 'CAVE_PICTURES_READ',
-  'SQUARE_POST_STARTED', 'SQUARE_POST_HELD', 'SQUARE_POST_FORWARDED', 'SQUARE_POST_SORTED',
-  'SQUARE_PRESS_SOURCE', 'SQUARE_PRESS_PRINTED', 'SQUARE_POND_TRACKS', 'SQUARE_POND_SCARF',
-  'SQUARE_POND_PAIR', 'SQUARE_POND_INVITED',
   'GAME_COMPLETED',
   'SQUARE_SHADOW_SEEN', 'FAIR_SHADOW_SEEN', 'FACTORY_SHADOW_SEEN', 'STATION_SHADOW_SEEN', 'FOREST_SHADOW_SEEN',
 ] as const;
@@ -110,7 +106,7 @@ export type SpeakerId = 'ksyusha' | 'spitz' | 'snail' | 'vasilisa' | 'nika' | 'l
   | 'tik' | 'tak' | 'pendulum' | 'vendor' | 'ball' | 'penguin' | 'crow' | 'konditer' | 'pryanya' | 'marmeladych'
   | 'bryuzgin' | 'samovarova' | 'fifa' | 'peacock' | 'plombir' | 'ledenchik' | 'gromov' | 'walrus' | 'minutkin' | 'vara'
   | 'lantern_keeper' | 'bell_busker' | 'orange_seller' | 'fair_guest_1' | 'fair_guest_2' | 'balloon_boy'
-  | 'hmurych' | 'shkoda' | 'folga' | 'bar_guest' | 'skaters';
+  | 'hmurych' | 'shkoda' | 'folga' | 'bar_guest';
 /** Реакция говорящего: определяет, какой портрет показать (characters.json → moods). Нет реакции = обычный портрет. */
 export const MOOD_IDS = ['happy', 'sad', 'angry', 'surprised', 'scared', 'thinking', 'smug', 'embarrassed'] as const;
 export type MoodId = typeof MOOD_IDS[number];

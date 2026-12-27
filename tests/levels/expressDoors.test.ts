@@ -28,15 +28,17 @@ async function cool(h: H): Promise<void> {
   await at(h, 'platform', () => h.click('snow_edge'));
   await at(h, 'dining', () => h.use('plombir', 'ITEM_BUCKET_SNOW'));
 }
-async function openPeacock(h: H): Promise<void> {
+async function unlockPeacock(h: H): Promise<void> {
   await at(h, 'corridor_rear', () => h.use('door_peacock', 'ITEM_PEACOCK_KEY'));
+  expect(h.screen).toBe('corridor_rear');
+  expect(h.state.hasFlag('EXP_GROMOV_HEARD')).toBe(true);
 }
 async function openPlombir(h: H): Promise<void> {
   await at(h, 'dining', () => h.use('samovarova', 'ITEM_BUCKET_WATER'));
   await at(h, 'corridor_rear', () => h.use('door_plombir', 'ITEM_HEATER'));
 }
 async function shape(h: H): Promise<void> {
-  await at(h, 'peacock', () => h.click('feather'));
+  await at(h, 'corridor_rear', () => h.click('feather'));
   await at(h, 'dining', () => h.use('fifa', 'ITEM_FEATHER'));
 }
 async function cane(h: H): Promise<void> {
@@ -45,6 +47,15 @@ async function cane(h: H): Promise<void> {
 }
 
 describe('запертые купе экспресса', () => {
+  test('перо можно отдать Фифе ещё до получения ключа маркиза', async () => {
+    const h = start();
+    await shape(h);
+    expect(h.state.hasFlag('EXP_KEY_SHAPE')).toBe(true);
+    expect(h.state.hasFlag('EXP_PEACOCK_UNLOCKED')).toBe(false);
+    await at(h, 'corridor_rear', () => h.click('feather'));
+    expect(h.state.hasItem('ITEM_FEATHER')).toBe(false);
+  });
+
   test('запертая дверь не пускает и говорит, что ей нужно; остальные открыты', async () => {
     const h = start();
     for (const [screen, door, cabin] of [['corridor_rear', 'door_peacock', 'peacock'], ['corridor_rear', 'door_plombir', 'plombir'], ['corridor', 'door_third', 'fifa']] as const) {
@@ -64,11 +75,11 @@ describe('запертые купе экспресса', () => {
   });
 
   for (const shapeFirst of [true, false]) {
-    test(`все три купе открываются, ${shapeFirst ? 'сначала форма ключа' : 'сначала трость'}`, async () => {
+    test(`купе Фифы и Пломбира открываются при закрытой двери Белопера, ${shapeFirst ? 'сначала форма ключа' : 'сначала трость'}`, async () => {
       const h = start();
       await cool(h);
       expect(h.state.inventory).toEqual(['ITEM_COCOA', 'ITEM_PEACOCK_KEY', 'ITEM_BUCKET_WATER']);
-      const steps = [async () => { await openPeacock(h); await shape(h); }, async () => { await openPlombir(h); await cane(h); }];
+      const steps = [async () => { await unlockPeacock(h); await shape(h); }, async () => { await openPlombir(h); await cane(h); }];
       if (!shapeFirst) steps.reverse();
       await steps[0]();
       expect(h.state.hasItem('ITEM_CANDY_KEY')).toBe(false);
@@ -76,24 +87,34 @@ describe('запертые купе экспресса', () => {
       expect(h.state.inventory).toEqual(['ITEM_COCOA', 'ITEM_CANDY_KEY']);
       await at(h, 'corridor', () => h.use('door_third', 'ITEM_CANDY_KEY'));
       expect(h.state.inventory).toEqual(['ITEM_COCOA']);
-      for (const [screen, door, cabin] of [['corridor_rear', 'door_peacock', 'peacock'], ['corridor_rear', 'door_plombir', 'plombir'], ['corridor', 'door_third', 'fifa']] as const) {
+      expect(h.state.hasFlag('EXP_DOOR_PEACOCK')).toBe(false);
+      for (const [screen, door, cabin] of [['corridor_rear', 'door_plombir', 'plombir'], ['corridor', 'door_third', 'fifa']] as const) {
         await at(h, screen, () => h.click(door));
         expect(h.screen).toBe(cabin);
       }
     });
   }
 
-  test('ключ в руках отпирает дверь и по нажатию, а повторно находку не взять', async () => {
+  test('Громов держит отпертое купе до извинения маркиза, а повторно находку не взять', async () => {
     const h = start();
     await cool(h);
     await at(h, 'corridor_rear', () => h.click('door_peacock'));
-    expect(h.state.hasFlag('EXP_DOOR_PEACOCK')).toBe(true);
+    expect(h.screen).toBe('corridor_rear');
+    expect(h.state.hasItem('ITEM_PEACOCK_KEY')).toBe(false);
+    expect(h.state.hasFlag('EXP_DOOR_PEACOCK')).toBe(false);
+    expect(h.log).toContain('dialog:express_gromov_door');
+    expect(doorHint('cry', f => h.state.hasFlag(f))).toBe('hint.EXPRESS_DOORS.list');
+    await h.inspect('door_peacock');
+    expect(h.log.at(-1)).toBe('say:ksyusha:station.doors.peacock.held');
+    await h.click('door_peacock');
+    expect(h.screen).toBe('corridor_rear');
+    expect(h.state.hasFlag('EXP_DOOR_PEACOCK')).toBe(false);
     await at(h, 'samovarova', () => h.click('bucket'));
     expect(h.state.hasItem('ITEM_BUCKET')).toBe(false);
   });
 
   test('до каждого нового места можно дойти от любого входа, и нажатие попадает в него', () => {
-    for (const [screen, id, flags] of [['samovarova', 'bucket', []], ['platform', 'snow_edge', ['STATION_TURNSTILE_OPEN']], ['peacock', 'feather', []],
+    for (const [screen, id, flags] of [['samovarova', 'bucket', []], ['platform', 'snow_edge', ['STATION_TURNSTILE_OPEN']], ['corridor_rear', 'feather', []],
       ['corridor_rear', 'icicle', ['EXP_DOOR_PLOMBIR']], ['dining', 'cane', []]] as const) {
       const map = screenMap(STATION.screens[screen], readJson);
       const spot = map.hotspots.find(h => h.id === id)!;
@@ -138,7 +159,7 @@ describe('запертые купе экспресса', () => {
     for (const who of ['plombir', 'samovarova', 'fifa']) await at(h, 'dining', () => h.click(who));
     await at(h, 'dining', () => h.click('cane'));
     await h.inspect('cane');
-    await cool(h); await openPeacock(h); await shape(h); await openPlombir(h); await cane(h);
+    await cool(h); await unlockPeacock(h); await shape(h); await openPlombir(h); await cane(h);
     await at(h, 'corridor', () => h.click('door_third'));
     expect(h.state.hasFlag('EXP_DOOR_FIFA')).toBe(true);
     const keys = h.log.filter(line => line.startsWith('say:')).map(line => line.split(':')[2]);
@@ -158,9 +179,9 @@ describe('подсказки к купе', () => {
       .toEqual(['bucket', 'snow', 'cool', 'key', undefined]);
     expect(walk('snow', ['EXP_BUCKET_TAKEN', 'EXP_BUCKET_FILLED', 'EXP_PLOMBIR_COOLED', 'EXP_HEATER_GOT', 'EXP_DOOR_PLOMBIR']))
       .toEqual(['bucket', 'snow', 'cool', 'water', 'heater', undefined]);
-    expect(walk('theft', ['EXP_PLOMBIR_COOLED', 'EXP_DOOR_PEACOCK', 'EXP_FEATHER_TAKEN', 'EXP_KEY_SHAPE', 'EXP_HEATER_GOT', 'EXP_DOOR_PLOMBIR',
+    expect(walk('theft', ['EXP_PLOMBIR_COOLED', 'EXP_FEATHER_TAKEN', 'EXP_KEY_SHAPE', 'EXP_HEATER_GOT', 'EXP_DOOR_PLOMBIR',
       'EXP_ICICLE_TAKEN', 'EXP_CANE_TAKEN', 'EXP_DOOR_FIFA']))
-      .toEqual(['bucket', 'key', 'feather', 'shape', 'water', 'heater', 'icicle', 'swap', 'candy', undefined]);
+      .toEqual(['feather', 'feather', 'shape', 'water', 'heater', 'icicle', 'swap', 'candy', undefined]);
     expect(walk('blood', [])).toEqual([undefined]);
   });
 
@@ -177,7 +198,7 @@ describe('подсказки к купе', () => {
   });
 });
 
-describe('старые сохранения', () => {
+describe('сохранения экспресса', () => {
   function load(edit: (s: GameStateModel) => void): H {
     const old = new GameStateModel();
     old.levelId = 'STATION'; old.screenId = 'dining';
@@ -189,6 +210,17 @@ describe('старые сохранения', () => {
     return h;
   }
   const doors = (h: H) => (['EXP_DOOR_PEACOCK', 'EXP_DOOR_PLOMBIR', 'EXP_DOOR_FIFA'] as const).map(f => h.state.hasFlag(f));
+
+  test('после загрузки с отпертым замком можно поговорить через дверь без ключа', async () => {
+    const h = load(s => {
+      s.screenId = 'corridor_rear';
+      s.setFlag('EXP_PLOMBIR_COOLED');
+      s.setFlag('EXP_PEACOCK_UNLOCKED');
+    });
+    expect(h.state.hasFlag('EXP_DOOR_PEACOCK')).toBe(false);
+    await at(h, 'corridor_rear', () => h.click('door_peacock'));
+    expect(h.screen).toBe('corridor_rear');
+  });
 
   test('открыто там, где Ксюша уже была', () => {
     expect(doors(load(() => {}))).toEqual([false, false, false]);
@@ -203,12 +235,13 @@ describe('старые сохранения', () => {
     const h = load(s => CLUES.forEach((clue, i) => { if (mask & 1 << i) s.addClue(clue); }));
     const has = (item: ItemId) => h.state.hasItem(item);
     if (!h.state.hasFlag('EXP_BUCKET_TAKEN')) await cool(h);
-    if (has('ITEM_PEACOCK_KEY')) await openPeacock(h);
+    if (has('ITEM_PEACOCK_KEY')) await unlockPeacock(h);
     if (has('ITEM_BUCKET_WATER')) await openPlombir(h);
     if (!h.state.hasFlag('EXP_FEATHER_TAKEN')) await shape(h);
     if (!h.state.hasFlag('EXP_ICICLE_TAKEN')) await cane(h);
     if (has('ITEM_CANDY_KEY')) await at(h, 'corridor', () => h.click('door_third'));
-    expect(doors(h)).toEqual([true, true, true]);
+    expect(doors(h)).toEqual([Boolean(mask & 1), true, true]);
+    if (!(mask & 1)) expect(h.state.hasFlag('EXP_GROMOV_HEARD')).toBe(true);
     expect(h.state.inventory).toEqual([]);
   });
 });

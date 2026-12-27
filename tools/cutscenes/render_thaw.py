@@ -416,32 +416,31 @@ def purr(buf, t0, dur, gain=0.08):
 
 
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-# четыре секунды только ветер, дальше шкатулка Василисы; к оттаиванию она теплеет
-SCORE = [('mus_cave', 0.0, 4.0, DUR, 0.8, 1.2, 1.4)]
-LEVEL = [(0, 0.55), (12.0, 0.6), (17.0, 0.9), (20.0, 1.0), (DUR, 1.0)]
+SCORE = [('mus_cave', 24.0, 0.0, 12.6, 0.5, 1.2, 2.4), ('mus_menu', 0.0, 13.3, DUR, 0.95, 2.8, 1.6)]
 SAMPLES = [('voice_cat', 17.0, 0.45, 0.88)]   # (звук, момент, громкость, скорость)
 
 
 def build_audio(path: Path):
     n = int(DUR * SR)
+    music = np.zeros(n, np.float32)
     fx = np.zeros(n, np.float32)
-    mb, bell = C.in_key(R.music_box, 'mus_cave'), C.in_key(R.bell, 'mus_cave')
+    bell = R.bell
     # 0–4: ветер, тишина
     R.wind(fx, 0.0, 6.0, 0.05)
     # слеза: «кап»
     bell(fx, 9.0 + T_LAND, 98, 0.1)
     bell(fx, 9.0 + T_LAND + 0.02, 103, 0.05)
-    # 13–18: капель, шкатулка теплеет (до мажор)
+    # Сначала слышны капли, затем постепенно вступает тёплая тема.
     for j in range(16):
         bell(fx, 13.6 + j * 0.27 + hashf(j) * 0.12, 96 + (j * 7) % 10, 0.025)
     R.noise_burst(fx, 17.1, 0.6, 0.03, lp=0.05)                     # вдох
-    # 18–21: «мур», колокольчик
+    # 18–23.5: «мур», колокольчик сердечка
     purr(fx, 18.8, 2.4, 0.1)
     bell(fx, 18.35, 91, 0.05)
     bell(fx, 22.45, 103, 0.05)
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
-    C.mixdown(path, fx, SCORE, level=LEVEL)
+    C.mixdown(path, music, fx, SCORE)
 
 
 # ------------------------------------------------------------------ режиссура

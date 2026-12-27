@@ -43,10 +43,10 @@ export default defineScreen({
   depthScale: { stops: [[790, 0.93], [1060, 1.14]] },
   walkable: [[[70, 1060], [70, 850], [800, 850], [840, 785], [2500, 785], [2540, 810], [2820, 810], [2820, 1060]]],
   blockers: [rect(1205, 785, 190, 38), rect(1750, 785, 150, 34), rect(2010, 800, 235, 62)],
-  points: { spawn: [955, 850], spitz_spawn: [1080, 895] },
+  points: { spawn: [955, 850], spitz_spawn: [1115, 895] },
   arrivals: {
-    square: { ksyusha: [955, 850], spitz: [1080, 895] },
-    yard: { ksyusha: [2420, 935], spitz: [2346, 975] },
+    square: { ksyusha: [955, 850], spitz: [1115, 895] },
+    yard: { ksyusha: [2420, 935], spitz: [2585, 975] },
   },
   async onEnter(g) {
     if (g.has('SQUARE_BAR_HEARD') || g.has('MIDNIGHT')) return;

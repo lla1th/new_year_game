@@ -38,10 +38,34 @@ function expandFrames(f: AnimFrames, kind: AssetEntry['kind']): (string | number
     return out;
 }
 
+// Длительность спокойной позы в начале жеста. Разный ритм у соседей по сцене.
+const restPoseMs = new Map<string, number>([
+    ['beloper_tea_idle', 2700],
+    ['plombir_fan_idle', 2200],
+    ['fifa_sit_idle', 3100],
+    ['samovarova_pour_idle', 2450],
+    ['bryuzgin_gifts_sit_idle', 2900],
+    ['snowman_sweep_idle', 2150],
+    ['snowman_cork_admire_idle', 2800],
+    ['crow_shout_idle', 3200],
+    ['nika_pour_idle', 2600],
+    ['fair_barker_polish_idle', 2250],
+    ['blesk_sulk_idle', 2900],
+    ['blesk_hung_idle', 2550],
+    ['konditer_papers_idle', 2400],
+    ['pryanya_strike_idle', 2750],
+    ['sveta_sit_idle', 3000],
+]);
+
 function config(entryKey: string, kind: AssetEntry['kind'], name: string, a: AnimDef): AnimConfig {
+    const frames: AnimConfig['frames'] = expandFrames(a.frames, kind).map(frame => ({ key: entryKey, frame }));
+    const rest = restPoseMs.get(entryKey);
+    if (rest && name === 'loop' && (a.repeat ?? -1) === -1 && frames[0]?.frame === 0) {
+        frames[0].duration = rest;
+    }
     return {
         key: animKey(entryKey, name),
-        frames: expandFrames(a.frames, kind).map(frame => ({ key: entryKey, frame })),
+        frames,
         frameRate: a.frameRate ?? DEFAULT_FRAME_RATE,
         repeat: a.repeat ?? -1,
         yoyo: a.yoyo ?? false,

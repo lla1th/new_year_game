@@ -1,7 +1,6 @@
 import { defineScreen, sceneObject } from '../../game/scene/define';
 import { movePassengers } from './passengers';
 import { talkToPrompter } from './gromovSteps';
-import { pickUp } from './doors';
 import { clueActions } from './steps';
 
 export default defineScreen({
@@ -9,7 +8,7 @@ export default defineScreen({
   background: 'train_peacock', footsteps: 'floor', music: 'mus_express',
   depthScale: { stops: [[850,0.96],[930,1.14],[1050,1.27]] },
   walkable: [[[70, 873], [1840, 873], [1840, 1050], [70, 1050]], [[60, 824], [260, 824], [260, 904], [60, 904]]],
-  points: { spawn: [345, 935], spitz_spawn: [245, 966] },
+  points: { spawn: [345, 935], spitz_spawn: [180, 971] },
   async onEnter(g) {
     movePassengers(g);
     if (!g.has('EXP_GROMOV_OPEN') || g.has('EXP_GROMOV_BOOK')) return;
@@ -53,17 +52,6 @@ export default defineScreen({
       approach: { at: [-78, 237], face: 'ur' },
       cursor: 'eye',
       ...clueActions('CLUE_EARPLUGS'),
-    }),
-    feather: sceneObject({
-      at: [1210, 905],
-      scale: 0.55,
-      sprite: { texture: 'train_feather' },
-      states: [{ when: 'EXP_FEATHER_TAKEN', visible: false }],
-      click: { size: [130, 110], offset: [0, 0] },
-      approach: { at: [-90, 45], face: 'ur' },
-      cursor: 'hand',
-      hiddenIf: 'EXP_FEATHER_TAKEN',
-      ...pickUp('ITEM_FEATHER', 'EXP_FEATHER_TAKEN', 'station.doors.feather.taken'),
     }),
     to_corridor: sceneObject({
       at: [170, 841],

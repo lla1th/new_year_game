@@ -1,311 +1,4 @@
 {
- "post_start": [
-  {
-   "speaker": "penguin",
-   "key": "post_start.1"
-  },
-  {
-   "speaker": "ksyusha",
-   "key": "post_start.2"
-  },
-  {
-   "speaker": "penguin",
-   "key": "post_start.3"
-  },
-  {
-   "speaker": "spitz",
-   "key": "post_start.4"
-  },
-  {
-   "speaker": "penguin",
-   "key": "post_start.5"
-  }
- ],
- "post_letter": [
-  {
-   "speaker": "penguin",
-   "key": "post_letter.1"
-  },
-  {
-   "speaker": "ksyusha",
-   "key": "post_letter.2"
-  },
-  {
-   "speaker": "spitz",
-   "key": "post_letter.3"
-  },
-  {
-   "speaker": "ksyusha",
-   "key": "post_letter.4"
-  }
- ],
- "post_parcel": [
-  {
-   "speaker": "spitz",
-   "key": "post_parcel.1"
-  },
-  {
-   "speaker": "penguin",
-   "key": "post_parcel.2"
-  },
-  {
-   "speaker": "ksyusha",
-   "key": "post_parcel.3"
-  },
-  {
-   "speaker": "penguin",
-   "key": "post_parcel.4"
-  }
- ],
- "press_rumor": [
-  {
-   "speaker": "crow",
-   "key": "press_rumor.1"
-  },
-  {
-   "speaker": "ksyusha",
-   "key": "press_rumor.2"
-  },
-  {
-   "speaker": "crow",
-   "key": "press_rumor.3"
-  }
- ],
- "press_board": [
-  {
-   "speaker": "ksyusha",
-   "key": "press_board.1"
-  },
-  {
-   "speaker": "crow",
-   "key": "press_board.2"
-  },
-  {
-   "speaker": "spitz",
-   "key": "press_board.3"
-  },
-  {
-   "speaker": "crow",
-   "key": "press_board.4"
-  }
- ],
- "press_type": [
-  {
-   "speaker": "ksyusha",
-   "key": "press_type.1"
-  },
-  {
-   "speaker": "crow",
-   "key": "press_type.2"
-  }
- ],
- "press_proof": [
-  {
-   "speaker": "crow",
-   "key": "press_proof.1",
-   "choices": [
-    {
-     "key": "press_proof.1.a",
-     "reply": {
-      "speaker": "crow",
-      "key": "press_proof.1.a.r"
-     },
-     "correct": false
-    },
-    {
-     "key": "press_proof.1.b",
-     "reply": {
-      "speaker": "crow",
-      "key": "press_proof.1.b.r"
-     },
-     "correct": true
-    },
-    {
-     "key": "press_proof.1.c",
-     "reply": {
-      "speaker": "crow",
-      "key": "press_proof.1.c.r"
-     },
-     "correct": false
-    }
-   ],
-   "retry": true
-  },
-  {
-   "speaker": "crow",
-   "key": "press_proof.2",
-   "choices": [
-    {
-     "key": "press_proof.2.a",
-     "reply": {
-      "speaker": "crow",
-      "key": "press_proof.2.a.r"
-     },
-     "correct": true
-    },
-    {
-     "key": "press_proof.2.b",
-     "reply": {
-      "speaker": "crow",
-      "key": "press_proof.2.b.r"
-     },
-     "correct": false
-    },
-    {
-     "key": "press_proof.2.c",
-     "reply": {
-      "speaker": "crow",
-      "key": "press_proof.2.c.r"
-     },
-     "correct": false
-    }
-   ],
-   "retry": true
-  },
-  {
-   "speaker": "crow",
-   "key": "press_proof.3",
-   "choices": [
-    {
-     "key": "press_proof.3.a",
-     "reply": {
-      "speaker": "crow",
-      "key": "press_proof.3.a.r"
-     },
-     "correct": false
-    },
-    {
-     "key": "press_proof.3.b",
-     "reply": {
-      "speaker": "crow",
-      "key": "press_proof.3.b.r"
-     },
-     "correct": false
-    },
-    {
-     "key": "press_proof.3.c",
-     "reply": {
-      "speaker": "crow",
-      "key": "press_proof.3.c.r"
-     },
-     "correct": true
-    }
-   ],
-   "retry": true
-  },
-  {
-   "speaker": "ksyusha",
-   "key": "press_proof.4"
-  }
- ],
- "pond_skaters": [
-  {
-   "speaker": "skaters",
-   "key": "pond_skaters.1"
-  },
-  {
-   "speaker": "ksyusha",
-   "key": "pond_skaters.2"
-  },
-  {
-   "speaker": "skaters",
-   "key": "pond_skaters.3"
-  },
-  {
-   "speaker": "spitz",
-   "key": "pond_skaters.4"
-  }
- ],
- "pond_tracks": [
-  {
-   "speaker": "ksyusha",
-   "key": "pond_tracks.1"
-  },
-  {
-   "speaker": "spitz",
-   "key": "pond_tracks.2"
-  },
-  {
-   "speaker": "ksyusha",
-   "key": "pond_tracks.3"
-  }
- ],
- "pond_scarf": [
-  {
-   "speaker": "ksyusha",
-   "key": "pond_scarf.1"
-  },
-  {
-   "speaker": "spitz",
-   "key": "pond_scarf.2"
-  },
-  {
-   "speaker": "ksyusha",
-   "key": "pond_scarf.3"
-  }
- ],
- "pond_ice": [
-  {
-   "speaker": "spitz",
-   "key": "pond_ice.1"
-  },
-  {
-   "speaker": "ksyusha",
-   "key": "pond_ice.2"
-  },
-  {
-   "speaker": "spitz",
-   "key": "pond_ice.3"
-  }
- ],
- "pond_invitation": [
-  {
-   "speaker": "skaters",
-   "key": "pond_invitation.1"
-  },
-  {
-   "speaker": "ksyusha",
-   "key": "pond_invitation.2"
-  },
-  {
-   "speaker": "skaters",
-   "key": "pond_invitation.3"
-  },
-  {
-   "speaker": "spitz",
-   "key": "pond_invitation.4"
-  },
-  {
-   "speaker": "skaters",
-   "key": "pond_invitation.5"
-  },
-  {
-   "speaker": "ksyusha",
-   "key": "pond_invitation.6"
-  }
- ],
- "cave_invite": [
-  {
-   "speaker": "ksyusha",
-   "key": "cave_invite.1"
-  },
-  {
-   "speaker": "vasilisa",
-   "key": "cave_invite.2"
-  },
-  {
-   "speaker": "ksyusha",
-   "key": "cave_invite.3"
-  },
-  {
-   "speaker": "vasilisa",
-   "key": "cave_invite.4"
-  },
-  {
-   "speaker": "spitz",
-   "key": "cave_invite.5"
-  }
- ],
  "town_bar_time": [
   {
    "speaker": "folga",
@@ -763,7 +456,38 @@
   {
    "speaker": "nika",
    "key": "fair.nika_thaw.1",
+   "mood": "happy"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "fair.nika_thaw.why"
+  },
+  {
+   "speaker": "nika",
+   "key": "fair.nika_thaw.fear",
    "mood": "scared"
+  },
+  {
+   "speaker": "nika",
+   "key": "fair.nika_thaw.cocoa",
+   "mood": "scared"
+  },
+  {
+   "speaker": "spitz",
+   "key": "fair.nika_thaw.me"
+  },
+  {
+   "speaker": "nika",
+   "key": "fair.nika_thaw.what"
+  },
+  {
+   "speaker": "spitz",
+   "key": "fair.nika_thaw.here"
+  },
+  {
+   "speaker": "nika",
+   "key": "fair.nika_thaw.pour",
+   "mood": "happy"
   },
   {
    "speaker": "ksyusha",
@@ -1011,6 +735,30 @@
   },
   {
    "speaker": "ksyusha",
+   "key": "express_verdict.passengers"
+  },
+  {
+   "speaker": "spitz",
+   "key": "express_verdict.pranks"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "express_verdict.counts"
+  },
+  {
+   "speaker": "spitz",
+   "key": "express_verdict.manners"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "express_verdict.alone"
+  },
+  {
+   "speaker": "spitz",
+   "key": "express_verdict.table"
+  },
+  {
+   "speaker": "ksyusha",
    "key": "express_verdict.ticket"
   },
   {
@@ -1240,6 +988,44 @@
   {
    "speaker": "ksyusha",
    "key": "cave_talk.8"
+  }
+ ],
+ "finale_snail": [
+  {
+   "speaker": "ksyusha",
+   "key": "finale_snail.1"
+  },
+  {
+   "speaker": "snail",
+   "key": "finale_snail.2"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "finale_snail.3"
+  },
+  {
+   "speaker": "snail",
+   "key": "finale_snail.4"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "finale_snail.5"
+  },
+  {
+   "speaker": "snail",
+   "key": "finale_snail.6"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "finale_snail.7"
+  },
+  {
+   "speaker": "snail",
+   "key": "finale_snail.8"
+  },
+  {
+   "speaker": "snail",
+   "key": "finale_snail.9"
   }
  ],
  "finale_clock": [
@@ -2815,7 +2601,7 @@
    "key": "express_gromov_saucer.6"
   }
  ],
- "express_gromov_meeting": [
+ "express_gromov_apology": [
   {
    "speaker": "peacock",
    "key": "express_gromov_meeting.1"
@@ -2827,11 +2613,9 @@
   {
    "speaker": "peacock",
    "key": "express_gromov_meeting.3"
-  },
-  {
-   "speaker": "gromov",
-   "key": "express_gromov_meeting.4"
-  },
+  }
+ ],
+ "express_gromov_meeting": [
   {
    "speaker": "ksyusha",
    "key": "express_gromov_meeting.5"
@@ -3299,6 +3083,26 @@
   {
    "speaker": "hmurych",
    "key": "bar.quarrel.8"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "bar.quarrel.clock"
+  },
+  {
+   "speaker": "hmurych",
+   "key": "bar.quarrel.midnight"
+  },
+  {
+   "speaker": "shkoda",
+   "key": "bar.quarrel.together"
+  },
+  {
+   "speaker": "ksyusha",
+   "key": "bar.quarrel.warm"
+  },
+  {
+   "speaker": "hmurych",
+   "key": "bar.quarrel.mug"
   },
   {
    "speaker": "ksyusha",

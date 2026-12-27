@@ -108,6 +108,31 @@ export class VerdictScreen extends OverlayScreen {
         }).setOrigin(0.5);
     }
 
+    private cardText(id: BoardNode, x: number, y: number) {
+        const { frame, shift } = paperOf(id);
+        const ticket = frame === 2;
+        // На билете оставляем свободными обе виньетки, на листке — перфорацию и рваный край.
+        const width = ticket ? 144 : frame === 3 ? 128 : 154;
+        const center = x + shift * CARD_W;
+        const heading = label(id).replace(/(^| )(в|с|у|на|к|№) /gi, '$1$2\u00a0');
+        const title = this.text(center, y, heading, ticket ? 19 : 22, width, INK)
+            .setFontStyle('bold').setLineSpacing(-4);
+        const source = this.text(center, y, t(`express.board.source.${id}`), ticket ? 15 : 16, width, '#60402c')
+            .setLineSpacing(-2).setName(`verdict-source-${id}`);
+        const gap = ticket ? 2 : 5;
+        const height = ticket ? 74 : 102;
+        for (const line of [title, source]) {
+            let size = parseInt(String(line.style.fontSize));
+            const room = line === title ? (ticket ? 39 : 52) : height - title.height - gap;
+            while (size > 10 && (line.height > room || line.width > width)) line.setFontSize(--size);
+            line.setFixedSize(CARD_W, line.height);
+        }
+        const middle = y + (frame === 0 ? 2 : frame === 3 ? -3 : 0);
+        title.setY(middle - (source.height + gap) / 2);
+        source.setY(middle + (title.height + gap) / 2);
+        return { text: title, source };
+    }
+
     /** Кнопка в одном из четырёх мест над кармашками. */
     private action(slot: 0 | 1 | 2 | 3, caption: string, name: string, press: () => void, lit = false, layer = this.panel) {
         const button = puzzleButton(layer, BUTTONS.x[slot], BUTTONS.y, BUTTONS.width, BUTTONS.height, caption, 32, name,
@@ -348,15 +373,8 @@ export class VerdictScreen extends OverlayScreen {
         this.content.add([field, this.strings, this.overview, this.marks]);
         if (!layout.length && !this.placing) this.content.add(this.text(0, -40, t('express.board.empty'), 32, 800, INK));
         layout.forEach(({ id, x, y }) => {
-            const shift = paperOf(id).shift * CARD_W;
             const paper = this.paper(id).setPosition(x, y).setName(`verdict-node-${id}`);
-            const card = this.text(x + shift, y - 18, label(id), 25, CARD_W - 40, INK).setFontStyle('bold');
-            const source = this.text(x + shift, y + 36, t(`express.board.source.${id}`), 17, CARD_W - 44, '#694933')
-                .setName(`verdict-source-${id}`);
-            for (const [line, room] of [[card, 66], [source, 46]] as const) {
-                for (let font = parseInt(String(line.style.fontSize)); font > 14 && (line.height > room || line.width > CARD_W - 30);) line.setFontSize(--font);
-                line.setFixedSize(CARD_W, line.height);
-            }
+            const { text: card, source } = this.cardText(id, x, y);
             const pin = this.scene.add.circle(x, y - 62, 8, 0xab7844).setStrokeStyle(2, 0x422719);
             this.cards.set(id, { paper, text: card, source, pin });
             this.content.add([paper, card, source, pin]);

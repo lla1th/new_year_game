@@ -34,7 +34,7 @@ const imageRoot = `${import.meta.env.BASE_URL}assets/img/diary/`;
 .illustrated { display: flex; flex-direction: column; justify-content: center; padding: 44px 60px; background: linear-gradient(90deg, #8b5a493f, transparent 7%, #d2a77532), var(--ui-paper); }
 .date { margin: 0 0 var(--ui-space-24); color: #855548; font-size: 28px; letter-spacing: 1px; }
 .journal h2 { margin: 0 0 var(--ui-space-32); color: var(--ui-wine-ink); font-weight: 750; font-variation-settings: var(--ui-display-style); font-size: 50px; text-wrap: balance; }
-.entry { margin: 0; font: 500 36px/48px var(--ui-font); overflow-wrap: break-word; background: repeating-linear-gradient(transparent 0 47px, #b9957442 47px 48px); }
+.entry { margin: 0; font: 500 36px/48px var(--ui-font); text-wrap: pretty; background: repeating-linear-gradient(transparent 0 47px, #b9957442 47px 48px); }
 .picture { margin: 0; padding: 13px 13px 28px; background: #fff8e6; box-shadow: 0 3px 15px #70432655; transform: rotate(2deg); }
 .picture img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; filter: saturate(.86) sepia(.12); }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {

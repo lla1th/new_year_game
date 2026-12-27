@@ -295,9 +295,9 @@ def s04_glow(f, t):
 def pn_sveta(img, tl):
     Cam(img, blurred(lit('t09_square_final'), 9, 0.75), 0.3, 0.62, 2.4).draw_bg()
     bb = R.bbox('t07_sveta_clap')
-    clap = abs(math.sin(tl * 9)) * 0.03
-    blit(img, 't07_sveta_clap', img.width * 0.5, img.height * 1.0, img.height * 0.95 / (bb[3] - bb[1]),
-         anchor=R.banchor('t07_sveta_clap', 0.5, 0.98), sx=1 - clap, sy=1 + clap * 0.5)
+    clap = abs(math.sin(tl * 9))
+    blit(img, 't07_sveta_clap', img.width * 0.5, img.height - 9 * clap, img.height * 0.95 / (bb[3] - bb[1]),
+         anchor=R.banchor('t07_sveta_clap', 0.5, 0.98), rot=1.2 * clap)
     for i, a in enumerate((0.3, 0.9, 1.5)):
         sc, al = pop(tl, a, 0.6)
         put_img(img, sfx_word('хлоп', 46), img.width * (0.8, 0.82, 0.8)[i], img.height * (0.13, 0.4, 0.13)[i], sc,
@@ -309,7 +309,7 @@ def pn_spitz(img, tl):
     bb = R.bbox('t03_spitz_worry')
     hop = abs(math.sin(tl * 5.5)) * 90
     blit(img, 't03_spitz_worry', img.width * 0.5, img.height * 0.95 - hop, img.width * 0.78 / (bb[2] - bb[0]),
-         anchor=R.banchor('t03_spitz_worry', 0.5, 1.0), sy=1 + 0.05 * math.sin(tl * 11))
+         anchor=R.banchor('t03_spitz_worry', 0.5, 1.0), rot=2 * math.sin(tl * 5.5))
     sc, al = pop(tl, 0.4, 9)
     put_img(img, sfx_word('тяв!', 60), img.width * 0.72, img.height * 0.16, sc, rot=10, alpha=al)
 
@@ -381,16 +381,16 @@ def s06_final(f, t):
 
 # ------------------------------------------------------------------ звук
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-# один трек: первые его такты тихие, и он сам разгорается ровно к зажжённой звезде (11 с)
-SCORE = [('mus_square', 12.7, 0.0, 22.0, 0.8, 0.5, 1.2)]
+SCORE = [('mus_square', 14.65, 0.0, DUR, 1.0, 0.8, 1.35)]
+LEVEL = [(8.8, 0.82), (10.9, 0.32), (11.4, 0.32), (13.2, 1.05)]
 SAMPLES = [('voice_spitz', 15.0, 0.8, 1.0), ('voice_spitz', 15.35, 0.8, 1.05), ('voice_spitz', 16.6, 0.7, 1.0)]   # (звук, момент, громкость, скорость)
 
 
 def build_audio(path: Path):
     n = int(DUR * SR)
+    music = np.zeros(n, np.float32)
     fx = np.zeros(n, np.float32)
-    mb, bell, burst = C.in_key(R.music_box, 'mus_square'), C.in_key(R.bell, 'mus_square'), R.noise_burst
-    # 0–8: тихая торжественная тема (соль мажор), звон шариков
+    bell, burst = R.bell, R.noise_burst
     for a in (0.8, 2.3, 3.4):
         bell(fx, a, 100 + int(hashf(a) * 3), 0.025)
     # 4–8: скрип ступенек
@@ -402,21 +402,20 @@ def build_audio(path: Path):
     P.whistle(fx, 9.3, 0.6, 500, 700, 0.02)
     burst(fx, 8 + T_CLICK, 0.04, 0.16, lp=0.7)
     bell(fx, 8 + T_CLICK + 0.02, 103, 0.06)
-    # 11–14: ДЗЫНЬ, нарастающий аккорд, гирлянды зажигаются
+    # 11–14: на фоне приглушённой темы площади звенят гирлянды.
     bell(fx, 11.15, 91, 0.22)
     bell(fx, 11.17, 98, 0.14)
-    for j, m_ in enumerate((67, 71, 74, 79, 83, 86, 91)):
+    for j in range(7):
         bell(fx, 11.4 + j * 0.3, 96 + (j % 3) * 3, 0.03)
     # 14–18: хлопки, «тяв», колокольчики
     for a in (14.3, 14.55, 14.9, 15.15, 15.5):
         burst(fx, a, 0.05, 0.12, lp=0.5)
     P.whistle(fx, 15.0, 0.18, 900, 1300, 0.04)
-    # 18–22: тёплый аккорд
     bell(fx, 18.8, 98, 0.05)
     bell(fx, 19.9, 103, 0.04)
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
-    C.mixdown(path, fx, SCORE)
+    C.mixdown(path, music, fx, SCORE, level=LEVEL)
 
 
 # ------------------------------------------------------------------ режиссура

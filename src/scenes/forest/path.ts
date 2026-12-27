@@ -62,8 +62,8 @@ export default defineScreen({
     [[1400, 680], [1550, 680], [1620, 900], [1260, 900]],
   ],
   blockers: [[[55, 805], [122, 805], [122, 938], [55, 938]]],
-  points: { spawn: [260, 920], spitz_spawn: [190, 950], snow_left: [300, 260], snow_ahead: [950, 257], snow_right: [1660, 280] },
-  arrivals: { cave: { ksyusha: [1750, 918], spitz: [1680, 932] } },
+  points: { spawn: [260, 920], spitz_spawn: [420, 960], snow_left: [300, 260], snow_ahead: [950, 257], snow_right: [1660, 280] },
+  arrivals: { cave: { ksyusha: [1750, 918], spitz: [1585, 953] } },
   async onEnter(g) {
     if (!g.has('FOREST_FORK_1')) await g.dialog('forest_enter');
   },

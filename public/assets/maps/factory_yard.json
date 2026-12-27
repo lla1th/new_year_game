@@ -594,8 +594,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 622.5,
-          "y": 550,
+          "x": 672.5,
+          "y": 632,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -619,12 +619,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 865,
+              "value": 905,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 922,
+              "value": 987,
               "type": "int"
             },
             {
@@ -730,7 +730,7 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 600,
+          "x": 246,
           "y": 1010,
           "width": 0,
           "height": 0
@@ -766,7 +766,7 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1416,
+          "x": 1325,
           "y": 975,
           "width": 0,
           "height": 0
@@ -778,8 +778,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 510,
-          "y": 935,
+          "x": 465,
+          "y": 955,
           "width": 0,
           "height": 0
         },
@@ -790,8 +790,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 584,
-          "y": 975,
+          "x": 298,
+          "y": 990,
           "width": 0,
           "height": 0
         },
@@ -826,8 +826,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1000,
-          "y": 860,
+          "x": 961,
+          "y": 861,
           "width": 0,
           "height": 0
         },
@@ -838,8 +838,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 920,
-          "y": 890,
+          "x": 1115,
+          "y": 895,
           "width": 0,
           "height": 0
         }
@@ -950,14 +950,14 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 705,
-          "y": 866,
+          "x": 755,
+          "y": 948,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 866,
+              "value": 948,
               "type": "int"
             },
             {
@@ -968,7 +968,7 @@
             {
               "name": "scale",
               "type": "float",
-              "value": 0.84
+              "value": 0.9
             },
             {
               "name": "showIf",

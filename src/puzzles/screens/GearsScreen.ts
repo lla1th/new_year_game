@@ -3,7 +3,7 @@ import { getGameData } from '../../game/data/gameData';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
 import { boltReleased, canPlace, GEARS_LEVEL, INITIAL_RINGS, lockState, spin, turnRing,
     type GearSize, type Placement, type Ring, type RingOffsets } from '../logic/gears';
-import { createGear, drawAxle, drawBolt, drawDialBase, drawRing, RING_ANGLE, RING_RADII, RING_WIDTH } from './cabinetMechanism';
+import { GEAR_ART, createGear, drawAxle, drawBolt, drawDialBase, drawRing, RING_ANGLE, RING_RADII, RING_WIDTH } from './cabinetMechanism';
 import { puzzleButton, puzzleLabel } from './puzzleStyle';
 import { INK, statusPill } from './fullScene';
 import { localPointer } from './mobileLayout';
@@ -46,6 +46,7 @@ export class GearsScreen extends OverlayScreen {
 
     readonly fullscreen = true;
     readonly bg = 'pz_gears_bg';
+    readonly art = Object.values(GEAR_ART);
     isSolved(): boolean { return this.released; }
 
     create(container: GameObjects.Container): void {

@@ -5,11 +5,19 @@ import { clueActions } from './steps';
 
 const teaClue = clueActions('CLUE_TEA');
 const frostClue = clueActions('CLUE_SNOWFLAKE');
+const stainClue = clueActions('CLUE_STAIN');
+
+// Пятно обычно уже записано при входе в купе. Его область перекрывает грудь Брюзгина.
+async function examineStain(g: ScreenGame): Promise<void> {
+  if (!g.has('EXP_FIFA_CONFESSED')) return;
+  if (!g.hasClue('CLUE_STAIN')) return stainClue.onInspect(g);
+  return examine(g);
+}
 
 /** Иней виден, только когда Фифа сказала, что Брюзгин холодный: до этого разгадку не подсказываем. */
 async function examine(g: ScreenGame): Promise<void> {
+  if (!g.has('EXP_FIFA_CONFESSED')) return;
   if (g.hasClue('CLUE_SNOWFLAKE')) return g.say('ksyusha', 'express.find.CLUE_SNOWFLAKE');
-  if (!g.has('EXP_FIFA_CONFESSED')) return g.say('ksyusha', 'express.bryuzgin.still');
   await g.say('ksyusha', 'express.bryuzgin.frozen');
   await frostClue.onInspect(g);
 }
@@ -19,7 +27,7 @@ export default defineScreen({
   background: 'close_compartment', footsteps: 'floor', music: 'mus_express',
   depthScale: { stops: [[850,0.96],[930,1.14],[1050,1.27]] },
   walkable: [[[70, 870], [1840, 870], [1840, 1050], [70, 1050]], [[60, 827], [185, 827], [185, 897], [60, 897]]],
-  points: { spawn: [357, 980], spitz_spawn: [253, 1014], discovery_guide: [843, 899] },
+  points: { spawn: [357, 980], spitz_spawn: [186, 1014], discovery_guide: [843, 899] },
   async onEnter(g) {
     if (g.has('EXPRESS_VERDICT')) {
       if (!g.has('EXPRESS_SOLVED')) await g.goto('STATION', 'dining');
@@ -59,6 +67,7 @@ export default defineScreen({
       click: { size: [628, 184], offset: [-2, -1] },
       approach: { at: [-395, 245], face: 'ur' },
       cursor: 'talk',
+      enabledIf: 'EXP_FIFA_CONFESSED',
       hiddenIf: 'EXPRESS_VERDICT',
       onUse: examine,
       onInspect: examine,
@@ -66,10 +75,12 @@ export default defineScreen({
     stain: sceneObject({
       at: [1524, 555],
       click: { size: [105, 61], offset: [-0.5, 0] },
-      approach: { at: [-24, 356], face: 'ur' },
+      approach: { at: [-489, 365], face: 'ur' },
       cursor: 'eye',
+      enabledIf: 'EXP_FIFA_CONFESSED',
       hiddenIf: 'EXPRESS_VERDICT',
-      ...clueActions('CLUE_STAIN'),
+      onUse: examineStain,
+      onInspect: examineStain,
     }),
     to_corridor: sceneObject({
       at: [178, 850],

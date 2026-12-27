@@ -217,7 +217,7 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1120,
+          "x": 1055,
           "y": 765,
           "width": 0,
           "height": 0,
@@ -227,11 +227,11 @@
               "y": 0
             },
             {
-              "x": 68,
+              "x": 70,
               "y": 0
             },
             {
-              "x": 68,
+              "x": 70,
               "y": 42
             },
             {
@@ -242,6 +242,64 @@
         },
         {
           "id": 19,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 98,
+          "y": 750,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 94,
+              "y": 0
+            },
+            {
+              "x": 94,
+              "y": 42
+            },
+            {
+              "x": 0,
+              "y": 42
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "name": "",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "x": 246,
+          "y": 750,
+          "width": 0,
+          "height": 0,
+          "polygon": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 64,
+              "y": 0
+            },
+            {
+              "x": 64,
+              "y": 42
+            },
+            {
+              "x": 0,
+              "y": 42
+            }
+          ]
+        },
+        {
+          "id": 21,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -270,7 +328,7 @@
           ]
         },
         {
-          "id": 20,
+          "id": 22,
           "name": "",
           "type": "",
           "rotation": 0,
@@ -375,8 +433,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 220,
-          "y": 503,
+          "x": 238,
+          "y": 529,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -400,12 +458,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 269,
+              "value": 393,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 818,
+              "value": 890,
               "type": "int"
             },
             {
@@ -456,7 +514,7 @@
             },
             {
               "name": "approachY",
-              "value": 830,
+              "value": 925,
               "type": "int"
             },
             {
@@ -477,8 +535,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1670,
-          "y": 518,
+          "x": 1704,
+          "y": 526,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -502,12 +560,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1722,
+              "value": 1852,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 783,
+              "value": 863,
               "type": "int"
             },
             {
@@ -528,8 +586,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 1056,
-          "y": 464,
+          "x": 992,
+          "y": 469,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -553,12 +611,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 1208,
+              "value": 1213,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 867,
+              "value": 882,
               "type": "int"
             },
             {
@@ -987,31 +1045,55 @@
       "y": 0,
       "objects": [
         {
-          "id": 21,
+          "id": 23,
+          "name": "contact_vara",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 145,
+          "y": 775,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 24,
+          "name": "contact_sveta_thawed",
+          "type": "",
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "x": 537,
+          "y": 854,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "id": 25,
           "name": "spawn",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1350,
-          "y": 905,
+          "x": 1640,
+          "y": 975,
           "width": 0,
           "height": 0
         },
         {
-          "id": 22,
+          "id": 26,
           "name": "spitz_spawn",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1180,
-          "y": 955,
+          "x": 1470,
+          "y": 1010,
           "width": 0,
           "height": 0
         },
         {
-          "id": 23,
+          "id": 27,
           "name": "finale_ksyusha",
           "type": "",
           "rotation": 0,
@@ -1023,19 +1105,19 @@
           "height": 0
         },
         {
-          "id": 24,
+          "id": 28,
           "name": "finale_spitz",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 930,
-          "y": 1005,
+          "x": 662,
+          "y": 1034,
           "width": 0,
           "height": 0
         },
         {
-          "id": 25,
+          "id": 29,
           "name": "star_ladder_start",
           "type": "",
           "rotation": 0,
@@ -1047,7 +1129,7 @@
           "height": 0
         },
         {
-          "id": 26,
+          "id": 30,
           "name": "star_ladder_foot",
           "type": "",
           "rotation": 0,
@@ -1059,7 +1141,7 @@
           "height": 0
         },
         {
-          "id": 27,
+          "id": 31,
           "name": "star_ladder_lower",
           "type": "",
           "rotation": 0,
@@ -1071,7 +1153,7 @@
           "height": 0
         },
         {
-          "id": 28,
+          "id": 32,
           "name": "star_ladder_rung",
           "type": "",
           "rotation": 0,
@@ -1083,7 +1165,7 @@
           "height": 0
         },
         {
-          "id": 29,
+          "id": 33,
           "name": "star_ladder_step",
           "type": "",
           "rotation": 0,
@@ -1095,7 +1177,7 @@
           "height": 0
         },
         {
-          "id": 30,
+          "id": 34,
           "name": "star_mount",
           "type": "",
           "rotation": 0,
@@ -1107,7 +1189,7 @@
           "height": 0
         },
         {
-          "id": 31,
+          "id": 35,
           "name": "star_ladder_clear",
           "type": "",
           "rotation": 0,
@@ -1119,7 +1201,7 @@
           "height": 0
         },
         {
-          "id": 32,
+          "id": 36,
           "name": "pryanya_sleigh_arrival",
           "type": "",
           "rotation": 0,
@@ -1131,7 +1213,7 @@
           "height": 0
         },
         {
-          "id": 33,
+          "id": 37,
           "name": "pryanya_sleigh_impact",
           "type": "",
           "rotation": 0,
@@ -1143,7 +1225,7 @@
           "height": 0
         },
         {
-          "id": 34,
+          "id": 38,
           "name": "pryanya_sleigh_landing",
           "type": "",
           "rotation": 0,
@@ -1155,7 +1237,7 @@
           "height": 0
         },
         {
-          "id": 35,
+          "id": 39,
           "name": "spawn_from_tower",
           "type": "",
           "rotation": 0,
@@ -1167,19 +1249,19 @@
           "height": 0
         },
         {
-          "id": 36,
+          "id": 40,
           "name": "spitz_from_tower",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 930,
-          "y": 1005,
+          "x": 662,
+          "y": 1034,
           "width": 0,
           "height": 0
         },
         {
-          "id": 37,
+          "id": 41,
           "name": "spawn_from_square",
           "type": "",
           "rotation": 0,
@@ -1191,7 +1273,7 @@
           "height": 0
         },
         {
-          "id": 38,
+          "id": 42,
           "name": "spitz_from_square",
           "type": "",
           "rotation": 0,
@@ -1203,26 +1285,26 @@
           "height": 0
         },
         {
-          "id": 39,
+          "id": 43,
           "name": "spawn_from_sleigh",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1110,
-          "y": 954,
+          "x": 845,
+          "y": 965,
           "width": 0,
           "height": 0
         },
         {
-          "id": 40,
+          "id": 44,
           "name": "spitz_from_sleigh",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1020,
-          "y": 987,
+          "x": 687,
+          "y": 1034,
           "width": 0,
           "height": 0
         }
@@ -1239,7 +1321,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 41,
+          "id": 45,
           "name": "sleigh_lamp",
           "type": "",
           "rotation": 0,
@@ -1268,20 +1350,20 @@
           ]
         },
         {
-          "id": 42,
+          "id": 46,
           "name": "square_guest_woman",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 260,
-          "y": 748,
+          "x": 278,
+          "y": 774,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 748,
+              "value": 774,
               "type": "int"
             },
             {
@@ -1307,7 +1389,7 @@
           ]
         },
         {
-          "id": 43,
+          "id": 47,
           "name": "vara",
           "type": "",
           "rotation": 0,
@@ -1346,20 +1428,20 @@
           ]
         },
         {
-          "id": 44,
+          "id": 48,
           "name": "square_guest_boy",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1722,
-          "y": 699,
+          "x": 1756,
+          "y": 707,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 674,
+              "value": 697,
               "type": "int"
             },
             {
@@ -1390,20 +1472,20 @@
           ]
         },
         {
-          "id": 45,
+          "id": 49,
           "name": "square_guest_man",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1154,
-          "y": 785,
+          "x": 1090,
+          "y": 790,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 785,
+              "value": 790,
               "type": "int"
             },
             {
@@ -1434,7 +1516,7 @@
           ]
         },
         {
-          "id": 46,
+          "id": 50,
           "name": "sleigh_wreck",
           "type": "",
           "rotation": 0,
@@ -1468,7 +1550,7 @@
           ]
         },
         {
-          "id": 47,
+          "id": 51,
           "name": "pryanya_after_ride",
           "type": "",
           "rotation": 0,
@@ -1527,7 +1609,7 @@
           ]
         },
         {
-          "id": 48,
+          "id": 52,
           "name": "tree_star",
           "type": "",
           "rotation": 0,
@@ -1561,7 +1643,7 @@
           ]
         },
         {
-          "id": 49,
+          "id": 53,
           "name": "stepladder",
           "type": "",
           "rotation": 0,
@@ -1590,7 +1672,7 @@
           ]
         },
         {
-          "id": 50,
+          "id": 54,
           "name": "star_hair",
           "type": "",
           "rotation": 0,
@@ -1619,7 +1701,7 @@
           ]
         },
         {
-          "id": 51,
+          "id": 55,
           "name": "sveta_tinsel",
           "type": "",
           "rotation": 0,
@@ -1658,7 +1740,7 @@
           ]
         },
         {
-          "id": 52,
+          "id": 56,
           "name": "sveta_seat",
           "type": "",
           "rotation": 0,
@@ -1687,7 +1769,7 @@
           ]
         },
         {
-          "id": 53,
+          "id": 57,
           "name": "sveta",
           "type": "",
           "rotation": 0,
@@ -1731,7 +1813,7 @@
           ]
         },
         {
-          "id": 54,
+          "id": 58,
           "name": "sveta_thawed",
           "type": "",
           "rotation": 0,
@@ -1785,20 +1867,20 @@
           ]
         },
         {
-          "id": 55,
+          "id": 59,
           "name": "nika",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1049,
-          "y": 904,
+          "x": 976,
+          "y": 905,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 904,
+              "value": 905,
               "type": "int"
             },
             {
@@ -1824,20 +1906,20 @@
           ]
         },
         {
-          "id": 56,
+          "id": 60,
           "name": "lekha",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1278,
-          "y": 933,
+          "x": 1240,
+          "y": 942,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 933,
+              "value": 942,
               "type": "int"
             },
             {
@@ -1868,20 +1950,20 @@
           ]
         },
         {
-          "id": 57,
+          "id": 61,
           "name": "snail",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 414,
-          "y": 957,
+          "x": 340,
+          "y": 963,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 957,
+              "value": 963,
               "type": "int"
             },
             {
@@ -1907,20 +1989,20 @@
           ]
         },
         {
-          "id": 58,
+          "id": 62,
           "name": "vasilisa",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1108,
-          "y": 1019,
+          "x": 1138,
+          "y": 1002,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 1019,
+              "value": 1002,
               "type": "int"
             },
             {
@@ -1951,20 +2033,20 @@
           ]
         },
         {
-          "id": 59,
+          "id": 63,
           "name": "pryanya_celebrates",
           "type": "",
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1496,
-          "y": 984,
+          "x": 1390,
+          "y": 988,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 984,
+              "value": 988,
               "type": "int"
             },
             {
@@ -1998,5 +2080,5 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 60
+  "nextobjectid": 64
 }

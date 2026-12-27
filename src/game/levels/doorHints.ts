@@ -12,7 +12,8 @@ function coolHint(has: Has): string | undefined {
 }
 
 function peacockHint(has: Has): string | undefined {
-    return has('EXP_DOOR_PEACOCK') ? undefined : coolHint(has) ?? 'key';
+    if (has('EXP_DOOR_PEACOCK')) return undefined;
+    return has('EXP_PEACOCK_UNLOCKED') ? gromovHint(has) : coolHint(has) ?? 'key';
 }
 
 function plombirHint(has: Has): string | undefined {
@@ -22,7 +23,7 @@ function plombirHint(has: Has): string | undefined {
 
 function fifaHint(has: Has): string | undefined {
     if (has('EXP_DOOR_FIFA')) return undefined;
-    if (!has('EXP_KEY_SHAPE')) return peacockHint(has) ?? (has('EXP_FEATHER_TAKEN') ? 'shape' : 'feather');
+    if (!has('EXP_KEY_SHAPE')) return has('EXP_FEATHER_TAKEN') ? 'shape' : 'feather';
     if (!has('EXP_CANE_TAKEN')) return plombirHint(has) ?? (has('EXP_ICICLE_TAKEN') ? 'swap' : 'icicle');
     return 'candy';
 }
@@ -31,7 +32,7 @@ function fifaHint(has: Has): string | undefined {
 function gromovHint(has: Has): string | undefined {
     if (has('EXP_GROMOV_BOOK')) return undefined;
     if (!has('EXP_GROMOV_HEARD')) return 'whisper';
-    if (has('EXP_GROMOV_OPEN')) return 'enter';
+    if (has('EXP_GROMOV_READY') || has('EXP_GROMOV_OPEN')) return 'enter';
     if (!has('EXP_GROMOV_NAME')) return has('EXP_GROMOV_LIST') ? 'steam' : 'list';
     if (!has('EXP_GROMOV_TOLD')) return 'tell';
     if (!has('EXP_GROMOV_TRADE')) return 'lipstick';
@@ -44,7 +45,7 @@ export function doorHint(stage: StageId, has: Has): string | undefined {
     const step = stage === 'cry' ? peacockHint(has)
         : stage === 'snow' || stage === 'prank' ? plombirHint(has)
             : stage === 'theft' ? fifaHint(has)
-                : stage === 'visits' ? gromovHint(has) : undefined;
+                : stage === 'visits' ? peacockHint(has) ?? gromovHint(has) : undefined;
     return step && `hint.EXPRESS_DOORS.${step}`;
 }
 

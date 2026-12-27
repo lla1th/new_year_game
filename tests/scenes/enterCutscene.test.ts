@@ -34,7 +34,8 @@ function startScene (levels: Record<string, LevelScript>) {
     LevelScene.resolveLevel = (id => levels[id]) as typeof LevelScene.resolveLevel;
     const scene = new LevelScene();
     Object.assign(scene, {
-        input: { on: () => {} }, events: { once: () => {}, on: () => {}, off: () => {} },
+        input: { on: () => {} },
+        events: { once: (event: string, fn: () => void) => { if (event === 'render') fn(); }, on: () => {}, off: () => {} },
         cameras: { main: { zoom: 1, resetFX: () => order.push('resetFX') } },
         time: { delayedCall: (_ms: number, fn: () => void) => fn() },
     });
@@ -50,6 +51,31 @@ function startScene (levels: Record<string, LevelScript>) {
     });
     return scene;
 }
+
+test('после ролика с переходом прежняя локация не мелькает', async () => {
+    const scene = startScene({ HOME: level('HOME', []) });
+    let render!: () => void;
+    scene.events.once = vi.fn((event, fn) => {
+        if (event === 'render') render = () => fn();
+        return scene.events;
+    });
+    const off = bus.on('video:cover', ({ active }) => order.push(active ? 'hide' : 'show'));
+    try {
+        await scene.runScript([{ cutscene: 'test_film' }, { goto: { level: 'HOME' } }]);
+        expect(order).not.toContain('show');
+        render();
+        expect(order).toEqual(['hide', 'fade', 'film', 'load:HOME', 'open', 'resetFX', 'show']);
+    } finally { off(); }
+});
+
+test('после ролика без перехода игра открывается перед видимым действием и в конце скрипта', async () => {
+    const scene = startScene({});
+    const off = bus.on('video:cover', ({ active }) => order.push(active ? 'hide' : 'show'));
+    try {
+        await scene.runScript([{ cutscene: 'test_video' }, { cutscene: 'test_engine' }, { cutscene: 'test_video' }]);
+        expect(order).toEqual(['hide', 'video', 'show', 'engine', 'hide', 'video', 'show']);
+    } finally { off(); }
+});
 
 test('ролик при входе играет до того, как откроется шторка', async () => {
     const scene = startScene({ HOME: level('HOME', [{ cutscene: 'test_video' }, { wait: 1 }]) });

@@ -26,6 +26,8 @@ const awayFlag = (who: SuspectId) => `EXP_AWAY_${who.toUpperCase()}` as FlagId;
 
 /** Первая непрослушанная сценка ждёт Ксюшу; когда всё услышано, пассажиры остаются там, где разговаривали последними. */
 function currentScene(g: Pick<Placement, 'has'>) {
+  // Пока маркиз идёт к двери, не ставим его вторым экземпляром у купе Пломбира.
+  if (g.has('EXP_GROMOV_READY') && !g.has('EXP_GROMOV_OPEN')) return undefined;
   if (g.has('EXPRESS_VERDICT')) return undefined;
   // После раннего признания Фифы остальные могут ещё скрывать свои проделки.
   const open = GOSSIPS.filter(item => !g.has(item.until) && (!item.when || g.has(item.when))

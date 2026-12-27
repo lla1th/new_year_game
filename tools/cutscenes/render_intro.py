@@ -556,7 +556,7 @@ def spin_phase(t: float) -> float:
 
 
 def s03_spitz_run(cam, t):
-    """Бег по кругу за хвостом. Есть кадры разворота i03_spitz_spin_1..4 — берём их; нет — сжатие на развороте."""
+    """Бег по кругу за хвостом. Есть кадры разворота i03_spitz_spin_1..4 — берём их; нет — отражаем боковую позу."""
     th = 2 * math.pi * spin_phase(t)
     depth = math.cos(th)                       # 1 — ближняя сторона круга (бежит вправо), −1 — дальняя (влево)
     u = 560 + 64 * math.sin(th)
@@ -568,9 +568,7 @@ def s03_spitz_run(cam, t):
         name = SPIN_FRAMES[int(th / (2 * math.pi) * 4 + 0.5) % 4]
         cam.put(name, u, v - gallop, h)
         return
-    sx = max(0.32, abs(depth)) ** 0.6           # на краях круга шпиц «разворачивается» — сжимаем по ширине
-    cam.put('i03_spitz_chase_a', u, v - gallop, h, flip=depth < 0, sx=sx, sy=1 + 0.05 * (1 - sx),
-            rot=-6 * math.sin(th))
+    cam.put('i03_spitz_chase_a', u, v - gallop, h, flip=depth < 0, rot=-6 * math.sin(th))
 
 
 @shot(17.0, 5.0)
@@ -600,12 +598,11 @@ def s03_ledge(f, t):
         puffs(f, cam, kicks)
         return
     tl = t - SPIN_END
-    squash = 1 - ease_out(seg(tl, 0, 0.3))      # занос: приплюснутый, потом выпрямляется
+    slide = ease_out(seg(tl, 0, 0.3))
     w = math.sin(tl * 2 * math.pi * 1.4) * 11 * (1 - 0.45 * seg(t, SPIN_END, 5))
     name = 'i03_spitz_skid' if has_src('i03_spitz_skid') and tl < 0.3 else 'i03_spitz_chase_b'
     contact_shadow(f, cam, 560, LEDGE_Y, 150)
-    cam.put(name, 560 - 22 * (1 - squash), LEDGE_Y, 360, rot=w * (1 - squash) - 9 * squash,
-            sx=1 + 0.16 * squash, sy=1 - 0.13 * squash)
+    cam.put(name, 560 - 22 * slide, LEDGE_Y, 360, rot=lerp(-9, w, slide))
     puffs(f, cam, kicks)
     s, a = pop(t, SPIN_END + 0.1, 1.6)
     wx, wy = cam.pt(860, 250)
@@ -922,8 +919,8 @@ def s11_sofa(f, t):
     cam.draw_bg()
     tint(f, (6, 10, 30), 0.3)
     show = ease_io(seg(t, 2.0, 3.0))
-    blink = 0.15 if 4.6 < t < 4.75 else 1.0
-    cam.put('p5_spitz_peek', 768, 640, 300, sy=blink, anchor=(0.5, 0.75), alpha=show)
+    tilt = 3 * math.sin((t - 2) * 2.2) * show
+    cam.put('p5_spitz_peek', 768, 650 - 10 * show, 300, rot=tilt, anchor=(0.5, 0.75), alpha=show)
     for at, x in ((1.2, 0.3), (4.9, 0.7)):
         s, a = pop(t, at, 1.4)
         put_img(f, sfx_word('скуль…', 64, fill=(220, 225, 245)), W * x, H * 0.36, s, rot=-6, alpha=a * 0.95)
@@ -1059,41 +1056,57 @@ def reverb(x: np.ndarray) -> np.ndarray:
 
 
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-SCORE = [('mus_menu', 0.0, 0.0, DUR, 0.66, 0.55, 1.15)]
-LEVEL = [(45, 1), (48, 0.3), (55, 0.3), (57, 0.18), (78, 0.18), (81, 1)]
+# Wintery Loop длится 44,307 с. Короткий стык на границе цикла, затем уход в тишину.
+SCORE = [
+    ('mus_menu', 0.0, 0.0, 44.30, 0.95, 0.8, 0.01),
+    ('mus_menu', 0.0, 44.29, 48.0, 0.95, 0.01, 2.0),
+]
+# Страшилка звучит тише, к появлению Ксюши возвращаем полную громкость.
+MENU_LEVEL = [(30.5, 1.0), (32.7, 0.48), (38.5, 0.48), (40.5, 1.0)]
 SAMPLES = [('voice_spitz', 18.2, 0.6, 1.1), ('voice_spitz', 19.0, 0.6, 1.15), ('sfx_train_horn', 28.0, 0.3, 1.0), ('sfx_steam_hiss', 28.4, 0.2, 1.0)]   # (звук, момент, громкость, скорость)
 
 
 def build_audio(path: Path):
     n = int(DUR * SR)
+    music = np.zeros(n, np.float32)
     fx = np.zeros(n, np.float32)
     beat = 60 / 96
     # тревога (48–56): низкий гул, удары сердца, редкие диссонансы
-    drone(fx, 48.0, 56.0, 45, 0.07)
+    drone(music, 48.0, 56.0, 45, 0.07)
     for k in range(13):
         tb = 48.2 + k * beat
-        music_box(fx, tb, 33, 0.25, tau=0.25)
+        music_box(music, tb, 33, 0.25, tau=0.25)
     for tb, m in ((48.6, 69), (49.9, 70), (51.2, 69), (52.5, 75), (53.8, 72), (55.1, 71)):
-        music_box(fx, tb, m, 0.16, tau=0.9)
+        music_box(music, tb, m, 0.16, tau=0.9)
     # 56–60: тишина, только тиканье (игровой звук)
     tick = load_audio(TICK_SFX) if TICK_SFX.exists() else np.zeros(1)
     for tk, g in ((56.3, 1.0), (57.3, 1.0), (58.3, 1.0), (59.0, 0.45)):
         i0 = int(tk * SR)
         fx[i0:i0 + len(tick)] += g * tick[:n - i0] * 0.9
+    # замерший город (60–68): стеклянные ноты
+    for tb, m in ((60.4, 88), (61.6, 83), (62.8, 79), (64.0, 81), (65.2, 76), (66.4, 84)):
+        music_box(music, tb, m, 0.14, tau=2.4)
+    # лицо Ксюши (68–73)
+    for tb, m in ((68.4, 72), (69.2, 76), (70.0, 79), (71.6, 77)):
+        music_box(music, tb, m, 0.12, tau=1.6)
     # под диваном (73–80)
-    drone(fx, 73.0, 80.0, 40, 0.04)
+    for tb, m in ((73.2, 76), (74.8, 72), (76.4, 67), (78.0, 71), (79.6, 74)):
+        music_box(music, tb, m, 0.065, tau=2.2)
+    drone(music, 73.0, 80.0, 40, 0.025)
     whimper(fx, 74.2)
     whimper(fx, 77.9, 0.1)
     # титр (80–84)
+    for j, m in enumerate((60, 64, 67, 72, 76)):
+        music_box(music, 80.3 + j * 0.09, m, 0.11, tau=2.0)
     bell(fx, 80.65, 84, 0.12)
     # шумы
     wind(fx, 0.0, 9.0, 0.05)
     wind(fx, 17.0, 22.0, 0.05)
-    wind(fx, 59.4, 72.5, 0.035)                              # замерший город: только ветер
     bell(fx, 19.7, 93, 0.1)
     for tb in (22.2, 24.8, 27.4, 48.1, 50.0, 52.2, 60.1, 62.0, 64.0):
         noise_burst(fx, tb, 0.35, 0.18)
     noise_burst(fx, 54.15, 0.12, 0.3, lp=0.3)                # щелчок шестерёнки
+    music = reverb(music)
     # голос
     voice = np.zeros(n, np.float32)
     for a, b, _text, vid in CAPTIONS:
@@ -1106,9 +1119,12 @@ def build_audio(path: Path):
                 i0 = int(a * SR)
                 voice[i0:i0 + len(v)] += v[:n - i0]
                 break
+    if np.any(voice):
+        duck = np.convolve((np.abs(voice) > 0.02).astype(np.float32), np.ones(SR // 4) / (SR // 4), mode='same')
+        music *= 1 - 0.55 * np.clip(duck * 3, 0, 1)
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
-    C.mixdown(path, fx, SCORE, voice=voice, level=LEVEL)
+    C.mixdown(path, music, fx, SCORE, voice=voice, level=MENU_LEVEL, fade_out=1.5)
 
 
 # ------------------------------------------------------------------ main

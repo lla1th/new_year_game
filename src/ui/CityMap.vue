@@ -5,7 +5,7 @@ import { getGameData } from '../game/data/gameData';
 import { DISTRICT_ORDER, type FlagId, type LevelId } from '../game/data/types';
 import { discovered, districtAccess, SHORTCUTS, travelStatus } from '../game/map/cityAccess';
 import { mapLife, type MapSight } from '../game/map/cityLife';
-import { BAR_DOOR, LANES, MAP_SIZE, PLACES, pointAlong, ROUTES, SERVICE_PATH, walkMs, walkPath, type MapPoint } from '../game/map/cityRoutes';
+import { BAR_DOOR, BAR_PATH, LANES, MAP_SIZE, PLACES, pointAlong, ROUTES, SERVICE_PATH, walkMs, walkPath, type MapPoint } from '../game/map/cityRoutes';
 import { gameState } from '../state/gameState';
 import CloseButton from './CloseButton.vue';
 import { vGameScroll } from './gameScroll';
@@ -15,10 +15,11 @@ const t = (key: string) => getGameData()!.texts.t(key);
 const art = `${import.meta.env.BASE_URL}assets/img/city-map/`;
 const access = computed(() => districtAccess(gameState));
 const districts = DISTRICT_ORDER.filter(level => discovered(gameState, level));
-const shortcuts = districts.flatMap(level => SHORTCUTS[level]
-    .filter(screen => travelStatus(gameState, level, screen) === 'open'
-        && !(level === gameState.levelId && screen === gameState.screenId))
-    .map(screen => ({ level, screen, key: `map.${level}.${screen}` })));
+const directory = ref(false);
+const selected = ref<LevelId>(gameState.levelId);
+const here = computed(() => SHORTCUTS[gameState.levelId].includes(gameState.screenId ?? '')
+    ? t(`map.${gameState.levelId}.${gameState.screenId}`) : t(`map.${gameState.levelId}`));
+const available = (level: LevelId) => districts.includes(level) && access.value[level].open;
 const reason = ref<string | null>(null);
 const closeButton = ref<InstanceType<typeof CloseButton> | null>(null);
 let previousFocus: HTMLElement | null = null;
@@ -66,11 +67,12 @@ function boardPoint([x, y]: MapPoint): MapPoint {
 
 const positions = Object.fromEntries(DISTRICT_ORDER.map(district => [district, boardPoint(PLACES[district])])) as Record<LevelId, MapPoint>;
 
-const lanes = LANES.filter(r => has(r.origin === 'FACTORY' ? 'FACTORY_PRYANYA_RODE' : 'SQUARE_REACHED'));
-const service = has('FACTORY_PRYANYA_RODE') && travelStatus(gameState, 'SQUARE', 'bar') === 'open';
+const lanes = has('FACTORY_PRYANYA_RODE') ? LANES : [];
+const barStatus = travelStatus(gameState, 'SQUARE', 'bar');
+const service = has('FACTORY_PRYANYA_RODE') && barStatus === 'open';
 const [barX, barY] = boardPoint(BAR_DOOR);
 const inBar = gameState.levelId === 'SQUARE' && gameState.screenId === 'bar';
-const roads = [...ROUTES, ...lanes].filter(r => districts.includes(r.origin) && districts.includes(r.destination)).map(({ origin, destination, points }) => {
+const roads = [...ROUTES, ...lanes].map(({ origin, destination, points }) => {
     const path = [PLACES[origin], ...points, PLACES[destination]].map(boardPoint);
     return {
         origin, destination,
@@ -86,7 +88,7 @@ const roads = [...ROUTES, ...lanes].filter(r => districts.includes(r.origin) && 
     };
 });
 
-const party = ref<{ at: MapPoint; facing: 1 | -1 }>({ at: inBar && service ? BAR_DOOR : PLACES[gameState.levelId], facing: 1 });
+const party = ref<{ at: MapPoint; facing: 1 | -1 }>({ at: inBar ? BAR_DOOR : PLACES[gameState.levelId], facing: 1 });
 const partyStyle = computed(() => {
     const [x, y] = boardPoint(party.value.at);
     return { left: `${x}px`, top: `${y}px` };
@@ -102,23 +104,41 @@ function arrive(target: Target) {
     bus.emit('map:travel', target);
 }
 
-function chooseShortcut(event: Event) {
-    const target = shortcuts.find(item => item.key === (event.target as HTMLSelectElement).value);
-    if (target && !running.value) travel(target.level, target.screen);
+function choosePlace(screen: string) {
+    const level = selected.value;
+    if (running.value) return;
+    if (level === gameState.levelId && screen === gameState.screenId) return close();
+    if (travelStatus(gameState, level, screen) === 'hidden') {
+        reason.value = t(`map.path.${level}.${screen}`);
+        return;
+    }
+    directory.value = false;
+    travel(level, screen);
+}
+
+function pickBar() {
+    if (running.value) return arrive(running.value);
+    if (inBar) return close();
+    if (barStatus === 'hidden') {
+        reason.value = t('map.path.SQUARE.bar');
+        return;
+    }
+    travel('SQUARE', 'bar');
+}
+
+function pathFromBar(district: LevelId): MapPoint[] {
+    if (service && district === 'FACTORY') return [...SERVICE_PATH];
+    if (district === 'HOME') return [BAR_DOOR, PLACES.HOME];
+    return [...BAR_PATH].reverse().concat(walkPath('SQUARE', district, lanes).slice(1));
 }
 
 function travel(district: LevelId, screen?: string) {
     const target = { level: district, screen };
-    if (district === gameState.levelId || travelStatus(gameState, district, screen) === 'held'
+    const toBar = district === 'SQUARE' && screen === 'bar';
+    if ((district === gameState.levelId && inBar === toBar) || travelStatus(gameState, district, screen) === 'held'
         || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return arrive(target);
-    const path = walkPath(gameState.levelId, district, lanes);
-    if (service && inBar) {
-        if (district === 'FACTORY') path.splice(0, path.length, ...SERVICE_PATH);
-        else path.unshift(BAR_DOOR);
-    } else if (service && district === 'SQUARE' && screen === 'bar') {
-        if (gameState.levelId === 'FACTORY') path.splice(0, path.length, ...[...SERVICE_PATH].reverse());
-        else path.push(BAR_DOOR);
-    }
+    const path = inBar ? pathFromBar(district) : toBar ? pathFromBar(gameState.levelId).reverse()
+        : walkPath(gameState.levelId, district, lanes);
     const duration = walkMs(path);
     const start = performance.now();
     running.value = target;
@@ -148,6 +168,11 @@ function pick(district: LevelId) {
         reason.value = entry.lockKey ? t(entry.lockKey) : null;
         return;
     }
+    if (!districts.includes(district)) {
+        reason.value = t(`map.path.${district}`);
+        return;
+    }
+    directory.value = false;
     if (district === gameState.levelId && !SHORTCUTS[district].includes(gameState.screenId ?? '')) close();
     else travel(district);
 }
@@ -183,12 +208,35 @@ function applyKeys(event: KeyboardEvent) {
             @keydown="applyKeys">
             <header class="atlas-header">
                 <h2 id="city-map-title">{{ t('map.title') }}</h2>
+                <button type="button" class="directory-toggle" :disabled="!!running" data-test="map-shortcuts"
+                    @click="directory = !directory; reason = null">{{ t(directory ? 'map.overview' : 'map.places') }}</button>
                 <CloseButton ref="closeButton" :label="t('map.close')" data-test="map-close" @click="close" />
             </header>
 
-            <div class="board">
+            <div v-if="directory" class="directory">
+                <nav>
+                    <button v-for="level in DISTRICT_ORDER" :key="level" type="button" :class="{ chosen: selected === level }"
+                        @click="selected = level; reason = null">{{ t('map.' + level) }}</button>
+                </nav>
+                <div class="stops">
+                    <button type="button" class="entry" @click="pick(selected)">
+                        {{ t('map.' + selected) }}
+                        <small>{{ available(selected) ? '→' : t('map.visit') }}</small>
+                    </button>
+                    <button v-for="screen in SHORTCUTS[selected]" :key="screen" type="button"
+                        :class="{ unseen: travelStatus(gameState, selected, screen) === 'hidden' }"
+                        :data-place="screen" :data-test="`travel-${selected}-${screen}`" @click="choosePlace(screen)">
+                        {{ t(`map.${selected}.${screen}`) }}
+                        <small v-if="selected === gameState.levelId && gameState.screenId === screen">{{ t('map.here') }}</small>
+                        <small v-else-if="travelStatus(gameState, selected, screen) === 'hidden'">{{ t(`map.path.${selected}.${screen}`) }}</small>
+                        <small v-else>→</small>
+                    </button>
+                </div>
+            </div>
+            <div v-else class="board">
                 <div class="townscape">
                     <img class="town" :src="`${art}town-dark.webp`" alt="" draggable="false">
+                    <img :src="`${art}bar.webp`" :style="place(366, 282, 214, 158)" alt="" draggable="false">
                     <template v-for="light in lights" :key="light.name">
                         <img v-if="sight(light.name).awake" class="lit" :class="sight(light.name)" :src="`${art}${light.name}-lit.webp`"
                             :style="light.style" alt="" draggable="false">
@@ -223,40 +271,41 @@ function applyKeys(event: KeyboardEvent) {
                         </defs>
                         <polygon v-for="district in DISTRICT_ORDER.filter(d => !districts.includes(d))" :key="`mist-${district}`"
                             :points="areas[district]" fill="url(#mist-sky)" stroke="url(#mist-sky)" stroke-width="85" stroke-linejoin="round"
-                            filter="url(#map-mist)" />
-                        <polygon v-for="district in districts" :key="district" class="area" :data-test="`map-area-${district}`"
+                            opacity=".46" filter="url(#map-mist)" />
+                        <polygon v-for="district in DISTRICT_ORDER" :key="district" class="area" :data-test="`map-area-${district}`"
                             :class="{ pointed: pointed === district }" :points="areas[district]"
                             @pointerenter="pointed = district" @pointerleave="pointed = null" @click="pick(district)" />
+                        <polygon class="area" points="378,345 410,302 482,290 561,320 568,392 477,430 383,422" @click="pickBar" />
                         <polyline v-if="service" :points="SERVICE_PATH.map(p => p.join(',')).join(' ')" fill="none"
                             stroke="#ffe2a6" stroke-width="4" stroke-dasharray="9 6" pointer-events="none" />
                     </svg>
                 </div>
                 <div class="roads" aria-hidden="true">
                     <div v-for="road in roads" :key="road.origin + road.destination" class="road"
-                        :class="{ 'road-open': access[road.origin].open && access[road.destination].open }">
+                        :class="{ 'road-open': available(road.origin) && available(road.destination) }">
                         <span v-for="(segment, i) in road.segments" :key="i" :style="segment"></span>
                     </div>
                 </div>
-                <div v-for="district in districts" :data-level="district" :key="district" class="place"
-                    :class="{ square: district === 'SQUARE', current: district === gameState.levelId && !(service && inBar), locked: !access[district].open }"
+                <div v-for="district in DISTRICT_ORDER" :data-level="district" :key="district" class="place"
+                    :class="{ square: district === 'SQUARE', current: district === gameState.levelId && !inBar, locked: !available(district) }"
                     :style="{ left: `${positions[district][0]}px`, top: `${positions[district][1]}px` }">
                     <button type="button" class="landmark" :data-test="`map-${district}`"
-                        :aria-current="district === gameState.levelId && !(service && inBar) ? 'location' : undefined"
-                        :aria-label="!access[district].open ? `${t(`map.${district}`)} · ${t('map.locked')}` : undefined"
+                        :aria-current="district === gameState.levelId && !inBar ? 'location' : undefined"
+                        :aria-label="!available(district) ? `${t(`map.${district}`)} · ${t('map.locked')}` : undefined"
                         @pointerenter="pointed = district" @pointerleave="pointed = null"
                         @focus="pointed = district" @blur="pointed = null" @click="pick(district)">
                         <span class="waypoint" aria-hidden="true"></span>
                         <span class="name">
-                            <span v-if="!access[district].open" class="lock" aria-hidden="true"></span>
+                            <span v-if="!available(district)" class="lock" aria-hidden="true"></span>
                             {{ t(`map.${district}`) }}
                         </span>
                     </button>
                 </div>
-                <div v-if="service" class="place" :class="{ current: inBar }" :style="{ left: barX + 'px', top: barY + 'px' }">
+                <div class="place bar" :class="{ current: inBar, locked: barStatus === 'hidden' }" :style="{ left: barX + 'px', top: barY + 'px' }">
                     <button type="button" class="landmark" data-test="map-bar" :aria-current="inBar ? 'location' : undefined"
-                        @click="running ? arrive(running) : inBar ? close() : travel('SQUARE', 'bar')">
+                        @click="pickBar">
                         <span class="waypoint" aria-hidden="true"></span>
-                        <span class="name">{{ t('map.SQUARE.bar') }}</span>
+                        <span class="name"><span v-if="barStatus === 'hidden'" class="lock" aria-hidden="true"></span>{{ t('map.SQUARE.bar') }}</span>
                     </button>
                 </div>
                 <div class="party-marker" :class="{ running }" :style="partyStyle" data-test="map-party-marker" aria-hidden="true">
@@ -268,18 +317,14 @@ function applyKeys(event: KeyboardEvent) {
                 <div class="location">
                     <span class="location-dot" aria-hidden="true"></span>
                     <span>{{ t('map.here') }}</span>
-                    <strong>{{ t(`map.${gameState.levelId}`) }}</strong>
+                    <strong>{{ here }}</strong>
                 </div>
-                <select v-if="shortcuts.length" class="shortcuts" data-test="map-shortcuts"
-                    :aria-label="t('map.shortcuts')" :disabled="!!running" @change="chooseShortcut">
-                    <option value="" selected disabled>{{ t('map.shortcuts') }}</option>
-                    <option v-for="item in shortcuts" :key="item.key" :value="item.key">{{ t(item.key) }}</option>
-                </select>
                 <div class="route-status" aria-live="polite">
                     <span v-if="reason" class="reason" data-test="map-reason">{{ reason }}</span>
+                    <span v-else-if="directory">{{ t('map.first') }}</span>
                     <template v-else>
                         <span class="legend"><i></i>{{ t('map.route.open') }}</span>
-                        <span v-if="roads.some(r => !access[r.destination].open)" class="legend legend-closed"><i></i>{{ t('map.route.closed') }}</span>
+                        <span v-if="roads.some(r => !available(r.destination))" class="legend legend-closed"><i></i>{{ t('map.route.closed') }}</span>
                     </template>
                 </div>
             </footer>
@@ -311,6 +356,33 @@ function applyKeys(event: KeyboardEvent) {
     z-index: 3;
 }
 
+.directory-toggle, .directory button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: #192439;
+    border: 2px solid #906b48;
+    border-radius: 14px;
+    color: #ffebbc;
+    padding: 14px 22px;
+    font: inherit;
+    font-size: 30px;
+    text-align: left;
+    cursor: var(--cursor-action);
+}
+.directory-toggle { margin-left: auto; padding: 18px 36px; }
+.directory { display: grid; grid-template-columns: 390px 1fr; min-height: 684px; background: #101c30; }
+.directory nav, .stops { display: grid; align-content: start; gap: 10px; padding: 24px; }
+.directory nav { background: #241623; }
+.directory nav button { min-height: 68px; padding: 8px 14px; font-size: 28px; }
+.stops { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.stops button { flex-wrap: wrap; gap: 6px; min-height: 88px; padding: 12px 18px; font-size: 28px; }
+.stops .entry { grid-column: 1 / -1; color: var(--ui-gold); font-size: 36px; }
+.stops .unseen { color: #c3d6e8; border-style: dashed; border-color: #69839d; }
+.stops small { font-size: 23px; opacity: .87; }
+.stops .unseen small { width: 100%; line-height: 1.15; }
+.directory .chosen, .directory button:hover, .directory-toggle:hover { background: var(--ui-gold); color: var(--ui-ink); }
 .atlas-header {
     min-height: max(144px, calc(var(--min-touch) + var(--ui-space-32)));
     box-sizing: border-box;
@@ -494,20 +566,23 @@ h2 {
 
 /* Южная улица проходит слева от названия площади. */
 .place[data-level="SQUARE"] .name { transform: translateX(calc(50% + 20px)); }
+.bar .landmark { gap: 73px; }
+.bar .name { transform: translateX(42px); }
+.bar .waypoint::after {
+    content: '';
+    display: block;
+    width: 2px;
+    height: 74px;
+    margin: 20px auto 0;
+    background: currentColor;
+    box-shadow: 0 0 4px #181c30;
+    transform: rotate(-17deg);
+    transform-origin: top;
+}
 .place[data-level="CHAPEL"] .name,
 .place[data-level="STATION"] .name { transform: translateX(calc(-50% - 5px)); }
 .place[data-level="CAVE"] .name { transform: translateX(23%); }
-.shortcuts {
-    min-width: 0;
-    max-width: 480px;
-    padding: 10px 16px;
-    color: var(--ui-cream);
-    font: inherit;
-    background: #181c30;
-    border: 1px solid #d5ab73;
-    border-radius: 10px;
-    cursor: var(--cursor-action);
-}
+.place[data-level="FACTORY"] .name { transform: translate(-12%, -8px); }
 
 .party-marker {
     position: absolute;
@@ -595,7 +670,6 @@ h2 {
     .route-status { flex-wrap: wrap; gap: 12px; }
     .landmark { font-size: clamp(30px, calc(var(--min-touch) * .25), 34px); }
     .square .name { font-size: inherit; }
-    .shortcuts { max-width: 100%; }
     .place[data-level="CAVE"] .name { transform: translateX(20%); }
     .name { padding: 8px; }
 }

@@ -621,14 +621,16 @@ def jingle(buf, t0, dur, gain=0.03, rate=8.0):
 
 
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-SCORE = [('mus_fair', 0.0, 0.0, DUR, 0.8, 0.5, 1.2)]
+SCORE = [('mus_factory', 0.0, 0.0, 24.9, 1.0, 0.5, 0.55)]
+LEVEL = [(12.3, 0.85), (13.7, 1.05), (23.9, 1.05)]
 SAMPLES = [('sfx_couplings', 25.02, 1.0, 1.0), ('sfx_train_door', 25.0, 1.0, 0.85)]   # (звук, момент, громкость, скорость)
 
 
 def build_audio(path: Path):
     n = int(DUR * SR)
+    music = np.zeros(n, np.float32)
     fx = np.zeros(n, np.float32)
-    mb, bell, burst = C.in_key(R.music_box, 'mus_fair'), C.in_key(R.bell, 'mus_fair'), R.noise_burst
+    mb, bell, burst = R.music_box, R.bell, R.noise_burst
     # 0–4: шаги по снегу
     for k in range(10):
         burst(fx, 0.3 + k * 0.33, 0.07, 0.08, lp=0.2)
@@ -646,11 +648,11 @@ def build_audio(path: Path):
         burst(fx, 10.5 + k * 0.12, 0.04, 0.1, lp=0.6)
     bell(fx, 11.3, 91, 0.2)
     bell(fx, 11.32, 98, 0.12)
-    # 13–22: быстрая ярмарочная тема, бубенцы
+    # Бубенцы подхватывают ритм погони.
     jingle(fx, 13.3, 8.6)
     for a in (13.35, 13 + 5.6 + 0.35):
         burst(fx, a, 0.6, 0.12, lp=0.3)
-    # 22–25: впереди фонарь
+    # 22–25: впереди фонарь, музыка обрывается на вдохе
     mb(fx, 23.45, 96, 0.08, tau=0.3)
     whistle(fx, 23.5, 0.9, 900, 1600, 0.03)
     # 25–28: БУМ, звон стекла, свист полёта
@@ -659,14 +661,19 @@ def build_audio(path: Path):
     for j, m_ in enumerate((100, 103, 98, 105, 101)):
         bell(fx, 25.05 + j * 0.05, m_, 0.05)
     whistle(fx, 25.8, 1.8, 600, 1500, 0.06)
-    # 28–31: ПЛЮХ, смешок трубы
+    # 28–31: ПЛЮХ, тишина, смешок трубы
     burst(fx, 28.25, 0.5, 0.25, lp=0.04)
     thump(fx, 28.25, 0.3, 60)
+    for j, m_ in enumerate((67, 66, 65, 64)):
+        mb(music, 29.6 + j * 0.22, m_, 0.12, tau=0.35)
     # 31–35: тёплый аккорд
+    for m_, g in ((48, 0.1), (55, 0.1), (60, 0.09), (64, 0.08), (67, 0.07), (72, 0.06)):
+        mb(music, 31.05, m_, g * 0.6, tau=2.5)
     bell(fx, 31.6, 91, 0.06)
+    music = R.reverb(music)
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
-    C.mixdown(path, fx, SCORE)
+    C.mixdown(path, music, fx, SCORE, level=LEVEL, fade_out=1.2)
 
 
 # ------------------------------------------------------------------ режиссура

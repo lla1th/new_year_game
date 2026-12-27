@@ -2,6 +2,7 @@ import type { Scene } from 'phaser';
 import { GAME_HEIGHT, type FlagId } from '../data/types';
 import type { LevelMap } from '../map/parseTiledMap';
 import { createContactShadow } from './characterGrounding';
+import { locationThawed } from './townLights';
 
 type Glow = [x: number, y: number, size: number, flag?: FlagId];
 type Plume = {
@@ -13,19 +14,14 @@ type Plume = {
 
 // World coordinates of painted lamps and bulbs, including the full width of panoramas.
 const WARM_LIGHTS: Partial<Record<string, Glow[]>> = {
-    bg_sorting: [[1140, 158, 180], [1880, 135, 125], [1127, 443, 55]],
-    bg_press: [[301, 181, 136], [1536, 175, 200], [843, 490, 101]],
-    bg_pond: [[402, 191, 176], [1164, 321, 110], [591, 450, 56], [1430, 471, 66]],
     bg_apartment: [[446, 428, 142], [617, 337, 66], [734, 348, 60], [829, 342, 62]],
     bg_apartment_party: [[446, 428, 142], [617, 337, 66], [734, 348, 60], [829, 342, 62]],
     bg_street_home: [[98, 440, 145], [263, 398, 210], [685, 521, 180], [1745, 561, 106]],
-    bg_square: [[87, 478, 180, 'FACTORY_VALVE_ON'], [690, 474, 144, 'FACTORY_VALVE_ON'], [1510, 594, 144, 'EXPRESS_SOLVED'], [2586, 587, 170, 'SQUARE_POST_SENT'],
-        [3128, 580, 110, 'SQUARE_POST_SENT'], [4650, 530, 130, 'SQUARE_POST_SENT'], [6220, 500, 140, 'SQUARE_RINK_OPEN'], [3948, 555, 130, 'FAIR_LIT'], [826, 545, 130, 'FACTORY_VALVE_ON'], [2017, 85, 180, 'SQUARE_STAR_LIT'],
-        [1983, 603, 100, 'CAVE_DONE'], [2176, 620, 100, 'CAVE_DONE'], [2381, 609, 100, 'CAVE_DONE']],
-    bg_post: [[1260, 420, 230, 'SQUARE_POST_SENT'], [1490, 104, 170, 'SQUARE_POST_SENT']],
-    bg_rink: [[905, 316, 200, 'SQUARE_RINK_OPEN'], [1410, 405, 115, 'SQUARE_RINK_OPEN']],
-    bg_square_tree: [[344, 432, 152, 'SQUARE_STAR_LIT'], [1078, 383, 74, 'SQUARE_STAR_LIT'], [1180, 393, 70, 'SQUARE_STAR_LIT'], [1255, 376, 74, 'SQUARE_STAR_LIT'],
-        [1602, 344, 175, 'SQUARE_STAR_LIT'], [788, 263, 170, 'SQUARE_STAR_LIT']],
+    bg_square: [[103, 484, 100], [426, 484, 100], [1350, 540, 130, 'FACTORY_VALVE_ON'], [1762, 507, 154, 'EXPRESS_SOLVED'],
+        [2497, 111, 170, 'SQUARE_STAR_LIT'], [4470, 470, 145, 'FAIR_LIT'],
+        [862, 606, 100, 'SQUARE_BAR_COASTER']],
+    bg_square_tree: [[307, 365, 154, 'EXPRESS_SOLVED'], [1066, 496, 68, 'SQUARE_STAR_LIT'],
+        [1316, 408, 120, 'FAIR_LIT'], [788, 277, 170, 'SQUARE_STAR_LIT']],
     bg_square_sleigh: [[563, 317, 148, 'FACTORY_VALVE_ON'], [1220, 458, 105, 'FACTORY_VALVE_ON'], [1765, 479, 188, 'FACTORY_VALVE_ON']],
     bg_square_gate: [[349, 458, 185, 'GATES_OPEN'], [1218, 478, 114, 'GATES_OPEN'], [1470, 509, 68, 'GATES_OPEN']],
     // Бар: фонари, лампы, свечи и камин.
@@ -43,7 +39,7 @@ const WARM_LIGHTS: Partial<Record<string, Glow[]>> = {
         [853, 282, 120, 'FACTORY_VALVE_ON'], [1004, 254, 150, 'FACTORY_VALVE_ON'], [1156, 282, 120, 'FACTORY_VALVE_ON'],
         [1000, 700, 420, 'FACTORY_VALVE_ON']],
     bg_factory_storage: [[1368, 179, 215]],
-    bg_chapel: [[394, 440, 178], [1608, 241, 150]],
+    bg_chapel: [[394, 440, 178], [1608, 241, 150], [1095, 800, 480]],
     bg_tower_mechanism: [[256, 270, 165], [1704, 307, 168], [1196, 336, 490, 'MIDNIGHT']],
     bg_station: [[196, 309, 144, 'STATION_TURNSTILE_OPEN'], [1171, 475, 105, 'EXPRESS_SOLVED'], [1710, 311, 100, 'EXPRESS_SOLVED'], [2220, 325, 117, 'EXPRESS_SOLVED'], [2630, 336, 117, 'EXPRESS_SOLVED']],
     bg_forest: [[86, 484, 100]],
@@ -54,7 +50,6 @@ const PLUMES: Partial<Record<string, Plume[]>> = {
     bg_apartment_party: [{ x: 1014, y: 596, drift: 22, rise: 95, size: 40, color: 0xffe6bc, alpha: 0.28 }],
     bg_street_home: [{ x: 741, y: 117, drift: 184, rise: 92, size: 76, color: 0xb2c6e8, alpha: 0.35, flag: 'MIDNIGHT' }],
     bg_fair_entrance: [{ x: 565, y: 653, drift: 28, rise: 114, size: 43, color: 0xffe5ba, alpha: 0.34, flag: 'FAIR_LIT' }],
-    bg_square: [{ x: 834, y: 326, drift: 96, rise: 74, size: 38, color: 0xcfd6ec, alpha: 0.4, flag: 'FACTORY_VALVE_ON' }],
     bg_factory_hall: [{ x: 2610, y: 690, drift: 60, rise: 120, size: 55, color: 0xffe6c6, alpha: 0.34, flag: 'FACTORY_VALVE_ON' }],
     bg_factory_yard: [
         { x: 580, y: 58, drift: 210, rise: 42, size: 60, color: 0xdfe6f6, alpha: 0.75, flag: 'FACTORY_VALVE_ON', rings: true },
@@ -66,10 +61,10 @@ const PLUMES: Partial<Record<string, Plume[]>> = {
     bg_cave: [{ x: 55, y: 672, drift: 500, rise: 22, size: 114, color: 0xacd3fc, alpha: 0.23 }],
 };
 
-function glow(scene: Scene, [x, y, size, flag]: Glow, index: number) {
-    const halo = createContactShadow(scene, 0xffb258, size).setPosition(x, y).setDepth(1).setBlendMode('ADD');
+function glow(scene: Scene, [x, y, size, flag]: Glow, index: number, behindFrost: boolean) {
+    const halo = createContactShadow(scene, 0xffb258, size).setPosition(x, y).setDepth(behindFrost && flag !== 'SQUARE_BAR_COASTER' ? -0.9 : 1).setBlendMode('ADD');
     return (seconds: number, has: (flag: FlagId) => boolean, reduced: boolean) => {
-        halo.setVisible(!flag || has(flag));
+        halo.setVisible(!flag || has(flag) || has('MIDNIGHT'));
         if (!halo.visible) return;
         const flicker = 0.55 * Math.sin(seconds * 3.2 + index * 2.4) + 0.45 * Math.sin(seconds * 1.7 + index);
         halo.setAlpha(reduced ? 0.25 : 0.25 + 0.17 * flicker);
@@ -104,8 +99,13 @@ function smokeRings(scene: Scene, source: Plume) {
         for (let i = 0; i < count; i++) {
             const t = (seconds / period + i / count) % 1;
             const width = source.size * (0.5 + t * 1.1);
-            rings.lineStyle(9 - 4 * t, source.color, source.alpha * Math.min(1, t * 8, (1 - t) * 2.2))
-                .strokeEllipse(source.x + source.drift * t * t, source.y - source.rise * t, width, width * 0.42);
+            const alpha = source.alpha * Math.min(1, t * 8, (1 - t) * 2.2);
+            const x = source.x + source.drift * t * t, y = source.y - source.rise * t;
+            // Пар рассеивается от плотной сердцевины к краям кольца.
+            for (const [thickness, opacity] of [[21, .11], [14, .23], [8, .42], [4, .45]] as const) {
+                rings.lineStyle(thickness * (1 - .35 * t), source.color, alpha * opacity)
+                    .strokeEllipse(x, y, width, width * .42);
+            }
         }
     };
 }
@@ -134,32 +134,47 @@ function driftingSnow(scene: Scene, width: number) {
     };
 }
 
-/** На валике остаётся свежий оттиск. При возвращении в редакцию он уже напечатан. */
-function edition(scene: Scene, has: (flag: FlagId) => boolean) {
-    const paper = scene.add.graphics().setDepth(4);
-    let elapsed = has('SQUARE_PRESS_PRINTED') ? 900 : 0;
-    let last = -1;
-    return (delta: number, reduced: boolean) => {
-        if (!has('SQUARE_PRESS_PRINTED')) return;
-        elapsed = reduced ? 900 : Math.min(900, elapsed + delta);
-        if (last === elapsed) return;
-        last = elapsed;
-        const height = 152 * (1 - (1 - elapsed / 900) ** 2);
-        paper.clear();
-        paper.fillStyle(0x3f1e12, 0.38).fillRect(1240, 582, 200, height);
-        paper.fillStyle(0xffe6b3, 1).fillRect(1235, 578, 200, height);
-        if (height > 26) paper.fillStyle(0x8c3320, 1).fillRect(1247, 589, 176, 12);
-        for (let i = 0; i < 10 && 42 + i * 11 < height; i++) {
-            for (let col = 0; col < 2; col++) {
-                paper.fillStyle(0x5d392b, 0.82).fillRect(1247 + col * 92, 614 + i * 11, 80 - (i + col) % 4 * 5, 4);
-            }
+function chapelClock(scene: Scene) {
+    const hand = (length: number, width: number) => scene.add.graphics().setPosition(1127, 309).setDepth(-0.7)
+        .fillStyle(0x291824).fillTriangle(-width, 0, width, 0, 0, -length)
+        .fillStyle(0x855437).fillTriangle(0, -9, width * 0.65, -9, 0, -length + 9);
+    const hour = hand(104, 10);
+    const minute = hand(166, 7);
+    scene.add.graphics().setDepth(-0.7).fillStyle(0x251625).fillCircle(1127, 309, 13)
+        .fillStyle(0xb8753d).fillCircle(1127, 309, 6);
+
+    // Вырезаем колёса из того же фона, учитывая разрешение мобильной текстуры.
+    const base = scene.textures.get('bg_chapel').getSourceImage();
+    const wheel = (x: number, y: number, radius: number) => {
+        const key = `chapel-wheel-${x}-${y}`;
+        if (!scene.textures.exists(key)) {
+            if (!(base instanceof HTMLImageElement || base instanceof HTMLCanvasElement || base instanceof ImageBitmap)) return;
+            const texture = scene.textures.createCanvas(key, radius * 2, radius * 2);
+            if (!texture) return;
+            const ctx = texture.getContext();
+            ctx.beginPath();
+            ctx.arc(radius, radius, radius, 0, Math.PI * 2);
+            ctx.clip();
+            ctx.drawImage(base, radius - x, radius - y, 1920, GAME_HEIGHT);
+            texture.refresh();
         }
+        return scene.add.image(x, y, key).setDepth(-0.7);
+    };
+    const drive = wheel(835, 648, 55);
+    const upper = wheel(896, 602, 21);
+    const lower = wheel(896, 693, 21);
+    return (seconds: number, midnight: boolean) => {
+        hour.rotation = midnight ? 0 : -Math.PI / 360;
+        minute.rotation = midnight ? 0 : -Math.PI / 30;
+        if (drive) drive.rotation = seconds * 0.12;
+        if (upper) upper.rotation = -seconds * 0.32;
+        if (lower) lower.rotation = -seconds * 0.32;
     };
 }
 
 export function buildAmbientMotion(scene: Scene, map: LevelMap, has: (flag: FlagId) => boolean) {
-    const press = map.background === 'bg_press' ? edition(scene, has) : undefined;
-    const lights = (WARM_LIGHTS[map.background] ?? []).map((spec, index) => glow(scene, spec, index));
+    const clock = map.background === 'bg_chapel' ? chapelClock(scene) : undefined;
+    const lights = (WARM_LIGHTS[map.background] ?? []).map((spec, index) => glow(scene, spec, index, !map.background.startsWith('bg_fair_')));
     const plumes = (PLUMES[map.background] ?? []).map(spec => spec.rings ? smokeRings(scene, spec) : plume(scene, spec));
     const snow = map.footsteps === 'snow' || map.background === 'bg_station'
         ? driftingSnow(scene, map.widthPx) : undefined;
@@ -169,10 +184,9 @@ export function buildAmbientMotion(scene: Scene, map: LevelMap, has: (flag: Flag
     return (delta: number) => {
         const reduced = preference.matches;
         if (!reduced) seconds += delta / 1000;
-        press?.(delta, reduced);
+        clock?.(seconds, has('MIDNIGHT'));
         for (const update of lights) update(seconds, has, reduced);
         for (const update of plumes) update(seconds, has, reduced);
-        const thawed = has('MIDNIGHT') || (map.background.startsWith('bg_fair_') && has('FAIR_LIT'));
-        snow?.(seconds, thawed && !reduced);
+        snow?.(seconds, !reduced && locationThawed(map.background, has));
     };
 }

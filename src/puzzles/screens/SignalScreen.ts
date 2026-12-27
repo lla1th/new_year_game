@@ -34,7 +34,7 @@ export class SignalScreen extends OverlayScreen {
         const lamps = Array.from({ length: 9 }, (_, i) => {
             const x = (i % 3 - 1) * CELL, y = (Math.floor(i / 3) - 1) * CELL;
             // У лампы сверху и снизу кронштейны: стекло чуть ниже середины кадра.
-            const lamp = sprite(scene, LAMP, 0, 150, 224).setPosition(x, y - 9);
+            const lamp = sprite(scene, LAMP, 0, 126, 168).setPosition(x, y - 6);
             board.add(lamp);
             const hit = scene.add.circle(x, y, 80).setName('signal-' + i).setInteractive({ cursor: 'var(--cursor-action)' });
             const affected = pressRelay(0, i);
@@ -78,7 +78,7 @@ export class SignalScreen extends OverlayScreen {
                 const lit = Boolean(this.mask & (1 << i));
                 const { x, y } = hits[i];
                 lamp.setFrame(lit ? 1 : 0);
-                if (lit) for (const [r, alpha] of [[92, .1], [78, .16]] as const) glow.fillStyle(0xffb13d, alpha).fillCircle(x, y, r);
+                if (lit) for (const [r, alpha] of [[77, .1], [61, .16]] as const) glow.fillStyle(0xffb13d, alpha).fillCircle(x, y, r);
                 if (i === hint) ring.lineStyle(7, 0x9feaff).strokeCircle(x, y, 74);
             });
         };

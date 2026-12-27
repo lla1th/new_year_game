@@ -157,8 +157,8 @@
               "y": 93
             },
             {
-              "x": 195,
-              "y": 135
+              "x": 245,
+              "y": 140
             },
             {
               "x": -85,
@@ -842,8 +842,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 2920,
-          "y": 855,
+          "x": 2960,
+          "y": 854,
           "width": 0,
           "height": 0
         },
@@ -866,8 +866,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 2920,
-          "y": 855,
+          "x": 2960,
+          "y": 854,
           "width": 0,
           "height": 0
         }

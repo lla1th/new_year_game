@@ -32,14 +32,5 @@ export function townLeads(has: (flag: FlagId) => boolean, clue: (id: ClueId) => 
       : has('SQUARE_TOWN_STAMP') ? (has('FACTORY_PRYANYA_RODE') ? 'town.lead.batch' : 'town.lead.wait')
       : has('SQUARE_TOWN_ORDER') ? 'town.lead.stamp' : 'town.lead.order');
   }
-  if (!has('CAVE_DONE') && !has('SQUARE_POND_INVITED')) {
-    const next = [
-      ['SQUARE_POST_STARTED', 'locals'], ['SQUARE_POST_SORTED', 'sort'],
-      ['SQUARE_PRESS_SOURCE', 'source'], ['SQUARE_POND_TRACKS', 'tracks'],
-      ['SQUARE_POND_SCARF', 'scarf'], ['SQUARE_POND_PAIR', 'pair'],
-      ['SQUARE_PRESS_PRINTED', 'print'],
-    ] as const;
-    keys.push('town.lead.' + (next.find(([flag]) => !has(flag))?.[1] ?? 'invite'));
-  }
   return keys;
 }

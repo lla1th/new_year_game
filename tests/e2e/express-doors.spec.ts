@@ -1,9 +1,32 @@
 import { expect, test } from '@playwright/test';
 import { GameStateModel } from '../../src/state/GameStateModel';
 import { SAVE_KEY } from '../../src/state/SaveService';
-import { expectNoErrors, openGame } from './helpers';
+import { expectNoErrors, hotspotCenter, openGame } from './helpers';
 
 type Scene = { map: { hotspots: { id: string; shape: { x: number; y: number }[] }[] }; cameras: { main: { scrollX: number } } };
+
+for (const known of [false, true]) {
+    test(`голос из купе Белопера ${known ? 'после' : 'до'} расшифровки списка`, async ({ page }) => {
+        const fixture = new GameStateModel();
+        fixture.levelId = 'STATION';
+        fixture.screenId = 'corridor_rear';
+        for (const flag of ['TOWER_LOUPE_GOT', 'STATION_TURNSTILE_OPEN', 'EXPRESS_ENTERED', 'EXPRESS_LEKHA_BRIEFED',
+            'EXP_PEACOCK_UNLOCKED', 'EXP_GROMOV_HEARD', 'EXP_GROMOV_LIST'] as const) fixture.setFlag(flag);
+        if (known) fixture.setFlag('EXP_GROMOV_NAME');
+        else fixture.addItem('ITEM_PASSENGER_LIST');
+        await page.addInitScript(({ key, save }) => localStorage.setItem(key, JSON.stringify(save)),
+            { key: SAVE_KEY, save: fixture.toSaveData() });
+        const game = await openGame(page);
+        await page.locator('[data-test=menu-continue]').click();
+        await game.waitLevel('STATION', 'corridor_rear');
+        await game.click(...hotspotCenter('train_corridor_rear', 'door_peacock'));
+        const dialog = page.locator('[data-test=dialog]');
+        if (known) await dialog.locator('.next').click(); // Сначала Ксюша называет фамилию.
+        await expect(dialog.locator('.name')).toHaveText(known ? 'Громов' : 'Голос за дверью');
+        await expect(dialog.locator('.portrait img')).toHaveCount(known ? 1 : 0);
+        expectNoErrors(game.errors);
+    });
+}
 
 test('экспресс: три запертых купе открываются мышью и предметами', async ({ page }) => {
     test.setTimeout(600_000);
@@ -76,10 +99,12 @@ test('экспресс: три запертых купе открываются 
     await shot('icicle');
     await spot('icicle');
     await spot('door_peacock', 'ITEM_PEACOCK_KEY');
-    await screen('peacock');
+    await flag('EXP_PEACOCK_UNLOCKED');
+    await screen('corridor_rear');
+    await spot('door_peacock');
+    await screen('corridor_rear');
     await shot('feather');
     await spot('feather');
-    await spot('to_corridor');
     await spot('to_dining');
     await screen('dining');
     await spot('cane', 'ITEM_ICICLE');

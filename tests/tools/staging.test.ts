@@ -13,7 +13,6 @@ import fairBackyard from '../../src/scenes/fair/backyard';
 import factoryStorage from '../../src/scenes/factory/storage';
 import forestPath from '../../src/scenes/forest/path';
 import { isSpriteShown } from '../../src/game/systems/spriteRules';
-import { skatingPose } from '../../src/game/systems/skating';
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(`../../public/${p}`, import.meta.url), 'utf8'));
 const ru: Record<string, string> = read('data/texts/ru.json');
@@ -27,7 +26,7 @@ const residents = (m: ReturnType<typeof parseTiledMap>) =>
 // Замерший Брюзгин на кровати — отдельная неподвижная поза; он говорит сидя в ресторане.
 const speakingResidents = (m: ReturnType<typeof parseTiledMap>) => residents(m).filter(s => !s.frozenUntil || s.anim);
 
-test('подписи переулков и их зоны целиком выше инвентаря на 640×360', () => {
+test('зоны переходов через переулки целиком выше инвентаря на 640×360', () => {
   for (const { f, map } of maps) for (const h of map.hotspots.filter(h => h.id.startsWith('lane_'))) {
     const key = f + ':' + h.id;
     expect(Math.max(...h.shape.map(p => p.y)), key).toBeLessThan(888);
@@ -49,24 +48,8 @@ test('при разговоре Ксюша не стоит перед лицом
   expect(covered).toEqual([]);
 });
 
-test('фигуристы меняют шаг, останавливаются на двух коньках и не выходят на берег', () => {
-  const frames = new Set<number>();
-  const pond = maps.find(m => m.f === 'square_pond.json')!.map;
-  const tracks = pond.hotspots.find(h => h.id === 'pond_tracks')!;
-  for (let i = 0; i < 360; i++) {
-    const angle = i * Math.PI / 180;
-    const pose = skatingPose(angle, false);
-    frames.add(pose.frame);
-    const y = 625 + pose.dy;
-    expect(y).toBeGreaterThan(550);
-    expect(pointInPolygon({ x: 982.5 - 427.5 * Math.cos(angle), y }, tracks.shape)).toBe(false);
-    expect(skatingPose(angle, true).frame).toBe(3);
-  }
-  expect(frames.size).toBe(4);
-});
-
-test('панорамы: площадь 6480, цех 3840, двор ярмарки 3240, четыре экрана по 2880, остальные 1920', () => {
-  const wide: Record<string, number> = { 'square.json': 6480, 'fair_backyard.json': 3240, 'train_dining.json': 2880, 'fair_entrance.json': 2880, 'factory_hall.json': 3840, 'station_platform.json': 2880, 'square_bar.json': 2880 };
+test('панорамы: площадь 4800, цех 3840, двор ярмарки 3240, четыре экрана по 2880, остальные 1920', () => {
+  const wide: Record<string, number> = { 'square.json': 4800, 'fair_backyard.json': 3240, 'train_dining.json': 2880, 'fair_entrance.json': 2880, 'factory_hall.json': 3840, 'station_platform.json': 2880, 'square_bar.json': 2880 };
   for (const { f, map } of maps) expect(map.widthPx, f).toBe(wide[f] ?? 1920);
 });
 
@@ -107,7 +90,7 @@ const episodePoses = new Set(['konditer_panic']);
 const keepsMoving = new Set(['fair_guest_1_cocoa', 'fair_guest_2_dance', 'balloon_boy']);
 
 test('у жителей есть кадровые записи _idle и _talk или отдельная статичная поза', () => {
-  const stillPoses = new Set(['fifa_stand', 'ledenchik_seated', 'gromov_still', 'pond_skaters']);
+  const stillPoses = new Set(['fifa_stand', 'ledenchik_seated', 'gromov_still']);
   for (const { f, map } of maps) for (const s of speakingResidents(map)) {
     if (episodePoses.has(s.name)) continue;
     if (stillPoses.has(s.texture)) {
@@ -158,7 +141,23 @@ test('выход из цеха находится на правых ворота
   expect(nav.findPath(points.spawn, exit!.approach).at(-1)).toEqual(exit!.approach);
 });
 
-test.each(['factory_yard', 'factory_hall', 'factory_storage', 'square_sleigh'])('%s: от входа можно дойти до каждой зоны', name => {
+test('площадь: каждый выход и точка возврата связаны с подножием ёлки', () => {
+  const { walkable, blockers, widthPx, points, hotspots } = maps.find(m => m.f === 'square.json')!.map;
+  const nav = new NavGrid(walkable, blockers, 16, widthPx);
+  const tree = hotspots.find(h => h.id === 'tree')!.approach;
+  expect(nav.isWalkable(tree)).toBe(true);
+  for (const [key, p] of Object.entries(points)) {
+    if (key.startsWith('contact_')) continue;
+    expect(nav.isWalkable(p), key).toBe(true);
+    expect(nav.findPath(p, tree).at(-1), key).toEqual(tree);
+    expect(nav.findPath(tree, p).at(-1), key).toEqual(p);
+  }
+  for (const [x, y] of [[1350, 660], [1762, 710], [4168, 705], [4470, 700], [3712, 720]]) {
+    expect(nav.isWalkable({ x, y }), String(x)).toBe(true);
+  }
+});
+
+test.each(['square', 'factory_yard', 'factory_hall', 'factory_storage', 'square_sleigh'])('%s: от входа можно дойти до каждой зоны', name => {
   const { hotspots, walkable, blockers, widthPx, points } = maps.find(m => m.f === `${name}.json`)!.map;
   const nav = new NavGrid(walkable, blockers, 16, widthPx);
   for (const h of hotspots) {
@@ -286,16 +285,24 @@ test('левая половина верстака в Часовне клика�
   expect(pointInPolygon(vise, backgroundContour(map.background, 'bench', map.widthPx)!)).toBe(true);
 });
 
-test('на площади осталась только вывеска бара, подставка на скамейке зажигает её', () => {
+test('Света и стремянка видны только под ёлкой', () => {
+  const square = maps.find(m => m.f === 'square.json')!.map;
+  const tree = maps.find(m => m.f === 'square_tree.json')!.map;
+  expect(square.sprites.some(s => s.texture.startsWith('sveta_') || s.texture === 'prop_stepladder')).toBe(false);
+  expect(tree.sprites.map(s => s.name)).toEqual(expect.arrayContaining(['sveta', 'sveta_thawed', 'stepladder']));
+});
+
+test('вывеска на арке и часы на двери ведут в бар до и после находки подставки', () => {
   const { hotspots, sprites } = maps.find(m => m.f === 'square.json')!.map;
   const coaster = sprites.find(s => s.name === 'bench_coaster')!;
-  expect(sprites.filter(s => s.name.endsWith('_sign')).map(s => s.name)).toEqual(['pub_sign']);
-  const signs = sprites.filter(s => s.name === 'pub_sign' || s.name === 'pub_sign_lit');
+  expect(sprites.some(s => s.name.startsWith('pub_sign'))).toBe(false);
   for (const found of [false, true]) {
     const has = (flag: string) => found && flag === 'SQUARE_BAR_COASTER';
-    expect(signs.filter(s => isSpriteShown(s, has)).map(s => s.texture))
-      .toEqual([found ? 'prop_bar_sign_on' : 'prop_bar_sign_off']);
-    expect(hitTestHotspots(hotspots, { x: 378, y: 493 }, has)?.id).toBe('to_bar');
+    expect(isSpriteShown(coaster, has)).toBe(!found);
+    for (const x of [805, 863, 920]) {
+      expect(hitTestHotspots(hotspots, { x, y: 539 }, has)?.id).toBe('to_bar');
+    }
+    expect(hitTestHotspots(hotspots, { x: 862, y: 606 }, has)?.id).toBe('to_bar');
   }
   expect(coaster.texture).toBe('prop_bar_coaster');
   expect(hitTestHotspots(hotspots, coaster.pos, () => false)?.id).toBe('bench');
@@ -325,29 +332,13 @@ test.each([
   expect(peek?.levels).toContain(level);
 });
 
-test('тележка выше Ксюши, жители стоят по центру ёлки над инвентарём', () => {
-  const map = maps.find(m => m.f === 'square.json')!.map;
-  const cart = map.sprites.find(s => s.name === 'cocoa_cart')!;
-  const crowd = map.sprites.find(s => s.name === 'crowd')!;
-  expect(480 * (cart.scale ?? 1)).toBeGreaterThan(384 * depthScaleAt(map.depthScale!, cart.pos));
-  expect(crowd.pos.x).toBe(squareScreen.objects.tree.at[0]);
-  // Дальний ряд гостей по росту сопоставим с героиней на той же глубине.
-  const height = 440 * (crowd.scale ?? 1);
-  const localHeight = 384 * depthScaleAt(map.depthScale!, crowd.pos);
-  expect(height).toBeGreaterThan(localHeight * 0.85);
-  expect(height).toBeLessThan(localHeight * 1.15);
-  expect(crowd.pos.y).toBeLessThan(910);
-});
-
-test('на ожившей площади доступны колёса, полозья и багаж, а проходы остаются свободны', () => {
+test('вывески, двери и дороги ведут в нужные районы', () => {
   const { hotspots } = maps.find(m => m.f === 'square.json')!.map;
   for (const [id, x, y] of [
-    ['cocoa_cart', 3400, 828], ['cocoa_cart', 3556, 828], ['cocoa_cart', 3450, 490],
-    ['cocoa_cart', 3355, 624], ['cocoa_cart', 3588, 570],
-    ['to_chapel', 3320, 676], ['gate', 3680, 648],
-    ['gift_sled', 611, 765], ['travellers', 978, 731],
-    ['to_fair', 4140, 725], ['to_station', 1172, 650],
-    ['to_factory', 927, 636], ['to_bar', 405, 675], ['tree', 2010, 790],
+    ['to_home', 260, 441], ['to_home', 254, 690],
+    ['to_chapel', 3712, 598], ['gate', 4168, 560],
+    ['to_fair', 4470, 534], ['to_station', 1762, 631],
+    ['to_factory', 1330, 609], ['to_bar', 862, 510], ['tree', 2490, 720],
   ] as const) {
     expect(hitTestHotspots(hotspots, { x, y }, () => true)?.id, id).toBe(id);
   }
@@ -356,7 +347,7 @@ test('на ожившей площади доступны колёса, поло
 test('при возврате на площадь Ксюша выходит к проходу, которым пришла', () => {
   const { hotspots, points } = maps.find(m => m.f === 'square.json')!.map;
   for (const [screen, id] of [['entrance', 'to_fair'], ['chapel', 'to_chapel'], ['hall', 'to_factory'],
-    ['street', 'to_home'], ['platform', 'to_station'], ['gate', 'gate']]) {
+    ['street', 'to_home'], ['platform', 'to_station'], ['gate', 'gate'], ['tree', 'tree'], ['bar', 'to_bar'], ['sleigh', 'to_factory']]) {
     const spawn = points[`spawn_from_${screen}`];
     const gate = hotspots.find(h => h.id === id)!.approach;
     expect(spawn, screen).toBeDefined();
@@ -418,6 +409,22 @@ test('на проходимых экранах масштаб уменьшает
     }
     const y = (top + bottom) / 2;
     expect(depthScaleAt(map.depthScale, { x: 0, y }), f).toBe(depthScaleAt(map.depthScale, { x: map.widthPx, y }));
+  }
+});
+
+test('Ксюша и шпиц появляются на проходимой поверхности и не перекрывают друг друга', () => {
+  for (const { f, map } of maps) {
+    const nav = new NavGrid(map.walkable, map.blockers, 16, map.widthPx, 1080);
+    for (const [name, hero] of Object.entries(map.points)) {
+      if (name !== 'spawn' && !name.startsWith('spawn_from_')) continue;
+      const dog = map.points[name === 'spawn' ? 'spitz_spawn' : name.replace('spawn_', 'spitz_')];
+      if (!dog) continue;
+      const entry = f + ':' + name;
+      expect(nav.isWalkable(hero), entry).toBe(true);
+      expect(nav.isWalkable(dog), entry).toBe(true);
+      const scale = Math.max(depthScaleAt(map.depthScale, hero), depthScaleAt(map.depthScale, dog));
+      expect(Math.abs(hero.x - dog.x), entry).toBeGreaterThanOrEqual(125 * scale);
+    }
   }
 });
 

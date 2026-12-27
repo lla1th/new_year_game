@@ -18,6 +18,7 @@ export const PLACES: Record<LevelId, MapPoint> = {
 };
 
 const westSide: MapPoint[] = [[701, 555], [645, 535], [609, 502], [601, 455]];
+const stationApproach: MapPoint[] = [[579, 406], [601, 365], [572, 320], [514, 270]];
 const southStreet: MapPoint[] = [[754, 616], [754, 672]];
 
 export interface MapRoute { origin: LevelId; destination: LevelId; points: MapPoint[] }
@@ -26,7 +27,7 @@ export interface MapRoute { origin: LevelId; destination: LevelId; points: MapPo
 export const ROUTES: readonly MapRoute[] = [
     { origin: 'SQUARE', destination: 'HOME', points: [...westSide, [527, 448], [428, 447]] },
     { origin: 'SQUARE', destination: 'CHAPEL', points: [[858, 542], [914, 497], [927, 452], [890, 409], [828, 365], [765, 329]] },
-    { origin: 'SQUARE', destination: 'STATION', points: [...westSide, [541, 421], [521, 382], [517, 342], [510, 296], [490, 251]] },
+    { origin: 'SQUARE', destination: 'STATION', points: [[737, 518], [681, 475], [627, 445], ...stationApproach] },
     { origin: 'SQUARE', destination: 'FACTORY', points: [...southStreet, [737, 740], [700, 779]] },
     { origin: 'SQUARE', destination: 'FAIR', points: [...southStreet, [799, 722], [875, 747], [984, 754]] },
     { origin: 'SQUARE', destination: 'FOREST', points: [[875, 561], [955, 524], [1042, 490], [1153, 477], [1255, 475], [1326, 472]] },
@@ -34,13 +35,12 @@ export const ROUTES: readonly MapRoute[] = [
 ];
 
 export const LANES: readonly MapRoute[] = [
-    { origin: 'HOME', destination: 'STATION', points: [[356, 416], [360, 359], [399, 325], [428, 267]] },
-    { origin: 'STATION', destination: 'CHAPEL', points: [[515, 243], [564, 247], [612, 274], [665, 294]] },
     { origin: 'FACTORY', destination: 'FAIR', points: [[703, 809], [778, 791], [871, 785], [967, 766]] },
 ];
 
-export const BAR_DOOR: MapPoint = [535, 482];
-export const SERVICE_PATH: MapPoint[] = [BAR_DOOR, [551, 518], [553, 559], [588, 612], [641, 646], [675, 713], PLACES.FACTORY];
+export const BAR_DOOR: MapPoint = [476, 445];
+export const BAR_PATH: MapPoint[] = [PLACES.SQUARE, ...westSide, BAR_DOOR];
+export const SERVICE_PATH: MapPoint[] = [BAR_DOOR, [551, 460], [590, 530], [653, 581], [710, 646], [718, 738], PLACES.FACTORY];
 
 const same = (a: MapPoint, b: MapPoint) => a[0] === b[0] && a[1] === b[1];
 
@@ -51,7 +51,7 @@ function toSquare(from: LevelId): MapPoint[] {
     return [PLACES[from], ...[...road.points].reverse(), ...toSquare(road.origin)];
 }
 
-/** Путь фигурки из района в район. Общий хвост дорог срезается: из дома на вокзал не надо заходить на площадь. */
+/** Путь фигурки из района в район. Общий участок дорог проходим только до развилки. */
 export function walkPath(from: LevelId, to: LevelId, lanes: readonly MapRoute[] = LANES): MapPoint[] {
     for (const lane of lanes) {
         if (lane.origin === from && lane.destination === to) return [PLACES[from], ...lane.points, PLACES[to]];

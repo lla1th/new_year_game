@@ -46,7 +46,7 @@ const BELT_SPEED = 90;          // px/с
 const COOKIE_STEP = 100;        // px между пряниками
 const COOKIE_SHAPES = 3;
 const FADE_PX = 60;             // пряник появляется и пропадает у края ленты
-const BELT_DEPTH = 847;         // перед лентой (845), за струёй глазури (848)
+const BELT_DEPTH = 847;         // перед лентой (845), перед вентилем и струёй глазури (846)
 const TUBE_WIDTH = 27;
 const DROP_STEP = 64;           // px между светлыми каплями в трубах
 const DROP_SPEED = 130;
@@ -94,8 +94,9 @@ function drawGlaze(scene: Scene, { vat, tubes }: Machines) {
     g.arc(vat.x, vat.y, vat.radius, start, Math.PI - start);
     g.closePath();
     g.fillPath();
-    for (const angle of [0.5, 0.85]) {   // тень у дна
-        g.fillStyle(0xd9a06a, 0.28).beginPath();
+    // Мягкое затемнение по глубине без двух резких полос на стекле.
+    for (let angle = 0; angle < 1.4; angle += .08) {
+        g.fillStyle(0xc48455, .038).beginPath();
         g.arc(vat.x, vat.y, vat.radius, angle, Math.PI - angle);
         g.closePath();
         g.fillPath();
@@ -133,8 +134,11 @@ export function buildFactoryMotion(scene: Scene, map: LevelMap, has: (flag: Flag
     const ribs = scene.add.graphics().setDepth(BELT_DEPTH - 1);
     const count = scene.textures.exists(COOKIES) ? Math.floor((belt.to - belt.from) / COOKIE_STEP) : 0;
     const cookies = Array.from({ length: count }, () => scene.add.image(0, belt.y, COOKIES).setOrigin(0.5, 1).setDepth(BELT_DEPTH));
+    const cookieShadows = cookies.map(() => createContactShadow(scene, 0x42192a, 108, 19).setDepth(BELT_DEPTH - .25));
     const boxes = scene.textures.exists(BOXES)
         ? scene.add.image(place.boxes[0], place.boxes[1], BOXES).setOrigin(0.5, 1).setDepth(place.boxes[1]) : undefined;
+    const boxShadow = boxes && createContactShadow(scene, 0x291832, boxes.displayWidth * 1.16, 52)
+        .setPosition(...place.boxes).setDepth(boxes.depth - .5).setAlpha(.68);
 
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let launched: Set<FactoryPart> | null = null;
@@ -179,12 +183,15 @@ export function buildFactoryMotion(scene: Scene, map: LevelMap, has: (flag: Flag
             }
             for (const [i, cookie] of cookies.entries()) {
                 cookie.setVisible(moving);
+                cookieShadows[i].setVisible(moving);
                 if (!moving) continue;
                 const x = cookieX(seconds, i, count, belt.from, belt.to);
                 cookie.setX(x).setFrame(cookieFrame(x, i, place.nozzleX))
                     .setAlpha(Math.min(1, (x - belt.from) / FADE_PX, (belt.to - x) / FADE_PX));
+                cookieShadows[i].setPosition(x, belt.y - 2).setAlpha(.7 * cookie.alpha);
             }
             boxes?.setVisible(on.has('boxes'));
+            boxShadow?.setVisible(on.has('boxes'));
         },
     };
 }

@@ -146,7 +146,7 @@ function continueGame () {
     const save = loadGame();
     if (!save) { menuKey.value++; return; }
     gameState.loadFrom(save);   // an unfinished puzzle starts over: puzzle state is not saved
-    play(save.levelId, startScreen(save.levelId, save.screenId));
+    play(save.levelId, startScreen(save.levelId, gameState.screenId));
 }
 
 function holidayWalk () {
@@ -292,9 +292,7 @@ onMounted(async () => {
         bus.on('l01:intro', ({ active }) => { introActive.value = active; }),
         bus.on('fair:closeup', ({ active }) => { fairCloseUp.value = active; }),
         bus.on('fair:caption', key => { fairCaption.value = key; }),
-        bus.on('video:play', () => { videoActive.value = true; }),
-        bus.on('video:done', () => { videoActive.value = false; }),
-        bus.on('video:stop', () => { videoActive.value = false; }),
+        bus.on('video:cover', ({ active }) => { videoActive.value = active; }),
         bus.on('puzzle:open', ({ puzzleId }) => {
             uiState.activePuzzle = puzzleId;
             uiState.puzzleTakesItems = PUZZLES_WITH_ITEMS.includes(puzzleId);
@@ -410,7 +408,7 @@ onUnmounted(() => {
                     <Notebook v-if="uiState.notebookOpen" />
                     <CityMap v-if="uiState.mapOpen" />
                     <NoteCard />
-                    <VideoOverlay />
+                    <VideoOverlay :covered="videoActive" />
                     <AchievementToast :hold="!hudVisible || uiState.paused" />
                     <DebugPanel v-if="debug && !introActive && !videoActive && !fairCloseUp" @jump="s => play(s.level, s.screen)" />
                     <EndingCard v-if="uiState.ending === 'card'" @next="endingNext" />

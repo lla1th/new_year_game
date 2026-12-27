@@ -3,6 +3,7 @@ import { dialogs, harness, readJson, ru } from './harness';
 import { STATION } from '../../src/game/levels/STATION';
 import { whereHint } from '../../src/game/levels/doorHints';
 import { getAnim } from '../../src/game/scenes/registry';
+import type { LevelScene } from '../../src/game/scenes/LevelScene';
 import '../../src/game/cutscenes/express';
 import { screenMap } from '../../src/game/script/screenMap';
 import { isSpriteShown } from '../../src/game/systems/spriteRules';
@@ -18,6 +19,35 @@ import type { FlagId } from '../../src/game/data/types';
 const SCREENS = ['dining', 'corridor', 'corridor_rear'];
 const maps = Object.fromEntries(SCREENS.map(s => [s, screenMap(STATION.screens[s], readJson)]));
 const place = (state: GameStateModel) => movePassengers({ has: f => state.hasFlag(f), set: f => state.setFlag(f), clear: f => state.clearFlag(f) });
+
+test('к доске и обратно идёт сама Самоварова без создания дубля', async () => {
+  const guide = {
+    x: 710, y: 936, flipX: true, active: true, visible: true,
+    setFlipX(value: boolean) { this.flipX = value; return this; },
+    setDepth() {}, play() {},
+  };
+  const routeDetours = new WeakMap();
+  const scene = {
+    map: maps.dining, routeDetours,
+    getSprite: (name: string) => name === 'samovarova' ? guide : undefined,
+    panCamera() {}, releaseCamera() {}, walkTo() {}, setFacing() {},
+    tweens: {
+      add(t: { targets: typeof guide; x: number; y: number; onUpdate(): void; onComplete(): void }) {
+        expect(t.targets).toBe(guide);
+        Object.assign(t.targets, { x: t.x, y: t.y });
+        t.onUpdate();
+        t.onComplete();
+      },
+    },
+  } as unknown as LevelScene;
+  await getAnim('express_dining_walk')!(scene);
+  expect(guide).toMatchObject({ x: 2170, y: 915, flipX: false, visible: true });
+  expect(routeDetours.has(guide)).toBe(true);
+  await getAnim('express_dining_marquis')!(scene);
+  await getAnim('express_dining_end')!(scene);
+  expect(guide).toMatchObject({ x: 710, y: 936, flipX: true, visible: true });
+  expect(routeDetours.has(guide)).toBe(false);
+});
 
 /** Где пассажира видно: `экран:спрайт`. */
 function whereIs(state: GameStateModel, who: string): string[] {

@@ -243,95 +243,49 @@ def sample(fx, name, at, gain=1.0, rate=1.0):
     fx[i:i + len(s)] += gain * s
 
 
-# Ноты, которые не спорят с треком (по измеренному спектру): звонкие звуки ролика сдвигаются к ближайшей из них.
-SAFE = {'mus_menu': (0, 2, 4, 7, 9), 'mus_finale': (0, 2, 4, 7, 9), 'mus_cave': (0, 2, 4, 7, 9), 'mus_home': (2, 4, 9),
-        'mus_square': (0, 2, 5, 7, 9), 'mus_fair': (1, 3, 6, 8, 11), 'mus_factory': (0, 5, 7, 10), 'mus_express': (2, 3, 5, 9, 10)}
+def muffled(x, tau=0.0004):
+    """Музыка «из-под льда»: верхние частоты срезаны (два прохода фильтра первого порядка)."""
+    spec = np.fft.rfft(x, axis=0)
+    w = 2 * np.pi * np.fft.rfftfreq(len(x), 1 / SR)
+    return np.fft.irfft(spec / (1 + (w * tau) ** 2)[:, None], len(x), axis=0).astype(np.float32)
 
 
-def in_key(synth, track):
-    """Синтезатор ноты (fx, момент, нота MIDI, …), который берёт только ноты, подходящие к треку."""
-    def play(buf, at, note, *a, **kw):
-        near = min(range(-6, 7), key=lambda d: (abs(d), d) if (note + d) % 12 in SAFE[track] else (99, d))
-        return synth(buf, at, note + near, *a, **kw)
-    return play
-
-
-def on_beat(src, off, span=0.45):
-    """Ближайший к off сильный удар трека: музыка вступает с доли, а не с середины ноты."""
-    hop = SR // 200
-    i0 = max(0, int((off - span) * SR))
-    x = src[i0:int((off + span + 0.05) * SR)].mean(1)
-    e = np.array([np.sqrt((x[i:i + 2 * hop] ** 2).mean()) for i in range(0, len(x) - 2 * hop, hop)])
-    rise = np.maximum(0, e[4:] - e[:-4])
-    return max(0.0, (i0 + (int(rise.argmax()) + 3) * hop) / SR - 0.01)
-
-
-def level_of(piece):
-    """Громкость громких мест куска (девять десятых секунд тише): по ней уравниваются треки."""
-    sec = [np.sqrt((piece[i:i + SR] ** 2).mean()) for i in range(0, max(1, len(piece) - SR // 2), SR // 2)]
-    return float(np.percentile(sec, 90)) + 1e-6
-
-
-def echo(piece, dur=1.3):
-    """Отзвук последней доли секунды: обрыв музыки слышен как «замерло», а не как щелчок монтажа."""
-    rng = np.random.default_rng(5)
-    m = int(dur * SR)
-    out = np.zeros((len(piece) + m - 1, 2), np.float32)
-    for ch in range(2):
-        ir = rng.standard_normal(m) * np.exp(-np.arange(m) / SR / (dur / 5))
-        ir = np.convolve(ir, np.ones(12) / 12, 'same')
-        ir /= np.sqrt((ir ** 2).sum())
-        size = 1 << (len(out) - 1).bit_length()
-        out[:, ch] = np.fft.irfft(np.fft.rfft(piece[:, ch], size) * np.fft.rfft(ir, size), size)[:len(out)]
-    return out
-
-
-def mixdown(path, fx, score, voice=None, fade_in=0.1, fade_out=0.6, level=None, duck_by=0.22):
-    """score — [(трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)] по столбцу «Звук»
-    раскадровки: треки не накладываются, между ними тишина. Трек, вступающий резко (нарастание < 0,3), начинается с
-    доли; обрывающийся резко (затухание < 0,3) оставляет отзвук. level — [(секунда, 0…1)]: плавная громкость музыки."""
-    n = len(fx)
+def mixdown(path, music, fx, score, voice=None, fade_in=0.1, fade_out=0.6, level=None, ice=None, duck_by=0.55):
+    """score — [(трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)].
+    Там, где звучит трек, синтезированная мелодия молчит; в паузах («время остановилось») она остаётся.
+    level, ice — [(секунда, значение 0…1)]: плавная громкость музыки и насколько она приглушена «подо льдом»."""
+    n = len(music)
     tt = np.arange(n) / SR
     bed = np.zeros((n, 2), np.float32)
-    end = -1.0
-    for track, off, a, b, gain, fi, fo in sorted(score, key=lambda s: s[2]):
-        assert a > end, f'треки накладываются: {track} с {a} с'
-        end = b
-        src = _load(MUSIC_DIR / f'{track}.ogg')
-        off = on_beat(src, off) if fi < 0.3 and off > 0 else off
+    keep = np.ones(n, np.float32)
+    cache = {}
+    for track, off, a, b, gain, fi, fo in score:
+        src = cache.setdefault(track, _load(MUSIC_DIR / f'{track}.ogg'))
         i0, i1 = int(a * SR), min(n, int(b * SR))
-        piece = np.take(src, np.arange(i1 - i0) + int(off * SR), axis=0, mode='wrap')      # короткие треки — петли
+        piece = src[int(off * SR):int(off * SR) + i1 - i0]
+        i1 = i0 + len(piece)
         env = np.clip((tt[i0:i1] - a) / max(fi, 0.005), 0, 1) * np.clip((b - tt[i0:i1]) / max(fo, 0.005), 0, 1)
-        piece = piece * (0.13 / level_of(piece) * gain * env)[:, None]
-        bed[i0:i1] += piece
-        if fo < 0.3:
-            last = echo(piece[-int(0.35 * SR):]) * 0.5
-            j0 = i1 - int(0.35 * SR)
-            ramp = np.clip((np.arange(len(last)) / SR - 0.1) / 0.25, 0, 1)[:, None]          # сухой звук отзвук не мутит
-            last = (last * ramp)[:n - j0]
-            bed[j0:j0 + len(last)] += last
+        bed[i0:i1] += piece * (env * gain)[:, None]
+        keep *= 1 - np.clip(np.minimum((tt - a + 0.05) / 0.05, (b - tt) / 0.05), 0, 1).astype(np.float32)
+    curve = lambda pts: np.interp(tt, *zip(*pts)).astype(np.float32)[:, None]       # noqa: E731
+    if ice:
+        k = curve(ice)
+        bed = bed * (1 - k) + muffled(bed) * k
     if level:
-        bed *= np.interp(tt, *zip(*level)).astype(np.float32)[:, None]
+        bed *= curve(level)
     # музыка приседает под громкие звуки и голос
     key = np.abs(fx) + (0 if voice is None else 2 * np.abs(voice))
     hop = SR // 100
     lvl = np.array([key[i:i + hop].max() for i in range(0, n, hop)])
-    # Сглаживаем пики за 80 мс, возвращаем громкость медленнее (шаг 10 мс).
-    reduction = 0.0
-    for i, peak in enumerate(lvl):
-        target = min(1.0, peak / 0.45)
-        reduction += (target - reduction) * (0.12 if target > reduction else 0.018)
-        lvl[i] = reduction
-    duck = 1 - duck_by * np.interp(np.arange(n), np.arange(len(lvl)) * hop, lvl)
+    for i in range(1, len(lvl)):
+        lvl[i] = max(lvl[i], lvl[i - 1] * 0.955)
+    duck = 1 - duck_by * np.clip(np.interp(np.arange(n), np.arange(len(lvl)) * hop, lvl) / 0.45, 0, 1)
+    side = music * keep * 0.9 + fx
     d = int(0.011 * SR)                                       # узкое стерео для моно-звуков: короткая задержка
-    wide = np.stack([fx, np.concatenate([np.zeros(d, np.float32), fx[:-d]]) * 0.35 + fx * 0.65], axis=1)
-    mix = bed * duck[:, None] + wide
+    wide = np.stack([side, np.concatenate([np.zeros(d, np.float32), side[:-d]]) * 0.35 + side * 0.65], axis=1)
+    mix = bed * duck[:, None] * 0.62 + wide
     if voice is not None:
         mix += voice[:, None]
-    # воздух комнаты: в паузах тихо, но не мёртвый цифровой ноль
-    air = np.random.default_rng(3).standard_normal((n + 40, 2))
-    air = np.cumsum(air, axis=0)
-    mix += (air[40:] - air[:-40]) / math.sqrt(40) * 0.0022
     env = np.minimum(1, tt / fade_in) * np.clip((tt[-1] - tt) / fade_out, 0, 1)
     write_wav(path, mix * env[:, None])
 

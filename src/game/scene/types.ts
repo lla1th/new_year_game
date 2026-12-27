@@ -66,7 +66,7 @@ export interface BanterDef { when: FlagId; lines: [sprite: string, key: string][
 
 export interface ScreenDef {
     id: string; district: LevelId;
-    background: string; pixelArt?: boolean; width?: 1920 | 2880 | 3240 | 3840 | 4320 | 6480;
+    background: string; pixelArt?: boolean; width?: 1920 | 2880 | 3240 | 3456 | 3840 | 4320 | 4800;
     /** Левая граница вырезки полноразмерной панорамы в пикселях. */
     backgroundOffsetX?: number;
     footsteps: 'snow' | 'floor' | 'metal'; music: string;

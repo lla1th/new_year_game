@@ -61,8 +61,8 @@ export function currentGoalKey(hasFlag: (flag: FlagId) => boolean): string | nul
     if (flag === 'EXPRESS_SOLVED') {
         if (hasFlag('EXPRESS_BRYUZGIN_THAWED')) return 'goal.EXPRESS_SOLVED.star';
         if (!hasFlag('EXPRESS_ENTERED')) return 'goal.EXPRESS_SOLVED.train';
-        if (stageOf(hasFlag) === 'visits' && !hasFlag('EXP_GROMOV_BOOK')) {
-            if (hasFlag('EXP_GROMOV_OPEN')) return 'goal.book';
+        if ((hasFlag('EXP_GROMOV_HEARD') || stageOf(hasFlag) === 'visits') && !hasFlag('EXP_GROMOV_BOOK')) {
+            if (hasFlag('EXP_GROMOV_READY') || hasFlag('EXP_GROMOV_OPEN')) return 'goal.book';
             if (hasFlag('EXP_GROMOV_TOLD')) return 'goal.sign';
             if (hasFlag('EXP_GROMOV_NAME')) return 'goal.marquis';
             return hasFlag('EXP_GROMOV_LIST') ? 'goal.steam' : 'goal.name';

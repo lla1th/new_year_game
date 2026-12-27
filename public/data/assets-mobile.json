@@ -23,7 +23,7 @@
    "path": "m/img/backgrounds/bg_bar_t23.webp",
    "width": 2880,
    "height": 1080,
-   "source": "8d0d88a60cba"
+   "source": "fcc6f4bd4ab8"
   },
   "img/backgrounds/bg_cave_t23.webp": {
    "path": "m/img/backgrounds/bg_cave_t23.webp",
@@ -35,7 +35,7 @@
    "path": "m/img/backgrounds/bg_chapel_t23.webp",
    "width": 1920,
    "height": 1080,
-   "source": "81b6b033d05d"
+   "source": "486b707b7023"
   },
   "img/backgrounds/bg_factory_hall_wide.webp": {
    "path": "m/img/backgrounds/bg_factory_hall_wide.webp",
@@ -79,12 +79,6 @@
    "height": 1080,
    "source": "9180c92ddeb1"
   },
-  "img/backgrounds/bg_square_dark_t23.webp": {
-   "path": "m/img/backgrounds/bg_square_dark_t23.webp",
-   "width": 4320,
-   "height": 1080,
-   "source": "3ee6e11a927d"
-  },
   "img/backgrounds/bg_square_gate_t23.webp": {
    "path": "m/img/backgrounds/bg_square_gate_t23.webp",
    "width": 1920,
@@ -93,15 +87,21 @@
   },
   "img/backgrounds/bg_square_midnight_t23.webp": {
    "path": "m/img/backgrounds/bg_square_midnight_t23.webp",
-   "width": 4320,
+   "width": 4800,
    "height": 1080,
-   "source": "981f63114e94"
+   "source": "a13565502e3b"
   },
   "img/backgrounds/bg_square_sleigh_t23.webp": {
    "path": "m/img/backgrounds/bg_square_sleigh_t23.webp",
    "width": 1920,
    "height": 1080,
    "source": "af40a0e05119"
+  },
+  "img/backgrounds/bg_square_t23.webp": {
+   "path": "m/img/backgrounds/bg_square_t23.webp",
+   "width": 4800,
+   "height": 1080,
+   "source": "7f20a0cd4eac"
   },
   "img/backgrounds/bg_square_tree_t23.webp": {
    "path": "m/img/backgrounds/bg_square_tree_t23.webp",
@@ -195,9 +195,9 @@
   },
   "img/backgrounds/fg_square_t23.webp": {
    "path": "m/img/backgrounds/fg_square_t23.webp",
-   "width": 4320,
+   "width": 4800,
    "height": 1080,
-   "source": "b4176f0e2d8b"
+   "source": "56f16790ce99"
   },
   "img/backgrounds/fg_station_t23.png": {
    "path": "m/img/backgrounds/fg_station_t23.webp",
@@ -222,12 +222,6 @@
    "width": 1920,
    "height": 1080,
    "source": "d8691ea8c30f"
-  },
-  "img/backgrounds/train_gromov_stage.webp": {
-   "path": "m/img/backgrounds/train_gromov_stage.webp",
-   "width": 1920,
-   "height": 1080,
-   "source": "cf58e2676b8f"
   },
   "img/backgrounds/train_ledenchik.webp": {
    "path": "m/img/backgrounds/train_ledenchik.webp",
@@ -1507,24 +1501,6 @@
    "height": 1130,
    "source": "03ad3fef24bd"
   },
-  "img/props/prop_fridge_open.webp": {
-   "path": "m/img/props/prop_fridge_open.webp",
-   "width": 1920,
-   "height": 1080,
-   "source": "bd6ae2592e5c"
-  },
-  "img/props/prop_garland_lights.png": {
-   "path": "m/img/props/prop_garland_lights.webp",
-   "width": 1920,
-   "height": 1080,
-   "source": "1452e69d47d2"
-  },
-  "img/props/prop_golden_cage_closed.webp": {
-   "path": "m/img/props/prop_golden_cage_closed.webp",
-   "width": 582,
-   "height": 655,
-   "source": "15d89e52fb44"
-  },
   "img/props/prop_golden_cage_open.webp": {
    "path": "m/img/props/prop_golden_cage_open.webp",
    "width": 582,
@@ -1561,21 +1537,21 @@
    "path": "m/img/puzzles/duel_bg.webp",
    "width": 1920,
    "height": 1080,
-   "source": "ef3719113b48"
+   "source": "f6eeb1bc5476"
   },
   "img/puzzles/duel_counter.webp": {
    "path": "m/img/puzzles/duel_counter.webp",
    "width": 1920,
    "height": 408,
-   "source": "a07bbe4a6380"
+   "source": "28b63a9bad47"
   },
   "img/puzzles/duel_hmurych.webp": {
    "path": "m/img/puzzles/duel_hmurych.webp",
    "width": 2048,
-   "height": 3360,
+   "height": 3840,
    "frameWidth": 341,
    "frameHeight": 320,
-   "source": "8b7449e4054a"
+   "source": "2ad1dff40cc6"
   },
   "img/puzzles/pz_ask_notebook.webp": {
    "path": "m/img/puzzles/pz_ask_notebook.webp",
@@ -1725,17 +1701,17 @@
   }
  },
  "videos": {
-  "bryuzgin_gifts": "f7afe3938276",
-  "cage_trap": "e2a6c82ec1c9",
+  "bryuzgin_gifts": "14a58e436355",
+  "cage_trap": "e8c3eb7a2be5",
   "express_departure": "67f9b126b6f6",
-  "fair_lights": "eb9ff6bd4681",
-  "home_party": "61825f093a6e",
-  "intro": "46d83bbd1c97",
-  "midnight": "5e1c77b54370",
-  "pryanya_ride": "4efc2b9e638e",
-  "sleigh_park": "0b7a7354899c",
-  "star_tree": "8aab8bb66b1e",
-  "street": "960c9d5cfd34",
-  "vasilisa_thaw": "96ae81d9a8c3"
+  "fair_lights": "36e1111dc826",
+  "home_party": "8892eba6efef",
+  "intro": "cd18e86f3d2e",
+  "midnight": "0d53553e1d84",
+  "pryanya_ride": "75c5e35d7bce",
+  "sleigh_park": "efcebcdef207",
+  "star_tree": "d3034a89498c",
+  "street": "3ac6e20c611d",
+  "vasilisa_thaw": "15587aac0593"
  }
 }

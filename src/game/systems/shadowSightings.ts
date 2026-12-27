@@ -38,8 +38,8 @@ export interface ShadowSpot {
 const SIGHTINGS: readonly ShadowSighting[] = [
     { level: 'SQUARE', screen: 'square', flag: 'SQUARE_SHADOW_SEEN', delay: 3500, spots: [
         // Мостовая у балюстрады вокзального проезда и у цветочницы перед почтовым ящиком.
-        { feet: { x: 1312, y: 741 }, cover: 1364 },
-        { feet: { x: 2492, y: 763 }, cover: 2548 },
+        { feet: { x: 1792, y: 741 }, cover: 1844 },
+        { feet: { x: 2972, y: 763 }, cover: 3028 },
     ] },
     { level: 'FAIR', screen: 'backyard', flag: 'FAIR_SHADOW_SEEN', delay: 3000, spots: [
         // На снегу между сундуком и правой шторой шатра.

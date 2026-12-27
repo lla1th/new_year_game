@@ -74,3 +74,12 @@ test('spitz name and seen talks survive a save round trip', () => {
   expect(t.spitzName).toBe(2); expect(t.hasSeenTalk('spitz.clock')).toBe(true);
   t.reset(); expect(t.spitzName).toBeNull(); expect(t.talksSeen).toEqual([]);
 });
+
+test.each(['rink', 'pond', 'west', 'east', 'river', 'annex', 'post', 'sorting', 'press'])('сохранение со старого экрана %s открывает существующее место', screenId => {
+  const state = new GameStateModel();
+  const save = state.toSaveData();
+  state.loadFrom({ ...save, levelId: 'SQUARE', screenId,
+    visitedScreens: ['HOME.street', 'SQUARE.pond', 'SQUARE.rink', 'SQUARE.post', 'SQUARE.sorting', 'SQUARE.press'] });
+  expect(state.screenId).toBe('square');
+  expect(state.visitedScreens).toEqual(['HOME.street', 'SQUARE.square']);
+});

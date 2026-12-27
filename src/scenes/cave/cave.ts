@@ -7,7 +7,7 @@ import type { ScreenGame } from '../../game/scene/types';
  * `at` — подошвы в пикселях; `click`, `approach` — смещения от `at`.
  */
 
-/** Ксюша берёт Василису на руки, слёзы размораживают, разговор, детали Часов, в Часовую башню к механизму (`docs/CASE_FILE.md` §7). */
+/** После спасения Василисы Ксюша возвращается с деталями Часов к Улитке. */
 async function hug(g: ScreenGame): Promise<void> {
   if (g.has('CAVE_PLAN_READ') && g.has('CAVE_PICTURES_READ')) await g.say('ksyusha', 'cave.promise');
   await g.say('ksyusha', 'cave_hug.1');
@@ -15,10 +15,9 @@ async function hug(g: ScreenGame): Promise<void> {
   g.set('CAVE_DONE');
   await g.say('ksyusha', 'cave_hug.2');
   await g.dialog('cave_talk');
-  if (g.has('SQUARE_POND_INVITED')) await g.dialog('cave_invite');
   await g.run([{ givePart: 'PART_SPRING' }, { givePart: 'PART_GEAR' }, { givePart: 'PART_HANDS' }]);
   g.checkpoint();
-  await g.goto('CHAPEL', 'tower');
+  await g.goto('CHAPEL', 'chapel');
 }
 
 export default defineScreen({
@@ -31,6 +30,7 @@ export default defineScreen({
   objects: {
     sack: sceneObject({
       at: [542, 754], sprite: { texture: 'prop_clock_parts_sack' },
+      states: [{ when: 'CAVE_DONE', name: 'sack_empty', sprite: { texture: 'prop_clock_parts_empty' } }],
       click: { size: [258, 224] }, approach: { at: [18, 146], face: 'ul' }, cursor: 'eye',
       onInspect: g => g.say('ksyusha', g.has('CAVE_DONE') ? 'cave.sack.empty' : 'cave.sack.inspect'),
     }),

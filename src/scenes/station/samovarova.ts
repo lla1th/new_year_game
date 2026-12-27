@@ -8,7 +8,7 @@ export default defineScreen({
   background: 'train_samovarova', footsteps: 'floor', music: 'mus_express',
   depthScale: { stops: [[850,0.96],[930,1.14],[1050,1.27]] },
   walkable: [[[70, 873], [1840, 873], [1840, 1050], [70, 1050]], [[60, 824], [260, 824], [260, 904], [60, 904]]],
-  points: { spawn: [345, 935], spitz_spawn: [245, 966] },
+  points: { spawn: [345, 935], spitz_spawn: [180, 971] },
   onEnter: async g => { await g.play('express_samovarova_label'); },
   objects: {
     order_drawer: sceneObject({

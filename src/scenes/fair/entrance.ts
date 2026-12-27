@@ -16,10 +16,10 @@ export default defineScreen({
   ],
   points: { spawn: [380, 930], spitz_spawn: [205, 960] },
   arrivals: {
-    yard: { ksyusha: [740, 935], spitz: [814, 975] },
+    yard: { ksyusha: [740, 935], spitz: [910, 975] },
     square: { ksyusha: [285, 885], spitz: [125, 910] },
     tree: { ksyusha: [285, 885], spitz: [125, 910] },
-    backyard: { ksyusha: [2698, 778], spitz: [2635, 830] },
+    backyard: { ksyusha: [2698, 778], spitz: [2570, 833] },
   },
   objects: {
     lane_yard: sceneObject({
@@ -27,7 +27,7 @@ export default defineScreen({
       approach: { at: [185, 95], face: 'dl' }, enabledIf: 'FACTORY_PRYANYA_RODE',
       exit: { to: { district: 'FACTORY', screen: 'yard' }, side: 'down', when: 'FACTORY_PRYANYA_RODE' },
     }),
-    guest1: sceneObject({ at: [1922, 851], scale: 0.91, sprite: { texture: 'fair_guest_1_body', anim: 'fair_guest_1_cocoa', speaker: 'fair_guest_1', ambient: 'ambient.fair_guest_1' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }],
+    guest1: sceneObject({ at: [1922, 872], scale: 0.91, sprite: { texture: 'fair_guest_1_body', anim: 'fair_guest_1_cocoa', speaker: 'fair_guest_1', ambient: 'ambient.fair_guest_1' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }],
       enabledIf: 'FAIR_LIT', click: { size: [140, 300], offset: [0, 0] }, approach: { at: [-120, 70], face: 'ur' }, cursor: 'talk',
       async onUse(g) {
         if (!g.has('SQUARE_TOWN_ORDER')) await encounter(g, 'SQUARE_TOWN_ORDER');
@@ -35,12 +35,12 @@ export default defineScreen({
         await g.say('fair_guest_1', 'fair.guest1.talk');
       },
     }),
-    guest2: sceneObject({ at: [2202, 808], scale: 0.91, flip: true, sprite: { texture: 'fair_guest_2_body', anim: 'fair_guest_2_dance', speaker: 'fair_guest_2', ambient: 'ambient.fair_guest_2' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }],
+    guest2: sceneObject({ at: [2202, 828], scale: 0.91, flip: true, sprite: { texture: 'fair_guest_2_body', anim: 'fair_guest_2_dance', speaker: 'fair_guest_2', ambient: 'ambient.fair_guest_2' }, states: [{ when: { not: 'FAIR_LIT' }, visible: false }],
       enabledIf: 'FAIR_LIT', click: { size: [150, 340], offset: [0, 0] }, approach: { at: [-140, 112], face: 'ur' }, cursor: 'talk',
       onUse: g => g.say('fair_guest_2', 'fair.guest2.talk'),
     }),
     orange_seller: sceneObject({
-      at: [2433, 868], scale: 0.82, flip: true,
+      at: [2455, 880], scale: 0.82, flip: true,
       sprite: { texture: 'orange_seller_idle', ambient: 'ambient.orange_seller' },
       states: [{ when: { not: 'FAIR_LIT' }, visible: false }],
       enabledIf: 'FAIR_LIT',

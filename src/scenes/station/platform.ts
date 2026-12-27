@@ -32,24 +32,12 @@ export default defineScreen({
   walkable: [[[100, 860], [2780, 860], [2780, 1060], [100, 1060]], [[120, 770], [250, 770], [250, 880], [120, 880]], [[2300, 735], [2450, 735], [2450, 880], [2300, 880]]],
   blockers: [[[1450, 815], [1940, 815], [1940, 859], [1450, 859]], [[757, 883], [832, 883], [858, 900], [844, 910], [764, 910], [746, 900]], [[1205, 867], [1283, 867], [1283, 909], [1205, 909]], [[783, 1008], [824, 1008], [789, 1080], [733, 1080]]],
   blockersUntil: 'STATION_TURNSTILE_OPEN', closedBlockers: [[[720, 855], [835, 855], [835, 1065], [720, 1065]]],
-  points: { spawn: [400, 930], spitz_spawn: [320, 970] },
+  points: { spawn: [337, 961], spitz_spawn: [158, 1030] },
   arrivals: {
-    street: { ksyusha: [330, 935], spitz: [404, 975] },
-    chapel: { ksyusha: [420, 935], spitz: [346, 975] },
-    square: { ksyusha: [218, 866], spitz: [272, 920] },
-    corridor: { ksyusha: [2370, 832], spitz: [2350, 912] },
+    square: { ksyusha: [323, 926], spitz: [170, 1030] },
+    corridor: { ksyusha: [2370, 832], spitz: [2210, 912] },
   },
   objects: {
-    lane_street: sceneObject({
-      at: [155, 840], click: { size: [240, 76], offset: [0, 38] },
-      approach: { at: [175, 95], face: 'dl' }, enabledIf: 'SQUARE_REACHED',
-      exit: { to: { district: 'HOME', screen: 'street' }, side: 'down', when: 'SQUARE_REACHED' },
-    }),
-    lane_chapel: sceneObject({
-      at: [520, 840], click: { size: [240, 76], offset: [0, 38] },
-      approach: { at: [-155, 95], face: 'dr' }, enabledIf: 'SQUARE_REACHED',
-      exit: { to: { district: 'CHAPEL', screen: 'chapel' }, side: 'down', when: 'SQUARE_REACHED' },
-    }),
     // Клик по вагону или за ограждением до проверки билета приводит к моржу со стороны входа.
     guarded_platform: sceneObject({
       at: [690, 928], click: { absolute: true, shape: rect(835, 349, 2045, 731) },
@@ -58,7 +46,6 @@ export default defineScreen({
       onUse: checkTicket,
       onInspect: g => g.say('ksyusha', 'station.train_door.locked'),
     }),
-    crate_gate: sceneObject({ at: [1906, 798], sprite: { texture: 'station_crate' }, states: [{ when: 'STATION_TURNSTILE_OPEN', visible: false }], scale: 0 }),
     loco: sceneObject({
       at: [1030, 650],
       click: { size: [780, 420] },
@@ -137,7 +124,8 @@ export default defineScreen({
     to_square: sceneObject({
       at: [190, 840],
       click: { absolute: true, shape: [[0, 455], [172, 420], [291, 477], [348, 610], [357, 789], [0, 789]] },
-      approach: { at: [20, -2], face: 'ul' },
+      // Перед выходом останавливаемся между указателями, оставляя проход и надписи на виду.
+      approach: { at: [100, 130], face: 'ul' },
       cursor: 'exit',
       exit: { to: { district: 'SQUARE' }, side: 'left' },
     }),

@@ -308,14 +308,15 @@ def s05_flat(f, t):
 
 # ------------------------------------------------------------------ звук
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-SCORE = [('mus_home', 0.0, 0.0, DUR, 0.78, 0.55, 1.15)]
-LEVEL = [(26.5, 1), (28, 0.35), (32, 0.35), (34, 1)]
+SCORE = [('mus_finale', 0.0, 0.0, DUR, 0.95, 0.8, 2.2)]
+LEVEL = [(26.8, 1.0), (28.6, 0.32), (31.7, 0.32), (33.8, 1.0)]
 
 
 def build_audio(path: Path):
     n = int(DUR * SR)
+    music = np.zeros(n, np.float32)
     fx = np.zeros(n, np.float32)
-    mb, bell, burst = C.in_key(R.music_box, 'mus_home'), C.in_key(R.bell, 'mus_home'), R.noise_burst
+    bell, burst = R.bell, R.noise_burst
     # 0–6: скрип снега под шагами
     for j in range(16):
         burst(fx, 0.4 + j * 0.34, 0.07, 0.05, lp=0.18)
@@ -341,14 +342,13 @@ def build_audio(path: Path):
         P.whistle(fx, t0 + at[pn_pets] + 0.5 + j * 0.9, 0.5, 90, 70, 0.04)
     # 28–33: тик-так, колокольчик
     for j in range(9):
-        burst(fx, 28.0 + j * 0.6, 0.018, 0.32, lp=0.9 if j % 2 == 0 else 0.5)
+        burst(fx, 28.0 + j * 0.6, 0.018, 0.12, lp=0.9 if j % 2 == 0 else 0.5)
     bell(fx, 31.4, 98, 0.08)
     bell(fx, 31.45, 103, 0.05)
-    # 33–40: тёплый аккорд
     SAMPLES = [('voice_cat', 10 + at[pn_pets] + 0.5, 0.35, 0.8), ('sfx_steam_hiss', 10 + at[pn_bryuzgin] + 0.5, 0.12, 1.3)]   # (звук, момент, громкость, скорость)
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
-    C.mixdown(path, fx, SCORE, level=LEVEL)
+    C.mixdown(path, music, fx, SCORE, level=LEVEL)
 
 
 # ------------------------------------------------------------------ режиссура

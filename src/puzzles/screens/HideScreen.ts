@@ -1,4 +1,4 @@
-import type { GameObjects, Scene } from 'phaser';
+import type { GameObjects } from 'phaser';
 import { getGameData } from '../../game/data/gameData';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
 import { loadArcadeProgress, saveArcadeProgress } from '../../state/SaveService';
@@ -59,15 +59,12 @@ export class HideScreen extends OverlayScreen {
     constructor(private readonly arcade = false) {
         super();
         if (arcade) this.roundNumber = loadArcadeProgress().hide;
+        else this.art.push(KONDITER);
     }
 
     isSolved(): boolean { return this.state.solved; }
 
     private get cookies(): readonly Cookie[] { return this.round?.cookies ?? COOKIES; }
-
-    preload(scene: Scene): void {
-        if (!scene.textures.exists(KONDITER)) scene.load.image(KONDITER, `${import.meta.env.BASE_URL}assets/img/portraits/portrait_konditer.png`);
-    }
 
     create(root: GameObjects.Container): void {
         const { scene } = this;
@@ -124,7 +121,10 @@ export class HideScreen extends OverlayScreen {
             const face = scene.add.image(0, 0, COOKIE_SHEET);
             const hit = scene.add.rectangle(0, 0, step - 8, COOKIE_H + 12).setName(`hide-${i}`).setInteractive({ cursor: 'var(--cursor-action)' });
             hit.on('pointerdown', () => this.pick(i));
-            const box = scene.add.container(x, y, [face, hit]);
+            const contact = scene.add.graphics();
+            contact.fillStyle(0x5b2819, .18).fillEllipse(0, COOKIE_H / 2 - 4, 116, 17)
+                .fillStyle(0x501b0e, .35).fillEllipse(0, COOKIE_H / 2 - 5, 86, 10);
+            const box = scene.add.container(x, y, [contact, face, hit]);
             showCookie(face, cookie);
             this.row.add(box);
             return { box, face, x, y };

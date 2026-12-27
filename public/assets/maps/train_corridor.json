@@ -630,8 +630,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 220,
-          "y": 960,
+          "x": 145,
+          "y": 966,
           "width": 0,
           "height": 0
         },
@@ -654,7 +654,7 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1740,
+          "x": 1600,
           "y": 930,
           "width": 0,
           "height": 0
@@ -666,8 +666,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 205,
-          "y": 895,
+          "x": 150,
+          "y": 887,
           "width": 0,
           "height": 0
         },
@@ -678,8 +678,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 270,
-          "y": 935,
+          "x": 306,
+          "y": 934,
           "width": 0,
           "height": 0
         },
@@ -702,7 +702,7 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 468,
+          "x": 365,
           "y": 945,
           "width": 0,
           "height": 0
@@ -726,7 +726,7 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 1286,
+          "x": 1180,
           "y": 945,
           "width": 0,
           "height": 0
@@ -738,8 +738,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 762,
-          "y": 914,
+          "x": 984,
+          "y": 900,
           "width": 0,
           "height": 0
         },
@@ -750,8 +750,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 650,
-          "y": 953,
+          "x": 1150,
+          "y": 963,
           "width": 0,
           "height": 0
         }

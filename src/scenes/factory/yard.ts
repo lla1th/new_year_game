@@ -12,12 +12,12 @@ export default defineScreen({
   background: 'bg_factory_yard', footsteps: 'snow', music: 'mus_factory',
   depthScale: { stops: [[815, 0.66], [900, 0.82], [1060, 1.05]] },
   walkable: [[[60, 1060], [60, 930], [130, 905], [840, 905], [840, 815], [1160, 815], [1160, 905], [1860, 915], [1860, 1060]]],
-  points: { spawn: [420, 985], spitz_spawn: [600, 1010], hall_door: [1000, 835] },
+  points: { spawn: [420, 985], spitz_spawn: [246, 1010], hall_door: [1000, 835] },
   arrivals: {
-    entrance: { ksyusha: [1490, 935], spitz: [1416, 975] },
-    bar: { ksyusha: [510, 935], spitz: [584, 975] },
+    entrance: { ksyusha: [1490, 935], spitz: [1325, 975] },
+    bar: { ksyusha: [465, 955], spitz: [298, 990] },
     sleigh: { ksyusha: [250, 985], spitz: [85, 1000] },
-    hall: { ksyusha: [1000, 860], spitz: [920, 890] },
+    hall: { ksyusha: [961, 861], spitz: [1115, 895] },
   },
   async onEnter(g) {
     if (!factoryStarted(g)) {
@@ -83,10 +83,10 @@ export default defineScreen({
     }),
     // После поездки Кондитер впервые вышел подышать — без бумаг.
     konditer_out: sceneObject({
-      at: [705, 866], scale: 0.84,
+      at: [755, 948], scale: 0.9,
       sprite: { texture: 'konditer_body', anim: 'konditer_calm', speaker: 'konditer', canTurn: true, ambient: 'ambient.konditer_out' },
       states: [{ when: { not: 'FACTORY_PRYANYA_RODE' }, visible: false }],
-      click: { size: [165, 320], offset: [0, 4] }, approach: { at: [160, 56], face: 'ul' }, cursor: 'talk',
+      click: { size: [165, 320], offset: [0, 4] }, approach: { at: [150, 39], face: 'ul' }, cursor: 'talk',
       enabledIf: 'FACTORY_PRYANYA_RODE',
       onInspect: g => g.say('ksyusha', 'factory.konditer_out.inspect'),
       async onUse(g) {

@@ -1,0 +1,45 @@
+async page=>{
+ await page.goto('http://localhost:5193/new_year_game/?debug=1')
+ await page.click('[data-test=menu-start]')
+ await page.waitForFunction(()=>window.__levelScene?.ksyusha)
+ await page.waitForTimeout(1400)
+ const skip=page.locator('[data-test=video-skip]')
+ if(await skip.count())await skip.click()
+ else await page.mouse.click(560,315)
+ await page.waitForTimeout(1200)
+ await page.evaluate(()=>{void window.__levelScene.runScript([...['HOME_SPITZ_FREED','HOME_NAME_CHOSEN','HOME_NOTEBOOK_GOT','HOME_LEFT','CHAPEL_BRIEFED','SQUARE_REACHED'].map(setFlag=>({setFlag})),{goto:{level:'SQUARE',screen:'square'}}])})
+ await page.addStyleTag({content:'[data-test=debug-panel]{display:none}'})
+ const settle=async bg=>{
+ await page.waitForFunction(bg=>window.__levelScene.map.background===bg&&!window.__levelScene.isBusy,bg)
+ await page.evaluate(()=>window.__levelScene.debugGfx.visible=false)
+ await page.mouse.move(580,55)
+ await page.waitForTimeout(1200)
+ }
+ const click=async(x,y)=>{
+ const offset=await page.evaluate(()=>window.__levelScene.cameras.main.scrollX)
+ await page.mouse.click((x-offset)*1120/1920,y*630/1080)
+ }
+ const shot=async n=>page.screenshot({path:'tmp/roads-'+n+'.png'})
+ await settle('bg_square')
+ await page.waitForTimeout(6500)
+ await shot('west')
+ await click(1525,789)
+ await settle('bg_square_tree')
+ await shot('tree')
+ await click(1779,982)
+ await settle('bg_square')
+ await shot('center')
+ await click(2340,935)
+ await page.waitForTimeout(4200)
+ await shot('east')
+ await click(2965,939)
+ await page.waitForTimeout(6400)
+ await shot('right')
+ const keys=await page.evaluate(()=>{const s=window.__levelScene;return [[169,490],[358,603],[2200,526],[2190,652],[1920,615],[1144,605],[1530,821],[793,612],[2940,561],[2640,534],[3300,534]].map(([x,y])=>s.hotspotAt({x,y},true,true)?.id)})
+ await click(2200,526)
+ await page.waitForTimeout(5600)
+ await shot('post-interaction')
+ return keys
+ return await page.evaluate(()=>[window.__levelScene.map.background,window.__levelScene.pos])
+}
+

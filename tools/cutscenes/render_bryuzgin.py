@@ -531,17 +531,16 @@ def s07_all(f, t):
 
 # ------------------------------------------------------------------ звук
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-SCORE = [('mus_menu', 0.0, 0.0, DUR, 0.65, 0.55, 1.15)]
-LEVEL = [(28, 1), (30.5, 0.32), (36, 0.32), (38, 1)]
+SCORE = [('mus_menu', 0.0, 0.0, 30.3, 0.95, 0.8, 2.5)]
+LEVEL = [(6.6, 0.62), (8.8, 1.0), (23.5, 1.0), (26.0, 0.65)]
 SAMPLES = [('sfx_steam_hiss', 0.6, 0.35, 1.2), ('sfx_steam_hiss', 2.6, 0.3, 1.2), ('voice_grunt', 34.2, 0.35, 0.95)]   # (звук, момент, громкость, скорость)
 
 
 def build_audio(path: Path):
     n = int(DUR * SR)
+    music = np.zeros(n, np.float32)
     fx = np.zeros(n, np.float32)
-    mb, bell, burst = C.in_key(R.music_box, 'mus_menu'), C.in_key(R.bell, 'mus_menu'), R.noise_burst
-    # тихая тёплая тема: медленный вальс на всё до лица Брюзгина
-    i = 0
+    mb, bell, burst = R.music_box, R.bell, R.noise_burst
     # 0–5: стук колёс тележки, пых-пых
     for k in range(18):
         burst(fx, 0.2 + k * 0.27, 0.04, 0.18, lp=0.5)
@@ -565,7 +564,7 @@ def build_audio(path: Path):
         burst(fx, 8 + 8.9 + j * 0.3, 0.06, 0.1, lp=0.2)                      # топ-топ
     for j in range(3):
         mb(fx, 8 + 12.4 + j * 0.16, 98 - j * 2, 0.05, tau=0.2)                # хи-хи
-    # 24–30: бульканье, мягкий аккорд, «тук»
+    # 24–30: бульканье и «тук» на фоне затихающей музыки
     for j in range(9):
         burst(fx, 24.3 + j * 0.13 + hashf(j) * 0.05, 0.07, 0.14, lp=0.12)
     burst(fx, 28.0, 0.07, 0.3, lp=0.25)
@@ -575,9 +574,13 @@ def build_audio(path: Path):
         mb(fx, tc, 100, 0.04, tau=0.12)
     # 35–38: одна нота колокольчика
     bell(fx, 36.2, 84, 0.12)
+    # 38–41: тёплый аккорд
+    for m_, g in ((53, 0.1), (60, 0.1), (65, 0.09), (69, 0.08), (72, 0.07), (77, 0.05)):
+        mb(music, 38.05, m_, g * 0.6, tau=2.4)
+    music = R.reverb(music)
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
-    C.mixdown(path, fx, SCORE, level=LEVEL)
+    C.mixdown(path, music, fx, SCORE, level=LEVEL, fade_out=1.15)
 
 
 # ------------------------------------------------------------------ режиссура

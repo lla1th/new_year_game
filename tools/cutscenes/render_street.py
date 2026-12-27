@@ -213,10 +213,11 @@ def run_bob(t, speed=11.0, amp=10):
     return -abs(math.sin(t * speed)) * amp
 
 
-def runners(img, x, y, s, tl, sy=1.0):
+def runners(img, x, y, s, tl, duck=0.0):
     """Шпиц тянет Ксюшу за шарф: одна цельная картинка, лента нарисована от шеи до зубов. x — середина пары, y — земля.
     Листы бега s07/s08 сюда не годятся: на них шарф обрезан, и кодом его без изломов не состыковать."""
-    blit(img, 's05_scarf_pull', x, y + run_bob(tl), s, anchor=(0.5, 0.97), rot=math.sin(tl * 11) * 1.0, sy=sy)
+    blit(img, 's05_scarf_pull', x, y + run_bob(tl) * (1 - duck), s, anchor=(0.5, 0.97),
+         rot=math.sin(tl * 11) - 4 * duck)
 
 
 def panel_a(img, tl):
@@ -250,7 +251,7 @@ def panel_c(img, tl):
     k = seg(tl, 0.0, 3.2)
     x = lerp(-250, img.width + 260, k)
     duck = math.sin(math.pi * clamp((x - img.width * 0.3) / (img.width * 0.45)))
-    runners(img, x, img.height - 10, 0.34, tl, sy=1 - 0.14 * duck)
+    runners(img, x, img.height - 10, 0.34, tl, duck=duck)
 
 
 # 6. Часовая башня: на одной панели циферблат 23:59, на другой — шпиц у двери Часовни зовёт, Ксюша переводит дух
@@ -321,16 +322,19 @@ def k7(f, t):
 
 
 # ------------------------------------------------------------------ звук
-# Одна тема погони. В замершем городе и у двери она звучит тише.
-SCORE = [('mus_factory', 9.0, 0.0, DUR, 0.78, 0.35, 1.2)]
+# Один трек игры на весь ролик, без склеек. Когда город замер, он плавно уходит «под лёд» (тише и глуше),
+# к бегу так же плавно возвращается. Ноты звуков — ре и ля: трек в ре мажоре.
+SCORE = [('mus_home', 27.0, 0.0, DUR, 1.0, 0.6, 2.6)]
+LEVEL = [(0, 0.95), (2.6, 0.95), (4.6, 0.5), (11.6, 0.5), (13.8, 1.0), (20.2, 1.0), (22.4, 0.7), (DUR, 0.7)]
+ICE = [(0, 0), (2.6, 0), (4.6, 0.9), (11.4, 0.9), (13.8, 0), (DUR, 0)]
 SAMPLES = [('voice_spitz', 0.5, 0.6, 1.0), ('voice_spitz', PAGE3 + T_DOOR + 1.5, 0.6, 0.95),
-           ('sfx_wind_platform', 3.2, 0.3, 1.0), ('sfx_wind_platform', PAGE3 + 0.8, 0.15, 0.9)]   # (звук, момент, громкость, скорость)
+           ('sfx_wind_platform', 3.2, 0.3, 1.0)]   # (звук, момент, громкость, скорость)
 
 
 def build_audio(path: Path):
     n = int(DUR * SR)
     fx = np.zeros(n, np.float32)
-    mb, bell, burst = C.in_key(R.music_box, 'mus_factory'), C.in_key(R.bell, 'mus_factory'), R.noise_burst
+    mb, bell, burst = R.music_box, R.bell, R.noise_burst
     burst(fx, 0.12, 0.3, 0.25, lp=0.25)                    # хлопок двери
     for a in (0.7, 1.5):                                   # тонкий стеклянный «дзинь»
         mb(fx, T_NOSE + a + 0.18, 93, 0.08, tau=0.7)
@@ -342,8 +346,7 @@ def build_audio(path: Path):
     bell(fx, PAGE3 + 0.5, 50, 0.22)                        # глухой удар колокола
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
-    C.mixdown(path, fx, SCORE, fade_out=1.0,
-              level=[(2.7, 1), (4.4, 0.42), (13, 0.42), (PAGE2, 1), (PAGE3, 1), (22, 0.5)])
+    C.mixdown(path, np.zeros(n, np.float32), fx, SCORE, level=LEVEL, ice=ICE, duck_by=0.2, fade_out=1.0)
 
 
 # ------------------------------------------------------------------ режиссура

@@ -4,14 +4,23 @@ import { animConfigs } from '../../src/game/assets/anims';
 import { npcAnimKey } from '../../src/game/systems/npcAnim';
 import { LEVELS } from '../../src/game/levels';
 import { DISTRICT_ORDER } from '../../src/game/data/types';
-import { assetsForLevel, dataPath, isPicture, parseManifest } from '../../src/game/assets/manifest';
+import { assetsForLevel, audioUrls, dataPath, isPicture, parseManifest } from '../../src/game/assets/manifest';
 
 /** В сборке картинки грузятся без проверки HEAD-запросом (loadLevelAssets): файл обязан быть на месте. */
-const KNOWN_MISSING = new Set(['bg_stub']);   // экран-заглушка района: все районы уже настоящие
-
 describe('файлы манифеста', () => {
   const manifest = parseManifest(JSON.parse(readFileSync(new URL('../../public/data/assets.json', import.meta.url), 'utf8')));
   const file = (p: string) => existsSync(new URL(`../../public/assets/${p}`, import.meta.url));
+
+  test('Белопер отдыхает между глотками, сохраняя скорость жеста и речи', () => {
+    const animations = manifest.entries.flatMap(animConfigs);
+    const tea = animations.find(a => a.key === 'beloper_tea_idle_loop')!;
+    expect(tea.frames.map(f => f.frame)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    expect(tea.frameRate).toBe(6);
+    expect(tea.frames[0].duration).toBeGreaterThanOrEqual(2000);
+    expect(tea.frames.slice(1).every(f => f.duration === undefined)).toBe(true);
+    const talk = animations.find(a => a.key === 'beloper_tea_talk_loop')!;
+    expect(talk.frames.every(f => f.duration === undefined)).toBe(true);
+  });
 
   test('фоны, смена освещения и все состояния спрайтов доступны при прямом входе в район', () => {
     const missing: string[] = [];
@@ -38,9 +47,15 @@ describe('файлы манифеста', () => {
     expect(missing).toEqual([]);
   });
 
+  test('каждый звук доступен в обоих форматах для браузеров', () => {
+    const missing = manifest.entries.filter(e => e.kind === 'audio')
+      .flatMap(e => audioUrls(e.path)).filter(path => !file(path));
+    expect(missing).toEqual([]);
+  });
+
   test('у каждой картинки есть файл (и JSON у атласа)', () => {
     const missing = manifest.entries
-      .filter(e => isPicture(e.kind) && !KNOWN_MISSING.has(e.key))
+      .filter(e => isPicture(e.kind))
       .filter(e => !file(e.path) || ((e.kind === 'atlas' || e.kind === 'aseprite') && !file(dataPath(e))))
       .map(e => `${e.key}: ${e.path}`);
     expect(missing).toEqual([]);

@@ -40,9 +40,9 @@ export function factoryHoldsPlayer(has: (flag: FlagId) => boolean): boolean {
 
 /** Только места для свободного возвращения. Финальная вечеринка запускается по сюжету. */
 export const SHORTCUTS: Record<LevelId, string[]> = {
-    HOME: ['street'], CHAPEL: ['tower'], SQUARE: ['tree', 'gate', 'sleigh', 'bar', 'post', 'rink', 'sorting', 'press', 'pond'],
+    HOME: ['street'], CHAPEL: ['tower'], SQUARE: ['bar', 'sleigh', 'tree', 'gate'],
     FAIR: ['backyard'], FACTORY: ['hall', 'storage'],
-    STATION: ['corridor', 'corridor_rear', 'dining', 'compartment', 'samovarova', 'fifa', 'peacock', 'plombir', 'ledenchik'],
+    STATION: ['corridor', 'samovarova', 'compartment', 'fifa', 'dining', 'corridor_rear', 'peacock', 'plombir', 'ledenchik'],
     FOREST: [], CAVE: [],
 };
 

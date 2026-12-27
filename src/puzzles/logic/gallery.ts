@@ -26,7 +26,7 @@ export const GALLERY_COURSES = {
     waves: readonly (readonly GalleryTargetKind[])[];
 }>;
 
-const POINTS = { flake: 100, bell: 150, star: 240, spitz: -250 };
+export const GALLERY_POINTS = { flake: 100, bell: 150, star: 240, spitz: -250 } as const;
 export const TARGET_RADIUS = { flake: 46, bell: 42, star: 32, spitz: 44 };
 export const GALLERY_WIDTH = 1100, GALLERY_HEIGHT = 342;
 const TOUCH_ART_PADDING = 8;
@@ -181,12 +181,12 @@ export class GalleryRun {
             if (kind === S) this.stars++;
             this.streak++;
             this.bestStreak = Math.max(this.bestStreak, this.streak);
-            points = POINTS[kind] + Math.min((this.streak - 1) * 20, 100);
+            points = GALLERY_POINTS[kind] + Math.min((this.streak - 1) * 20, 100);
         } else {
             this.streak = 0;
             if (kind === X) {
                 this.penalties++;
-                points = POINTS[kind];
+                points = GALLERY_POINTS[kind];
             }
         }
         this.score = Math.max(0, this.score + points);

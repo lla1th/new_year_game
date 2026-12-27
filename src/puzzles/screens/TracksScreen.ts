@@ -22,7 +22,7 @@ const WIPE_RADIUS = 82;
 
 const t = (id: string) => getGameData()?.texts.t(`forest.tracks.${id}`) ?? id;
 
-interface Spot { side: Side; index: number; x: number; y: number; snow: GameObjects.Container; wiped: number }
+interface Spot { side: Side; index: number; x: number; y: number; snow: GameObjects.Container; print: GameObjects.Container; wiped: number }
 
 /** Развилка сверху: игрок смахивает порошу, сверяет следы с отпечатком и выбирает тропу Василисы. */
 export class TracksScreen extends OverlayScreen {
@@ -106,16 +106,23 @@ export class TracksScreen extends OverlayScreen {
             if (trail.print) marks.push(sprite(scene, PRINTS, FRAME[trail.print], 100, 128).setX(shift + (trail.print === 'hare' ? 0 : step * (shift ? 8 : 26))));
             const print = scene.add.container(x, y, marks).setRotation(angle);
             const snow = scene.add.graphics();
-            for (let i = 0; i < 9; i++) {
-                const a = i / 9 * Math.PI * 2;
-                snow.fillStyle(i % 2 ? 0xeef5ff : 0xdfeafb).fillCircle(Math.cos(a) * 44 + rng() * 14 - 7, Math.sin(a) * 40 + rng() * 12 - 6, 42 + rng() * 10);
+            // Пороша пропускает цвет нарисованной тропы. Сам след проявляем только при смахивании.
+            const width = 145 + rng() * 22;
+            for (let layer = 0; layer < 9; layer++) {
+                const w = width - layer * 11;
+                snow.fillStyle(0x405caa, .075).fillEllipse(0, 11, w, w * .53);
+                snow.fillStyle(0xe4efff, .14).fillEllipse(-3, -3, w, w * .56);
             }
-            snow.fillStyle(0xf7fbff).fillEllipse(-8, -14, 104, 76);
-            for (let i = 0; i < 5; i++) snow.fillStyle(0xffffff).fillCircle(rng() * 110 - 55, rng() * 90 - 45, 3 + rng() * 3);
+            for (let i = 0; i < 23; i++) {
+                const px = rng() * 124 - 62, py = rng() * 54 - 27;
+                snow.fillStyle(0xffffff, .45 + rng() * .5).fillCircle(px, py, 1 + rng() * 2.4);
+            }
+            snow.setAngle(rng() * 20 - 10);
             const cover = scene.add.container(x, y, [snow]);
             const cleared = this.state.cleared[side][index];
+            print.setAlpha(cleared ? 1 : 0);
             cover.setVisible(!cleared);
-            this.spots.push({ side, index, x, y, snow: cover, wiped: cleared ? 1 : 0 });
+            this.spots.push({ side, index, x, y, snow: cover, print, wiped: cleared ? 1 : 0 });
             root.add(print);
             covers.push(cover);
         }
@@ -175,6 +182,7 @@ export class TracksScreen extends OverlayScreen {
         if (nearest && !nearest.wiped) {
             const spot = nearest;
             spot.wiped = 1;
+            this.scene.tweens.add({ targets: spot.print, alpha: 1, duration: 185 });
             for (const dx of [-50, 0, 50]) {
                 const snow = this.scene.add.circle(x, y, 8, 0xffffff);
                 this.root.add(snow);

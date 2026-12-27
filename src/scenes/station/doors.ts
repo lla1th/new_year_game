@@ -1,3 +1,4 @@
+import { talkToPrompter } from './gromovSteps';
 import type { FlagId, ItemId } from '../../game/data/types';
 import type { SceneObjectDef } from '../../game/scene/types';
 import type { ScreenGame } from '../../game/scene/types';
@@ -14,6 +15,14 @@ const DOORS: Record<Cabin, { open: FlagId; seen: FlagId; key: ItemId; sfx: strin
 async function unlock(g: ScreenGame, cabin: Cabin): Promise<void> {
   const { open, key, sfx } = DOORS[cabin];
   if (g.has(open)) return g.wrongItem();
+  if (cabin === 'peacock') {
+    g.take(key);
+    g.set('EXP_PEACOCK_UNLOCKED');
+    g.sfx('sfx_click');
+    g.checkpoint();
+    await g.say('ksyusha', 'station.doors.peacock.stuck');
+    return talkToPrompter(g);
+  }
   g.take(key); g.set(open);
   g.sfx(sfx);
   g.checkpoint();
@@ -26,7 +35,7 @@ async function locked(g: ScreenGame, cabin: Cabin): Promise<void> {
   if (!g.has(DOORS[cabin].seen)) { g.set(DOORS[cabin].seen); g.checkpoint(); }
 }
 
-/** Поведение двери: заперта — объясняет, что ей нужно; с ключом открывается; потом это обычный выход. */
+/** У Белопера ключ отпирает замок, но дверь ещё держит суфлёр. */
 export function cabinDoor(cabin: Cabin, inspectKey: string): Pick<SceneObjectDef, 'exit' | 'onUse' | 'onInspect' | 'onItem' | 'cursor'> {
   const { open, key } = DOORS[cabin];
   const tryLock = (joke: string) => async (g: ScreenGame) => g.has(open) ? g.wrongItem() : g.say('ksyusha', joke);
@@ -35,10 +44,15 @@ export function cabinDoor(cabin: Cabin, inspectKey: string): Pick<SceneObjectDef
     exit: { to: { district: 'STATION', screen: cabin }, side: 'up', when: open },
     async onUse(g) {
       if (g.has(open)) await g.goto('STATION', cabin);
+      else if (cabin === 'peacock' && g.has('EXP_PEACOCK_UNLOCKED')) await talkToPrompter(g);
       else if (g.hasItem(key)) await unlock(g, cabin);
       else await locked(g, cabin);
     },
-    onInspect: g => g.has(open) ? g.say('ksyusha', inspectKey) : locked(g, cabin),
+    onInspect(g) {
+      if (g.has(open)) return g.say('ksyusha', inspectKey);
+      if (cabin === 'peacock' && g.has('EXP_PEACOCK_UNLOCKED')) return g.say('ksyusha', 'station.doors.peacock.held');
+      return locked(g, cabin);
+    },
     onItem: {
       ...(cabin === 'plombir' ? { ITEM_COCOA: tryLock('station.doors.plombir.cocoa') } : {}),
       ...(cabin === 'fifa' ? { ITEM_CANE: tryLock('station.doors.fifa.cane'), ITEM_PEACOCK_KEY: tryLock('station.doors.fifa.peacock_key') } : {}),

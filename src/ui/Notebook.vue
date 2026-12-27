@@ -178,7 +178,7 @@ function close () { uiState.notebookOpen = false; }
 .index-page { padding: 40px; overflow: auto; overscroll-behavior: contain; }
 .tutorial { font: 500 34px/1.2 var(--ui-font); color: var(--ui-wine-ink); margin: 0 0 var(--ui-space-32); }
 .clues { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-24); }
-.clue { min-height: 264px; box-sizing: border-box; padding: var(--ui-space-24); background: #fffaf0; border: 2px solid #c79973; border-radius: 16px; box-shadow: 0 4px #dbc09a; font-size: 28px; line-height: 1.3; overflow-wrap: anywhere; }
+.clue { min-height: 264px; box-sizing: border-box; padding: var(--ui-space-24); background: #fffaf0; border: 2px solid #c79973; border-radius: 16px; box-shadow: 0 4px #dbc09a; font-size: 28px; line-height: 1.3; text-wrap: pretty; }
 .clue:has(.unknown) { background: none; border: 3px dashed #b08d57; box-shadow: none; }
 .clue b { display: block; color: var(--ui-wine-ink); font-size: 32px; line-height: 1.15; }
 .clue-art { float: right; width: 76px; height: 76px; object-fit: contain; margin: -4px 0 2px 6px; }
@@ -199,7 +199,7 @@ function close () { uiState.notebookOpen = false; }
     .index-page { padding: calc(12 * var(--css)); }
     .tutorial, .shadow-count, .express-empty { font-size: var(--mobile-text); }
     .tutorial { margin-bottom: 16px; }
-    .clues { gap: calc(10 * var(--css)); }
+    .clues { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--mobile-text) * 14)), 1fr)); gap: calc(10 * var(--css)); }
     .clue { min-height: calc(110 * var(--css)); padding: calc(10 * var(--css)); border-radius: calc(8 * var(--css)); font-size: var(--mobile-text); }
     .closeup { width: calc(100% + 20 * var(--css)); margin: calc(-10 * var(--css)) calc(-10 * var(--css)) calc(6 * var(--css)); }
     .clue b { font-size: calc(16 * var(--css)); }

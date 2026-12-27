@@ -18,7 +18,7 @@ async function shotLines(page: Page, name: string) {
 for (const phone of [false, true]) test.describe(phone ? 'телефон' : 'ПК', () => {
     if (phone) test.use({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
     const kind = phone ? 'phone' : 'pc';
-    for (const [first, x, y] of [['penguin', 2784, 640], ['crow', 2933, 470]] as const) {
+    for (const [first, x, y] of [['penguin', 2350, 695], ['crow', 2425, 512]] as const) {
         test(`спор на площади: первый клик — ${first}`, async ({ page }) => {
             const fixture = new GameStateModel();
             fixture.levelId = 'SQUARE';
@@ -64,7 +64,7 @@ for (const phone of [false, true]) test.describe(phone ? 'телефон' : 'П�
             if (process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/${kind}-${first}-menu.png` });
             if (first === 'crow') {
                 await page.locator('[data-test=talk-news]').click();
-                await expect(page.locator('[data-test=dialog] .box')).toHaveClass(/\blow\b/);
+                await expect.poll(() => page.locator('[data-test=dialog] .box').evaluate(el => el.getBoundingClientRect().top / innerHeight)).toBeGreaterThan(0.5);
                 await shotLines(page, `${kind}-square-news`);
             }
             expectNoErrors(game.errors);
@@ -84,7 +84,7 @@ for (const phone of [false, true]) test.describe(phone ? 'телефон' : 'П�
         await game.waitLevel('STATION', 'platform');
         await game.click(1637, 500);
         await page.locator('[data-test=talk-station]').click({ timeout: 20_000 });
-        await expect(page.locator('[data-test=dialog] .box')).toHaveClass(/\blow\b/);
+        await expect.poll(() => page.locator('[data-test=dialog] .box').evaluate(el => el.getBoundingClientRect().top / innerHeight)).toBeGreaterThan(0.5);
         await shotLines(page, `${kind}-station`);
         expectNoErrors(game.errors);
     });

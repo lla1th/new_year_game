@@ -207,8 +207,10 @@ def s01_lever(f, t):
         rot = up - 9 * (1 - ease_out(seg(t, SNAP, SNAP + 0.35))) + math.sin((t - SNAP) * 30) * 2 * (1 - seg(t, SNAP, SNAP + 0.5))
     hx, hy = cam.pt(*HOLE)
     s = cam.s * 0.72
-    im = R.src('__hand')
-    blit(f, '__hand', hx, hy, s, rot=rot, anchor=(RING[0] / im.width, RING[1] / im.height))
+    if '__lever_hand' not in R._IMGS:
+        R._IMGS['__lever_hand'] = _hand()
+    im = R.src('__lever_hand')
+    blit(f, '__lever_hand', hx, hy, s, rot=rot, anchor=(RING[0] / im.width, RING[1] / im.height))
     # искра в оси и вспышка
     if t >= SNAP:
         k = seg(t, SNAP, SNAP + 0.5)
@@ -229,6 +231,10 @@ HUM = 2.05
 
 @shot(3.0, 3.0)
 def s02_generator(f, t):
+    for i in range(len(SOCKETS)):
+        if f'__bulb{i}' not in R._IMGS:
+            R._IMGS[f'__bulb{i}'] = _bulb_disk(i, False)
+            R._IMGS[f'__bulb{i}_lit'] = _bulb_disk(i, True)
     hum = 0.0 if t < HUM else (6 * (1 - seg(t, HUM, HUM + 0.3)) + 1.6)
     sh = (math.sin(t * 83) * hum, math.cos(t * 71) * hum * 0.6)
     cam = Cam(f, 'f03_generator', 0.5, 0.47, lerp(1.02, 1.12, ease_io(seg(t, 0, 3))), sh)
@@ -413,8 +419,8 @@ def s05_nika(f, t):
         put_img(f, sfx_word('ПЛЮХ!', 112, fill=(225, 160, 110)), 1640, 780, sc, rot=8, alpha=al)
     else:
         k = seg(t, SMILE, SMILE + 0.25)
-        sq = 1 + 0.04 * math.sin(math.pi * k)
-        blit(f, 'f09_nika_smile', 980, H + 20, 0.86 * z, anchor=(0.5, 1.0), sy=sq, sx=2 - sq)
+        lift = 15 * math.sin(math.pi * k)
+        blit(f, 'f09_nika_smile', 980, H + 20 - lift, 0.86 * z, anchor=(0.5, 1.0))
         steam(f, 1080, 470, t, 5, n=4, scale=1.0)
     if melt < 1:
         put_img(f, R.frost_overlay(W, H), W / 2, H / 2, 1.0, alpha=0.6 * (1 - melt))
@@ -460,16 +466,18 @@ def hum(buf, t0, t1, gain):
 
 
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-SCORE = [('mus_fair', 0.0, 10.05, 21.0, 1.0, 0.03, 0.9)]   # до волны огней — тишина и гул, вальс вступает вместе со светом
+SCORE = [('mus_fair', 0.0, 10.1, DUR, 1.0, 1.1, 1.35)]
 SAMPLES = [('sfx_glaze_flow', 14.3, 0.5, 0.8)]   # (звук, момент, громкость, скорость)
 
 
 def build_audio(path: Path):
     n = int(DUR * SR)
+    music = np.zeros(n, np.float32)
     fx = np.zeros(n, np.float32)
-    mb, bell, burst, drone, wind = C.in_key(R.music_box, 'mus_fair'), C.in_key(R.bell, 'mus_fair'), R.noise_burst, R.drone, R.wind
+    mb, bell, burst, drone, wind = R.music_box, R.bell, R.noise_burst, R.drone, R.wind
     # 0–3: тишина замёрзшей ярмарки, усилие, щелчок и треск искры
     wind(fx, 0, 6.5, 0.03)
+    drone(music, 0, 3.2, 38, 0.05)
     burst(fx, SNAP, 0.06, 0.7, lp=0.7)
     burst(fx, SNAP + 0.04, 0.5, 0.25, lp=0.5)
     for i in range(10):
@@ -483,30 +491,26 @@ def build_audio(path: Path):
     # 6–10: нарастающий звон за огоньком
     for j in range(14):
         tb = 6.35 + j * 0.24
-        mb(fx, tb, 72 + (0, 4, 7, 12, 4, 7, 12, 16, 7, 12, 16, 19, 16, 24)[j], 0.06 + j * 0.006, tau=0.6)
+        mb(music, tb, 72 + (0, 4, 7, 12, 4, 7, 12, 16, 7, 12, 16, 19, 16, 24)[j], 0.06 + j * 0.006, tau=0.6)
     burst(fx, 9.8, 0.4, 0.25, lp=0.2)
-    # 10–18: весёлая ярмарочная тема (вальс-карусель)
-    tb = 10.35
-    i = 0
     for tb in (10.6, 11.2, 11.8, 12.4):
         mb(fx, tb, 96 + (tb * 10) % 5, 0.05, tau=0.4)                         # огоньки
     # 14–18: шипение тающего инея, «плюх»
     burst(fx, 14.3, 1.5, 0.07, lp=0.95)
     burst(fx, 15.6, 0.18, 0.35, lp=0.08)
-    # 18–21: тёплый аккорд
     bell(fx, 18.3, 100, 0.04)
+    music = R.reverb(music)
+    music *= np.interp(np.arange(n) / SR, [9.5, 10.05], [1.0, 0.0])
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
-    C.mixdown(path, fx, SCORE)
+    C.mixdown(path, music, fx, SCORE)
 
 
 # ------------------------------------------------------------------ режиссура
 FILM = C.Film('fair', OUT, DUR, SHOTS, build_audio,
               cuts={6.0: C.dissolve(0.3), 10.0: C.dissolve(0.3), 14.0: C.dissolve(0.3), 18.0: C.dissolve(0.3)},
               hits=((SNAP, 1.2), (3 + HUM, 0.7), (15.6, 0.5)),
-              live={'f08_nika_catch': (0.8, 0), 'f09_nika_smile': (1.0, 0), 'f10_ksyusha_spitz_back': (0.8, 1), 'f11_ksyusha_watch_lights': (0.8, 0)},
-              blinks={'f09_nika_smile': ([(674, 356, 54, 52, (243, 180, 142), 0), (782, 366, 30, 48, (243, 180, 142), 0)], (17.2, 18.9, 20.1)),
-                      'f08_nika_catch': ([(686, 372, 52, 52, (243, 180, 142), 0), (783, 388, 30, 48, (243, 180, 142), 0)], (15.25, 15.5))})
+              live={'f08_nika_catch': (0.8, 0), 'f09_nika_smile': (1.0, 0), 'f10_ksyusha_spitz_back': (0.8, 1), 'f11_ksyusha_watch_lights': (0.8, 0)})
 render = FILM.render
 
 if __name__ == '__main__':

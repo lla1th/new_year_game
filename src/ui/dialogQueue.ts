@@ -4,9 +4,6 @@ import type { DialogChoice } from '../game/data/schemas';
 export interface DialogQueueLine { speaker: SpeakerId; key: string; mood?: MoodId; choices?: DialogChoice[]; retry?: boolean }
 export interface DialogJob { lines: DialogQueueLine[]; onDone: () => void }
 
-/** Сидят вверху кадра (Карина — на фонаре и на киоске, Хмурыч со Шкодой — над стойкой, гости бара — у неё): верхняя рамка закрывала бы их. */
-const HIGH_SPEAKERS: ReadonlySet<SpeakerId> = new Set<SpeakerId>(['crow', 'hmurych', 'shkoda', 'folga', 'bar_guest']);
-
 /** Queue of lines/dialogs shown one after another by DialogBox (pure logic, no Vue). */
 export class DialogQueue {
     jobs: DialogJob[] = [];
@@ -15,11 +12,6 @@ export class DialogQueue {
 
     get line(): DialogQueueLine | null {
         return this.job ? this.job.lines[this.index] ?? null : null;
-    }
-
-    /** Рамка внизу экрана — на весь разговор, чтобы не прыгала между репликами. */
-    get low(): boolean {
-        return this.job?.lines.some(l => HIGH_SPEAKERS.has(l.speaker)) ?? false;
     }
 
     get active(): boolean {

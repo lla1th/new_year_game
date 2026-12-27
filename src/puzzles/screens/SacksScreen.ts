@@ -1,6 +1,7 @@
 import type { GameObjects, Time } from 'phaser';
 import { getGameData } from '../../game/data/gameData';
 import { GAME_WIDTH } from '../../game/data/types';
+import { createContactShadow } from '../../game/scenes/characterGrounding';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
 import { UI_CREAM } from '../../ui/canvasTheme';
 import { CAPACITY, CART, createSacks, HELP_AFTER, press, resetSacks, solveSacks, TAGS, type Sack, type SackKind } from '../logic/sacks';
@@ -15,9 +16,9 @@ const RESET = zone(63, 81, 2, 14);
 const RAIL_Y = 205;
 /** Верх поддона и дно тележки. */
 const FLOOR_Y = 836;
-const SACK = { size: 256, step: 166 };
-const HELD_Y = 390;
-const HOOK = { size: 116, idle: 290 };
+const SACK = { size: 216, step: 148 };
+const HELD_Y = 350;
+const HOOK = { size: 86, idle: 263 };
 const IDLE_HELP = 5000;
 
 const t = (id: string) => getGameData()?.texts.t(`factory.sacks.${id}`) ?? id;
@@ -31,6 +32,7 @@ export class SacksScreen extends OverlayScreen {
     private root!: GameObjects.Container;
     private hook!: GameObjects.Image;
     private rope!: GameObjects.Graphics;
+    private contacts: GameObjects.Image[] = [];
     private frames!: GameObjects.Graphics;
     private status!: ReturnType<typeof statusPill>;
     private counter!: GameObjects.Text;
@@ -46,7 +48,8 @@ export class SacksScreen extends OverlayScreen {
         this.frames = scene.add.graphics();
         this.rope = scene.add.graphics();
         this.hook = sprite(scene, SET, FRAME.hook, HOOK.size).setPosition(PLACES[0].cx, HOOK.idle);
-        root.add([this.frames, this.rope]);
+        this.contacts = PLACES.map(z => createContactShadow(scene, 0x271328, 285, 40).setPosition(z.cx, FLOOR_Y - 9).setAlpha(.8));
+        root.add([this.frames, this.rope, ...this.contacts]);
         TAG_ZONES.forEach((z, i) => root.add(puzzleLabel(scene, z.cx, z.cy, t(`label.${TAGS[i]}`), 40, { ...INK, fontStyle: 'bold' })));
         root.add(puzzleLabel(scene, PLACES[CART].cx, FLOOR_Y + 19, t('cart'), 30, { strokeThickness: 5 }));
         for (const sack of this.state.places.flat()) this.createSack(sack);
@@ -137,6 +140,9 @@ export class SacksScreen extends OverlayScreen {
         const { scene } = this;
         const { places, held, moves, solved } = this.state;
         this.counter.setText(t('moves').replace('{n}', String(moves)));
+        this.contacts.forEach((contact, place) => contact.setVisible(places[place].length > (place === held ? 1 : 0)));
+        let carried: GameObjects.Image | undefined;
+        let destination = this.hook.x;
         places.forEach((sacks, place) => sacks.forEach((sack, level) => {
             const box = this.sacks.get(sack.id)!;
             this.paint(sack);
@@ -146,18 +152,26 @@ export class SacksScreen extends OverlayScreen {
             scene.tweens.killTweensOf(box);
             if (!animate) box.setPosition(x, y);
             else if (box.x !== x) {
-                // Перенос по рельсу: поперёк, затем вниз.
+                // Крюк и мешок едут по рельсу вместе.
+                destination = x;
+                carried = box;
                 scene.tweens.add({ targets: box, x, duration: 200, ease: 'Sine.easeInOut' });
                 scene.tweens.add({ targets: box, y, delay: 170, duration: 200, ease: 'Quad.easeIn' });
             } else scene.tweens.add({ targets: box, y, duration: 180, ease: 'Sine.easeOut' });
         }));
-        const hookX = held === null ? this.hook.x : PLACES[held].cx;
-        const hookY = held === null ? HOOK.idle : HELD_Y - SACK.size / 2 - 24;
+        // При переносе верхний мешок идёт перед промежуточными штабелями.
+        if (carried) this.root.moveBelow(carried, this.hook);
+        const hookX = held === null ? destination : PLACES[held].cx;
+        const hookY = held === null ? HOOK.idle : HELD_Y - SACK.size / 2 - 7;
         scene.tweens.killTweensOf(this.hook);
-        this.hook.setPosition(hookX, hookY);
-        const top = hookY - HOOK.size / 2 + 6;
-        this.rope.clear();
-        if (top > RAIL_Y) this.rope.lineStyle(12, 0x3a2119).lineBetween(hookX, RAIL_Y, hookX, top).lineStyle(7, 0xc79a5c).lineBetween(hookX, RAIL_Y, hookX, top);
+        const drawRope = () => {
+            const { x, y } = this.hook;
+            const top = y - HOOK.size / 2 + 6;
+            this.rope.clear();
+            if (top > RAIL_Y) this.rope.lineStyle(12, 0x3a2119).lineBetween(x, RAIL_Y, x, top).lineStyle(7, 0xc79a5c).lineBetween(x, RAIL_Y, x, top);
+        };
+        if (animate) scene.tweens.add({ targets: this.hook, x: hookX, y: hookY, duration: 200, ease: 'Sine.easeInOut', onUpdate: drawRope });
+        else { this.hook.setPosition(hookX, hookY); drawRope(); }
         this.frames.clear();
         if (held !== null) places.forEach((sacks, place) => {
             if (place !== held && sacks.length < CAPACITY) this.frame(place, .5);

@@ -23,26 +23,28 @@ export class EvidenceScreen extends OverlayScreen {
         const { state } = this.services;
         const notebook = this.scene.add.image(910, 540, NOTEBOOK);
         container.add([this.scene.add.rectangle(960, 540, 1920, 1080, 0x160d18, .42), notebook.setScale(1040 / notebook.height)]);
-        const line = (y: number, height: number, value: string, size: number, bold = false) =>
-            boxText(container, { ...PAGE, y, h: height, cy: y + height / 2 }, size, bold ? { ...INK, fontStyle: 'bold' } : INK).set(value);
-        line(PAGE.y, NAME_H, getGameData()?.texts.name(this.who) ?? this.who, 50, true);
+        const line = (y: number, height: number, size: number, bold = false) =>
+            boxText(container, { ...PAGE, y, h: height, cy: y + height / 2 }, size, bold ? { ...INK, fontStyle: 'bold' } : INK);
+        line(PAGE.y, NAME_H, 50, true).set(getGameData()?.texts.name(this.who) ?? this.who);
 
         const topics = questionsFor(state, this.who);
         const rows = topics.length;
-        if (!rows) { line(PAGE.y + NAME_H, 120, t('express.ask.empty'), 36); return; }
+        if (!rows) { line(PAGE.y + NAME_H, 120, 36).set(t('express.ask.empty')); return; }
         const step = Math.min(250, (PAGE.h - NAME_H) / rows);
         const top = PAGE.y + NAME_H + (PAGE.h - NAME_H - step * rows) / 2;
         topics.forEach((topic, i) => {
             const key = 'record' in topic ? topic.record : topic.clue;
             const y = top + step * i;
             const done = 'flag' in topic ? state.hasFlag(topic.flag) : state.hasSeenTalk(key);
-            line(y, 46, (done ? '✓ ' : '') + t(`clue.${topic.clue}.title`), 34);
+            const title = t(`clue.${topic.clue}.title`);
+            const label = line(y, 46, 34);
+            label.set(done ? `✓ ${title}` : title);
             puzzleButton(container, PAGE.cx, y + 46 + (step - 54) / 2, PAGE.w, step - 54, t(`express.question.${key}`), 34,
-                `ask-card-${topic.clue}`, () => void this.ask(topic));
+                `ask-card-${topic.clue}`, () => void this.ask(topic, () => label.set(`✓ ${title}`)));
         });
     }
 
-    private async ask(topic: Question): Promise<void> {
+    private async ask(topic: Question, markDone: () => void): Promise<void> {
         if (this.busy) return;
         this.busy = true;
         const { state, say, progress, checkpoint } = this.services;
@@ -51,12 +53,12 @@ export class EvidenceScreen extends OverlayScreen {
         try {
             await say('ksyusha', `express.question.${key}`);
             await say(this.who, `express.answer.${key}`);
-            if (recorded) { this.solve(); return; }
+            if (recorded) return;
             if ('flag' in topic) state.setFlag(topic.flag);
             else state.markTalkSeen(key);
             progress();
             checkpoint();
-            this.solve();
+            markDone();
         } finally { this.busy = false; }
     }
 }

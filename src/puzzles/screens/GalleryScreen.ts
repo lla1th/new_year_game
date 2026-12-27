@@ -8,7 +8,7 @@ import { puzzleButton, puzzleLabel } from './puzzleStyle';
 import { OverlayScreen } from '../../game/scenes/OverlayScene';
 import { MOBILE_PUZZLE } from './mobileLayout';
 import {
-    GALLERY_COURSE_IDS, GALLERY_COURSES, GALLERY_WIDTH, GALLERY_HEIGHT, GalleryRun,
+    GALLERY_COURSE_IDS, GALLERY_COURSES, GALLERY_POINTS, GALLERY_WIDTH, GALLERY_HEIGHT, GalleryRun,
     galleryPosition, galleryTargetActive, galleryTargetAt, gallerySignRadius, galleryWave,
     type GalleryCourseId, type GalleryTarget, type GalleryTargetKind, type GalleryWave,
 } from '../logic/gallery';
@@ -26,6 +26,7 @@ const COLORS: Record<GalleryTargetKind, number> = { flake: 0x9fe5ef, bell: 0xf48
 const t = (key: string) => getGameData()?.texts.t(`gallery.${key}`) ?? key;
 
 export class GalleryScreen extends OverlayScreen {
+    override readonly desktopPanelScale = 1.1;
     readonly bg = GALLERY_CABINET;
     readonly art = GALLERY_ART;
     private content: GameObjects.Container;
@@ -95,11 +96,11 @@ export class GalleryScreen extends OverlayScreen {
     }
 
     private menu(): void {
-        this.frame(t('choose'));
+        this.frame();
         const touch = this.touch;
-        const height = touch ? 466 : 318, pitch = touch ? 300 : 228, left = touch ? -515 : -420, top = touch ? -285 : -152;
+        const height = touch ? 470 : 360, pitch = touch ? 400 : 304, top = touch ? -300 : -180;
         GALLERY_COURSE_IDS.forEach((id, index) => {
-            const x = left + index * pitch;
+            const x = (index - 1) * pitch;
             const poster = this.scene.add.image(x, top + height / 2, POSTERS, index).setName(`gallery-course-${id}`)
                 .setInteractive({ cursor: 'var(--cursor-action)' });
             const scale = height / poster.height;
@@ -111,20 +112,38 @@ export class GalleryScreen extends OverlayScreen {
             this.content.add([
                 puzzleLabel(this.scene, x, top + height * .805, t(`course.${id}`), touch ? 30 : 20, { ...ink, fontStyle: 'bold' }),
             ]);
-            const score = this.services.state.galleryScores[id];
-            const line = (n: number) => top + height + (touch ? 24 + 36 * n : 18 + 24 * n);
-            [t(`motion.${id}`), `${t('spitzRecord')} ${GALLERY_COURSES[id].record}`, `${t('best')} ${score ?? '—'}`].forEach((value, n) =>
-                this.content.add(puzzleLabel(this.scene, x, line(n), value, touch ? 27 : 21, { color: n === 2 ? GOLD : CREAM })));
+            this.label(x, top + height + 30, t(`motion.${id}`), touch ? 36 : 28, GOLD);
         });
+        const row = touch ? 320 : 298;
         const kinds = ['flake', 'bell', 'star', 'spitz'] as const;
         kinds.forEach((kind, index) => {
-            const y = top + (index + .5) * height / 4;
-            this.content.add(this.sign(kind).setPosition(touch ? 315 : 215, y));
-            this.label(touch ? 530 : 390, y, t(`target.${kind}`), 23);
+            const x = touch ? -560 + index * 235 : -420 + index * 175;
+            const points = GALLERY_POINTS[kind];
+            this.content.add(this.sign(kind).setPosition(x, row));
+            this.label(x + (touch ? 112 : 87), row, points > 0 ? `+${points}` : `−${-points}`,
+                touch ? 36 : 28, points > 0 ? CREAM : '#ff9988');
         });
-        this.label(0, touch ? 326 : 268, t('instructions'), 24);
-        this.label(0, touch ? 361 : 300, t('bonusRule'), 24, GOLD);
-        this.label(0, touch ? 396 : 332, t(touch ? 'controlsTouch' : 'controls'), 24);
+        this.button(touch ? 480 : 358, row, touch ? 300 : 210, t('rules'), () => this.rules(), 'gallery-rules');
+    }
+
+    private rules(): void {
+        this.frame(t('rules'));
+        const touch = this.touch;
+        const y = touch ? -220 : -105;
+        const gap = touch ? 62 : 46;
+        this.label(0, y, t(touch ? 'controlsTouch' : 'controls'), 26);
+        this.label(0, y + gap, t('instructions'), 26);
+        this.label(0, y + gap * 2, t('bonusRule'), 26, GOLD);
+        const columns = touch ? [-420, -65, 200, 465] : [-310, -60, 150, 365];
+        const header = touch ? 20 : 80;
+        ['ammo', 'spitzRecord', 'best'].forEach((key, i) => this.label(columns[i + 1], header, t(key), 23, GOLD));
+        GALLERY_COURSE_IDS.forEach((id, i) => {
+            const { capacity, record } = GALLERY_COURSES[id];
+            const best = this.services.state.galleryScores[id];
+            [t(`course.${id}`), capacity, record, best ?? '—'].forEach((value, j) =>
+                this.label(columns[j], header + (i + 1) * (touch ? 55 : 40), String(value), 22));
+        });
+        this.button(0, touch ? 315 : 293, 380, t('courses'), () => this.menu(), 'gallery-courses');
     }
 
     private start(id: GalleryCourseId): void {
@@ -142,7 +161,8 @@ export class GalleryScreen extends OverlayScreen {
         });
         playfield.add(stage);
         if (this.hasArt(STAGE)) {
-            playfield.add(this.scene.add.image(0, TOP + HEIGHT / 2, STAGE).setDisplaySize(WIDTH - 4, HEIGHT - 4));
+            const stage = this.scene.add.image(0, TOP + HEIGHT / 2, STAGE);
+            playfield.add(stage.setScale(Math.min((WIDTH - 4) / stage.width, (HEIGHT - 4) / stage.height)));
         } else {
             const rails = this.scene.add.graphics();
             for (const y of [66, 171, 276]) {

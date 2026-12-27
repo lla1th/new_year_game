@@ -296,7 +296,7 @@
           "rotation": 0,
           "visible": true,
           "x": 1852,
-          "y": 551,
+          "y": 572,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -325,7 +325,7 @@
             },
             {
               "name": "approachY",
-              "value": 921,
+              "value": 942,
               "type": "int"
             },
             {
@@ -352,7 +352,7 @@
           "rotation": 0,
           "visible": true,
           "x": 2127,
-          "y": 468,
+          "y": 488,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -381,7 +381,7 @@
             },
             {
               "name": "approachY",
-              "value": 920,
+              "value": 940,
               "type": "int"
             },
             {
@@ -407,8 +407,8 @@
           "type": "",
           "rotation": 0,
           "visible": true,
-          "x": 2361,
-          "y": 599,
+          "x": 2383,
+          "y": 611,
           "width": 0,
           "height": 0,
           "polygon": [
@@ -432,12 +432,12 @@
           "properties": [
             {
               "name": "approachX",
-              "value": 2322,
+              "value": 2344,
               "type": "int"
             },
             {
               "name": "approachY",
-              "value": 926,
+              "value": 938,
               "type": "int"
             },
             {
@@ -1081,7 +1081,7 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 814,
+          "x": 910,
           "y": 975,
           "width": 0,
           "height": 0
@@ -1153,8 +1153,8 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 2635,
-          "y": 830,
+          "x": 2570,
+          "y": 833,
           "width": 0,
           "height": 0
         }
@@ -1178,13 +1178,13 @@
           "visible": true,
           "point": true,
           "x": 1922,
-          "y": 851,
+          "y": 872,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 851,
+              "value": 872,
               "type": "int"
             },
             {
@@ -1227,13 +1227,13 @@
           "visible": true,
           "point": true,
           "x": 2202,
-          "y": 808,
+          "y": 828,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 808,
+              "value": 828,
               "type": "int"
             },
             {
@@ -1280,14 +1280,14 @@
           "rotation": 0,
           "visible": true,
           "point": true,
-          "x": 2433,
-          "y": 868,
+          "x": 2455,
+          "y": 880,
           "width": 0,
           "height": 0,
           "properties": [
             {
               "name": "depthY",
-              "value": 868,
+              "value": 880,
               "type": "int"
             },
             {

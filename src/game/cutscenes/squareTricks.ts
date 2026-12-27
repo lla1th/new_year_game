@@ -35,7 +35,7 @@ function puff(scene: LevelScene, x: number, y: number, depth: number, count = 10
 }
 
 /** Снежная шапка маленького каменного дома: откуда съезжает и куда падает. */
-const ROOF = { left: 945, right: 1115, y: 472, sag: 26, ground: 700 } as const;
+const ROOF = { left: 1425, right: 1595, y: 472, sag: 26, ground: 700 } as const;
 
 registerAnim('square_roof_snow', async scene => {
     if (!calm()) {
@@ -58,9 +58,9 @@ registerAnim('square_roof_snow', async scene => {
 const SHADOWS = 'square_window_shadows';
 /** Окна на фоне: кадр листа, левый край, подоконник, ширина окна и рост силуэта. */
 const WINDOWS = {
-    square_window_dance: { frame: 0, x: 2320, sill: 588, width: 90, height: 50 },
-    square_window_cat: { frame: 1, x: 118, sill: 316, width: 72, height: 34 },
-    square_window_cake: { frame: 2, x: 2740, sill: 446, width: 48, height: 52 },
+    square_window_dance: { frame: 0, x: 2800, sill: 588, width: 90, height: 50 },
+    square_window_cat: { frame: 1, x: 598, sill: 316, width: 72, height: 34 },
+    square_window_cake: { frame: 2, x: 3220, sill: 446, width: 48, height: 52 },
 } as const;
 
 for (const [name, place] of Object.entries(WINDOWS)) {

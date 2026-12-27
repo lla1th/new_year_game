@@ -213,14 +213,31 @@ test('иней на Брюзгине находится только после 
   const h = harness(STATION);
   h.state.setFlag('EXPRESS_ENTERED');
   h.setScreen('compartment');
-  for (const look of [h.click, h.inspect]) {
-    await look('bryuzgin');
-    expect(h.log.at(-1)).toBe('say:ksyusha:express.bryuzgin.still');
-  }
+  const { hotspots } = screenMap(STATION.screens.compartment, readJson);
+  const target = (x: number, y: number) => hitTestHotspots(hotspots, { x, y }, flag => h.state.hasFlag(flag))?.id;
+  expect(target(1640, 550)).toBeUndefined();
+  expect(target(1524, 525)).toBeUndefined();
   expect(h.state.hasClue('CLUE_SNOWFLAKE')).toBe(false);
   h.state.setFlag('EXP_FIFA_CONFESSED');
+  expect(target(1640, 550)).toBe('bryuzgin');
+  expect(target(1524, 525)).toBe('stain');
   await h.click('bryuzgin');
   expect(h.state.hasClue('CLUE_SNOWFLAKE')).toBe(true);
+  h.state.setFlag('EXPRESS_VERDICT');
+  expect(target(1640, 550)).toBeUndefined();
+  expect(target(1524, 525)).toBeUndefined();
+});
+
+test('нажатие на уже найденное пятно тоже осматривает Брюзгина', async () => {
+  const h = harness(STATION);
+  h.setScreen('compartment');
+  h.state.setFlag('EXPRESS_ENTERED');
+  h.state.addClue('CLUE_STAIN');
+  h.state.setFlag('EXP_FIFA_CONFESSED');
+  await h.click('stain');
+  expect(h.state.hasClue('CLUE_SNOWFLAKE')).toBe(true);
+  await h.inspect('stain');
+  expect(h.log.at(-1)).toBe('say:ksyusha:express.find.CLUE_SNOWFLAKE');
 });
 
 test('коробка Фифы светится и запоминается один раз, но открыть её нельзя', async () => {

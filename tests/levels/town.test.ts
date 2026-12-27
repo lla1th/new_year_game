@@ -17,7 +17,7 @@ test.each([true, false])('сравнить часы до ярмарки, сна�
   const last = barFirst ? station : bar;
   first.state.setFlag('SQUARE_REACHED');
   expect(townLeads(f => first.state.hasFlag(f), () => false)).toEqual([
-    'town.lead.fair', 'town.lead.tree', 'town.lead.bar', 'town.lead.rail', 'town.lead.locals',
+    'town.lead.fair', 'town.lead.tree', 'town.lead.bar', 'town.lead.rail',
   ]);
   await first.click(barFirst ? 'bar_clock' : 'walrus');
   Object.assign(last.state.flags, first.state.flags);
@@ -89,7 +89,7 @@ test('Громов появляется в списке после визита 
   expect(passengerPlaces(has, true)[0].people).toContain('gromov');
 });
 
-test('обещание в пещере после двух осмотров, детали и башня сохраняются', async () => {
+test('после обещания в пещере Ксюша забирает детали и идёт в часовню', async () => {
   const h = harness(CAVE);
   await h.click('drawing');
   await h.inspect('board');
@@ -98,5 +98,5 @@ test('обещание в пещере после двух осмотров, д�
   expect(h.log.filter(x => x === 'dialog:cave_pictures_read')).toHaveLength(1);
   expect(h.log).toContain('say:ksyusha:cave.promise');
   expect(h.state.parts).toHaveLength(3);
-  expect(h.log.at(-1)).toBe('goto:CHAPEL:tower');
+  expect(h.log.at(-1)).toBe('goto:CHAPEL:chapel');
 });

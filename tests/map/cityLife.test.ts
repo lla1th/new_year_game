@@ -28,8 +28,12 @@ test('путь ведёт от входа до входа для любой па
   }
 });
 
-test('из дома на вокзал — не через площадь, в пещеру — через лес', () => {
-  expect(walkPath('HOME', 'STATION')).not.toContainEqual(PLACES.SQUARE);
+test('на вокзал через площадь, в пещеру — через лес', () => {
+  for (const district of DISTRICT_ORDER) {
+    if (district === 'STATION') continue;
+    expect(walkPath(district, 'STATION')).toContainEqual(PLACES.SQUARE);
+    expect(walkPath('STATION', district)).toContainEqual(PLACES.SQUARE);
+  }
   expect(walkPath('SQUARE', 'CAVE')).toContainEqual(PLACES.FOREST);
 });
 

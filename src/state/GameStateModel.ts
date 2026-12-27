@@ -119,10 +119,15 @@ export class GameStateModel {
     loadFrom(d: SaveData): void {
         this.holidayWalk = false;
         this.levelId = d.levelId;
-        this.screenId = d.screenId;
+        // Удалённые экраны в старых сохранениях ведут на площадь.
+        const destination = (screen: string) => {
+            return ['post', 'sorting', 'press', 'rink', 'pond', 'annex', 'river', 'west', 'east'].includes(screen) ? 'square' : screen;
+        };
+        this.screenId = d.levelId === 'SQUARE' && d.screenId ? destination(d.screenId) : d.screenId;
         this.flags = { ...d.flags };
         this.visitedScreens = Array.isArray(d.visitedScreens)
-            ? [...new Set(d.visitedScreens.filter(key => typeof key === 'string'))]
+            ? [...new Set(d.visitedScreens.filter(key => typeof key === 'string')
+                .map(key => key.startsWith('SQUARE.') ? 'SQUARE.' + destination(key.slice(7)) : key))]
             : previousVisits(flag => this.hasFlag(flag));
         this.inventory = [...d.inventory];
         this.parts = [...d.parts];

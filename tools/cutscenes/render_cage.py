@@ -631,7 +631,7 @@ def s07_fall(f, t):
         else:
             bb = R.bbox('__react')
             jump = math.sin(math.pi * seg(t, T_HIT, T_HIT + 0.35)) * 18 * s
-            blit(f, '__react', px, py - jump, s * 343 / (bb[3] - bb[1]), anchor=R.banchor('__react', 0.5, 1.0), sy=sq)
+            blit(f, '__react', px, py - jump, s * 343 / (bb[3] - bb[1]), anchor=R.banchor('__react', 0.5, 1.0))
     draw_cage(f, x, y, s, closed=closed, inner=ksyusha, sy=sq)
     if T_SNAP <= t < T_SNAP + 0.6:
         sc, al = pop(t, T_SNAP, 0.6)
@@ -728,7 +728,7 @@ def s10_spitz(f, t):
     k = ease_out(seg(t, 0.0, 0.7))
     u = lerp(-180, 255, k)
     bristle = math.sin(math.pi * seg(t, 0.75, 1.05))
-    cam.put('c10_spitz_burst', u, 935, 175, anchor=(0.6, 1.0), sx=1 + 0.06 * bristle, sy=1 + 0.1 * bristle)
+    cam.put('c10_spitz_burst', u, 935 - 8 * bristle, 175, anchor=(0.6, 1.0), rot=-3 * bristle)
     fx_, fy_ = cam.pt(u + 40, 932)
     if 0.35 < t < 1.6:
         dust(f, fx_, fy_, t, 0.4, cam.s * 0.6, n=8, spread=160, seed=7)
@@ -782,17 +782,16 @@ def growl(buf, t0, dur, gain=0.12):
 
 
 # музыка игры: (трек, с какой секунды трека, начало, конец, громкость, нарастание, затухание)
-SCORE = [('mus_express', 0.0, 0.0, DUR, 0.7, 0.55, 1.15)]
-LEVEL = [(20, 1), (22, 0.32), (31, 0.32), (32.5, 1), (34.5, 1), (36, 0.4)]
+SCORE = [('mus_chapel', 0.0, 0.0, 27.6, 0.85, 0.6, 1.4)]
 SAMPLES = [('sfx_couplings', 29 + T_HIT - 0.03, 1.0, 0.9), ('sfx_train_door', 29 + T_HIT + 0.1, 0.9, 1.1), ('voice_spitz', 38.3, 0.9, 1.0), ('voice_spitz', 38.6, 0.9, 1.04)]   # (звук, момент, громкость, скорость)
 
 
 def build_audio(path: Path):
     n = int(DUR * SR)
+    music = np.zeros(n, np.float32)
     fx = np.zeros(n, np.float32)
-    mb, bell, burst = C.in_key(R.music_box, 'mus_express'), C.in_key(R.bell, 'mus_express'), R.noise_burst
-    # «шпионы на цыпочках»: пиццикато в ля миноре, 0–29 с
-    tb, i = 0.15, 0
+    mb, bell, burst = R.music_box, R.bell, R.noise_burst
+    # После щелчка остаются цепь, удар клетки и дразнилка шестерёнок.
     # 0–4: тиканье механизма, шаги по лестнице
     for k in range(13):
         click(fx, 0.2 + k * 0.3, 0.05, 1800 if k % 2 else 2300)
@@ -825,7 +824,7 @@ def build_audio(path: Path):
         click(fx, 18.4 + k * 0.38, 0.03, 900)
     # 22–26: тиканье ускоряется
     for a in (0.5, 1.4, 2.1, 2.6, 3.0, 3.3, 3.55, 3.8):
-        click(fx, 22 + a, 0.32, 2200)
+        click(fx, 22 + a, 0.1, 2200)
     # 26–29: стопор входит в гнездо, рычаг — ЩЁЛК
     burst(fx, 26.85, 0.08, 0.12, lp=0.4)                       # хоп — Тик на ручке
     creak(fx, 27.1, 0.5, 0.05)
@@ -853,7 +852,7 @@ def build_audio(path: Path):
     growl(fx, 38.85, 0.9)
     for name, at_, gain, rate in SAMPLES:
         C.sample(fx, name, at_, gain, rate)
-    C.mixdown(path, fx, SCORE, level=LEVEL)
+    C.mixdown(path, music, fx, SCORE)
 
 
 # ------------------------------------------------------------------ режиссура

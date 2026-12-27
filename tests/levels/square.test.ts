@@ -336,25 +336,14 @@ test('из-под ёлки можно пройти прямо на вход яр
 
 test('тексты, хотспоты и точки площади согласованы', () => checkLevelData(SQUARE, expect));
 
-test.each([
-  ['cocoa_cart', 'FAIR_LIT'],
-  ['gift_sled', 'FACTORY_VALVE_ON'],
-  ['travellers', 'EXPRESS_SOLVED'],
-  ['crowd', 'CAVE_DONE'],
-] as const)('площадь восстанавливает %s по флагу сохранения %s', async (id, flag) => {
-  const map = screenMap(SQUARE.screens.square, readJson);
-  const sprite = map.sprites.find(s => s.name === id);
-  expect(sprite).toBeDefined();
-  expect(isSpriteShown(sprite!, () => false)).toBe(false);
+test('Карина уезжает на вокзал, Сплетников остаётся на площади', () => {
   const h = harness(SQUARE);
-  h.state.setFlag(flag);
-  h.state.setFlag('SQUARE_REACHED');
-  await h.enter('square');
-  expect(isSpriteShown(sprite!, f => h.state.hasFlag(f))).toBe(true);
-  const zone = map.hotspots.find(s => s.id === id);
-  expect(zone?.enabledIf).toBe(flag);
-  await h.click(id);
-  expect(h.log.at(-1)).toBe(`say:ksyusha:square.${id}.look`);
+  const map = screenMap(SQUARE.screens.square, readJson);
+  const outside = () => map.sprites.filter(s => ['penguin', 'crow'].includes(s.name)
+    && isSpriteShown(s, f => h.state.hasFlag(f))).map(s => s.name);
+  expect(outside()).toHaveLength(2);
+  h.state.setFlag('STATION_TURNSTILE_OPEN');
+  expect(outside()).toEqual(['penguin']);
 });
 
 test('мелочи площади: окна, крыша и снежки', async () => {
@@ -373,28 +362,20 @@ test('мелочи площади: окна, крыша и снежки', async 
   expect(h.log.slice(-3)).toEqual(['say:snowman:square.snowballs.start', 'anim:square_snowballs', 'say:spitz:square.snowballs.after']);
 });
 
-test('город оживает: тележка, санки, приезжие и жители приходят по одному и ничего не загораживают', async () => {
+test('после всех дел площадь остаётся свободной, входы доступны', async () => {
   const h = harness(SQUARE);
   h.state.setFlag('SQUARE_REACHED');
   await h.enter('square');
   const map = screenMap(SQUARE.screens.square, readJson);
-  const guests = [['cocoa_cart', 'FAIR_LIT'], ['gift_sled', 'FACTORY_VALVE_ON'], ['travellers', 'EXPRESS_SOLVED'], ['crowd', 'CAVE_DONE']] as const;
-  for (const [id, flag] of guests) {
-    const shown = () => map.sprites.filter(s => s.name === id && isSpriteShown(s, f => h.state.hasFlag(f)));
-    expect(shown(), id).toHaveLength(0);
-    h.state.setFlag(flag);
-    expect(shown(), id).toHaveLength(1);
-    await h.click(id);
-    expect(h.log[h.log.length - 1]).toBe(`say:ksyusha:square.${id}.look`);
-  }
-  // Входы, жители и ёлка по-прежнему нажимаются, когда площадь полна
+  for (const flag of ['FAIR_LIT', 'FACTORY_VALVE_ON', 'EXPRESS_SOLVED', 'CAVE_DONE'] as const) h.state.setFlag(flag);
+  expect(map.sprites.some(s => ['cocoa_cart', 'gift_sled', 'travellers', 'crowd'].includes(s.name))).toBe(false);
   const at = (x: number, y: number) => hitTestHotspots(map.hotspots, { x, y }, f => h.state.hasFlag(f))?.id;
-  expect(at(870, 620)).toBe('to_factory');
-  expect(at(1282, 660)).toBe('to_station');
-  expect(at(3232, 640)).toBe('to_chapel');
-  expect(at(3690, 560)).toBe('gate');
-  expect(at(4000, 680)).toBe('to_fair');
-  expect(at(2005, 450)).toBe('tree');
-  expect(at(1547, 760)).toBe('minutkin');
-  expect(at(2485, 760)).toBe('bell_busker');
+  expect(at(1250, 606)).toBe('to_factory');
+  expect(at(1762, 632)).toBe('to_station');
+  expect(at(3712, 602)).toBe('to_chapel');
+  expect(at(4168, 560)).toBe('gate');
+  expect(at(4470, 508)).toBe('to_fair');
+  expect(at(2490, 450)).toBe('tree');
+  expect(at(2027, 760)).toBe('minutkin');
+  expect(at(2965, 760)).toBe('bell_busker');
 });
