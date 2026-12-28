@@ -11,6 +11,21 @@ const dialogs = read<DialogsFile>('dialogs.json');
 const talks = read<TalksFile>('talks.json');
 
 describe('talks', () => {
+  test('до разгадки маршрут не выдаёт имя, а вывод не требует необязательных находок', () => {
+    expect(ru['deduce.route.instruction']).not.toMatch(/Василис/);
+    expect(ru['chapel.snail.riddle.2']).not.toMatch(/шерст|сундук/i);
+    expect(ru['deduce_done.0b']).toMatch(/склад.*ёлк.*перрон.*ворот/i);
+    expect(ru['deduce_done.2']).not.toMatch(/шерст|костюм/i);
+    expect(ru['deduce_done.2']).toMatch(/Василис/);
+  });
+
+  test('рассказ о замысле Василисы остаётся за ней, даже если рисунки пропущены', () => {
+    expect(ru['notebook.diary.cage.text']).not.toMatch(/выгон|корон|героин/i);
+    expect(ru['cave_talk.2']).not.toMatch(/ярмарк|костюм|табличк/i);
+    expect(dialogs.cave_talk).toContainEqual({ speaker: 'vasilisa', key: 'cave_talk.3b' });
+    expect(ru['cave_pictures_read.2']).not.toMatch(/каждое утро/);
+  });
+
   test('every topic points to an existing dialog and has a menu text', () => {
     for (const [id, def] of Object.entries(talks)) for (const t of def.topics) {
       expect(ru[t.menuKey], `${id}.${t.id}`).toBeDefined();

@@ -50,7 +50,9 @@ export function cabinDoor(cabin: Cabin, inspectKey: string): Pick<SceneObjectDef
     },
     onInspect(g) {
       if (g.has(open)) return g.say('ksyusha', inspectKey);
-      if (cabin === 'peacock' && g.has('EXP_PEACOCK_UNLOCKED')) return g.say('ksyusha', 'station.doors.peacock.held');
+      if (cabin === 'peacock' && g.has('EXP_PEACOCK_UNLOCKED')) {
+        return g.say('ksyusha', g.has('EXP_GROMOV_HEARD') ? 'station.doors.peacock.held' : 'station.doors.peacock.stuck');
+      }
       return locked(g, cabin);
     },
     onItem: {

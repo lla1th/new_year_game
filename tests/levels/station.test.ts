@@ -1,6 +1,6 @@
 import { TOPICS } from '../../src/puzzles/logic/case';
 import { test, expect } from 'vitest';
-import { harness, checkLevelData, readJson } from './harness';
+import { harness, checkLevelData, readJson, ru } from './harness';
 import { FACTORY } from '../../src/game/levels/FACTORY';
 import { NavGrid } from '../../src/game/nav/NavGrid';
 import { screenMap } from '../../src/game/script/screenMap';
@@ -10,6 +10,28 @@ import { GOALS } from '../../src/game/levels/goals';
 import { GameStateModel } from '../../src/state/GameStateModel';
 import { isSpriteShown } from '../../src/game/systems/spriteRules';
 import { hitTestHotspots } from '../../src/game/systems/hotspots';
+
+test('выводы о времени, холоде и одиночестве не требуют необязательного футляра или будущих реплик', () => {
+  const state = new GameStateModel();
+  state.addClue('CLUE_WATCH_HAT');
+  state.addClue('CLUE_STATION_TIME');
+  expect(findConnection(state, 'CLUE_WATCH_HAT', 'CLUE_STATION_TIME')?.flag).toBe('EXPRESS_LINK_TIME');
+  expect(ru['clue.CLUE_WATCH_STOPPED.text']).not.toMatch(/футляр/i);
+  expect(ru['express.link.time.result']).toContain('23:59');
+  for (const step of ['frozen', 'alone']) {
+    expect(ru[`express.link.${step}.result`]).not.toMatch(/23:59|шалост|пакост/i);
+  }
+  expect(ru['express_verdict.frozen']).toContain('23:59');
+});
+
+test('разговоры указывают путь на перрон и от списка пассажиров к блюдцу', () => {
+  expect(ru['express.dining.rule.1']).toMatch(/перрон/i);
+  expect(ru['station.passenger_list.taken']).toMatch(/Самоваров/);
+  expect(ru['station.passenger_list.taken']).toMatch(/паром/i);
+  expect(ru['express_gromov_told.6']).toMatch(/блюдц/i);
+  expect(ru['express_gromov_told.6']).toMatch(/Фиф/);
+  expect(ru['express_gromov_trade.4']).toMatch(/Леденчик/);
+});
 
 test('Лёха учитывает, успела ли Ксюша повесить звезду', async () => {
   const h = harness(STATION);

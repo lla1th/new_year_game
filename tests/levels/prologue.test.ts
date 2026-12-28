@@ -85,6 +85,28 @@ test('улица: в первый раз катсцена и сразу в Ча�
   expect(g.log).toContain('goto:SQUARE:');
 });
 
+test('до встречи с Улиткой Ксюша ещё не слышала о Василисе', () => {
+  for (const [key, text] of Object.entries(ru)) {
+    if (/^(home\.|talk\.spitz\.home\.|notebook\.diary\.home\.|(?:hint|goal)\.HOME_)/.test(key)) {
+      expect(text, key).not.toMatch(/Василис/i);
+    }
+  }
+});
+
+test('после мандарина и колбасы можно познакомиться со шпицем и только потом взять блокнот', async () => {
+  const h = harness(HOME);
+  await h.enter();
+  await h.click('table_tangerine');
+  await h.use('sofa', 'ITEM_TANGERINE');
+  await h.click('fridge');
+  await h.use('sofa', 'ITEM_SAUSAGE');
+  expect(h.log.at(h.log.indexOf('dialog:home_intro_a') - 1)).toBe('say:ksyusha:home.sofa.surprise');
+  await h.click('table');
+  expect(h.log.at(-1)).toBe('say:ksyusha:home.table.notebook');
+  await h.click('door');
+  expect(h.log).toContain('goto:HOME:street');
+});
+
 test('утверждённые реплики стоят дословно', () => {
   const first = dialogs.home_intro_a[0] as { speaker: string; key: string };
   expect([first.speaker, ru[first.key]]).toEqual(['ksyusha', 'Что случилось, собачка?']);

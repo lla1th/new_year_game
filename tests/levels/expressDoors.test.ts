@@ -218,8 +218,12 @@ describe('сохранения экспресса', () => {
       s.setFlag('EXP_PEACOCK_UNLOCKED');
     });
     expect(h.state.hasFlag('EXP_DOOR_PEACOCK')).toBe(false);
+    await at(h, 'corridor_rear', () => h.inspect('door_peacock'));
+    expect(h.log.at(-1)).toBe('say:ksyusha:station.doors.peacock.stuck');
     await at(h, 'corridor_rear', () => h.click('door_peacock'));
     expect(h.screen).toBe('corridor_rear');
+    await h.inspect('door_peacock');
+    expect(h.log.at(-1)).toBe('say:ksyusha:station.doors.peacock.held');
   });
 
   test('открыто там, где Ксюша уже была', () => {
